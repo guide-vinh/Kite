@@ -306,12 +306,14 @@ test-release-build-scripts:
 # Live-check harness (brief LC1, scripts/live-check, `kite-live-check --help`): runs the live checks on a renamed copy
 # of a given Kite.app (bundle id com.kite.app.agentcheck, executable KiteAgentCheck) under
 # <main checkout>/build/live-check/agent/, never on the user's Kite. `test-live-check` runs the pure-part tests (part of
-# `make test`; no launch, no input). `live-check-dry-run APP=<Kite.app>` makes the copy and the fixtures, runs the focus
-# guard self-test and cleans up: it launches nothing and sends no input. `live-check APP=<Kite.app> LOCK_OWNER=<owner>
+# `make test`; no launch, no input). `live-check-dry-run APP=<Kite.app>` makes the copy (Sparkle's automatic checks
+# and updates off in its Info.plist and its own preferences domain, read back) and the fixtures, runs the focus guard
+# self-test and cleans up: it launches nothing and sends no input. `live-check APP=<Kite.app> LOCK_OWNER=<owner>
 # [CHECKS=A,B,...] [APPEARANCE=light|dark] [ROUND=LC1]` is the live run: it refuses unless build/heavy.lock/owner equals
-# LOCK_OWNER, launches the copy by path, sends guarded input to it only, writes evidence to
-# build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Exit: 0 no fail, 1 a check failed, 2 aborted,
-# 3 setup/usage error.
+# LOCK_OWNER, holds sleep off with caffeinate, launches the copy by path, sends guarded input to it only, pauses while
+# the screen is locked or another app is frontmost (the check then runs again), stops at once on any internet socket
+# of the copy, writes evidence to build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Exit: 0 no fail,
+# 1 a check failed, 2 aborted, 3 setup/usage error, 4 the copy used the network.
 LIVE_CHECK_PKG   := scripts/live-check
 LIVE_CHECK_BUILD := swift build -c release --package-path $(LIVE_CHECK_PKG)
 

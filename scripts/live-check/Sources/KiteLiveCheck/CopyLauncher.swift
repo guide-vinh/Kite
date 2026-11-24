@@ -2,7 +2,9 @@ import AppKit
 import LiveCheckCore
 
 /// Launches the copy by its path with NSWorkspace (`createsNewApplicationInstance`), never by name, records its PID
-/// in the PID file, and verifies the PID with `ProcessConflictCheck`. Opens fixture URLs in the running copy. Every
+/// in the PID file, and verifies the PID with `ProcessConflictCheck`. Before every launch, Sparkle is turned off in the
+/// copy's preferences domain and read back (`CopyUpdaterSeeder`, brief LC2-p5). Opens fixture URLs in the running copy.
+/// Every
 /// call first reads the copy's Info.plist back (only the prepared copy) and refuses any URL that is not a fixture.
 @MainActor
 struct CopyLauncher {
@@ -17,6 +19,9 @@ struct CopyLauncher {
     func launch(_ options: LaunchOptions) async throws -> pid_t {
         try requirePreparedCopy()
         try requireFixtures(options.urls)
+        let seeder = CopyUpdaterSeeder(paths: paths, tools: tools, console: console)
+        try await seeder.seed()
+        try await seeder.requireOff()
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         configuration.activates = options.activates

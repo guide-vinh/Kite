@@ -1,6 +1,7 @@
 import Foundation
 
-/// All result lines of a run plus why it was aborted, if it was. The exit rule: aborted, or any check NOT RUN because
+/// All result lines of a run plus why it was aborted, if it was. The exit rule: a network violation (`NetworkAssert`)
+/// → 4; else aborted, or any check NOT RUN because
 /// the copy was not frontmost or the screen was locked → 2; else any fail → 1; else 0 (setup errors never reach a
 /// summary; they exit 3).
 public struct RunSummary: Sendable, Equatable {
@@ -12,6 +13,8 @@ public struct RunSummary: Sendable, Equatable {
     public private(set) var freshRelaunches: [String] = []
     /// The run-wide network watch's samples that held a socket or could not be read (`results.md` "Network").
     public private(set) var networkFindings: [NetworkFinding] = []
+    /// The first internet socket of the copy's process tree (`NetworkAssert`): the run stopped there.
+    public private(set) var networkViolation: String?
 
     /// NOT RUN reasons that make the run exit 2: the check could not run because the copy was not frontmost or the
     /// screen was locked, so the run did not do its job.
@@ -24,6 +27,14 @@ public struct RunSummary: Sendable, Equatable {
         if reading.hasSockets || reading.isUnreadable {
             networkFindings.append(NetworkFinding(checkID: id, reading: reading))
         }
+    }
+
+    /// Stops the run for a socket of the copy (exit `networkUsed`).
+    public mutating func stopForNetwork(_ reason: String) {
+        if networkViolation == nil {
+            networkViolation = reason
+        }
+        abort(reason)
     }
 
     public mutating func record(_ line: ResultLine) {
@@ -45,6 +56,9 @@ public struct RunSummary: Sendable, Equatable {
     }
 
     public var exitStatus: RunExitStatus {
+        if networkViolation != nil {
+            return .networkUsed
+        }
         if isAborted || lines.contains(where: Self.isAbortingNotRun) {
             return .aborted
         }

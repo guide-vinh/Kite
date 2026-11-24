@@ -1,9 +1,13 @@
 import Foundation
+import LiveCheckCore
 
 /// Why `InputGate` refused or failed to send an input event.
 enum InputGateError: Error, LocalizedError {
-    /// The copy was not frontmost: the check fails ("focus lost"), never retried blindly.
+    /// The copy was not frontmost (a loss counted): the run waits for the copy to be frontmost again
+    /// (`FocusWaiter`), relaunches it fresh and runs the check again from its start (brief LC2-p5).
     case focusLost(String)
+    /// The screen is locked (brief LC2-p5): no loss is counted; the run pauses and runs the check again.
+    case screenLocked
     /// Focus was lost `Limits.maxFocusLosses` times: the run stops.
     case runAborted(String)
     /// The element belongs to another process than the copy's PID.
@@ -15,6 +19,7 @@ enum InputGateError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .focusLost(reason): reason
+        case .screenLocked: SessionLockState.lockedReason
         case let .runAborted(reason): "run aborted: \(reason)"
         case let .elementNotInCopy(detail): "refusing: element is not in the copy (\(detail))"
         case let .accessibilityFailed(action, code): "\(action) failed (AXError \(code))"

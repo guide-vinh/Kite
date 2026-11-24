@@ -1,7 +1,9 @@
 import Foundation
 
 /// Renames an app's Info.plist for the copy: sets `CFBundleIdentifier`, `CFBundleExecutable`, `CFBundleName` and
-/// `CFBundleDisplayName` from `CopyIdentity`, keeps every other key and the plist's format (XML or binary).
+/// `CFBundleDisplayName` from `CopyIdentity`, turns Sparkle's automatic checks and updates off
+/// (`CopyUpdaterSettings.infoPlistValues`, brief LC2-p5; `SUFeedURL` and `SUPublicEDKey` stay), keeps every other key
+/// and the plist's format (XML or binary).
 public struct InfoPlistRename: Sendable {
     public static let identifierKey = "CFBundleIdentifier"
     public static let executableKey = "CFBundleExecutable"
@@ -34,6 +36,9 @@ public struct InfoPlistRename: Sendable {
         dictionary[Self.executableKey] = identity.executableName
         dictionary[Self.nameKey] = identity.bundleName
         dictionary[Self.displayNameKey] = identity.displayName
+        for (key, value) in CopyUpdaterSettings.infoPlistValues {
+            dictionary[key] = value
+        }
         let data: Data
         do {
             data = try PropertyListSerialization.data(fromPropertyList: dictionary, format: format, options: 0)

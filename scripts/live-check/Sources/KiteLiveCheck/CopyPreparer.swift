@@ -2,7 +2,8 @@ import Foundation
 import LiveCheckCore
 
 /// `prepare`: copies the given Kite.app to the agent folder as `KiteAgentCheck.app`, renames its executable and
-/// Info.plist, re-signs it ad hoc, verifies it, and checks that no running process conflicts with it.
+/// Info.plist (Sparkle's automatic checks and updates off, `CopyUpdaterSettings`), re-signs it ad hoc, verifies it
+/// (the plist read back, Sparkle keys included), and checks that no running process conflicts with it.
 @MainActor
 struct CopyPreparer {
     let paths: AgentPaths
@@ -57,6 +58,17 @@ struct CopyPreparer {
         try FileManager.default.moveItem(at: old, to: paths.copyExecutable)
     }
 
+    /// Sparkle off in the plist, the updater itself kept (`SUFeedURL` and `SUPublicEDKey` presence only).
+    private func readBackUpdater(_ plist: [String: Any]) throws {
+        let off = UpdaterOffReading(plist: plist, defaults: nil)
+        for line in off.plistLines {
+            console.line("plist read-back: \(line)")
+        }
+        let updater = V1UpdaterPlist(infoDictionary: plist)
+        console.line("plist read-back: \(updater.summary)")
+        guard off.isOff else { throw HarnessError.copyVerificationFailed("Sparkle not off: \(off.summary)") }
+    }
+
     private func readBack(sourceExecutable: String) throws {
         guard let plist = PlistReader.dictionary(at: paths.copyInfoPlist) else {
             throw HarnessError.copyVerificationFailed("Info.plist of the copy is unreadable")
@@ -73,6 +85,7 @@ struct CopyPreparer {
             console.line("plist read-back: \(key) = \(found ?? "missing")")
             guard found == value else { throw HarnessError.copyVerificationFailed("\(key) is \(found ?? "missing")") }
         }
+        try readBackUpdater(plist)
         let names = try FileManager.default
             .contentsOfDirectory(atPath: paths.copyExecutable.deletingLastPathComponent().path)
         console.line("Contents/MacOS: \(names.sorted().joined(separator: ", "))")

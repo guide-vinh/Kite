@@ -36,7 +36,9 @@ struct InfoPlistRenameTests {
         #expect(renamed["CFBundleDisplayName"] as? String == "KiteAgentCheck")
         #expect(renamed["CFBundleVersion"] as? String == "2")
         #expect(renamed["CFBundleLocalizations"] as? [String] == ["en", "vi"])
-        #expect(renamed.count == source.count)
+        #expect(renamed["SUEnableAutomaticChecks"] as? Bool == false)
+        #expect(renamed["SUAutomaticallyUpdate"] as? Bool == false)
+        #expect(renamed.count == source.count + CopyUpdaterSettings.infoPlistValues.count)
         #expect(result.sourceExecutable == "Kite")
         #expect(result.sourceBundleID == "com.kite.app")
     }

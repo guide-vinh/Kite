@@ -8,13 +8,15 @@ public enum HelpText {
     USAGE
       kite-live-check prepare --app <Kite.app> [--root <main checkout>]
           Copy the app to <root>/build/live-check/agent/KiteAgentCheck.app, rename the executable and the
-          Info.plist (bundle id com.kite.app.agentcheck), re-sign ad hoc, verify, check for process conflicts.
+          Info.plist (bundle id com.kite.app.agentcheck; Sparkle's SUEnableAutomaticChecks and SUAutomaticallyUpdate
+          set NO, SUFeedURL and SUPublicEDKey kept), re-sign ad hoc, verify, check for process conflicts.
       kite-live-check fixtures [--root <main checkout>]
           Recreate <root>/build/live-check/agent/fixtures/ (sample repos and files, neutral names).
       kite-live-check guard-selftest
           Read the real frontmost app and show that the focus guard refuses input (the copy is not running).
       kite-live-check dry-run --app <Kite.app> [--root <main checkout>]
-          prepare + fixtures + guard-selftest + cleanup. Launches nothing, sends no input.
+          prepare + updater-off (the copy's domain seeded as before every launch, Sparkle keys read back off) +
+          fixtures + guard-selftest + cleanup. Launches nothing, sends no input.
       kite-live-check cleanup [--root <main checkout>]
           Quit the copy by its verified PID (if a PID file exists), delete its preferences, saved state, caches,
           LaunchServices registration and the copy itself.
@@ -24,8 +26,16 @@ public enum HelpText {
           runs the checks with guarded input, writes results.md, results.txt, a log, one PNG per check and the
           checks' AX readouts (<id>-ax.txt) to <evidence> (default <root>/build/evidence/<round>/<yyyyMMdd-HHmm>/;
           <round> defaults to LC2, --round LC1 writes LC1's folder), and always cleans up.
+          Before every launch the copy's own domain gets updates.checksAutomatically, SUEnableAutomaticChecks and
+          SUAutomaticallyUpdate off (Sparkle prefers preferences over Info.plist; never com.kite.app).
+          caffeinate -dimsu -w <harness pid> runs for the whole run and is stopped in cleanup.
           Before each implemented check, a copy that is not frontmost is activated once (at most 2 times per run);
-          if it still is not frontmost, the check is NOT RUN "copy not frontmost" and counts as a focus loss.
+          if it still is not frontmost, the run waits for it (poll 5 s, at most 10 min, nothing else activated),
+          then the check is NOT RUN "copy not frontmost" and counts as a focus loss. A locked screen pauses the run
+          (poll 30 s, at most 2 h); a check interrupted by a lock or a focus loss runs again from its start after a
+          fresh relaunch (at most 2 times). Only a lock past 2 h makes the remaining checks NOT RUN.
+          Any internet socket of the copy's process tree (after each check, and every 10 s during it) stops the
+          run at once, naming the remote host:port (exit 4).
       kite-live-check explore --app <Kite.app> --owner <text> [--open <fixture path>]... [--default <key>=<value>]...
                               [--out <file>] [--root <main checkout>]
           Exploration for check authors: no input, no activation. Takes <root>/build/live-check/agent/explore.lock
@@ -44,7 +54,7 @@ public enum HelpText {
 
     EXIT STATUS
       0 no check failed   1 a check failed   2 run aborted (focus lost 3 times, safety refusal, copy died,
-        screen locked mid-run, or a check NOT RUN because the copy was not frontmost)
-      3 setup or usage error
+        or a check NOT RUN because the copy was not frontmost or the screen stayed locked past the pause limit)
+      3 setup or usage error   4 the copy's process tree opened an internet socket (the run stopped at once)
     """
 }

@@ -1,7 +1,9 @@
 import Foundation
 import LiveCheckCore
 
-/// `dry-run`: prepare + fixtures + guard-selftest + cleanup, with a summary. Launches nothing and sends no input.
+/// `dry-run`: prepare (Sparkle keys of the copy's plist read back off) + updater-off (the copy's preferences domain
+/// seeded as before every launch and read back off, `CopyUpdaterSeeder`) + fixtures + guard-selftest + cleanup, with a
+/// summary. Launches nothing and sends no input.
 /// Cleanup runs even when an earlier step failed.
 @MainActor
 struct DryRun {
@@ -13,6 +15,12 @@ struct DryRun {
         var results: [(String, String?)] = []
         await results.append(step("prepare") {
             try await CopyPreparer(paths: paths, tools: tools, console: console).prepare(source: source)
+        })
+        await results.append(step("updater-off") {
+            let seeder = CopyUpdaterSeeder(paths: paths, tools: tools, console: console)
+            try await seeder.seed()
+            let reading = try await seeder.requireOff()
+            console.line("updater-off: Sparkle off in the copy (\(reading.summary))")
         })
         await results.append(step("fixtures") {
             try await FixtureBuilder(paths: paths, tools: tools, console: console).build()

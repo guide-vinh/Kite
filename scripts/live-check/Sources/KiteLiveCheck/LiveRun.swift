@@ -3,7 +3,10 @@ import Foundation
 import LiveCheckCore
 
 /// `run`: the live run. Refuses without the heavy lock, and with the screen locked or the session off the console
-/// (exit 3, nothing launched); a lock seen before a later check stops the run (exit 2, cleanup as on abort).
+/// (exit 3, nothing launched). During the run `caffeinate -dimsu -w <pid>` holds sleep off (`SleepPreventer`); a lock
+/// pauses the run and the current check starts again once unlocked (`CheckResumer`; only a lock past
+/// `Timing.lockPauseLimit` makes the remaining checks NOT RUN, exit 2); any internet socket of the copy's process tree
+/// stops the run at once (exit 4, `NetworkAssert`).
 /// Order: prepare → fixtures → cleanup of stale state → launch the copy by path → conflict check → each selected
 /// check (run, screenshot, network sample, result line) → cleanup, always (also after an abort and on
 /// SIGINT/SIGTERM, which cancel the checks).
@@ -41,8 +44,16 @@ struct LiveRun {
             return .setupError
         }
         var summary = RunSummary()
+        let sleep = SleepPreventer(tools: tools, console: console)
+        do {
+            try sleep.start()
+        } catch {
+            console.error("caffeinate: \(error.localizedDescription); nothing launched")
+            return .setupError
+        }
         let status = await runChecks(source: source, evidence: evidence, summary: &summary)
         let cleaned = await cleanUp()
+        sleep.stop()
         let final: RunExitStatus = !cleaned && status == .success ? .aborted : status
         writeResults(summary, evidence: evidence, cleaned: cleaned, exitStatus: final)
         return final
@@ -85,6 +96,7 @@ struct LiveRun {
         let regainer = FocusRegainer(gate: gate, console: console)
         let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context, regainer: regainer)
         let starter = FreshStarter(context: context, regainer: regainer, console: console)
+        let resumer = CheckResumer(runner: runner, starter: starter, gate: gate, console: console)
         var summary = RunSummary()
         let checks = selectedChecks()
         for (index, definition) in checks.enumerated() {
@@ -92,28 +104,57 @@ struct LiveRun {
                 summary.abort("cancelled by a signal")
                 break
             }
-            let session = SessionReader.current()
-            guard session.isUsable else {
-                console.error("run stops: \(SessionLockState.lockedReason) (\(session.summary))")
-                summary.abort(SessionLockState.lockedReason)
-                break
-            }
-            let step = await runner.run(definition)
-            summary.record(step.line)
-            if let reading = step.network {
-                summary.recordNetwork(reading, after: step.line.id)
-            }
-            console.line(step.line.text)
-            if let reason = step.abortReason {
+            let result: CheckResumer.Result
+            do {
+                result = try await resumer.run(definition)
+            } catch {
+                let reason = (error is CancellationError) ? "cancelled by a signal" : error.localizedDescription
+                console.error("run stops at \(definition.id): \(reason)")
                 summary.abort(reason)
                 break
             }
-            if await !freshStart(starter, after: step, isLast: index == checks.count - 1, &summary) {
+            if !record(result, checks: checks, at: index, &summary) {
+                break
+            }
+            if await !freshStart(starter, after: result.step, isLast: index == checks.count - 1, &summary) {
                 break
             }
         }
         summary.focusTakes = regainer.focusTakes
         return summary
+    }
+
+    /// Records the step (and, after a lock pause past its limit, the remaining checks as NOT RUN with its reason);
+    /// `false` when the run stops: a socket of the copy (exit 4), an abort, or that lock limit.
+    private func record(
+        _ result: CheckResumer.Result,
+        checks: [CheckDefinition],
+        at index: Int,
+        _ summary: inout RunSummary
+    ) -> Bool {
+        let step = result.step
+        summary.record(step.line)
+        if let reading = step.network {
+            summary.recordNetwork(reading, after: step.line.id)
+        }
+        console.line(step.line.text)
+        if let violation = step.networkViolation {
+            console.error("run stops: \(violation)")
+            summary.stopForNetwork(violation)
+            return false
+        }
+        if let reason = step.abortReason {
+            summary.abort(reason)
+            return false
+        }
+        guard let stop = result.stopReason else { return true }
+        for definition in checks.dropFirst(index + 1) {
+            summary.record(ResultLine(
+                id: definition.id, title: definition.title, outcome: .notRun(stop), screenshotPath: nil,
+                manualParts: definition.manualParts
+            ))
+        }
+        return false
     }
 
     /// The clean start after a broken check; `false` (the run stops, the reason recorded) when it fails.

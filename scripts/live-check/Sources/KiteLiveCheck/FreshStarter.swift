@@ -23,15 +23,38 @@ struct FreshStarter {
             hasReactivationLeft: regainer.hasReactivationLeft
         )
         guard case let .relaunch(activates, usesReactivation) = decision else { return false }
+        try await relaunch(
+            activates: activates,
+            usesReactivation: usesReactivation,
+            after: step.line.id,
+            label: step.line.outcome.status
+        )
+        return true
+    }
+
+    /// Before a check interrupted by a lock or a focus loss runs again from its start (`CheckResumer`): the same clean
+    /// start as after a broken check.
+    func restartForResume(of id: String) async throws {
+        let decision = FreshStartPolicy.decide(
+            after: .fail("interrupted"),
+            isLastCheck: false,
+            runStops: false,
+            copyWasFrontmost: context.identity.isCopy(bundleID: context.gate.frontmostBundleID),
+            hasReactivationLeft: regainer.hasReactivationLeft
+        )
+        guard case let .relaunch(activates, usesReactivation) = decision else { return }
+        try await relaunch(activates: activates, usesReactivation: usesReactivation, after: id, label: "interrupted")
+    }
+
+    private func relaunch(activates: Bool, usesReactivation: Bool, after id: String, label: String) async throws {
         let activating = activates && (!usesReactivation || regainer.useReactivationForRelaunch())
         let how = switch (activating, usesReactivation) {
         case (true, true): "activating it uses re-activation \(regainer.reactivations) of \(Limits.maxReactivations)"
         case (true, false): "the copy was frontmost: no re-activation used"
         case (false, _): "no re-activation left: launched without activating"
         }
-        console.line("fresh relaunch after \(step.line.id) (\(step.line.outcome.status)); \(how)")
+        console.line("fresh relaunch after \(id) (\(label)); \(how)")
         try await CopyCleaner(paths: context.paths, tools: context.tools, console: console).cleanStaleState()
         try await context.relaunch(activates: activating)
-        return true
     }
 }

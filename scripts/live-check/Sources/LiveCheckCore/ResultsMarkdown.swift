@@ -13,8 +13,8 @@ public enum ResultsMarkdown {
     public static let notRunHeading = "## Not run"
     public static let none = "- none"
     public static let networkHeading = "## Network"
-    public static let networkNote = "Internet sockets of the copy's PID after each check (`lsof -nP -a -p <pid> -i`); "
-        + "listed for review, they fail no check by themselves."
+    public static let networkNote = "Internet sockets of the copy's process tree (`lsof -nP -a -p <pids> -i`) after "
+        + "each check and during it; any socket stops the run at once (exit 4), unreadable samples are listed."
 
     static func network(_ findings: [NetworkFinding]) -> [String] {
         findings.isEmpty ? [none] : findings.map(\.markdown)
@@ -57,6 +57,7 @@ public enum ResultsMarkdown {
         case .checkFailed: "at least one check failed"
         case .aborted: "the run was aborted"
         case .setupError: "setup error"
+        case .networkUsed: "the copy's process tree opened an internet socket; the run stopped"
         }
     }
 

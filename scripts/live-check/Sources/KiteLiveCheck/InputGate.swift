@@ -4,7 +4,8 @@ import Foundation
 import LiveCheckCore
 
 /// The ONLY way the harness sends input to anything. Before every single event it asks `FocusGuard` whether the
-/// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise. Key and mouse events are posted to the copy's
+/// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise (`.screenLocked`, no loss counted, while the
+/// screen is locked). Key and mouse events are posted to the copy's
 /// PID (`postToPid`), never globally; Accessibility actions only on elements of the copy's PID. No other file may call
 /// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
 @MainActor
@@ -154,6 +155,10 @@ final class InputGate {
     }
 
     private func checkFocus() throws {
+        guard SessionReader.current().isUsable else {
+            console.line("input refused: \(SessionLockState.lockedReason)")
+            throw InputGateError.screenLocked
+        }
         switch focusGuard.evaluate(frontmostBundleID: frontmost.frontmostBundleID) {
         case .proceed:
             return

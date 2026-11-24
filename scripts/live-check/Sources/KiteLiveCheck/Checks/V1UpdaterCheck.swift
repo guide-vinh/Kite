@@ -3,31 +3,32 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// V1.updater: the Release copy's updater is inert as the app source defines it (`AppEnvironment+Updates`: no updater
-/// without both `SUFeedURL` and `SUPublicEDKey`; `UpdateCommands`: Check for Updates… then disabled;
-/// `UpdatesSettingsSection`: the switch's hint says updates are off in this build). (1) Info.plist: feed present, key
-/// absent or empty (presence only). (2) Network sample once the copy is `Timing.updaterLaunchQuiet` old. (3) The app
-/// menu item read by AX: it must exist and be disabled; an enabled item is the failure and is never pressed (it would
-/// make a network call). (4) Network sample. (5) Settings > General: the switch is found, its value and enabled
-/// state are reported, and the inert hint shows (not the running updater's). (6) Network sample at the end. Any
-/// socket fails the check.
+/// V1.updater (brief LC2-p5 item 3): the Release copy has its updater, and the harness turned its automatic checks off.
+/// (1) Info.plist: `SUFeedURL` and `SUPublicEDKey` present (presence only; `AppEnvironment+Updates` starts the updater
+/// with both). (2) Sparkle off, read back from the copy's Info.plist and preferences domain (`UpdaterOffReading`:
+/// `SUEnableAutomaticChecks` and `SUAutomaticallyUpdate` NO, Kite's `updates.checksAutomatically` false). (3) No
+/// internet socket of the copy's process tree once it is `Timing.updaterLaunchQuiet` old. (4) The app menu's Check for
+/// Updates… exists, read by AX and never pressed (pressing it would make a network call); its enabled state is
+/// reported. (5) No socket after the menu read and at the end. Any socket also stops the run (`NetworkAssert`).
 struct V1UpdaterCheck: Check {
     let id = "V1.updater"
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         var verdict = TerminalVerdict()
-        let plist = V1UpdaterPlist(infoDictionary: PlistReader.dictionary(at: context.paths.copyInfoPlist) ?? [:])
-        verdict.require(plist.isInert, "Info.plist: feed URL present, public key absent or empty", seen: plist.summary)
+        let info = PlistReader.dictionary(at: context.paths.copyInfoPlist) ?? [:]
+        let plist = V1UpdaterPlist(infoDictionary: info)
+        verdict.require(plist.hasUpdater, "Info.plist: feed URL and public key present", seen: plist.summary)
+        let off = try await CopyUpdaterSeeder(paths: context.paths, tools: context.tools, console: context.console)
+            .read()
+        verdict.require(off.isOff, "Sparkle's automatic checks and updates off in the copy", seen: off.summary)
         try await waitForLaunchQuiet(context)
         await requireNoSocket(context, "\(Timing.updaterLaunchQuiet) after launch", &verdict)
-        let menuEnabled = readMenuItem(context, &verdict)
+        readMenuItem(context, &verdict)
         await requireNoSocket(context, "after the menu read", &verdict)
-        if menuEnabled != true {
-            try await readSettings(context, &verdict)
-        } else {
-            verdict.note("Settings not opened: the menu item was already enabled")
-        }
         await requireNoSocket(context, "at the end", &verdict)
+        let lines = ["Info.plist: \(plist.summary)"] + off.plistLines + off.defaultsLines + verdict.evidence
+            + verdict.failures.map { "FAILED: \($0)" }
+        verdict.note("readout \(L2Evidence(context: context).readout(lines))")
         return verdict.outcome
     }
 
@@ -49,48 +50,20 @@ struct V1UpdaterCheck: Check {
         let reading = await NetworkProbe(tools: context.tools).sample(pid: context.pid)
         verdict.require(
             !reading.hasSockets && !reading.isUnreadable,
-            "no internet socket of pid \(context.pid) \(when)", seen: reading.summary
+            "no internet socket of the copy's process tree \(when)", seen: reading.summary
         )
     }
 
-    /// Reads the app menu's Check for Updates… (never pressed). Returns its `AXEnabled`, `nil` when absent/unread.
+    /// Reads the app menu's Check for Updates… (never pressed): it must exist; `AXEnabled` is reported.
     @MainActor
-    private func readMenuItem(_ context: CheckContext, _ verdict: inout TerminalVerdict) -> Bool? {
+    private func readMenuItem(_ context: CheckContext, _ verdict: inout TerminalVerdict) {
         let path = [context.identity.bundleName, V1UpdaterLabels.checkForUpdatesItem]
+        let shown = path.joined(separator: " > ")
         guard let item = AXSearch.menuItem(path: path, in: context.app) else {
-            verdict.require(false, "the menu item \(path.joined(separator: " > ")) exists", seen: "not found")
-            return nil
+            verdict.require(false, "the menu item \(shown) exists (read by AX, not pressed)", seen: "not found")
+            return
         }
-        let enabled = item.isEnabled
-        verdict.require(
-            enabled == false,
-            "\(path.joined(separator: " > ")) is disabled (read by AX, not pressed)",
-            seen: "AXEnabled \(enabled.map(String.init) ?? "unreadable")"
-        )
-        return enabled
-    }
-
-    @MainActor
-    private func readSettings(_ context: CheckContext, _ verdict: inout TerminalVerdict) async throws {
-        let driver = TerminalDriver(context: context)
-        let window = try await driver.openSettings()
-        let query = AXQuery(role: kAXCheckBoxRole, label: V1UpdaterLabels.automaticSwitch)
-        let toggle = try await driver.showTab(TerminalLabels.generalTab, in: window, ready: query)
-        _ = await context.screenshot(windowTitle: window.title)
-        let texts = TerminalAX.texts(under: window)
-        let hint = texts.first { text in
-            text.contains(V1UpdaterLabels.unavailableHint) || text.contains(V1UpdaterLabels.availableHint)
-        }
-        verdict.require(
-            V1UpdaterLabels.showsInertHint(texts),
-            "Settings > General \"\(V1UpdaterLabels.automaticSwitch)\" says updates are off in this build",
-            seen: hint ?? "no updates hint"
-        )
-        verdict.note(
-            "switch value \(toggle.valueText ?? "unreadable"), AXEnabled "
-                + "\(toggle.isEnabled.map(String.init) ?? "unreadable") (reported, not judged: the app keeps the "
-                + "setting without an updater)"
-        )
-        try await driver.closeSettings()
+        verdict.require(true, "the menu item \(shown) exists (read by AX, not pressed)", seen: "found")
+        verdict.note("\(shown) AXEnabled \(item.isEnabled.map(String.init) ?? "unreadable") (reported, not pressed)")
     }
 }
