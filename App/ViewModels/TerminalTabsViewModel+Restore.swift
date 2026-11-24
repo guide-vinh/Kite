@@ -136,7 +136,7 @@ extension TerminalTabsViewModel {
         let entries = Array(record.tabs.prefix(Limits.maxRestoredTerminalTabs))
         for entry in entries {
             let folder = await existingFolder(entry.folder, memory: memory)
-            let tab = TerminalTab(workingDirectory: folder)
+            let tab = makeTab(workingDirectory: folder)
             tab.lastKnownFolder = folder
             tab.rename(to: entry.customName ?? "")
             tab.claudeSessionName = entry.claudeSessionName

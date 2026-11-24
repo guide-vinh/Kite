@@ -3,20 +3,9 @@ import Foundation
 
 /// Waiting for the login-shell environment (`activate()`).
 extension TerminalTabsViewModel {
-    /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first.
+    /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first
+    /// (`KiteTerminalHost.shellEnvironment()`, which every tab's surface shares).
     func waitForEnvironment() async -> ShellEnvironment? {
-        while !Task.isCancelled {
-            if let environment {
-                return environment
-            }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking {
-                    _ = environment
-                } onChange: {
-                    continuation.resume()
-                }
-            }
-        }
-        return nil
+        await host.shellEnvironment()
     }
 }

@@ -144,8 +144,9 @@ final class AppEnvironment {
         let openProjects = OpenProjectsLookup()
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
-            attention: notifications.center, secureInput: secureInput, scrollback: Self.terminalScrollbackStore(
+            appearance: appearance, searchEverywhere: searchContext, logger: logger, loggerSubsystem: subsystem,
+            settingsErrors: settingsErrors, attention: notifications.center, secureInput: secureInput,
+            scrollback: Self.terminalScrollbackStore(
                 bundle: bundle,
                 isUnderTest: isUnderTest,
                 logger: logger

@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import TerminalUI
 
 /// The scrollback keys of the focused terminal (KX-03): ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End move the view of the tab whose
 /// terminal view has keyboard focus, never a tab behind another view. The session moves its own view; nothing is sent
@@ -17,7 +18,7 @@ extension TerminalTabsViewModel {
     /// focused terminal).
     @discardableResult
     func moveFocusedViewport(_ move: TerminalScrollbackMove) -> Bool {
-        focusedTab?.session?.moveViewport(move) ?? false
+        focusedTab?.surface.perform(.moveViewport(move)) ?? false
     }
 
     /// Keeps `tab.canMoveViewport` in step with `session` after each chunk of output (the alternate screen is entered

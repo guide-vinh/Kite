@@ -3,6 +3,7 @@ import CoreKit
 import Foundation
 import Observation
 import os
+import TerminalUI
 
 /// The terminal panel of one workspace: its tabs, the selected tab and keyboard focus.
 ///
@@ -37,9 +38,11 @@ final class TerminalTabsViewModel {
     /// from it too.
     @ObservationIgnored let appearance: AppearanceSettingsViewModel
 
-    @ObservationIgnored private let loader: ShellEnvironmentLoader
-    @ObservationIgnored private let sessionProvider: any TerminalSessionProvider
-    @ObservationIgnored private let configurationFactory: TerminalConfigurationFactory
+    @ObservationIgnored let sessionProvider: any TerminalSessionProvider
+    /// Kite as the host of every tab's `TerminalSurface` (`+Surface`).
+    @ObservationIgnored let host: KiteTerminalHost
+    /// The logger subsystem of the surfaces' configuration.
+    @ObservationIgnored let loggerSubsystem: String
     @ObservationIgnored let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let aiSession: AISessionServices
@@ -94,18 +97,24 @@ final class TerminalTabsViewModel {
         aiSession: AISessionServices,
         memory: TerminalTabsMemory? = nil,
         newTabPlacement: TerminalNewTabPlacement? = nil,
-        shellIntegration: @escaping @MainActor () -> Result<ShellIntegrationSetup, ShellIntegrationError>? = { nil }
+        shellIntegration: @escaping @MainActor () -> Result<ShellIntegrationSetup, ShellIntegrationError>? = { nil },
+        loggerSubsystem: String = ProcessInfo.processInfo.processName
     ) {
-        self.loader = loader
         self.memory = memory
         self.newTabPlacement = newTabPlacement
         self.projectRoot = projectRoot
         self.sessionProvider = sessionProvider
         self.appearance = appearance
-        appearanceSync = TerminalAppearanceSync(appearance: appearance)
-        configurationFactory = TerminalConfigurationFactory(
-            appearance: appearance, projectRoot: projectRoot, shellIntegration: shellIntegration
+        let appearanceSync = TerminalAppearanceSync(appearance: appearance)
+        self.appearanceSync = appearanceSync
+        host = KiteTerminalHost(
+            loader: loader, appearanceSettings: appearance, appearanceSync: appearanceSync,
+            configurationFactory: TerminalConfigurationFactory(
+                appearance: appearance, projectRoot: projectRoot, shellIntegration: shellIntegration
+            ),
+            settings: aiSession.settings
         )
+        self.loggerSubsystem = loggerSubsystem
         self.logger = logger
         self.aiSession = aiSession
         appearanceSync.sessions = { [weak self] in
@@ -116,10 +125,7 @@ final class TerminalTabsViewModel {
 
     /// The resolved environment, or `nil` while it is still loading.
     var environment: ShellEnvironment? {
-        guard case let .ready(environment) = loader.state else {
-            return nil
-        }
-        return environment
+        host.readyEnvironment
     }
 
     /// Shown when the environment is the app's own one because the login shell could not be captured.
@@ -147,7 +153,7 @@ final class TerminalTabsViewModel {
         guard let environment, !isClosed else {
             return false
         }
-        let tab = TerminalTab(workingDirectory: workingDirectory)
+        let tab = makeTab(workingDirectory: workingDirectory)
         tabs.append(tab)
         selectedTabID = tab.id
         updateViewedTab()
@@ -185,7 +191,7 @@ final class TerminalTabsViewModel {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else {
             return
         }
-        tabs[index].session?.terminate()
+        tabs[index].surface.terminate()
         forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         tabs.remove(at: index)
         agentHooks.attention?.tabClosed(id)
@@ -214,7 +220,7 @@ final class TerminalTabsViewModel {
         guard let environment, !isClosed, let tab = tabs.first(where: { $0.id == id }) else {
             return
         }
-        tab.session?.terminate()
+        tab.surface.terminate()
         launch(in: tab, environment: environment)
         checkSecretPromptNow()
     }
@@ -244,7 +250,7 @@ final class TerminalTabsViewModel {
         isClosed = true
         appearanceSync.stop()
         for tab in tabs {
-            tab.session?.terminate()
+            tab.surface.terminate()
             agentHooks.attention?.tabClosed(tab.id)
         }
         tabs = []
@@ -252,45 +258,5 @@ final class TerminalTabsViewModel {
         selectedTabID = nil
         focusedTabID = nil
         checkSecretPromptNow()
-    }
-
-    // MARK: Private
-
-    private func launch(in tab: TerminalTab, environment: ShellEnvironment, startupCommand: String? = nil) {
-        guard environment.shell != nil else {
-            logger.error("No usable login shell; the terminal tab shows an error")
-            tab.fail(with: .start(.noUsableShell))
-            return
-        }
-        let session = sessionProvider.makeSession(configuration: configurationFactory.configuration(
-            for: environment,
-            theme: theme,
-            workingDirectory: tab.workingDirectory,
-            startupCommand: startupCommand,
-            restoredScrollback: tab.takeRestoredScrollback()
-        ))
-        guard let view = session.view as? NSView else {
-            logger.error("Terminal session view is not an NSView; not starting it")
-            tab.fail(with: .unsupportedView)
-            return
-        }
-        let sessionID = session.id
-        session.onExit = { [weak tab] status in
-            tab?.sessionDidExit(sessionID: sessionID, status: status)
-        }
-        wireBell(of: session, in: tab)
-        commandRecorder?.observe(session)
-        wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
-        wireAgentState(of: session, in: tab) // Chains the bell, input, command and exit callbacks.
-        wireViewportMovability(of: session, in: tab) // After the agent state, which sets `onAgentSignal`.
-        wireSecretPrompt(of: session, in: tab) // Chains the input, output and exit callbacks.
-        tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
-        do {
-            try session.start()
-        } catch {
-            // Only the error's case, never its text: that can hold a folder or shell name (SEC-05).
-            logger.error("Terminal session failed to start: \(error.logLabel, privacy: .public)")
-            tab.fail(with: .start(error))
-        }
     }
 }

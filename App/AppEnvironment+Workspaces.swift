@@ -17,6 +17,7 @@ extension AppEnvironment {
         appearance: AppearanceSettingsViewModel,
         searchEverywhere: SearchEverywhereContext,
         logger: Logger,
+        loggerSubsystem: String,
         settingsErrors: SettingsErrorCenter,
         attention: TerminalAttentionCenter,
         secureInput: TerminalSecureInputCoordinator,
@@ -40,7 +41,8 @@ extension AppEnvironment {
                     newTabPlacement: .live(store: store),
                     shellIntegration: {
                         store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
-                    }
+                    },
+                    loggerSubsystem: loggerSubsystem
                 ), to: attention, secureInput: secureInput),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors

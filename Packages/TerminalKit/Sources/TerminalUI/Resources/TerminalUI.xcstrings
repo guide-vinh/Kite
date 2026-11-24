@@ -68,6 +68,74 @@
           }
         }
       }
+    },
+    "terminal.surface.defaultTitle" : {
+      "comment" : "Title of a terminal that has no running shell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "terminal.surface.error.title" : {
+      "comment" : "Title shown in a terminal whose shell could not be started.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal không khả dụng"
+          }
+        }
+      }
+    },
+    "terminal.surface.restart" : {
+      "comment" : "Button that starts a new shell in a terminal whose shell has ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khởi động lại"
+          }
+        }
+      }
+    },
+    "terminal.surface.retry" : {
+      "comment" : "Button that tries again to start the shell in a terminal that failed to start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
