@@ -34,6 +34,8 @@ struct GitCommandRunner: Sendable {
     /// device). A non-zero exit is returned, not thrown. `outputLimit` bounds the stdout bytes held (`nil`: none), see
     /// `ProcessRunner.run(...outputLimit:)`. `readOnly: false` marks a command that writes (no `GIT_OPTIONAL_LOCKS=0`,
     /// see `GitEnvironment`); `literalPathspecs` adds `literalPathspecsOption` before the subcommand.
+    /// `extraEnvironment` is merged on top of `GitEnvironment.variables` (e.g. `GIT_INDEX_FILE` for a snapshot's
+    /// private index).
     /// - Throws: `.gitNotFound` (the runner is not called) or `.processFailed`.
     func run(
         _ subcommand: String,
@@ -43,7 +45,8 @@ struct GitCommandRunner: Sendable {
         timeout: Duration,
         outputLimit: Int? = nil,
         readOnly: Bool = true,
-        literalPathspecs: Bool = false
+        literalPathspecs: Bool = false,
+        extraEnvironment: [String: String] = [:]
     ) async throws(GitError) -> ProcessResult {
         guard let git = locator.locate(Self.executableName, in: environment) else {
             logger.error("git executable not found on PATH")
@@ -54,7 +57,8 @@ struct GitCommandRunner: Sendable {
             result = try await runner.run(
                 executable: git,
                 arguments: Self.arguments(subcommand, arguments, literalPathspecs: literalPathspecs),
-                environment: GitEnvironment.variables(from: environment, readOnly: readOnly),
+                environment: GitEnvironment.variables(from: environment, readOnly: readOnly)
+                    .merging(extraEnvironment) { _, extra in extra },
                 currentDirectory: directory,
                 standardInput: standardInput,
                 timeout: timeout,

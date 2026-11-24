@@ -81,6 +81,19 @@ struct GitTestSandbox {
         )
     }
 
+    /// Temporary index folders go to `snapshotTemporaryBase`, so tests can check that none is left behind.
+    func makeSnapshotService(limits: GitSnapshotLimits = .standard) -> CLIGitSnapshotService {
+        CLIGitSnapshotService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem), limits: limits,
+            temporaryBase: snapshotTemporaryBase
+        )
+    }
+
+    var snapshotTemporaryBase: URL {
+        directory.appendingPathComponent("snapshot-temp", isDirectory: true)
+    }
+
     func makeIndexService() -> CLIGitIndexService {
         CLIGitIndexService(
             runner: runner, locator: PathExecutableLocator(), environment: environment,

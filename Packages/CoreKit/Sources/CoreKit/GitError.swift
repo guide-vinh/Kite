@@ -35,6 +35,11 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
     case switchFailedAfterStash
     /// A path that is not valid UTF-8 would have to be passed on git's command line.
     case unsupportedPath
+    /// A session snapshot was refused: the untracked, not ignored files to record exceed the snapshot limits
+    /// (`fileCount` files, `totalBytes` bytes, counting only files below the per-file limit).
+    case snapshotTooLarge(fileCount: Int, totalBytes: Int64)
+    /// The private temporary index for a session snapshot could not be created or seeded.
+    case snapshotStorageFailed
 
     public var errorDescription: String? {
         localizedMessage(bundle: .module)
@@ -88,6 +93,10 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
             String(localized: "git.error.switchFailedAfterStash", table: "GitErrors", bundle: bundle)
         case .unsupportedPath:
             String(localized: "git.error.unsupportedPath", table: "GitErrors", bundle: bundle)
+        case let .snapshotTooLarge(fileCount, _):
+            String(localized: "git.error.snapshotTooLarge \(fileCount)", table: "GitErrors", bundle: bundle)
+        case .snapshotStorageFailed:
+            String(localized: "git.error.snapshotStorageFailed", table: "GitErrors", bundle: bundle)
         case .notARepository, .parseFailed, .commandFailed, .gitNotFound, .processFailed:
             // Unreachable: `localizedMessage(bundle:)` handles these before calling here. Reuse the parse message
             // rather than trapping.
