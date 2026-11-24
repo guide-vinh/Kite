@@ -13,7 +13,7 @@ struct TerminalPillMeasure {
     /// The pills' title point size (`SidebarTypography.pillTitlePointSize`).
     let titlePointSize: CGFloat
     /// The glyphs' widths, looked up once per measure.
-    private let sparkleWidth: CGFloat
+    private let agentWidths: [TerminalAgentKind: CGFloat]
     private let exitedWidth: CGFloat
     private let bellWidth: CGFloat
     private let lockWidth: CGFloat
@@ -26,7 +26,9 @@ struct TerminalPillMeasure {
         self.titlePointSize = titlePointSize
         let weight = NSFont.Weight.medium
         titleFont = NSFont.systemFont(ofSize: titlePointSize, weight: weight)
-        sparkleWidth = Self.glyphWidth(SymbolName.claudeSparkle, token: Typography.terminalPillClaude, scale: scale)
+        agentWidths = Dictionary(uniqueKeysWithValues: TerminalAgentKind.allCases.map { agent in
+            (agent, Self.agentMarkWidth(agent, scale: scale))
+        })
         exitedWidth = Self.glyphWidth(SymbolName.exited, pointSize: titlePointSize, weight: weight)
         bellWidth = Self.glyphWidth(SymbolName.terminalBell, token: Typography.terminalPillClaude, scale: scale)
         lockWidth = Self.glyphWidth(SymbolName.terminalSecureInput, token: Typography.terminalPillClaude, scale: scale)
@@ -67,13 +69,19 @@ struct TerminalPillMeasure {
         switch mark {
         case .none: nil
         case .running: scale.length(Layout.terminalPillDotSize)
-        case .claude: sparkleWidth
+        case let .agent(agent): agentWidths[agent]
         case .exited: exitedWidth
         }
     }
 
     private func textWidth(_ text: String) -> CGFloat {
         ceil((text as NSString).size(withAttributes: [.font: titleFont]).width)
+    }
+
+    /// The width of `agent`'s mark at `scale`. The pill draws the mark in a frame this wide, so the measure and the
+    /// drawing agree: SwiftUI lays the code glyph out up to 1 pt wider than its symbol image (POL2).
+    static func agentMarkWidth(_ agent: TerminalAgentKind, scale: UIScale) -> CGFloat {
+        glyphWidth(agent.markSymbol, token: Typography.terminalPillClaude, scale: scale)
     }
 
     private static func glyphWidth(_ symbol: String, token: FontToken, scale: UIScale) -> CGFloat {

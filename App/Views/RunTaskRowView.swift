@@ -3,12 +3,15 @@ import SwiftUI
 
 /// One task of the Run segment (step 47, FR-RUN-05): the group's glyph, the task's name (primary) and its description
 /// or command line (secondary, cut at its end), and the Run button at the trailing end while the pointer is over the
-/// row or the row is the focused selection. The full command line is the row's help.
+/// row or the row is the focused selection. The full command line is the row's help. Its accessibility press (AXPress,
+/// VoiceOver's VO-Space) does what a click does, `select`; Run stays a named action (POL2).
 struct RunTaskRowView: View {
     let task: ProjectTask
     /// The row is selected in the focused list: the Run button shows without a pointer.
     let showsButton: Bool
     let canRun: Bool
+    /// What a click on the row does: selects it (the list's selection); also the row's accessibility press.
+    let select: @MainActor () -> Void
     let run: @MainActor () -> Void
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -49,6 +52,7 @@ struct RunTaskRowView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: task.name))
         .accessibilityValue(Text(verbatim: task.detail ?? task.commandLine))
+        .accessibilityAction(.default) { select() }
         .accessibilityActions {
             Button(RunText.runHelp(task, bundle: bundle, locale: locale), action: run)
         }

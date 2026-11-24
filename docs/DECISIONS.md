@@ -1833,3 +1833,51 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   override in the app (rejected for LC2: app change outside scope; candidate for a later step).
 - **Consequences:** FR-TERM-90 and the FR-TERM-89 facts stay covered by unit tests only until the app gets a test
   override; the live run needs a fresh `make release-build` (build/release/Kite.app is build 3, Nov 10).
+
+## 2026-11-24 — POL2: Codex pill mark, Run rows answer the accessibility press (Peer, PO full authority 2026-11-24)
+- **The terminal pill shows each agent's own mark.**
+  - *Context:* POL1 gave Codex rows in the menu bar their own glyph, but the terminal pill still drew Claude Code's
+    sparkle for every agent (`TerminalPillMark.claude` stood for any agent).
+  - *Decision:* `TerminalPillMark.agent(TerminalAgentKind)` replaces `.claude`. One source for both places:
+    `TerminalAgentKind.markSymbol` (`SymbolName.claudeSparkle`, `SymbolName.codexMark`, renamed from
+    `menuBarCodex`) and `Palette.agentMark` (`ClaudeBadge` for Claude Code, `SecondaryLabel` for Codex). The pill
+    draws the agent glyph in a frame of the measured width (`TerminalPillMeasure.agentMarkWidth`): SwiftUI lays the
+    code glyph out up to 1 pt wider than its symbol image, and the pill measure must cover the drawn pill.
+  - *Alternatives considered:* a `.codex` case beside `.claude`. Rejected: a third agent would need a third case and
+    a third copy of the symbol choice. A Custom agent mark. Rejected: a Custom command is no agent Kite knows (no
+    process rule finds it), so its pill keeps the running dot, which is already its own mark and borrows nothing.
+  - *Consequences:* Codex pills are a few points wider than Claude Code pills (the code glyph is wider). Claude
+    Code pills can change by at most 1 pt (the frame is the symbol image's rounded width).
+- **The project rail shows the running agent's own mark** (Supervisor's follow-up, same defect class).
+  - *Context:* the rail drew the Claude sparkle for a project whose only agent was Codex: the tile's disc, the
+    expanded row's glyph and the hover hint's line (their labels already said Codex).
+  - *Decision:* all three take `TerminalAgentKind.markSymbol` and `Palette.agentMark` for the project's agent. The
+    tile's Codex disc is `SecondaryLabel` with the code glyph in the shell colour (`Palette.agentBadgeGlyph`, reads
+    as cut out in light and dark; decorative like the white sparkle), fitted into a 9 pt box
+    (`Layout.projectRailAgentGlyphBox`); the disc is held to 3:1 on every rail surface (new contrast pair). The hint's
+    agent glyph is fitted into its 13 pt box, as the expanded row draws it. With Claude Code and Codex both running,
+    the project's agent stays Claude Code (`ProjectTerminalStatus`'s existing rule, the same as a tab's
+    `TerminalAgentKind.detect`), so the sparkle shows and the hint says "Claude running".
+  - *Alternatives considered:* both marks side by side when both run. Rejected: the tile has one agent slot, the
+    row's glyph strip would grow, and the hint's line would need a new combined string; one agent per project keeps
+    one rule everywhere. Codex's disc in `ClaudeBadge` orange. Rejected: orange is Claude Code's colour.
+  - *Consequences:* a Codex-only project reads as Codex everywhere in the rail and the switcher (which draws the
+    row's glyphs); a mixed project reads as Claude Code, as before.
+- **Run rows answer the accessibility press as a click does.**
+  - *Context:* the LC2 harness found that Problems rows had no press action, so VoiceOver users could not open a
+    problem. Task rows had only the named Run action.
+  - *Decision:* a problem row's default accessibility action opens it (`RunPanelViewModel.open`, the click's route).
+    A task row's selects it, as a click does. Running stays the named "Run" action and Return, so a VO-Space never
+    starts a task by surprise. Labels are unchanged.
+  - *Alternatives considered:* the task row's press runs the task (as Return and a double click do). Rejected: a
+    click does not run it, and running is a side effect the user should ask for by name.
+  - *Consequences:* SwiftUI now reports both rows with the button role. The hosted test
+    `RunPanelAccessibilityPressTests` presses the real AX elements; it fails without the change.
+
+## 2026-11-24 — LC2 Phase 2: live run go
+- **Who:** Supervisor (PO full authority 2026-11-24), recorded by the LC2 Lead.
+- **Context:** LC2 Phase 1 ready (54 checks, stubs, dry-run OK); main 21cd1595 (POL2) fixes the Codex pill.
+- **Decision:** run the full list on the renamed copy `com.kite.app.agentcheck` of a fresh `make release-build`, after
+  the screen unlocks, under both heavy slots; a lock mid-run stops it, one re-wait.
+- **Alternatives considered:** waiting for more app fixes first (rejected: the run is what finds them).
+- **Consequences:** every FAIL becomes a defect item in `docs/slp/reports/LC2.md`.

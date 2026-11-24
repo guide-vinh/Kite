@@ -9,11 +9,13 @@ extension ProjectRailGlyph {
         case symbol(String)
     }
 
-    var mark: Mark {
+    /// The glyph's mark; the agent glyph is `agent`'s own (`TerminalAgentKind.markSymbol`, POL2; Claude Code's sparkle
+    /// when `nil`).
+    func mark(agent: TerminalAgentKind? = nil) -> Mark {
         switch self {
         case .dirty: .dot(Layout.projectRailRowDirtyDotSize)
         case .terminal: .dot(Layout.projectRailTerminalBadgeSize)
-        case .claude: .symbol(SymbolName.claudeSparkle)
+        case .claude: .symbol((agent ?? .claude).markSymbol)
         case .bell: .symbol(SymbolName.terminalBell)
         }
     }

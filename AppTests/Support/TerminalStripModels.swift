@@ -16,7 +16,7 @@ enum TerminalStripModels {
                 of: tab, mark: TerminalPillMark.resolve(
                     hasExited: tab.hasExited,
                     isRunning: tab.isRunning,
-                    isClaude: false
+                    agent: nil
                 )
             )
         }

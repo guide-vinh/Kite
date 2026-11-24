@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A tile's status badges over its avatar (project rail spec §1), told apart by position, size and glyph: Claude
-/// running top-right (14 pt `ClaudeBadge` disc with a white sparkle), terminal running bottom-right (9 pt
+/// A tile's status badges over its avatar (project rail spec §1), told apart by position, size and glyph: an agent
+/// running top-right (14 pt disc: `ClaudeBadge` with a white sparkle for Claude Code, `SecondaryLabel` with the code
+/// glyph cut out for Codex, POL2), terminal running bottom-right (9 pt
 /// `RunningIndicator` dot), uncommitted changes bottom-left (8 pt `RailDirty` dot), a terminal bell not looked at yet
 /// top-left (8 pt accent dot, the colour of the tab's bell mark; brief 42c). Only the discs: their 2 pt rings
 /// are holes in the avatar (`ProjectRailAvatarView.cutouts`). Not accessibility elements: the tile's value says the
@@ -29,17 +30,38 @@ struct ProjectRailBadgesView: View {
             .frame(width: badge.diameter(at: scale), height: badge.diameter(at: scale))
             .overlay {
                 if badge.kind == .claude {
-                    Image(systemName: SymbolName.claudeSparkle)
-                        .uiFont(Typography.railClaudeGlyph)
-                        .foregroundStyle(palette.onSelection) // White in every theme: the disc carries the contrast.
+                    agentGlyph
                 }
             }
+    }
+
+    /// The running agent (Claude Code when both run, as the rail's detection decides).
+    private var agent: TerminalAgentKind {
+        item.agent ?? .claude
+    }
+
+    /// The agent's own glyph in its disc (POL2): Claude Code's sparkle at its point size; Codex's wide code glyph
+    /// fitted into the disc's glyph box. Decorative: the disc carries the contrast.
+    @ViewBuilder private var agentGlyph: some View {
+        switch agent {
+        case .claude:
+            Image(systemName: agent.markSymbol)
+                .uiFont(Typography.railClaudeGlyph)
+                .foregroundStyle(palette.agentBadgeGlyph(agent))
+        case .codex:
+            Image(systemName: agent.markSymbol)
+                .resizable()
+                .scaledToFit()
+                .fontWeight(.bold)
+                .foregroundStyle(palette.agentBadgeGlyph(agent))
+                .frame(width: scale.length(Layout.projectRailAgentGlyphBox))
+        }
     }
 
     private func fill(_ kind: ProjectRailBadge.Kind) -> Color {
         switch kind {
         case .claude:
-            palette.claudeBadge
+            palette.agentMark(agent)
         case .terminal:
             palette.runningIndicator
         case .dirty:

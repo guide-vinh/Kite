@@ -2,7 +2,9 @@ import SwiftUI
 
 /// An expanded row's trailing status glyphs (spec §1, render 03), 13 pt and 6 pt apart, in this order: the dirty dot
 /// (`RailDirty`, 8 pt), the terminal dot (`RunningIndicator`, 9 pt: the tile's badge, so one state has one symbol in
-/// the tile, its hint and this row, UX2-15), the Claude sparkle (`ClaudeBadge`), the terminal bell not looked at yet
+/// the tile, its hint and this row, UX2-15), the running agent's own glyph (`Palette.agentMark`: Claude Code's sparkle
+/// in `ClaudeBadge`, Codex's code glyph, POL2), the
+/// terminal bell not looked at yet
 /// (`AccentText`, the tab's bell mark; the collapsed tile's top-left badge, brief 42 Peer 4); only the ones that
 /// apply (`ProjectRailGlyph`). Each has a tooltip saying what it means. Not accessibility elements: the row's value
 /// says the same. `onSelection` paints them all `OnSelection` for a selected plate (project switcher spec §2: the
@@ -29,7 +31,7 @@ struct ProjectRailRowGlyphs: View {
 
     /// The kind's mark (`ProjectRailGlyph.mark`: the tile's dots, else a symbol) in the kind's colour.
     @ViewBuilder private func glyph(_ kind: ProjectRailGlyph) -> some View {
-        switch kind.mark {
+        switch kind.mark(agent: item.agent) {
         case let .dot(size):
             dot(size, fill: tint(kind), isHollowOnSelection: kind == .terminal)
         case let .symbol(name):
@@ -41,7 +43,7 @@ struct ProjectRailRowGlyphs: View {
         switch kind {
         case .dirty: palette.railDirty
         case .terminal: palette.runningIndicator
-        case .claude: palette.claudeBadge
+        case .claude: palette.agentMark(item.agent ?? .claude)
         case .bell: palette.accentText
         }
     }

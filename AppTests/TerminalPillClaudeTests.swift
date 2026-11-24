@@ -12,11 +12,12 @@ struct TerminalPillClaudeTests {
     private let fixture = WorkspaceFixture()
     private let project = URL(filePath: "/projects/pill", directoryHint: .isDirectory)
 
-    @Test func markResolvesClaudeRunningExitedAndNone() {
-        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: true, isClaude: true) == .claude)
-        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: true, isClaude: false) == .running)
-        #expect(TerminalPillMark.resolve(hasExited: true, isRunning: false, isClaude: true) == .exited)
-        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: false, isClaude: true) == .none)
+    @Test func markResolvesEachAgentRunningExitedAndNone() {
+        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: true, agent: .claude) == .agent(.claude))
+        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: true, agent: .codex) == .agent(.codex))
+        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: true, agent: nil) == .running)
+        #expect(TerminalPillMark.resolve(hasExited: true, isRunning: false, agent: .codex) == .exited)
+        #expect(TerminalPillMark.resolve(hasExited: false, isRunning: false, agent: .claude) == .none)
     }
 
     private func makeRegistry(loader: ShellEnvironmentLoader) -> WorkspaceRegistry {

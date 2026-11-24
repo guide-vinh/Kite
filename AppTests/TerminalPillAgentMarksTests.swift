@@ -21,12 +21,12 @@ struct TerminalPillAgentMarksTests {
 
     @Test func theRingShowsOnlyWhileWorkingAroundAMark() {
         let working = TerminalAgentState.working(progress: 40)
-        #expect(TerminalPillAgentMarks.working(state: working, mark: .claude) == .init(progress: 40))
+        #expect(TerminalPillAgentMarks.working(state: working, mark: .agent(.claude)) == .init(progress: 40))
         #expect(TerminalPillAgentMarks.working(state: .working(progress: nil), mark: .running) == .init(progress: nil))
         #expect(TerminalPillAgentMarks.working(state: working, mark: .exited) == nil)
         #expect(TerminalPillAgentMarks.working(state: working, mark: .none) == nil)
-        #expect(TerminalPillAgentMarks.working(state: .idle, mark: .claude) == nil)
-        #expect(TerminalPillAgentMarks.working(state: .needsAttention, mark: .claude) == nil)
+        #expect(TerminalPillAgentMarks.working(state: .idle, mark: .agent(.claude)) == nil)
+        #expect(TerminalPillAgentMarks.working(state: .needsAttention, mark: .agent(.claude)) == nil)
     }
 
     @Test(arguments: [
@@ -55,14 +55,14 @@ struct TerminalPillAgentMarksTests {
     ) throws {
         let bundle = try LocalizationBundle.bundle(for: language)
         let locale = Locale(identifier: language)
-        let label = { (mark: TerminalPillMark, agent: TerminalAgentKind?, working: TerminalPillAgentMarks.Working?) in
-            TerminalPillAgentMarks.markLabel(mark: mark, agent: agent, working: working, bundle: bundle, locale: locale)
+        let label = { (mark: TerminalPillMark, working: TerminalPillAgentMarks.Working?) in
+            TerminalPillAgentMarks.markLabel(mark: mark, working: working, bundle: bundle, locale: locale)
         }
-        #expect(label(.claude, .claude, nil) == claude)
-        #expect(label(.claude, .codex, nil) == codex)
-        #expect(label(.running, nil, .init(progress: nil)) == running)
-        #expect(label(.claude, .codex, .init(progress: 40)) == progress)
-        #expect(label(.none, nil, nil) == nil)
+        #expect(label(.agent(.claude), nil) == claude)
+        #expect(label(.agent(.codex), nil) == codex)
+        #expect(label(.running, .init(progress: nil)) == running)
+        #expect(label(.agent(.codex), .init(progress: 40)) == progress)
+        #expect(label(.none, nil) == nil)
         let attention = { (marked: Bool, state: TerminalAgentState) in
             TerminalPillAgentMarks.attentionLabel(bellMarked: marked, state: state, bundle: bundle, locale: locale)
         }
@@ -87,7 +87,7 @@ struct TerminalPillAgentMarksTests {
         sessions[1].simulateAgentSignal(.progress(.indeterminate))
         sessions[2].simulateAgentSignal(.attention(TerminalAgentMessage(title: nil, body: "Approve?")))
         let marks = terminal.tabs.map { tab in
-            let mark = TerminalPillMark.resolve(hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: false)
+            let mark = TerminalPillMark.resolve(hasExited: tab.hasExited, isRunning: tab.isRunning, agent: nil)
             return (
                 TerminalPillAgentMarks.working(state: tab.agentState, mark: mark),
                 TerminalPillAgentMarks.attentionLabel(bellMarked: tab.bell.isMarked, state: tab.agentState)

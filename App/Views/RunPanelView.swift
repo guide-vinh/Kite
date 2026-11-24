@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The Run segment (step 47, FR-RUN-05…08): one list, Tasks on top (grouped Make / Scripts / Swift, with the refresh
 /// button) and the Problems of the latest run below. `List` owns the selection (click, ↑↓, accessibility); Return runs
-/// the selected task or opens the selected problem, a double click does the same. The rows, paddings and colours are
+/// the selected task or opens the selected problem, a double click does the same; each row's accessibility press does
+/// what a click does (POL2). The rows, paddings and colours are
 /// the Changes list's (`GitChangesListView`). The first appearance detects the tasks; no business logic here.
 struct RunPanelView: View {
     @Bindable var viewModel: RunPanelViewModel
@@ -53,10 +54,10 @@ struct RunPanelView: View {
         let style = selectionStyle(of: id)
         return SidebarListRow(style: style) {
             RunTaskRowView(
-                task: task, showsButton: style == .focused, canRun: viewModel.canRun
-            ) {
-                viewModel.run(task)
-            }
+                task: task, showsButton: style == .focused, canRun: viewModel.canRun,
+                select: { viewModel.selection = id },
+                run: { viewModel.run(task) }
+            )
         }
         .takesFirstClick() // UX1-12: the first click on a row in an inactive window selects it.
         .tag(id)
@@ -68,7 +69,9 @@ struct RunPanelView: View {
     private func problemRow(_ row: RunProblemRow) -> some View {
         let id = RunRowID.problem(row.id)
         return SidebarListRow(style: selectionStyle(of: id)) {
-            RunProblemRowView(row: row)
+            RunProblemRowView(row: row) {
+                viewModel.open(row)
+            }
         }
         .takesFirstClick()
         .tag(id)

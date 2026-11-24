@@ -3,9 +3,12 @@ import SwiftUI
 
 /// One problem of the last run (step 47, FR-RUN-08): the severity glyph (semantic colours), the file name and
 /// `line:col`, then the message on one line, cut at its end. The help has the full message and the path (relative to
-/// the project); an unresolved row is dimmed and its help says why it does not open.
+/// the project); an unresolved row is dimmed and its help says why it does not open. Its accessibility press (AXPress,
+/// VoiceOver's VO-Space) does what a click does: `open` (POL2).
 struct RunProblemRowView: View {
     let row: RunProblemRow
+    /// What a click on the row does (`RunPanelViewModel.open`); also the row's accessibility press.
+    let open: @MainActor () -> Void
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
@@ -35,6 +38,7 @@ struct RunProblemRowView: View {
         .help(Text(verbatim: RunText.help(of: row, bundle: bundle, locale: locale)))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
+        .accessibilityAction(.default) { open() }
     }
 
     private var bundle: Bundle {

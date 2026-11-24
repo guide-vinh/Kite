@@ -2,6 +2,9 @@
 extension SymbolName {
     /// The Claude-running badge's glyph.
     static let claudeSparkle = "sparkle"
+    /// A Codex session's mark (POL1, POL2): a neutral code glyph, not Claude Code's sparkle and no brand logo. The
+    /// terminal pill and the menu bar row both show it (`TerminalAgentKind.markSymbol`).
+    static let codexMark = "chevron.left.forwardslash.chevron.right"
     /// The footer's Open Folder… button.
     static let railOpenFolder = "plus"
     /// The footer's recent projects menu.
