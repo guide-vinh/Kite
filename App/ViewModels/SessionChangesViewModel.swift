@@ -63,6 +63,31 @@ final class SessionChangesViewModel {
         return SessionTargetChoice.unavailableReason(tabs: choiceTabs, isRepository: true)
     }
 
+    /// The target Review Session Changes would show once the tab `id` is selected, when it is that tab's own session
+    /// (G3, the sessions board's Review); `nil` when the tab has no baseline here (the choice would fall back to
+    /// another tab's).
+    func target(forTab id: UUID) -> SessionChangesTarget? {
+        let target = SessionTargetChoice.target(tabs: choiceTabs, selectedTabID: id, repositoryRoot: repositoryRoot)
+        return target?.tabID == id ? target : nil
+    }
+
+    /// Why the tab `id` cannot be reviewed (`target(forTab:)` is `nil`), by the same rules as `unavailableReason`
+    /// over that tab alone; `nil` while it can.
+    func unavailableReason(forTab id: UUID) -> SessionChangesUnavailableReason? {
+        guard target(forTab: id) == nil else {
+            return nil
+        }
+        let isRepository = if case .notARepository = git.state {
+            false
+        } else {
+            true
+        }
+        return SessionTargetChoice.unavailableReason(
+            tabs: choiceTabs.filter { $0.id == id },
+            isRepository: isRepository
+        )
+    }
+
     /// Whether the panel lists this session (the filter is on and there is a target).
     var showsSession: Bool {
         filter == .session && target != nil

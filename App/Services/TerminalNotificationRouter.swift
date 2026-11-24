@@ -5,6 +5,9 @@ import Foundation
 /// exists, its project becomes the active one of its window (brief 42c), the window comes to the front, the Terminal
 /// tool window shows, the tab is selected and its terminal takes the keyboard (after any open card closes, as for a
 /// tool window key). A closed tab or project: Kite comes forward only.
+///
+/// The sessions board (G3) also opens its rows here, and reviews them (`review`): the same path up to the tab's
+/// selection, then G2's Review Session Changes on that workspace instead of the terminal's focus.
 @MainActor
 final class TerminalNotificationRouter {
     private let windows: ProjectWindowsModel
@@ -25,18 +28,52 @@ final class TerminalNotificationRouter {
     }
 
     func open(_ target: TerminalNotificationTarget?) {
+        guard let workspace = present(target) else {
+            return
+        }
+        workspace.performToolWindowFocusMove { [weak workspace] in
+            workspace?.toolWindows.showAndFocus(.terminal)
+        }
+    }
+
+    /// The board's Review: as `open` up to the tab's selection, then the Changes tool window on "This session" for
+    /// that tab (`WorkspaceViewModel.reviewSessionChanges()`). The keyboard stays where it is in that window.
+    func review(_ target: TerminalNotificationTarget) {
+        present(target)?.reviewSessionChanges()
+    }
+
+    /// Why `target` cannot be reviewed (`SessionChangesViewModel.unavailableReason(forTab:)`); a closed tab or
+    /// project has no AI session. `nil` when it can.
+    func reviewUnavailableReason(_ target: TerminalNotificationTarget) -> SessionChangesUnavailableReason? {
+        guard let workspace = workspace(of: target) else {
+            return .noAISession
+        }
+        return workspace.sessionChanges.unavailableReason(forTab: target.tab)
+    }
+
+    /// Kite forward; when the tab exists, its project active in its window, the window in front and the tab
+    /// selected. Returns that tab's workspace, `nil` for a closed tab or project.
+    @discardableResult
+    private func present(_ target: TerminalNotificationTarget?) -> WorkspaceViewModel? {
         activateApp()
         guard let target, let id = windows.window(containing: target.project),
-              let workspace = workspaces.existingWorkspace(for: target.project),
-              workspace.terminal.tabs.contains(where: { $0.id == target.tab })
+              let workspace = workspace(of: target)
         else {
-            return
+            return nil
         }
         windows.activate(target.project, in: id)
         bringForward(id)
         workspace.terminal.select(id: target.tab)
-        workspace.performToolWindowFocusMove { [weak workspace] in
-            workspace?.toolWindows.showAndFocus(.terminal)
+        return workspace
+    }
+
+    /// The open workspace that still has the target's tab.
+    private func workspace(of target: TerminalNotificationTarget) -> WorkspaceViewModel? {
+        guard let workspace = workspaces.existingWorkspace(for: target.project),
+              workspace.terminal.tabs.contains(where: { $0.id == target.tab })
+        else {
+            return nil
         }
+        return workspace
     }
 }

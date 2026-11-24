@@ -20,7 +20,7 @@ final class MenuBarStatusItemController {
     private let appName: String
     private let makeContent: @MainActor (MenuBarSessionsActions) -> AnyView
     private var isStarted = false
-    private var tick: Task<Void, Never>?
+    private let tick = RepeatingTick(interval: Timing.menuBarSessionsRefresh)
 
     /// - Parameter makeContent: the panel's view for the given actions (themed by the composition root).
     init(
@@ -127,24 +127,12 @@ final class MenuBarStatusItemController {
 
     /// Moves the rows' clock every `Timing.menuBarSessionsRefresh` while the panel is open.
     private func startTick() {
-        stopTick()
-        tick = Task { @MainActor [weak self] in
-            while true {
-                do {
-                    try await Task.sleep(for: Timing.menuBarSessionsRefresh)
-                } catch {
-                    return // Cancelled: the panel closed.
-                }
-                guard let self else {
-                    return
-                }
-                viewModel.refresh()
-            }
+        tick.start { [weak self] in
+            self?.viewModel.refresh()
         }
     }
 
     private func stopTick() {
-        tick?.cancel()
-        tick = nil
+        tick.stop()
     }
 }

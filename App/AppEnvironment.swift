@@ -78,6 +78,8 @@ final class AppEnvironment {
     let coordinator: CoordinatorLauncher
     /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
     let menuBar: MenuBarStatusItemController
+    /// The sessions board's view model and "Next session that needs you" (G3, `+SessionsBoard`).
+    let sessionsBoard: SessionsBoardViewModel
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
     let fileOpener: FileOpenRouter
 
@@ -191,11 +193,14 @@ final class AppEnvironment {
             announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
         projectRail = rail
+        let board = Self.sessionsBoard(registry: registry, windows: windows, switcher: switcher, rail: rail)
+        sessionsBoard = board
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
             factsReader: Self.agentSessionFactsReader(
                 isUnderTest: isUnderTest, loader: loader, logger: loggerFactory.logger(for: .processKit)
-            )
+            ),
+            boardIsVisible: { [weak board] in board?.isVisible ?? false }
         ), appName: appName, isUnderTest: isUnderTest, logger: logger)
         let projectSwitcher = ProjectSwitcherViewModel(
             source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
