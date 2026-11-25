@@ -41,7 +41,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -174,6 +174,24 @@ perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \
 		grep -hE 'KITE-(TERM|RENDER)-PERF' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
 	done
+
+# Opt-in long-running output soak (not part of `make test`, `make perf-terminal` or the gate; G10): four generated
+# streams (agent turns, a fast log, a full-screen TUI redraw, long lines) fed at once into four real Kite sessions
+# through their output pumps, every view drawn at the refresh rate, for SOAK_SECONDS (default 8 hours; `make
+# soak-terminal SOAK_SECONDS=600` for a dry run). Every SOAK_SAMPLE_SECONDS one `KITE-SOAK sample` line (footprint,
+# main-thread gaps over 50 ms, frames) and one `KITE-SOAK stream` line per session (scrollback against its caps, the
+# restore record's size); then the worst gaps. Headless: no window is ordered on screen. Built optimized like
+# `perf-terminal`. Numbers in docs/slp/reports/G10.md.
+SOAK_SECONDS        := 28800
+SOAK_SAMPLE_SECONDS := 60
+
+soak-terminal:
+	KITE_SOAK_SECONDS=$(SOAK_SECONDS) KITE_SOAK_SAMPLE_SECONDS=$(SOAK_SAMPLE_SECONDS) \
+		$(RUN_LOGGED) $(LOG_DIR)/soak-terminal.log -- \
+		swift test -c release -Xswiftc -enable-testing --package-path Packages/TerminalKit \
+		--only-use-versions-from-resolved-file --filter TerminalSoakTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/soak-terminal.log $(ALLOWED_WARNINGS)
+	@grep -E '^KITE-SOAK (gap|end) ' $(LOG_DIR)/soak-terminal.log
 
 # Opt-in long fuzz run of the own terminal core (not part of `make test`; spec "Test strategy" D, brief T18): every
 # fuzz family of `make test` (parser random/grammar, screen random/grammar, scrollback, reflow x3, mouse) round-robin

@@ -4,7 +4,7 @@
 # nor drop out of the local gate.
 #   1. Every file that measures elapsed wall-clock time either carries `.tags(.timingBudget)` or is listed in
 #      scripts/timing-budget-exempt.txt (reviewed: measures but asserts no budget). Opt-in perf and fuzz files
-#      (KITE_PERF_TESTS, the perf reports, LongFuzzConfiguration) never run in `make test` and are not scanned.
+#      (KITE_PERF_TESTS, the perf reports, LongFuzzConfiguration, the G10 soak's SoakConfiguration) never run in `make test` and are not scanned.
 #   2. Every `.tags(.timingBudget)` comes with `.runsTimingBudget` (the shared KITE_SKIP_TIMING_BUDGET_TESTS switch),
 #      and the other way round.
 #   3. Every exemption names an existing file that still measures time and is not tagged.
@@ -15,7 +15,7 @@ set -uo pipefail
 root=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 exempt_list="$root/scripts/timing-budget-exempt.txt"
 measures='ContinuousClock\(\)\.measure|clock\.measure|\.now - |timeIntervalSince\(|CFAbsoluteTimeGetCurrent|systemUptime - |ClickPathTimer\(|LatencyMeasurement\.measure'
-opt_in='KITE_PERF_TESTS|CorePerfReport\.isEnabled|TermPerfReport\.isEnabled|EditorPerformanceTests\.isEnabled|LongFuzzConfiguration\.'
+opt_in='KITE_PERF_TESTS|CorePerfReport\.isEnabled|TermPerfReport\.isEnabled|EditorPerformanceTests\.isEnabled|LongFuzzConfiguration\.|SoakConfiguration\.'
 tag='.tags(.timingBudget)'
 condition='.runsTimingBudget'
 
