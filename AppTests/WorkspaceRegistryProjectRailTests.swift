@@ -57,9 +57,9 @@ struct WorkspaceRegistryProjectRailTests {
             pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(), settings: FakeSettingsStore(),
             announcer: announcer, logger: Logger(subsystem: "kite.tests", category: "WorkspaceRegistryProjectRailTests")
         )
-        rail.accessibilityMove(urls[0], by: 1)
+        rail.accessibilityMove(urls[0], by: 1, in: registry.openProjectURLs.map { [$0] })
         #expect(fixture.store.value(for: AppSettings.openProjects) == [urls[1], urls[0], urls[2]])
-        rail.accessibilityMove(urls[2], by: -1)
+        rail.accessibilityMove(urls[2], by: -1, in: registry.openProjectURLs.map { [$0] })
         #expect(fixture.store.value(for: AppSettings.openProjects) == [urls[1], urls[2], urls[0]])
         #expect(announcer.announcements.count == 2)
         rail.beginDrag(urls[0])

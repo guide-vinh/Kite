@@ -53,7 +53,7 @@ struct ProjectRailView: View {
             let entries = arrangedEntries
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 0) {
-                    tiles(entries) {
+                    tiles(entries, groups: ProjectRailGroupMove.groups(of: entries)) {
                         ProjectRailArrangement.railSlot(forEntrySlot: $0, entries: entries, count: entries.count)
                     }
                     Spacer(minLength: 0)
@@ -83,7 +83,7 @@ struct ProjectRailView: View {
             Color.clear
                 .frame(maxHeight: .infinity)
                 .overlay(alignment: .top) {
-                    tiles(shown.map { entries[$0] }) {
+                    tiles(shown.map { entries[$0] }, groups: ProjectRailGroupMove.groups(of: entries)) {
                         ProjectRailArrangement.railSlot(
                             forEntrySlot: ProjectRailOverflow.railSlot(forShownSlot: $0, shownIndices: shown),
                             entries: entries, count: entries.count
@@ -107,7 +107,10 @@ struct ProjectRailView: View {
     }
 
     /// `railSlot`: the rail's drop slot for a slot between these tiles (the same slot when they are the whole rail).
-    private func tiles(_ entries: [ProjectRailEntry], railSlot: @escaping (Int) -> Int) -> some View {
+    /// `groups`: the whole rail as drawn, for the tiles' Move Up / Move Down (a hidden group still counts).
+    private func tiles(
+        _ entries: [ProjectRailEntry], groups: [[URL]], railSlot: @escaping (Int) -> Int
+    ) -> some View {
         let frames = rowFrames(count: entries.count)
         let joins = Dictionary(
             zip(entries.map(\.id), ProjectRailEntry.joins(of: entries)), uniquingKeysWith: { first, _ in first }
@@ -116,7 +119,7 @@ struct ProjectRailView: View {
             ForEach(entries) { entry in
                 ProjectRailTileView(
                     viewModel: viewModel, item: entry.item, current: current, role: entry.role,
-                    isDraggable: entry.isDraggable, join: joins[entry.id] ?? .none
+                    isDraggable: entry.isDraggable, join: joins[entry.id] ?? .none, groups: groups
                 )
             }
         }

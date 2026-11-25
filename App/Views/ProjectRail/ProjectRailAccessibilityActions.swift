@@ -1,13 +1,15 @@
 import SwiftUI
 
 /// A tile's VoiceOver custom actions, mirroring its context menu (project rail spec §5): Reveal in Finder, Close
-/// Project, and Move Up / Move Down only where the project can move (no dead actions at the ends). A move announces
-/// the project's new position ("Moved Kite to position 2").
+/// Project, and Move Up / Move Down only where the project's group can move (no dead actions at the ends, none on a
+/// worktree's child tile). A move announces the tile's new position ("Moved Kite to position 2").
 struct ProjectRailAccessibilityActions: ViewModifier {
     private static let table = "ProjectRail"
 
     let viewModel: ProjectRailViewModel
     let url: URL
+    /// The rail as drawn (`ProjectRailGroupMove.groups(of:)`).
+    let groups: [[URL]]
 
     func body(content: Content) -> some View {
         content
@@ -18,18 +20,11 @@ struct ProjectRailAccessibilityActions: ViewModifier {
                 viewModel.closeProject(url)
             }
             .accessibilityActions {
-                if viewModel.canMoveUp(url) {
+                ForEach(viewModel.moveItems(for: url, in: groups).filter(\.isEnabled), id: \.direction) { move in
                     Button {
-                        viewModel.accessibilityMove(url, by: -1)
+                        viewModel.accessibilityMove(url, by: move.direction.offset, in: groups)
                     } label: {
-                        Text("projectRail.menu.moveUp", tableName: Self.table)
-                    }
-                }
-                if viewModel.canMoveDown(url) {
-                    Button {
-                        viewModel.accessibilityMove(url, by: 1)
-                    } label: {
-                        Text("projectRail.menu.moveDown", tableName: Self.table)
+                        move.direction.title
                     }
                 }
             }
