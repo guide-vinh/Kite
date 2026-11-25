@@ -130,7 +130,7 @@ struct BaseChangesViewModelTests {
         #expect(base.rows.count == 2, "the last good list stays")
     }
 
-    @Test func aFailedReadWhileHiddenIsNotShown() async throws {
+    @Test func aFailedReadWhileHiddenIsNotShown() async {
         let status = Factory.status(changes: [])
         let fixture = WorkspaceFixture(gitResult: .success(status), watcher: FakeFileWatcher(finishesAtOnce: true))
         await fixture.worktrees.script(base: .failure(.notARepository))

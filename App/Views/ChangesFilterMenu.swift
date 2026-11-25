@@ -3,7 +3,8 @@ import SwiftUI
 /// What a linked worktree's Changes panel lists (G5-C): a compact pull-down at the top of the panel, its visible title
 /// the current choice ("All changes", "This session", "Against main"), its menu every choice with the current one
 /// checked. Three chips do not fit the narrowest sidebar at Extra Large (`ChangesFilterFitTests`), so a worktree gets
-/// this instead of `ChangesFilterBar`. It never takes the keyboard, so a change of choice leaves the terminal its focus.
+/// this instead of `ChangesFilterBar`. It never takes the keyboard, so a change of choice leaves the terminal its
+/// focus.
 struct ChangesFilterMenu: View {
     let choices: [ChangesFilter]
     let selected: ChangesFilter

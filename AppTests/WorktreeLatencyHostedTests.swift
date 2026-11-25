@@ -4,7 +4,8 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// G5-C interaction pass (fakes only, hosted windows): one click on a worktree's child tile switches to it on that first
+/// G5-C interaction pass (fakes only, hosted windows): one click on a worktree's child tile switches to it on that
+/// first
 /// click; one click on a linked worktree's Changes pull-down opens its menu, picking "Against main" shows that list,
 /// and neither moves the keyboard. Clicks go through `NSApp.sendEvent` (`FirstClickProbe`). The measured numbers are
 /// printed into the run log.
@@ -84,7 +85,11 @@ struct WorktreeLatencyHostedTests {
         #expect(await Poll.until { workspace.sessionChanges.filter == .base }, "the pick took")
         await workspace.baseChanges.waitUntilIdle()
         #expect(await Poll.until {
-            if case .loaded = workspace.baseChanges.state { true } else { false }
+            if case .loaded = workspace.baseChanges.state {
+                true
+            } else {
+                false
+            }
         }, "the list against main shows")
         #expect(window.window.firstResponder === terminalView, "no focus steal: the terminal keeps the keyboard")
         await window.close()

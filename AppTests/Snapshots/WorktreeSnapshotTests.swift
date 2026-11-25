@@ -9,7 +9,8 @@ import Testing
 /// light and Extra Large dark, each with a valid name (`fix/login-flow`: the folder line shows the slug the service
 /// creates, the long path middle-truncated) and an invalid one (`fix login flow`: its issue under the field, no folder
 /// line), and Remove Worktree…'s second dialog (the files that are lost) as the `NSAlert` SwiftUI presents for
-/// `.alert` on macOS, with the dialog's exact texts. Files: `worktree-sheet-<theme>-<size>-<valid|invalid>-<appearance>`
+/// `.alert` on macOS, with the dialog's exact texts. Files:
+/// `worktree-sheet-<theme>-<size>-<valid|invalid>-<appearance>`
 /// and `worktree-loss-alert-<appearance>`.
 @MainActor
 struct WorktreeSnapshotTests {

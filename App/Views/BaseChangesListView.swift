@@ -33,7 +33,11 @@ struct BaseChangesListView: View {
                     EmptyStateView(
                         style: .compact,
                         systemImage: SymbolName.clean,
-                        title: Text(verbatim: ChangesFilterText.emptyTitle(base.branch, bundle: bundle, locale: locale)),
+                        title: Text(verbatim: ChangesFilterText.emptyTitle(
+                            base.branch,
+                            bundle: bundle,
+                            locale: locale
+                        )),
                         message: Text(verbatim: ChangesFilterText.emptyMessage(
                             base.branch, bundle: bundle, locale: locale
                         )),

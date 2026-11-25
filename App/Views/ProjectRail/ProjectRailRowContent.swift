@@ -12,7 +12,8 @@ struct ProjectRailRowContent: View {
     let isHovered: Bool
     let isPressed: Bool
     let isFocused: Bool
-    /// G5-C: a linked worktree whose main repository is not open: its row names "harbor · ai-session-1" after the branch glyph, and its second line
+    /// G5-C: a linked worktree whose main repository is not open: its row names "harbor · ai-session-1" after the
+    /// branch glyph, and its second line
     /// says "worktree".
     var worktree: ProjectRailEntry.Worktree?
     @Environment(\.uiScale) private var scale

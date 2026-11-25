@@ -56,7 +56,10 @@ struct WorktreeSheetLookTests {
         LayoutElementCollector.enableAccessibility()
         #expect(Self.labels(under: invalid).contains { $0.contains(WorktreeSheetText.problem()) })
         let valid = host(prompt(name: "ai-session-1"), size: .medium)
-        #expect(!Self.labels(under: valid).contains { $0.contains(WorktreeSheetText.problem()) }, "no problem, no glyph")
+        #expect(
+            !Self.labels(under: valid).contains { $0.contains(WorktreeSheetText.problem()) },
+            "no problem, no glyph"
+        )
     }
 
     /// Every accessibility label in the view's tree (subviews and SwiftUI's elements).

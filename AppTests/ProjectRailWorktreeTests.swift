@@ -67,7 +67,8 @@ struct ProjectRailWorktreeTests {
         let drawn = entries([Self.harbor, Self.atlas, Self.session, Self.login])
         #expect(drawn.map(\.isDraggable) == [true, false, false, true], "only a group's top tile is dragged")
         // Every slot inside harbor's group lands after the group, before atlas (rail index 1).
-        let slots = (0 ... drawn.count).map { ProjectRailArrangement.railSlot(forEntrySlot: $0, entries: drawn, count: 4) }
+        let slots = (0 ... drawn.count)
+            .map { ProjectRailArrangement.railSlot(forEntrySlot: $0, entries: drawn, count: 4) }
         #expect(slots == [0, 1, 1, 1, 4])
         // harbor dragged after atlas: its worktrees come along.
         let moved = entries([Self.atlas, Self.session, Self.login, Self.harbor])
