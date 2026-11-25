@@ -1,0 +1,180 @@
+import ApplicationServices
+import CoreGraphics
+import Foundation
+import LiveCheckCore
+
+/// The ONLY way the harness sends input to anything. Before every single event it asks `FocusGuard` whether the
+/// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise (`.screenLocked`, no loss counted, while the
+/// screen is locked). Key and mouse events are posted to the copy's
+/// PID (`postToPid`), never globally; Accessibility actions only on elements of the copy's PID. No other file may call
+/// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
+@MainActor
+final class InputGate {
+    private(set) var pid: pid_t
+    let identity: CopyIdentity
+    private let frontmost: FrontmostAppReader
+    private let console: Console
+    private(set) var focusGuard: FocusGuard
+
+    init(pid: pid_t, identity: CopyIdentity, console: Console) {
+        self.pid = pid
+        self.identity = identity
+        self.console = console
+        frontmost = FrontmostAppReader(identity: identity)
+        focusGuard = FocusGuard(identity: identity)
+    }
+
+    /// The frontmost app's bundle id, combined strictly (see `FrontmostAppReader`).
+    var frontmostBundleID: String? {
+        frontmost.frontmostBundleID
+    }
+
+    /// After a relaunch (`CheckContext.relaunch`): the new PID of the same copy. The focus guard and its loss count
+    /// stay, since they span the run.
+    func retarget(pid newPID: pid_t) {
+        console.line("input gate: pid \(pid) → \(newPID)")
+        pid = newPID
+    }
+
+    /// Lets `FocusRegainer` count a loss on the run's one guard.
+    func updateFocusGuard<Result>(_ body: (inout FocusGuard) -> Result) -> Result {
+        body(&focusGuard)
+    }
+
+    // MARK: Accessibility actions
+
+    func press(_ element: AXElement) throws {
+        try perform(kAXPressAction, on: element)
+    }
+
+    func showMenu(_ element: AXElement) throws {
+        try perform(kAXShowMenuAction, on: element)
+    }
+
+    /// Presses the menu item at a title path of the copy's menu bar, e.g. `["File", "New AI Session"]`.
+    func pressMenuItem(_ path: [String]) throws {
+        guard let item = AXSearch.menuItem(path: path, in: .application(pid: pid)) else {
+            throw InputGateError.menuItemNotFound(path)
+        }
+        try press(item)
+    }
+
+    func perform(_ action: String, on element: AXElement) throws {
+        try requireCopy(element)
+        try checkFocus()
+        let result = AXUIElementPerformAction(element.raw, action as CFString)
+        guard result == .success
+        else { throw InputGateError.accessibilityFailed(action: action, code: result.rawValue) }
+    }
+
+    /// Sets a text field's value (`AXValue`); the way settings text goes in (never the pasteboard).
+    func setValue(_ text: String, on element: AXElement) throws {
+        try setAttribute(kAXValueAttribute, to: text as CFString, on: element)
+    }
+
+    func setAttribute(_ name: String, to value: CFTypeRef, on element: AXElement) throws {
+        try requireCopy(element)
+        try checkFocus()
+        let result = AXUIElementSetAttributeValue(element.raw, name as CFString, value)
+        guard result == .success else { throw InputGateError.accessibilityFailed(action: name, code: result.rawValue) }
+    }
+
+    // MARK: Key events (posted to the copy's PID)
+
+    func send(_ stroke: KeyStroke) async throws {
+        for keyDown in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: stroke.key.rawValue, keyDown: keyDown)
+            else { throw InputGateError.eventCreationFailed("\(stroke)") }
+            event.flags = EventFlags.flags(for: stroke.modifiers)
+            try post(event)
+        }
+    }
+
+    /// Types a Unicode string, one key event pair per UTF-16 unit, with `Timing.keyEventGap` between them.
+    func type(_ text: String) async throws {
+        for unit in text.utf16 {
+            for keyDown in [true, false] {
+                guard let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: keyDown) else {
+                    throw InputGateError.eventCreationFailed("text")
+                }
+                var character = unit
+                event.keyboardSetUnicodeString(stringLength: 1, unicodeString: &character)
+                try post(event)
+            }
+            try await Waiter.pause(Timing.keyEventGap)
+        }
+    }
+
+    // MARK: Mouse events (posted to the copy's PID; the real cursor is not moved)
+
+    /// A click at a point in global screen coordinates (top-left origin). Use only when no Accessibility action does
+    /// the job, and say so in the check's result.
+    func click(at point: CGPoint, modifiers: KeyModifiers = [], clickCount: Int = 1) async throws {
+        for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+            guard let event = CGEvent(
+                mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
+            ) else { throw InputGateError.eventCreationFailed("click") }
+            event.flags = EventFlags.flags(for: modifiers)
+            event.setIntegerValueField(.mouseEventClickState, value: Int64(clickCount))
+            try post(event)
+        }
+    }
+
+    /// A drag in global screen coordinates (top-left origin), events per `DragPath`: leftMouseDown, `steps`
+    /// leftMouseDragged, leftMouseUp, each posted to the copy's PID with the focus guard before it (so a focus loss
+    /// mid-drag stops it); the real cursor is not moved. Use only when no Accessibility action does the job, and say
+    /// so in the check's result.
+    func drag(from start: CGPoint, to end: CGPoint, steps: Int) async throws {
+        for step in DragPath.events(from: start, to: end, steps: steps) {
+            let type: CGEventType = switch step.phase {
+            case .down: .leftMouseDown
+            case .dragged: .leftMouseDragged
+            case .up: .leftMouseUp
+            }
+            guard let event = CGEvent(
+                mouseEventSource: nil, mouseType: type, mouseCursorPosition: step.point, mouseButton: .left
+            ) else { throw InputGateError.eventCreationFailed("drag") }
+            try post(event)
+            try await Waiter.pause(Timing.dragEventGap)
+        }
+    }
+
+    func scroll(lines: Int32, at point: CGPoint) throws {
+        guard let event = CGEvent(
+            scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0
+        ) else { throw InputGateError.eventCreationFailed("scroll") }
+        event.location = point
+        try post(event)
+    }
+
+    // MARK: Guarding
+
+    private func post(_ event: CGEvent) throws {
+        try checkFocus()
+        event.postToPid(pid)
+    }
+
+    private func checkFocus() throws {
+        guard SessionReader.current().isUsable else {
+            console.line("input refused: \(SessionLockState.lockedReason)")
+            throw InputGateError.screenLocked
+        }
+        switch focusGuard.evaluate(frontmostBundleID: frontmost.frontmostBundleID) {
+        case .proceed:
+            return
+        case let .failCheck(reason):
+            console.line("input refused: \(reason)")
+            throw InputGateError.focusLost(reason)
+        case let .abortRun(reason):
+            console.line("input refused, run stops: \(reason)")
+            throw InputGateError.runAborted(reason)
+        }
+    }
+
+    private func requireCopy(_ element: AXElement) throws {
+        guard let owner = element.pid, owner == pid else {
+            throw InputGateError
+                .elementNotInCopy("element pid \(element.pid.map(String.init) ?? "unknown"), copy \(pid)")
+        }
+    }
+}

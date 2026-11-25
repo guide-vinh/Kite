@@ -1820,6 +1820,20 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   - *Alternatives considered:* "Chờ bạn". Kept in reserve: no need shown, and it is the terminal pill's wording too.
   - *Consequences:* none.
 
+## 2026-11-24 — LC2: live-check AI checks use stubs; hub and session-facts checks are NOT RUN by definition
+- **Who:** LC2 Lead (PO full authority 2026-11-24 via the Supervisor).
+- **Context:** LC2 must verify AI sessions, FR-TERM-88/89/90 live without network and without touching the PO's real
+  `~/Documents`, `~/.claude`, `~/.codex`. The app resolves Documents with `FileManager` (ignores HOME, proven by a
+  child process) and the tools' session folders from the login-shell environment of the account.
+- **Decision:** the harness drives builtin-only `claude`/`codex` stubs (also for `V1.claude` and `43.1`); network watch
+  samples the copy's whole process tree. `L2.ai.facts`, `L2.hub.default`, `L2.hub.notice` are NOT RUN by definition;
+  `L2.ai.inactive` is a manual part. `L2.ai.codexPill` judges the pill glyph by pixels (AX exposes only the label).
+  Evidence goes to `build/evidence/LC2/<stamp>/` (`--round LC1` keeps the old folder).
+- **Alternatives considered:** writing pid files into the real `~/.claude` (rejected: PO data); a debug Documents
+  override in the app (rejected for LC2: app change outside scope; candidate for a later step).
+- **Consequences:** FR-TERM-90 and the FR-TERM-89 facts stay covered by unit tests only until the app gets a test
+  override; the live run needs a fresh `make release-build` (build/release/Kite.app is build 3, Nov 10).
+
 ## 2026-11-24 — POL2: Codex pill mark, Run rows answer the accessibility press (Peer, PO full authority 2026-11-24)
 - **The terminal pill shows each agent's own mark.**
   - *Context:* POL1 gave Codex rows in the menu bar their own glyph, but the terminal pill still drew Claude Code's
@@ -2107,3 +2121,37 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   - Runner gate summaries keep showing this one timing failure until G10 or a later optimized-build budget
     resolves it.
   - Any change that pushes the median on this Mac above 50 ms is a real regression and must be fixed.
+
+## 2026-11-24 — LC2 Phase 2: live run go
+- **Who:** Supervisor (PO full authority 2026-11-24), recorded by the LC2 Lead.
+- **Context:** LC2 Phase 1 ready (54 checks, stubs, dry-run OK); main 21cd1595 (POL2) fixes the Codex pill.
+- **Decision:** run the full list on the renamed copy `com.kite.app.agentcheck` of a fresh `make release-build`, after
+  the screen unlocks, under both heavy slots; a lock mid-run stops it, one re-wait.
+- **Alternatives considered:** waiting for more app fixes first (rejected: the run is what finds them).
+- **Consequences:** every FAIL becomes a defect item in `docs/slp/reports/LC2.md`.
+
+## 2026-11-24 — LC2: Accessibility and Screen Recording granted to Kite.app
+- **Who:** PO (grant), Supervisor (PO full authority 2026-11-24), recorded by the LC2 Lead.
+- **Context:** the live-check harness runs in an agent shell hosted by `/Applications/Kite.app`; macOS attributes
+  Accessibility and Screen Recording to that app. A stale TCC entry for a different Kite copy blocked two attempts.
+- **Decision:** the PO granted both to `/Applications/Kite.app` on 2026-11-24 for LC2.
+- **Alternatives considered:** a separate host app with its own grants (more setup); no live check (leaves live-only
+  features unverified).
+- **Consequences:** every process in a Kite terminal tab inherits these permissions. The Supervisor recommends the PO
+  revoke both after LC2 finishes. A copy with Sparkle active reached the network once (see LC2.md); the harness must
+  neutralise Sparkle before any rerun.
+
+## 2026-11-24 — LC2 harness: copy's updater off, network stops the run, lock pause, focus wait
+- **Who:** Supervisor (PO full authority 2026-11-24), recorded by the LC2 Lead.
+- **Context:** run 20261124-1634: the copy's PID opened TCP 185.199.109.133:443 (Sparkle feed check); a screen lock
+  aborted the run; the PO's Kite took focus during V1.soak; many checks were stale against today's UI.
+- **Decision:** (1) Sparkle off in the copy only: Info.plist `SUEnableAutomaticChecks`/`SUAutomaticallyUpdate` = NO
+  and the copy's own domain `com.kite.app.agentcheck` (Kite's updates setting off, both Sparkle keys NO) before every
+  launch, read back or no launch; never `com.kite.app`; the real app's Sparkle (N1) unchanged. (2) Any internet
+  socket of the copy's process tree stops the run (exit 4) naming host:port. (3) V1.updater checks "updater present,
+  checks off". (4) `caffeinate -dimsu -w <harness pid>` for the whole run; a lock pauses (poll 30 s, max 2 h) and the
+  check reruns. (5) Focus loss: wait for the copy (poll 5 s, max 10 min), else NOT RUN; never activate other apps.
+  (6) Stale checks updated against today's source; B was a check geometry error, not an app defect.
+- **Alternatives considered:** removing SUFeedURL from the copy (rejected: "updater present" would no longer be
+  observable); aborting on lock (rejected: loses the run).
+- **Consequences:** reruns can lengthen the run (V1.soak up to 35 min per try); writes go to the copy's domain only.
