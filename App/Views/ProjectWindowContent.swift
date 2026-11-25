@@ -30,6 +30,8 @@ struct ProjectWindowContent: View {
     @Environment(\.sessionsBoard) private var sessionsBoard
     /// The app's worktree actions (G5): their sheet and alerts show in the window they were started from.
     @Environment(\.worktreeActions) private var worktreeActions
+    /// The app's Send to Coordinator… (G9): its sheet shows in the window of the tab's project.
+    @Environment(\.hubHandoff) private var hubHandoff
     @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
     @Environment(\.projectContentRenderLog) private var renderLog
@@ -57,6 +59,9 @@ struct ProjectWindowContent: View {
             GitMarkResolvedDialog(changes: viewModel.changes)
             if let worktreeActions {
                 WorktreeDialogs(actions: worktreeActions, project: viewModel.project.url)
+            }
+            if let hubHandoff {
+                HubHandoffDialogs(handoff: hubHandoff, project: viewModel.project.url)
             }
         }
         .overlay {

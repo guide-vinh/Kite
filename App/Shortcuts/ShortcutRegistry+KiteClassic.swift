@@ -11,6 +11,8 @@ extension ShortcutRegistry {
         case .newAISession: newAISession
         // ⌃⌥⌘T, File > Resume AI Session… (G4), the same in both presets.
         case .resumeAISession: resumeAISession
+        // ⌃⌥⌘H, File > Send to Coordinator… (G9), the same in both presets.
+        case .sendToCoordinator: sendToCoordinator
         // ⌃⇧⌘T, File > New AI Session in New Worktree… (G5), the same in both presets.
         case .newAISessionInWorktree: newAISessionInWorktree
         case .showCommandHistory: showCommandHistory

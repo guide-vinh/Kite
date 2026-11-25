@@ -42,6 +42,12 @@ final class TerminalNotificationRouter {
         present(target)?.reviewSessionChanges()
     }
 
+    /// Send to Coordinator… from the board (G9): as `open` up to the tab's selection; the keyboard is left to the sheet
+    /// that follows.
+    func reveal(_ target: TerminalNotificationTarget) {
+        present(target)
+    }
+
     /// Why `target` cannot be reviewed (`SessionChangesViewModel.unavailableReason(forTab:)`); a closed tab or
     /// project has no AI session. `nil` when it can.
     func reviewUnavailableReason(_ target: TerminalNotificationTarget) -> SessionChangesUnavailableReason? {

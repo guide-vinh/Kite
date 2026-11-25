@@ -44,6 +44,9 @@ struct TerminalTabBarView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    /// Send to Coordinator… in each pill's context menu (G9); `nil` leaves it out.
+    @Environment(\.hubHandoff) private var hubHandoff
+    @Environment(\.locale) private var locale
 
     var body: some View {
         GeometryReader { proxy in
@@ -205,6 +208,14 @@ struct TerminalTabBarView: View {
         id.flatMap { id in viewModel.tabs.firstIndex { $0.id == id } }
     }
 
+    /// Send to Coordinator… for `tab`'s context menu (G9), with its reason while disabled.
+    private func sendToCoordinator(_ tab: TerminalTab) -> HubHandoffMenuEntry? {
+        hubHandoff?.menuEntry(
+            for: TerminalNotificationTarget(project: viewModel.projectRoot, tab: tab.id),
+            bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        )
+    }
+
     /// The pills, each `widths[slot]` wide (its natural width within the strip's bounds); `frozen` holds the kept
     /// width of each slot (`nil`: its own width).
     private func tabRow(widths: [CGFloat], frozen: [CGFloat?]?) -> some View {
@@ -219,6 +230,7 @@ struct TerminalTabBarView: View {
                     freezesBellFlash: freezesBellFlash,
                     isRenaming: viewModel.renamingTabID == tab.id,
                     showsSecureInput: viewModel.showsSecureInput(tabID: tab.id),
+                    sendToCoordinator: sendToCoordinator(tab),
                     chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)

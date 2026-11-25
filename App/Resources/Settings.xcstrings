@@ -1933,6 +1933,23 @@
         }
       }
     },
+    "settings.keymap.action.sendToCoordinator" : {
+      "comment" : "Settings → Keymap action name: File → Send to Coordinator… (G9).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi cho agent tổng"
+          }
+        }
+      }
+    },
     "settings.keymap.action.showChangesToolWindow" : {
       "comment" : "Settings → Keymap: name of the showChangesToolWindow action in the shortcut table.",
       "localizations" : {

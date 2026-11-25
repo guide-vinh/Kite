@@ -27,6 +27,8 @@ struct TerminalTabButton: View {
     var isRenaming = false
     /// Secure input is on at this tab's password prompt (FR-TERM-88): the pill shows the lock.
     var showsSecureInput = false
+    /// The context menu's Send to Coordinator… (G9); `nil`: not offered (renders, tests without the app's handoff).
+    var sendToCoordinator: HubHandoffMenuEntry?
     /// Shared by the header's pills so the raised plate moves from pill to pill.
     let chipNamespace: Namespace.ID
     let onSelect: () -> Void
@@ -93,6 +95,10 @@ struct TerminalTabButton: View {
         }
         Button(action: onClose) {
             Text("terminal.menu.closeTab", tableName: "Terminal")
+        }
+        if let sendToCoordinator {
+            Divider()
+            HubHandoffMenuItems(entry: sendToCoordinator)
         }
     }
 

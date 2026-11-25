@@ -57,3 +57,9 @@ Short Vietnamese, one table, from `ledger.md` plus each `STATUS.md`:
 Not listed, or a send fails: tell the PO "Supervisor <name> không online", suggest they open it
 (Kite → New AI Session in that project, which names the session). Queue the task in `ledger.md`.
 Never start, stop or resume a session in a real project yourself.
+
+## 8. A handoff from Kite
+Kite's Send to Coordinator… writes `handoffs/<time>-<project>.md` in this Hub and types (never sends) a line
+asking you to read it. The file holds facts only: project path, branch, agent, resume id, state, context and the
+session's changed files, plus the PO's optional note. Read it with Read, then treat it as a task from the PO:
+find that project's Supervisor (step 1) and continue from step 2. Do not edit or delete handoff files.

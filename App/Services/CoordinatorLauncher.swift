@@ -42,6 +42,8 @@ final class CoordinatorLauncher {
     private var pendingNotice: CoordinatorHubNotice?
     /// Set while a launch checks or writes, so a second trigger meanwhile does nothing.
     private(set) var isLaunching = false
+    /// Called once a launch has stored its hub folder (Send to Coordinator…'s menus follow it, G9).
+    var onHubStored: (@MainActor () -> Void)?
 
     init(_ dependencies: Dependencies) {
         self.dependencies = dependencies
@@ -62,6 +64,7 @@ final class CoordinatorLauncher {
             return
         }
         dependencies.store.set(project.url.path(percentEncoded: false), for: AppSettings.aiCoordinatorFolder)
+        onHubStored?()
         if let presenter {
             presenter.present(project)
         } else {

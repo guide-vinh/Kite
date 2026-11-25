@@ -264,6 +264,21 @@ final class SessionChangesViewModel {
         }
     }
 
+    /// The tab's changed files for Send to Coordinator… (G9): read once from its baseline, whatever the panel shows;
+    /// `.notTracked` without one. A failure goes to the banner.
+    func handoffChanges(forTab id: UUID) async -> HubHandoffChanges {
+        guard let target = target(forTab: id), let service else {
+            return .notTracked
+        }
+        do throws(GitError) {
+            return try await .listed(service.changes(since: target.baseline.tree, in: target.baseline.folder).changes)
+        } catch {
+            logger.error("Handoff changes failed: \(String(describing: error), privacy: .private)")
+            errors.report(error)
+            return .unreadable
+        }
+    }
+
     private var repositoryRoot: URL? {
         if case let .ready(presentation) = git.state {
             return presentation.repositoryRoot

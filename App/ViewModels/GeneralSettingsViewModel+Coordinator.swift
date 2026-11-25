@@ -25,5 +25,6 @@ extension GeneralSettingsViewModel {
     private func setCoordinatorFolder(_ path: String) {
         coordinatorFolderPath = path
         store.set(path, for: AppSettings.aiCoordinatorFolder)
+        onCoordinatorFolderChange?()
     }
 }

@@ -21,6 +21,8 @@ struct SessionsBoardList: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
+    /// Send to Coordinator… in each row's context menu (G9); `nil` leaves it out.
+    @Environment(\.hubHandoff) private var hubHandoff
 
     private nonisolated static let space = "sessionsBoard.list"
 
@@ -37,6 +39,15 @@ struct SessionsBoardList: View {
         .onDisappear(perform: board.boardDisappeared)
     }
 
+    /// The row's Send to Coordinator…: the card closes first, then the row's window comes forward with its sheet.
+    private func sendToCoordinator(_ row: MenuBarSessionRow) -> HubHandoffMenuEntry? {
+        hubHandoff.map { handoff in
+            card.sendToCoordinator(handoff.menuEntry(
+                for: row.target, reveal: true, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+            ))
+        }
+    }
+
     private func list(_ rows: [MenuBarSessionRow], selected: UUID?) -> some View {
         let room = PopupGeometry.room(
             contentHeight: windowHeight,
@@ -51,6 +62,7 @@ struct SessionsBoardList: View {
                     ForEach(rows) { row in
                         SessionsBoardRowView(
                             row: row, now: board.now, isSelected: row.id == selected, canReview: board.canReview(row),
+                            sendToCoordinator: sendToCoordinator(row),
                             onOpen: { card.open(row, board: board) }, onReview: { card.review(row, board: board) }
                         )
                         .id(row.id)

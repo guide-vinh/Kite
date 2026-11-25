@@ -3609,6 +3609,59 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `AppTests/MenuBarAgentFactsTests.swift::roundsSampleTheContextOverTimeAndANewAgentStartsOver`,
   `AppTests/Snapshots/SessionsBoardSnapshotTests.swift`; live check of (6) pending.
 
+### FR-TERM-98 · Send to Coordinator… hands an agent tab to the coordinator
+- **Statement:** "Send to Coordinator…" in a terminal tab's context menu, a sessions board row's context menu
+  (FR-TERM-91; the card closes first and the row's window comes forward) and File → Send to Coordinator… (FR-TERM-99)
+  shall open a sheet in the window of the tab's project, only on that explicit trigger. The sheet shows the exact line
+  Kite will type into the coordinator's prompt, an optional note field (it has the keyboard), the handoff file's path
+  and its whole text as it will be written, and says that Kite does not press Return. Esc or Cancel closes it and
+  writes nothing. "Save and Type Line" (an explicit click; no key) writes the file, never over an existing one, as
+  `<hub>/handoffs/<UTC time>-<project slug>[-n].md` (the hub: `AppSettings.aiCoordinatorFolder`, when it is the hub or
+  may become it); then it opens or focuses the coordinator through Window → Coordinator's path (FR-TERM-90; the
+  shell-ready and tool check of `runAISession`), and once Claude Code runs in the coordinator's tab, types the line
+  `Read the handoff file <path> and take over that task.` (EN or VI; the path through `ShellWord`) as a paste, **without
+  Return**. The file holds facts Kite already has, and nothing else: the project path, the branch, the agent, the resume
+  id (FR-TERM-94, only a UUID), the state and the waiting reason, the context percentage when known, the session's
+  changed files (FR-GIT-21, capped at `Limits.hubHandoffListedFiles`) when it has a baseline, and the note; every path a
+  JSON string. Never terminal output, message text, environment variables or file contents. A hub folder that is gone
+  or is a project, a file that appeared meanwhile, a write error, and a line not typed within
+  `Timing.hubHandoffAgentWait` are each shown in a banner; the file stays where it was written.
+- **Rationale:** ADE roadmap G9: pass finished or delegated work to agent tổng without copy and paste; writing into
+  another session's prompt must be an explicit click, shown first.
+- **Acceptance:** (1) the file's text: fixed fields, unknown ones left out, names with spaces, unicode, quotes and
+  newlines, the cap, the note; (2) unique, sortable, slugged names; never an overwrite, also of a dangling link;
+  (3) the typed line EN and VI, a path Kite cannot type gives none; (4) the view model: the sheet fixes the file and the
+  line, Cancel writes nothing, Send writes once, opens the coordinator and types the line, each error in a banner;
+  (5) the line only at Claude Code's prompt in the coordinator tab, as a paste, and the wait; (6) the sheet in a real
+  window: buttons found by accessibility, Esc and Cancel write nothing and give the keyboard back, one click on Save,
+  no sheet without a trigger, trigger to sheet within the budget; (7) the renders (Medium light, Extra Large dark);
+  (8) a live round trip with a real hub and a real coordinator session.
+- **Source:** brief G9; `App/ViewModels/HubHandoffViewModel.swift`, `App/Models/HubHandoffDocument.swift`,
+  `App/Models/HubHandoffFileName.swift`, `App/Models/HubHandoffPointer.swift`,
+  `App/Services/FileManagerHubHandoffWriter.swift`, `App/Views/HubHandoffSheet.swift`,
+  `App/ViewModels/TerminalTabsViewModel+Coordinator.swift`.
+- **Verification hint:** `AppTests/HubHandoffDocumentTests.swift` (1), `HubHandoffFileNameTests.swift` and
+  `FileManagerHubHandoffWriterTests.swift` (2), `HubHandoffPointerTests.swift` (3), `HubHandoffViewModelTests.swift`
+  (4), `HubHandoffPointerTypingTests.swift` (5), `HubHandoffSheetHostedTests.swift` (6),
+  `Snapshots/HubHandoffSnapshotTests.swift` (7); live check of (8) pending.
+
+### FR-TERM-99 · File → Send to Coordinator… and why it is disabled
+- **Statement:** File → Send to Coordinator… (⌃⌥⌘H, both presets, right after Resume AI Session…, also in Settings →
+  Keymap) shall act on the key window's selected tab. It and both context menu items are disabled, with the reason,
+  when no hub folder is set (the text points to Settings → General and Window → Coordinator), when the hub folder's
+  path cannot be typed, when no AI agent runs in the tab, or when the tab is the coordinator's own. The menu item gives
+  the reason as its help; the context menus show it as visible text under the item (no hover). The reason follows the
+  stored folder when Window → Coordinator or Settings stores one.
+- **Rationale:** ADE roadmap G9; brief: "When no hub folder is set, disable the command and give the reason."
+- **Acceptance:** (1) the key in both presets, no conflict, not reserved, one menu item after Resume AI Session…,
+  disabled without a project window, titles EN and VI; (2) the reasons in order and their texts EN and VI; (3) the
+  reasons follow the tab and the stored folder.
+- **Source:** brief G9; `App/Commands/TerminalCommands.swift`, `App/Models/HubHandoffUnavailableReason.swift`,
+  `App/Views/HubHandoffMenuItems.swift`.
+- **Verification hint:** `AppTests/SendToCoordinatorShortcutTests.swift` (1), `HubHandoffPointerTests.swift`
+  (`theReasonsInOrder`, `everyReasonHasText`; 2), `HubHandoffViewModelTests.swift::theReasonsFollowTheTabAndTheStoredFolder`
+  (3), `KeymapPresetTableTests.swift`.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

@@ -230,6 +230,346 @@
         }
       }
     },
+    "terminal.handoff.cancel" : {
+      "comment" : "Send to Coordinator sheet: Cancel button (Esc). Nothing is written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "terminal.handoff.error.fileExists %@" : {
+      "comment" : "Banner: a file with the handoff's name appeared before it was written. %@: the file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” already exists, so Kite left it as it is and typed nothing. Try Send to Coordinator again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” đã có sẵn nên Kite để nguyên và không gõ gì. Thử Gửi cho agent tổng lần nữa."
+          }
+        }
+      }
+    },
+    "terminal.handoff.error.hubNotReady %@" : {
+      "comment" : "Banner: the stored hub folder is gone or is a project. %@: the folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not the coordinator’s hub folder now, so nothing was written. Open Window → Coordinator, or choose the folder in Settings → General."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” hiện không phải folder hub của agent tổng nên Kite không ghi gì. Mở Cửa sổ → Agent tổng, hoặc chọn folder trong Cài đặt → Chung."
+          }
+        }
+      }
+    },
+    "terminal.handoff.error.noFreeName %@" : {
+      "comment" : "Banner: every handoff file name for this second is taken. %@: the handoffs folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite found no free handoff file name in “%@”. Try again in a moment."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm được tên file bàn giao còn trống trong “%@”. Thử lại sau giây lát."
+          }
+        }
+      }
+    },
+    "terminal.handoff.error.notTyped %@" : {
+      "comment" : "Banner: the handoff file is saved, but Claude Code did not start in the coordinator's tab in time, so the line was not typed. %@: the file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The handoff is saved as “%@”, but the coordinator’s Claude Code did not start in time, so Kite typed nothing. Ask the coordinator to read that file."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu bàn giao ở “%@”, nhưng Claude Code của agent tổng chưa chạy kịp nên Kite không gõ gì. Nhờ agent tổng đọc file đó."
+          }
+        }
+      }
+    },
+    "terminal.handoff.error.writeFailed %@ %@" : {
+      "comment" : "Banner: the handoff file could not be written. %1$@: the path, %2$@: the system's reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not write “%1$@”: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không ghi được “%1$@”: %2$@"
+          }
+        }
+      }
+    },
+    "terminal.handoff.explanation" : {
+      "comment" : "Send to Coordinator sheet: what the confirm button does. Kite never presses Return.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite saves this file in the hub folder, opens the coordinator and types the line below at its prompt. Kite does not press Return: read the line there, then send it yourself."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite lưu file này vào folder hub, mở agent tổng và gõ dòng dưới đây vào ô nhập của agent tổng. Kite không nhấn Return: hãy đọc lại dòng đó rồi tự gửi."
+          }
+        }
+      }
+    },
+    "terminal.handoff.fileLabel" : {
+      "comment" : "Send to Coordinator sheet: label above the handoff file's path and its text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File written in the hub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File ghi vào hub"
+          }
+        }
+      }
+    },
+    "terminal.handoff.lineLabel" : {
+      "comment" : "Send to Coordinator sheet: label above the exact line Kite types into the coordinator's prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line typed into the coordinator’s prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng gõ vào ô nhập của agent tổng"
+          }
+        }
+      }
+    },
+    "terminal.handoff.loading" : {
+      "comment" : "Send to Coordinator sheet: shown while the session's changed files are read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading changed files…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang đọc các file đã đổi…"
+          }
+        }
+      }
+    },
+    "terminal.handoff.menu" : {
+      "comment" : "Terminal tab and sessions board context menus, File menu: hands the agent tab's work to the coordinator (agent tổng).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Coordinator…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi cho agent tổng…"
+          }
+        }
+      }
+    },
+    "terminal.handoff.noteLabel" : {
+      "comment" : "Send to Coordinator sheet: label of the optional note field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi chú (không bắt buộc)"
+          }
+        }
+      }
+    },
+    "terminal.handoff.notePlaceholder" : {
+      "comment" : "Send to Coordinator sheet: placeholder of the note field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should the coordinator do with this?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng cần làm gì với việc này?"
+          }
+        }
+      }
+    },
+    "terminal.handoff.pointer" : {
+      "comment" : "The line Kite types into the coordinator's Claude Code prompt (not sent). %@: the handoff file's path, shell-quoted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the handoff file %@ and take over that task."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc file bàn giao %@ và nhận việc đó."
+          }
+        }
+      }
+    },
+    "terminal.handoff.send" : {
+      "comment" : "Send to Coordinator sheet: confirm button. Saves the file and types the line without pressing Return.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save and Type Line"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu và gõ dòng"
+          }
+        }
+      }
+    },
+    "terminal.handoff.title" : {
+      "comment" : "Title of the Send to Coordinator sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi cho agent tổng"
+          }
+        }
+      }
+    },
+    "terminal.handoff.unavailable.coordinator" : {
+      "comment" : "Why Send to Coordinator is disabled: the tab is the coordinator itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This tab is the coordinator."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab này chính là agent tổng."
+          }
+        }
+      }
+    },
+    "terminal.handoff.unavailable.hubPath" : {
+      "comment" : "Why Send to Coordinator is disabled: the hub folder's path has a backslash or a control character.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hub folder’s path has a character Kite cannot type. Choose another folder in Settings → General."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn folder hub có ký tự Kite không gõ được. Chọn folder khác trong Cài đặt → Chung."
+          }
+        }
+      }
+    },
+    "terminal.handoff.unavailable.noAgent" : {
+      "comment" : "Why Send to Coordinator is disabled: no AI agent runs in the tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI agent runs in this tab."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab này không có agent AI nào đang chạy."
+          }
+        }
+      }
+    },
+    "terminal.handoff.unavailable.noHub" : {
+      "comment" : "Why Send to Coordinator is disabled: no coordinator hub folder is set.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the coordinator’s hub folder first: Settings → General → Coordinator folder, or open Window → Coordinator once."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần chọn folder hub của agent tổng trước: Cài đặt → Chung → Folder agent tổng, hoặc mở Cửa sổ → Agent tổng một lần."
+          }
+        }
+      }
+    },
     "terminal.history.clear" : {
       "comment" : "Command History card: the button that asks to delete the project's remembered commands.",
       "localizations" : {

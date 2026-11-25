@@ -111,6 +111,8 @@ final class GeneralSettingsViewModel {
     /// Choose…'s folder picker (`+Coordinator`).
     @ObservationIgnored let coordinatorFolderPicker: any FolderPicking
     @ObservationIgnored private var isReadingStore = false
+    /// Called after Choose… or Clear stored a hub folder (Send to Coordinator…'s menus follow it, G9).
+    @ObservationIgnored var onCoordinatorFolderChange: (@MainActor () -> Void)?
     @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
 
     /// - Parameters:

@@ -84,6 +84,8 @@ final class AppEnvironment {
     let fileOpener: FileOpenRouter
     /// New AI Session in New Worktree… and Remove Worktree… (G5, `+Worktrees`).
     let worktrees: WorktreeActions
+    /// Send to Coordinator… (G9, `+HubHandoff`).
+    let hubHandoff: HubHandoffViewModel
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -179,6 +181,10 @@ final class AppEnvironment {
             store: store, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger
         )
+        hubHandoff = Self.hubHandoff(.init(
+            store: store, registry: registry, windows: windows, switcher: switcher, launcher: coordinator,
+            generalSettings: generalSettings, logger: logger
+        ))
         fileOpener = Self.fileOpenRouter(
             windows: windows, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
         )

@@ -12,13 +12,15 @@ import SwiftUI
 /// would not allow without recolouring every shared piece); Review is a second button over the column, not inside it
 /// (a hidden copy keeps the column's width). VoiceOver reads the row as one label (`MenuBarRowAccessibility`: agent,
 /// name, state and reason, time, context, project and branch) with the selected trait, and Review as its own button
-/// and as the row's action.
+/// and as the row's action. Its context menu (and a second named action) is Send to Coordinator… (G9).
 struct SessionsBoardRowView: View {
     let row: MenuBarSessionRow
     let now: ContinuousClock.Instant
     /// The keyboard's row (↑↓ in the card): it shows the selection plate.
     var isSelected = false
     let canReview: Bool
+    /// The row's context menu: Send to Coordinator… (G9), with its reason while disabled; `nil`: no menu.
+    var sendToCoordinator: HubHandoffMenuEntry?
     let onOpen: () -> Void
     let onReview: () -> Void
     @Environment(\.uiScale) private var scale
@@ -43,6 +45,12 @@ struct SessionsBoardRowView: View {
                     onReview()
                 }
             }
+            .contextMenu {
+                if let sendToCoordinator {
+                    HubHandoffMenuItems(entry: sendToCoordinator)
+                }
+            }
+            .modifier(SendToCoordinatorAction(entry: sendToCoordinator))
             review
                 .padding(.trailing, scale.length(Layout.popupRowContentInset))
         }

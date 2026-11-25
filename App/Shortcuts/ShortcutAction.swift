@@ -14,6 +14,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// File > Resume AI Session… (`TerminalCommands`, G4, FR-TERM-95): types the agent's session picker
     /// (`claude --resume`, `codex resume`) in the selected tab once its shell is idle (`TerminalTabsViewModel+Resume`).
     case resumeAISession
+    /// File > Send to Coordinator… (`TerminalCommands`, G9): the selected agent tab's facts as a handoff file in the
+    /// hub, and a pointer line typed (not sent) at the coordinator's prompt (`HubHandoffViewModel`).
+    case sendToCoordinator
     /// File > New AI Session in New Worktree… (`TerminalCommands`, G5): a branch with its own worktree in the sibling
     /// folder, opened as a project with an AI tab running there (`WorktreeSessionLauncher`).
     case newAISessionInWorktree

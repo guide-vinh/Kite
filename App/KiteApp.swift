@@ -33,7 +33,8 @@ struct KiteApp: App {
                 files: environment.fileOpener
             )
             TerminalCommands(
-                keymap: keymap, worktrees: environment.worktrees, router: environment.projectWindowRouter
+                keymap: keymap, worktrees: environment.worktrees, router: environment.projectWindowRouter,
+                handoff: environment.hubHandoff
             )
             EditorCommands(keymap: keymap)
             EditorTabCommands(keymap: keymap)
@@ -66,6 +67,7 @@ struct KiteApp: App {
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
             .environment(\.coordinatorLauncher, environment.coordinator)
             .environment(\.worktreeActions, environment.worktrees)
+            .environment(\.hubHandoff, environment.hubHandoff)
             .environment(\.sessionsBoard, environment.sessionsBoard)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)

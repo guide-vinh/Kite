@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
-/// Resume AI Session… (⌃⌥⌘T, G4), Rename Terminal
+/// Resume AI Session… (⌃⌥⌘T, G4), Send to Coordinator… (⌃⌥⌘H, G9), Rename Terminal
 /// Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and
 /// the single ⌘W item.
 ///
@@ -28,6 +28,8 @@ struct TerminalCommands: Commands {
     let worktrees: WorktreeActions
     /// Where the new worktree's project opens (`ProjectWindowPresenter`).
     let router: ProjectWindowRouter
+    /// Send to Coordinator… (G9).
+    let handoff: HubHandoffViewModel
     @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @Environment(\.openWindow) private var openWindow
@@ -57,6 +59,7 @@ struct TerminalCommands: Commands {
             }
             .keyboardShortcut(keymap.shortcut(for: .resumeAISession))
             .disabled(!(terminal?.canResumeAISession ?? false))
+            sendToCoordinator
             Button {
                 terminal?.beginRenameSelectedTab()
             } label: {
@@ -106,6 +109,24 @@ struct TerminalCommands: Commands {
             Text("terminal.menu.newAISessionInWorktree", tableName: "Terminal")
         }
         .keyboardShortcut(keymap.shortcut(for: .newAISessionInWorktree))
+        .disabled(reason != nil)
+        .help(Text(verbatim: reason?.text() ?? ""))
+    }
+
+    /// G9: the key window's selected tab to the coordinator; disabled with its reason as the item's help (no hub
+    /// folder: it names Settings → General).
+    private var sendToCoordinator: some View {
+        let target = workspace.flatMap { workspace in
+            workspace.terminal.selectedTabID.map { TerminalNotificationTarget(project: workspace.project.url, tab: $0) }
+        }
+        let reason = handoff.unavailableReason(for: target)
+        return Button {
+            guard let target else { return }
+            Task { await handoff.begin(target, reveal: false) }
+        } label: {
+            Text(verbatim: HubHandoffText.menuItem())
+        }
+        .keyboardShortcut(keymap.shortcut(for: .sendToCoordinator))
         .disabled(reason != nil)
         .help(Text(verbatim: reason?.text() ?? ""))
     }
