@@ -12,8 +12,12 @@ struct ProjectRailRowContent: View {
     let isHovered: Bool
     let isPressed: Bool
     let isFocused: Bool
+    /// G5-C: a linked worktree whose main repository is not open: its row names "harbor · ai-session-1" after the branch glyph, and its second line
+    /// says "worktree".
+    var worktree: ProjectRailEntry.Worktree?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: 0) {
@@ -50,15 +54,37 @@ struct ProjectRailRowContent: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: item.name)
-                .uiFont(isCurrent ? Typography.railRowNameCurrent : Typography.railRowName)
-                .foregroundStyle(palette.label)
-            Text(verbatim: ProjectRailRowDetail.text(for: item))
+            HStack(spacing: scale.length(Layout.spacingXXSmall)) {
+                if worktree != nil {
+                    Image(systemName: SymbolName.navigatorChanges)
+                        .uiFont(Typography.railRowDetail)
+                        .foregroundStyle(palette.secondaryLabel)
+                }
+                Text(verbatim: name)
+                    .uiFont(isCurrent ? Typography.railRowNameCurrent : Typography.railRowName)
+                    .foregroundStyle(palette.label)
+            }
+            Text(verbatim: detail)
                 .uiFont(Typography.railRowDetail)
                 .foregroundStyle(plate.usesLabelForSecondaryText ? palette.label : palette.secondaryLabel)
         }
         .lineLimit(1)
         .truncationMode(.tail)
+    }
+
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
+    private var name: String {
+        guard let worktree else { return item.name }
+        return ProjectRailRowDetail.worktreeName(worktree, bundle: bundle, locale: locale)
+    }
+
+    private var detail: String {
+        worktree == nil
+            ? ProjectRailRowDetail.text(for: item)
+            : ProjectRailRowDetail.worktreeText(for: item, bundle: bundle, locale: locale)
     }
 
     /// Pressed, then current, then hovered (as the collapsed tile).

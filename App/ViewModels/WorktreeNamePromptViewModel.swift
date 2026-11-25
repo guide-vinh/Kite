@@ -71,8 +71,14 @@ final class WorktreeNamePromptViewModel: Identifiable {
         !isCreating && issues.isEmpty
     }
 
-    /// The folder Create makes: `<container>/<slug of the name>`.
-    var folder: URL {
+    /// The folder Create makes, as the service makes it: `<container>/<slug of the name>`. `nil` while the name has an
+    /// issue, so the sheet never shows a folder for a name git would refuse.
+    var folder: URL? {
+        guard issues.isEmpty else { return nil }
+        return Self.folder(for: name, in: context)
+    }
+
+    private static func folder(for name: String, in context: GitWorktreeContext) -> URL {
         context.containerFolder.appending(path: GitBranchNameRules.slug(for: name), directoryHint: .isDirectory)
     }
 
@@ -105,7 +111,7 @@ final class WorktreeNamePromptViewModel: Identifiable {
             return
         }
         let branch = name
-        let folder = folder
+        let folder = Self.folder(for: branch, in: context)
         state = .creating
         do throws(GitError) {
             let worktree = try await add(branch)

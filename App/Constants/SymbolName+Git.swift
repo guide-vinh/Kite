@@ -50,4 +50,6 @@ extension SymbolName {
     static let diffEmpty = "doc.text"
     /// A diff that could not be read.
     static let diffFailed = "exclamationmark.triangle"
+    /// The chevron of a linked worktree's Changes filter pull-down (G5-C).
+    static let changesFilterMenu = "chevron.down"
 }

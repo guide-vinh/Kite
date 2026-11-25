@@ -60,6 +60,20 @@ struct WorktreeTextTests {
     }
 
     @Test(arguments: ["en", "vi"])
+    func aProjectThatDidNotCloseSaysNothingWasRemoved(language: String) throws {
+        let bundle = try LocalizationBundle.bundle(for: language)
+        let error = WorktreeRemovalError.projectNotClosed(path: "/work/Kite-worktrees/ai-session-1")
+        let message = error.message(bundle: bundle, locale: Locale(identifier: language))
+        #expect(message == (language == "en"
+                ? "“/work/Kite-worktrees/ai-session-1” could not be closed, so its worktree was not removed. "
+                + "Close its window, then try again."
+                : "Không đóng được “/work/Kite-worktrees/ai-session-1” nên worktree của nó chưa bị xoá. "
+                + "Hãy đóng cửa sổ đó rồi thử lại."))
+        #expect(WorktreeRemovalError.git(.worktreeNotFound).message(bundle: bundle)
+            == GitError.worktreeNotFound.localizedDescription)
+    }
+
+    @Test(arguments: ["en", "vi"])
     func everyTextIsLocalized(language: String) throws {
         let bundle = try LocalizationBundle.bundle(for: language)
         let locale = Locale(identifier: language)

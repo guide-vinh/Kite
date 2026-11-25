@@ -15,6 +15,27 @@ extension WorkspaceViewModel {
         sessionChanges.onSnapshot = { [weak self] baseline, current in
             self?.editorTabs.sessionSnapshotChanged(baseline: baseline, current: current)
         }
+        connectBaseChanges()
+    }
+
+    /// "Against <base>" (G5-C): shown while the filter says so, its rows open the same read-only diff tabs, and a base
+    /// that went away falls back to "All changes".
+    private func connectBaseChanges() {
+        baseChanges.isShown = { [weak self] in
+            self?.sessionChanges.filter == .base
+        }
+        baseChanges.onBaseGone = { [weak self] in
+            self?.sessionChanges.baseGone()
+        }
+        baseChanges.onOpenDiff = { [weak self] row, trees, root, pinned in
+            self?.openSessionDiff(of: row, trees: trees, repository: root, pinned: pinned)
+        }
+        baseChanges.onSnapshot = { [weak self] baseline, current in
+            self?.editorTabs.sessionSnapshotChanged(baseline: baseline, current: current)
+        }
+        sessionChanges.onFilterChange = { [weak self] _ in
+            self?.baseChanges.requestRefresh()
+        }
     }
 
     /// Git > Review Session Changes: the Changes tool window with "This session" selected. The keyboard stays where it

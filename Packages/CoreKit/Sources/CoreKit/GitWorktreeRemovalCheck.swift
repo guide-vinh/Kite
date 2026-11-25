@@ -34,7 +34,7 @@ public struct GitWorktreeRemovalCheck: Sendable, Equatable {
         base == nil
     }
 
-    /// Every reason a plain removal (`discardingChanges: false`) is refused, in the order the UI shows them.
+    /// Every reason a plain removal (consent `.clean`) is refused, in the order the UI shows them.
     public var refusalReasons: [GitWorktreeRemovalRefusal] {
         var reasons: [GitWorktreeRemovalRefusal] = []
         if isMain {
@@ -57,8 +57,19 @@ public struct GitWorktreeRemovalCheck: Sendable, Equatable {
         refusalReasons.isEmpty
     }
 
-    /// Removal can go through with `discardingChanges: true` (after the second confirmation): not main, not locked.
+    /// Removal can go through after the second confirmation (consent `.keepingUnmergedCommits` or
+    /// `.discardingChanges`): not main, not locked.
     public var canRemoveDiscardingChanges: Bool {
         !isMain && !isLocked
+    }
+
+    /// The one consent this state of the worktree needs; `nil` for the main or a locked worktree (never removed).
+    /// Uncommitted changes need `.discardingChanges`; else commits outside the base need `.keepingUnmergedCommits`.
+    public var requiredConsent: GitWorktreeRemovalConsent? {
+        guard canRemoveDiscardingChanges else { return nil }
+        if !changedFiles.isEmpty {
+            return .discardingChanges
+        }
+        return unmergedCommitCount > 0 ? .keepingUnmergedCommits : .clean
     }
 }

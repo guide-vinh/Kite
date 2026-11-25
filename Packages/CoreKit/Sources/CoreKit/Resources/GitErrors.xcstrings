@@ -177,13 +177,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A branch name cannot contain spaces, control characters or any of ~ ^ : ? * [ \\."
+            "value" : "A branch name cannot contain spaces, control characters or any of these characters: “~” “^” “:” “?” “*” “[” “\\”"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tên nhánh không được chứa dấu cách, ký tự điều khiển hay các ký tự ~ ^ : ? * [ \\."
+            "value" : "Tên nhánh không được chứa dấu cách, ký tự điều khiển hay các ký tự sau: “~” “^” “:” “?” “*” “[” “\\”"
           }
         }
       }

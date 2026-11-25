@@ -26,8 +26,10 @@ struct GitBranchNameIssueMessageTests {
         ),
         Expectation(
             issue: .forbiddenCharacter,
-            english: "A branch name cannot contain spaces, control characters or any of ~ ^ : ? * [ \\.",
-            vietnamese: "Tên nhánh không được chứa dấu cách, ký tự điều khiển hay các ký tự ~ ^ : ? * [ \\."
+            english: "A branch name cannot contain spaces, control characters or any of these characters: "
+                + "“~” “^” “:” “?” “*” “[” “\\”",
+            vietnamese: "Tên nhánh không được chứa dấu cách, ký tự điều khiển hay các ký tự sau: "
+                + "“~” “^” “:” “?” “*” “[” “\\”"
         ),
         Expectation(
             issue: .doubleDot, english: "A branch name cannot contain “..”.",

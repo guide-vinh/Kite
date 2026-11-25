@@ -14,6 +14,7 @@ struct WorktreeNameField: View {
             Text(verbatim: WorktreeSheetText.fieldLabel(bundle: LocalizedBundle.bundle(for: locale), locale: locale))
         }
         .textFieldStyle(.roundedBorder)
+        .uiFont(Typography.body) // Follows the UI text size as the rest of the sheet does.
         .disableAutocorrection(true)
         .focused($isFocused)
         .accessibilityIdentifier(WorktreeNameSheet.AccessibilityID.field)

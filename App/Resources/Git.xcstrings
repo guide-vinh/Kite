@@ -1,6 +1,114 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "git.base.empty.message" : {
+      "comment" : "Changes panel, under the empty \"Against <base>\" title (G5-C). %@: the base branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commits and edits in this worktree that %@ doesn’t have appear here."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các commit và sửa đổi trong worktree này mà %@ chưa có sẽ hiện ở đây."
+          }
+        }
+      }
+    },
+    "git.base.empty.title" : {
+      "comment" : "Changes panel, \"Against <base>\" with nothing to list (G5-C). %@: the base branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes against %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi nào so với %@"
+          }
+        }
+      }
+    },
+    "git.base.failed.title" : {
+      "comment" : "Changes panel, \"Against <base>\" could not be read (G5-C). %@: the base branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t list the changes against %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không liệt kê được thay đổi so với %@"
+          }
+        }
+      }
+    },
+    "git.base.filter" : {
+      "comment" : "Changes panel filter of a linked worktree (G5-C): what differs from the merge base with its base branch. %@: the base branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Against %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So với %@"
+          }
+        }
+      }
+    },
+    "git.base.loading" : {
+      "comment" : "Changes panel, \"Against <base>\" while it is read (G5-C). %@: the base branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing changes against %@…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang liệt kê thay đổi so với %@…"
+          }
+        }
+      }
+    },
+    "git.base.notice" : {
+      "comment" : "Notice over the \"Against <base>\" list (G5-C). %1$@: the base branch; %2$@: the merge base's short commit id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compared with %1$@ at the merge base %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So với %1$@ tại merge base %2$@"
+          }
+        }
+      }
+    },
     "git.branch.create" : {
       "comment" : "Create row. %@: the typed name.",
       "extractionState" : "manual",
@@ -3497,6 +3605,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” đang bị khoá. Kite không mở khoá worktree."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.notClosed" : {
+      "comment" : "Banner after Remove Worktree… when the worktree's project window did not close; nothing was removed. %@ is the folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be closed, so its worktree was not removed. Close its window, then try again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đóng được “%@” nên worktree của nó chưa bị xoá. Hãy đóng cửa sổ đó rồi thử lại."
           }
         }
       }

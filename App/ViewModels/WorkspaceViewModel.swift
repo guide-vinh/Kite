@@ -21,6 +21,8 @@ final class WorkspaceViewModel {
     let commit: CommitViewModel
     /// "This session" in the Changes panel (G2): what the AI session changed.
     let sessionChanges: SessionChangesViewModel
+    /// "Against <base>" in a linked worktree (G5-C).
+    let baseChanges: BaseChangesViewModel
     let detail: FileDetailViewModel
     /// The main area's editor tabs (the open files, the active one).
     let editorTabs: EditorTabsViewModel
@@ -127,6 +129,9 @@ final class WorkspaceViewModel {
         )
         sessionChanges = SessionChangesViewModel(
             terminal: terminal, git: git, errors: errors, logger: services.logger
+        )
+        baseChanges = BaseChangesViewModel(
+            projectRoot: project.url, git: git, errors: errors, logger: services.logger
         )
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
@@ -262,7 +267,8 @@ final class WorkspaceViewModel {
         }
         git.onDiffStateChange = { [weak self] state in
             self?.editorTabs.gitStateChanged(state)
-            self?.sessionChanges.requestRefresh() // The panel's refresh triggers refresh "This session" too.
+            self?.sessionChanges.requestRefresh() // The panel's refresh triggers refresh "This session" too,
+            self?.baseChanges.requestRefresh() // and "Against <base>".
         }
         changes.makeRoomForCard = { [weak self] in
             self?.makeRoomForDiscardCard() ?? false
@@ -290,6 +296,7 @@ final class WorkspaceViewModel {
         editorTabs.diffService = gitServices.diff
         commit.attach(gitServices.commit)
         sessionChanges.attach(gitServices.snapshot)
+        baseChanges.attach(snapshot: gitServices.snapshot, worktrees: gitServices.worktrees)
     }
 
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the

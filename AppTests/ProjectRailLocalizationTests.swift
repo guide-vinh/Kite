@@ -34,6 +34,8 @@ struct ProjectRailLocalizationTests {
         "projectRail.help.needsYou",
         // UX2-16: the overflowing rail's "+N" control.
         "projectRail.more.count", "projectRail.more.expanded", "projectRail.more.help",
+        // G5-C: linked worktrees on the rail.
+        "projectRail.accessibility.worktree", "projectRail.row.worktree",
     ]
 
     private func table(_ type: String, for language: String) throws -> [String: Any] {

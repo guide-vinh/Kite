@@ -83,7 +83,7 @@ struct WorktreeSheetHost {
             showNotice: { _, _ in }, worktreesChanged: { _ in }, logger: logger
         ))
         let removal = WorktreeRemovalViewModel(.init(
-            service: { service }, closeProject: { _ in true }, report: { _, _ in }, forgetRecent: { _ in },
+            service: { service }, closeProject: { _ in .closed }, report: { _, _ in }, forgetRecent: { _ in },
             worktreesChanged: { _, _ in }, logger: logger
         ))
         registry.onWorkspaceCreated = { url in
@@ -111,28 +111,58 @@ struct WorktreeSheetHost {
         (sheet.firstResponder as? NSTextView)?.delegate as? NSTextField
     }
 
-    /// How far into a button from its trailing edge a click lands, in points.
-    private static let clickInset: CGFloat = 12
-    /// Half the height of a regular push button: from the row's bottom to its middle.
-    private static let buttonHalfHeight: CGFloat = 10
-    /// SwiftUI's default spacing between two buttons in an `HStack` on macOS.
-    private static let buttonGap: CGFloat = 8
+    /// The role SwiftUI's buttons report in the accessibility tree.
+    private static let buttonRole = NSAccessibility.Role.button.rawValue
+    /// The press an assistive app sends (AXPress, VoiceOver's VO-Space), as SwiftUI's elements answer it.
+    private static let pressSelector = "accessibilityPerformPress"
 
-    /// A window point inside the sheet's trailing button (`0`: Create) or the one before it (`1`: Cancel). A sheet's
-    /// SwiftUI buttons are neither `NSButton`s nor in its accessibility children, so they are placed from the layout:
-    /// the button row is the last row, inset by the sheet's padding, its trailing edge under the field's; the width of
-    /// the button after is that of an AppKit push button with its title (SwiftUI's bordered buttons use the same
-    /// metrics).
-    func buttonPoint(_ fromTrailing: Int, in sheet: NSWindow) throws -> NSPoint {
-        let content = try #require(sheet.contentView)
-        let padding = UITextSize.medium.scale.length(Layout.spacingXLarge)
-        var trailing = content.bounds.maxX - padding
-        if fromTrailing > 0 {
-            let create = NSButton(title: WorktreeSheetText.create(), target: nil, action: nil)
-            trailing -= create.fittingSize.width + Self.buttonGap
+    /// The sheet's button labelled `label` in its accessibility tree (SwiftUI's element, found as an assistive app
+    /// finds it), once the tree has it; `nil` when the button is not exposed.
+    func button(_ label: String, in sheet: NSWindow) async -> NSObject? {
+        LayoutElementCollector.enableAccessibility()
+        var found: NSObject?
+        _ = await Poll.until {
+            var visited: Set<ObjectIdentifier> = []
+            found = sheet.contentView.flatMap { Self.find(label, in: $0, visited: &visited) }
+            return found != nil
         }
-        // Window coordinates (origin bottom-left; the hosting view is flipped, so its own are not used).
-        return NSPoint(x: trailing - Self.clickInset, y: padding + Self.buttonHalfHeight)
+        return found
+    }
+
+    /// The window point at the centre of `node`'s accessibility frame (where a click on it lands).
+    func centre(of node: NSObject, in sheet: NSWindow) -> NSPoint {
+        let frame = AccessibilityNodeInfo(node: node).screenFrame
+        return sheet.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))
+    }
+
+    /// Sends `node` the accessibility press, as VoiceOver's VO-Space does.
+    func pressAccessibly(_ node: NSObject) {
+        let selector = NSSelectorFromString(Self.pressSelector)
+        #expect(node.responds(to: selector), "the button answers the press")
+        _ = node.perform(selector)
+    }
+
+    /// A depth-first walk of views (subviews and accessibility children) and SwiftUI elements (their children).
+    private static func find(_ label: String, in object: NSObject, visited: inout Set<ObjectIdentifier>) -> NSObject? {
+        guard visited.insert(ObjectIdentifier(object)).inserted else {
+            return nil
+        }
+        let children: [Any]
+        if let view = object as? NSView {
+            children = (view.accessibilityChildren() ?? []) + view.subviews
+        } else {
+            let info = AccessibilityNodeInfo(node: object)
+            if info.label == label, info.role == buttonRole, info.screenFrame.width > 0 {
+                return object
+            }
+            children = info.children
+        }
+        for case let child as NSObject in children {
+            if let hit = find(label, in: child, visited: &visited) {
+                return hit
+            }
+        }
+        return nil
     }
 
     /// Whether the sheet shows its progress row (a `ProgressView`, an `NSProgressIndicator` on macOS) now.

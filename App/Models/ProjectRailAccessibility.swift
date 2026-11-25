@@ -10,6 +10,7 @@ enum ProjectRailAccessibility {
     static func value(
         for item: ProjectRailItem,
         isCurrent: Bool,
+        worktree: ProjectRailEntry.Worktree? = nil,
         bundle: Bundle = .main,
         locale: Locale = .current
     ) -> String {
@@ -19,6 +20,12 @@ enum ProjectRailAccessibility {
         var parts: [String] = []
         if isCurrent {
             parts.append(text("projectRail.accessibility.current"))
+        }
+        if let worktree {
+            parts.append(String(
+                localized: "projectRail.accessibility.worktree", defaultValue: "worktree of \(worktree.mainName)",
+                table: table, bundle: bundle, locale: locale
+            ))
         }
         if let branch = item.branch {
             parts.append(String(

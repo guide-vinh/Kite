@@ -85,11 +85,12 @@ extension AppEnvironment {
             service: service,
             closeProject: { [weak registry] folder in
                 for url in openProjects(at: folder, in: registry) {
-                    guard await closer.close(url) else {
-                        return false // Cancelled in its close questions: nothing is removed.
+                    let outcome = await closer.close(url)
+                    guard outcome == .closed else {
+                        return outcome // Cancelled, or a window never answered: nothing is removed.
                     }
                 }
-                return true
+                return .closed
             },
             report: { [weak registry, weak picker] error, main in
                 if let main, let url = openProjects(at: main, in: registry, exactly: true).first {

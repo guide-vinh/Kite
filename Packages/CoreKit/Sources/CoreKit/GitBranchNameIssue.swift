@@ -8,7 +8,7 @@ public enum GitBranchNameIssue: Sendable, Equatable, Hashable {
     case startsWithDash
     /// `HEAD` or `@`.
     case reservedName
-    /// A control character, a space or one of `~ ^ : ? * [ \`.
+    /// A control character, a space or one of `~` `^` `:` `?` `*` `[` `\`.
     case forbiddenCharacter
     case doubleDot
     /// The sequence `@{`.

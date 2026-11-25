@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import GitKit
 @testable import Kite
 import Testing
 
@@ -35,7 +36,7 @@ struct WorktreeNamePromptTests {
         #expect(prompt.name == "ai-session-1")
         #expect(prompt.issueMessage == nil)
         #expect(prompt.canCreate)
-        #expect(prompt.folder.path(percentEncoded: false) == "/work/Kite-worktrees/ai-session-1/")
+        #expect(prompt.folder?.path(percentEncoded: false) == "/work/Kite-worktrees/ai-session-1/")
         #expect(prompt.origin == .branch("main"))
     }
 
@@ -54,11 +55,25 @@ struct WorktreeNamePromptTests {
             prompt.name = name
             #expect(prompt.issueMessage == issue.message, "\(name)")
             #expect(!prompt.canCreate, "\(name)")
+            #expect(prompt.folder == nil, "no folder line for an unusable name: \(name)")
         }
         prompt.name = "feature/y"
         #expect(prompt.issueMessage == nil)
         #expect(prompt.canCreate)
-        #expect(prompt.folder.lastPathComponent == "feature-y", "the slug turns / into -")
+        #expect(prompt.folder?.lastPathComponent == "feature-y", "the slug turns / into -")
+    }
+
+    @Test func theFolderLineIsTheFolderTheServiceCreates() {
+        let context = WorktreeFixtures.context()
+        let prompt = prompt(context: context, service: FakeWorktreeService(context: .success(context)))
+        prompt.name = "fix login flow"
+        #expect(prompt.folder == nil, "a name with a space is refused, so no folder is shown")
+        prompt.name = "fix/login-flow"
+        let expected = context.containerFolder.appending(
+            path: GitBranchNameRules.slug(for: "fix/login-flow"), directoryHint: .isDirectory
+        )
+        #expect(prompt.folder == expected)
+        #expect(prompt.folder?.path(percentEncoded: false) == "/work/Kite-worktrees/fix-login-flow/")
     }
 
     @Test func aDetachedHeadNamesItsShortCommit() {

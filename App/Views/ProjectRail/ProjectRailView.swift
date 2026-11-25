@@ -27,6 +27,7 @@ struct ProjectRailView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.projectRailForcesCollapsed) private var forcesCollapsed
+    @Environment(\.worktreeActions) private var worktreeActions
 
     /// `dropSlot` starts set only in snapshot tests, to draw the insertion line without a live drag.
     init(
@@ -49,12 +50,15 @@ struct ProjectRailView: View {
             if isExpanded {
                 ProjectRailHeaderView(openCount: viewModel.items.count)
             }
+            let entries = arrangedEntries
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 0) {
-                    tiles(viewModel.items)
+                    tiles(entries) {
+                        ProjectRailArrangement.railSlot(forEntrySlot: $0, entries: entries, count: entries.count)
+                    }
                     Spacer(minLength: 0)
                 }
-                overflowingTiles
+                overflowingTiles(entries)
             }
             ProjectRailFooterView(viewModel: viewModel, errors: errors)
         }
@@ -65,17 +69,25 @@ struct ProjectRailView: View {
         }
     }
 
+    /// The tiles as drawn: rail order, each main repository's linked worktrees right under it (G5-C).
+    private var arrangedEntries: [ProjectRailEntry] {
+        let facts = worktreeActions?.facts
+        return ProjectRailArrangement.entries(viewModel.items, facts: { facts?.fact(for: $0) })
+    }
+
     /// Only whole tiles, then "+N" for the rest.
-    private var overflowingTiles: some View {
-        let items = viewModel.items
-        let split = overflow(total: items.count)
-        let shown = split.shownIndices(currentIndex: items.firstIndex { $0.url == current })
+    private func overflowingTiles(_ entries: [ProjectRailEntry]) -> some View {
+        let split = overflow(total: entries.count)
+        let shown = split.shownIndices(currentIndex: entries.firstIndex { $0.item.url == current })
         return VStack(spacing: 0) {
             Color.clear
                 .frame(maxHeight: .infinity)
                 .overlay(alignment: .top) {
-                    tiles(shown.map { items[$0] }) {
-                        ProjectRailOverflow.railSlot(forShownSlot: $0, shownIndices: shown)
+                    tiles(shown.map { entries[$0] }) {
+                        ProjectRailArrangement.railSlot(
+                            forEntrySlot: ProjectRailOverflow.railSlot(forShownSlot: $0, shownIndices: shown),
+                            entries: entries, count: entries.count
+                        )
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { overflowHeight = $0 }
@@ -95,11 +107,17 @@ struct ProjectRailView: View {
     }
 
     /// `railSlot`: the rail's drop slot for a slot between these tiles (the same slot when they are the whole rail).
-    private func tiles(_ items: [ProjectRailItem], railSlot: @escaping (Int) -> Int = { $0 }) -> some View {
-        let frames = rowFrames(count: items.count)
+    private func tiles(_ entries: [ProjectRailEntry], railSlot: @escaping (Int) -> Int) -> some View {
+        let frames = rowFrames(count: entries.count)
+        let joins = Dictionary(
+            zip(entries.map(\.id), ProjectRailEntry.joins(of: entries)), uniquingKeysWith: { first, _ in first }
+        )
         return VStack(spacing: rowGap) {
-            ForEach(items) { item in
-                ProjectRailTileView(viewModel: viewModel, item: item, current: current)
+            ForEach(entries) { entry in
+                ProjectRailTileView(
+                    viewModel: viewModel, item: entry.item, current: current, role: entry.role,
+                    isDraggable: entry.isDraggable, join: joins[entry.id] ?? .none
+                )
             }
         }
         .padding(.top, topPadding)

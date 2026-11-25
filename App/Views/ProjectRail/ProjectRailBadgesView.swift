@@ -9,13 +9,14 @@ import SwiftUI
 /// same.
 struct ProjectRailBadgesView: View {
     let item: ProjectRailItem
+    var role = ProjectRailEntry.Role.project
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         let side = scale.length(Layout.projectRailAvatarSize)
         ZStack(alignment: .topLeading) {
-            ForEach(ProjectRailBadge.badges(for: item), id: \.self) { badge in
+            ForEach(ProjectRailBadge.badges(for: item, role: role), id: \.self) { badge in
                 disc(badge)
                     .position(badge.centre(inAvatarOf: side, scale: scale))
             }
@@ -31,6 +32,10 @@ struct ProjectRailBadgesView: View {
             .overlay {
                 if badge.kind == .claude {
                     agentGlyph
+                } else if badge.kind == .worktree {
+                    Image(systemName: SymbolName.navigatorChanges)
+                        .font(.system(size: scale.length(Layout.projectRailWorktreeGlyphSize), weight: .bold))
+                        .foregroundStyle(palette.contentBackground)
                 }
             }
     }
@@ -68,6 +73,8 @@ struct ProjectRailBadgesView: View {
             palette.railDirty
         case .bell:
             palette.accentText
+        case .worktree:
+            palette.label
         }
     }
 }

@@ -5,7 +5,8 @@ import Testing
 
 /// G5, the name sheet in a real project window (`WorktreeSheetHost`, fakes only): the field has the keyboard and its
 /// whole text is selected when the sheet opens, Esc closes it and gives the keyboard back to the terminal, Return
-/// creates, a click on Create or Cancel is not eaten, the new project's AI tab starting in another window steals no
+/// creates, a click on Create or Cancel (found in the accessibility tree, as an assistive app finds them) is not eaten,
+/// both answer the accessibility press, the new project's AI tab starting in another window steals no
 /// focus, and the latency from a click on Create to the sheet's progress state (timing budget).
 @MainActor
 @Suite(.serialized)
@@ -54,11 +55,28 @@ struct WorktreeSheetHostedTests {
     @Test func aClickOnCancelIsNotEaten() async throws {
         let host = try await WorktreeSheetHost.make()
         let sheet = try await host.openSheet()
-        let point = try host.buttonPoint(1, in: sheet)
+        let cancel = try #require(await host.button(WorktreeSheetText.cancel(), in: sheet), "Cancel is exposed")
+        let point = host.centre(of: cancel, in: sheet)
         #expect(try FirstClickProbe.takesFirstClick(at: point, in: sheet), "the sheet takes the first click")
         try FirstClickProbe.click(at: point, in: sheet)
         #expect(await Poll.until { host.window.attachedSheet == nil }, "one click on Cancel closed the sheet")
         #expect(await Poll.until { host.window.firstResponder === host.terminal })
+        await host.close()
+    }
+
+    @Test func bothButtonsAreExposedAndAnswerTheAccessibilityPress() async throws {
+        let host = try await WorktreeSheetHost.make()
+        let sheet = try await host.openSheet()
+        #expect(await host.button(WorktreeSheetText.cancel(), in: sheet) != nil, "Cancel is exposed")
+        let create = try #require(await host.button(WorktreeSheetText.create(), in: sheet), "Create is exposed")
+        host.pressAccessibly(create)
+        #expect(await Poll.until { host.window.attachedSheet == nil }, "the press on Create closed the sheet")
+        #expect(await host.service.adds.map(\.branch) == ["ai-session-1"])
+        let again = try await host.openSheet()
+        let cancel = try #require(await host.button(WorktreeSheetText.cancel(), in: again))
+        host.pressAccessibly(cancel)
+        #expect(await Poll.until { host.window.attachedSheet == nil }, "the press on Cancel closed the sheet")
+        #expect(await host.service.adds.count == 1, "Cancel made nothing")
         await host.close()
     }
 
@@ -67,7 +85,8 @@ struct WorktreeSheetHostedTests {
         let host = try await WorktreeSheetHost.make()
         await host.service.holdAdds()
         let sheet = try await host.openSheet()
-        let create = try host.buttonPoint(0, in: sheet)
+        let button = try #require(await host.button(WorktreeSheetText.create(), in: sheet), "Create is exposed")
+        let create = host.centre(of: button, in: sheet)
         let prompt = try #require(host.actions.launcher.prompt)
         let start = ProcessInfo.processInfo.systemUptime
         try FirstClickProbe.click(at: create, in: sheet)

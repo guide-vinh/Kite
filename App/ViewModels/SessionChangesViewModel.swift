@@ -21,6 +21,8 @@ final class SessionChangesViewModel {
     @ObservationIgnored var onOpenDiff: (@MainActor (GitChangeRow, SessionDiffTrees, URL, Bool) -> Void)?
     /// A new snapshot of now: the open session diff tabs of that baseline follow it (set by `WorkspaceViewModel`).
     @ObservationIgnored var onSnapshot: (@MainActor (_ baseline: GitTreeID, _ current: GitTreeID) -> Void)?
+    /// The filter changed (G5-C: "Against <base>" reads its list; set by `WorkspaceViewModel`).
+    @ObservationIgnored var onFilterChange: (@MainActor (ChangesFilter) -> Void)?
 
     @ObservationIgnored private let terminal: TerminalTabsViewModel
     @ObservationIgnored private let git: GitPanelViewModel
@@ -121,6 +123,14 @@ final class SessionChangesViewModel {
         }
         self.filter = filter
         requestRefresh()
+        onFilterChange?(filter)
+    }
+
+    /// The linked worktree's base went away (G5-C): "Against <base>" falls back to "All changes".
+    func baseGone() {
+        if filter == .base {
+            select(.all)
+        }
     }
 
     /// Review Session Changes (FR-GIT-25): "This session"; `false` (nothing changes) without a target.
@@ -136,10 +146,13 @@ final class SessionChangesViewModel {
         return true
     }
 
-    /// The target may have changed (the panel watches it): a new one reloads, none falls back to "All changes".
+    /// The target may have changed (the panel watches it): a new one reloads, none falls back to "All changes" (from
+    /// "This session"; "Against <base>" does not need a session).
     func targetChanged() {
         guard let target else {
-            filter = .all
+            if filter == .session {
+                filter = .all
+            }
             state = .idle
             selection = nil
             return

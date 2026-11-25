@@ -18,6 +18,24 @@
         }
       }
     },
+    "projectRail.accessibility.worktree" : {
+      "comment" : "Part of a rail tile's accessibility value for a linked worktree (G5-C). %@: its main repository's folder name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worktree of %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worktree của %@"
+          }
+        }
+      }
+    },
     "projectRail.accessibility.branch" : {
       "comment" : "Part of a rail tile's accessibility value. %@: the branch (or \"Detached at 1a2b3c4\").",
       "extractionState" : "manual",
@@ -950,6 +968,24 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "projectRail.row.worktree" : {
+      "comment" : "Expanded rail row, second line of a linked worktree's row (G5-C), before the changes or the terminal job.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worktree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worktree"
           }
         }
       }

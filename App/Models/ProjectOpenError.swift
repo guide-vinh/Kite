@@ -12,7 +12,7 @@ enum ProjectOpenError: Error, LocalizedError, Equatable {
     /// A single file could not be opened and no project window shows the error (FR-PRJ-11).
     case file(FileOpenError)
     /// Remove Worktree… failed and the repository's main project is not open to show it (G5).
-    case worktree(GitError)
+    case worktree(WorktreeRemovalError)
 
     var errorDescription: String? {
         switch self {

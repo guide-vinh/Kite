@@ -19,6 +19,7 @@ extension WorkspaceViewModel {
         scope: TerminalTerminationPrompt.Scope = .window,
         _ close: @escaping @MainActor () -> Void
     ) -> Bool {
+        closeAnswer.guardStarted()
         guard editorTabs.isDirty || terminal.hasRunningSessions else {
             closeAnswer.report(true)
             return true

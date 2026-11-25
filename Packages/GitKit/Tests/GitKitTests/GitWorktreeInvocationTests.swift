@@ -6,10 +6,10 @@ import Testing
 /// Exact git calls of `CLIGitWorktreeService` (fake runner).
 struct GitWorktreeInvocationTests {
     private typealias Expected = ExpectedGitCall
-    private static let oid = ExpectedGitCall.oid
-    private static let branchRecord = "refs/heads/main\0*\0\0\u{31}\0abc\0s\0\n"
+    static let oid = ExpectedGitCall.oid
+    static let branchRecord = "refs/heads/main\0*\0\0\u{31}\0abc\0s\0\n"
 
-    private static func call(
+    static func call(
         _ arguments: [String],
         timeout: Duration,
         write: Bool = false,
@@ -22,11 +22,11 @@ struct GitWorktreeInvocationTests {
         )
     }
 
-    private static func list(_ records: [(path: String, branch: String)]) -> String {
+    static func list(_ records: [(path: String, branch: String)]) -> String {
         records.map { "worktree \($0.path)\0HEAD \(oid)\0branch refs/heads/\($0.branch)\0\0" }.joined()
     }
 
-    private static let contextCalls = [
+    static let contextCalls = [
         call(
             ["rev-parse", "--is-bare-repository", "--show-superproject-working-tree"],
             timeout: GitKitTiming.repositoryProbeTimeout
@@ -116,43 +116,6 @@ struct GitWorktreeInvocationTests {
         #expect(error == .worktreeAddFailed(output: "ofatal: x"))
         let signaled = CLIGitWorktreeService.failure(FakeGit.result(.signaled(9))) { .worktreeAddFailed(output: $0) }
         #expect(signaled == .commandFailed(exitCode: -9))
-    }
-
-    /// Removal of `<base>/linked` (branch `work`, no recorded base, so `main`), clean or dirty.
-    @Test(arguments: [false, true])
-    func removeCalls(dirty: Bool) async throws {
-        let linked = FakeGit.base.appendingPathComponent("linked", isDirectory: true)
-        let status = dirty ? "? new.txt\0" : ""
-        let runner = FakeProcessRunner(outcomes: [
-            Expected.exit(0, Self.list([(FakeGit.root.path, "main"), (linked.path, "work")])),
-            Expected.exit(0, status), Expected.exit(1), Expected.exit(0, "0\n"), Expected.exit(0),
-        ])
-
-        try await FakeGit.worktreeService(runner).removeWorktree(at: linked, discardingChanges: dirty)
-
-        #expect(await runner.calls == [
-            Self.call(
-                ["worktree", "list", "--porcelain", "-z"],
-                timeout: GitKitTiming.worktreeListTimeout,
-                in: linked
-            ),
-            Self.call(
-                ["status", "--porcelain=v2", "-z", "--untracked-files=all"],
-                timeout: GitKitTiming.statusTimeout,
-                in: linked
-            ),
-            Self.call(["config", "--get", "branch.work.kiteBase"], timeout: GitKitTiming.configTimeout, in: linked),
-            Self.call(
-                ["rev-list", "--count", "refs/heads/main..\(Self.oid)"],
-                timeout: GitKitTiming.revListCountTimeout,
-                in: linked
-            ),
-            Self.call(
-                ["worktree", "remove"] + (dirty ? ["--force"] : []) + [linked.path],
-                timeout: GitKitTiming.worktreeRemoveTimeout,
-                write: true
-            ),
-        ])
     }
 
     @Test func folderThatIsNotAListedWorktreeIsNotFound() async {

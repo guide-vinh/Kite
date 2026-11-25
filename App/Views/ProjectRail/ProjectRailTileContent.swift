@@ -12,6 +12,11 @@ struct ProjectRailTileContent: View {
     let isHovered: Bool
     let isPressed: Bool
     let isFocused: Bool
+    /// G5-C: `.worktree` adds the branch disc; `.child` draws the avatar smaller (at most two marks).
+    var role = ProjectRailEntry.Role.project
+    /// For a child: the line to its main repository's tile or a sibling's above (a sibling's avatar is smaller, so the
+    /// line is longer); none when the overflow drew it away from its group.
+    var join = ProjectRailJoin.none
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -24,7 +29,7 @@ struct ProjectRailTileContent: View {
             ProjectRailPlateView(
                 plate: plate,
                 shape: ProjectRailPlateShape(
-                    bumps: cutouts.map { $0.offsetBy(dx: avatarInset, dy: avatarInset) }
+                    bumps: cutouts.map { plateBump($0) }
                 )
             )
             .frame(width: scale.length(Layout.projectRailPlateSize), height: scale.length(Layout.projectRailPlateSize))
@@ -40,7 +45,13 @@ struct ProjectRailTileContent: View {
                 cutouts: cutouts
             )
             .overlay {
-                ProjectRailBadgesView(item: item)
+                ProjectRailBadgesView(item: item, role: role)
+            }
+            .scaleEffect(isChild ? Layout.projectRailChildScale : 1)
+        }
+        .overlay(alignment: .top) {
+            if join != .none {
+                connector
             }
         }
         .frame(width: scale.length(Layout.projectRailWidth), height: scale.length(Layout.projectRailTileHeight))
@@ -52,6 +63,36 @@ struct ProjectRailTileContent: View {
         .contentShape(Rectangle())
     }
 
+    private var isChild: Bool {
+        role.isChild
+    }
+
+    /// The line from the bottom of the avatar above (through the gap) to the top of this child's smaller avatar.
+    private var connector: some View {
+        let tile = scale.length(Layout.projectRailTileHeight)
+        let avatar = scale.length(Layout.projectRailAvatarSize)
+        let own = (tile - avatar * Layout.projectRailChildScale) / 2
+        let aboveAvatar = join == .sibling ? avatar * Layout.projectRailChildScale : avatar
+        let above = (tile - aboveAvatar) / 2 + scale.length(Layout.projectRailTileGap)
+        return Rectangle()
+            .fill(palette.separator)
+            .frame(width: Layout.projectRailChildConnectorWidth, height: above + own)
+            .offset(y: -above)
+            .allowsHitTesting(false)
+    }
+
+    /// A badge's ring in the plate's coordinates: offset by the avatar's inset, and for a child scaled about the
+    /// avatar's centre as its avatar is (`scaleEffect`), so the bump stays under its badge.
+    private func plateBump(_ cutout: CGRect) -> CGRect {
+        let factor = isChild ? Layout.projectRailChildScale : 1
+        let centre = scale.length(Layout.projectRailAvatarSize) / 2
+        let scaled = CGRect(
+            x: centre + (cutout.minX - centre) * factor, y: centre + (cutout.minY - centre) * factor,
+            width: cutout.width * factor, height: cutout.height * factor
+        )
+        return scaled.offsetBy(dx: avatarInset, dy: avatarInset)
+    }
+
     /// The avatar's inset in the plate (4 pt: 40 pt plate, 32 pt avatar).
     private var avatarInset: CGFloat {
         (scale.length(Layout.projectRailPlateSize) - scale.length(Layout.projectRailAvatarSize)) / 2
@@ -59,7 +100,7 @@ struct ProjectRailTileContent: View {
 
     /// The badges' rings, in the avatar's coordinates: holes in the avatar, bumps on the plate.
     private var cutouts: [CGRect] {
-        ProjectRailBadge.badges(for: item).map { $0.cutout(
+        ProjectRailBadge.badges(for: item, role: role).map { $0.cutout(
             inAvatarOf: scale.length(Layout.projectRailAvatarSize),
             scale: scale
         ) }

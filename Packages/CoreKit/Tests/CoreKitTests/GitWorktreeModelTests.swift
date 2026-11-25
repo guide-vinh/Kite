@@ -67,4 +67,23 @@ struct GitWorktreeModelTests {
         #expect(locked.refusalReasons == [.locked(reason: nil)])
         #expect(!locked.canRemoveDiscardingChanges)
     }
+
+    /// Uncommitted files need `.discardingChanges`; a clean tree with unmerged commits needs only
+    /// `.keepingUnmergedCommits`; main and locked need a consent that does not exist.
+    @Test func theRequiredConsentNamesWhatIsLost() throws {
+        func check(
+            changed: [String] = [], unmerged: Int = 0, isMain: Bool = false, isLocked: Bool = false
+        ) throws -> GitWorktreeRemovalCheck {
+            try GitWorktreeRemovalCheck(
+                worktree: worktree(isMain: isMain, isLocked: isLocked),
+                changedFiles: changed.map { GitRepositoryPath($0) }, base: "main", unmergedCommitCount: unmerged
+            )
+        }
+        #expect(try check().requiredConsent == .clean)
+        #expect(try check(unmerged: 2).requiredConsent == .keepingUnmergedCommits)
+        #expect(try check(changed: ["a"]).requiredConsent == .discardingChanges)
+        #expect(try check(changed: ["a"], unmerged: 2).requiredConsent == .discardingChanges)
+        #expect(try check(isMain: true).requiredConsent == nil)
+        #expect(try check(changed: ["a"], isLocked: true).requiredConsent == nil)
+    }
 }

@@ -51,7 +51,7 @@ struct WorktreeCommandTests {
             startSession: { _ in true }, showNotice: { _, _ in }, worktreesChanged: { _ in }, logger: logger
         ))
         let removal = WorktreeRemovalViewModel(.init(
-            service: { service }, closeProject: { _ in true }, report: { _, _ in }, forgetRecent: { _ in },
+            service: { service }, closeProject: { _ in .closed }, report: { _, _ in }, forgetRecent: { _ in },
             worktreesChanged: { _, _ in }, logger: logger
         ))
         return WorktreeActions(facts: facts, launcher: launcher, removal: removal) { _ in nil }

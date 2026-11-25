@@ -22,4 +22,6 @@ extension Layout {
     static let destructiveButtonPressedOpacity: Double = 0.8
     /// Width of the discard card (spec: 440).
     static let discardCardWidth: ScalableLength = 440
+    /// Point size of the chevron in a linked worktree's Changes filter pull-down (G5-C).
+    static let changesFilterChevronSize: ScalableLength = 9
 }

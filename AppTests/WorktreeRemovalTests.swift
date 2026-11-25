@@ -5,14 +5,15 @@ import os
 import Testing
 
 /// G5, Remove Worktree… over a fake service: the decision table (main, locked, clean, dirty, unmerged, both), that
-/// `discardingChanges: true` is passed only after the second confirmation, that a Cancel in the project's close
+/// consent `.clean` follows the one confirmation and `.keepingUnmergedCommits` / `.discardingChanges` only the second,
+/// that a Cancel in the project's close
 /// questions removes nothing, and where failures go. No branch is ever deleted (the protocol has no such call).
 @MainActor
 struct WorktreeRemovalTests {
     private final class Recorder {
         var closed: [URL] = []
-        var closeAnswer = true
-        var reports: [(GitError, URL?)] = []
+        var closeAnswer = WorktreeProjectCloser.Outcome.closed
+        var reports: [(WorktreeRemovalError, URL?)] = []
         var forgotten: [URL] = []
         var changed: [(URL, URL?)] = []
     }
@@ -67,7 +68,7 @@ struct WorktreeRemovalTests {
         #expect(prompt.origin == WorktreeFixtures.main)
         #expect(await service.removals.isEmpty, "the check removes nothing")
         await removal.confirm(prompt)
-        #expect(await service.removals.map(\.discardingChanges) == [false])
+        #expect(await service.removals.map(\.consent) == [.clean])
         #expect(await service.removals.map(\.worktree) == [WorktreeFixtures.linked])
         #expect(recorder.closed == [WorktreeFixtures.linked], "the project closes before git runs")
         #expect(recorder.forgotten == [WorktreeFixtures.linked])
@@ -75,11 +76,13 @@ struct WorktreeRemovalTests {
     }
 
     @Test(arguments: [
-        WorktreeFixtures.check(changed: ["a.txt"]),
-        WorktreeFixtures.check(unmerged: 3),
-        WorktreeFixtures.check(changed: ["a.txt", "b.txt"], unmerged: 1),
+        (WorktreeFixtures.check(changed: ["a.txt"]), GitWorktreeRemovalConsent.discardingChanges),
+        (WorktreeFixtures.check(unmerged: 3), .keepingUnmergedCommits),
+        (WorktreeFixtures.check(changed: ["a.txt", "b.txt"], unmerged: 1), .discardingChanges),
     ])
-    func refusedWorkNeedsTheSecondConfirmation(check: GitWorktreeRemovalCheck) async throws {
+    func refusedWorkNeedsTheSecondConfirmation(
+        check: GitWorktreeRemovalCheck, consent: GitWorktreeRemovalConsent
+    ) async throws {
         let (removal, service) = await begin(check)
         let refusal = try #require(removal.prompt)
         #expect(refusal.step == .refused(check))
@@ -90,7 +93,7 @@ struct WorktreeRemovalTests {
         #expect(loss.step == .confirmLoss(check))
         #expect(await service.removals.isEmpty, "Remove Anyway… only shows the second dialog")
         await removal.confirm(loss)
-        #expect(await service.removals.map(\.discardingChanges) == [true])
+        #expect(await service.removals.map(\.consent) == [consent], "unmerged only: the commits are kept, no --force")
     }
 
     @Test func cancelOnEitherDialogRemovesNothing() async throws {
@@ -114,7 +117,7 @@ struct WorktreeRemovalTests {
         let loss = try #require(removal.prompt)
         removal.cancel()
         await removal.confirm(loss)
-        #expect(await service.removals.map(\.discardingChanges) == [true])
+        #expect(await service.removals.map(\.consent) == [.discardingChanges])
     }
 
     @Test(arguments: [WorktreeFixtures.check(isMain: true), WorktreeFixtures.check(locked: "x", isLocked: true)])
@@ -128,12 +131,25 @@ struct WorktreeRemovalTests {
     }
 
     @Test func aCancelInTheCloseQuestionsRemovesNothing() async throws {
-        recorder.closeAnswer = false
+        recorder.closeAnswer = .cancelled
         let (removal, service) = await begin(WorktreeFixtures.check())
         try await removal.confirm(#require(removal.prompt))
         #expect(recorder.closed == [WorktreeFixtures.linked])
         #expect(await service.removals.isEmpty)
         #expect(recorder.reports.isEmpty)
+    }
+
+    /// A window that never answered the close request (bounded in `WorktreeProjectCloser`): nothing is removed and the
+    /// main project's banner says why.
+    @Test func aProjectThatDidNotCloseRemovesNothingAndSaysSo() async throws {
+        recorder.closeAnswer = .notClosed
+        let (removal, service) = await begin(WorktreeFixtures.check())
+        try await removal.confirm(#require(removal.prompt))
+        #expect(await service.removals.isEmpty)
+        let path = WorktreeFixtures.linked.path(percentEncoded: false)
+        #expect(recorder.reports.map(\.0) == [.projectNotClosed(path: path)])
+        #expect(recorder.reports.map(\.1) == [WorktreeFixtures.main])
+        #expect(recorder.forgotten.isEmpty)
     }
 
     @Test func aFailedRemovalGoesToTheMainProjectsBanner() async throws {
@@ -144,7 +160,7 @@ struct WorktreeRemovalTests {
             WorktreeFixtures.linked, mainWorktree: WorktreeFixtures.main, origin: WorktreeFixtures.linked, errors: nil
         )
         try await removal.confirm(#require(removal.prompt))
-        #expect(recorder.reports.map(\.0) == [.worktreeRemoveFailed(output: "x")])
+        #expect(recorder.reports.map(\.0) == [.git(.worktreeRemoveFailed(output: "x"))])
         #expect(recorder.reports.map(\.1) == [WorktreeFixtures.main])
         #expect(recorder.forgotten.isEmpty)
     }

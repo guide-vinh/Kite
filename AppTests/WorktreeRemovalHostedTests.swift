@@ -6,7 +6,8 @@ import Testing
 /// G5, Remove Worktree…'s alerts in a real project window (`WorktreeSheetHost`, fakes only), answered with their own
 /// buttons as a user does (`AlertSheetProbe`): Cancel is the default button (Return) on every dialog, "Remove
 /// Anyway…" leads to the second alert, which names the lost files and whose destructive button is not the default,
-/// and only that button removes (with `discardingChanges`).
+/// and only that button removes (consent `.discardingChanges` for changed files, `.keepingUnmergedCommits` for
+/// unmerged commits on a clean tree).
 @MainActor
 @Suite(.serialized)
 struct WorktreeRemovalHostedTests {
@@ -45,8 +46,23 @@ struct WorktreeRemovalHostedTests {
         #expect(await host.service.removals.isEmpty, "nothing removed before the second answer")
         try await probe.press(delete)
         #expect(await Poll.until { await host.service.removals.count == 1 })
-        #expect(await host.service.removals.map(\.discardingChanges) == [true])
+        #expect(await host.service.removals.map(\.consent) == [.discardingChanges])
         #expect(probe.endsFromRender == 0)
+        await host.close()
+    }
+
+    @Test func unmergedCommitsOnACleanTreeAreRemovedKeepingTheCommits() async throws {
+        let host = try await WorktreeSheetHost.make()
+        let probe = AlertSheetProbe(window: host.window)
+        let unmerged = WorktreeFixtures.check(unmerged: 2)
+        await begin(host, check: unmerged)
+        _ = await buttons(of: host)
+        try await probe.press(WorktreeRemovalText.removeAnyway())
+        let remove = WorktreeRemovalText.destructiveButton(.confirmLoss(unmerged))
+        #expect(await buttons(of: host).map(\.title).contains(remove))
+        try await probe.press(remove)
+        #expect(await Poll.until { await host.service.removals.count == 1 })
+        #expect(await host.service.removals.map(\.consent) == [.keepingUnmergedCommits], "no --force for commits")
         await host.close()
     }
 
