@@ -64,8 +64,8 @@ struct WorktreeLatencyHostedTests {
         #expect(await Poll.until { terminalView.window === window.window }, "the terminal tab is up")
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         window.window.makeFirstResponder(terminalView) // The keyboard is in the terminal, as while an agent works.
-        // The pull-down, as an assistive app finds it: the menu button titled by the current choice.
-        let titles = [ChangesFilterText.title(.all, baseBranch: "main")]
+        // The pull-down, as an assistive app finds it: named "Changes shown" (its value is the current choice).
+        let titles = [ChangesFilterText.label()]
         let control = try #require(await element(titles, in: window.window), "the pull-down")
         let frame = AccessibilityNodeInfo(node: control).screenFrame
         let point = window.window.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))

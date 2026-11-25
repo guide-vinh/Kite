@@ -21,6 +21,8 @@ struct ProjectRailTileView: View {
     var role = ProjectRailEntry.Role.project
     var isDraggable = true
     var join = ProjectRailJoin.none
+    /// The rail as drawn (`ProjectRailGroupMove.groups(of:)`), for Move Up / Move Down: a group moves as one.
+    var groups: [[URL]]
     @State private var isHovered = false
     @State private var hint = ProjectRailHintState()
     @State private var hintTask: Task<Void, Never>?
@@ -69,14 +71,14 @@ struct ProjectRailTileView: View {
             onHide: tileHidden
         ))
         .contextMenu {
-            ProjectRailContextMenu(viewModel: viewModel, item: item, current: current)
+            ProjectRailContextMenu(viewModel: viewModel, item: item, current: current, groups: groups)
         }
         .accessibilityLabel(Text(verbatim: item.name))
         .accessibilityValue(Text(verbatim: ProjectRailAccessibility.value(
             for: item, isCurrent: isCurrent, worktree: worktree
         )))
         .accessibilityHint(Text("projectRail.tile.hint", tableName: "ProjectRail"))
-        .modifier(ProjectRailAccessibilityActions(viewModel: viewModel, url: item.url))
+        .modifier(ProjectRailAccessibilityActions(viewModel: viewModel, url: item.url, groups: groups))
     }
 
     /// The hint's card, with the environment it reads (it is hosted in its own panel).

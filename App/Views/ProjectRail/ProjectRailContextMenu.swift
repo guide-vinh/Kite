@@ -1,15 +1,22 @@
 import SwiftUI
 
 /// A tile's context menu, step A subset (project rail spec §3): Switch to «name» (disabled for the current project),
-/// Reveal in Finder, Copy Path, Color ▸ (`ProjectRailColorMenu`), Move Up / Move Down (disabled at the ends), Close
-/// Project… (asks through the window's close guard), and Remove Worktree… for a linked worktree's project (G5).
+/// Reveal in Finder, Copy Path, Color ▸ (`ProjectRailColorMenu`), Move Up / Move Down (disabled at the ends; a group
+/// moves as one, a worktree's child tile has none, `ProjectRailGroupMove`), Close Project… (asks through the window's
+/// close guard), and Remove Worktree… for a linked worktree's project (G5).
 struct ProjectRailContextMenu: View {
     private static let table = "ProjectRail"
 
     let viewModel: ProjectRailViewModel
     let item: ProjectRailItem
     let current: URL
+    /// The rail as drawn (`ProjectRailGroupMove.groups(of:)`): a group moves as one.
+    let groups: [[URL]]
     @Environment(\.worktreeActions) private var worktrees
+
+    private var moves: [ProjectRailMoveItem] {
+        viewModel.moveItems(for: item.url, in: groups)
+    }
 
     var body: some View {
         Button {
@@ -32,19 +39,17 @@ struct ProjectRailContextMenu: View {
             Text("projectRail.menu.copyPath", tableName: Self.table)
         }
         ProjectRailColorMenu(viewModel: viewModel, url: item.url)
-        Divider()
-        Button {
-            viewModel.moveUp(item.url)
-        } label: {
-            Text("projectRail.menu.moveUp", tableName: Self.table)
+        if !moves.isEmpty {
+            Divider()
+            ForEach(moves, id: \.direction) { move in
+                Button {
+                    viewModel.move(item.url, by: move.direction.offset, in: groups)
+                } label: {
+                    move.direction.title
+                }
+                .disabled(!move.isEnabled)
+            }
         }
-        .disabled(!viewModel.canMoveUp(item.url))
-        Button {
-            viewModel.moveDown(item.url)
-        } label: {
-            Text("projectRail.menu.moveDown", tableName: Self.table)
-        }
-        .disabled(!viewModel.canMoveDown(item.url))
         Divider()
         Button {
             viewModel.closeProject(item.url)

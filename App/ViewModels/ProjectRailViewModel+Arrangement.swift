@@ -1,7 +1,7 @@
 import Foundation
 
-/// The rail's width (collapsed / expanded) and reordering: drag and drop, and the VoiceOver Move Up / Move Down
-/// actions with their announcement (project rail spec §1, §3, §5).
+/// The rail's width (collapsed / expanded) and reordering: drag and drop, the context menu's and VoiceOver's Move Up /
+/// Move Down with VoiceOver's announcement (project rail spec §1, §3, §5); a worktree group moves as one (G5-C).
 extension ProjectRailViewModel {
     private static let table = "ProjectRail"
 
@@ -77,17 +77,45 @@ extension ProjectRailViewModel {
         source.moveProject(url, by: offset)
     }
 
+    // MARK: Move Up / Move Down
+
+    /// The context menu's and VoiceOver's move items of `url` (`ProjectRailGroupMove.items`); `groups` is the rail as
+    /// drawn (`ProjectRailGroupMove.groups(of:)`).
+    func moveItems(for url: URL, in groups: [[URL]]) -> [ProjectRailMoveItem] {
+        ProjectRailGroupMove.items(for: url, in: groups)
+    }
+
+    /// Moves `url`'s group one group up (`offset` < 0) or down, as one, past the neighbouring tile or group: its top
+    /// tile goes right before or after that group's top tile in rail order, and its children follow it as drawn. A
+    /// child, or a group at that end, does nothing. Returns whether the rail order changed.
+    @discardableResult
+    func move(_ url: URL, by offset: Int, in groups: [[URL]]) -> Bool {
+        let urls = source.openProjectURLs
+        guard let neighbour = ProjectRailGroupMove.neighbour(of: url, by: offset, in: groups),
+              let index = urls.firstIndex(of: url), let other = urls.firstIndex(of: neighbour)
+        else {
+            return false
+        }
+        let slot = other < index ? other : other + 1
+        let railOffset = ProjectRailDropTarget.offset(from: index, toSlot: slot, count: urls.count)
+        guard railOffset != 0 else {
+            return false
+        }
+        logger.info("Project rail: project moved by a menu or accessibility action")
+        source.moveProject(url, by: railOffset)
+        return source.openProjectURLs != urls
+    }
+
     // MARK: Accessibility
 
-    /// VoiceOver's Move Up / Move Down: moves the project one place, then announces its new position. Past either end
-    /// nothing moves and nothing is announced (the actions are not offered there).
-    func accessibilityMove(_ url: URL, by offset: Int) {
-        let before = source.openProjectURLs.firstIndex(of: url)
-        source.moveProject(url, by: offset)
-        guard let after = source.openProjectURLs.firstIndex(of: url), after != before else {
+    /// VoiceOver's Move Up / Move Down: moves the group (`move(_:by:in:)`), then announces the tile's new place as
+    /// drawn. Where nothing moves nothing is announced (the actions are not offered there).
+    func accessibilityMove(_ url: URL, by offset: Int, in groups: [[URL]]) {
+        let position = ProjectRailGroupMove.position(afterMoving: url, by: offset, in: groups)
+        guard move(url, by: offset, in: groups), let position else {
             return
         }
-        announcer.announce(Self.moveAnnouncement(name: url.lastPathComponent, position: after + 1))
+        announcer.announce(Self.moveAnnouncement(name: url.lastPathComponent, position: position))
     }
 
     /// "Moved Kite to position 2" (`position` is 1-based).

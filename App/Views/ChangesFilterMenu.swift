@@ -33,7 +33,10 @@ struct ChangesFilterMenu: View {
             .buttonStyle(SidebarNavigatorChipStyle(isSelected: true))
             .menuIndicator(.hidden)
             .focusable(false)
-            // Named as the chips' row is; its value, the current choice, is what an assistive app reads as its name.
+            // SwiftUI drops a label set on the `Menu` itself (an assistive app read only the current choice), so the
+            // pull-down is wrapped in one element named as the chips' row is, its value the current choice. The
+            // combined element is a button (not a menu button) whose press still opens the menu.
+            .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(verbatim: ChangesFilterText.label(bundle: bundle, locale: locale)))
             .accessibilityValue(Text(verbatim: title(of: selected)))
             Spacer(minLength: 0)

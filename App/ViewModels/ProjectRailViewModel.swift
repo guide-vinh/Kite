@@ -161,23 +161,6 @@ final class ProjectRailViewModel {
 
     // MARK: Context menu
 
-    func canMoveUp(_ url: URL) -> Bool {
-        source.openProjectURLs.firstIndex(of: url).map { $0 > 0 } ?? false
-    }
-
-    func canMoveDown(_ url: URL) -> Bool {
-        let urls = source.openProjectURLs
-        return urls.firstIndex(of: url).map { $0 < urls.count - 1 } ?? false
-    }
-
-    func moveUp(_ url: URL) {
-        source.moveProject(url, by: -1)
-    }
-
-    func moveDown(_ url: URL) {
-        source.moveProject(url, by: 1)
-    }
-
     func revealInFinder(_ url: URL) {
         revealer.reveal(url)
     }

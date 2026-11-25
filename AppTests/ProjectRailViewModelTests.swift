@@ -84,15 +84,16 @@ struct ProjectRailViewModelTests {
 
     @Test func moveUpAndDownReorderAndStopAtTheEnds() {
         let viewModel = makeViewModel()
-        #expect(!viewModel.canMoveUp(Self.kite))
-        #expect(viewModel.canMoveDown(Self.kite))
-        #expect(!viewModel.canMoveDown(Self.term))
-        viewModel.moveDown(Self.kite)
+        let groups = { source.openProjectURLs.map { [$0] } } // No worktrees: each project is its own group.
+        let enabled = { (url: URL) in viewModel.moveItems(for: url, in: groups()).map(\.isEnabled) }
+        #expect(enabled(Self.kite) == [false, true])
+        #expect(enabled(Self.term) == [true, false])
+        viewModel.move(Self.kite, by: 1, in: groups())
         #expect(source.openProjectURLs == [Self.web, Self.kite, Self.term])
-        viewModel.moveUp(Self.term)
+        viewModel.move(Self.term, by: -1, in: groups())
         #expect(source.openProjectURLs == [Self.web, Self.term, Self.kite])
-        viewModel.moveUp(Self.web)
-        viewModel.moveDown(Self.kite)
+        viewModel.move(Self.web, by: -1, in: groups())
+        viewModel.move(Self.kite, by: 1, in: groups())
         #expect(source.openProjectURLs == [Self.web, Self.term, Self.kite])
         #expect(viewModel.items.map(\.url) == [Self.web, Self.term, Self.kite])
     }
