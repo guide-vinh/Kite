@@ -3,16 +3,18 @@ import LiveCheckCore
 
 /// Text dump of an Accessibility subtree (read-only), one element per line, indented by depth:
 /// `role [subrole] title="…" label="…" id="…" value="…" actions=[…]`. For later Peers exploring the copy's UI.
+/// `values: false` leaves every `AXValue` out (an outline for evidence files: no terminal or file text).
 @MainActor
 enum AXTreeDump {
     static func dump(
         _ root: AXElement,
         maxDepth: Int = Limits.axDumpMaxDepth,
-        maxNodes: Int = Limits.axSearchMaxNodes
+        maxNodes: Int = Limits.axSearchMaxNodes,
+        values: Bool = true
     ) -> String {
         var lines: [String] = []
         var budget = maxNodes
-        visit(root, depth: 0, maxDepth: maxDepth, budget: &budget, lines: &lines)
+        visit(root, depth: 0, limits: (maxDepth, values), budget: &budget, lines: &lines)
         if budget <= 0 {
             lines.append("… stopped after \(maxNodes) elements")
         }
@@ -22,27 +24,27 @@ enum AXTreeDump {
     private static func visit(
         _ element: AXElement,
         depth: Int,
-        maxDepth: Int,
+        limits: (maxDepth: Int, values: Bool),
         budget: inout Int,
         lines: inout [String]
     ) {
         guard budget > 0 else { return }
         budget -= 1
-        lines.append(String(repeating: "  ", count: depth) + describe(element))
-        guard depth < maxDepth else { return }
+        lines.append(String(repeating: "  ", count: depth) + describe(element, values: limits.values))
+        guard depth < limits.maxDepth else { return }
         for child in element.children {
-            visit(child, depth: depth + 1, maxDepth: maxDepth, budget: &budget, lines: &lines)
+            visit(child, depth: depth + 1, limits: limits, budget: &budget, lines: &lines)
         }
     }
 
-    static func describe(_ element: AXElement) -> String {
+    static func describe(_ element: AXElement, values: Bool = true) -> String {
         var parts = [element.role ?? "?"]
         if let subrole = element.subrole {
             parts.append("[\(subrole)]")
         }
         let fields: [(String, String?)] = [
             ("title", element.title), ("label", element.label), ("id", element.identifier),
-            ("value", element.valueText),
+            ("value", values ? element.valueText : nil),
         ]
         for (name, value) in fields {
             if let value, !value.isEmpty {

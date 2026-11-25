@@ -105,10 +105,25 @@ struct EditorDriver {
         return row
     }
 
+    /// `row(named:in:)` once the tree lists it (bounded by `EditorTiming.projectContentWait`); on a timeout the
+    /// window's outline goes into a readout file (`WindowOutline`).
+    func waitForRow(named name: String, in project: String) async throws -> AXElement {
+        var row: AXElement?
+        _ = try await Waiter.until(timeout: EditorTiming.projectContentWait) {
+            row = try? self.row(named: name, in: project) // try?: absent until the tree lists it.
+            return row != nil
+        }
+        guard let row else {
+            let outline = WindowOutline(context: context).record(projectWindow(project), reason: "list row \(name)")
+            throw EditorCheckError.notFound("list row \(name) in \(project); \(outline)")
+        }
+        return row
+    }
+
     /// Selects a row like a click (`AXSelected`); if the list refuses the attribute, a click posted to the copy's PID
     /// at the row's centre (the real pointer does not move).
     func select(row name: String, in project: String) async throws {
-        let row = try row(named: name, in: project)
+        let row = try await waitForRow(named: name, in: project)
         do {
             try gate.setAttribute(kAXSelectedAttribute, to: kCFBooleanTrue, on: row)
         } catch InputGateError.accessibilityFailed {

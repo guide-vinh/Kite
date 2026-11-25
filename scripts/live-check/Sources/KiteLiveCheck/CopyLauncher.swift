@@ -24,6 +24,7 @@ struct CopyLauncher {
         let seeder = CopyUpdaterSeeder(paths: paths, tools: tools, console: console)
         try await seeder.seed()
         try await seeder.requireOff()
+        try await CopyAppearanceSeeder(paths: paths, tools: tools, console: console).force(options.appearance)
         if let engine {
             try await CopyEngineSeeder(paths: paths, tools: tools, console: console).force(engine)
         }

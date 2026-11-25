@@ -9,19 +9,29 @@ extension EditorDriver {
     /// Shows the sidebar's Changes list (its chip is "Changes" or "Changes (n)").
     func showChanges(in project: String) async throws {
         guard commitField(in: project) == nil else { return }
-        let window = try requireWindow(project)
-        // The navigator draws its row twice for `ViewThatFits` (regular and compact, `SidebarNavigatorView`, step
-        // 47); the first "Changes" found need not be the pressable chip, so every match is tried in order.
-        let matches = EditorAX.all(under: window) { element in
-            [element.title, element.label].compactMap(\.self).contains { $0.hasPrefix(EditorLabels.changesTab) }
+        var chip: AXElement?
+        _ = try await Waiter.until(timeout: EditorTiming.projectContentWait) {
+            chip = try changesChip(in: project)
+            return chip != nil
         }
-        guard let chip = matches.lazy.compactMap(pressable).first else {
-            throw EditorCheckError.notFound("sidebar chip \(EditorLabels.changesTab) in \(project)")
+        guard let chip else {
+            let outline = WindowOutline(context: context)
+                .record(projectWindow(project), reason: "sidebar chip \(EditorLabels.changesTab)")
+            throw EditorCheckError.notFound("sidebar chip \(EditorLabels.changesTab) in \(project); \(outline)")
         }
         try gate.press(chip)
         guard try await Waiter.until(timeout: EditorTiming.uiWait, { commitField(in: project) != nil }) else {
             throw EditorCheckError.timedOut("the commit message field of \(project)")
         }
+    }
+
+    /// The navigator draws its row twice for `ViewThatFits` (regular and compact, `SidebarNavigatorView`, step 47);
+    /// the first "Changes" found need not be the pressable chip, so every match is tried in order.
+    private func changesChip(in project: String) throws -> AXElement? {
+        let matches = try EditorAX.all(under: requireWindow(project)) { element in
+            [element.title, element.label].compactMap(\.self).contains { $0.hasPrefix(EditorLabels.changesTab) }
+        }
+        return matches.lazy.compactMap(pressable).first
     }
 
     /// The element itself when it can be pressed, else its nearest pressable ancestor (a chip's label text).

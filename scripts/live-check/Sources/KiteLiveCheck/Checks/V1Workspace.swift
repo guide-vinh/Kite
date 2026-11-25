@@ -20,9 +20,11 @@ struct V1Workspace {
         app.windows.filter(isProjectWindow)
     }
 
-    /// A window (not the Welcome window) that holds the project rail.
+    /// A window (not the Welcome window) that holds the project rail, or at least one rail tile (LC2 run 2: the rail
+    /// group was not found although the window showed it; the tiles are looked up without it then).
     func isProjectWindow(_ window: AXElement) -> Bool {
-        window.role == kAXWindowRole && window.identifier != V1Labels.welcomeIdentifier && rail(in: window) != nil
+        window.role == kAXWindowRole && window.identifier != V1Labels.welcomeIdentifier
+            && (rail(in: window) != nil || !tiles(in: window).isEmpty)
     }
 
     /// The focused window when it is a project window, else the first project window.
@@ -42,17 +44,20 @@ struct V1Workspace {
     /// the tiles (step 52, `ProjectRailCoordinatorTile`), "+N" (`ProjectRailMoreButton`) and the footer's Open
     /// Folder…, Recent Projects and Expand/Collapse Rail (`ProjectRailFooterView`); LC2's V1.perf tried to close
     /// "Expand Rail" as the last tile.
+    /// Searched under the rail group when it is found, else under the whole window: only rail tiles carry the
+    /// "Close Project" action, so the tile test is the same either way (the group's label is not what is asserted).
     func tiles(in window: AXElement) -> [AXElement] {
-        guard let rail = rail(in: window) else { return [] }
-        return AXSearch.all(AXQuery(role: kAXButtonRole), under: rail).filter { button in
-            button.label?.isEmpty == false
-                && button.actionNames.contains { V1ActionName.matches($0, V1Labels.closeProjectAction) }
-        }
+        AXSearch.all(AXQuery(role: kAXButtonRole), under: rail(in: window) ?? window).filter(isTile)
     }
 
     func tile(_ name: String, in window: AXElement) -> AXElement? {
-        guard let rail = rail(in: window) else { return nil }
-        return AXSearch.first(AXQuery(role: kAXButtonRole, label: name), under: rail)
+        tiles(in: window).first { $0.label == name }
+    }
+
+    /// A labelled button with the tile's named "Close Project" action (`ProjectRailAccessibilityActions`).
+    func isTile(_ button: AXElement) -> Bool {
+        button.label?.isEmpty == false
+            && button.actionNames.contains { V1ActionName.matches($0, V1Labels.closeProjectAction) }
     }
 
     func tileState(_ name: String, in window: AXElement) -> V1RailTileState? {

@@ -53,7 +53,7 @@ extension CheckCatalog {
         caret stays in the message field, and typing continues there.
         """),
         CheckDefinition(id: "K", title: "Light/dark and large text", expected: """
-        Light and Dark appearance (one launch each, with the -AppleInterfaceStyle launch argument; the system \
+        Light and Dark appearance (one launch each, Kite's Appearance setting written into the copy; the system \
         setting is never changed), and text size Extra Large in Kite: no text is cut or overlaps on the screens \
         seen so far.
         """, manualParts: [

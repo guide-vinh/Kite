@@ -3,8 +3,8 @@ import CoreGraphics
 import Foundation
 import LiveCheckCore
 
-/// K — Light/dark and large text, project in-sync. Drives: one relaunch per appearance with `-AppleInterfaceStyle`
-/// (the system setting is never changed), Settings > Appearance > Text size Extra Large by AXPress, then back to
+/// K — Light/dark and large text, project in-sync. Drives: one relaunch per appearance (`appearance.mode` in the copy
+/// domain, `CopyAppearanceSeeder`), Settings > Appearance > Text size Extra Large by AXPress, then back to
 /// the starting appearance and text size. Asserts: the dark launch's window screenshot is darker than the light one by
 /// `EditorLimits.darkLuminanceGap`, and Extra Large is selected in each launch. Whether text is cut or overlaps is
 /// drawing (Accessibility keeps the full text of a truncated label): the catalog's manual part; a person judges the

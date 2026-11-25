@@ -4,6 +4,9 @@ import Foundation
 public enum EditorTiming {
     /// From asking the copy to open a fixture folder until its project window is there.
     public static let projectOpenWait: Duration = .seconds(15)
+    /// Until a just opened project window's content (tree rows, the sidebar's chips) shows through Accessibility (LC2
+    /// run 2: J and S–Z looked once, right after the window appeared, and found nothing; F found the same chip later).
+    public static let projectContentWait: Duration = .seconds(10)
     /// Until a file opened from the tree shows in an editor, image or diff tab.
     public static let fileOpenWait: Duration = .seconds(8)
     /// Until the git status of a fixture repo is shown (branch line, Changes list).

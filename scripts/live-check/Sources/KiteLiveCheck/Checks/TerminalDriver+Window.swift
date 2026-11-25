@@ -11,13 +11,8 @@ extension TerminalDriver {
     func openWithPanel(_ relative: String) async throws {
         try await context.gate.send(KeyStroke(.o, [.command]))
         let panel = try await waitForPanel()
-        try await context.gate.send(KeyStroke(.g, [.command, .shift]))
-        var field: AXElement?
-        _ = try await Waiter.until(timeout: Timing.terminalUIWait) {
-            field = app.focusedElement.flatMap { [kAXTextFieldRole, kAXComboBoxRole].contains($0.role) ? $0 : nil }
-            return field != nil
-        }
-        guard let field else { throw V1CheckError.notFound("the open panel's Go to Folder field (focused)") }
+        let goTo = OpenPanelGoTo(context: context, name: "the open panel's Go to Folder field")
+        let field = try await goTo.field(in: panel)
         try context.gate.setValue(context.fixture(relative).path, on: field)
         try await Waiter.pause(Timing.settleAfterInput)
         try await context.gate.send(KeyStroke(.returnKey))

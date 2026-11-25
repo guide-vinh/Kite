@@ -51,8 +51,11 @@ struct EditorBranchLineCheck: Check {
             }
             return label.map(ready) ?? false
         }
-        guard found,
-              let label else { throw EditorCheckError.timedOut("branch line of \(project) (last: \(label ?? "none"))") }
+        guard found, let label else {
+            let outline = WindowOutline(context: driver.context)
+                .record(driver.projectWindow(project), reason: "branch line of \(project)")
+            throw EditorCheckError.timedOut("branch line of \(project) (last: \(label ?? "none")); \(outline)")
+        }
         driver.context.log("branch line of \(project): \(label)")
         return label
     }

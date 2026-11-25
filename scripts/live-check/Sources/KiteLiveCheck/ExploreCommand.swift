@@ -79,16 +79,31 @@ struct ExploreCommand {
         let appeared = try await Waiter.until(timeout: Timing.windowTimeout) {
             !AXElement.application(pid: pid).windows.isEmpty || !WindowLocator.allWindows(pid: pid).isEmpty
         }
+        let restored = try await awaitRestoredWindows(pid: pid)
         try await requireFocusUntouched(pid: pid, before: before)
         let header = [
             "app: \(source.path)", "copy: \(paths.identity.bundleID) pid \(pid)",
             "opened: \(command.opens.isEmpty ? "-" : command.opens.joined(separator: ", "))",
             "defaults: \(command.defaults.isEmpty ? "-" : command.defaults.map(\.key).joined(separator: ", "))",
             "frontmost (unchanged): \(before ?? "none")", "windows appeared: \(appeared)",
+            "restored project windows: \(restored.map(String.init) ?? "not seeded")",
         ]
         let out = outURL()
         try Data(ExploreDump(pid: pid).text(header: header).utf8).write(to: out, options: .atomic)
         return out
+    }
+
+    /// With `projects.windows` seeded: waits (bounded) for a window that is not the Welcome window, then lets the
+    /// trees fill. Returns how many such windows showed, `nil` when nothing was seeded.
+    private func awaitRestoredWindows(pid: pid_t) async throws -> Int? {
+        guard command.defaults.contains(where: { $0.key == V1Labels.projectWindowsKey }) else { return nil }
+        let projectWindows = {
+            AXElement.application(pid: pid).windows.filter { $0.identifier != V1Labels.welcomeIdentifier }.count
+        }
+        let shown = try await Waiter.until(timeout: Timing.exploreRestoreWait) { projectWindows() > 0 }
+        console.line("explore: restored project windows \(shown ? "appeared" : "did not appear in time")")
+        try await Waiter.pause(Timing.exploreTreeSettle)
+        return projectWindows()
     }
 
     private func writeDefaults() async throws {

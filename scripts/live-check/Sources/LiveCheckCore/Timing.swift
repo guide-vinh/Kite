@@ -32,6 +32,11 @@ public enum Timing {
     public static let reactivateWait: Duration = .seconds(3)
     /// `explore`: after the hidden, non-activating launch, how long to wait before checking that focus did not move.
     public static let exploreFocusSettle: Duration = .seconds(1)
+    /// `explore` with a seeded `projects.windows`: how long to wait for the restored project windows (the Welcome
+    /// window opens them after its launch restore) before the dump.
+    public static let exploreRestoreWait: Duration = .seconds(15)
+    /// `explore`: after the restored windows appeared, a pause so their Accessibility trees are filled.
+    public static let exploreTreeSettle: Duration = .seconds(3)
     /// `guard-selftest`: a main-run-loop timer fires after this delay…
     public static let runLoopProbeDelay: Duration = .milliseconds(50)
     /// …and must have fired within this bound (else NSWorkspace readings could be stale).

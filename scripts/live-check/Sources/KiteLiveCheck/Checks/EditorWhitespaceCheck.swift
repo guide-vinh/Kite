@@ -2,7 +2,7 @@ import Foundation
 import LiveCheckCore
 
 /// U — Show whitespace, in editor-sample/Sample.swift, in both appearances. Drives: View > Show Whitespace (AXPress),
-/// Settings > Editor (read), a relaunch with the other appearance (`-AppleInterfaceStyle`, never the system setting)
+/// Settings > Editor (read), a relaunch with the other appearance (`appearance.mode` in the copy, never the system)
 /// and back. Asserts: the menu checkmark, the Settings switch following it (one app-wide setting), the window
 /// screenshot changing in at least `EditorLimits.whitespaceMinChangedPixels` pixels when it turns on, the setting
 /// kept in the other appearance. The look (dots, the tab's arrow, dimmed, visible in both) needs a person.

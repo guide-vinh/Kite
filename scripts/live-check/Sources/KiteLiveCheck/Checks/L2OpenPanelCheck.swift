@@ -87,14 +87,7 @@ struct L2OpenPanelCheck: Check {
 
     /// ⇧⌘G, the file's path in the Go to field, Return, then the panel's Open (AXPress).
     private func choose(_ file: URL, in panel: AXElement, _ context: CheckContext) async throws {
-        try await context.gate.send(KeyStroke(.g, [.command, .shift]))
-        var field: AXElement?
-        _ = try await Waiter.until(timeout: Timing.terminalUIWait) {
-            field = context.app.focusedElement
-                .flatMap { [kAXTextFieldRole, kAXComboBoxRole].contains($0.role) ? $0 : nil }
-            return field != nil
-        }
-        guard let field else { throw V1CheckError.notFound("the open panel's Go to field (focused)") }
+        let field = try await OpenPanelGoTo(context: context, name: "the open panel's Go to field").field(in: panel)
         try context.gate.setValue(file.path, on: field)
         try await Waiter.pause(Timing.settleAfterInput)
         try await context.gate.send(KeyStroke(.returnKey))

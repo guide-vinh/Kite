@@ -28,15 +28,17 @@ extension V1Workspace {
         return "\(button.label ?? "?")\(isTile ? "" : " (no tile)") = \(button.valueText ?? "-")"
     }
 
-    /// Every button of the rail group (tiles and the others), for the readout.
+    /// Every button of the rail group (tiles and the others), else the tiles found in the window, for the readout.
     private func railButtons(in window: AXElement) -> [AXElement] {
-        guard let rail = rail(in: window) else { return [] }
+        guard let rail = rail(in: window) else { return tiles(in: window) }
         return AXSearch.all(AXQuery(role: kAXButtonRole), under: rail)
     }
 
-    /// The timeout of a "`name` shown" wait, with the readout.
+    /// The timeout of a "`name` shown" wait, with the readout and the windows' outline file (`WindowOutline`).
     func notShown(_ name: String, _ how: String) -> V1CheckError {
-        .timedOut("\(name) shown \(how) (window title \(name), its tile \"\(V1Labels.currentProject)\"); saw "
-            + shownReadout())
+        let readout = shownReadout()
+        let outline = WindowOutline(context: context).record(nil, reason: "\(name) shown \(how)")
+        return .timedOut("\(name) shown \(how) (window title \(name), its tile \"\(V1Labels.currentProject)\"); saw "
+            + "\(readout); \(outline)")
     }
 }
