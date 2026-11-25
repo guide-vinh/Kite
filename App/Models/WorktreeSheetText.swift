@@ -46,4 +46,9 @@ enum WorktreeSheetText {
     static func creating(bundle: Bundle = .main, locale: Locale = .current) -> String {
         String(localized: "terminal.worktree.sheet.creating", table: table, bundle: bundle, locale: locale)
     }
+
+    /// The accessibility label of the warning glyph by a name problem or git's failure (colour never says it alone).
+    static func problem(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(localized: "terminal.worktree.sheet.problem", table: table, bundle: bundle, locale: locale)
+    }
 }

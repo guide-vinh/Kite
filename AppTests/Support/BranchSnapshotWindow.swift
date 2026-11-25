@@ -39,6 +39,8 @@ struct BranchSnapshotWindow {
         var sessions: [FakeTerminalSession]?
         /// File facts the fake project serves besides its own.
         var extraInfos: [URL: FileInfo] = [:]
+        /// The project is a linked worktree with this base ("Against <base>", G5-C); `nil`: not a worktree.
+        var worktreeBase: GitWorktreeBase?
     }
 
     static let windowSize = NSSize(width: 1440, height: 900)
@@ -123,6 +125,7 @@ struct BranchSnapshotWindow {
         if let tab = options.sidebarTab {
             project.fixture.store.set(tab, for: AppSettings.sidebarToolWindow)
         }
+        await project.fixture.worktrees.script(base: .success(options.worktreeBase))
         guard let workspace = await project.open() else {
             return nil
         }

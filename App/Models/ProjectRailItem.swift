@@ -6,7 +6,7 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
     let url: URL
     let name: String
     let initials: String
-    let avatar: ProjectAvatarColor
+    private(set) var avatar: ProjectAvatarColor
     /// `nil`: not a repository, or unknown yet. Detached HEAD uses the git panel's short form.
     let branch: String?
     let changedFileCount: Int
@@ -35,6 +35,13 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
     /// Whether the project has uncommitted changes (the bottom-left badge).
     var isDirty: Bool {
         changedFileCount > 0
+    }
+
+    /// The same item drawn in `avatar` (G5-C: a linked worktree under its main repository takes that tile's colour).
+    func drawn(in avatar: ProjectAvatarColor) -> ProjectRailItem {
+        var item = self
+        item.avatar = avatar
+        return item
     }
 
     /// `avatarOverride`: the colour picked in the Color ▸ menu (`nil`: the hash colour).

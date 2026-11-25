@@ -16,9 +16,11 @@ struct ProjectRailTileView: View {
     let viewModel: ProjectRailViewModel
     let item: ProjectRailItem
     let current: URL
-    /// G5-C: how the tile relates to a worktree (`ProjectRailArrangement`), and (child) whether the tile above is one.
+    /// G5-C: how the tile relates to a worktree (`ProjectRailArrangement`), whether it can be dragged (a child moves
+    /// with its group) and how it joins the tile above.
     var role = ProjectRailEntry.Role.project
-    var followsChild = false
+    var isDraggable = true
+    var join = ProjectRailJoin.none
     @State private var isHovered = false
     @State private var hint = ProjectRailHintState()
     @State private var hintTask: Task<Void, Never>?
@@ -50,7 +52,7 @@ struct ProjectRailTileView: View {
         .buttonStyle(ProjectRailTileButtonStyle(
             item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused,
             isExpanded: viewModel.showsExpanded(forcedCollapsed: forcesCollapsed), role: role,
-            followsChild: followsChild, onPress: pressed
+            join: join, onPress: pressed
         ))
         .focused($isFocused)
         .focusEffectDisabled()
@@ -58,7 +60,7 @@ struct ProjectRailTileView: View {
             width: viewModel.railWidth(at: scale, forcedCollapsed: forcesCollapsed),
             height: scale.length(Layout.projectRailTileHeight)
         )
-        .modifier(ProjectRailTileDrag(viewModel: viewModel, url: item.url, isEnabled: !role.isChild))
+        .modifier(ProjectRailTileDrag(viewModel: viewModel, url: item.url, isEnabled: isDraggable))
         .onHover(perform: hoverChanged)
         .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
         .animation(Motion.railSelection(reduceMotion: reduceMotion), value: isCurrent)

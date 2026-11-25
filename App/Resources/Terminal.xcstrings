@@ -1932,6 +1932,24 @@
         }
       }
     },
+    "terminal.worktree.sheet.problem" : {
+      "comment" : "Accessibility label of the warning glyph next to the worktree name sheet's name problem or git's failure (G5-C).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có vấn đề"
+          }
+        }
+      }
+    },
     "terminal.worktree.sheet.title" : {
       "comment" : "Title of the sheet that asks for the branch name of a new worktree (G5).",
       "extractionState" : "manual",

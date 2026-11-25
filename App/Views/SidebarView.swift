@@ -31,6 +31,7 @@ struct SidebarView: View {
             case .changes:
                 GitPanelView(
                     viewModel: viewModel.git, changes: viewModel.changes, sessionChanges: viewModel.sessionChanges,
+                    baseChanges: viewModel.baseChanges,
                     commit: viewModel.commit,
                     actions: viewModel.actions,
                     selectedURL: viewModel.selection, activeDiff: viewModel.editorTabs.activeTab?.diff?.handle,

@@ -27,7 +27,6 @@ struct ProjectRailView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.projectRailForcesCollapsed) private var forcesCollapsed
-    @Environment(\.projectRailWorktreeStyle) private var worktreeStyle
     @Environment(\.worktreeActions) private var worktreeActions
 
     /// `dropSlot` starts set only in snapshot tests, to draw the insertion line without a live drag.
@@ -70,12 +69,10 @@ struct ProjectRailView: View {
         }
     }
 
-    /// The tiles as drawn: rail order, with linked worktrees marked (A) or under their main repository (B).
+    /// The tiles as drawn: rail order, each main repository's linked worktrees right under it (G5-C).
     private var arrangedEntries: [ProjectRailEntry] {
         let facts = worktreeActions?.facts
-        return ProjectRailArrangement.entries(
-            viewModel.items, facts: { facts?.fact(for: $0) }, style: worktreeStyle
-        )
+        return ProjectRailArrangement.entries(viewModel.items, facts: { facts?.fact(for: $0) })
     }
 
     /// Only whole tiles, then "+N" for the rest.
@@ -112,12 +109,14 @@ struct ProjectRailView: View {
     /// `railSlot`: the rail's drop slot for a slot between these tiles (the same slot when they are the whole rail).
     private func tiles(_ entries: [ProjectRailEntry], railSlot: @escaping (Int) -> Int) -> some View {
         let frames = rowFrames(count: entries.count)
-        let followers = Set(zip(entries, entries.dropFirst()).filter { $0.0.isChild }.map(\.1.id))
+        let joins = Dictionary(
+            zip(entries.map(\.id), ProjectRailEntry.joins(of: entries)), uniquingKeysWith: { first, _ in first }
+        )
         return VStack(spacing: rowGap) {
             ForEach(entries) { entry in
                 ProjectRailTileView(
                     viewModel: viewModel, item: entry.item, current: current, role: entry.role,
-                    followsChild: followers.contains(entry.id)
+                    isDraggable: entry.isDraggable, join: joins[entry.id] ?? .none
                 )
             }
         }

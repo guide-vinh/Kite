@@ -22,6 +22,12 @@ public protocol GitWorktreeManaging: Sendable {
     /// `nil` when nothing fits (the main worktree itself, a detached main worktree, a bare repository).
     func baseBranch(of worktree: URL) async throws(GitError) -> String?
 
+    /// What "Against <base>" compares `worktree` with: `baseBranch(of:)`, the merge base of that branch and the
+    /// worktree's HEAD, and its tree. Reads only. `nil` when there is no base branch (as `baseBranch(of:)`), HEAD has
+    /// no commits, or the two share no history.
+    /// - Throws: `.worktreeNotFound` or a general git error.
+    func baseTree(of worktree: URL) async throws(GitError) -> GitWorktreeBase?
+
     /// What removing `worktree` would lose. Reads only.
     /// - Throws: `.worktreeNotFound` or a general git error.
     func removalCheck(of worktree: URL) async throws(GitError) -> GitWorktreeRemovalCheck

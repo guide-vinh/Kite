@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A rail tile's drag source (`ProjectRailDropDelegate` takes the drop). G5-C variant B: a child tile is not a drag
+/// A rail tile's drag source (`ProjectRailDropDelegate` takes the drop). G5-C: a child tile is not a drag
 /// source (it moves with its group, whose main repository's tile is), so it can never be dropped outside its group.
 struct ProjectRailTileDrag: ViewModifier {
     let viewModel: ProjectRailViewModel

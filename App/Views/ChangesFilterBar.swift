@@ -1,26 +1,34 @@
 import SwiftUI
 
 /// "All changes" / "This session" at the top of the Changes panel (FR-GIT-23), shown only while there is a session
-/// target. The navigator's chips (`SidebarNavigatorChipStyle`): the chosen one raised. Buttons never take the
-/// keyboard, so a change of target leaves the terminal its focus.
+/// target and the project is not a linked worktree (that one gets `ChangesFilterMenu`, G5-C). The navigator's chips
+/// (`SidebarNavigatorChipStyle`): the chosen one raised. Buttons never take the keyboard, so a change of target leaves
+/// the terminal its focus.
 struct ChangesFilterBar: View {
-    let sessionChanges: SessionChangesViewModel
+    let choices: [ChangesFilter]
+    let selected: ChangesFilter
+    /// The base branch a `.base` chip names (`ChangesFilterFitTests` measures three chips).
+    var baseBranch = ""
+    let select: (ChangesFilter) -> Void
 
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.navigatorChipSpacing)) {
-            ForEach(ChangesFilter.allCases) { filter in
-                let isSelected = sessionChanges.filter == filter
+            ForEach(choices) { filter in
+                let isSelected = selected == filter
                 Button {
-                    sessionChanges.select(filter)
+                    select(filter)
                 } label: {
-                    title(of: filter)
-                        .uiFont(Typography.navigatorLabel(selected: isSelected))
-                        .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
-                        .lineLimit(1)
-                        .fixedSize()
+                    Text(verbatim: ChangesFilterText.title(
+                        filter, baseBranch: baseBranch, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+                    ))
+                    .uiFont(Typography.navigatorLabel(selected: isSelected))
+                    .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
+                    .lineLimit(1)
+                    .fixedSize()
                 }
                 .buttonStyle(SidebarNavigatorChipStyle(isSelected: isSelected))
                 .focusable(false)
@@ -32,12 +40,5 @@ struct ChangesFilterBar: View {
         .padding(.bottom, scale.length(Layout.navigatorBottomPadding))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("git.session.filter.label", tableName: "Git"))
-    }
-
-    private func title(of filter: ChangesFilter) -> Text {
-        switch filter {
-        case .all: Text("git.session.filter.all", tableName: "Git")
-        case .session: Text("git.session.filter.session", tableName: "Git")
-        }
     }
 }

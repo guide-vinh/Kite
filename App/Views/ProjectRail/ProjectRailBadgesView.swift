@@ -9,14 +9,14 @@ import SwiftUI
 /// same.
 struct ProjectRailBadgesView: View {
     let item: ProjectRailItem
-    var isWorktree = false
+    var role = ProjectRailEntry.Role.project
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         let side = scale.length(Layout.projectRailAvatarSize)
         ZStack(alignment: .topLeading) {
-            ForEach(ProjectRailBadge.badges(for: item, isWorktree: isWorktree), id: \.self) { badge in
+            ForEach(ProjectRailBadge.badges(for: item, role: role), id: \.self) { badge in
                 disc(badge)
                     .position(badge.centre(inAvatarOf: side, scale: scale))
             }

@@ -50,4 +50,7 @@ public enum GitKitTiming {
     public static let configTimeout: Duration = .seconds(10)
     /// `git rev-list --count <base>..<head>`: walks the commits not in the base; long-lived branches have thousands.
     public static let revListCountTimeout: Duration = .seconds(30)
+    /// `git merge-base <base> HEAD`: walks both histories back to their common commit; long-lived branches have
+    /// thousands of commits.
+    public static let mergeBaseTimeout: Duration = .seconds(30)
 }

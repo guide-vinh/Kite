@@ -9,6 +9,8 @@ struct GitPanelView: View {
     let changes: GitChangesViewModel
     /// "This session" (G2): the filter over the list and the session's rows.
     let sessionChanges: SessionChangesViewModel
+    /// "Against <base>" (G5-C): a linked worktree's list against the merge base with its base branch.
+    let baseChanges: BaseChangesViewModel
     let commit: CommitViewModel
     let actions: FileTreeActionsViewModel
     /// The workspace's selected file.
@@ -58,8 +60,16 @@ struct GitPanelView: View {
     /// The list or the clean state, and the commit area pinned under it: a clean repository still shows it.
     private func changes(_ presentation: GitStatusPresentation) -> some View {
         VStack(spacing: 0) {
-            if sessionChanges.target != nil {
-                ChangesFilterBar(sessionChanges: sessionChanges)
+            if let base = baseChanges.base {
+                ChangesFilterMenu(
+                    choices: ChangesFilter.choices(hasSession: sessionChanges.target != nil, hasBase: true),
+                    selected: sessionChanges.filter, baseBranch: base.branch, select: sessionChanges.select
+                )
+            } else if sessionChanges.target != nil {
+                ChangesFilterBar(
+                    choices: ChangesFilter.choices(hasSession: true, hasBase: false), selected: sessionChanges.filter,
+                    select: sessionChanges.select
+                )
             }
             content(presentation)
                 .frame(minHeight: 0, maxHeight: .infinity)
@@ -79,6 +89,8 @@ struct GitPanelView: View {
     @ViewBuilder private func content(_ presentation: GitStatusPresentation) -> some View {
         if sessionChanges.showsSession {
             SessionChangesListView(sessionChanges: sessionChanges, actions: actions, focus: focus)
+        } else if sessionChanges.filter == .base, baseChanges.base != nil {
+            BaseChangesListView(baseChanges: baseChanges, actions: actions, focus: focus)
         } else if presentation.isClean {
             EmptyStateView(
                 style: .compact,

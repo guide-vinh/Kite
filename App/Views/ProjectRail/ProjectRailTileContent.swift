@@ -12,10 +12,11 @@ struct ProjectRailTileContent: View {
     let isHovered: Bool
     let isPressed: Bool
     let isFocused: Bool
-    /// G5-C: `.worktree` adds the branch disc; `.child` draws the avatar smaller, joined to the tile above.
+    /// G5-C: `.worktree` adds the branch disc; `.child` draws the avatar smaller (at most two marks).
     var role = ProjectRailEntry.Role.project
-    /// For a child: whether the tile above is a child too (its avatar is smaller, so the joining line is longer).
-    var followsChild = false
+    /// For a child: the line to its main repository's tile or a sibling's above (a sibling's avatar is smaller, so the
+    /// line is longer); none when the overflow drew it away from its group.
+    var join = ProjectRailJoin.none
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -44,12 +45,12 @@ struct ProjectRailTileContent: View {
                 cutouts: cutouts
             )
             .overlay {
-                ProjectRailBadgesView(item: item, isWorktree: isMarked)
+                ProjectRailBadgesView(item: item, role: role)
             }
             .scaleEffect(isChild ? Layout.projectRailChildScale : 1)
         }
         .overlay(alignment: .top) {
-            if isChild {
+            if join != .none {
                 connector
             }
         }
@@ -63,17 +64,7 @@ struct ProjectRailTileContent: View {
     }
 
     private var isChild: Bool {
-        if case .child = role {
-            return true
-        }
-        return false
-    }
-
-    private var isMarked: Bool {
-        if case .worktree = role {
-            return true
-        }
-        return false
+        role.isChild
     }
 
     /// The line from the bottom of the avatar above (through the gap) to the top of this child's smaller avatar.
@@ -81,7 +72,7 @@ struct ProjectRailTileContent: View {
         let tile = scale.length(Layout.projectRailTileHeight)
         let avatar = scale.length(Layout.projectRailAvatarSize)
         let own = (tile - avatar * Layout.projectRailChildScale) / 2
-        let aboveAvatar = followsChild ? avatar * Layout.projectRailChildScale : avatar
+        let aboveAvatar = join == .sibling ? avatar * Layout.projectRailChildScale : avatar
         let above = (tile - aboveAvatar) / 2 + scale.length(Layout.projectRailTileGap)
         return Rectangle()
             .fill(palette.separator)
@@ -109,7 +100,7 @@ struct ProjectRailTileContent: View {
 
     /// The badges' rings, in the avatar's coordinates: holes in the avatar, bumps on the plate.
     private var cutouts: [CGRect] {
-        ProjectRailBadge.badges(for: item, isWorktree: isMarked).map { $0.cutout(
+        ProjectRailBadge.badges(for: item, role: role).map { $0.cutout(
             inAvatarOf: scale.length(Layout.projectRailAvatarSize),
             scale: scale
         ) }

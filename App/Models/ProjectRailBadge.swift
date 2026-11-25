@@ -12,16 +12,31 @@ struct ProjectRailBadge: Sendable, Hashable {
         case terminal
         case dirty
         case bell
-        /// A linked worktree (G5-C variant A): the branch disc at the avatar's bottom centre.
+        /// A linked worktree whose main repository is not open (G5-C): the branch disc at the avatar's bottom centre.
         case worktree
     }
 
     let kind: Kind
 
-    /// The badges an item shows, back to front.
-    static func badges(for item: ProjectRailItem, isWorktree: Bool = false) -> [ProjectRailBadge] {
+    /// Most marks a child tile (a linked worktree under its main repository, drawn smaller) shows; the rest are in
+    /// its expanded row and its accessibility value.
+    static let childLimit = 2
+
+    /// The badges an item shows, back to front. `.worktree` adds the branch disc. A child shows at most `childLimit`,
+    /// agent state first (Claude running, then the attention mark), then changes, then the terminal (which Claude's
+    /// running already implies).
+    static func badges(
+        for item: ProjectRailItem, role: ProjectRailEntry.Role = .project
+    ) -> [ProjectRailBadge] {
+        guard !role.isChild else {
+            let ranked: [(Bool, Kind)] = [
+                (item.claude == .running, .claude), (item.showsAttentionMark, .bell), (item.isDirty, .dirty),
+                (item.isTerminalRunning, .terminal),
+            ]
+            return ranked.filter(\.0).prefix(childLimit).map { ProjectRailBadge(kind: $0.1) }
+        }
         var badges: [ProjectRailBadge] = []
-        if isWorktree {
+        if role.ownTileWorktree != nil {
             badges.append(ProjectRailBadge(kind: .worktree))
         }
         if item.claude == .running {

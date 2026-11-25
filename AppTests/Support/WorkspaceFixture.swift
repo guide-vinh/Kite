@@ -21,6 +21,8 @@ struct WorkspaceFixture {
     let diff = FakeGitDiffService()
     /// AI session baselines and "This session" (G2).
     let snapshots = FakeGitSnapshotService()
+    /// Linked worktrees and "Against <base>" (G5-C); not a repository unless scripted, no base.
+    let worktrees = FakeWorktreeService(context: .failure(.notARepository))
     let ignore = FakeIgnoreChecker()
     let provider = FakeShellEnvironmentProvider()
     let store = FakeSettingsStore()
@@ -77,7 +79,8 @@ struct WorkspaceFixture {
     var services: WorkspaceServices {
         let gitServices = GitServices(
             status: git, ignore: ignore, contentSearch: gitSearcher, fileEnumerator: gitEnumerator,
-            branches: branches, diff: diff, index: index, commit: commit, snapshot: snapshots
+            branches: branches, diff: diff, index: index, commit: commit, snapshot: snapshots,
+            worktrees: worktrees
         )
         return WorkspaceServices(
             lister: lister,

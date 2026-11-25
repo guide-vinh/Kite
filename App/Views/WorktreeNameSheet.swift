@@ -91,13 +91,19 @@ struct WorktreeNameSheet: View {
         }
     }
 
-    /// The name issue or git's failure, as the file name sheet shows its validation message (`systemRed` is for
-    /// icons: as text on the sheet it fell under 4.5:1 in light mode).
+    /// The name issue or git's failure: a warning glyph (labelled for accessibility, so colour never carries the error
+    /// alone), then the text in `secondaryLabel` (`systemRed` as text on the sheet fell under 4.5:1 in light mode).
     private func message(_ text: String) -> some View {
-        Text(verbatim: text)
-            .uiFont(Typography.callout)
-            .foregroundStyle(palette.secondaryLabel)
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingXSmall)) {
+            Image(systemName: SymbolName.error)
+                .foregroundStyle(palette.systemRed)
+                .accessibilityLabel(Text(verbatim: WorktreeSheetText.problem(bundle: bundle, locale: locale)))
+            Text(verbatim: text)
+                .foregroundStyle(palette.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .uiFont(Typography.callout)
+        .accessibilityElement(children: .combine)
     }
 
     private var buttons: some View {

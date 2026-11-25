@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Variant B's expanded child row (G5-C phase 1): a linked worktree under its main repository's row, indented, the
+/// The expanded rail's child row (G5-C): a linked worktree under its main repository's row, indented, the
 /// branch glyph in place of the avatar, the branch as its name over the row's second line (the changes or the running
 /// job, else "worktree"), and the same trailing status glyphs; the same plate states, focus ring and active bar as an
 /// ordinary row (`ProjectRailRowContent`).

@@ -5,7 +5,7 @@ import os
 
 /// A rail with worktrees for G5-C (fakes only, invented names): the main repository harbor on `main`, an unrelated
 /// project atlas, and two linked worktrees of harbor, ai-session-1 (current: Claude running, 2 changed files) and
-/// fix/login (terminal running), in that rail order, so variant B visibly regroups them. The worktree facts come from a
+/// fix/login (terminal running), in that rail order, so the rail visibly regroups them. The worktree facts come from a
 /// fake worktree service, read as the app reads them (`ProjectWorktreeFacts.refresh`).
 @MainActor
 struct ProjectRailWorktreeFixture {
@@ -19,6 +19,8 @@ struct ProjectRailWorktreeFixture {
     let rail: ProjectRailViewModel
     let actions: WorktreeActions
     let service = FakeWorktreeService(context: .success(Self.context()))
+    /// Records the switches a click on a tile makes.
+    let switcher = FakeProjectWindowSwitcher()
     private let sleeper = FakeSleeper()
 
     init(expanded: Bool) {
@@ -38,7 +40,7 @@ struct ProjectRailWorktreeFixture {
         settings.set(expanded, for: AppSettings.projectRailIsExpanded)
         let sleeper = sleeper
         rail = ProjectRailViewModel(
-            source: source, switcher: FakeProjectWindowSwitcher(), revealer: FakeFileRevealer(),
+            source: source, switcher: switcher, revealer: FakeFileRevealer(),
             pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(), settings: settings,
             announcer: FakeProjectRailAnnouncer(),
             logger: Logger(subsystem: "kite.tests", category: "ProjectRailWorktreeFixture"),

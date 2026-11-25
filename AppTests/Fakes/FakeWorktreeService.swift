@@ -9,6 +9,9 @@ actor FakeWorktreeService: GitWorktreeManaging {
     var addResult: Result<GitWorktree, GitError>?
     var check: Result<GitWorktreeRemovalCheck, GitError>?
     var removeError: GitError?
+    /// `baseTree(of:)`'s answer for every folder (G5-C); `nil`: no base.
+    var base: Result<GitWorktreeBase?, GitError> = .success(nil)
+    private(set) var baseReads = 0
     private(set) var adds: [(branch: String, repository: URL)] = []
     private(set) var removals: [(worktree: URL, consent: GitWorktreeRemovalConsent)] = []
     private var gate: CheckedContinuation<Void, Never>?
@@ -25,6 +28,10 @@ actor FakeWorktreeService: GitWorktreeManaging {
     func script(check: Result<GitWorktreeRemovalCheck, GitError>?, removeError: GitError? = nil) {
         self.check = check
         self.removeError = removeError
+    }
+
+    func script(base: Result<GitWorktreeBase?, GitError>) {
+        self.base = base
     }
 
     func script(context: Result<GitWorktreeContext, GitError>) {
@@ -65,6 +72,11 @@ actor FakeWorktreeService: GitWorktreeManaging {
 
     func baseBranch(of _: URL) async throws(GitError) -> String? {
         nil
+    }
+
+    func baseTree(of _: URL) async throws(GitError) -> GitWorktreeBase? {
+        baseReads += 1
+        return try base.get()
     }
 
     func removalCheck(of _: URL) async throws(GitError) -> GitWorktreeRemovalCheck {
