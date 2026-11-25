@@ -95,6 +95,7 @@ struct KeymapPresetTableTests {
             (.nextSessionNeedingYou, Shortcut(key: "n", modifiers: [.control, .option, .command])), // G3.
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.resumeAISession, Shortcut(key: "t", modifiers: [.control, .option, .command])), // G4.
+            (.newAISessionInWorktree, Shortcut(key: "t", modifiers: [.control, .shift, .command])), // G5.
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
             (.jumpToPreviousPrompt, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])),
@@ -120,6 +121,7 @@ struct KeymapPresetTableTests {
             (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.resumeAISession, Shortcut(key: "t", modifiers: [.control, .option, .command])), // G4.
+            (.newAISessionInWorktree, Shortcut(key: "t", modifiers: [.control, .shift, .command])), // G5.
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
             (.renameItem, Shortcut(key: f6, modifiers: [.shift])),

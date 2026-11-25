@@ -3,7 +3,7 @@ import AppKit
 import Testing
 
 /// G4, FR-TERM-95: ⌃⌥⌘T "Resume AI Session…", the same key in both presets, no conflict, not reserved, one menu
-/// item beside New AI Session, disabled without a project window, and localized.
+/// item after New AI Session, disabled without a project window, and localized.
 @MainActor
 struct ResumeAISessionShortcutTests {
     private static let key = Shortcut(key: "t", modifiers: [.control, .option, .command])
@@ -36,7 +36,8 @@ struct ResumeAISessionShortcutTests {
         let newSession = try #require(try await MainMenuProbe.items(key: "t", modifiers: [.command, .shift]).first)
         let menu = try #require(item.menu)
         #expect(menu === newSession.menu)
-        #expect(menu.index(of: item) == menu.index(of: newSession) + 1, "right after New AI Session")
+        // G5: New AI Session in New Worktree… sits between them.
+        #expect(menu.index(of: item) == menu.index(of: newSession) + 2, "after New AI Session and its worktree item")
     }
 
     /// No project window, so no terminal tab: the item is disabled.

@@ -55,6 +55,8 @@ final class WorkspaceViewModel {
     let focusMoves = FocusMoveQueue()
     /// The part of this project's views that had the keyboard, kept across an in-window project switch (UX1-02).
     let focusMemory = WorkspaceFocusMemory()
+    /// How the latest close questions ended, for a caller that waits (G5's Remove Worktree…).
+    let closeAnswer = WorkspaceCloseAnswer()
     /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
     let commandHistory: CommandHistoryViewModel
     /// The Run segment: the project's tasks and the problems of the latest run (step 47).

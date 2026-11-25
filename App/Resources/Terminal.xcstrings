@@ -1913,6 +1913,168 @@
           }
         }
       }
+    },
+    "terminal.menu.newAISessionInWorktree" : {
+      "comment" : "File menu item (G5, ⌃⇧⌘T): a new branch with its own worktree in the sibling folder, opened as a project with an AI tab running there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session in New Worktree…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới trong worktree mới…"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.title" : {
+      "comment" : "Title of the sheet that asks for the branch name of a new worktree (G5).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session in New Worktree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới trong worktree mới"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.field" : {
+      "comment" : "Placeholder and accessibility label of the branch name field in the new worktree sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branch name"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.folder" : {
+      "comment" : "Label before the folder the new worktree will be created in (the path follows).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục:"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.fromBranch" : {
+      "comment" : "Under the folder in the new worktree sheet: the branch the new branch starts from. %@ is the branch name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %@"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.fromDetached" : {
+      "comment" : "Under the folder in the new worktree sheet when HEAD is detached. %@ is the short commit id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the detached commit %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ commit tách rời %@"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.create" : {
+      "comment" : "Default button of the new worktree sheet: creates the branch and its worktree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.cancel" : {
+      "comment" : "Cancel button of the new worktree sheet (Esc).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "terminal.worktree.sheet.creating" : {
+      "comment" : "Progress line in the new worktree sheet while git creates the worktree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating the worktree…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tạo worktree…"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

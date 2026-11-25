@@ -104,6 +104,8 @@ enum Layout {
     static let treeIndentGuideWidth: CGFloat = 1
     /// Width of the name sheet (New File…, New Folder…, Rename…).
     static let nameSheetWidth: ScalableLength = 360
+    /// Width of New AI Session in New Worktree…'s name sheet (G5): the name sheet's, plus room for the folder path.
+    static let worktreeSheetWidth: ScalableLength = 440
 
     // MARK: File details
 

@@ -100,6 +100,10 @@ enum ShortcutRegistry {
     /// the ⌃⌥⌘ family of the agent keys (⌃⌥⌘A, ⌃⌥⌘R, ⌃⌥⌘S, ⌃⌥⌘N). No other binding of either preset uses it and it is
     /// not reserved; a menu item, so it reaches the menu also from a terminal, which declines every key equivalent.
     static let resumeAISession = Shortcut(key: "t", modifiers: [.control, .option, .command])
+    /// ⌃⇧⌘T, File > New AI Session in New Worktree… (G5), the same in every preset: T beside New AI Session's ⇧⌘T, with
+    /// ⌃ added for "elsewhere". No other binding of either preset uses it, it is not reserved and macOS has no default
+    /// shortcut on it; a menu item, so it reaches the menu also from a terminal, which declines every key equivalent.
+    static let newAISessionInWorktree = Shortcut(key: "t", modifiers: [.control, .shift, .command])
     // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
     // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
     static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])

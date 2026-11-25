@@ -1,0 +1,134 @@
+import CoreKit
+import Foundation
+import Observation
+import os
+
+/// Remove Worktree… (G5, plan "Removal"), every step from the user's explicit action: the removal check, then one
+/// dialog (`prompt`, shown in the window of `prompt.origin`): refused for the main or a locked worktree; a
+/// confirmation when clean; a refusal naming the changed files and unmerged commits, whose "Remove Anyway…" leads to a
+/// second dialog that names what is lost. Only that second dialog removes past changes or unmerged commits. Before git
+/// runs the worktree's project is closed through its window's close guard (a Cancel there removes nothing). No branch
+/// is ever deleted. Failures go to the main project's banner, else the Welcome banner.
+@MainActor
+@Observable
+final class WorktreeRemovalViewModel {
+    struct Dependencies {
+        var service: @MainActor () async -> (any GitWorktreeManaging)?
+        /// Closes the worktree's open project; `false` when the user cancelled its close questions.
+        var closeProject: @MainActor (URL) async -> Bool
+        /// Shows `error` in the banner of the open project of `mainWorktree`, else the Welcome banner.
+        var report: @MainActor (_ error: GitError, _ mainWorktree: URL?) -> Void
+        /// The removed folder leaves the recent projects.
+        var forgetRecent: @MainActor (URL) -> Void
+        /// The repository's worktrees changed: the facts of the removed folder and the main project are read again.
+        var worktreesChanged: @MainActor (_ removed: URL, _ mainWorktree: URL?) -> Void
+        var logger: Logger
+    }
+
+    /// The dialog shown now; `nil` when none.
+    private(set) var prompt: WorktreeRemovalPrompt?
+    /// Set from the check until git answered: a second trigger meanwhile does nothing.
+    private(set) var isWorking = false
+
+    @ObservationIgnored private let dependencies: Dependencies
+    @ObservationIgnored private var mainWorktree: URL?
+    /// The prompt the latest `cancel()` closed (an alert's dismissal may cancel just before its button's action).
+    @ObservationIgnored private var lastCancelled: UUID?
+
+    init(_ dependencies: Dependencies) {
+        self.dependencies = dependencies
+    }
+
+    /// The menu item or the rail's context menu: checks `worktree` and shows the first dialog in `origin`'s window.
+    /// `errors`: where a failed check is shown (the calling window's banner).
+    func begin(_ worktree: URL, mainWorktree: URL?, origin: URL, errors: WorkspaceErrorReporter?) async {
+        guard !isWorking, prompt == nil else {
+            return
+        }
+        isWorking = true
+        defer { isWorking = false }
+        self.mainWorktree = mainWorktree
+        guard let service = await dependencies.service() else {
+            report(.gitNotFound, to: errors)
+            return
+        }
+        do throws(GitError) {
+            let check = try await service.removalCheck(of: worktree)
+            lastCancelled = nil
+            prompt = WorktreeRemovalPrompt(worktree: worktree, origin: origin, step: .first(for: check))
+        } catch {
+            dependencies.logger.error("Worktree removal check failed")
+            report(error, to: errors)
+        }
+    }
+
+    /// Cancel, OK, Esc or a dismissal: nothing is removed.
+    func cancel() {
+        lastCancelled = prompt?.id
+        prompt = nil
+    }
+
+    /// "Remove Anyway…" on the refusal `shown`: the second dialog, which names what is lost. `shown` is the prompt the
+    /// alert presented, so the order of the alert's dismissal (which cancels) and this action does not matter.
+    func removeAnyway(_ shown: WorktreeRemovalPrompt) {
+        guard isCurrent(shown), case let .refused(check) = shown.step, check.canRemoveDiscardingChanges else {
+            return
+        }
+        var next = shown
+        next.step = .confirmLoss(check)
+        prompt = next
+    }
+
+    /// The destructive button of the clean confirmation or of the second dialog `shown`.
+    func confirm(_ shown: WorktreeRemovalPrompt) async {
+        guard isCurrent(shown), !isWorking else {
+            return
+        }
+        let discardingChanges: Bool
+        switch shown.step {
+        case .confirm:
+            discardingChanges = false
+        case .confirmLoss:
+            // After the second dialog only. Unmerged commits stay on the branch; `--force` is used only when files
+            // change (`CLIGitWorktreeService.removeWorktree`).
+            discardingChanges = true
+        case .refusedMain, .refusedLocked, .refused:
+            return // These dialogs have no destructive button.
+        }
+        prompt = nil
+        await remove(shown.worktree, discardingChanges: discardingChanges)
+    }
+
+    /// `shown` is the prompt on screen, or the one the alert's dismissal just cancelled.
+    private func isCurrent(_ shown: WorktreeRemovalPrompt) -> Bool {
+        prompt == nil ? lastCancelled == shown.id : prompt?.id == shown.id
+    }
+
+    private func remove(_ worktree: URL, discardingChanges: Bool) async {
+        isWorking = true
+        defer { isWorking = false }
+        guard await dependencies.closeProject(worktree) else {
+            return // The user kept the project open: nothing is removed.
+        }
+        guard let service = await dependencies.service() else {
+            dependencies.report(.gitNotFound, mainWorktree)
+            return
+        }
+        do throws(GitError) {
+            try await service.removeWorktree(at: worktree, discardingChanges: discardingChanges)
+            dependencies.forgetRecent(worktree)
+        } catch {
+            dependencies.logger.error("Worktree removal failed")
+            dependencies.report(error, mainWorktree)
+        }
+        dependencies.worktreesChanged(worktree, mainWorktree)
+    }
+
+    private func report(_ error: GitError, to errors: WorkspaceErrorReporter?) {
+        if let errors {
+            errors.report(error)
+        } else {
+            dependencies.report(error, mainWorktree)
+        }
+    }
+}

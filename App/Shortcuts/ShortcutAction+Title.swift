@@ -14,6 +14,7 @@ extension ShortcutAction {
         case .newTerminalTab: "settings.keymap.action.newTerminalTab"
         case .newAISession: "settings.keymap.action.newAISession"
         case .resumeAISession: "settings.keymap.action.resumeAISession"
+        case .newAISessionInWorktree: "settings.keymap.action.newAISessionInWorktree"
         case .showCommandHistory: "settings.keymap.action.showCommandHistory"
         case .closeTerminalTab: "settings.keymap.action.closeTerminalTab"
         case .renameItem: "settings.keymap.action.renameItem"

@@ -14,6 +14,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// File > Resume AI Session… (`TerminalCommands`, G4, FR-TERM-95): types the agent's session picker
     /// (`claude --resume`, `codex resume`) in the selected tab once its shell is idle (`TerminalTabsViewModel+Resume`).
     case resumeAISession
+    /// File > New AI Session in New Worktree… (`TerminalCommands`, G5): a branch with its own worktree in the sibling
+    /// folder, opened as a project with an AI tab running there (`WorktreeSessionLauncher`).
+    case newAISessionInWorktree
     /// File > Command History… (`TerminalCommands`, FR-TERM-21): the key project window's card of the commands run in
     /// its terminals; Return puts one at the active tab's prompt without running it.
     case showCommandHistory

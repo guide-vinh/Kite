@@ -38,6 +38,9 @@ extension AppEnvironment {
             ),
             snapshot: CLIGitSnapshotService(
                 runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            worktrees: CLIGitWorktreeService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
             )
         )
     }

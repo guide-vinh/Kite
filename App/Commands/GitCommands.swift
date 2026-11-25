@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The Git menu (git spec §1, §4, §6): Branches… and Commit… for the key project window, then Stage All, Unstage All
-/// and Discard Changes… for the Changes list. Branches… and Commit… act on `\.workspace`, so they are disabled while
-/// the Welcome window (or no window) is key, and in a folder that is not a repository. As a menu key equivalent ⌃⇧` is
+/// and Discard Changes… for the Changes list, Review Session Changes (G2) and Remove Worktree… (G5). Branches… and
+/// Commit… act on `\.workspace`, so they are disabled while the Welcome window (or no window) is key, and in a folder
+/// that is not a repository. As a menu key equivalent ⌃⇧` is
 /// handled by the main menu before the focused view, so the terminal never receives it. Commit… has no key: ⌘↩ commits,
 /// and only from the field and the list (`ShortcutKeyCatcher`).
 ///
@@ -14,6 +15,8 @@ struct GitCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the items' key equivalents).
     let keymap: Keymap
+    /// Remove Worktree… (G5).
+    let worktrees: WorktreeActions
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @FocusedValue(\.gitChanges) private var changes: GitChangesViewModel?
 
@@ -55,7 +58,23 @@ struct GitCommands: Commands {
             .disabled(changes?.canDiscardSelection != true)
             Divider()
             reviewSessionChanges
+            Divider()
+            removeWorktree
         }
+    }
+
+    /// Remove Worktree… (G5) for the key window's project when it is a linked worktree; disabled otherwise, its help
+    /// then says why ("This is the main worktree", "Not a worktree"). Only starts the dialogs.
+    private var removeWorktree: some View {
+        let reason = worktrees.removalUnavailableReason(workspace?.project.url)
+        return Button {
+            guard let url = workspace?.project.url else { return }
+            Task { await worktrees.remove(url, origin: url) }
+        } label: {
+            Text("git.menu.removeWorktree", tableName: "Git")
+        }
+        .disabled(reason != nil)
+        .help(Text(verbatim: reason?.text() ?? ""))
     }
 
     /// Review Session Changes (G2, FR-GIT-25): the Changes tool window on "This session". Disabled without a session

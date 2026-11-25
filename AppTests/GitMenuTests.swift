@@ -80,6 +80,7 @@ struct GitMenuTests {
             String(localized: "git.menu.unstageAll", table: "Git"), String(localized: "git.menu.commit", table: "Git"),
             String(localized: "git.menu.discard", table: "Git"),
             String(localized: "git.menu.reviewSession", table: "Git"), // G2.
+            String(localized: "git.menu.removeWorktree", table: "Git"), // G5.
         ], "later rounds add theirs; no disabled placeholders")
         #expect(item.keyEquivalent == Self.branches.menuKeyEquivalent)
         #expect(item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask) == Self.branches.modifierFlags)

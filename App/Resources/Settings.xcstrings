@@ -3774,6 +3774,24 @@
           }
         }
       }
+    },
+    "settings.keymap.action.newAISessionInWorktree" : {
+      "comment" : "Settings → Keymap action name (G5): File → New AI Session in New Worktree….",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session in New Worktree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới trong worktree mới"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

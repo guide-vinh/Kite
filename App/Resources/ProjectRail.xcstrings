@@ -1059,6 +1059,24 @@
           }
         }
       }
+    },
+    "projectRail.menu.removeWorktree" : {
+      "comment" : "Rail tile context menu item for a linked worktree's project (G5): removes the worktree after a confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Worktree…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá worktree…"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

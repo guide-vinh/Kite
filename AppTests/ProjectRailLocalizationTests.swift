@@ -15,7 +15,8 @@ struct ProjectRailLocalizationTests {
         "projectRail.popover.terminalRunning", "projectRail.popover.noTerminal", "projectRail.popover.claudeRunning",
         "projectRail.popover.clickToSwitch", "projectRail.popover.current", "projectRail.menu.switchTo",
         "projectRail.menu.revealInFinder", "projectRail.menu.copyPath", "projectRail.menu.moveUp",
-        "projectRail.menu.moveDown", "projectRail.menu.closeProject", "projectRail.action.closeProject",
+        "projectRail.menu.moveDown", "projectRail.menu.closeProject", "projectRail.menu.removeWorktree",
+        "projectRail.action.closeProject",
         "projectRail.footer.openFolder", "projectRail.footer.recent", "projectRail.recent.empty",
         "projectRail.recent.clear", "projectRail.command.emptySlot",
         "projectRail.coordinator", "projectRail.coordinator.help", // Step 52: the coordinator tile.

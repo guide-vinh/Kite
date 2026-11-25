@@ -36,7 +36,10 @@ struct KeymapTableFitTests {
     @Test(arguments: variants)
     func theBoxEndsInsideTheWindowWithOneRowAndWithEveryRow(_ variant: Variant) async throws {
         let bundle = try LocalizationBundle.bundle(for: variant.locale)
-        let title = bundle.localizedString(forKey: "settings.keymap.action.newAISession", value: nil, table: "Settings")
+        // Resume AI Session: one row (since G5, "New AI Session" also matches New AI Session in New Worktree).
+        let title = bundle.localizedString(
+            forKey: "settings.keymap.action.resumeAISession", value: nil, table: "Settings"
+        )
         let filtered = try await paneHeights(variant, searchText: title)
         let unfiltered = try await paneHeights(variant, searchText: "")
         for (name, heights) in [("one row", filtered), ("every row", unfiltered)] {

@@ -18,4 +18,6 @@ struct GitServices: Sendable {
     let commit: any GitCommitting
     /// AI session baselines and "This session" (G2); `nil` (most test fixtures): no baseline is taken.
     var snapshot: (any GitSnapshotting)?
+    /// New AI Session in New Worktree… and Remove Worktree… (G5); `nil` (most test fixtures): no worktree service.
+    var worktrees: (any GitWorktreeManaging)?
 }

@@ -28,6 +28,8 @@ struct ProjectWindowContent: View {
     @Environment(\.projectSwitcher) private var projectSwitcher
     /// The app-wide sessions board: this window shows its card (G3, form B prototype) while presented here.
     @Environment(\.sessionsBoard) private var sessionsBoard
+    /// The app's worktree actions (G5): their sheet and alerts show in the window they were started from.
+    @Environment(\.worktreeActions) private var worktreeActions
     @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
     @Environment(\.projectContentRenderLog) private var renderLog
@@ -53,6 +55,9 @@ struct ProjectWindowContent: View {
         .background {
             CommandHistoryDialogs(viewModel: viewModel.commandHistory, projectName: viewModel.projectName)
             GitMarkResolvedDialog(changes: viewModel.changes)
+            if let worktreeActions {
+                WorktreeDialogs(actions: worktreeActions, project: viewModel.project.url)
+            }
         }
         .overlay {
             findPopup

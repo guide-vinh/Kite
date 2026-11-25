@@ -3248,6 +3248,618 @@
           }
         }
       }
+    },
+    "git.menu.removeWorktree" : {
+      "comment" : "Git menu item (G5): removes the current project's linked worktree after a confirmation. The branch is kept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Worktree…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá worktree…"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.noProject" : {
+      "comment" : "Help of a disabled worktree menu item: no project window is in front.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project is open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa mở dự án nào"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.reading" : {
+      "comment" : "Help of a disabled worktree menu item while Kite reads the project's worktrees.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the repository’s worktrees…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang đọc các worktree của kho git…"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.notRepository" : {
+      "comment" : "Help of the disabled New AI Session in New Worktree… item: the project is not in a git repository.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a git repository"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không phải kho git"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.submodule" : {
+      "comment" : "Help of the disabled New AI Session in New Worktree… item in a submodule.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktrees can’t be added to a submodule"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể thêm worktree vào submodule"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.cannotOpenTab" : {
+      "comment" : "Help of the disabled New AI Session in New Worktree… item while the terminal cannot open a tab yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The terminal is not ready yet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal chưa sẵn sàng"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.mainWorktree" : {
+      "comment" : "Help of the disabled Remove Worktree… item on the repository's main worktree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the main worktree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đây là worktree chính"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.notWorktree" : {
+      "comment" : "Help of the disabled Remove Worktree… item on a folder that is not in a git repository.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a worktree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không phải worktree"
+          }
+        }
+      }
+    },
+    "git.worktree.unavailable.busy" : {
+      "comment" : "Help of a disabled worktree menu item while another worktree action runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A worktree action is in progress"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang có một thao tác worktree"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.main.title" : {
+      "comment" : "Alert title: Remove Worktree… on the main worktree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The main worktree can’t be removed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể xoá worktree chính"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.main.message" : {
+      "comment" : "Alert message: the main worktree is never removed. %@ is the folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is the repository’s main worktree. Kite never removes it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” là worktree chính của kho git. Kite không bao giờ xoá nó."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.locked.title" : {
+      "comment" : "Alert title: Remove Worktree… on a locked worktree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This worktree is locked"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree này đang bị khoá"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.locked.reason" : {
+      "comment" : "Alert message for a locked worktree with a reason. First %@: the folder path; second %@: the lock's reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is locked: %@. Kite does not unlock worktrees."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” đang bị khoá: %@. Kite không mở khoá worktree."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.locked.message" : {
+      "comment" : "Alert message for a locked worktree without a reason. %@ is the folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is locked. Kite does not unlock worktrees."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” đang bị khoá. Kite không mở khoá worktree."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.confirm.title" : {
+      "comment" : "Confirmation title of Remove Worktree… for a clean worktree. %@ is the worktree's folder name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the worktree “%@”?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá worktree “%@”?"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.refused.title" : {
+      "comment" : "Title of the refusal when the worktree has uncommitted files or unmerged commits. %@: the folder name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has work that would be lost or left behind"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” còn công việc sẽ bị mất hoặc bị bỏ lại"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.loss.title" : {
+      "comment" : "Title of the second dialog after Remove Anyway… when uncommitted files are deleted. %@: the folder name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the changes and remove “%@”?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá các thay đổi và xoá “%@”?"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.unmerged.title" : {
+      "comment" : "Title of the second dialog after Remove Anyway… when only unmerged commits remain. %@: the folder name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@” with commits that are not merged?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá “%@” khi còn commit chưa được merge?"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.changedFiles" : {
+      "comment" : "In the refusal: how many files have uncommitted changes. %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changed file is not committed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changed files are not committed."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tệp đã thay đổi chưa được commit."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.worktree.remove.unmergedCommits" : {
+      "comment" : "Commits of the worktree's branch that its base branch does not have. %lld: count; first %@: the base branch; second %@: the worktree's branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld commit is not in “%@”; it stays on the branch “%@”."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld commits are not in “%@”; they stay on the branch “%@”."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld commit chưa có trong “%@”; chúng vẫn nằm trên nhánh “%@”."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.worktree.remove.onlyFolder" : {
+      "comment" : "Second dialog with a clean tree: only the folder goes. %@ is the folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is deleted except the folder “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gì bị xoá ngoài thư mục “%@”."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.lostFiles" : {
+      "comment" : "Second dialog: the line before the names of the files whose changes are deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These changes are deleted for good:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi sau sẽ bị xoá vĩnh viễn:"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.andMore" : {
+      "comment" : "After the listed file names: how many more files are deleted. %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more files"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "và %lld tệp khác"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.worktree.remove.deletesFolder" : {
+      "comment" : "Removal dialogs: the worktree's folder is deleted. %@ is the folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder “%@” is deleted."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục “%@” sẽ bị xoá."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.keepsBranch" : {
+      "comment" : "Clean confirmation: the branch is not deleted. %@ is the branch name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The branch “%@” is kept."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh “%@” được giữ lại."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.noBranch" : {
+      "comment" : "Clean confirmation for a detached worktree: no branch is deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No branch is deleted."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có nhánh nào bị xoá."
+          }
+        }
+      }
+    },
+    "git.worktree.remove.button" : {
+      "comment" : "Destructive button of the removal confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Worktree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá worktree"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.deleteAndRemove" : {
+      "comment" : "Destructive button of the second dialog when uncommitted changes are deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Changes and Remove"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá thay đổi và xoá worktree"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.anyway" : {
+      "comment" : "Button of the refusal that leads to a second dialog naming what is lost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Anyway…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vẫn xoá…"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.cancel" : {
+      "comment" : "Cancel button of the removal dialogs (the default button).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "git.worktree.remove.ok" : {
+      "comment" : "Button of the alert that says why a worktree is not removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

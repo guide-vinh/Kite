@@ -82,6 +82,8 @@ final class AppEnvironment {
     let sessionsBoard: SessionsBoardViewModel
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
     let fileOpener: FileOpenRouter
+    /// New AI Session in New Worktree… and Remove Worktree… (G5, `+Worktrees`).
+    let worktrees: WorktreeActions
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -187,6 +189,10 @@ final class AppEnvironment {
             switcher: switcher
         )
         let coordinator = ProjectWindowCoordinator(windows: windows, workspaces: registry, fronting: switcher)
+        worktrees = Self.worktreeActions(.init(
+            loader: loader, services: services, picker: picker, registry: registry, windows: windows,
+            router: projectWindowRouter, windowCoordinator: coordinator, logger: logger
+        ))
         let rail = ProjectRailViewModel(
             source: registry, switcher: coordinator, revealer: WorkspaceFileRevealer(),
             pasteboard: GeneralPasteboardWriter(), opener: picker, settings: store,

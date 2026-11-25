@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// Why a folder could not be opened as a project.
@@ -10,12 +11,16 @@ enum ProjectOpenError: Error, LocalizedError, Equatable {
     case hubTemplate(HubTemplateError)
     /// A single file could not be opened and no project window shows the error (FR-PRJ-11).
     case file(FileOpenError)
+    /// Remove Worktree… failed and the repository's main project is not open to show it (G5).
+    case worktree(GitError)
 
     var errorDescription: String? {
         switch self {
         case let .hubTemplate(error):
             error.errorDescription
         case let .file(error):
+            error.errorDescription
+        case let .worktree(error):
             error.errorDescription
         case let .notFound(path):
             String(

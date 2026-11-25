@@ -11,6 +11,8 @@ extension ShortcutRegistry {
         case .newAISession: newAISession
         // ⌃⌥⌘T, File > Resume AI Session… (G4), the same in both presets.
         case .resumeAISession: resumeAISession
+        // ⌃⇧⌘T, File > New AI Session in New Worktree… (G5), the same in both presets.
+        case .newAISessionInWorktree: newAISessionInWorktree
         case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // Return, as in Finder; local to the focused tree list (`onKeyPress`), never a menu key equivalent.

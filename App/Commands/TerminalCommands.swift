@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), Resume AI Session… (⌃⌥⌘T, G4), Rename Terminal
+/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
+/// Resume AI Session… (⌃⌥⌘T, G4), Rename Terminal
 /// Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and
 /// the single ⌘W item.
 ///
@@ -23,8 +24,14 @@ struct TerminalCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the items' key equivalents).
     let keymap: Keymap
+    /// New AI Session in New Worktree… (G5).
+    let worktrees: WorktreeActions
+    /// Where the new worktree's project opens (`ProjectWindowPresenter`).
+    let router: ProjectWindowRouter
     @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
@@ -42,6 +49,7 @@ struct TerminalCommands: Commands {
             }
             .keyboardShortcut(keymap.shortcut(for: .newAISession))
             .disabled(!Self.isNewAISessionEnabled(terminal))
+            newAISessionInWorktree
             Button {
                 Task { await terminal?.resumeAISession() }
             } label: {
@@ -84,6 +92,22 @@ struct TerminalCommands: Commands {
     /// 41 B3), so ⇧⌘T does nothing during the check, as with any disabled item.
     static func isNewAISessionEnabled(_ terminal: TerminalTabsViewModel?) -> Bool {
         terminal?.canStartAISession ?? false
+    }
+
+    /// G5: disabled with its reason as the item's help (as Review Session Changes): no project, not a repository, a
+    /// submodule, or no tab can open.
+    private var newAISessionInWorktree: some View {
+        let reason = worktrees.newSessionUnavailableReason(workspace)
+        return Button {
+            guard let workspace else { return }
+            let presenter = ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
+            Task { await worktrees.newSession(in: workspace, presenter: presenter) }
+        } label: {
+            Text("terminal.menu.newAISessionInWorktree", tableName: "Terminal")
+        }
+        .keyboardShortcut(keymap.shortcut(for: .newAISessionInWorktree))
+        .disabled(reason != nil)
+        .help(Text(verbatim: reason?.text() ?? ""))
     }
 
     private var route: CloseCommandRouter.Route {

@@ -14,22 +14,26 @@ extension WorkspaceViewModel {
     /// than its idle shell, Terminate / Cancel is asked first; then, if tabs are (still) dirty, Save All / Don't Save
     /// / Cancel. `close` runs once every question allowed it (an idle-shell-only window closes without a question).
     /// `scope` is what the Terminate / Cancel question says is closing: the window, or (Close Project on one of
-    /// several projects in a window) only this project.
+    /// several projects in a window) only this project. The outcome goes to `closeAnswer` (G5's Remove Worktree…).
     func shouldCloseWindow(
         scope: TerminalTerminationPrompt.Scope = .window,
         _ close: @escaping @MainActor () -> Void
     ) -> Bool {
         guard editorTabs.isDirty || terminal.hasRunningSessions else {
+            closeAnswer.report(true)
             return true
         }
-        Task { [editorTabs, terminal] in
+        Task { [editorTabs, terminal, closeAnswer] in
             guard await terminal.confirmTermination(scope: scope) else {
+                closeAnswer.report(false)
                 return
             }
             if editorTabs.isDirty, await !editorTabs.confirmClosingAll(.closeWindow) {
+                closeAnswer.report(false)
                 return
             }
             close()
+            closeAnswer.report(true)
         }
         return false
     }

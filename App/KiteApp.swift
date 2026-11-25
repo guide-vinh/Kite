@@ -32,7 +32,9 @@ struct KiteApp: App {
                 router: environment.projectWindowRouter,
                 files: environment.fileOpener
             )
-            TerminalCommands(keymap: keymap)
+            TerminalCommands(
+                keymap: keymap, worktrees: environment.worktrees, router: environment.projectWindowRouter
+            )
             EditorCommands(keymap: keymap)
             EditorTabCommands(keymap: keymap)
             FileCommands(keymap: keymap, switcher: environment.projectSwitcher)
@@ -47,7 +49,7 @@ struct KiteApp: App {
             // Between them: View > Previous / Next Prompt sits under Tool Windows, above Soft Wrap (brief 49 P4).
             TerminalBlockCommands(keymap: keymap)
             ToolWindowCommands(keymap: keymap)
-            GitCommands(keymap: keymap)
+            GitCommands(keymap: keymap, worktrees: environment.worktrees)
             ProjectRailCommands(
                 keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
                 router: environment.projectWindowRouter, coordinator: environment.coordinator
@@ -63,6 +65,7 @@ struct KiteApp: App {
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
             .environment(\.coordinatorLauncher, environment.coordinator)
+            .environment(\.worktreeActions, environment.worktrees)
             .environment(\.sessionsBoard, environment.sessionsBoard)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
