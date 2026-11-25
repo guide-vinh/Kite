@@ -43,7 +43,7 @@ struct TerminalScrollbackLineData: Sendable, Equatable {
         self = scalars.withUnsafeBufferPointer { buffer in
             TerminalScrollbackLineData(
                 scalars: buffer,
-                valueBits: buffer.reduce(0) { $0 | $1.value },
+                valueBits: Self.valueBits(of: buffer),
                 starts: starts,
                 widths: widths,
                 runs: runs
@@ -81,6 +81,18 @@ struct TerminalScrollbackLineData: Sendable, Equatable {
             runs.withUnsafeBufferPointer { isCompact ? writer.writeCompact($0) : writer.write($0) }
             initialized = writer.offset
         }
+    }
+
+    /// The bitwise OR of the values of `scalars`. A `while` loop: `reduce` is an unspecialised generic call per scalar
+    /// in debug builds (G10a).
+    private static func valueBits(of scalars: UnsafeBufferPointer<Unicode.Scalar>) -> UInt32 {
+        var bits: UInt32 = 0
+        var index = 0
+        while index < scalars.count {
+            bits |= scalars[index].value
+            index += 1
+        }
+        return bits
     }
 
     /// Bytes per scalar for scalars whose values OR to `valueBits`.

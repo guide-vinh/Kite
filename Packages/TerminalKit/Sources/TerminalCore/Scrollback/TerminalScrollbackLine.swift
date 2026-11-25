@@ -81,8 +81,8 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     /// (see `data`) stores only its scalars: the leading cells that are narrow with one scalar are copied into
     /// temporary storage in one pass, and the per-cell parts are made only when a cell after them is not. A `while`
     /// loop over locals: range iteration and member access are unspecialised calls in debug builds. Returns false
-    /// when the line is simple and every cell has the default style and no link (then no style or link run exists,
-    /// and neither is looked for).
+    /// when every cell has the default style and no link (then no style or link run exists, and neither is looked
+    /// for).
     private mutating func store(
         _ cells: UnsafeBufferPointer<TerminalCell>,
         of row: TerminalRow,
@@ -93,8 +93,9 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             let prefix = Self.copySimplePrefix(of: cells, into: buffer)
             let copied = UnsafeBufferPointer(rebasing: buffer[0 ..< prefix.count])
             guard prefix.count == count else {
-                storeCells(cells, of: row, styles: styles, simplePrefix: copied)
-                return true
+                return storeCells(
+                    cells, of: row, styles: styles, simplePrefix: copied, prefixHasStyleOrLink: prefix.hasStyleOrLink
+                )
             }
             data = TerminalScrollbackLineData(
                 scalars: copied,
@@ -108,13 +109,15 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     }
 
     /// Stores a line that is not simple: its cells from the first one that is not narrow with one scalar on, after
-    /// the `simplePrefix` scalars of the cells before it.
+    /// the `simplePrefix` scalars of the cells before it. Returns whether any cell has a style or a link, like
+    /// `store`; style runs are looked for only then (G10a: most restored lines have neither).
     private mutating func storeCells(
         _ cells: UnsafeBufferPointer<TerminalCell>,
         of row: TerminalRow,
         styles: TerminalStyleTable,
-        simplePrefix: UnsafeBufferPointer<Unicode.Scalar>
-    ) {
+        simplePrefix: UnsafeBufferPointer<Unicode.Scalar>,
+        prefixHasStyleOrLink: Bool
+    ) -> Bool {
         let count = cells.count
         var characters = ContiguousArray<Unicode.Scalar>()
         characters.reserveCapacity(count)
@@ -122,9 +125,14 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         var starts = ContiguousArray<UInt16>()
         var cellWidths = ContiguousArray<TerminalCellWidth>()
         Self.expand(simpleCount: simplePrefix.count, starts: &starts, widths: &cellWidths, capacity: count)
+        // OR-ing the ids, as in `copySimplePrefix`: 0 only when every cell has the default style and no link.
+        var styleIDs = TerminalCell.defaultStyleID
+        var linkIDs = TerminalCell.noLinkID
         var column = simplePrefix.count
         while column < count {
             let cell = cells[column]
+            styleIDs |= cell.styleID
+            linkIDs |= cell.linkID
             starts.append(UInt16(characters.count))
             cellWidths.append(cell.width)
             if cell.isWideTail {
@@ -136,12 +144,15 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             }
             column += 1
         }
+        let hasStyleOrLink = prefixHasStyleOrLink || styleIDs != TerminalCell.defaultStyleID
+            || linkIDs != TerminalCell.noLinkID
         data = TerminalScrollbackLineData(
             scalars: characters,
             starts: starts,
             widths: cellWidths,
-            runs: Self.styleRuns(of: cells, styles: styles)
+            runs: hasStyleOrLink ? Self.styleRuns(of: cells, styles: styles) : []
         )
+        return hasStyleOrLink
     }
 
     /// Copies the scalars of the leading cells that are narrow with one scalar into `buffer` (uninitialized). Returns
@@ -220,12 +231,14 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     ) {
         starts.reserveCapacity(capacity)
         widths.reserveCapacity(capacity)
+        // One loop for both: `append(contentsOf: repeatElement(...))` walks a generic iterator per element in debug
+        // builds, the largest single cost of a restored tab's feed (G10a).
         var column = 0
         while column < simpleCount {
             starts.append(UInt16(column))
+            widths.append(.narrow)
             column += 1
         }
-        widths.append(contentsOf: repeatElement(.narrow, count: simpleCount))
     }
 
     /// True when the arrays describe a simple line (see `data`): one scalar per cell, every cell narrow.

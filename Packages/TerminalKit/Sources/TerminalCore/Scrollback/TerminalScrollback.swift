@@ -121,12 +121,14 @@ struct TerminalScrollback: Sendable {
     /// Doubles the slots (at most `lineCap`), moving the lines to the front in order.
     private mutating func grow() {
         let slots = min(max(storage.count * Self.growthFactor, Self.initialSlots), lineCap)
-        var grown = ContiguousArray<TerminalScrollbackLine>()
-        grown.reserveCapacity(slots)
-        for index in 0 ..< count {
-            grown.append(line(at: index))
+        // Filled whole, then overwritten: `append(contentsOf: repeatElement(...))` walks a generic iterator per slot
+        // in debug builds (G10a).
+        var grown = ContiguousArray(repeating: TerminalScrollbackLine(), count: slots)
+        var index = 0
+        while index < count {
+            grown[index] = line(at: index)
+            index += 1
         }
-        grown.append(contentsOf: repeatElement(TerminalScrollbackLine(), count: slots - count))
         storage = grown
         start = 0
     }
