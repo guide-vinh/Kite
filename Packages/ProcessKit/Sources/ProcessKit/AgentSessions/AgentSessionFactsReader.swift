@@ -12,7 +12,7 @@ import os
 /// Only the D1 fields are decoded (the decoders declare nothing else). Files are re-read only when their size or
 /// modification date changes. Nothing is written; the log gets stage and error names and counts only.
 public actor AgentSessionFactsReader: AgentSessionFactsReading {
-    private let configDirectories: @Sendable () async -> AgentConfigDirectories
+    let configDirectories: @Sendable () async -> AgentConfigDirectories
     let fileReader: any AgentSessionFileReading
     let log: any AgentSessionFactsLogging
     let calendar: Calendar

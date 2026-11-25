@@ -3271,7 +3271,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   on by default). While on, Kite asks the rail's poller to run (`ProjectRailActivityPoller.start()`, idempotent) at
   launch, when the setting turns on and each time the popover refreshes, so sessions are detected before any rail
   appears; while on, the probe rounds also read the agent tabs' facts (FR-TERM-84, FR-TERM-89); while off, the icon is
-  gone, nothing is started for it and no AI tool file is read (the tabs drop their facts).
+  gone, nothing is started for it and no AI tool file is read for the facts (the tabs drop their facts); only an
+  agent tab's session id is still read, alone, until known (G4, FR-TERM-94).
 - **Rationale:** Step 51 brief: a switch, on by default.
 - **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
   (3) the Settings row, EN and VI, light and dark (P2); (4, step 52) facts read only while shown.
@@ -3454,15 +3455,18 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (not found: New AI Session's notice), and a busy shell types nothing and says so. The session takes a fresh G2
   baseline (FR-GIT-21); a G2 baseline is never restored. The offer goes once Resume typed its line, on "×", or when
   an agent is seen in the tab; it hides while the shell has exited (the exit bar shows) and comes back after Restart;
-  an offer not taken is offered again at the next launch. Without the menu bar icon (and the board) no facts are read
-  (FR-TERM-86), so no id is known and Resume types the picker.
+  an offer not taken is offered again at the next launch. While the facts are not wanted (the menu bar icon off, no
+  board), an agent tab whose id is not known yet gets the id alone in the same probe round
+  (`AgentSessionFactsReading.sessionID`: the pid file, or the matching rollout's first line; no transcript or tail),
+  until it is known; a tab without an agent is never asked.
 - **Rationale:** ADE roadmap G4 (Supervisor brief, PO full authority 2026-11-24): the next morning the agents come back,
   not empty shells.
 - **Acceptance:** (1) the record round trip, an old record and an unknown kind decode; (2) the typed line per agent;
   (3) a missing or invalid id types the picker; (4) the visibility rules (shown, Resume, ×, an agent seen, an exited
-  shell, a tab that ran nothing); (5) a busy shell and a missing tool type nothing and say so, a second click types
-  once; (6) the offer does not take the keyboard, and one click on Resume or × keeps it in the terminal; (7) renders
-  Medium light and Extra Large dark; (8) a live check: quit and relaunch with a real Claude Code and Codex tab.
+  shell, a tab that ran nothing), and the id read alone with the menu bar icon off and no board; (5) a busy shell and
+  a missing tool type nothing and say so, a second click types once; (6) the offer does not take the keyboard, and one
+  click on Resume or × keeps it in the terminal; (7) renders Medium light and Extra Large dark; (8) a live check: quit
+  and relaunch with a real Claude Code and Codex tab.
 - **Source:** brief G4; `App/ViewModels/TerminalTabsViewModel+Resume.swift`, `+AgentLine.swift`, `+Restore.swift`,
   `App/Models/TerminalAgentResume.swift`, `TerminalTabRecord.swift`, `App/Views/TerminalResumeBarView.swift`; CoreKit
   `AgentResumeLine.swift`, `AgentSessionFacts.sessionID`; ProcessKit `AgentSessionFactsReader+Claude.swift`,

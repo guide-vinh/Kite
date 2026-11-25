@@ -9,4 +9,8 @@ struct NoAgentSessionFactsReader: AgentSessionFactsReading {
     func facts(for _: AgentProcessIdentity, workingDirectory _: URL?) async -> AgentSessionFacts? {
         nil
     }
+
+    func sessionID(for _: AgentProcessIdentity, workingDirectory _: URL?) async -> String? {
+        nil
+    }
 }

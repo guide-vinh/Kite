@@ -56,6 +56,25 @@ struct TerminalResumeTests {
         viewModel.terminateAll()
     }
 
+    /// The menu bar icon off and no board (the feed not wanted): the id alone is read and the record still gets it.
+    @Test func theRecordGetsTheIDWhileTheFactsAreNotWanted() async throws {
+        let viewModel = await restoredPanel([record(nil)])
+        let tab = try #require(viewModel.tabs.first)
+        let session = try #require(fixture.session(of: tab))
+        session.agentProcessResult = AgentProcessIdentity(pid: 9, startedAt: Date(), kind: .codex)
+        viewModel.noteForegroundActivity([TerminalBusyTab(tabID: tab.id, title: "", processNames: ["codex"])])
+        let reader = FakeAgentSessionFactsReader()
+        reader.setFacts(AgentSessionFacts(sessionID: Self.id), pid: 9)
+        let feed = TerminalAgentFactsFeed(reader: reader, isWanted: { false })
+        await viewModel.refreshAgentFacts(using: feed)
+        #expect(storedTabs.map(\.agent) == [TerminalAgentResume(kind: .codex, sessionID: Self.id)])
+        #expect(reader.reads.isEmpty, "no facts")
+        #expect(tab.agentFacts == nil)
+        await viewModel.refreshAgentFacts(using: feed)
+        #expect(reader.idReads.count == 1, "nothing more once the id is known")
+        viewModel.terminateAll()
+    }
+
     @Test func anotherAgentReplacesTheKnownSession() async throws {
         let viewModel = await restoredPanel([record(nil)])
         let tab = try #require(viewModel.tabs.first)

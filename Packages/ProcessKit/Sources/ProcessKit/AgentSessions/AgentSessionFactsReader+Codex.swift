@@ -37,7 +37,7 @@ extension AgentSessionFactsReader {
         return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
     }
 
-    private func codexCandidates(for process: AgentProcessIdentity, folder: String, codexHome: URL) -> [URL] {
+    func codexCandidates(for process: AgentProcessIdentity, folder: String, codexHome: URL) -> [URL] {
         let earliest = process.startedAt.addingTimeInterval(-Self.startTolerance)
         let days = CodexDayFolders.folders(codexHome: codexHome, around: process.startedAt, calendar: calendar)
         var candidates: [URL] = []
@@ -65,7 +65,7 @@ extension AgentSessionFactsReader {
     }
 
     /// The rollout's `session_meta`, folder resolved; cached once read (the first line never changes).
-    private func rolloutMeta(_ file: URL) -> CodexSessionMeta? {
+    func rolloutMeta(_ file: URL) -> CodexSessionMeta? {
         let key = file.path(percentEncoded: false)
         if let meta = rolloutMetas[key] {
             return meta

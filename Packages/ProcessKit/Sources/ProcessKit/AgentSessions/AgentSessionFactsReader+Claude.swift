@@ -36,7 +36,7 @@ extension AgentSessionFactsReader {
     }
 
     /// The pid file of `process`, when its `startedAt` matches the process start (a reused pid does not, D4).
-    private func pidRecord(for process: AgentProcessIdentity, config: URL) -> ClaudePidRecord? {
+    func pidRecord(for process: AgentProcessIdentity, config: URL) -> ClaudePidRecord? {
         let file = config.appending(path: Self.pidFolder, directoryHint: .isDirectory)
             .appending(path: "\(process.pid)").appendingPathExtension(Self.pidFileExtension)
         do throws(AgentSessionFactsError) {

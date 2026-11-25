@@ -2074,8 +2074,9 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - *Alternatives considered:*
   - Resume automatically at launch. Rejected by the brief: an agent must never start without the user.
   - Read the id at quit time straight from the tool's files. Rejected: the brief allows only the facts Kite already
-    reads, and quit must stay fast. Consequence: without the menu bar icon (and without the board) no facts are read,
-    so Resume types the picker.
+    reads, and quit must stay fast. Amended (Supervisor review): while the facts are not wanted (menu bar icon off,
+    no board), the probe round reads an agent tab's id alone (`AgentSessionFactsReading.sessionID`: pid file or the
+    rollout's first line), only until it is known, never for a tab without an agent.
   - A banner at the top of the panel, like New AI Session's notice. Rejected: the offer belongs to one tab; a panel
     banner would name the wrong tab once the user switches.
   - Keep the offer after the agent ran and ended in the restored tab. Rejected: that session was resumed or replaced.

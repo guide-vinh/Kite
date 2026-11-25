@@ -21,6 +21,7 @@ struct MenuBarAgentFactsTests {
     private let clock = Clock()
     private let reader = FakeAgentSessionFactsReader()
     private static let folder = URL(filePath: "/Developer/harbor/sub", directoryHint: .isDirectory)
+    private static let resumeID = "0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c10"
 
     /// Harbor with two tabs: the first runs Claude Code (pid 42, started five minutes ago), the second a shell.
     private func opened() async throws -> (ProjectWindowsFixture, [FakeTerminalSession]) {
@@ -62,9 +63,10 @@ struct MenuBarAgentFactsTests {
         fixture.close()
     }
 
+    /// G4: the facts round already gave the session id, so nothing more is read once the menu bar is off.
     @Test func nothingIsReadWhileTheMenuBarIsOff() async throws {
         let (fixture, sessions) = try await opened()
-        reader.setFacts(AgentSessionFacts(status: .idle), pid: 42)
+        reader.setFacts(AgentSessionFacts(status: .idle, sessionID: Self.resumeID), pid: 42)
         await pollRound(fixture)
         let tab = try #require(fixture.workspace(harbor)?.terminal.tabs.first)
         #expect(tab.agentFacts != nil)
@@ -72,7 +74,26 @@ struct MenuBarAgentFactsTests {
         await pollRound(fixture)
         #expect(tab.agentFacts == nil, "facts are dropped once not wanted")
         #expect(reader.reads.count == 1)
+        #expect(reader.idReads.isEmpty, "the id is known")
         #expect(sessions[0].agentProcessCount == 1)
+        fixture.close()
+    }
+
+    /// G4: with the menu bar icon off and no board, an agent tab's session id is still read, alone and only until it
+    /// is known, and written with the tab's record; no facts are read and a tab without an agent is not asked.
+    @Test func theResumeIDIsReadAloneWhileTheMenuBarIsOff() async throws {
+        clock.wanted = false
+        let (fixture, sessions) = try await opened()
+        reader.setFacts(AgentSessionFacts(status: .idle, sessionID: Self.resumeID), pid: 42)
+        await pollRound(fixture)
+        let tab = try #require(fixture.workspace(harbor)?.terminal.tabs.first)
+        #expect(tab.agentFacts == nil)
+        #expect(reader.reads.isEmpty, "no facts read")
+        #expect(reader.idReads.map(\.workingDirectory) == [Self.folder])
+        #expect(tab.runningAgent == TerminalAgentResume(kind: .claude, sessionID: Self.resumeID))
+        #expect(sessions[1].agentProcessCount == 0, "a tab without an agent is not asked")
+        await pollRound(fixture)
+        #expect(reader.idReads.count == 1, "read once, then known")
         fixture.close()
     }
 

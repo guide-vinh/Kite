@@ -7,10 +7,17 @@ import Foundation
 /// (`AgentProcessReporting`, pid and start time), the feed's reader reads its facts off the main actor, and the tab
 /// keeps them (`TerminalTab.agentFacts`, written only on a change). The process start also becomes the tab's
 /// `agentSeenSince`, so each row's time is its own and not the first round's.
+///
+/// While the facts are not wanted, an agent tab whose running agent has no session id yet gets that id alone
+/// (G4, `AgentSessionFactsReading.sessionID`: the pid file or the rollout's first line), in the same round, until it is
+/// known; nothing is read for a tab without an agent or whose id is known.
 extension TerminalTabsViewModel {
     func refreshAgentFacts(using feed: TerminalAgentFactsFeed?) async {
         guard let feed, feed.isWanted() else {
             tabs.forEach { $0.noteAgentFacts(nil) }
+            if let feed {
+                await refreshResumeIDs(using: feed)
+            }
             return
         }
         for tab in tabs {
@@ -32,7 +39,7 @@ extension TerminalTabsViewModel {
             tab.noteAgentFacts(nil)
             return
         }
-        let folder = await session.shellWorkingDirectory() ?? tab.lastKnownFolder ?? tab.workingDirectory ?? projectRoot
+        let folder = await folder(of: tab, session: session)
         let facts = await feed.reader.facts(for: process, workingDirectory: folder)
         guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
             return // The tab restarted, or its agent ended, while the files were read.
@@ -44,5 +51,26 @@ extension TerminalTabsViewModel {
         )
         tab.noteAgentFacts(facts)
         noteAgentSessionID(facts?.sessionID, in: tab) // G4: the id the next launch's Resume types (`+Resume`).
+    }
+
+    /// G4: the session id of each agent tab that has none yet, read alone.
+    private func refreshResumeIDs(using feed: TerminalAgentFactsFeed) async {
+        for tab in tabs where agentKind(ofTab: tab.id) != nil && tab.runningAgent?.sessionID == nil {
+            guard let session = tab.session, let reporter = session as? any AgentProcessReporting,
+                  let process = await reporter.agentProcess()
+            else {
+                continue
+            }
+            let sessionID = session.id
+            let id = await feed.reader.sessionID(for: process, workingDirectory: folder(of: tab, session: session))
+            guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
+                continue // The tab restarted, or its agent ended, while the file was read.
+            }
+            noteAgentSessionID(id, in: tab)
+        }
+    }
+
+    private func folder(of tab: TerminalTab, session: any TerminalSession) async -> URL {
+        await session.shellWorkingDirectory() ?? tab.lastKnownFolder ?? tab.workingDirectory ?? projectRoot
     }
 }
