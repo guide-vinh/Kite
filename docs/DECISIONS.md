@@ -2107,3 +2107,70 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   - Runner gate summaries keep showing this one timing failure until G10 or a later optimized-build budget
     resolves it.
   - Any change that pushes the median on this Mac above 50 ms is a real regression and must be fixed.
+
+## 2026-11-25 — G5: a new worktree goes in a `<repo>-worktrees` sibling folder; removal needs a consent that names the loss (G5 Lead; Supervisor, PO full authority 2026-11-24)
+- *Context:* "New AI Session in New Worktree…" makes a linked worktree per agent session. The brief asks for a sibling
+  folder next to the repo, resolved at runtime, and a removal that never uses `--force` without a second confirmation
+  naming what is lost. The repo may itself be a linked worktree, a bare repo or a submodule.
+- *Decision:*
+  - Location: `<parent of the main worktree>/<main worktree folder name>-worktrees/<branch slug>`, the slug being the
+    branch name with `/` turned into `-`. From a linked worktree the folder sits next to the main worktree; for a bare
+    repository the bare folder takes the main worktree's place. The sheet shows that real folder for a valid name and
+    no folder for an invalid one.
+  - Refused with a readable reason: not a repository, a submodule, an existing target path, an invalid name, a name
+    that collides with a branch (case-insensitively, including `a` vs `a/b`) or a folder in the container.
+  - Removal takes a `GitWorktreeRemovalConsent` (`.clean`, `.keepingUnmergedCommits`, `.discardingChanges`). The
+    service runs git only when the consent equals the fresh check's `requiredConsent`; only `.discardingChanges`,
+    given in the second dialog that names the files, adds `--force`. Main and locked worktrees are never removed.
+    No branch is ever deleted.
+- *Alternatives considered:*
+  - Inside the repo (`.kite/worktrees/` or `.git/`-adjacent). Rejected: the folder would show in the file tree and in
+    `git status` of the main worktree, and tools scanning the repo would see every agent's copy twice.
+  - A Kite-owned folder in Application Support. Rejected: the user cannot find the worktree in Finder or the shell
+    next to the repo, and the brief asks for a sibling.
+  - A Bool `discardingChanges` on removal (G5-B first cut). Rejected in review: a clean tree with unmerged commits had
+    to pass "discard changes", so the API did not say what the user agreed to.
+- *Consequences:*
+  - A submodule cannot get worktrees from Kite (its sibling folder would sit inside the superproject's tree).
+  - A worktree that changed between the dialog and git (became dirty) is refused, not removed with force.
+  - The `-worktrees` container stays after its last worktree is removed (Kite never deletes a folder it did not make
+    in the same action).
+
+## 2026-11-25 — G5: the base branch is recorded as `branch.<new>.kiteBase` in the repository config (G5 Lead; Supervisor, PO full authority 2026-11-24)
+- *Context:* G2 must offer the worktree branch's diff against its base branch, and the removal check counts commits
+  not in the base. Git does not record where a branch started from.
+- *Decision:*
+  - At creation, in the same user action, Kite runs `git config branch.<new>.kiteBase <branch it started from>`.
+    Absent (detached start, older worktree, unset), the base falls back to the main worktree's current branch.
+  - If that config write fails after `git worktree add` succeeded, the worktree counts as created: the service throws
+    `.worktreeBaseNotRecorded`, and the app opens the worktree with its AI tab as usual and shows that notice in the
+    new project's banner (tests: GitKit's failed-config invocation test, `WorktreeSessionLauncherTests`
+    `aBaseThatWasNotRecordedOpensTheProjectWithANotice`, `WorktreeNamePromptTests`).
+- *Alternatives considered:*
+  - `branch.<new>.merge` / upstream tracking of the local base. Rejected: it changes what `git pull` and `git status`
+    do for the user's branch.
+  - A Kite-side store (UserDefaults or a file). Rejected: it goes stale when the branch is renamed or deleted outside
+    Kite; git drops the `branch.<new>` section with the branch.
+  - Roll back the worktree when the config write fails. Rejected: removing a folder git just made, without the user,
+    is a destructive operation not tied to an explicit action; the fallback base still works.
+- *Consequences:*
+  - The key is visible in `.git/config`; `git branch -m` carries it, `git branch -D` drops it.
+  - A wrong fallback base only changes which commits count as unmerged and what "Against <base>" shows; nothing is
+    removed on it without the dialogs.
+
+## 2026-11-25 — G5: linked worktrees are grouped under their main repo on the rail (G5 Lead; Supervisor, PO full authority 2026-11-24)
+- *Context:* Each worktree opens as its own project. The rail can show them as ordinary tiles marked as worktrees
+  (variant A) or as children under the main repo's tile (variant B). Both were built behind a switch and rendered
+  collapsed and expanded in `kiteSky-medium-light` and `kiteSky-extraLarge-dark` (G5-C phase 1).
+- *Decision:* Variant B. In the expanded rail each worktree is an indented row under its main repo with its branch
+  name in full; in the collapsed rail smaller child tiles join the parent tile and take its avatar colour. A worktree
+  whose main repo is not open shows as its own marked tile. Drag moves the group as one; a child stays in its group.
+  A child tile shows at most two marks (agent state first); the rest is in the expanded row and the accessibility
+  label.
+- *Alternatives considered:*
+  - A, own projects with a branch glyph and "harbor · ai-session-1" text. Rejected: the glyph crowds the agent and bell
+    marks on a collapsed tile, and the repo prefix cuts the branch name in the expanded row.
+  - A disclosure (collapsible group). Rejected: hides running agents; the rail's job is to show them at a glance.
+- *Consequences:*
+  - Rail order and drag rules gain a group level; the overflow "+N" counts children like tiles (never a cut tile).
+  - The main repo's tile colour identifies its worktrees; two repos with the same colour remain told apart by group.
