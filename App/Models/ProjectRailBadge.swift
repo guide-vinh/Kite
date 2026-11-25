@@ -12,13 +12,18 @@ struct ProjectRailBadge: Sendable, Hashable {
         case terminal
         case dirty
         case bell
+        /// A linked worktree (G5-C variant A): the branch disc at the avatar's bottom centre.
+        case worktree
     }
 
     let kind: Kind
 
     /// The badges an item shows, back to front.
-    static func badges(for item: ProjectRailItem) -> [ProjectRailBadge] {
+    static func badges(for item: ProjectRailItem, isWorktree: Bool = false) -> [ProjectRailBadge] {
         var badges: [ProjectRailBadge] = []
+        if isWorktree {
+            badges.append(ProjectRailBadge(kind: .worktree))
+        }
         if item.claude == .running {
             badges.append(ProjectRailBadge(kind: .claude))
         }
@@ -43,6 +48,8 @@ struct ProjectRailBadge: Sendable, Hashable {
             scale.length(Layout.projectRailTerminalBadgeSize)
         case .dirty, .bell:
             scale.length(Layout.projectRailDirtyBadgeSize)
+        case .worktree:
+            scale.length(Layout.projectRailWorktreeBadgeSize)
         }
     }
 
@@ -59,6 +66,8 @@ struct ProjectRailBadge: Sendable, Hashable {
             return CGPoint(x: near, y: far)
         case .bell:
             return CGPoint(x: near, y: near)
+        case .worktree:
+            return CGPoint(x: side / 2, y: far)
         }
     }
 

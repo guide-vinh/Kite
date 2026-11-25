@@ -16,6 +16,9 @@ struct ProjectRailTileView: View {
     let viewModel: ProjectRailViewModel
     let item: ProjectRailItem
     let current: URL
+    /// G5-C: how the tile relates to a worktree (`ProjectRailArrangement`), and (child) whether the tile above is one.
+    var role = ProjectRailEntry.Role.project
+    var followsChild = false
     @State private var isHovered = false
     @State private var hint = ProjectRailHintState()
     @State private var hintTask: Task<Void, Never>?
@@ -31,6 +34,13 @@ struct ProjectRailTileView: View {
         item.url == current
     }
 
+    private var worktree: ProjectRailEntry.Worktree? {
+        switch role {
+        case .project: nil
+        case let .worktree(worktree), let .child(worktree): worktree
+        }
+    }
+
     var body: some View {
         Button {
             viewModel.switchTo(item.url, from: current)
@@ -39,7 +49,8 @@ struct ProjectRailTileView: View {
         }
         .buttonStyle(ProjectRailTileButtonStyle(
             item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused,
-            isExpanded: viewModel.showsExpanded(forcedCollapsed: forcesCollapsed), onPress: pressed
+            isExpanded: viewModel.showsExpanded(forcedCollapsed: forcesCollapsed), role: role,
+            followsChild: followsChild, onPress: pressed
         ))
         .focused($isFocused)
         .focusEffectDisabled()
@@ -47,10 +58,7 @@ struct ProjectRailTileView: View {
             width: viewModel.railWidth(at: scale, forcedCollapsed: forcesCollapsed),
             height: scale.length(Layout.projectRailTileHeight)
         )
-        .onDrag {
-            viewModel.beginDrag(item.url)
-            return ProjectRailDragItem.provider(for: item.url)
-        }
+        .modifier(ProjectRailTileDrag(viewModel: viewModel, url: item.url, isEnabled: !role.isChild))
         .onHover(perform: hoverChanged)
         .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
         .animation(Motion.railSelection(reduceMotion: reduceMotion), value: isCurrent)
@@ -62,7 +70,9 @@ struct ProjectRailTileView: View {
             ProjectRailContextMenu(viewModel: viewModel, item: item, current: current)
         }
         .accessibilityLabel(Text(verbatim: item.name))
-        .accessibilityValue(Text(verbatim: ProjectRailAccessibility.value(for: item, isCurrent: isCurrent)))
+        .accessibilityValue(Text(verbatim: ProjectRailAccessibility.value(
+            for: item, isCurrent: isCurrent, worktree: worktree
+        )))
         .accessibilityHint(Text("projectRail.tile.hint", tableName: "ProjectRail"))
         .modifier(ProjectRailAccessibilityActions(viewModel: viewModel, url: item.url))
     }

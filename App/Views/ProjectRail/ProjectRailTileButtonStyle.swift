@@ -10,6 +10,9 @@ struct ProjectRailTileButtonStyle: ButtonStyle {
     let isHovered: Bool
     let isFocused: Bool
     var isExpanded = false
+    /// G5-C: how the tile relates to a worktree, and (child) whether the tile above is a child too.
+    var role = ProjectRailEntry.Role.project
+    var followsChild = false
     var onPress: () -> Void = {}
 
     func makeBody(configuration: Configuration) -> some View {
@@ -22,13 +25,19 @@ struct ProjectRailTileButtonStyle: ButtonStyle {
     }
 
     @ViewBuilder private func content(configuration: Configuration) -> some View {
-        if isExpanded {
+        if isExpanded, case let .child(worktree) = role {
+            ProjectRailChildRowContent(
+                item: item, worktree: worktree, isCurrent: isCurrent, isHovered: isHovered,
+                isPressed: configuration.isPressed, isFocused: isFocused
+            )
+        } else if isExpanded {
             ProjectRailRowContent(
                 item: item,
                 isCurrent: isCurrent,
                 isHovered: isHovered,
                 isPressed: configuration.isPressed,
-                isFocused: isFocused
+                isFocused: isFocused,
+                worktree: role.ownTileWorktree
             )
         } else {
             ProjectRailTileContent(
@@ -36,7 +45,9 @@ struct ProjectRailTileButtonStyle: ButtonStyle {
                 isCurrent: isCurrent,
                 isHovered: isHovered,
                 isPressed: configuration.isPressed,
-                isFocused: isFocused
+                isFocused: isFocused,
+                role: role,
+                followsChild: followsChild
             )
         }
     }
