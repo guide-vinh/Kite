@@ -122,7 +122,8 @@ struct WorkspaceView<Banner: View>: View {
                 toggle: { [viewModel] in viewModel.toggleTerminalMaximized() },
                 bellJump: TerminalBellJump.shown(bellJump, isMaximized: isMaximized, windowHasRail: projectRail != nil)
             ),
-            headerLeadingInset: isMaximized ? topRowInset : 0
+            headerLeadingInset: isMaximized ? topRowInset : 0,
+            imageViewer: viewModel.imageViewer
         )
         // Where the Command History card sits (UX2-06).
         .background(WindowFrameProbe { [history = viewModel.commandHistory] in history.panelFrameProvider = $0 })

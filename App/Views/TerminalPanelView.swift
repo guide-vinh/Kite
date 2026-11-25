@@ -19,6 +19,8 @@ struct TerminalPanelView: View {
     var maximize: TerminalMaximizeControl?
     /// Room before the header's first pill (the traffic lights while maximized, `TerminalTabBarView.leadingInset`).
     var headerLeadingInset: CGFloat = 0
+    /// The workspace's image viewer (G11), drawn over the tabs' area while open; `nil`: none (a panel shown alone).
+    var imageViewer: TerminalImageViewerViewModel?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -79,21 +81,32 @@ struct TerminalPanelView: View {
         } else {
             // No divider: the header's pills sit on the terminal surface.
             TerminalTabBarView(viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset)
-            ZStack {
-                ForEach(viewModel.tabs) { tab in
-                    let isSelected = tab.id == viewModel.selectedTabID
-                    TerminalTabContentView(
-                        tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
-                        onRestart: { viewModel.restart(id: tab.id) },
-                        onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
-                        resumeOffer: viewModel.resumeOffer(ofTab: tab.id),
-                        onResume: { Task { await viewModel.resume(tabID: tab.id) } },
-                        onDismissResume: { viewModel.dismissResumeOffer(tabID: tab.id) }
-                    )
-                    .opacity(isSelected ? Layout.fullOpacity : Layout.hiddenOpacity)
-                    .allowsHitTesting(isSelected)
-                    .accessibilityHidden(!isSelected)
+            if let imageViewer {
+                TerminalImageViewerPane(viewer: imageViewer) {
+                    tabsContent
                 }
+            } else {
+                tabsContent
+            }
+        }
+    }
+
+    /// Every tab's content; only the selected one is visible.
+    private var tabsContent: some View {
+        ZStack {
+            ForEach(viewModel.tabs) { tab in
+                let isSelected = tab.id == viewModel.selectedTabID
+                TerminalTabContentView(
+                    tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
+                    onRestart: { viewModel.restart(id: tab.id) },
+                    onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
+                    resumeOffer: viewModel.resumeOffer(ofTab: tab.id),
+                    onResume: { Task { await viewModel.resume(tabID: tab.id) } },
+                    onDismissResume: { viewModel.dismissResumeOffer(tabID: tab.id) }
+                )
+                .opacity(isSelected ? Layout.fullOpacity : Layout.hiddenOpacity)
+                .allowsHitTesting(isSelected)
+                .accessibilityHidden(!isSelected)
             }
         }
     }

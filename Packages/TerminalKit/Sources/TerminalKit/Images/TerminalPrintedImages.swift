@@ -19,6 +19,11 @@ public enum TerminalPrintedImages {
         }
     }
 
+    /// The file extensions read as images (lower-cased): the App's image viewer must decode each one.
+    public static var imageExtensions: Set<String> {
+        TerminalImagePathDetector.imageExtensions
+    }
+
     /// The existing image files `text` names (symlinks resolved), each once at its last printing, oldest first, at
     /// most `TerminalKitLimits.maxPrintedImages` (the newest kept). Runs off the caller's actor.
     @concurrent

@@ -52,10 +52,19 @@ final class ImagePathClickTests {
             ("absolute outside the project", "Saved \(outside)/shot.png", "shot.png", shot),
             ("project-relative", "Wrote renders/a.png done", "a.png", file(project.path() + "renders/a.png")),
             ("spaces", "Saved \(outside)/my dir/shot b.png", "b.png", file(outside + "/my dir/shot b.png")),
-            ("spaces, folder part", "Saved \(outside)/my dir/shot b.png", "my dir", file(outside + "/my dir/shot b.png")),
+            (
+                "spaces, folder part",
+                "Saved \(outside)/my dir/shot b.png",
+                "my dir",
+                file(outside + "/my dir/shot b.png")
+            ),
             ("spaces quoted", "Saved '\(outside)/my dir/shot b.png'", "shot b", file(outside + "/my dir/shot b.png")),
-            ("soft-wrapped", "Saved \(deepFolder)/long-render-name.png", "render-name",
-             file(deepFolder + "/long-render-name.png")),
+            (
+                "soft-wrapped",
+                "Saved \(deepFolder)/long-render-name.png",
+                "render-name",
+                file(deepFolder + "/long-render-name.png")
+            ),
             ("backticks", "See `\(outside)/shot.png` now", "shot.png", shot),
             ("colon after", "Output: \(outside)/shot.png: ok", "shot.png", shot),
             ("parenthesis after", "(see \(outside)/shot.png)", "shot.png", shot),
@@ -172,7 +181,12 @@ final class ImagePathClickTests {
     }
 
     private func hover(_ harness: GridMouseHarness, column: Double, row: Double) throws {
-        try harness.view.mouseMoved(with: harness.mouseEvent(.mouseMoved, column: column, row: row, modifiers: .command))
+        try harness.view.mouseMoved(with: harness.mouseEvent(
+            .mouseMoved,
+            column: column,
+            row: row,
+            modifiers: .command
+        ))
     }
 
     private struct Hosted {

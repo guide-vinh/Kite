@@ -32,6 +32,8 @@ struct WorkspaceFixture {
     /// The image and Markdown previews' image decoder and external link opener.
     let images = FakeImageFileLoader()
     let externalURLs = FakeExternalURLOpener()
+    /// The terminal image viewer's Quick Look (G11).
+    let quickLook = FakeQuickLookPresenter()
     let fileIcons: any FileIconProviding
     let fileOperator = FakeFileOperator()
     let revealer = FakeFileRevealer()
@@ -87,7 +89,7 @@ struct WorkspaceFixture {
             watcher: watcher,
             fileInfo: fileInfo,
             textFiles: textFileService ?? textFiles,
-            previews: EditorPreviewServices(images: images, externalURLs: externalURLs),
+            previews: EditorPreviewServices(images: images, externalURLs: externalURLs, quickLook: quickLook),
             fileIcons: fileIcons,
             settings: store,
             fileActions: FileActionServices(

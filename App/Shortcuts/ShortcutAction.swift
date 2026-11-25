@@ -105,6 +105,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// Edit > Copy Clean (`TerminalBlockCommands`, step 50 A11, FR-TERM-70): the focused terminal's selection without
     /// box borders, agent markers and trailing spaces. `.terminal` context; plain ⌘C is unchanged.
     case copyClean
+    /// View > Open Last Image in Terminal Output (`TerminalBlockCommands`, G11, FR-TERM-102): the newest image path
+    /// the focused terminal tab printed, in Kite's image viewer. `.terminal` context.
+    case openLastTerminalImage
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

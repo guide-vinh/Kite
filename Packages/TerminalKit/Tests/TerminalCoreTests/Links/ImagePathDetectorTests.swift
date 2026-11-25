@@ -56,7 +56,7 @@ struct ImagePathDetectorTests {
 
     @Test func severalImagesInOneBlockInPrintOrder() {
         let text = "/tmp/a.png /tmp/b.jpg\nrenders/c.gif and done\n~/d.webp"
-        #expect(TerminalImagePathDetector.paths(inText: text).map { $0.paths.last } == [
+        #expect(TerminalImagePathDetector.paths(inText: text).map(\.paths.last) == [
             "/tmp/a.png", "/tmp/b.jpg", "renders/c.gif", "~/d.webp",
         ])
     }

@@ -100,7 +100,8 @@ final class ImagePathResolverTests {
         }
         let files = TerminalPrintedImages.resolve(paths, in: .init(shellFolder: nil, projectRoot: project, home: home))
         #expect(files.count == TerminalKitLimits.maxPrintedImages)
-        #expect(files.first == folder.appending(path: "3.png") && files.last == folder.appending(path: "\(count - 1).png"))
+        #expect(files.first == folder.appending(path: "3.png") && files.last == folder
+            .appending(path: "\(count - 1).png"))
     }
 
     private static func cells(_ text: String) -> [TerminalTextCell] {

@@ -103,6 +103,7 @@ struct KeymapPresetTableTests {
             (.jumpToNextPrompt, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])),
             (.clearTerminal, Shortcut(key: "k", modifiers: [.command])),
             (.copyClean, Shortcut(key: "c", modifiers: [.option, .command])),
+            (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
         ] + Self.scrollbackShortcuts
         for (action, shortcut) in expected {
             #expect(classic.shortcut(for: action) == shortcut, "\(action)")
@@ -155,6 +156,7 @@ struct KeymapPresetTableTests {
             (.jumpToNextPrompt, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])),
             (.clearTerminal, Shortcut(key: "k", modifiers: [.command])),
             (.copyClean, Shortcut(key: "c", modifiers: [.option, .command])),
+            (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
             (.codeFontBigger, Shortcut(key: "=", modifiers: [.control, .shift])),
             (.codeFontBiggerAlternate, nil),
             (.codeFontSmaller, Shortcut(key: "-", modifiers: [.control, .shift])),

@@ -64,6 +64,7 @@ extension ShortcutRegistry {
         case .scrollbackBottom: scrollbackBottom
         case .clearTerminal: clearTerminal
         case .copyClean: copyClean
+        case .openLastTerminalImage: openLastTerminalImage
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
         case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
         case .codeFontBiggerAlternate: nil

@@ -1676,6 +1676,23 @@
         }
       }
     },
+    "settings.keymap.action.openLastTerminalImage" : {
+      "comment" : "Settings → Keymap: name of the openLastTerminalImage action (opens the newest image path the focused terminal printed in Kite's image viewer).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Last Image in Terminal Output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở ảnh cuối trong đầu ra terminal"
+          }
+        }
+      }
+    },
     "settings.keymap.action.previousDiffHunk" : {
       "comment" : "Keymap action.",
       "extractionState" : "manual",

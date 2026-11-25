@@ -42,7 +42,7 @@ enum ShortcutRegistry {
         case .nextDiffHunk, .previousDiffHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
         case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean, .scrollbackPageUp,
-             .scrollbackPageDown, .scrollbackTop, .scrollbackBottom:
+             .scrollbackPageDown, .scrollbackTop, .scrollbackBottom, .openLastTerminalImage:
             .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
         case .codeFontBigger, .codeFontSmaller, .codeFontActualSize, .selectNextOccurrence, .moveLineUp, .moveLineDown:
             // Step 50 A7: JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0, ⌃G, ⌥⇧↑ / ⌥⇧↓ have no ⌘; with a terminal focused their items lose
@@ -124,6 +124,10 @@ enum ShortcutRegistry {
     /// free in both presets (conflict tests) and not reserved. A `.terminal` menu item, so with the editor or the tree
     /// focused it is disabled and the key keeps its meaning there.
     static let copyClean = Shortcut(key: "c", modifiers: [.option, .command])
+    /// ⌥⌘I, View > Open Last Image in Terminal Output (G11), the same in both presets: I for image, with ⌥⌘ as Copy
+    /// Clean. Free in both presets (conflict tests) and not reserved by the system. A `.terminal` menu item, so it acts
+    /// only while a terminal has focus and never reaches the program.
+    static let openLastTerminalImage = Shortcut(key: "i", modifiers: [.option, .command])
     /// ⌘⌫, as in Finder (and IntelliJ's Delete). The menu item is disabled unless the tree has focus
     /// (`TrashCommandRouter`).
     static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])
