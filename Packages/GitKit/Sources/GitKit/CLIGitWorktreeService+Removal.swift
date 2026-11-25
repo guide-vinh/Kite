@@ -15,20 +15,21 @@ public extension CLIGitWorktreeService {
         return try await check(record, main: worktrees[0])
     }
 
-    func removeWorktree(at worktree: URL, discardingChanges: Bool) async throws(GitError) {
+    func removeWorktree(at worktree: URL, consent: GitWorktreeRemovalConsent) async throws(GitError) {
         let worktrees = try await queries.list(in: worktree)
         let record = try await record(for: worktree, in: worktrees)
         let check = try await check(record, main: worktrees[0])
         guard !check.isMain else { throw .cannotRemoveMainWorktree }
         guard !check.isLocked else { throw .worktreeLocked(reason: check.lockReason) }
-        let isDirty = !check.changedFiles.isEmpty
-        guard discardingChanges || (!isDirty && check.unmergedCommitCount == 0) else {
+        // The consent must name exactly what the fresh check would lose (a tree that changed since the dialog is not
+        // removed on the old consent).
+        guard consent == check.requiredConsent else {
             throw .worktreeNotRemovable(
                 changedFileCount: check.changedFiles.count, unmergedCommitCount: check.unmergedCommitCount
             )
         }
         // Unmerged commits stay on the branch, so only uncommitted files need `--force`.
-        let force = discardingChanges && isDirty ? [Self.forceOption] : []
+        let force = consent == .discardingChanges ? [Self.forceOption] : []
         let result = try await commands.run(
             GitWorktreeQueries.worktreeSubcommand, arguments: [Self.removeArgument] + force + [record.path.path],
             in: worktrees[0].path, timeout: GitKitTiming.worktreeRemoveTimeout, readOnly: false

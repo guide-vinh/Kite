@@ -38,25 +38,31 @@ struct WorktreeNameSheet: View {
 
     private var facts: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.spacingXXSmall)) {
-            let path = WorktreeRemovalText.display(prompt.folder)
-            HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingXSmall)) {
-                Text(verbatim: WorktreeSheetText.folderLabel(bundle: bundle, locale: locale))
-                    .foregroundStyle(palette.secondaryLabel)
-                Text(verbatim: path)
-                    .foregroundStyle(palette.label)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+            if let folder = prompt.folder {
+                folderLine(folder)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: WorktreeSheetText.folderLabel(bundle: bundle, locale: locale)))
-            .accessibilityValue(Text(verbatim: prompt.folder.path(percentEncoded: false)))
-            .accessibilityIdentifier(AccessibilityID.folder)
             Text(verbatim: WorktreeSheetText.origin(prompt.origin, bundle: bundle, locale: locale))
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
         .uiFont(Typography.callout)
+    }
+
+    /// Only for a usable name (`prompt.folder` is `nil` otherwise): the folder the service creates.
+    private func folderLine(_ folder: URL) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingXSmall)) {
+            Text(verbatim: WorktreeSheetText.folderLabel(bundle: bundle, locale: locale))
+                .foregroundStyle(palette.secondaryLabel)
+            Text(verbatim: WorktreeRemovalText.display(folder))
+                .foregroundStyle(palette.label)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: WorktreeSheetText.folderLabel(bundle: bundle, locale: locale)))
+        .accessibilityValue(Text(verbatim: folder.path(percentEncoded: false)))
+        .accessibilityIdentifier(AccessibilityID.folder)
     }
 
     @ViewBuilder private var status: some View {
@@ -85,26 +91,33 @@ struct WorktreeNameSheet: View {
         }
     }
 
+    /// The name issue or git's failure, as the file name sheet shows its validation message (`systemRed` is for
+    /// icons: as text on the sheet it fell under 4.5:1 in light mode).
     private func message(_ text: String) -> some View {
         Text(verbatim: text)
             .uiFont(Typography.callout)
-            .foregroundStyle(palette.systemRed)
+            .foregroundStyle(palette.secondaryLabel)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var buttons: some View {
         HStack {
             Spacer()
+            let cancelTitle = WorktreeSheetText.cancel(bundle: bundle, locale: locale)
+            let createTitle = WorktreeSheetText.create(bundle: bundle, locale: locale)
             Button(role: .cancel, action: cancel) {
-                Text(verbatim: WorktreeSheetText.cancel(bundle: bundle, locale: locale))
+                Text(verbatim: cancelTitle)
             }
             .keyboardShortcut(.cancelAction)
             .disabled(prompt.isCreating)
+            .accessibilityLabel(Text(verbatim: cancelTitle))
+            .accessibilityIdentifier(AccessibilityID.cancel)
             Button(action: create) {
-                Text(verbatim: WorktreeSheetText.create(bundle: bundle, locale: locale))
+                Text(verbatim: createTitle)
             }
             .keyboardShortcut(.defaultAction)
             .disabled(!prompt.canCreate)
+            .accessibilityLabel(Text(verbatim: createTitle))
             .accessibilityIdentifier(AccessibilityID.create)
         }
     }
@@ -120,6 +133,7 @@ struct WorktreeNameSheet: View {
         static let folder = "worktree.sheet.folder"
         static let progress = "worktree.sheet.progress"
         static let failure = "worktree.sheet.failure"
+        static let cancel = "worktree.sheet.cancel"
         static let create = "worktree.sheet.create"
     }
 }

@@ -27,10 +27,12 @@ public protocol GitWorktreeManaging: Sendable {
     func removalCheck(of worktree: URL) async throws(GitError) -> GitWorktreeRemovalCheck
 
     /// DESTRUCTIVE — call ONLY from an explicit user action after a confirmation. Re-checks first, then runs
-    /// `git worktree remove`. `discardingChanges: true` (only after the second confirmation, which names what is
-    /// lost) lets a worktree with uncommitted changes (removed with `--force`) or unmerged commits (the commits stay
-    /// on the branch) go. Never removes the main or a locked worktree, never deletes the branch, never prunes.
+    /// `git worktree remove`. `consent` is what the confirmed dialog named: `.clean` (the one confirmation),
+    /// `.keepingUnmergedCommits` or `.discardingChanges` (both only after the second confirmation, which names what is
+    /// lost). It must equal the fresh check's `requiredConsent`, else nothing runs (`.worktreeNotRemovable`).
+    /// `--force` is passed only for `.discardingChanges`. Never removes the main or a locked worktree, never deletes
+    /// the branch (unmerged commits stay on it), never prunes.
     /// - Throws: `.cannotRemoveMainWorktree`, `.worktreeLocked`, `.worktreeNotRemovable`, `.worktreeRemoveFailed`,
     ///   `.worktreeNotFound` or a general git error.
-    func removeWorktree(at worktree: URL, discardingChanges: Bool) async throws(GitError)
+    func removeWorktree(at worktree: URL, consent: GitWorktreeRemovalConsent) async throws(GitError)
 }

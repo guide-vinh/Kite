@@ -3501,6 +3501,24 @@
         }
       }
     },
+    "git.worktree.remove.notClosed" : {
+      "comment" : "Banner after Remove Worktree… when the worktree's project window did not close; nothing was removed. %@ is the folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be closed, so its worktree was not removed. Close its window, then try again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đóng được “%@” nên worktree của nó chưa bị xoá. Hãy đóng cửa sổ đó rồi thử lại."
+          }
+        }
+      }
+    },
     "git.worktree.remove.confirm.title" : {
       "comment" : "Confirmation title of Remove Worktree… for a clean worktree. %@ is the worktree's folder name.",
       "extractionState" : "manual",

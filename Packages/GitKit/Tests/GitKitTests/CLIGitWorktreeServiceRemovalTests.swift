@@ -25,7 +25,8 @@ struct CLIGitWorktreeServiceRemovalTests {
         #expect(check.canRemoveWithoutForce)
         #expect(check.base == "main")
         #expect(check.changedFiles.isEmpty, "ignored files are not listed")
-        try await service.removeWorktree(at: worktree.path, discardingChanges: false)
+        #expect(check.requiredConsent == .clean)
+        try await service.removeWorktree(at: worktree.path, consent: .clean)
 
         #expect(!sandbox.exists(worktree.path))
         #expect(try await sandbox.localBranches(in: repository) == ["main", "work"])
@@ -43,12 +44,15 @@ struct CLIGitWorktreeServiceRemovalTests {
         let check = try await service.removalCheck(of: worktree.path)
         #expect(check.changedFiles == [GitRepositoryPath("README.md"), GitRepositoryPath("new file ü.txt")])
         #expect(check.refusalReasons == [.uncommittedChanges(fileCount: 2)])
-        await #expect(throws: GitError.worktreeNotRemovable(changedFileCount: 2, unmergedCommitCount: 0)) {
-            try await service.removeWorktree(at: worktree.path, discardingChanges: false)
+        #expect(check.requiredConsent == .discardingChanges)
+        for consent in [GitWorktreeRemovalConsent.clean, .keepingUnmergedCommits] {
+            await #expect(throws: GitError.worktreeNotRemovable(changedFileCount: 2, unmergedCommitCount: 0)) {
+                try await service.removeWorktree(at: worktree.path, consent: consent)
+            }
+            #expect(sandbox.exists(worktree.path.appendingPathComponent("new file ü.txt")), "\(consent)")
         }
-        #expect(sandbox.exists(worktree.path.appendingPathComponent("new file ü.txt")))
 
-        try await service.removeWorktree(at: worktree.path, discardingChanges: true)
+        try await service.removeWorktree(at: worktree.path, consent: .discardingChanges)
         #expect(!sandbox.exists(worktree.path))
         #expect(try await sandbox.localBranches(in: repository) == ["main", "work"])
     }
@@ -67,12 +71,15 @@ struct CLIGitWorktreeServiceRemovalTests {
         let check = try await service.removalCheck(of: worktree.path)
         #expect(check.unmergedCommitCount == 2)
         #expect(check.refusalReasons == [.unmergedCommits(count: 2)])
-        await #expect(throws: GitError.worktreeNotRemovable(changedFileCount: 0, unmergedCommitCount: 2)) {
-            try await service.removeWorktree(at: worktree.path, discardingChanges: false)
+        #expect(check.requiredConsent == .keepingUnmergedCommits)
+        for consent in [GitWorktreeRemovalConsent.clean, .discardingChanges] {
+            await #expect(throws: GitError.worktreeNotRemovable(changedFileCount: 0, unmergedCommitCount: 2)) {
+                try await service.removeWorktree(at: worktree.path, consent: consent)
+            }
+            #expect(sandbox.exists(worktree.path), "\(consent)")
         }
-        #expect(sandbox.exists(worktree.path))
 
-        try await service.removeWorktree(at: worktree.path, discardingChanges: true)
+        try await service.removeWorktree(at: worktree.path, consent: .keepingUnmergedCommits)
         #expect(!sandbox.exists(worktree.path))
         #expect(try await sandbox.gitOutput(["rev-parse", "refs/heads/work"], in: repository) == tip + "\n")
     }
@@ -89,7 +96,7 @@ struct CLIGitWorktreeServiceRemovalTests {
         #expect(check.lockReason == "on a USB disk")
         #expect(!check.canRemoveDiscardingChanges)
         await #expect(throws: GitError.worktreeLocked(reason: "on a USB disk")) {
-            try await service.removeWorktree(at: worktree.path, discardingChanges: true)
+            try await service.removeWorktree(at: worktree.path, consent: .discardingChanges)
         }
         #expect(sandbox.exists(worktree.path.appendingPathComponent("README.md")))
     }
@@ -104,7 +111,7 @@ struct CLIGitWorktreeServiceRemovalTests {
         #expect(check.isMain)
         #expect(check.refusalReasons == [.mainWorktree])
         await #expect(throws: GitError.cannotRemoveMainWorktree) {
-            try await service.removeWorktree(at: repository, discardingChanges: true)
+            try await service.removeWorktree(at: repository, consent: .discardingChanges)
         }
         #expect(sandbox.exists(repository.appendingPathComponent("README.md")))
     }

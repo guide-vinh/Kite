@@ -6,18 +6,22 @@ import SwiftUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), G5: New AI Session in New Worktree…'s name sheet in Kite Sky Medium
-/// light (the suggestion, usable) and Extra Large dark (a name with a space: its issue under the field, a long folder
-/// path middle-truncated), and Remove Worktree…'s second dialog (the files that are lost) as the `NSAlert` SwiftUI
-/// presents for `.alert` on macOS, with the dialog's exact texts. Files: `worktree-sheet-<theme>-<size>-<appearance>`
+/// light and Extra Large dark, each with a valid name (`fix/login-flow`: the folder line shows the slug the service
+/// creates, the long path middle-truncated) and an invalid one (`fix login flow`: its issue under the field, no folder
+/// line), and Remove Worktree…'s second dialog (the files that are lost) as the `NSAlert` SwiftUI presents for
+/// `.alert` on macOS, with the dialog's exact texts. Files: `worktree-sheet-<theme>-<size>-<valid|invalid>-<appearance>`
 /// and `worktree-loss-alert-<appearance>`.
 @MainActor
 struct WorktreeSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
     private static let longContainer = URL(
-        filePath: "/Users/sample/Developer/clients/northwind-harbor/kite-workspaces/harbor-app-worktrees",
+        filePath: "/Users/sample/Developer/clients/blue-heron/kite-workspaces/harbor-app-worktrees",
         directoryHint: .isDirectory
     )
+
+    /// The two names each size and appearance is rendered with.
+    private static let names = [("valid", "fix/login-flow"), ("invalid", "fix login flow")]
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled))
     func nameSheet() async throws {
@@ -26,19 +30,30 @@ struct WorktreeSnapshotTests {
         for theme in matrix.themes(Self.themes) {
             for size in matrix.sizes(Self.sizes) {
                 for (name, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
-                    let prompt = Self.prompt(name: size == .medium ? "ai-session-3" : "fix login flow")
-                    let sheet = WorktreeNameSheet(prompt: prompt, cancel: {})
-                        .environment(\.palette, Palette(theme: theme))
-                        .environment(\.uiScale, size.scale)
-                        .background(Color(nsColor: .windowBackgroundColor))
-                    let fitting = NSHostingView(rootView: sheet).fittingSize
-                    let window = SnapshotRenderer.window(with: sheet, appearance: appearance, size: fitting)
-                    let file = "worktree-sheet-\(theme.rawValue)-\(size.rawValue)"
-                    try await SnapshotRenderer.render(window, name: file, appearance: name, in: directory)
-                    window.close()
+                    for (variant, branch) in Self.names {
+                        let file = "worktree-sheet-\(theme.rawValue)-\(size.rawValue)-\(variant)"
+                        try await render(
+                            Self.prompt(name: branch), theme: theme, size: size, appearance: appearance,
+                            as: file, name: name, in: directory
+                        )
+                    }
                 }
             }
         }
+    }
+
+    private func render(
+        _ prompt: WorktreeNamePromptViewModel, theme: ThemeID, size: UITextSize, appearance: NSAppearance.Name,
+        as file: String, name: String, in directory: URL
+    ) async throws {
+        let sheet = WorktreeNameSheet(prompt: prompt, cancel: {})
+            .environment(\.palette, Palette(theme: theme))
+            .environment(\.uiScale, size.scale)
+            .background(Color(nsColor: .windowBackgroundColor))
+        let fitting = NSHostingView(rootView: sheet).fittingSize
+        let window = SnapshotRenderer.window(with: sheet, appearance: appearance, size: fitting)
+        try await SnapshotRenderer.render(window, name: file, appearance: name, in: directory)
+        window.close()
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled))

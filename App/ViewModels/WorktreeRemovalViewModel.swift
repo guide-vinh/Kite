@@ -14,10 +14,11 @@ import os
 final class WorktreeRemovalViewModel {
     struct Dependencies {
         var service: @MainActor () async -> (any GitWorktreeManaging)?
-        /// Closes the worktree's open project; `false` when the user cancelled its close questions.
-        var closeProject: @MainActor (URL) async -> Bool
+        /// Closes the worktree's open projects: `.cancelled` when the user cancelled a close question, `.notClosed`
+        /// when a window never answered (bounded wait).
+        var closeProject: @MainActor (URL) async -> WorktreeProjectCloser.Outcome
         /// Shows `error` in the banner of the open project of `mainWorktree`, else the Welcome banner.
-        var report: @MainActor (_ error: GitError, _ mainWorktree: URL?) -> Void
+        var report: @MainActor (_ error: WorktreeRemovalError, _ mainWorktree: URL?) -> Void
         /// The removed folder leaves the recent projects.
         var forgetRecent: @MainActor (URL) -> Void
         /// The repository's worktrees changed: the facts of the removed folder and the main project are read again.
@@ -84,19 +85,20 @@ final class WorktreeRemovalViewModel {
         guard isCurrent(shown), !isWorking else {
             return
         }
-        let discardingChanges: Bool
+        let consent: GitWorktreeRemovalConsent
         switch shown.step {
         case .confirm:
-            discardingChanges = false
-        case .confirmLoss:
-            // After the second dialog only. Unmerged commits stay on the branch; `--force` is used only when files
-            // change (`CLIGitWorktreeService.removeWorktree`).
-            discardingChanges = true
+            consent = .clean
+        case let .confirmLoss(check):
+            // After the second dialog only: `.discardingChanges` when files change (the only `--force`), else
+            // `.keepingUnmergedCommits` (the commits stay on the branch).
+            guard let required = check.requiredConsent else { return }
+            consent = required
         case .refusedMain, .refusedLocked, .refused:
             return // These dialogs have no destructive button.
         }
         prompt = nil
-        await remove(shown.worktree, discardingChanges: discardingChanges)
+        await remove(shown.worktree, consent: consent)
     }
 
     /// `shown` is the prompt on screen, or the one the alert's dismissal just cancelled.
@@ -104,22 +106,29 @@ final class WorktreeRemovalViewModel {
         prompt == nil ? lastCancelled == shown.id : prompt?.id == shown.id
     }
 
-    private func remove(_ worktree: URL, discardingChanges: Bool) async {
+    private func remove(_ worktree: URL, consent: GitWorktreeRemovalConsent) async {
         isWorking = true
         defer { isWorking = false }
-        guard await dependencies.closeProject(worktree) else {
+        switch await dependencies.closeProject(worktree) {
+        case .closed:
+            break
+        case .cancelled:
             return // The user kept the project open: nothing is removed.
+        case .notClosed:
+            dependencies.logger.error("Worktree project did not close; removal stopped")
+            dependencies.report(.projectNotClosed(path: worktree.path(percentEncoded: false)), mainWorktree)
+            return
         }
         guard let service = await dependencies.service() else {
-            dependencies.report(.gitNotFound, mainWorktree)
+            dependencies.report(.git(.gitNotFound), mainWorktree)
             return
         }
         do throws(GitError) {
-            try await service.removeWorktree(at: worktree, discardingChanges: discardingChanges)
+            try await service.removeWorktree(at: worktree, consent: consent)
             dependencies.forgetRecent(worktree)
         } catch {
             dependencies.logger.error("Worktree removal failed")
-            dependencies.report(error, mainWorktree)
+            dependencies.report(.git(error), mainWorktree)
         }
         dependencies.worktreesChanged(worktree, mainWorktree)
     }
@@ -128,7 +137,7 @@ final class WorktreeRemovalViewModel {
         if let errors {
             errors.report(error)
         } else {
-            dependencies.report(error, mainWorktree)
+            dependencies.report(.git(error), mainWorktree)
         }
     }
 }

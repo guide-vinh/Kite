@@ -10,7 +10,7 @@ actor FakeWorktreeService: GitWorktreeManaging {
     var check: Result<GitWorktreeRemovalCheck, GitError>?
     var removeError: GitError?
     private(set) var adds: [(branch: String, repository: URL)] = []
-    private(set) var removals: [(worktree: URL, discardingChanges: Bool)] = []
+    private(set) var removals: [(worktree: URL, consent: GitWorktreeRemovalConsent)] = []
     private var gate: CheckedContinuation<Void, Never>?
     private var isGated = false
 
@@ -74,8 +74,8 @@ actor FakeWorktreeService: GitWorktreeManaging {
         return try check.get()
     }
 
-    func removeWorktree(at worktree: URL, discardingChanges: Bool) async throws(GitError) {
-        removals.append((worktree, discardingChanges))
+    func removeWorktree(at worktree: URL, consent: GitWorktreeRemovalConsent) async throws(GitError) {
+        removals.append((worktree, consent))
         if let removeError {
             throw removeError
         }
