@@ -64,9 +64,10 @@ extension TerminalGridView: TerminalLastOutputActions {
         _ = selectLastCommandOutputRows() // A menu action has no result; the item is disabled when there is nothing.
     }
 
-    /// Copy, Paste and the two output items (a right-click the program does not take as a mouse report).
-    override func menu(for _: NSEvent) -> NSMenu? {
-        TerminalContextMenu.make(for: self)
+    /// Copy, Paste and the two output items (a right-click the program does not take as a mouse report); Open Image and
+    /// Quick Look first on an image path (G11).
+    override func menu(for event: NSEvent) -> NSMenu? {
+        TerminalContextMenu.make(for: self, image: imagePath(under: event))
     }
 
     /// Clears the scrollback and the screen, keeping the prompt line (⌘K); the next frame redraws everything.

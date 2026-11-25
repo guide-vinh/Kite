@@ -245,12 +245,13 @@ final class AppEnvironment {
         return EngineSwitchingTerminalSessionProvider(
             swiftTerm: SwiftTermSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) },
-                inputBehavior: behavior, scrollback: scrollback, program: program
+                inputBehavior: behavior, scrollback: scrollback, program: program,
+                openImage: { linkRouter.openImage($0) }
             ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
                 inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }, program: program,
-                scrollback: scrollback
+                scrollback: scrollback, openImage: { linkRouter.openImage($0) }
             ),
             engine: { store.value(for: AppSettings.terminalEngine) }
         )

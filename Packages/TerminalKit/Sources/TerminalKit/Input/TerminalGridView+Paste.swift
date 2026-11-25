@@ -63,6 +63,8 @@ extension TerminalGridView: NSUserInterfaceValidations {
             validateFindAction(tag: item.tag)
         case #selector(selectLastCommandOutput(_:)), #selector(copyLastCommandOutput(_:)):
             !(lastCommandOutput() ?? "").isEmpty // Brief 49 P4: the context menu's output items.
+        case TerminalContextMenuAction.openImage, TerminalContextMenuAction.quickLookImage:
+            TerminalImageMenuPayload.request(from: item) != nil // G11.
         default:
             false
         }

@@ -39,4 +39,15 @@ final class TerminalEditorLinkRouter {
             length: Self.selectionLength
         )
     }
+
+    /// Shows a printed image path (G11) in the window of its session's project; nothing (logged without the path)
+    /// when the session has no project or no window shows it.
+    @discardableResult
+    func openImage(_ request: TerminalImageRequest) -> Task<Void, Never>? {
+        guard let root = request.projectRoot, let workspace = lookup?.terminalLinkWorkspace(for: root) else {
+            logger.info("Terminal image path not shown: no open window shows its project")
+            return nil
+        }
+        return workspace.showTerminalImage(request)
+    }
 }

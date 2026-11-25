@@ -3662,6 +3662,61 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (`theReasonsInOrder`, `everyReasonHasText`; 2), `HubHandoffViewModelTests.swift::theReasonsFollowTheTabAndTheStoredFolder`
   (3), `KeymapPresetTableTests.swift`.
 
+### FR-TERM-100 · An image path printed in the terminal opens in Kite's image viewer
+- **Statement:** On both engines a ⌘-click on a printed path to an image the viewer decodes (png, jpg/jpeg, gif, heic,
+  tif/tiff, bmp, webp, ico), and the context menu's Open Image on it, shall show the image in a viewer pane over the
+  trailing side of the terminal panel, with the image preview's fit, zoom and pixel size; the menu's Quick Look shall
+  show it in the system Quick Look panel. This holds inside or outside the project, with the editor area hidden or the
+  terminal maximized, for absolute, `~/` and relative paths (shell folder, then project root), paths in quotes or
+  backticks, followed by `:`, `)` or `.`, soft-wrapped, and paths with spaces (quoted, or unquoted when the joined
+  reading names an existing file). The ⌘-hover underline appears once the file is found. A missing, unreadable, too
+  large or non-image file shows a readable message, never a blank pane. Nothing opens without the user's click or key;
+  the viewer takes the keyboard when opened and gives it back to the terminal on Esc or Close; decoding runs off the
+  main actor within `Limits.previewImages`.
+- **Rationale:** PO 2026-11-25: images an agent makes for review could only be seen through Finder. ADR "G11: an
+  image path printed in the terminal opens in an image viewer pane over the terminal".
+- **Acceptance:** (1) detection of every step 1 case, and no URL, `a.png:12`, `a.png.bak` or non-image; (2) ⌘-click
+  of each case on both engines asks to view the right file, a missing one says so, a joined guess on its folder part
+  does nothing; (3) the hover underline only once the file exists, under the whole spaced path; (4) the context menu's
+  Open Image and Quick Look on an image path only; (5) resolution of `~/`, relative, symlinked and missing paths;
+  (6) the viewer's messages EN and VI; (7) in a real window: nothing before the request, the image within the budget,
+  the terminal keeps its size, Esc gives the keyboard back; (8) renders light Medium and dark Extra Large;
+  (9) a live check with a real agent session.
+- **Source:** brief G11; `Packages/TerminalKit/Sources/TerminalCore/Links/TerminalImagePathDetector*.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Images/`, `App/ViewModels/TerminalImageViewerViewModel.swift`,
+  `App/ViewModels/WorkspaceViewModel+TerminalImages.swift`, `App/Views/TerminalImageViewer*.swift`.
+- **Verification hint:** `TerminalCoreTests/Links/ImagePathDetectorTests.swift` (1); `TerminalKitTests/Links/ImagePathClickTests.swift`
+  (2–4); `TerminalKitTests/Links/ImagePathResolverTests.swift` (5); `AppTests/TerminalImageViewerViewModelTests.swift`
+  (6); `AppTests/TerminalImageViewerHostedTests.swift` (7); `AppTests/Snapshots/TerminalImageViewerSnapshotTests.swift` (8).
+
+### FR-TERM-101 · The viewer steps through the images a tab printed and reloads a changed file
+- **Statement:** With the viewer open on an image a tab printed, ← and → (and the header's Previous and Next) shall
+  step through the existing images that tab printed, in the order they were printed, each once at its last printing
+  (the newest 500), and the header shall show the file name and its place ("2 of 5"). While the viewer is open the
+  shown file shall be checked every `Timing.terminalImageReloadInterval` and decoded again when it changed on disk,
+  or when a missing file appeared.
+- **Rationale:** brief G11 ("several images printed together", "agents re-render the same path").
+- **Acceptance:** (1) the tab's images in print order, each once, the newest kept; (2) stepping stops at both ends
+  and the list arrives without a reload; (3) a changed fingerprint reloads, an unchanged one does not, a missing file
+  shows once written; (4) the position text EN and VI.
+- **Source:** brief G11; `App/ViewModels/TerminalImageViewerViewModel.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Images/TerminalPrintedImages.swift`.
+- **Verification hint:** `TerminalKitTests/Links/ImagePathResolverTests.swift` (`printedImagesInOrderEachOnceAtItsLastPrinting`,
+  `printedImagesKeepTheNewest`; 1); `AppTests/TerminalImageViewerViewModelTests.swift` (2–4);
+  `AppTests/WorkspaceTerminalImageTests.swift::aClickOpensTheViewerThenTakesTheTabsImagesInPrintOrder` (1).
+
+### FR-TERM-102 · Open Last Image in Terminal Output
+- **Statement:** View → Open Last Image in Terminal Output (⌥⌘I in both presets, also in Settings → Keymap) shall open
+  the newest existing image the focused terminal tab printed in the viewer, or the viewer's "no image" message when it
+  printed none. It is a `.terminal` key: disabled, and the key left alone, without a focused terminal.
+- **Rationale:** brief G11.
+- **Acceptance:** (1) the key in both presets, no conflict, not reserved, one menu item, disabled without a focused
+  terminal, titles EN and VI; (2) the newest image, the message without one, nothing without a focused terminal.
+- **Source:** brief G11; `App/Commands/TerminalBlockCommands.swift`, `App/Shortcuts/ShortcutRegistry.swift`.
+- **Verification hint:** `AppTests/OpenLastTerminalImageShortcutTests.swift` (1);
+  `AppTests/WorkspaceTerminalImageTests.swift::openLastImageNeedsAFocusedTerminalAndShowsItsNewestImage` (2);
+  `AppTests/KeymapPresetTableTests.swift`.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

@@ -27,6 +27,13 @@ struct TerminalEditorLinkRouterTests {
             calls.append(.select(url))
             return Task {}
         }
+
+        private(set) var images: [TerminalImageRequest] = []
+
+        func showTerminalImage(_ request: TerminalImageRequest) -> Task<Void, Never>? {
+            images.append(request)
+            return nil
+        }
     }
 
     private final class FakeLookup: TerminalLinkWorkspaceLookup {
@@ -104,6 +111,25 @@ struct TerminalEditorLinkRouterTests {
         let link = TerminalEditorLink(fileURL: Self.file, line: nil, projectRoot: Self.root)
         #expect(lonely.open(link) == nil)
         #expect(workspace.calls.isEmpty)
+    }
+
+    /// G11: a printed image path goes to its project's window, outside the project too; without a project or a window
+    /// nothing happens.
+    @Test func imageRequestsGoToTheProjectWindow() {
+        let image = URL(filePath: "/tmp/renders/shot.png")
+        let request = TerminalImageRequest(
+            fileURL: image, fileExists: true, projectRoot: Self.root, sessionID: UUID(), action: .view
+        )
+        router.openImage(request)
+        #expect(workspace.images == [request])
+        router.openImage(TerminalImageRequest(
+            fileURL: image, fileExists: true, projectRoot: Self.otherRoot, sessionID: UUID(), action: .view
+        ))
+        router.openImage(TerminalImageRequest(
+            fileURL: image, fileExists: true, projectRoot: nil, sessionID: UUID(), action: .quickLook
+        ))
+        #expect(workspace.images == [request])
+        #expect(workspace.calls.isEmpty, "never the editor")
     }
 
     /// The lookup is held weakly: the environment owns the registry.

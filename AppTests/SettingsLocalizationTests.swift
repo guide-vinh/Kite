@@ -109,6 +109,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.scrollbackTop", "settings.keymap.action.scrollbackBottom",
         // Step 50 A11: Copy Clean.
         "settings.keymap.action.copyClean",
+        "settings.keymap.action.openLastTerminalImage",
         // Brief 49 Peer 2: the command history popup.
         "settings.keymap.action.showCommandHistory",
         "settings.keymap.action.useSelectionForFind",

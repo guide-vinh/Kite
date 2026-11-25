@@ -7,7 +7,7 @@ import SwiftUI
 ///   Command (no keys);
 /// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll to Top
 ///   (⌘Home), Scroll to Bottom (⌘End) (KX-03), disabled also while the focused terminal shows the alternate screen,
-///   which has no scrollback (`TerminalScrollbackAvailability`).
+///   which has no scrollback (`TerminalScrollbackAvailability`); Open Last Image in Terminal Output (⌥⌘I, G11).
 ///
 /// The keyed items are `.terminal` shortcuts (`ShortcutContext`): enabled exactly while a terminal has keyboard focus,
 /// so the menu takes ⌘↑ ⌘↓ ⌘K before the terminal view and the running program never receives them (plan 49 §7.4,
@@ -61,6 +61,7 @@ struct TerminalBlockCommands: Commands {
                 scrollbackItem(move)
             }
             Divider()
+            openLastImageItem
         }
     }
 
@@ -72,6 +73,19 @@ struct TerminalBlockCommands: Commands {
             Text("terminal.menu.copyClean", tableName: "Terminal")
         }
         .keyboardShortcut(keymap.shortcut(for: .copyClean))
+        .disabled(!availability.hasFocus)
+        .help(availability.reasonWithoutFocus() ?? "")
+    }
+
+    /// G11: the newest image the focused terminal printed, in the image viewer; needs a focused terminal only.
+    private var openLastImageItem: some View {
+        let availability = terminal?.commandBlockAvailability ?? .noFocus
+        return Button {
+            workspace?.openLastTerminalImage()
+        } label: {
+            Text("terminal.menu.openLastImage", tableName: "Terminal")
+        }
+        .keyboardShortcut(keymap.shortcut(for: .openLastTerminalImage))
         .disabled(!availability.hasFocus)
         .help(availability.reasonWithoutFocus() ?? "")
     }

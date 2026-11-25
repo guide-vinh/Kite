@@ -899,6 +899,193 @@
         }
       }
     },
+    "terminal.imageViewer.close" : {
+      "comment" : "Terminal image viewer header button (also Esc): closes the viewer; the terminal gets the keyboard back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Image Viewer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng trình xem ảnh"
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.label" : {
+      "comment" : "VoiceOver label of the terminal's image viewer pane.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image Viewer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình xem ảnh"
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.missing" : {
+      "comment" : "Terminal image viewer, instead of an image: nothing is at the printed path (yet). %@ is the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” isn’t there. It may have moved, or it isn’t written yet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có “%@”. Có thể tệp đã bị chuyển đi, hoặc chưa được ghi."
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.next" : {
+      "comment" : "Terminal image viewer header button (also →): the image printed after this one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Image"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh sau"
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.noImages" : {
+      "comment" : "Terminal image viewer, after Open Last Image in Terminal Output: the focused tab printed no image path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No image path in this tab’s output yet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra của thẻ này chưa có đường dẫn ảnh nào."
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.notAnImage" : {
+      "comment" : "Terminal image viewer, instead of an image: the file does not decode as an image. %@ is the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” isn’t an image Kite can show."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải ảnh mà Kite hiển thị được."
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.position" : {
+      "comment" : "Terminal image viewer header: %1$@ is the shown image's number, %2$@ how many images the tab printed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.previous" : {
+      "comment" : "Terminal image viewer header button (also ←): the image printed before this one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Image"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh trước"
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.quickLook" : {
+      "comment" : "Terminal image viewer header button: shows the image in the system Quick Look panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem nhanh"
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.tooLarge" : {
+      "comment" : "Terminal image viewer, instead of an image: over the preview's size limits. %@ is the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is too large to show here. Quick Look can still show it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” quá lớn để hiển thị ở đây. Xem nhanh vẫn mở được."
+          }
+        }
+      }
+    },
+    "terminal.imageViewer.unreadable" : {
+      "comment" : "Terminal image viewer, instead of an image: the file exists but could not be read. %@ is the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite can’t read “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không đọc được “%@”."
+          }
+        }
+      }
+    },
     "terminal.loading" : {
       "comment" : "Bottom panel while the login-shell environment is being loaded.",
       "localizations" : {
@@ -1082,6 +1269,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "terminal.menu.openLastImage" : {
+      "comment" : "View menu item (⌥⌘I, terminal focused): opens the newest image path the focused terminal tab printed in Kite's image viewer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Last Image in Terminal Output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở ảnh cuối trong đầu ra terminal"
           }
         }
       }

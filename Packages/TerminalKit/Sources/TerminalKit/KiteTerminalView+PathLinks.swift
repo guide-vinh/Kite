@@ -13,9 +13,14 @@ extension KiteTerminalView {
     /// Takes a ⌘-press over a path location; false otherwise.
     func beginPathLinkClick(with event: NSEvent) -> Bool {
         pathLinkPress = nil
-        guard event.modifierFlags.contains(.command), let cell = bufferCell(of: event),
-              let location = pathLocation(column: cell.column, row: cell.row)
-        else {
+        guard event.modifierFlags.contains(.command), let cell = bufferCell(of: event) else {
+            return false
+        }
+        if let image = imagePath(column: cell.column, row: cell.row) {
+            pathLinkPress = KiteTerminalPathPress(column: cell.column, row: cell.row, image: image)
+            return true
+        }
+        guard let location = pathLocation(column: cell.column, row: cell.row) else {
             return false
         }
         pathLinkPress = KiteTerminalPathPress(column: cell.column, row: cell.row, location: location)
@@ -29,7 +34,11 @@ extension KiteTerminalView {
         }
         pathLinkPress = nil
         if let cell = bufferCell(of: event), cell.column == press.column, cell.row == press.row {
-            onPathLocationClick?(press.location)
+            if let image = press.image {
+                onImagePathClick?(image, .view)
+            } else if let location = press.location {
+                onPathLocationClick?(location)
+            }
         }
         return true
     }
@@ -42,6 +51,16 @@ extension KiteTerminalView {
         }
         let cells = logicalLineCells(around: row, in: terminal)
         return TerminalPathLocationDetector.location(at: TerminalTextPosition(line: row, column: column), in: cells)
+    }
+
+    /// The image path covering the cell at `column` of absolute buffer `row` (G11); `nil` on an OSC 8 cell or a URL.
+    func imagePath(column: Int, row: Int) -> TerminalImagePath? {
+        let terminal = getTerminal()
+        guard terminal.link(at: .buffer(Position(col: column, row: row)), mode: .explicitOnly) == nil else {
+            return nil
+        }
+        let cells = logicalLineCells(around: row, in: terminal)
+        return TerminalImagePathDetector.path(at: TerminalTextPosition(line: row, column: column), in: cells)
     }
 
     /// The cell under `event`: its column and absolute buffer row (SwiftTerm's own hit rule, without BiDi

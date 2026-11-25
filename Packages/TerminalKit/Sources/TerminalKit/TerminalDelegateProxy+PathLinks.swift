@@ -14,4 +14,20 @@ extension TerminalDelegateProxy {
             location, projectRoot: projectRoot, shellFolder: shellFolder, handler: fileLinkHandler, logger: logger
         )
     }
+
+    /// A printed image path (G11), resolved and shown as on the Kite engine (`TerminalLinkDispatch.openImagePath`).
+    func openImagePath(
+        _ image: TerminalImagePath,
+        action: TerminalImageRequest.Action,
+        shellFolder: @escaping @MainActor () async -> URL?
+    ) {
+        guard let fileLinkHandler else {
+            logger.debug("Ignored a terminal image path: no file handler")
+            return
+        }
+        pathLinkTask = TerminalLinkDispatch.openImagePath(
+            image, action: action, projectRoot: projectRoot, shellFolder: shellFolder, handler: fileLinkHandler,
+            logger: logger
+        )
+    }
 }

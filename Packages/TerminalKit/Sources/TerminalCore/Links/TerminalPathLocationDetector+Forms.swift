@@ -62,7 +62,7 @@ extension TerminalPathLocationDetector {
 
     /// The index of the `(` that ends a verb at the start of `range` (an ASCII letter, then ASCII letters, digits or
     /// `_`); `nil` when `range` does not start that way.
-    private static func verbEnd(in range: Range<Int>, of cells: [TerminalTextCell], steps: inout Int) -> Int? {
+    static func verbEnd(in range: Range<Int>, of cells: [TerminalTextCell], steps: inout Int) -> Int? {
         guard let first = range.first, let scalar = asciiScalar(cells[first]), scalar.properties.isAlphabetic else {
             return nil
         }

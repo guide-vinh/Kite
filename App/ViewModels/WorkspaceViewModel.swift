@@ -63,6 +63,8 @@ final class WorkspaceViewModel {
     let commandHistory: CommandHistoryViewModel
     /// The Run segment: the project's tasks and the problems of the latest run (step 47).
     let run: RunPanelViewModel
+    /// The terminal's image viewer beside the terminal (G11).
+    let imageViewer: TerminalImageViewerViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
@@ -147,6 +149,7 @@ final class WorkspaceViewModel {
         toolWindows = ToolWindowsViewModel(store: services.settings, projectURL: project.url)
         commandHistory = Self.makeCommandHistory(project: project, services: services, terminal: terminal)
         run = Self.makeRun(project: project, services: services, terminal: terminal)
+        imageViewer = Self.makeImageViewer(services: services)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -161,6 +164,7 @@ final class WorkspaceViewModel {
         connectCommandHistory()
         connectRun()
         connectSessionChanges()
+        connectImageViewer()
     }
 
     var projectName: String {

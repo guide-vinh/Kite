@@ -26,7 +26,9 @@ extension TerminalGridView {
             logger.debug("Terminal link click dropped: the pointer moved off the link")
             return
         }
-        if let location = target.pathLocation {
+        if let image = target.imagePath {
+            openImagePath(image, action: .view)
+        } else if let location = target.pathLocation {
             openPathLocation(location)
         } else {
             openLink(target.uri)
@@ -46,6 +48,15 @@ extension TerminalGridView {
     func openPathLocation(_ location: TerminalPathLocation) {
         pathLinkTask = TerminalLinkDispatch.openPathLocation(
             location, projectRoot: projectRoot, shellFolder: pathLinkFolder, handler: linkHandler, logger: logger
+        )
+    }
+
+    /// A printed image path (G11): resolved off the main actor like a `path:line[:col]`, then shown by `linkHandler`
+    /// (the App's viewer, or Quick Look for `.quickLook`). The task is kept in `pathLinkTask`.
+    func openImagePath(_ image: TerminalImagePath, action: TerminalImageRequest.Action) {
+        pathLinkTask = TerminalLinkDispatch.openImagePath(
+            image, action: action, projectRoot: projectRoot, shellFolder: pathLinkFolder, handler: linkHandler,
+            logger: logger
         )
     }
 

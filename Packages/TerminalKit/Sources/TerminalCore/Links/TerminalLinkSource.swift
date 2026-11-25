@@ -9,4 +9,6 @@ public enum TerminalLinkSource: Sendable, Equatable {
     /// A `path:line[:col]` found in the text by `TerminalPathLocationDetector` (brief 49 P3); the target's
     /// `pathLocation` holds it.
     case pathLocation
+    /// A path to an image file found by `TerminalImagePathDetector` (G11); the target's `imagePath` holds it.
+    case imagePath
 }

@@ -33,7 +33,7 @@ public final class SwiftTermSession: TerminalSession {
     /// Retained here because `terminalDelegate` and `processDelegate` are weak.
     @ObservationIgnored let delegateProxy: TerminalDelegateProxy
     @ObservationIgnored private let exitRelay: ProcessExitRelay
-    @ObservationIgnored private let configuration: TerminalConfiguration
+    @ObservationIgnored let configuration: TerminalConfiguration
     @ObservationIgnored let environment: [String]
     @ObservationIgnored private let reaper: ChildProcessReaper
     @ObservationIgnored let foregroundInspector: any ForegroundProcessInspecting

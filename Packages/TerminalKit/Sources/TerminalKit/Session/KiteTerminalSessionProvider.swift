@@ -15,6 +15,7 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
     private let options: @MainActor () -> KiteTerminalOptions
     private let inputBehavior: @MainActor () -> TerminalInputBehavior
     private let openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
+    private let openImage: (@MainActor (TerminalImageRequest) -> Void)?
     private let linkWorkspace: any TerminalWorkspace
     private let program: TerminalProgramIdentity?
     private let scrollback: TerminalScrollbackLength?
@@ -25,6 +26,8 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
     ///   - program: `TERM_PROGRAM` and its version for every shell (step 50 A10); `nil` sets neither.
     ///   - scrollback: the Settings scrollback length every session follows, also while it runs; `nil`: each session
     ///     keeps the length `options` gave it when it started.
+    ///   - openImage: shows a printed image path the user ⌘-clicked or picked in the context menu (G11), inside the
+    ///     project or not; `nil`: an existing image is revealed in Finder.
     public init(
         loggerFactory: LoggerFactory,
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
@@ -32,12 +35,13 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
         inputBehavior: @escaping @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() },
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
         program: TerminalProgramIdentity? = nil,
-        scrollback: TerminalScrollbackLength? = nil
+        scrollback: TerminalScrollbackLength? = nil,
+        openImage: (@MainActor (TerminalImageRequest) -> Void)? = nil
     ) {
         self.init(
             loggerFactory: loggerFactory, foregroundInspector: foregroundInspector, options: options,
             inputBehavior: inputBehavior, openFileInEditor: openFileInEditor, linkWorkspace: NSWorkspace.shared,
-            program: program, scrollback: scrollback
+            program: program, scrollback: scrollback, openImage: openImage
         )
     }
 
@@ -50,8 +54,10 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
         linkWorkspace: any TerminalWorkspace,
         program: TerminalProgramIdentity? = nil,
-        scrollback: TerminalScrollbackLength? = nil
+        scrollback: TerminalScrollbackLength? = nil,
+        openImage: (@MainActor (TerminalImageRequest) -> Void)? = nil
     ) {
+        self.openImage = openImage
         self.loggerFactory = loggerFactory
         self.foregroundInspector = foregroundInspector
         self.options = options
@@ -75,6 +81,9 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
             program: program
         )
         session.gridView.inputBehavior = inputBehavior
+        if let openImage {
+            session.routeImages(to: openImage)
+        }
         if let scrollback {
             session.followScrollback(scrollback)
         }

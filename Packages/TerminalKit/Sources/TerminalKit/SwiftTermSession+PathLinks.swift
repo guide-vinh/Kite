@@ -8,6 +8,11 @@ extension SwiftTermSession {
         view.onPathLocationClick = { [weak self] location in
             self?.delegateProxy.openPathLocation(location) { [weak self] in await self?.shellWorkingDirectory() }
         }
+        view.onImagePathClick = { [weak self] image, action in
+            self?.delegateProxy.openImagePath(image, action: action) { [weak self] in
+                await self?.shellWorkingDirectory()
+            }
+        }
         view.pathHover.projectRoot = delegateProxy.projectRoot
         view.pathHover.shellFolder = { [weak self] in await self?.shellWorkingDirectory() }
     }

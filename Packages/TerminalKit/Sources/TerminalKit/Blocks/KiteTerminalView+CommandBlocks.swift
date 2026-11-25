@@ -78,8 +78,9 @@ extension KiteTerminalView: TerminalLastOutputActions {
         _ = selectLastCommandOutputRows() // A menu action has no result; the item is disabled when there is nothing.
     }
 
-    /// Copy, Paste and the two output items.
-    override func menu(for _: NSEvent) -> NSMenu? {
-        TerminalContextMenu.make(for: self)
+    /// Copy, Paste and the two output items; Open Image and Quick Look first on an image path (G11).
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let image = bufferCell(of: event).flatMap { imagePath(column: $0.column, row: $0.row) }
+        return TerminalContextMenu.make(for: self, image: image)
     }
 }

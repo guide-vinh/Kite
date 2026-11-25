@@ -64,6 +64,7 @@ extension ShortcutRegistry {
         case .scrollbackBottom: scrollbackBottom
         case .clearTerminal: clearTerminal
         case .copyClean: copyClean
+        case .openLastTerminalImage: openLastTerminalImage
         // ⌘+ / ⌘= / ⌘- / ⌘0, the zoom keys of Xcode, Terminal.app and browsers. They reach the main menu before the
         // terminal, which declines them (`TerminalZoomKeyEquivalentTests`). ⌘= needs no Shift on US layouts.
         case .codeFontBigger: Shortcut(key: "+", modifiers: [.command])

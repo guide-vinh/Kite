@@ -44,4 +44,29 @@ enum TerminalLinkDispatch {
             perform(action, with: handler)
         }
     }
+
+    /// Resolves `image` off the main actor (`TerminalImagePathResolver`) and hands it to `handler` for `action`; the
+    /// returned task ends once the handler was called (or nothing was found). Only the outcome is logged.
+    @discardableResult
+    static func openImagePath(
+        _ image: TerminalImagePath,
+        action: TerminalImageRequest.Action,
+        projectRoot: String?,
+        shellFolder: @escaping @MainActor () async -> URL?,
+        handler: any TerminalLinkHandling,
+        logger: Logger
+    ) -> Task<Void, Never> {
+        Task { @MainActor in
+            let folders = await TerminalImagePathResolver.Folders(
+                shellFolder: shellFolder(), projectRoot: projectRoot,
+                home: FileManager.default.homeDirectoryForCurrentUser
+            )
+            guard let found = await TerminalImagePathResolver.resolution(of: image, in: folders) else {
+                logger.debug("Terminal image path click: nothing printed to show")
+                return
+            }
+            logger.info("Terminal image path click: found \(found.fileExists, privacy: .public)")
+            handler.openImage(found.fileURL, fileExists: found.fileExists, action: action)
+        }
+    }
 }

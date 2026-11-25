@@ -89,6 +89,8 @@ final class TerminalGridView: NSView {
     var pathLinkTask: Task<Void, Never>?
     /// Step 50 X4b: an agent tool path or bare path is underlined once it is known to open (`+LinkHover`).
     let pathLinkVerifier = TerminalPathLinkVerifier()
+    /// G11: an image path is underlined once its file is found (`+LinkHover`).
+    let imagePathVerifier = TerminalImagePathVerifier()
     var find: TerminalFindController?
     /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
     var findBarColors: TerminalFindBarColors? {
@@ -164,6 +166,7 @@ final class TerminalGridView: NSView {
         installTransfer()
         installNewOutputPill()
         pathLinkVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
+        imagePathVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in

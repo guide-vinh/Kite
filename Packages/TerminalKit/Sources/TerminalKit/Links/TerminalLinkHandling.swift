@@ -11,4 +11,7 @@ protocol TerminalLinkHandling: AnyObject {
     func openInEditor(_ fileURL: URL, line: TerminalFileLine?)
     /// A local file outside the project, or with no project (symlinks resolved).
     func revealInFinder(_ fileURL: URL)
+    /// A printed image path (G11): to be shown in Kite's image viewer or Quick Look, never launched. `fileExists` is
+    /// false when nothing was found where it points (the viewer says so).
+    func openImage(_ fileURL: URL, fileExists: Bool, action: TerminalImageRequest.Action)
 }

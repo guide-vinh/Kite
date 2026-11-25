@@ -144,6 +144,8 @@ final class KiteTerminalView: LocalProcessTerminalView {
 
     /// Brief 49 P3: a ⌘-click on a `path:line[:col]` (`+PathLinks`) is reported here instead of reaching SwiftTerm.
     var onPathLocationClick: ((TerminalPathLocation) -> Void)?
+    /// G11: a ⌘-click (`.view`) or the context menu (`.view`, `.quickLook`) on an image path is reported here.
+    var onImagePathClick: ((TerminalImagePath, TerminalImageRequest.Action) -> Void)?
     /// The ⌘-press on a `path:line[:col]` this view took, until its release.
     var pathLinkPress: KiteTerminalPathPress?
 
@@ -289,6 +291,8 @@ final class KiteTerminalView: LocalProcessTerminalView {
             !getTerminal().isCurrentBufferAlternate && hasFinishedCommand?() == true
         case TerminalContextMenuAction.copyClean:
             selectionActive
+        case TerminalContextMenuAction.openImage, TerminalContextMenuAction.quickLookImage:
+            TerminalImageMenuPayload.request(from: item) != nil
         default:
             super.validateUserInterfaceItem(item)
         }

@@ -10,6 +10,9 @@ final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
     /// Opens a project file in Kite's editor, at the link's line if it names one (App hook, set per session by
     /// `KiteTerminalSession`). Nil: the file is revealed in Finder.
     var onOpenFileInEditor: (@MainActor (URL, TerminalFileLine?) -> Void)?
+    /// Shows a printed image path in the App's viewer or Quick Look (G11; set per session by the session, with its id).
+    /// Nil: an existing image is revealed in Finder, a missing one does nothing.
+    var onOpenImage: (@MainActor (URL, Bool, TerminalImageRequest.Action) -> Void)?
     private let workspace: any TerminalWorkspace
     private let logger: Logger
     private static let webSchemes: Set<String> = ["http", "https"]
@@ -62,5 +65,15 @@ final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
 
     func revealInFinder(_ fileURL: URL) {
         workspace.activateFileViewerSelecting([fileURL])
+    }
+
+    func openImage(_ fileURL: URL, fileExists: Bool, action: TerminalImageRequest.Action) {
+        guard let onOpenImage else {
+            if fileExists {
+                revealInFinder(fileURL)
+            }
+            return
+        }
+        onOpenImage(fileURL, fileExists, action)
     }
 }
