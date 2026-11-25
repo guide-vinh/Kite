@@ -2144,7 +2144,7 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
     Absent (detached start, older worktree, unset), the base falls back to the main worktree's current branch.
   - If that config write fails after `git worktree add` succeeded, the worktree counts as created: the service throws
     `.worktreeBaseNotRecorded`, and the app opens the worktree with its AI tab as usual and shows that notice in the
-    new project's banner (tests: GitKit's failed-config invocation test, `WorktreeSessionLauncherTests`
+    new project's banner (tests: GitKit `GitWorktreeRemovalInvocationTests` `aFailedBaseRecordThrowsBaseNotRecordedAfterTheAdd`, `WorktreeSessionLauncherTests`
     `aBaseThatWasNotRecordedOpensTheProjectWithANotice`, `WorktreeNamePromptTests`).
 - *Alternatives considered:*
   - `branch.<new>.merge` / upstream tracking of the local base. Rejected: it changes what `git pull` and `git status`
