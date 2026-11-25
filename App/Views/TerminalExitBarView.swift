@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shown under a terminal whose shell has ended (32 pt bar): how it ended, and a small bordered Restart button.
+/// Shown under a terminal whose shell has ended (32 pt bar): how it ended, and a Restart button (`BarButtonStyle`).
 struct TerminalExitBarView: View {
     let message: String
     let onRestart: () -> Void
@@ -22,8 +22,7 @@ struct TerminalExitBarView: View {
                     Image(systemName: SymbolName.restart)
                 }
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(BarButtonStyle()) // The title grows with the text size (G4 review).
         }
         .uiFont(Typography.callout)
         .padding(.horizontal, scale.length(Layout.spacingLarge))

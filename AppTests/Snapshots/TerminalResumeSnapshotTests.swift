@@ -33,4 +33,28 @@ struct TerminalResumeSnapshotTests {
             }
         }
     }
+
+    /// The exit bar beside it (G4 review: both bars' buttons share `BarButtonStyle`, the title grows with the text
+    /// size). Files: `exit-bar-<theme>-<size>-<light|dark>.png`.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    func exitBar() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(Self.themes) {
+            for size in matrix.sizes(Self.sizes) {
+                for (name, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
+                    let options = BranchSnapshotWindow.Options(theme: theme, size: size, appearance: appearance)
+                    let window = try #require(await BranchSnapshotWindow(options))
+                    let terminal = window.workspace.terminal
+                    await SnapshotSessions.openTabs(SnapshotSessions.threeTabTitles.count, in: terminal)
+                    let tab = try #require(terminal.tabs.first)
+                    (tab.session as? FakeTerminalSession)?.simulateExit(.exited(1))
+                    #expect(tab.hasExited)
+                    let file = "exit-bar-\(theme.rawValue)-\(size.rawValue)"
+                    try await SnapshotRenderer.render(window.window, name: file, appearance: name, in: directory)
+                    await window.close()
+                }
+            }
+        }
+    }
 }

@@ -40,6 +40,10 @@ extension Layout {
 
     /// Minimum height of a notice, exit or banner bar.
     static let barMinHeight: ScalableLength = 32
+    /// Height of a button on such a bar (`BarButtonStyle`: Restart, Resume), inside the bar's 32 pt at every size.
+    static let barButtonHeight: ScalableLength = 22
+    /// Space before and after a bar button's title.
+    static let barButtonHorizontalPadding: ScalableLength = 10
     /// Thickness of hairline separators and banner borders.
     static let hairlineWidth: CGFloat = 1
 

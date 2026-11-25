@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The restored tab's Resume offer (G4, FR-TERM-94): a slim bar under its terminal in the exit bar's look (32 pt), the
-/// agent's mark, which agent ran here when Kite quit, a small bordered Resume button and the grey "×" of every notice.
-/// Non-blocking: the terminal keeps the keyboard, and nothing starts until Resume is clicked.
+/// agent's mark, which agent ran here when Kite quit, a Resume button (`BarButtonStyle`) and the grey "×" of every
+/// notice. Non-blocking: the terminal keeps the keyboard, and nothing starts until Resume is clicked.
 struct TerminalResumeBarView: View {
     let offer: TerminalAgentResume
     let onResume: () -> Void
@@ -22,8 +22,7 @@ struct TerminalResumeBarView: View {
             Button(action: onResume) {
                 Text("terminal.resume.button", tableName: "Terminal")
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(BarButtonStyle()) // The title grows with the text size (G4 review).
             .accessibilityHint(Text(hintKey, tableName: "Terminal"))
             Button(action: onDismiss) {
                 Image(systemName: SymbolName.dismiss)

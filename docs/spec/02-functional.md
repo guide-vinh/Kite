@@ -3447,7 +3447,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   record (`TerminalTabRecord.agentKind`, `agentSessionID`, record version 4; versions 1 to 3 still restore, with
   nothing to resume). When the agent ends, the record forgets it. A restored tab whose record names one shall show a
   slim offer under its terminal in the exit bar's look (32 pt, the agent's mark, "Claude Code was running in this tab
-  when Kite quit." / Codex, a small bordered **Resume** and a grey "×", EN and VI): nothing is typed or started on its
+  when Kite quit." / Codex, a **Resume** button whose title grows with the text size like the exit bar's Restart
+  (`BarButtonStyle`), and a grey "×", EN and VI): nothing is typed or started on its
   own, and the offer never takes the keyboard. Resume types `claude --resume <id>` or `codex resume <id>`
   (`AgentResumeLine`), the id only when it has a UUID's form and then through `ShellWord`; a missing or invalid id
   types the tool's picker (`claude --resume`, `codex resume`). The line is typed as the coordinator's is
