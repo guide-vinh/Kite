@@ -11,10 +11,18 @@ import Foundation
 /// While the facts are not wanted, an agent tab whose running agent has no session id yet gets that id alone
 /// (G4, `AgentSessionFactsReading.sessionID`: the pid file or the rollout's first line), in the same round, until it is
 /// known; nothing is read for a tab without an agent or whose id is known.
+///
+/// G6: each read also feeds the tab's context series (`TerminalTab.noteContextSample`, keyed by the terminal session
+/// and the agent process, on the hooks' clock); the series is forgotten when the tab has no agent.
 extension TerminalTabsViewModel {
     func refreshAgentFacts(using feed: TerminalAgentFactsFeed?) async {
         guard let feed, feed.isWanted() else {
-            tabs.forEach { $0.noteAgentFacts(nil) }
+            for tab in tabs {
+                tab.noteAgentFacts(nil)
+                if agentKind(ofTab: tab.id) == nil {
+                    tab.forgetContextSamples() // G6: kept while unread, so a reopened board goes on with the series.
+                }
+            }
             if let feed {
                 await refreshResumeIDs(using: feed)
             }
@@ -23,6 +31,7 @@ extension TerminalTabsViewModel {
         for tab in tabs {
             if agentKind(ofTab: tab.id) == nil {
                 tab.noteAgentFacts(nil)
+                tab.forgetContextSamples()
             } else {
                 await refreshAgentFacts(of: tab, feed: feed)
             }
@@ -32,11 +41,13 @@ extension TerminalTabsViewModel {
     private func refreshAgentFacts(of tab: TerminalTab, feed: TerminalAgentFactsFeed) async {
         guard let session = tab.session, let reporter = session as? any AgentProcessReporting else {
             tab.noteAgentFacts(nil)
+            tab.forgetContextSamples()
             return
         }
         let sessionID = session.id
         guard let process = await reporter.agentProcess() else {
             tab.noteAgentFacts(nil)
+            tab.forgetContextSamples()
             return
         }
         let folder = await folder(of: tab, session: session)
@@ -50,6 +61,9 @@ extension TerminalTabsViewModel {
             MenuBarMoment(instant: now, date: feed.wallClock()).instant(of: process.startedAt)
         )
         tab.noteAgentFacts(facts)
+        tab.noteContextSample(
+            facts?.context, key: AgentContextSeriesKey(terminalSessionID: sessionID, process: process), now: now
+        )
         noteAgentSessionID(facts?.sessionID, in: tab) // G4: the id the next launch's Resume types (`+Resume`).
     }
 

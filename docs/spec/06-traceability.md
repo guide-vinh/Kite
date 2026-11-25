@@ -13,13 +13,12 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 137 | 150 | 0 | 1 | 288 |
+| Functional (FR) | 137 | 151 | 0 | 1 | 289 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 175 | 163 | 5 | 3 | 346 |
+| **All** | 175 | 164 | 5 | 3 | 347 |
 
-Rows: 346 (288 FR, 58 NFR; counted 2026-11-25, G5, after FR-PRJ-12, FR-GIT-26 to FR-GIT-28 and FR-TERM-96 were
-added; the script is described in `docs/slp/reports/G2.md`). Requirement IDs defined in 02 and 03:
-346 (288 FR, 58 NFR).
+Rows: 347 (289 FR, 58 NFR; counted 2026-11-25, G6, after FR-TERM-97 was added; the script is described in
+`docs/slp/reports/G2.md`). Requirement IDs defined in 02 and 03: 347 (289 FR, 58 NFR).
 Every row has a defined ID, every defined ID has a row and no ID has two rows. FR-SET-27 says "Done" and counts as
 Verified. No ID is retired.
 
@@ -164,6 +163,8 @@ Verified. No ID is retired.
 - **S52 Peer 3 (2026-11-24, the reader wired in):** the app reads the AI tools' files with ProcessKit's
   `AgentSessionFactsReader` (tests keep `NoAgentSessionFactsReader`); FR-TERM-84 stays Partially for the live check
   only (LC1; totals unchanged). Report `docs/slp/reports/S52-peer-3.md`.
+- **G6 row (2026-11-25, context over time):** FR-TERM-97 (Partially: a live check with a long real session is
+  missing) was added; every test it names ran and passed in the G6 gate (`docs/slp/reports/G6.md`).
 - **G5 rows (2026-11-25, one worktree per agent session):** FR-PRJ-12, FR-GIT-27, FR-GIT-28 and FR-TERM-96
   (Partially: a live check with real worktrees and agents is missing) and FR-GIT-26 (Verified) were added; every
   test they name ran and passed in the G5 gate (`docs/slp/reports/G5.md`).
@@ -374,6 +375,7 @@ Verified. No ID is retired.
 | FR-TERM-94 | A restored tab that ran an AI agent offers Resume | Test: `AppTests/TerminalTabRecordResumeTests.swift` (all: round trip per agent, a version 3 record, an unknown kind, 1); `Packages/CoreKit/Tests/CoreKitTests/AgentResumeLineTests.swift` (all: the line per agent, the picker for a missing or invalid id, 2, 3); `AppTests/TerminalResumeTests.swift` (all: the kind and id remembered and forgotten, the typed line per agent, the picker fallback, the visibility rules, the id read alone while the facts are not wanted, a busy shell, a missing tool, a second click, 2 to 5); `AppTests/MenuBarAgentFactsTests.swift::theResumeIDIsReadAloneWhileTheMenuBarIsOff`; `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/AgentSessionIDTests.swift` (all: the id alone, no transcript or rollout tail); `AppTests/TerminalResumeBarHostedTests.swift` (all: the offer and one click on Resume or × keep the keyboard in the terminal, 6); `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/ClaudeSessionFactsTests.swift::workingSessionHasItsContextModelAndTool`, `::aMissingTranscriptKeepsThePidFacts`, `CodexSessionFactsTests.swift::aSingleMatchGivesContextAndModel`, `::onlyASafeSessionMetaIDIsKept` (the ids); renders `AppTests/Snapshots/TerminalResumeSnapshotTests.swift` (7). Missing: (8) a live check, quit and relaunch with a real Claude Code and Codex tab. | Partially |
 | FR-TERM-95 | Resume AI Session… types the agent's session picker | Test: `AppTests/ResumeAISessionShortcutTests.swift` (all: both presets, no conflict, not reserved, one item after New AI Session, disabled without a window, titles EN and VI, 1); `AppTests/TerminalResumeTests.swift::theCommandTypesTheLastUsedAgentsPicker`, `::theCommandTypesThePickerOfTheOfferedAgent` (2), `::theCommandIsDisabledWhileAnAgentRunsOrWithoutAShell` (3); `AppTests/KeymapPresetTableTests.swift` (both tables). | Verified |
 | FR-TERM-96 | New AI Session in New Worktree… | Test: `AppTests/WorktreeCommandTests.swift` (all, 1), `KeymapPresetTableTests.swift` (both tables); `WorktreeNamePromptTests.swift` (all, incl. `theFolderLineIsTheFolderTheServiceCreates`; 2), `WorktreeSheetLookTests.swift` (`theNameFieldFollowsTheTextSize`, `aNameProblemCarriesALabelledWarningGlyph`; 2); `WorktreeSessionLauncherTests.swift` (all: 3, `aBaseThatWasNotRecordedOpensTheProjectWithANotice` 4); `WorktreeSheetHostedTests.swift` (all, 5); `WorktreeStoryTests.swift::newSessionInANewWorktreeThenRemoveIt` (6, real git); render `AppTests/Snapshots/WorktreeSnapshotTests.swift::nameSheet` (checked by the Lead and the Supervisor 2026-11-25). Missing: a live check with a real agent. | Partially |
+| FR-TERM-97 | An AI session row shows its context over time and warns near the window | Test: `AppTests/AgentContextSamplerTests.swift` (all: interval, de-duplication, cap, defaults, unknown usage, a fresh series for a new agent, a restarted shell and a resumed session, reset; 1); `AppTests/MenuBarAgentFactsTests.swift::roundsSampleTheContextOverTimeAndANewAgentStartsOver` (2); `AppTests/MenuBarContextHistoryTests.swift` (all: the points, too few points, unknown usage and window, the threshold, the warning text and VoiceOver part EN and VI, the sparkline path; 3, 4); renders `AppTests/Snapshots/SessionsBoardSnapshotTests.swift` (5). Missing: (6) a live check with a long real session. | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |
 | FR-ENV-03 | Timeout and fallback with a logged warning | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `timeoutFallsBack`, `unsuccessfulExitFallsBack`, `missingMarkerFallsBack`, `markerWithoutEntriesFallsBackAsUnparsable`, `noUsableShellFallsBackWithoutRunning`; `Packages/CoreKit/Tests/CoreKitTests/ShellEnvironmentTests.swift`: `fallbackReasonsAreDistinguished`. Review: the warning logs only the shell path and the reason (`docs/slp/reviews/02-processkit.md` "Checked and fine"). Missing: the launch-failure and cancellation fallbacks have no provider test. | Partially |

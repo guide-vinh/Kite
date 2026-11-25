@@ -5,4 +5,6 @@ extension SymbolName {
     static let menuBarNewSession = "plus"
     /// The footer's Open Kite item.
     static let menuBarOpenApp = "macwindow"
+    /// A row's near-the-window warning (G6), before its text.
+    static let menuBarNearWindow = "exclamationmark.triangle.fill"
 }

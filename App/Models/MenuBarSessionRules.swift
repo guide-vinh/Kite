@@ -62,6 +62,28 @@ enum MenuBarSessionRules {
         return AgentContextUsage(usedTokens: usage.usedTokens, windowTokens: nil)
     }
 
+    /// A row's sparkline points (G6): the samples' shares of the window, then the current share when it differs from
+    /// the last sample. Empty, so nothing is drawn, when the current window is unknown (no fake zero) or there are
+    /// fewer than `Limits.agentContextSparklineMinPoints` points.
+    static func contextHistory(_ samples: [AgentContextSample], current: AgentContextUsage?) -> [Double] {
+        guard let fraction = current?.fraction else {
+            return []
+        }
+        var points = samples.map(\.fraction)
+        if samples.last?.usage != current {
+            points.append(fraction)
+        }
+        return points.count >= Limits.agentContextSparklineMinPoints ? points : []
+    }
+
+    /// Whether a row warns that its session is near the window (G6): only with a known, trusted window.
+    static func isNearWindow(_ context: AgentContextUsage?) -> Bool {
+        guard let fraction = context?.fraction else {
+            return false
+        }
+        return fraction >= Limits.agentContextNearWindowFraction
+    }
+
     private static func state(of status: AgentSessionStatus, agentState: TerminalAgentState) -> MenuBarSessionState {
         switch status {
         case let .waiting(reason):

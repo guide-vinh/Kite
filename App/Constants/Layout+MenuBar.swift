@@ -37,6 +37,13 @@ extension Layout {
     /// The context bar on a row's second line.
     static let menuBarContextBarWidth: ScalableLength = 28
     static let menuBarContextBarHeight: ScalableLength = 4
+    /// The context sparkline after the bar (G6): its box, from no context at the bottom to the full window at the top,
+    /// and its line.
+    static let menuBarContextSparklineWidth: ScalableLength = 36
+    static let menuBarContextSparklineHeight: ScalableLength = 11
+    static let menuBarContextSparklineLineWidth: ScalableLength = 1.5
+    /// Between the near-the-window warning's glyph and its text (G6).
+    static let menuBarNearWindowGlyphGap: ScalableLength = 3
     /// Gap between a session row's title and its state line.
     static let menuBarRowLineGap: ScalableLength = 2
     /// The column of a row's leading mark (the sparkle with its "working" ring) and of a footer item's symbol.

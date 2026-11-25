@@ -19,6 +19,11 @@ struct MenuBarSessionRow: Sendable, Equatable, Identifiable {
     /// Context in use, from the tool's files (`MenuBarSessionRules.context`: no window when it is exceeded); `nil`
     /// when unknown.
     let context: AgentContextUsage?
+    /// The context over time as shares of the window, oldest first, ending at `context` (G6,
+    /// `MenuBarSessionRules.contextHistory`); empty when the window is unknown or there are too few points.
+    let contextHistory: [Double]
+    /// The context is past `Limits.agentContextNearWindowFraction` of a known window (G6): the row warns.
+    let isNearWindow: Bool
     /// The model id of the last turn ("claude-opus-5-5"); `nil` when unknown.
     let model: String?
     /// The tool the agent runs now ("Bash"), only while it works; never its input (DECISIONS 2026-11-21, D2).
@@ -44,6 +49,8 @@ struct MenuBarSessionRow: Sendable, Equatable, Identifiable {
         state = MenuBarSessionRules.state(of: tab, glyph: title.glyph, now: moment.instant)
         since = MenuBarSessionRules.since(of: tab, moment: moment)
         context = MenuBarSessionRules.context(tab.facts?.context)
+        contextHistory = MenuBarSessionRules.contextHistory(tab.contextSamples, current: context)
+        isNearWindow = MenuBarSessionRules.isNearWindow(context)
         model = tab.facts?.model
         runningTool = state.isWorking ? tab.facts?.currentTool : nil
     }

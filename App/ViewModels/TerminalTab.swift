@@ -63,6 +63,10 @@ final class TerminalTab: Identifiable {
     /// `+AgentFacts`); `nil` when unknown, not asked (the menu bar is off) or no agent runs. Observable, written only
     /// when it changes.
     private(set) var agentFacts: AgentSessionFacts?
+    /// The agent's context over time (G6, `AgentContextSampler`), memory only. Observable, written only when a sample
+    /// is added or the series starts over.
+    private(set) var contextSamples: [AgentContextSample] = []
+    @ObservationIgnored private var contextSampler = AgentContextSampler()
     /// The current session's last output (step 52, the menu bar's "working" fallback and row time). Not observed: it
     /// changes with every chunk, and the menu bar reads it when it draws.
     @ObservationIgnored var lastOutputAt: ContinuousClock.Instant?
@@ -214,6 +218,21 @@ final class TerminalTab: Identifiable {
         }
     }
 
+    /// Records one reading of the agent's context for the session `key` names (G6); `samples` is written only on a
+    /// change.
+    func noteContextSample(_ usage: AgentContextUsage?, key: AgentContextSeriesKey, now: ContinuousClock.Instant) {
+        if contextSampler.record(usage, key: key, now: now) {
+            contextSamples = contextSampler.samples
+        }
+    }
+
+    /// No agent session to follow: its context series is forgotten.
+    func forgetContextSamples() {
+        if contextSampler.reset() {
+            contextSamples = []
+        }
+    }
+
     /// A new session, or none: the state machine starts over and the agent's times and facts are forgotten.
     private func resetAgent() {
         agentTracker = TerminalAgentTracker(staleInterval: agentTracker.staleInterval)
@@ -225,6 +244,7 @@ final class TerminalTab: Identifiable {
         lastOutputAt = nil
         runningAgent = nil
         noteAgentFacts(nil)
+        forgetContextSamples()
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).

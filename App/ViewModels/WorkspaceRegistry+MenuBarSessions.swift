@@ -34,7 +34,8 @@ extension WorkspaceRegistry: MenuBarSessionSource {
                 tabID: tab.id, title: TerminalTabDisplayTitle.make(sessionTitle: tab.title, shellName: tab.shellName),
                 customName: tab.customName, sessionName: tab.claudeSessionName, agent: agent,
                 agentState: tab.agentState, bellMarked: tab.bell.isMarked, stateSince: tab.agentStateSince,
-                seenSince: tab.agentSeenSince, lastOutputAt: tab.lastOutputAt, facts: tab.agentFacts
+                seenSince: tab.agentSeenSince, lastOutputAt: tab.lastOutputAt, facts: tab.agentFacts,
+                contextSamples: tab.contextSamples
             )
         }
     }

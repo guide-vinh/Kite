@@ -76,6 +76,11 @@ enum MenuBarRowText {
         )
     }
 
+    /// The near-the-window warning beside a row's context (G6, with its glyph): "Near limit".
+    static func nearWindow(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        text("menuBar.context.nearWindow", bundle, locale)
+    }
+
     /// The model's short name ("Opus 5.5"), else the agent's name ("Codex").
     static func model(of row: MenuBarSessionRow, bundle: Bundle = .main, locale: Locale = .current) -> String {
         row.model.map(MenuBarModelName.short) ?? MenuBarSessionText.agentName(row.agent, bundle: bundle, locale: locale)

@@ -12,4 +12,12 @@ extension Limits {
     /// in the critical colour (`MenuBarContextLevel`).
     static let menuBarContextWarningFraction = 0.8
     static let menuBarContextCriticalFraction = 0.95
+    /// The most context samples kept per AI session, in memory (G6, `AgentContextSampler`): an hour of changes at one
+    /// per `Timing.agentContextSampleInterval`.
+    static let agentContextSampleCap = 120
+    /// The fewest points a row's context sparkline is drawn with (one point is no line).
+    static let agentContextSparklineMinPoints = 2
+    /// The share of the window from which a row warns that the session is near its window (G6, glyph and text,
+    /// `MenuBarNearWindowLabel`): where its context bar turns to the warning colour.
+    static let agentContextNearWindowFraction = menuBarContextWarningFraction
 }

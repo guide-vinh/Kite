@@ -3583,6 +3583,32 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `WorktreeCommandTests`, `WorktreeNamePromptTests`, `WorktreeSessionLauncherTests`,
   `WorktreeSheetHostedTests`, `WorktreeSheetLookTests`, `WorktreeStoryTests`, `KeymapPresetTableTests`.
 
+### FR-TERM-97 · An AI session row shows its context over time and warns near the window
+- **Statement:** Each probe round that reads an agent tab's facts (FR-TERM-89) shall also sample its context in use,
+  in memory only (`AgentContextSampler`, on the terminal panel's injected clock): at most one sample per
+  `Timing.agentContextSampleInterval`, an unchanged value not again, at most `Limits.agentContextSampleCap` samples
+  (the oldest dropped), only with a known and trusted window (FR-TERM-84: a window smaller than the tokens in use is
+  not). Another terminal session or agent process (pid and start time; a session resumed after a relaunch, FR-TERM-94)
+  starts a fresh series; a tab whose agent ended forgets it; while the facts are not read the series is kept. The
+  session row in the menu bar and on the sessions board (FR-TERM-91) shall show, after its context bar, a sparkline of
+  the samples ending at the current value (fixed scale: no context at the bottom, the full window at the top; at least
+  `Limits.agentContextSparklineMinPoints` points), and from `Limits.agentContextNearWindowFraction` of the window a
+  warning: a triangle glyph and "Near limit" (VI "Gần giới hạn") in the bar's level colour, never colour alone.
+  VoiceOver reads "context near the limit" in the row's label. When the usage or its window is unknown the row shows
+  neither, never a zero. No money or cost is shown anywhere. Light and dark; EN and VI.
+- **Rationale:** ADE roadmap G6: know when to `/compact` or restart before quality drops; no price table (it would be
+  hardcoded and stale).
+- **Acceptance:** (1) the sampler on a fake clock: interval, de-duplication, cap, unknown usage, a fresh series per
+  session and resume, reset; (2) the probe rounds feed it and forget it when the agent ends; (3) the row's points end
+  at the current value, too few points draw nothing, unknown usage shows nothing; (4) the warning from the named
+  threshold, its text and VoiceOver part EN and VI; (5) the renders of the board (Medium light, Extra Large dark);
+  (6) a live check with a long real session that nears its window.
+- **Source:** brief G6; `App/Models/AgentContextSampler.swift`, `App/Models/MenuBarSessionRules.swift`,
+  `App/Views/MenuBar/MenuBarContextSparkline.swift`, `App/Views/MenuBar/MenuBarNearWindowLabel.swift`.
+- **Verification hint:** `AppTests/AgentContextSamplerTests.swift`, `AppTests/MenuBarContextHistoryTests.swift`,
+  `AppTests/MenuBarAgentFactsTests.swift::roundsSampleTheContextOverTimeAndANewAgentStartsOver`,
+  `AppTests/Snapshots/SessionsBoardSnapshotTests.swift`; live check of (6) pending.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

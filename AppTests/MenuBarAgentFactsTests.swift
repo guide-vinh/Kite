@@ -119,6 +119,51 @@ struct MenuBarAgentFactsTests {
         fixture.close()
     }
 
+    /// G6: the probe rounds feed the tab's context series on the hooks' clock: one sample per interval at most, the
+    /// row's sparkline ends at the current value, and a new agent process (a resumed session) starts a fresh series.
+    @Test func roundsSampleTheContextOverTimeAndANewAgentStartsOver() async throws {
+        let (fixture, sessions) = try await opened()
+        let read = { (used: Int) in
+            reader.setFacts(
+                AgentSessionFacts(status: .idle, context: AgentContextUsage(usedTokens: used, windowTokens: 200_000)),
+                pid: 42
+            )
+        }
+        let tab = try #require(fixture.workspace(harbor)?.terminal.tabs.first)
+        read(40000)
+        await pollRound(fixture)
+        clock.now += .seconds(2)
+        read(60000)
+        await pollRound(fixture)
+        #expect(tab.contextSamples.map(\.usage.usedTokens) == [40000], "within the interval")
+        let project = try #require(fixture.workspaces.menuBarProjects.first)
+        let facts = try #require(project.agentTabs.first)
+        let row = MenuBarSessionRow(
+            project: project, tab: facts, moment: MenuBarMoment(instant: clock.now, date: clock.wall)
+        )
+        #expect(row.contextHistory == [0.2, 0.3], "the line ends at the current value")
+        clock.now += Timing.agentContextSampleInterval
+        await pollRound(fixture)
+        #expect(tab.contextSamples.map(\.usage.usedTokens) == [40000, 60000])
+        reader.setFacts(
+            AgentSessionFacts(status: .idle, context: AgentContextUsage(usedTokens: 10000, windowTokens: 200_000)),
+            pid: 77
+        )
+        sessions[0].agentProcessResult = AgentProcessIdentity(
+            pid: 77, startedAt: clock.wall.addingTimeInterval(-5), kind: .claude
+        )
+        clock.now += .seconds(2)
+        await pollRound(fixture)
+        #expect(tab.contextSamples.map(\.usage.usedTokens) == [10000], "a fresh series")
+        clock.wanted = false
+        await pollRound(fixture)
+        #expect(tab.contextSamples.count == 1, "kept while the facts are not read")
+        sessions[0].foregroundActivityResult = .idle
+        await pollRound(fixture)
+        #expect(tab.contextSamples.isEmpty, "the agent ended")
+        fixture.close()
+    }
+
     @Test func anEndedAgentForgetsItsFacts() async throws {
         let (fixture, sessions) = try await opened()
         reader.setFacts(AgentSessionFacts(status: .idle), pid: 42)

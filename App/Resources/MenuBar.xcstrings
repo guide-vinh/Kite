@@ -73,6 +73,24 @@
         }
       }
     },
+    "menuBar.context.accessibilityNearWindow" : {
+      "comment" : "VoiceOver part of an AI session row when the context is close to the model's window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "context near the limit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngữ cảnh gần giới hạn"
+          }
+        }
+      }
+    },
     "menuBar.context.accessibilityTokens" : {
       "comment" : "VoiceOver part of a menu bar AI session row when the window is unknown. %@: tokens used.",
       "extractionState" : "manual",
@@ -87,6 +105,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ngữ cảnh %@ token"
+          }
+        }
+      }
+    },
+    "menuBar.context.nearWindow" : {
+      "comment" : "AI session row (menu bar and sessions board): shown with a warning glyph when the context is close to the model's window, so the user can compact or restart.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Near limit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gần giới hạn"
           }
         }
       }

@@ -22,12 +22,15 @@ struct MenuBarTabFacts: Sendable, Equatable {
     let lastOutputAt: ContinuousClock.Instant?
     /// What the AI tool's own files say (`TerminalTab.agentFacts`, FR-TERM-89); `nil` when unknown.
     let facts: AgentSessionFacts?
+    /// The agent's context over time (`TerminalTab.contextSamples`, G6); empty when none was sampled.
+    let contextSamples: [AgentContextSample]
 
     init(
         tabID: UUID, title: String, customName: String? = nil, sessionName: String? = nil,
         agent: TerminalAgentKind, agentState: TerminalAgentState, bellMarked: Bool,
         stateSince: ContinuousClock.Instant?, seenSince: ContinuousClock.Instant?,
-        lastOutputAt: ContinuousClock.Instant? = nil, facts: AgentSessionFacts? = nil
+        lastOutputAt: ContinuousClock.Instant? = nil, facts: AgentSessionFacts? = nil,
+        contextSamples: [AgentContextSample] = []
     ) {
         self.tabID = tabID
         self.title = title
@@ -40,5 +43,6 @@ struct MenuBarTabFacts: Sendable, Equatable {
         self.seenSince = seenSince
         self.lastOutputAt = lastOutputAt
         self.facts = facts
+        self.contextSamples = contextSamples
     }
 }

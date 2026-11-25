@@ -2,7 +2,8 @@ import CoreKit
 import Foundation
 
 /// A menu bar session row's VoiceOver label (steps 51, 52): "Claude Code in harbor, fix the login, Needs you, 4 min,
-/// context 62%, 124k of 200k tokens, Opus 5.5, Waiting: permission, branch main". Parts that are unknown are left
+/// context 62%, 124k of 200k tokens[, context near the limit], Opus 5.5, Waiting: permission, branch main". Parts that
+/// are unknown are left
 /// out. Pure; `bundle` selects the table, `locale` formats the numbers.
 enum MenuBarRowAccessibility {
     private static let partSeparator = ", "
@@ -23,6 +24,7 @@ enum MenuBarRowAccessibility {
             lead,
             time,
             row.context.map { context($0, bundle: bundle, locale: locale) },
+            row.isNearWindow ? nearWindow(bundle: bundle, locale: locale) : nil,
             row.model.map(MenuBarModelName.short),
             MenuBarRowText.activity(of: row, bundle: bundle, locale: locale),
             row.branch.map { branch($0, bundle: bundle, locale: locale) },
@@ -45,6 +47,11 @@ enum MenuBarRowAccessibility {
             localized: "menuBar.context.accessibility", defaultValue: "context \(percent), \(used) of \(total) tokens",
             table: MenuBarSessionText.table, bundle: bundle, locale: locale
         )
+    }
+
+    /// "context near the limit" (G6).
+    static func nearWindow(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        MenuBarSessionText.text("menuBar.context.accessibilityNearWindow", bundle: bundle, locale: locale)
     }
 
     private static func branch(_ name: String, bundle: Bundle, locale: Locale) -> String {
