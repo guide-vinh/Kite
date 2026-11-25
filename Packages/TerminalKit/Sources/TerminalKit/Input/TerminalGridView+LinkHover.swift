@@ -48,15 +48,23 @@ extension TerminalGridView {
     }
 
     /// The link under the pointer while ⌘ is held and no button is pressed; nil otherwise. An agent tool path or a
-    /// bare path (step 50 X4b) counts only once `pathLinkVerifier` found it opens in the editor.
+    /// bare path (step 50 X4b) counts only once `pathLinkVerifier` found it opens in the editor; an image path (G11) once
+    /// `imagePathVerifier` found its file, underlined under the candidate that named it.
     func hoveredLinkTarget() -> TerminalLinkTarget? {
         guard linkHover.isCommandHeld, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
               !drawnRows.isEmpty,
               let target = TerminalLinkHit.link(at: textPosition(at: point, granularity: .word), in: engine.reader())
         else {
             pathLinkVerifier.reset()
+            imagePathVerifier.reset()
             return nil
         }
+        if let image = target.imagePath {
+            pathLinkVerifier.reset()
+            let shown = imagePathVerifier.shownCandidate(image, projectRoot: projectRoot, shellFolder: pathLinkFolder)
+            return shown.map { TerminalLinkTarget(imagePath: image, candidate: $0) }
+        }
+        imagePathVerifier.reset()
         guard let location = target.pathLocation, location.form.requiresProjectFile else {
             pathLinkVerifier.reset()
             return target

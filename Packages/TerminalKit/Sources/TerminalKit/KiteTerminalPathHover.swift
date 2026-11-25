@@ -11,11 +11,15 @@ import TerminalCore
 final class KiteTerminalPathHover: NSResponder {
     let underlineView = TerminalLinkUnderlineView(frame: .zero)
     let verifier = TerminalPathLinkVerifier()
+    /// G11: an image path is underlined once its file is found, under the candidate that named it.
+    let imageVerifier = TerminalImagePathVerifier()
     /// The session's project root and the shell's folder (set by `SwiftTermSession`).
     var projectRoot: String?
     var shellFolder: @MainActor () async -> URL? = { nil }
     /// The location underlined now; `nil` when none is.
     private(set) var hovered: TerminalPathLocation?
+    /// The image path candidate underlined now (G11); `nil` when none is.
+    private(set) var hoveredImage: TerminalImagePath.Candidate?
     private(set) var isCommandHeld = false
     private var pointer: CGPoint?
     private weak var view: KiteTerminalView?
@@ -30,6 +34,7 @@ final class KiteTerminalPathHover: NSResponder {
             owner: self, userInfo: nil
         ))
         verifier.onResult = { [weak self] in self?.refresh() }
+        imageVerifier.onResult = { [weak self] in self?.refresh() }
     }
 
     /// The view moved to `window` (or out of every window): the modifier monitor follows it.
@@ -76,25 +81,44 @@ final class KiteTerminalPathHover: NSResponder {
     /// Looks up the path under the pointer again (after a move, a modifier change, output or a scroll) and updates
     /// the underline and the cursor.
     func refresh() {
-        let location = candidate()
-        if location != nil {
+        let (isImage, image) = imageCandidate()
+        let location = isImage ? nil : candidate()
+        let ranges = image?.cellRanges ?? location?.cellRanges
+        if ranges != nil {
             NSCursor.pointingHand.set()
-        } else if hovered != nil, pointer != nil {
+        } else if hovered != nil || hoveredImage != nil, pointer != nil {
             NSCursor.iBeam.set()
         }
         hovered = location
+        hoveredImage = image
         underlineView.frame = view?.bounds ?? .zero
         underlineView.color = view?.nativeForegroundColor ?? .textColor
-        underlineView.show(location.map { view?.underlineRects(of: $0.cellRanges) ?? [] } ?? [])
+        underlineView.show(ranges.map { view?.underlineRects(of: $0) ?? [] } ?? [])
+    }
+
+    /// The cell under the pointer while ⌘ is held and no path press is under way.
+    private func hoveredCell() -> (column: Int, row: Int)? {
+        guard isCommandHeld, let view, view.pathLinkPress == nil, let pointer, view.bounds.contains(pointer) else {
+            return nil
+        }
+        return view.bufferCell(at: pointer)
+    }
+
+    /// Whether an image path is under the pointer (G11; it wins over the other path forms), and its candidate once
+    /// its file was found.
+    private func imageCandidate() -> (Bool, TerminalImagePath.Candidate?) {
+        guard let view, let cell = hoveredCell(), let image = view.imagePath(column: cell.column, row: cell.row) else {
+            imageVerifier.reset()
+            return (false, nil)
+        }
+        verifier.reset()
+        return (true, imageVerifier.shownCandidate(image, projectRoot: projectRoot, shellFolder: shellFolder))
     }
 
     /// The path under the pointer while ⌘ is held and no path press is under way, when it may be shown.
     private func candidate() -> TerminalPathLocation? {
-        guard isCommandHeld, let view, view.pathLinkPress == nil, let pointer, view.bounds.contains(pointer),
-              let cell = view.bufferCell(at: pointer), let location = view.pathLocation(
-                  column: cell.column,
-                  row: cell.row
-              )
+        guard let view, let cell = hoveredCell(),
+              let location = view.pathLocation(column: cell.column, row: cell.row)
         else {
             verifier.reset()
             return nil

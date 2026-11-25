@@ -12,17 +12,29 @@ public struct TerminalLinkTarget: Sendable, Equatable {
     /// The `path:line[:col]` for `.pathLocation` (then `uri` is its printed text, for the tooltip only); `nil`
     /// otherwise.
     public let pathLocation: TerminalPathLocation?
+    /// The image path for `.imagePath` (then `uri` is its first candidate, for the tooltip only); `nil` otherwise.
+    public let imagePath: TerminalImagePath?
 
     public init(
         uri: String,
         source: TerminalLinkSource,
         cellRanges: [Range<TerminalTextPosition>],
-        pathLocation: TerminalPathLocation? = nil
+        pathLocation: TerminalPathLocation? = nil,
+        imagePath: TerminalImagePath? = nil
     ) {
         self.uri = uri
         self.source = source
         self.cellRanges = cellRanges
         self.pathLocation = pathLocation
+        self.imagePath = imagePath
+    }
+
+    /// The target of a detected image path, underlining `candidate` (one of `imagePath`'s; the first by default).
+    public init(imagePath: TerminalImagePath, candidate: TerminalImagePath.Candidate? = nil) {
+        let shown = candidate ?? imagePath.candidates.first
+        self.init(
+            uri: shown?.path ?? "", source: .imagePath, cellRanges: shown?.cellRanges ?? [], imagePath: imagePath
+        )
     }
 
     /// The target of a detected `path:line[:col]`.

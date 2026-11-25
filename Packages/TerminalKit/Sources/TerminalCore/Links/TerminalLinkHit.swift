@@ -7,7 +7,8 @@ import Foundation
 ///   wraps, at most `TerminalLimits.maxLinkDetectionRows` rows each way from the hit. Cells elsewhere with the same
 ///   `id=` are not joined [design choice: only the run under the pointer is underlined].
 /// - Otherwise the URL `TerminalURLDetector` finds over the cell, if any; then the `path:line[:col]`
-///   `TerminalPathLocationDetector` finds (brief 49 P3), so OSC 8 and URLs win over a path on the same cells.
+///   `TerminalPathLocationDetector` finds (brief 49 P3), so OSC 8 and URLs win over a path on the same cells. An image
+///   path `TerminalImagePathDetector` finds (G11) comes before the `path:line[:col]` forms.
 /// - A wide tail hits its character; a column past the line's text (or wrap padding) has no detected URL.
 public enum TerminalLinkHit {
     /// The link at `position` in `reader`; `nil` when there is none or the position is outside the buffer.
@@ -23,7 +24,12 @@ public enum TerminalLinkHit {
         if let hit = urls.first(where: { covers($0.cellRanges, position) }) {
             return TerminalLinkTarget(uri: hit.uri, source: .detected, cellRanges: hit.cellRanges)
         }
-        let locations = TerminalPathLocationDetector.locations(around: position.line, in: reader)
+        let window = reader.linkDetectionWindow(around: position.line, maxRows: TerminalLimits.maxLinkDetectionRows)
+        let cells = window.flatMap { reader.textCells(ofLine: $0) }
+        if let image = TerminalImagePathDetector.path(at: position, in: cells) {
+            return TerminalLinkTarget(imagePath: image)
+        }
+        let locations = TerminalPathLocationDetector.locations(in: cells)
         return locations.first { covers($0.cellRanges, position) }.map(TerminalLinkTarget.init(pathLocation:))
     }
 

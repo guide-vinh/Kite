@@ -7,7 +7,7 @@ enum TerminalBlockStrings {
     static let keys = [
         "terminal.failureMark.tooltip", "terminal.contextMenu.copy", "terminal.contextMenu.paste",
         "terminal.contextMenu.selectLastOutput", "terminal.contextMenu.copyLastOutput",
-        "terminal.contextMenu.copyClean",
+        "terminal.contextMenu.copyClean", "terminal.contextMenu.openImage", "terminal.contextMenu.quickLook",
     ]
 
     /// The tooltip of a failed command's mark, e.g. "Exit status 1".
@@ -23,6 +23,16 @@ enum TerminalBlockStrings {
     /// Step 50 A11: Copy without box borders, agent markers and trailing spaces.
     static var copyClean: String {
         String(localized: "terminal.contextMenu.copyClean", defaultValue: "Copy Clean", bundle: .module)
+    }
+
+    /// G11: on a printed image path, shows it in Kite's image viewer.
+    static var openImage: String {
+        String(localized: "terminal.contextMenu.openImage", defaultValue: "Open Image", bundle: .module)
+    }
+
+    /// G11: on a printed image path, shows it in the system Quick Look panel.
+    static var quickLook: String {
+        String(localized: "terminal.contextMenu.quickLook", defaultValue: "Quick Look", bundle: .module)
     }
 
     static var paste: String {

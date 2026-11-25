@@ -73,6 +73,24 @@
         }
       }
     },
+    "terminal.contextMenu.openImage" : {
+      "comment" : "Terminal context menu, on a printed image path: shows the image in Kite's image viewer beside the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Image"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở ảnh"
+          }
+        }
+      }
+    },
     "terminal.contextMenu.paste" : {
       "comment" : "Terminal context menu: pastes the clipboard's text.",
       "extractionState" : "manual",
@@ -87,6 +105,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dán"
+          }
+        }
+      }
+    },
+    "terminal.contextMenu.quickLook" : {
+      "comment" : "Terminal context menu, on a printed image path: shows the image in the system Quick Look panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem nhanh"
           }
         }
       }

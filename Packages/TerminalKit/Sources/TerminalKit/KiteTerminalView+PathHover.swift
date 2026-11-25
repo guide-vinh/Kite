@@ -7,7 +7,7 @@ import TerminalCore
 extension KiteTerminalView {
     /// Looks up the hovered path again after output, a scroll or a resize, while ⌘ is held.
     func refreshPathHover() {
-        guard pathHover.isCommandHeld || pathHover.hovered != nil else {
+        guard pathHover.isCommandHeld || pathHover.hovered != nil || pathHover.hoveredImage != nil else {
             return
         }
         pathHover.refresh()

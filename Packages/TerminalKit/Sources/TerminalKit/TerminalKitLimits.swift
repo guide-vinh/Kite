@@ -56,4 +56,9 @@ public enum TerminalKitLimits {
     /// Lines of the old view a scrollback page key keeps in view (KX-03, both engines): one line, so reading goes on
     /// from the line last seen at the other edge, as in `less` and the editors' page keys.
     static let scrollbackPageOverlapLines = 1
+    /// Most image paths of one tab's output `TerminalPrintedImages` checks on disk (G11): the newest ones. Each costs
+    /// a few `stat` calls off the main actor; an agent prints tens of renders per task, not thousands.
+    static let maxPrintedImagePaths = 2000
+    /// Most images the viewer steps through for one tab (G11): the newest printed.
+    static let maxPrintedImages = 500
 }
