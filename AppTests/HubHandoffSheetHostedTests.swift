@@ -111,8 +111,15 @@ struct HubHandoffSheetHostedTests {
         #expect(await Poll.until { host.fixture.workspaces.isEmpty })
     }
 
-    @Test func bothButtonsAreExposedAndTheLineAndFileShow() async throws {
+    /// One window, two openings (fewer hosted windows per test process): nothing opens the sheet but the trigger; its
+    /// buttons and the exact line show; Esc, then Cancel's accessibility press close it, write and type nothing, and
+    /// give the keyboard back to the terminal.
+    @Test func onlyTheTriggerOpensItAndEscOrCancelWriteNothing() async throws {
         let host = try await host()
+        host.handoff.refreshHubFolder()
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        #expect(host.window.attachedSheet == nil, "only the user's trigger opens it")
+        #expect(host.window.firstResponder === host.terminal, "no focus steal")
         let sheet = try await openSheet(host)
         #expect(await host.sheetHost.button(HubHandoffText.cancel(), in: sheet) != nil, "Cancel is exposed")
         #expect(await host.sheetHost.button(HubHandoffText.send(), in: sheet) != nil, "Save and Type Line is exposed")
@@ -123,31 +130,17 @@ struct HubHandoffSheetHostedTests {
             await host.sheetHost.containsText(HubHandoffText.explanation(), in: sheet),
             "it says Return is not pressed"
         )
-        host.handoff.cancel()
-        #expect(await Poll.until { host.window.attachedSheet == nil })
-        await close(host)
-    }
-
-    @Test func escClosesWritesNothingAndGivesTheKeyboardBack() async throws {
-        let host = try await host()
-        let sheet = try await openSheet(host)
         try await host.sheetHost.press(Self.escape, in: sheet)
         #expect(await Poll.until { host.window.attachedSheet == nil }, "Esc closed the sheet")
         #expect(host.handoff.draft == nil)
+        #expect(await Poll.until { host.window.firstResponder === host.terminal }, "back to the terminal")
+        let again = try await openSheet(host)
+        let cancel = try #require(await host.sheetHost.button(HubHandoffText.cancel(), in: again))
+        host.sheetHost.pressAccessibly(cancel)
+        #expect(await Poll.until { host.window.attachedSheet == nil }, "the press on Cancel closed the sheet")
         #expect(host.writer.written.isEmpty, "nothing was written")
         #expect(host.typed.lines.isEmpty, "nothing was typed")
         #expect(await Poll.until { host.window.firstResponder === host.terminal }, "back to the terminal")
-        await close(host)
-    }
-
-    @Test func pressingCancelWritesNothing() async throws {
-        let host = try await host()
-        let sheet = try await openSheet(host)
-        let cancel = try #require(await host.sheetHost.button(HubHandoffText.cancel(), in: sheet))
-        host.sheetHost.pressAccessibly(cancel)
-        #expect(await Poll.until { host.window.attachedSheet == nil })
-        #expect(host.writer.written.isEmpty)
-        #expect(host.typed.lines.isEmpty)
         await close(host)
     }
 
@@ -163,15 +156,6 @@ struct HubHandoffSheetHostedTests {
         #expect(await Poll.until { host.typed.lines == [draft.line] }, "\(host.typed.lines)")
         #expect(host.writer.written.keys.map(\.self) == [draft.file])
         #expect(host.writer.written[draft.file]?.contains("- Waiting for: input") == true)
-        await close(host)
-    }
-
-    @Test func boardChangesNeverOpenTheSheet() async throws {
-        let host = try await host()
-        host.handoff.refreshHubFolder()
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
-        #expect(host.window.attachedSheet == nil, "only the user's trigger opens it")
-        #expect(host.window.firstResponder === host.terminal, "no focus steal")
         await close(host)
     }
 
