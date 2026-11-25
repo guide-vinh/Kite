@@ -32,6 +32,7 @@ enum SoakReport {
                 ("restore-text-kib", format(Double(stream.restoreTextBytes) / bytesPerKibibyte)),
                 ("restore-file-kib", format(Double(stream.restoreFileBytes) / bytesPerKibibyte)),
                 ("restore-build-ms", format(TermPerfReport.milliseconds(stream.restoreBuild))),
+                ("longest-frame-ms", format(TermPerfReport.milliseconds(stream.longestFrame))),
             ])
         }
     }

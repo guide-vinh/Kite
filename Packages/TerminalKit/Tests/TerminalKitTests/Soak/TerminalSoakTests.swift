@@ -75,17 +75,20 @@ struct TerminalSoakTests {
 
     private static func sample(_ run: Run) async throws -> SoakSample {
         let elapsed = clock.now - run.origin
+        let footprint = TermPerfFootprint.bytes() ?? 0
+        let gaps = run.gaps.takeInterval()
+        let frames = run.frames.takeInterval()
         var streams: [SoakSample.Stream] = []
         for index in run.hosts.indices {
-            try await streams.append(stream(run, index))
+            let longest = frames.longestFrames.indices.contains(index) ? frames.longestFrames[index] : .zero
+            try await streams.append(stream(run, index, longestFrame: longest))
         }
-        return SoakSample(
-            elapsed: elapsed, footprintBytes: TermPerfFootprint.bytes() ?? 0, gaps: run.gaps.takeInterval(),
-            frames: run.frames.takeInterval(), streams: streams
-        )
+        return SoakSample(elapsed: elapsed, footprintBytes: footprint, gaps: gaps, frames: frames, streams: streams)
     }
 
-    private static func stream(_ run: Run, _ index: Int) async throws -> SoakSample.Stream {
+    private static func stream(
+        _ run: Run, _ index: Int, longestFrame: Duration
+    ) async throws -> SoakSample.Stream {
         let session = run.hosts[index].session
         let start = clock.now
         let text = await session.scrollbackText(
@@ -105,7 +108,7 @@ struct TerminalSoakTests {
             kind: run.feeders[index].kind, fedBytes: run.feeders[index].counters.bytes,
             scrollbackLines: scrollback.0, scrollbackLineCap: scrollback.1, scrollbackBytes: scrollback.2,
             scrollbackByteCap: scrollback.3, restoreTextBytes: text.utf8.count, restoreFileBytes: fileBytes,
-            restoreBuild: build
+            restoreBuild: build, longestFrame: longestFrame
         )
     }
 

@@ -10,6 +10,8 @@ final class SoakFrameDriver {
     struct Interval {
         var frames = 0
         var longestTick: Duration = .zero
+        /// The longest `presentFrame` of each host, in the hosts' order.
+        var longestFrames: [Duration] = []
     }
 
     private let hosts: [TermPerfSessionHost]
@@ -21,6 +23,7 @@ final class SoakFrameDriver {
 
     init(hosts: [TermPerfSessionHost]) {
         self.hosts = hosts
+        interval.longestFrames = hosts.map { _ in .zero }
     }
 
     func start() {
@@ -40,15 +43,20 @@ final class SoakFrameDriver {
     }
 
     func takeInterval() -> Interval {
-        defer { interval = Interval() }
+        defer { interval = Interval(longestFrames: hosts.map { _ in .zero }) }
         return interval
     }
 
     private func tick() {
         let start = clock.now
-        for host in hosts where host.presentFrame() {
+        for (index, host) in hosts.enumerated() {
+            let frameStart = clock.now
+            guard host.presentFrame() else {
+                continue
+            }
             interval.frames += 1
             totalFrames += 1
+            interval.longestFrames[index] = max(interval.longestFrames[index], clock.now - frameStart)
         }
         let tick = clock.now - start
         interval.longestTick = max(interval.longestTick, tick)

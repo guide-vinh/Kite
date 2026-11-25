@@ -15,6 +15,8 @@ struct SoakSample {
         var restoreFileBytes: Int
         /// From the call to `scrollbackText` to its text, on the main actor's clock.
         var restoreBuild: Duration
+        /// The longest frame this session's view took and drew since the previous reading.
+        var longestFrame: Duration
     }
 
     var elapsed: Duration
