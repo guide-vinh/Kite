@@ -38,4 +38,16 @@ public enum GitKitTiming {
     /// `git diff-tree -r --name-status --find-renames` between two snapshot trees; rename detection compares the
     /// added and deleted blobs.
     public static let sessionDiffTreeTimeout: Duration = .seconds(30)
+    /// `git worktree list`: reads the worktree records in the common git folder, metadata only.
+    public static let worktreeListTimeout: Duration = .seconds(10)
+    /// `git worktree add`: a full checkout of the start commit into an empty folder (every file of the project, not
+    /// only the ones that differ, as for `switchTimeout`), smudge filters such as LFS, and the post-checkout hook. A
+    /// very large repository on a slow disk can take minutes, so it gets the commit budget, not the switch one.
+    public static let worktreeAddTimeout: Duration = .seconds(300)
+    /// `git worktree remove`: checks the worktree is clean (a status walk), then deletes every file of the folder.
+    public static let worktreeRemoveTimeout: Duration = .seconds(120)
+    /// `git config --get` / `git config <key> <value>`: one config file read or rewritten.
+    public static let configTimeout: Duration = .seconds(10)
+    /// `git rev-list --count <base>..<head>`: walks the commits not in the base; long-lived branches have thousands.
+    public static let revListCountTimeout: Duration = .seconds(30)
 }

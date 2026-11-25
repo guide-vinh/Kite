@@ -1,6 +1,227 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "git.branchName.atBrace" : {
+      "comment" : "The new branch name contains @ followed by {.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name cannot contain “@{”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được chứa “@{”."
+          }
+        }
+      }
+    },
+    "git.branchName.branchExists %@" : {
+      "comment" : "A branch with this name (ignoring case) exists. The argument is that branch's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch named “%@” already exists."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã có nhánh tên “%@”."
+          }
+        }
+      }
+    },
+    "git.branchName.branchPathConflict %@" : {
+      "comment" : "The new name and an existing branch would be a file and a folder of the same name (like a and a/b). The argument is the existing branch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name conflicts with the branch “%@”: one branch name cannot be a folder of another."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên này xung đột với nhánh “%@”: tên một nhánh không được là thư mục của nhánh khác."
+          }
+        }
+      }
+    },
+    "git.branchName.componentEndsWithLock" : {
+      "comment" : "A part of the new branch name between slashes ends with .lock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No part of a branch name between slashes can end with “.lock”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không phần nào giữa các dấu “/” của tên nhánh được kết thúc bằng “.lock”."
+          }
+        }
+      }
+    },
+    "git.branchName.componentStartsWithDot" : {
+      "comment" : "A part of the new branch name between slashes starts with a dot.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No part of a branch name between slashes can start with “.”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không phần nào giữa các dấu “/” của tên nhánh được bắt đầu bằng “.”."
+          }
+        }
+      }
+    },
+    "git.branchName.doubleDot" : {
+      "comment" : "The new branch name contains two dots in a row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name cannot contain “..”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được chứa “..”."
+          }
+        }
+      }
+    },
+    "git.branchName.empty" : {
+      "comment" : "The name for a new branch is empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a branch name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy nhập tên nhánh."
+          }
+        }
+      }
+    },
+    "git.branchName.emptyComponent" : {
+      "comment" : "The new branch name starts or ends with a slash, or has two slashes in a row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name cannot start or end with “/” or contain “//”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được bắt đầu hay kết thúc bằng “/”, hoặc chứa “//”."
+          }
+        }
+      }
+    },
+    "git.branchName.endsWithDot" : {
+      "comment" : "The new branch name ends with a dot.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name cannot end with “.”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được kết thúc bằng “.”."
+          }
+        }
+      }
+    },
+    "git.branchName.folderExists %@" : {
+      "comment" : "The folder for the new worktree already exists. The argument is the folder name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder named “%@” already exists in the worktrees folder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục worktree đã có một thư mục tên “%@”."
+          }
+        }
+      }
+    },
+    "git.branchName.forbiddenCharacter" : {
+      "comment" : "The new branch name has a character git does not allow in branch names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name cannot contain spaces, control characters or any of ~ ^ : ? * [ \\."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được chứa dấu cách, ký tự điều khiển hay các ký tự ~ ^ : ? * [ \\."
+          }
+        }
+      }
+    },
+    "git.branchName.reservedName" : {
+      "comment" : "The new branch name is HEAD or @, which git uses for the current commit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“HEAD” and “@” are reserved by git and cannot be branch names."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“HEAD” và “@” là tên git dành riêng, không dùng làm tên nhánh được."
+          }
+        }
+      }
+    },
+    "git.branchName.startsWithDash" : {
+      "comment" : "The new branch name starts with a dash.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name cannot start with “-”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được bắt đầu bằng “-”."
+          }
+        }
+      }
+    },
     "git.error.branchAlreadyExists %@" : {
       "comment" : "A new branch cannot be created because one with that name exists. The argument is the branch name.",
       "localizations" : {
@@ -31,6 +252,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không tìm thấy nhánh “%@”."
+          }
+        }
+      }
+    },
+    "git.error.cannotRemoveMainWorktree" : {
+      "comment" : "The main worktree of a repository is never removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The main worktree cannot be removed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể xóa worktree chính."
           }
         }
       }
@@ -286,6 +524,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không thể chuyển tên tệp này cho git vì nó không phải UTF-8 hợp lệ."
+          }
+        }
+      }
+    },
+    "git.error.worktreeAddFailed" : {
+      "comment" : "git worktree add failed. Git's output is shown separately.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating the worktree failed. See git's output for details."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo worktree thất bại. Xem kết quả của git để biết chi tiết."
+          }
+        }
+      }
+    },
+    "git.error.worktreeBaseNotRecorded" : {
+      "comment" : "The worktree exists, but the branch it started from could not be saved in the repository config.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The worktree was created, but Kite could not record its base branch. The main branch is used instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạo worktree nhưng Kite không thể ghi lại nhánh gốc của nó. Nhánh chính sẽ được dùng thay thế."
+          }
+        }
+      }
+    },
+    "git.error.worktreeFolderCreationFailed" : {
+      "comment" : "The folder that holds new worktrees could not be created.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not create the folder for the new worktree."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không thể tạo thư mục cho worktree mới."
+          }
+        }
+      }
+    },
+    "git.error.worktreeInSubmodule" : {
+      "comment" : "A worktree was requested for a submodule, which Kite does not support.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktrees cannot be added to a submodule. Open the main project instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể thêm worktree cho một submodule. Hãy mở dự án chính."
+          }
+        }
+      }
+    },
+    "git.error.worktreeLocked" : {
+      "comment" : "The worktree is locked with git worktree lock and is not removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This worktree is locked. Unlock it with git first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree này đang bị khóa. Hãy mở khóa bằng git trước."
+          }
+        }
+      }
+    },
+    "git.error.worktreeLocked.reason %@" : {
+      "comment" : "The worktree is locked with git worktree lock and is not removed. The argument is the lock reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This worktree is locked (“%@”). Unlock it with git first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree này đang bị khóa (“%@”). Hãy mở khóa bằng git trước."
+          }
+        }
+      }
+    },
+    "git.error.worktreeNotFound" : {
+      "comment" : "The folder is not a worktree of the repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is not a worktree of the repository."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục này không phải là worktree của repository."
+          }
+        }
+      }
+    },
+    "git.error.worktreeNotRemovable" : {
+      "comment" : "Removal was refused because the worktree has uncommitted files or commits its base branch does not have.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This worktree has uncommitted files or commits that are not in its base branch, so it was not removed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree này có tệp chưa commit hoặc commit chưa có trong nhánh gốc nên chưa được xóa."
+          }
+        }
+      }
+    },
+    "git.error.worktreePathExists %@" : {
+      "comment" : "The folder for the new worktree already exists. The argument is the folder path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder “%@” already exists. Choose another branch name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục “%@” đã tồn tại. Hãy chọn tên nhánh khác."
+          }
+        }
+      }
+    },
+    "git.error.worktreeRemoveFailed" : {
+      "comment" : "git worktree remove failed. Git's output is shown separately.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing the worktree failed. See git's output for details."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa worktree thất bại. Xem kết quả của git để biết chi tiết."
           }
         }
       }

@@ -27,6 +27,9 @@ public enum GitKitLimits {
     /// Bytes of `git switch` stdout + stderr kept in `GitError.switchFailed(output:)`: as for a commit, because a
     /// post-checkout hook's report may be just as long.
     public static let switchOutputMaxBytes = 64 * 1024
+    /// Bytes of `git worktree add` / `remove` stdout + stderr kept in `.worktreeAddFailed` / `.worktreeRemoveFailed`:
+    /// as for a switch (`add` runs the same checkout and post-checkout hook).
+    public static let worktreeOutputMaxBytes = 64 * 1024
     /// Paths per `git clean -f -- <paths>` process; keeps each process short.
     public static let cleanMaxPathsPerBatch = 1000
     /// Argument bytes per `git clean` process, counted as `utf8.count + 1` per path (`ArgumentBatcher.byteCost`, the

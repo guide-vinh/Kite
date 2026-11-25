@@ -40,13 +40,34 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
     case snapshotTooLarge(fileCount: Int, totalBytes: Int64)
     /// The private temporary index for a session snapshot could not be created or seeded.
     case snapshotStorageFailed
+    /// A worktree cannot be added to a submodule: its sibling folder would sit inside the superproject's worktree.
+    case worktreeInSubmodule
+    /// The folder a new worktree would use exists already. `path`: that folder, for display.
+    case worktreePathExists(path: String)
+    /// The folder is not one of the repository's worktrees.
+    case worktreeNotFound
+    /// A locked worktree is never removed (Kite never unlocks). `reason` as given to `git worktree lock --reason`.
+    case worktreeLocked(reason: String?)
+    /// Removal needs the user's second confirmation: uncommitted files or commits its base branch does not have.
+    case worktreeNotRemovable(changedFileCount: Int, unmergedCommitCount: Int)
+    case cannotRemoveMainWorktree
+    /// The folder that holds new worktrees could not be created.
+    case worktreeFolderCreationFailed
+    /// `git worktree add` failed. `output`: git's stdout + stderr (lossy UTF-8, capped), NOT part of
+    /// `errorDescription`, never parsed, never logged.
+    case worktreeAddFailed(output: String)
+    /// `git worktree remove` failed. `output` as for `worktreeAddFailed`.
+    case worktreeRemoveFailed(output: String)
+    /// The worktree was created, but its base branch could not be recorded; the main worktree's branch is used.
+    case worktreeBaseNotRecorded
 
     public var errorDescription: String? {
         localizedMessage(bundle: .module)
     }
 
     /// The user-facing message looked up in `bundle`; tests pass a single-language `.lproj` bundle. `parseFailed`'s
-    /// `detail` and the `output` of `commitFailed` and `switchFailed` are deliberately not part of the message.
+    /// `detail` and the `output` of `commitFailed`, `switchFailed` and the worktree failures are deliberately not
+    /// part of the message.
     /// `processFailed` uses the wrapped `ProcessError`'s own (already localized) message.
     func localizedMessage(bundle: Bundle) -> String {
         switch self {
@@ -97,10 +118,8 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
             String(localized: "git.error.snapshotTooLarge \(fileCount)", table: "GitErrors", bundle: bundle)
         case .snapshotStorageFailed:
             String(localized: "git.error.snapshotStorageFailed", table: "GitErrors", bundle: bundle)
-        case .notARepository, .parseFailed, .commandFailed, .gitNotFound, .processFailed:
-            // Unreachable: `localizedMessage(bundle:)` handles these before calling here. Reuse the parse message
-            // rather than trapping.
-            String(localized: "git.error.parseFailed", table: "GitErrors", bundle: bundle)
+        default:
+            worktreeMessage(bundle: bundle)
         }
     }
 }

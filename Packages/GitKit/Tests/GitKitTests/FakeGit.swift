@@ -79,6 +79,13 @@ enum FakeGit {
         )
     }
 
+    static func worktreeService(_ runner: FakeProcessRunner) -> CLIGitWorktreeService {
+        CLIGitWorktreeService(
+            runner: runner, locator: FakeExecutableLocator(location: executable),
+            environment: environment, loggerFactory: loggerFactory
+        )
+    }
+
     static func commitService(_ runner: FakeProcessRunner) -> CLIGitCommitService {
         CLIGitCommitService(
             runner: runner, locator: FakeExecutableLocator(location: executable),

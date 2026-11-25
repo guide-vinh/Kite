@@ -94,6 +94,13 @@ struct GitTestSandbox {
         directory.appendingPathComponent("snapshot-temp", isDirectory: true)
     }
 
+    func makeWorktreeService() -> CLIGitWorktreeService {
+        CLIGitWorktreeService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem)
+        )
+    }
+
     func makeIndexService() -> CLIGitIndexService {
         CLIGitIndexService(
             runner: runner, locator: PathExecutableLocator(), environment: environment,
@@ -138,6 +145,14 @@ struct GitTestSandbox {
         let stderr = String(decoding: result.standardError, as: UTF8.self)
         try #require(result.status == .exited(expectExit), "git \(arguments.joined(separator: " ")): \(stderr)")
         return result
+    }
+
+    /// Runs git with the sandbox environment and returns the result whatever the exit code.
+    func gitResult(_ arguments: [String], in folder: URL) async throws -> ProcessResult {
+        try await runner.run(
+            executable: git, arguments: arguments, environment: environment.variables, currentDirectory: folder,
+            timeout: Self.setupTimeout
+        )
     }
 
     /// `git init -b main` in a new folder; with `commit`, also commits `README.md`.
