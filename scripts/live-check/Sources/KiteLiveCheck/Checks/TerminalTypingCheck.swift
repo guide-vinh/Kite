@@ -10,32 +10,38 @@ import LiveCheckCore
 /// The Vietnamese part is the catalog's manual part: OpenKey Telex is a global event tap, and key events posted to the
 /// copy's PID
 /// bypass it, so no Telex composition can be produced, and the fast typing here is not Telex's fast typing either.
-/// The switch is put back as it was, the projects closed.
+/// The switch is put back as it was, the projects closed. With `--engine` both G and H use the forced engine (the
+/// switch set to it, and put back to it, not to the state before); the outcome notes it.
 struct TerminalTypingCheck: Check {
     let id: String
     let usesKiteEngine: Bool
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let driver = TerminalDriver(context: context)
+        let forced = context.forcedEngine
+        let kite = forced?.isKite ?? usesKiteEngine
         var initial: Bool?
         return try await driver.session(cleanup: {
-            guard let initial else { return }
-            await driver.logging("putting the engine switch back") { try await setEngine(initial, driver) }
+            guard let back = forced?.isKite ?? initial else { return }
+            await driver.logging("putting the engine switch back") { try await setEngine(back, driver) }
         }, { verdict in
             try await driver.open(FixtureContents.inSyncRepo)
-            initial = try await setEngine(usesKiteEngine, driver)
-            verdict.note("engine switch \(initial == true ? "on" : "off") → \(usesKiteEngine ? "on" : "off")")
+            initial = try await setEngine(kite, driver)
+            verdict.note("engine switch \(initial == true ? "on" : "off") → \(kite ? "on" : "off")")
+            if let forced {
+                verdict.note("engine forced to \(forced.rawValue) by --engine (not this check's own)")
+            }
             try await driver.newTab()
             let window = try driver.window()
             let hasKiteText = try await Waiter.until(timeout: Timing.terminalUIWait) {
                 driver.workspace.terminal(in: window) != nil
             }
             verdict.require(
-                hasKiteText == usesKiteEngine,
-                "the new tab uses the \(usesKiteEngine ? "Kite" : "SwiftTerm") engine",
+                hasKiteText == kite,
+                "the new tab uses the \(kite ? "Kite" : "SwiftTerm") engine",
                 seen: hasKiteText ? "a Kite terminal text area" : "no Kite text area"
             )
-            if usesKiteEngine {
+            if kite {
                 try await driver.workspace.focusTerminal()
             } else {
                 try await driver.clickIntoTerminal(window)

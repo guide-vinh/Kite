@@ -38,7 +38,8 @@ struct Dispatcher {
         case .cleanup:
             try await CopyCleaner(paths: paths, tools: tools, console: console).clean()
         case .dryRun:
-            return try await DryRun(paths: paths, tools: tools, console: console).execute(app: sourceApp())
+            let dryRun = DryRun(paths: paths, tools: tools, console: console, engine: command.engine)
+            return try await dryRun.execute(app: sourceApp())
         case .run:
             let run = LiveRun(command: command, paths: paths, tools: tools, console: console, catalog: catalog)
             return try await run.execute(app: sourceApp(), lockOwner: command.lockOwner ?? "")

@@ -2,7 +2,8 @@ import Foundation
 import LiveCheckCore
 
 /// `dry-run`: prepare (Sparkle keys of the copy's plist read back off) + updater-off (the copy's preferences domain
-/// seeded as before every launch and read back off, `CopyUpdaterSeeder`) + fixtures + guard-selftest + cleanup, with a
+/// seeded as before every launch and read back off, `CopyUpdaterSeeder`) + engine (only with `--engine`:
+/// `CopyEngineSeeder`, as before every launch) + fixtures + guard-selftest + cleanup, with a
 /// summary. Launches nothing and sends no input.
 /// Cleanup runs even when an earlier step failed.
 @MainActor
@@ -10,6 +11,8 @@ struct DryRun {
     let paths: AgentPaths
     let tools: ToolBox
     let console: Console
+    /// `--engine`: also forced into the copy's domain and read back, as before every launch of a run.
+    var engine: TerminalEngine?
 
     func execute(app source: URL) async -> RunExitStatus {
         var results: [(String, String?)] = []
@@ -22,6 +25,11 @@ struct DryRun {
             let reading = try await seeder.requireOff()
             console.line("updater-off: Sparkle off in the copy (\(reading.summary))")
         })
+        if let engine {
+            await results.append(step("engine") {
+                try await CopyEngineSeeder(paths: paths, tools: tools, console: console).force(engine)
+            })
+        }
         await results.append(step("fixtures") {
             try await FixtureBuilder(paths: paths, tools: tools, console: console).build()
         })

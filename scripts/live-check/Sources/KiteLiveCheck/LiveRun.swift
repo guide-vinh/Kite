@@ -86,12 +86,12 @@ struct LiveRun {
     }
 
     private func loop(evidence: EvidenceStore) async throws -> RunSummary {
-        let pid = try await CopyLauncher(paths: paths, tools: tools, console: console)
+        let pid = try await CopyLauncher(paths: paths, tools: tools, console: console, engine: command.engine)
             .launch(appearance: command.appearance)
         let gate = InputGate(pid: pid, identity: paths.identity, console: console)
         let context = CheckContext(
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
-            appearance: command.appearance
+            appearance: command.appearance, forcedEngine: command.engine
         )
         let regainer = FocusRegainer(gate: gate, console: console)
         let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context, regainer: regainer)
@@ -200,6 +200,13 @@ struct LiveRun {
         }
     }
 
+    /// The results.md header line of the terminal engine.
+    private var engineLine: String {
+        guard let engine = command.engine else { return "terminal engine: not forced (each check sets its own)" }
+        return "terminal engine: \(engine.rawValue) (forced: \(TerminalEngine.key) = \(engine.storedJSON) in "
+            + "\(paths.identity.bundleID) before every launch)"
+    }
+
     private func writeResults(
         _ summary: RunSummary,
         evidence: EvidenceStore,
@@ -208,7 +215,7 @@ struct LiveRun {
     ) {
         let header = [
             "app: \(command.app ?? "-")", "copy: \(paths.identity.bundleID)",
-            "appearance: \(command.appearance.rawValue)", "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
+            "appearance: \(command.appearance.rawValue)", engineLine, "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
         ]
         do {
             try evidence.writeResults(summary, header: header, exitStatus: exitStatus)

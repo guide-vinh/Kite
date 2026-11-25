@@ -15,6 +15,8 @@ final class CheckContext {
     let evidence: EvidenceStore
     /// The appearance of the current launch (changed by `relaunch(appearance:)`).
     private(set) var appearance: Appearance
+    /// `--engine`: the terminal engine forced for the whole run (`nil` = each check sets its own).
+    let forcedEngine: TerminalEngine?
     /// The check being run (set by the runner), for screenshot names.
     var currentCheckID = ""
 
@@ -25,7 +27,8 @@ final class CheckContext {
         tools: ToolBox,
         console: Console,
         evidence: EvidenceStore,
-        appearance: Appearance
+        appearance: Appearance,
+        forcedEngine: TerminalEngine? = nil
     ) {
         self.pid = pid
         identity = paths.identity
@@ -35,6 +38,7 @@ final class CheckContext {
         self.console = console
         self.evidence = evidence
         self.appearance = appearance
+        self.forcedEngine = forcedEngine
     }
 
     /// The copy's AX application element (read-only; act through `gate`).
@@ -72,7 +76,7 @@ final class CheckContext {
     // MARK: Relaunch hook (R, V1.restore, appearance changes)
 
     private var launcher: CopyLauncher {
-        CopyLauncher(paths: paths, tools: tools, console: console)
+        CopyLauncher(paths: paths, tools: tools, console: console, engine: forcedEngine)
     }
 
     /// Quits the copy normally (`terminate()`, so it saves its state), waits, and force-quits only if it does not

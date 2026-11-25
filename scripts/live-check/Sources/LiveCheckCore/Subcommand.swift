@@ -14,10 +14,11 @@ public enum Subcommand: String, Sendable, CaseIterable {
     /// Options this subcommand accepts (`--help` is accepted everywhere).
     public var allowedOptions: Set<String> {
         switch self {
-        case .prepare, .dryRun: ["--app", "--root"]
+        case .prepare: ["--app", "--root"]
+        case .dryRun: ["--app", "--root", "--engine"]
         case .fixtures, .cleanup: ["--root"]
         case .guardSelftest, .help: []
-        case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--round", "--appearance"]
+        case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--round", "--appearance", "--engine"]
         case .explore: ["--app", "--root", "--owner", "--open", "--default", "--out"]
         }
     }

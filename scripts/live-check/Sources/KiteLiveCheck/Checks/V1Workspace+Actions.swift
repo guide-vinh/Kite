@@ -105,15 +105,21 @@ extension V1Workspace {
 
     // MARK: Engine setting (the copy's own domain only)
 
-    /// New terminal tabs use the Kite engine (its text is readable by AX; SwiftTerm's view exposes none).
+    /// New terminal tabs use the Kite engine (its text is readable by AX; SwiftTerm's view exposes none). With
+    /// `--engine`, the forced engine instead (a forced SwiftTerm leaves the Kite-text checks without text).
     func useKiteEngine() async throws {
-        let value = try DefaultsValue.parse("json:\(V1Labels.kiteEngineJSON)")
-        try await defaults(DefaultsEntry(key: V1Labels.engineKey, value: value).writeArguments(domain: domain))
+        let engine = context.forcedEngine ?? .kite
+        try await defaults(engine.defaultsEntry.writeArguments(domain: domain))
     }
 
-    /// Back to the app's default engine for new tabs (running tabs keep theirs).
+    /// Back to the app's default engine for new tabs (running tabs keep theirs). With `--engine`, back to the forced
+    /// engine (written, never deleted).
     func clearEngineSetting() async throws {
-        try await defaults(["delete", domain, V1Labels.engineKey])
+        if let engine = context.forcedEngine {
+            try await defaults(engine.defaultsEntry.writeArguments(domain: domain))
+        } else {
+            try await defaults(["delete", domain, V1Labels.engineKey])
+        }
     }
 
     private var domain: String {

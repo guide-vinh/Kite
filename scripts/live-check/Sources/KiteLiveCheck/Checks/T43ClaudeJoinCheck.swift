@@ -9,22 +9,29 @@ import LiveCheckCore
 /// taken after a settle; in the Kite engine the screen is recognised as V1.claude does (`V1ClaudeScreen`). Either
 /// way it is quit with V1.claude's logic (Escape on the trust question, else ⌃C twice; never a prompt) and no
 /// `claude` may be left. The ⎿ join itself is the catalog's manual part (drawing; it needs a tool result, which
-/// needs a prompt the agent never sends). The switch is put back, the project closed.
+/// needs a prompt the agent never sends). The switch is put back, the project closed. With `--engine` only the forced
+/// engine's half runs (the switch set to it, a new tab of it), and the switch is put back to the forced engine.
 struct T43ClaudeJoinCheck: Check {
     let id = "43.1"
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let t43 = T43Driver(context: context)
+        let forced = context.forcedEngine
         var engineBefore: Bool?
         return try await t43.terminal.session(cleanup: {
-            if let engineBefore {
+            if let back = engineBefore.map({ forced?.isKite ?? $0 }) {
                 await t43.terminal
-                    .logging("putting the engine switch back") { try await t43.setKiteEngine(engineBefore) }
+                    .logging("putting the engine switch back") { try await t43.setKiteEngine(back) }
             }
             await t43.finishClean()
         }, { verdict in
             try await t43.workspace.clearEngineSetting()
             try await t43.terminal.open("\(FixtureContents.projectsFolder)/\(V1ClaudeCheck.project)")
+            if let forced {
+                engineBefore = try await t43.setKiteEngine(forced.isKite)
+                try await forcedPart(forced, t43, &verdict)
+                return
+            }
             engineBefore = try await t43.setKiteEngine(false)
             let window = try t43.terminal.window()
             verdict.require(
@@ -40,6 +47,29 @@ struct T43ClaudeJoinCheck: Check {
             }
             try await kitePart(t43, &verdict)
         })
+    }
+
+    /// `--engine`: only the forced engine's half, in a new tab of that engine.
+    @MainActor
+    private func forcedPart(
+        _ engine: TerminalEngine,
+        _ t43: T43Driver,
+        _ verdict: inout TerminalVerdict
+    ) async throws {
+        verdict.note("engine forced to \(engine.rawValue) by --engine: only that engine's half runs")
+        try await t43.terminal.newTab()
+        let hasKiteText = try await t43.workspace.waitForTerminal()
+        verdict.require(
+            hasKiteText == engine.isKite,
+            "the new tab uses the forced engine (\(engine.rawValue))",
+            seen: hasKiteText ? "a Kite text area" : "no Kite text area"
+        )
+        guard hasKiteText == engine.isKite else { return }
+        if engine.isKite {
+            try await kitePart(t43, &verdict)
+        } else {
+            _ = try await swiftTermPart(t43, &verdict)
+        }
     }
 
     /// Returns whether the check may go on (claude started and quit).

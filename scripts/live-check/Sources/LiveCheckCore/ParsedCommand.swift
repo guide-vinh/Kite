@@ -13,6 +13,9 @@ public struct ParsedCommand: Sendable, Equatable {
     /// not given.
     public let round: String
     public let appearance: Appearance
+    /// `run`, `dry-run`: the terminal engine forced in the copy's domain before every launch (`--engine`); `nil` =
+    /// not forced (each check sets its own).
+    public let engine: TerminalEngine?
     /// `explore`: the owner text of its lock.
     public let owner: String?
     /// `explore`: fixture paths (relative to the fixtures folder, validated) the copy opens at launch, in order.
@@ -31,6 +34,7 @@ public struct ParsedCommand: Sendable, Equatable {
         evidence: String? = nil,
         round: String = EvidenceRound.current,
         appearance: Appearance = .light,
+        engine: TerminalEngine? = nil,
         owner: String? = nil,
         opens: [String] = [],
         defaults: [DefaultsEntry] = [],
@@ -44,6 +48,7 @@ public struct ParsedCommand: Sendable, Equatable {
         self.evidence = evidence
         self.round = round
         self.appearance = appearance
+        self.engine = engine
         self.owner = owner
         self.opens = opens
         self.defaults = defaults

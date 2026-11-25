@@ -32,6 +32,7 @@ public struct CommandLineParser: Sendable {
             evidence: values["--evidence"],
             round: values["--round"].map(EvidenceRound.validated) ?? EvidenceRound.current,
             appearance: appearance(values["--appearance"]),
+            engine: values["--engine"].map(TerminalEngine.parse),
             owner: values["--owner"],
             opens: (all["--open"] ?? []).map(FixturePathPolicy.relativePath),
             defaults: (all["--default"] ?? []).map(DefaultsEntry.parse),
@@ -61,7 +62,8 @@ public struct CommandLineParser: Sendable {
     }
 
     private func checkIDs(_ list: String) throws -> [String] {
-        let ids = list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let named = list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let ids = CheckCatalog.expandingGroups(named)
         guard !ids.isEmpty else { throw UsageError.emptyChecks }
         let unknown = catalog.selection(ids).unknown
         guard unknown.isEmpty else { throw UsageError.unknownChecks(unknown) }
