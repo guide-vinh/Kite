@@ -27,6 +27,7 @@ struct CodexSessionFactsTests {
         #expect(facts.context == AgentContextUsage(usedTokens: 41200, windowTokens: 258_400))
         #expect(facts.currentTool == nil)
         #expect(facts.lastActivity == AgentRecordedTime.date(fromISO8601: "2026-11-20T09:01:09.000Z"))
+        #expect(facts.sessionID == "c0de2", "G4: the session_meta id")
     }
 
     @Test func twoMatchesAreAmbiguous() async throws {
@@ -79,5 +80,15 @@ struct CodexSessionFactsTests {
         #expect(names.last == "/codex-home/sessions/2026/11/23/")
         let span = ProcessKitLimits.codexDayFoldersBeforeStart + ProcessKitLimits.codexDayFoldersAfterStart + 1
         #expect(names.count == span)
+    }
+
+    /// G4: a `session_meta` id that is not a safe id (a space, a quote, empty) is dropped; the folder still reads.
+    @Test(arguments: [("c0de2", "c0de2"), ("c0 de2", nil), ("c0de2'", nil), ("", nil)] as [(String, String?)])
+    func onlyASafeSessionMetaIDIsKept(id: String, kept: String?) throws {
+        let payload = #"{"id":"\#(id)","timestamp":"2026-11-20T09:00:02.000Z","cwd":"/w"}"#
+        let line = #"{"type":"session_meta","payload":"# + payload + "}\n"
+        let meta = try #require(CodexSessionMeta(head: Data(line.utf8)))
+        #expect(meta.cwd == "/w")
+        #expect(meta.id == kept)
     }
 }

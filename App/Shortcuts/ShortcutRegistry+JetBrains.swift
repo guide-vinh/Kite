@@ -10,6 +10,8 @@ extension ShortcutRegistry {
         case .openFile: openFile
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
+        // ⌃⌥⌘T, File > Resume AI Session… (G4), the same in both presets.
+        case .resumeAISession: resumeAISession
         case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // ⇧F6, IntelliJ's Rename; Return does nothing new in the tree.

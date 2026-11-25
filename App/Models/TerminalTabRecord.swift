@@ -1,8 +1,8 @@
 import Foundation
 
 /// One remembered terminal tab (`TerminalTabsRecord`): the name the user gave it, the folder its shell was in, when its
-/// output was saved (FR-TERM-25) the id of that file, and the Claude Code session name Kite started in it (step 52).
-/// Never a command or a title: a restored tab is a fresh shell (FR-TERM-18).
+/// output was saved (FR-TERM-25) the id of that file, the Claude Code session name Kite started in it (step 52), and
+/// the AI session that ran in it (G4). Never a command or a title: a restored tab is a fresh shell (FR-TERM-18).
 struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// `TerminalTab.customName` (Rename Tab, FR-TERM-17); `nil`: the automatic title.
     let customName: String?
@@ -14,11 +14,27 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// `TerminalTab.claudeSessionName` (a project's Supervisor, or the coordinator), since record version 3, so a
     /// restored hub tab is found again and Supervisor numbering goes on; `nil`: none (and in every older record).
     let claudeSessionName: String?
+    /// The agent that ran in the tab (`TerminalAgentKind.rawValue`), since record version 4 (G4), so the restored tab
+    /// offers Resume; `nil`: none (and in every older record). A kind this build does not know offers nothing.
+    let agentKind: String?
+    /// That agent's session id as its tool's files named it (`AgentSessionFacts.sessionID`), since record version 4;
+    /// `nil`: unknown. Checked again before it is typed (`AgentResumeLine`).
+    let agentSessionID: String?
 
-    init(customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil) {
+    init(
+        customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
+        agent: TerminalAgentResume? = nil
+    ) {
         self.customName = customName
         self.folder = folder
         self.scrollbackID = scrollbackID
         self.claudeSessionName = claudeSessionName
+        agentKind = agent?.kind.rawValue
+        agentSessionID = agent?.sessionID
+    }
+
+    /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.
+    var agent: TerminalAgentResume? {
+        TerminalAgentResume(recordKind: agentKind, sessionID: agentSessionID)
     }
 }

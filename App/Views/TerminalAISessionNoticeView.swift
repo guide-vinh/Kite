@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// New AI Session's dismissible notice in the terminal panel, with the fallback notice's look: the tool was not found,
-/// or the Settings value cannot be used.
+/// the Settings value cannot be used, or Resume found the shell busy (G4).
 struct TerminalAISessionNoticeView: View {
     let notice: AISessionNotice
     let onDismiss: () -> Void
@@ -23,6 +23,8 @@ struct TerminalAISessionNoticeView: View {
             Text("terminal.aiSession.notFound \(name)", tableName: "Terminal")
         case let .invalidCommand(message):
             Text(verbatim: message)
+        case .shellBusy:
+            Text("terminal.resume.shellBusy", tableName: "Terminal")
         }
     }
 }

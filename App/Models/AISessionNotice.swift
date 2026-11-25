@@ -6,6 +6,8 @@ enum AISessionNotice: Equatable, Sendable {
     case toolNotFound(name: String)
     /// The Settings value cannot be used; no tab was opened. `message` is the validation error's text.
     case invalidCommand(message: String)
+    /// Resume (G4) found another program in the tab's foreground; nothing was typed.
+    case shellBusy
 
     /// The notice as one string, for the VoiceOver announcement (the panel's view shows the same keys).
     /// `bundle` selects the string table.
@@ -15,6 +17,8 @@ enum AISessionNotice: Equatable, Sendable {
             String(localized: "terminal.aiSession.notFound \(name)", table: "Terminal", bundle: bundle, locale: locale)
         case let .invalidCommand(message):
             message
+        case .shellBusy:
+            String(localized: "terminal.resume.shellBusy", table: "Terminal", bundle: bundle, locale: locale)
         }
     }
 }

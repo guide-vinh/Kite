@@ -1,0 +1,121 @@
+import CoreKit
+import Foundation
+
+/// Resume after quit (G4, FR-TERM-94, FR-TERM-95). Each tab remembers the AI session running in it
+/// (`TerminalTab.runningAgent`: the kind from the probe rounds, `+Claude`; the id from the tool's own files,
+/// `+AgentFacts`, FR-TERM-89), written with the tab's record whenever it changes. A restored tab whose record names
+/// one offers **Resume** in a slim bar under its terminal (`TerminalResumeBarView`); nothing starts on its own.
+///
+/// Resume types `claude --resume <id>` / `codex resume <id>` (`AgentResumeLine`: the id through `ShellWord`, the
+/// tool's picker when the id is missing or invalid); Terminal → Resume AI Session… types the picker in the selected
+/// tab. Both go through `typeAgentLine` (`+AgentLine`): the shell must be idle and the tool found first, and the
+/// session takes a fresh baseline (FR-GIT-21). A G2 baseline is never restored.
+extension TerminalTabsViewModel {
+    /// The Resume offer the tab `id` shows now: its record's session while its shell runs, no agent runs there and
+    /// the user has not resumed or dismissed it; `nil` otherwise.
+    func resumeOffer(ofTab id: UUID) -> TerminalAgentResume? {
+        guard let tab = tabs.first(where: { $0.id == id }), let offer = tab.resumeOffer, tab.isRunning,
+              agentKind(ofTab: id) == nil
+        else {
+            return nil
+        }
+        return offer
+    }
+
+    /// The offer bar's Resume: types the offered session's line in the tab `id`; the offer goes once it is typed.
+    func resume(tabID id: UUID) async {
+        guard let tab = tabs.first(where: { $0.id == id }), let offer = resumeOffer(ofTab: id) else {
+            return
+        }
+        await typeResumeLine(offer.line, in: tab)
+    }
+
+    /// The offer bar's dismiss: the offer goes, and is not offered at the next launch.
+    func dismissResumeOffer(tabID id: UUID) {
+        guard let tab = tabs.first(where: { $0.id == id }), tab.resumeOffer != nil else {
+            return
+        }
+        tab.resumeOffer = nil
+        persistTabs()
+    }
+
+    /// Whether Resume AI Session… is enabled: the selected tab's shell runs and no agent runs or starts there.
+    var canResumeAISession: Bool {
+        guard let tab = selectedTab else {
+            return false
+        }
+        return tab.isRunning && agentKind(ofTab: tab.id) == nil && !tab.isAwaitingAgent
+    }
+
+    /// Resume AI Session…: the agent's session picker in the selected tab, for the agent its offer names, else the
+    /// last-used agent (Custom: Claude Code, Kite's default command).
+    func resumeAISession() async {
+        guard canResumeAISession, let tab = selectedTab else {
+            return
+        }
+        let lastUsed = AIAgentSelection(store: aiSession.settings).sparkleAgent
+        let kind = tab.resumeOffer?.kind ?? Self.agentKind(for: lastUsed)
+        await typeResumeLine(AgentResumeLine.picker(for: kind.toolKind), in: tab)
+    }
+
+    /// One probe round's agent in `tab` (`+Claude`): a new kind replaces what was known (its id comes with the facts),
+    /// the same kind keeps its id, none clears it; an agent seen ends the offer. Returns whether the record changed.
+    func noteRunningAgent(_ kind: TerminalAgentKind?, in tab: TerminalTab) -> Bool {
+        var next: TerminalAgentResume?
+        if let kind {
+            next = kind == tab.runningAgent?.kind ? tab.runningAgent : TerminalAgentResume(kind: kind)
+        }
+        var changed = false
+        if next != tab.runningAgent {
+            tab.runningAgent = next
+            changed = true
+        }
+        if kind != nil, tab.resumeOffer != nil {
+            tab.resumeOffer = nil
+            changed = true
+        }
+        return changed
+    }
+
+    /// The facts' session id for `tab`'s running agent (`+AgentFacts`); written with the record when it changed. A
+    /// round without an id keeps the known one.
+    func noteAgentSessionID(_ sessionID: String?, in tab: TerminalTab) {
+        guard let sessionID, let running = tab.runningAgent, running.sessionID != sessionID else {
+            return
+        }
+        tab.runningAgent = TerminalAgentResume(kind: running.kind, sessionID: sessionID)
+        persistTabs()
+    }
+
+    // MARK: Private
+
+    private func typeResumeLine(_ line: String, in tab: TerminalTab) async {
+        let command: AISessionCommand
+        do throws(AISessionCommandError) {
+            command = try AISessionCommand(settingsValue: line)
+        } catch {
+            showAISessionNotice(.invalidCommand(message: error.localizedDescription))
+            return
+        }
+        switch await typeAgentLine(command, in: tab, takesBaseline: true) {
+        case .typed:
+            if tab.resumeOffer != nil {
+                tab.resumeOffer = nil
+                persistTabs()
+            }
+        case .busy:
+            if !tab.isAwaitingAgent {
+                showAISessionNotice(.shellBusy) // Something else runs there; a resume on its way says nothing.
+            }
+        case .toolNotFound, .unavailable:
+            break // Not found: `typeAgentLine` showed the notice. Unavailable: the tab or its shell is gone.
+        }
+    }
+
+    private static func agentKind(for choice: AIAgentChoice) -> TerminalAgentKind {
+        switch choice {
+        case .codex: .codex
+        case .claudeCode, .custom: .claude
+        }
+    }
+}

@@ -19,6 +19,13 @@ extension TerminalTabsViewModel {
             codexTabIDs = codex
         }
         let now = agentHooks.clock()
+        // G4: the agent each tab runs, for the next launch's Resume (`+Resume`); the record is written on a change.
+        let recordChanged = tabs.reduce(false) { changed, tab in
+            noteRunningAgent(agentKind(ofTab: tab.id), in: tab) || changed
+        }
+        if recordChanged {
+            persistTabs()
+        }
         for tab in tabs {
             guard claude.contains(tab.id) || codex.contains(tab.id) else {
                 tab.agentSeenSince = nil

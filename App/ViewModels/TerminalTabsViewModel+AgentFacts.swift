@@ -43,5 +43,6 @@ extension TerminalTabsViewModel {
             MenuBarMoment(instant: now, date: feed.wallClock()).instant(of: process.startedAt)
         )
         tab.noteAgentFacts(facts)
+        noteAgentSessionID(facts?.sessionID, in: tab) // G4: the id the next launch's Resume types (`+Resume`).
     }
 }

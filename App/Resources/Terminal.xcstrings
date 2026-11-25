@@ -1769,6 +1769,150 @@
           }
         }
       }
+    },
+    "terminal.resume.message.claude" : {
+      "comment" : "Resume offer under a restored terminal tab (G4): Claude Code ran in this tab when Kite quit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code was running in this tab when Kite quit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code đang chạy trong tab này khi Kite thoát."
+          }
+        }
+      }
+    },
+    "terminal.resume.message.codex" : {
+      "comment" : "Resume offer under a restored terminal tab (G4): Codex ran in this tab when Kite quit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex was running in this tab when Kite quit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex đang chạy trong tab này khi Kite thoát."
+          }
+        }
+      }
+    },
+    "terminal.resume.button" : {
+      "comment" : "Button in the Resume offer (G4): types the command that resumes the AI session in this tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục"
+          }
+        }
+      }
+    },
+    "terminal.resume.dismiss" : {
+      "comment" : "Accessibility label and tooltip of the button that hides the Resume offer (G4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "terminal.resume.hint.session" : {
+      "comment" : "VoiceOver hint of the Resume button when Kite knows the session's id (G4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumes the same session."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục đúng phiên đó."
+          }
+        }
+      }
+    },
+    "terminal.resume.hint.picker" : {
+      "comment" : "VoiceOver hint of the Resume button when the session's id is unknown (G4): the tool lists its sessions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the tool's list of sessions."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở danh sách phiên của công cụ."
+          }
+        }
+      }
+    },
+    "terminal.resume.shellBusy" : {
+      "comment" : "Notice when Resume found another program running in the terminal tab (G4); nothing was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume types its command at the shell prompt. Finish what runs in this tab, then try again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lệnh tiếp tục chỉ được gõ tại dấu nhắc của shell. Hãy kết thúc chương trình đang chạy trong tab này rồi thử lại."
+          }
+        }
+      }
+    },
+    "terminal.menu.resumeAISession" : {
+      "comment" : "File menu item (G4, ⌃⌥⌘T): types the AI tool's session picker (claude --resume, codex resume) in the selected terminal tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume AI Session…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục phiên AI…"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -3333,7 +3333,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
     day before to three days after the process start; a candidate's first line (`session_meta`) has the tab's folder
     and a start no earlier than the process start minus the tolerance. Exactly one candidate: its tail gives
     `token_count.info.last_token_usage.total_tokens`, `model_context_window` and `turn_context.model`; none or
-    several give no facts. Codex has no status (its files do not record approval waits).
+    several give no facts. *Amended 2026-11-25 (G4):* the facts also carry the session id (`sessionID`): the pid
+    file's `sessionId`, and the `session_meta` payload's `id` when it is ASCII letters, numerals and `-` only
+    (FR-TERM-94). Codex has no status (its files do not record approval waits).
   - **Never read:** message text, prompts, thinking, tool inputs and results, `.key` files, `last-prompt`,
     `file-history-*`, api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read
     (stage and error names and counts only). **Never written:** anything under those folders. A malformed or
@@ -3436,6 +3438,53 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `AppTests/SessionsBoardHostedTests.swift::commandReturnReviewsTheSelectedRowAndClosesTheCard`,
   `AppTests/SessionsBoardCardViewModelTests.swift::reviewActsOnlyOnAReviewableRow`,
   `AppTests/SessionsBoardRoutingTests.swift`; live check of (4) pending.
+
+### FR-TERM-94 · A restored tab that ran an AI agent offers Resume
+- **Statement:** Each terminal tab shall remember the AI session running in it: the agent's kind from the probe rounds
+  (`TerminalAgentKind`) and, when the tool's own files name it (FR-TERM-89: Claude Code's pid file `sessionId`,
+  Codex's `session_meta` id; only an id of ASCII letters, numerals and `-`), its session id, written with the tab's
+  record (`TerminalTabRecord.agentKind`, `agentSessionID`, record version 4; versions 1 to 3 still restore, with
+  nothing to resume). When the agent ends, the record forgets it. A restored tab whose record names one shall show a
+  slim offer under its terminal in the exit bar's look (32 pt, the agent's mark, "Claude Code was running in this tab
+  when Kite quit." / Codex, a small bordered **Resume** and a grey "×", EN and VI): nothing is typed or started on its
+  own, and the offer never takes the keyboard. Resume types `claude --resume <id>` or `codex resume <id>`
+  (`AgentResumeLine`), the id only when it has a UUID's form and then through `ShellWord`; a missing or invalid id
+  types the tool's picker (`claude --resume`, `codex resume`). The line is typed as the coordinator's is
+  (`typeAgentLine`): only while the shell itself is in the foreground, after the tool is found in the login shell
+  (not found: New AI Session's notice), and a busy shell types nothing and says so. The session takes a fresh G2
+  baseline (FR-GIT-21); a G2 baseline is never restored. The offer goes once Resume typed its line, on "×", or when
+  an agent is seen in the tab; it hides while the shell has exited (the exit bar shows) and comes back after Restart;
+  an offer not taken is offered again at the next launch. Without the menu bar icon (and the board) no facts are read
+  (FR-TERM-86), so no id is known and Resume types the picker.
+- **Rationale:** ADE roadmap G4 (Supervisor brief, PO full authority 2026-11-24): the next morning the agents come back,
+  not empty shells.
+- **Acceptance:** (1) the record round trip, an old record and an unknown kind decode; (2) the typed line per agent;
+  (3) a missing or invalid id types the picker; (4) the visibility rules (shown, Resume, ×, an agent seen, an exited
+  shell, a tab that ran nothing); (5) a busy shell and a missing tool type nothing and say so, a second click types
+  once; (6) the offer does not take the keyboard, and one click on Resume or × keeps it in the terminal; (7) renders
+  Medium light and Extra Large dark; (8) a live check: quit and relaunch with a real Claude Code and Codex tab.
+- **Source:** brief G4; `App/ViewModels/TerminalTabsViewModel+Resume.swift`, `+AgentLine.swift`, `+Restore.swift`,
+  `App/Models/TerminalAgentResume.swift`, `TerminalTabRecord.swift`, `App/Views/TerminalResumeBarView.swift`; CoreKit
+  `AgentResumeLine.swift`, `AgentSessionFacts.sessionID`; ProcessKit `AgentSessionFactsReader+Claude.swift`,
+  `+Codex.swift`, `CodexSessionMeta.swift`.
+- **Verification hint:** `AppTests/TerminalTabRecordResumeTests.swift` (1), `Packages/CoreKit/Tests/CoreKitTests/
+  AgentResumeLineTests.swift` (2, 3), `AppTests/TerminalResumeTests.swift` (2 to 5),
+  `AppTests/TerminalResumeBarHostedTests.swift` (6), `AppTests/Snapshots/TerminalResumeSnapshotTests.swift` (7),
+  `ClaudeSessionFactsTests.swift`, `CodexSessionFactsTests.swift` (the ids); live check of (8) pending.
+
+### FR-TERM-95 · Resume AI Session… types the agent's session picker
+- **Statement:** File → Resume AI Session… (⌃⌥⌘T, both presets, also in Settings → Keymap) shall type the agent's
+  session picker (`claude --resume` or `codex resume`) in the selected tab: the agent its Resume offer names, else the
+  last-used agent (Custom counts as Claude Code), never an id. It goes through the same check as Resume (FR-TERM-94)
+  and is disabled while the selected tab has no running shell or an agent runs or starts there.
+- **Rationale:** ADE roadmap G4: pick any earlier session, not only the one the tab ran.
+- **Acceptance:** (1) the key in both presets, no conflict, not reserved, one menu item right after New AI Session,
+  disabled without a project window, titles EN and VI; (2) the picker of the last-used agent and of the offered
+  agent; (3) disabled while an agent runs and without a shell.
+- **Source:** brief G4; `App/Commands/TerminalCommands.swift`, `App/Shortcuts/ShortcutRegistry.swift`,
+  `App/ViewModels/TerminalTabsViewModel+Resume.swift`.
+- **Verification hint:** `AppTests/ResumeAISessionShortcutTests.swift` (1), `AppTests/TerminalResumeTests.swift` (2, 3),
+  `AppTests/KeymapPresetTableTests.swift`.
 
 ## ENV — Shell environment
 

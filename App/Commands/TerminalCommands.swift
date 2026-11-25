@@ -1,8 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), Rename Terminal Tab… (no shortcut, FR-TERM-17),
-/// Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and the single ⌘W item.
+/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), Resume AI Session… (⌃⌥⌘T, G4), Rename Terminal
+/// Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and
+/// the single ⌘W item.
 ///
 /// Shortcut conflicts with system items (documented here and in `docs/slp/reports/07c-terminal-ui.md`):
 /// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete, so the
@@ -41,6 +42,13 @@ struct TerminalCommands: Commands {
             }
             .keyboardShortcut(keymap.shortcut(for: .newAISession))
             .disabled(!Self.isNewAISessionEnabled(terminal))
+            Button {
+                Task { await terminal?.resumeAISession() }
+            } label: {
+                Text("terminal.menu.resumeAISession", tableName: "Terminal")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .resumeAISession))
+            .disabled(!(terminal?.canResumeAISession ?? false))
             Button {
                 terminal?.beginRenameSelectedTab()
             } label: {

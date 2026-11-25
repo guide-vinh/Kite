@@ -89,6 +89,13 @@ final class TerminalTab: Identifiable {
     /// (`+Claude`): the coordinator's line is not typed again meanwhile (`+Coordinator`), since the shell may still be
     /// about to run it. Every attach (a restart, which types nothing) clears it.
     @ObservationIgnored var isAwaitingAgent = false
+    /// The AI session running in this tab (G4, `TerminalTabsViewModel+Resume`): its kind from the probe rounds, its id
+    /// from the facts; `nil` while none runs, and since the last attach or failure. Remembered in the tab's record, so
+    /// the next launch offers Resume. Nothing on screen reads it.
+    @ObservationIgnored var runningAgent: TerminalAgentResume?
+    /// The restored tab's Resume offer (G4): the session its record names, until the user resumes or dismisses it, or
+    /// an agent runs in the tab. Kept across shell restarts; observable, the offer bar follows it.
+    var resumeOffer: TerminalAgentResume?
     /// The AI session's baseline (FR-GIT-21, `TerminalTabsViewModel+SessionBaseline`); `nil` for a tab that never ran
     /// an agent. Memory only: it goes with the tab. Observable: the Changes panel's session target follows it.
     var sessionBaseline: AISessionBaselineState?
@@ -216,6 +223,7 @@ final class TerminalTab: Identifiable {
         agentStateSince = nil
         agentSeenSince = nil
         lastOutputAt = nil
+        runningAgent = nil
         noteAgentFacts(nil)
     }
 

@@ -7,8 +7,8 @@ import TerminalUI
 /// `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected, and when the project closes or the
 /// app quits; when the project opens again they come back, each with a **fresh** login shell in its folder. No command
 /// is run again (an AI-session tab comes back as a plain shell, still tagged with its session name: Coordinator types
-/// its line there again, `+Coordinator`); the output the tab had comes back above the new prompt when Restore terminal
-/// output is on (`+Scrollback`, FR-TERM-25).
+/// its line there again, `+Coordinator`; a tab that ran an agent offers Resume, `+Resume`, G4); the output the tab had
+/// comes back above the new prompt when Restore terminal output is on (`+Scrollback`, FR-TERM-25).
 ///
 /// The folder is the shell's own (libproc, both engines), read off the main actor with
 /// `TerminalTabsMemory.folderReadTimeout` after each change and, for close and quit, before the shells end
@@ -96,7 +96,8 @@ extension TerminalTabsViewModel {
             customName: tab.customName,
             folder: tab.lastKnownFolder ?? tab.workingDirectory,
             scrollbackID: tab.scrollbackID,
-            claudeSessionName: tab.claudeSessionName
+            claudeSessionName: tab.claudeSessionName,
+            agent: tab.runningAgent ?? tab.resumeOffer // G4: an offer not taken yet is offered again next time.
         )
     }
 
@@ -141,6 +142,7 @@ extension TerminalTabsViewModel {
             tab.lastKnownFolder = folder
             tab.rename(to: entry.customName ?? "")
             tab.claudeSessionName = entry.claudeSessionName
+            tab.resumeOffer = entry.agent // G4: offered, never started (`+Resume`).
             restored.append(tab)
         }
         guard !restored.isEmpty else {

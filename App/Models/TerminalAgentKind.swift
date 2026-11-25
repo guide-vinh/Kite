@@ -1,6 +1,9 @@
+import CoreKit
+
 /// An AI agent CLI Kite recognises as a terminal tab's foreground job (step 50 A2): the pill's sparkle and the rail's
 /// AI state. Claude Code and Codex count alike; the kind only names which one runs (VoiceOver, the rail's row).
-enum TerminalAgentKind: Sendable, Equatable, CaseIterable {
+/// The raw value is the kind as a tab record remembers it (G4, `TerminalTabRecord.agentKind`).
+enum TerminalAgentKind: String, Sendable, Equatable, CaseIterable {
     case claude
     case codex
 
@@ -9,6 +12,14 @@ enum TerminalAgentKind: Sendable, Equatable, CaseIterable {
         switch self {
         case .claude: "claude"
         case .codex: "codex"
+        }
+    }
+
+    /// The same tool as CoreKit names it (the resume line, `AgentResumeLine`).
+    var toolKind: AgentToolKind {
+        switch self {
+        case .claude: .claude
+        case .codex: .codex
         }
     }
 

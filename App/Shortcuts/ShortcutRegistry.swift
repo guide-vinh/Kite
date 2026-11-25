@@ -96,6 +96,10 @@ enum ShortcutRegistry {
     /// ⇧⌘T, next to ⌘T: no other Kite item binds it in either preset (`Keymap.conflicts()`), it is not reserved by the
     /// system, and as a menu item it reaches the menu before the terminal.
     static let newAISession = Shortcut(key: "t", modifiers: [.command, .shift])
+    /// ⌃⌥⌘T, File > Resume AI Session… (G4, FR-TERM-95), the same in every preset: T beside New AI Session's ⇧⌘T, in
+    /// the ⌃⌥⌘ family of the agent keys (⌃⌥⌘A, ⌃⌥⌘R, ⌃⌥⌘S, ⌃⌥⌘N). No other binding of either preset uses it and it is
+    /// not reserved; a menu item, so it reaches the menu also from a terminal, which declines every key equivalent.
+    static let resumeAISession = Shortcut(key: "t", modifiers: [.control, .option, .command])
     // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
     // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
     static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])

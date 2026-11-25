@@ -9,6 +9,8 @@ struct ClaudeSessionFactsTests {
     /// The working fixture's last usage: 12 + 3,400 + 120,000.
     private static let workingContext = 123_412
     private static let opusWindow = 1_000_000
+    /// `pid-busy.json`'s `sessionId` (G4).
+    private static let sessionID = "0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c10"
 
     private func facts(pid: String, transcript: String? = "claude-working.jsonl", catalog: Bool = true) async throws
         -> AgentSessionFacts?
@@ -33,6 +35,7 @@ struct ClaudeSessionFactsTests {
         #expect(facts.context == AgentContextUsage(usedTokens: Self.workingContext, windowTokens: Self.opusWindow))
         #expect(facts.currentTool == "Bash")
         #expect(facts.lastActivity == AgentRecordedTime.date(fromISO8601: "2026-11-20T09:00:04.250Z"))
+        #expect(facts.sessionID == Self.sessionID, "G4: the pid file's sessionId")
     }
 
     @Test func idleSessionHasNoOpenTool() async throws {
@@ -89,9 +92,12 @@ struct ClaudeSessionFactsTests {
         #expect(facts.context == AgentContextUsage(usedTokens: Self.workingContext, windowTokens: nil))
     }
 
+    /// G4: the session id comes from the pid file alone, so it is known without a transcript too.
     @Test func aMissingTranscriptKeepsThePidFacts() async throws {
         let facts = try #require(try await facts(pid: "pid-busy.json", transcript: nil))
-        #expect(facts == AgentSessionFacts(status: .working, statusSince: Date(timeIntervalSince1970: 1_795_165_260)))
+        #expect(facts == AgentSessionFacts(
+            status: .working, statusSince: Date(timeIntervalSince1970: 1_795_165_260), sessionID: Self.sessionID
+        ))
     }
 
     @Test func aReusedPidHasNoFacts() async throws {

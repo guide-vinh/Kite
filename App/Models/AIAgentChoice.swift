@@ -8,8 +8,8 @@ enum AIAgentChoice: String, Codable, Sendable, CaseIterable {
     case codex
     case custom
 
-    /// The Codex CLI's command (the one place it is defined; Claude Code's is `AISessionCommand.defaultCommand`).
-    static let codexCommand = "codex"
+    /// The Codex CLI's command (defined once, in `AgentToolKind`; Claude Code's is `AISessionCommand.defaultCommand`).
+    static let codexCommand = AgentToolKind.codexCommand
 
     /// The settings value the agent's line is built from: the fixed command of Claude Code or Codex, or the user's
     /// custom command (validated by `AISessionCommand`).

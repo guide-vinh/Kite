@@ -22,4 +22,7 @@ extension Layout {
     static let terminalPillWorkingRingStartDegrees: Double = -90
     /// The largest percentage OSC 9;4 reports.
     static let terminalAgentFullProgress: Double = 100
+    /// Lines the Resume offer's message may take (G4): two, so Vietnamese at Extra Large in a narrow panel wraps
+    /// instead of being cut, and the bar grows past its 32 pt minimum only then.
+    static let terminalResumeBarLineLimit = 2
 }

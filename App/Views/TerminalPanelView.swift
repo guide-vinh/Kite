@@ -85,7 +85,10 @@ struct TerminalPanelView: View {
                     TerminalTabContentView(
                         tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
                         onRestart: { viewModel.restart(id: tab.id) },
-                        onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) }
+                        onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
+                        resumeOffer: viewModel.resumeOffer(ofTab: tab.id),
+                        onResume: { Task { await viewModel.resume(tabID: tab.id) } },
+                        onDismissResume: { viewModel.dismissResumeOffer(tabID: tab.id) }
                     )
                     .opacity(isSelected ? Layout.fullOpacity : Layout.hiddenOpacity)
                     .allowsHitTesting(isSelected)

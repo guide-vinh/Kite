@@ -2,7 +2,8 @@ import SwiftUI
 import TerminalUI
 
 /// One tab's content: its surface's terminal inset 12 / 16 pt on the terminal surface (with the exit bar once its
-/// shell ended), or the tab's error. Kite's own status views are the surface view's chrome (ADR 2026-11-24, TEMB).
+/// shell ended, or a restored tab's Resume offer while it has one, G4), or the tab's error. Kite's own status views
+/// are the surface view's chrome (ADR 2026-11-24, TEMB).
 struct TerminalTabContentView: View {
     let tab: TerminalTab
     let isSelected: Bool
@@ -10,6 +11,10 @@ struct TerminalTabContentView: View {
     let mayTakeFocus: @MainActor () -> Bool
     let onRestart: () -> Void
     let onFocusChange: (Bool) -> Void
+    /// The Resume offer to show (`TerminalTabsViewModel.resumeOffer(ofTab:)`); `nil`: none.
+    var resumeOffer: TerminalAgentResume?
+    var onResume: () -> Void = {}
+    var onDismissResume: () -> Void = {}
 
     var body: some View {
         TerminalSurfaceView(
@@ -25,6 +30,9 @@ struct TerminalTabContentView: View {
                     if let exitMessage = content.exitMessage {
                         Divider()
                         TerminalExitBarView(message: exitMessage, onRestart: onRestart)
+                    } else if let resumeOffer {
+                        Divider()
+                        TerminalResumeBarView(offer: resumeOffer, onResume: onResume, onDismiss: onDismissResume)
                     }
                 }
             }

@@ -16,7 +16,8 @@ extension AgentSessionFactsReader {
         }
         var facts = AgentSessionFacts(
             status: ClaudeStatusMapping.status(record.status, waitingFor: record.waitingFor),
-            statusSince: record.statusUpdatedAt?.date
+            statusSince: record.statusUpdatedAt?.date,
+            sessionID: record.sessionId // Checked by `ClaudeProjectFolder.isSafeSessionID` with the record.
         )
         guard let file = transcriptFile(sessionID: record.sessionId, cwd: record.cwd, config: config),
               let summary = transcriptSummary(file)

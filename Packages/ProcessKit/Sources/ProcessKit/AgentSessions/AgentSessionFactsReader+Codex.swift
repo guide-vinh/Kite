@@ -22,7 +22,9 @@ extension AgentSessionFactsReader {
         guard let summary = rolloutSummary(file) else {
             return nil
         }
-        var facts = AgentSessionFacts(model: summary.model, lastActivity: summary.lastActivity)
+        var facts = AgentSessionFacts(
+            model: summary.model, lastActivity: summary.lastActivity, sessionID: rolloutMeta(file)?.id
+        )
         if let used = summary.contextTokens {
             facts.context = AgentContextUsage(usedTokens: used, windowTokens: summary.windowTokens)
         }
@@ -74,7 +76,8 @@ extension AgentSessionFactsReader {
                 return nil // not written yet, or not a session_meta first line: looked at again next time
             }
             let resolved = CodexSessionMeta(
-                cwd: Self.resolvedPath(URL(filePath: meta.cwd, directoryHint: .isDirectory)), startedAt: meta.startedAt
+                cwd: Self.resolvedPath(URL(filePath: meta.cwd, directoryHint: .isDirectory)), startedAt: meta.startedAt,
+                id: meta.id
             )
             Self.makeRoom(in: &rolloutMetas)
             rolloutMetas[key] = resolved

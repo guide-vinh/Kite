@@ -15,6 +15,9 @@ public struct AgentSessionFacts: Sendable, Equatable {
     public var currentTool: String?
     /// The newest transcript entry's timestamp.
     public var lastActivity: Date?
+    /// The tool's own id of the session (G4, Resume after quit): Claude Code's pid file `sessionId`, Codex's
+    /// `session_meta` id; `nil` when not recorded or not a safe id (ASCII letters, numerals and `-`).
+    public var sessionID: String?
 
     public init(
         status: AgentSessionStatus? = nil,
@@ -22,7 +25,8 @@ public struct AgentSessionFacts: Sendable, Equatable {
         model: String? = nil,
         context: AgentContextUsage? = nil,
         currentTool: String? = nil,
-        lastActivity: Date? = nil
+        lastActivity: Date? = nil,
+        sessionID: String? = nil
     ) {
         self.status = status
         self.statusSince = statusSince
@@ -30,5 +34,6 @@ public struct AgentSessionFacts: Sendable, Equatable {
         self.context = context
         self.currentTool = currentTool
         self.lastActivity = lastActivity
+        self.sessionID = sessionID
     }
 }

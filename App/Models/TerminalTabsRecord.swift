@@ -5,10 +5,10 @@ import Foundation
 /// change the fields).
 struct TerminalTabsRecord: Codable, Sendable, Equatable {
     /// The format written by this build: 2 added `TerminalTabRecord.scrollbackID` (FR-TERM-25), 3 added
-    /// `TerminalTabRecord.claudeSessionName` (step 52).
-    static let currentVersion = 3
+    /// `TerminalTabRecord.claudeSessionName` (step 52), 4 `agentKind` and `agentSessionID` (G4).
+    static let currentVersion = 4
     /// The formats this build restores: version 1 records decode with no saved output, versions 1 and 2 with no
-    /// session name.
+    /// session name, versions 1 to 3 with no AI session to resume.
     static let readableVersions = 1 ... currentVersion
 
     let version: Int

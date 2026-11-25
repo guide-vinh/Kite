@@ -3756,6 +3756,24 @@
           }
         }
       }
+    },
+    "settings.keymap.action.resumeAISession" : {
+      "comment" : "Settings → Keymap: name of the resumeAISession action in the shortcut table (G4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục phiên AI"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

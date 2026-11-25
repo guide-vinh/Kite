@@ -1,13 +1,16 @@
 import Foundation
 
-/// A rollout's first line, `session_meta`: the session's folder and when it started (step 52).
+/// A rollout's first line, `session_meta`: the session's folder and when it started (step 52), and its id (G4).
 struct CodexSessionMeta: Sendable, Equatable {
     let cwd: String
     let startedAt: Date
+    /// The session's id; `nil` when missing or not a safe id (`ClaudeProjectFolder.isSafeSessionID`'s rule).
+    let id: String?
 
-    init(cwd: String, startedAt: Date) {
+    init(cwd: String, startedAt: Date, id: String? = nil) {
         self.cwd = cwd
         self.startedAt = startedAt
+        self.id = id
     }
 
     /// The meta of the first line of `head` (the start of a rollout file); `nil` when that line is not whole within
@@ -25,5 +28,6 @@ struct CodexSessionMeta: Sendable, Equatable {
         }
         self.cwd = cwd
         self.startedAt = startedAt
+        id = line.payload?.id.flatMap { ClaudeProjectFolder.isSafeSessionID($0) ? $0 : nil }
     }
 }
