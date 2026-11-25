@@ -301,6 +301,25 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`; `plutil -p` on the built app's `Info.plist`.
   The real panel, the Dock drop and `open -a` are verified by live check only.
 
+### FR-PRJ-12 · Linked worktrees grouped under their main repository on the rail
+- **Statement:** A project that is a linked worktree of an open project shall sit on the rail directly under that
+  main repository's tile, as its child: expanded, an indented row with its branch name in full and the same status
+  marks; collapsed, a smaller tile joined to the parent tile in the parent's avatar colour, with at most two marks
+  (agent state first). A linked worktree whose main repository is not open is its own tile, marked as a worktree
+  (glyph with an accessibility label, the text says it). The group moves as one (drag, Move Up/Down, VoiceOver
+  actions); a child cannot leave its group and shows no move items. The active bar, badges, the "+N" overflow (whole
+  tiles only) and the context menu (Remove Worktree…, FR-GIT-27) keep working. Each child's accessibility value
+  names the worktree and every status.
+- **Rationale:** ADE roadmap G5: several agents on one repo stay visibly one repo; ADR 2026-11-25 "G5: linked
+  worktrees are grouped under their main repo on the rail".
+- **Acceptance:** (1) grouping, order and colour; (2) the orphan worktree tile; (3) group moves and the child's
+  missing move items; (4) overflow with children; (5) at most two marks on a child tile; (6) accessibility value;
+  (7) one click on a child tile switches within the budget; (8) renders collapsed and expanded, Medium light and
+  Extra Large dark.
+- **Source:** brief G5; `App/Models/ProjectRailEntry.swift`, `ProjectRailArrangement.swift`,
+  `App/Views/ProjectRail/ProjectRailChildRowContent.swift`.
+- **Verification hint:** `AppTests/ProjectRailWorktreeTests.swift`, `AppTests/WorktreeLatencyHostedTests.swift`,
+  `AppTests/Snapshots/ProjectRailWorktreeSnapshotTests.swift`.
 ---
 
 ## LAY — Layout
@@ -1833,6 +1852,60 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** ADE roadmap G2.
 - **Verification hint:** `ReviewSessionChangesShortcutTests.swift`, `SessionChangesViewModelTests.swift`.
 
+### FR-GIT-26 · Worktree list, add and branch name rules
+- **Statement:** GitKit shall implement `GitWorktreeManaging` (CoreKit): the worktrees from
+  `git worktree list --porcelain -z` (a pure parser: main, linked, bare, detached, locked with or without a reason,
+  prunable, odd paths, SHA-256 ids); the context of a folder (main worktree, current branch or detached commit,
+  submodule, existing branches and folders, a suggested free name `ai-session-<n>`); pure branch name rules with
+  `git check-ref-format --branch` semantics and collisions with existing branches (case-insensitively, also `a` vs
+  `a/b`) and folders; and `addWorktree` running `git worktree add -b <branch> <path> HEAD` with `<path>` =
+  `<parent of the main worktree>/<main folder>-worktrees/<slug>`, then recording the start branch as
+  `branch.<branch>.kiteBase`. Refused with a typed, localized error: not a repository, a submodule, no commits, an
+  existing target folder, an invalid or colliding name. If the base cannot be recorded after the add, the worktree
+  counts as created (`.worktreeBaseNotRecorded`).
+- **Rationale:** ADE roadmap G5; ADRs 2026-11-25 "worktree in a `<repo>-worktrees` sibling folder" and "`kiteBase`".
+- **Acceptance:** (1) the parser per fixture; (2) the name rules agree with git; (3) add from a normal repo, from a
+  linked worktree (next to the main one), detached, bare, names with spaces and unicode; (4) each refusal creates
+  nothing; (5) the failed base record.
+- **Source:** brief G5; `Packages/CoreKit/Sources/CoreKit/GitWorktreeManaging.swift`,
+  `Packages/GitKit/Sources/GitKit/CLIGitWorktreeService.swift`, `GitWorktreeListParser`, `GitBranchNameRules`.
+- **Verification hint:** `GitWorktreeListParserTests`, `GitBranchNameRulesTests`, `GitBranchNameRulesGitAgreementTests`,
+  `CLIGitWorktreeServiceAddTests`, `CLIGitWorktreeServiceRepositoryKindTests`, `GitWorktreeInvocationTests`,
+  `GitWorktreeRemovalInvocationTests::aFailedBaseRecordThrowsBaseNotRecordedAfterTheAdd`.
+
+### FR-GIT-27 · Remove Worktree… with a confirmation that names the loss
+- **Statement:** Git → Remove Worktree… and the rail tile's context menu shall check the worktree and show one dialog:
+  refused for the main or a locked worktree (with its reason); a confirmation naming the folder and the kept branch
+  when clean and merged; a refusal naming the changed files and unmerged commits when not, whose "Remove Anyway…"
+  opens a second dialog naming what is lost. The service runs `git worktree remove` only when the consent
+  (`GitWorktreeRemovalConsent`: clean, keeping unmerged commits, discarding changes) equals the fresh check's;
+  `--force` only for discarding changes. The project is closed first through its close guard (Cancel removes
+  nothing; a window that never answers ends after a named bound with a readable error). No branch is ever deleted.
+- **Rationale:** `CLAUDE.md §5` destructive operations; brief G5; ADR 2026-11-25 (removal consent).
+- **Acceptance:** (1) the decision table; (2) only the second dialog removes past changes or unmerged commits; (3)
+  `--force` only when dirty and confirmed; a consent that no longer matches runs nothing; (4) cancel on any dialog
+  removes nothing; (5) the close guard and its bound; (6) the texts EN and VI.
+- **Source:** brief G5; `App/ViewModels/WorktreeRemovalViewModel.swift`,
+  `Packages/GitKit/Sources/GitKit/CLIGitWorktreeService+Removal.swift`.
+- **Verification hint:** `WorktreeRemovalTests`, `WorktreeRemovalHostedTests`, `WorktreeProjectCloserTests`,
+  `WorktreeTextTests`, `CLIGitWorktreeServiceRemovalTests`, `GitWorktreeRemovalInvocationTests`, `GitWorktreeModelTests`.
+
+### FR-GIT-28 · Changes "Against <base>" for a linked worktree
+- **Statement:** For a linked worktree the Changes panel shall offer a third view, "Against <base>", next to "All
+  changes" and "This session", in a compact pull-down whose title is the current choice (three chips do not fit at
+  Extra Large in the narrowest sidebar). It lists the changes from the merge-base of the base branch
+  (`kiteBase`, else the main worktree's branch) and HEAD to now (FR-GIT-23's machinery), rows read-only, opening the
+  same diff tabs (FR-GIT-24); a notice names the base and the merge-base short id. No base (deleted, unrelated
+  history, the main worktree): the choice is not offered and a shown view falls back to "All changes". Hidden for
+  projects that are not linked worktrees.
+- **Rationale:** ADE roadmap G5 ("G2 must offer a diff of the worktree branch against its base branch").
+- **Acceptance:** (1) `baseTree(of:)` with commits on both sides, base deleted, detached, unrelated; (2) the list,
+  refresh and fallback; (3) the control fits every sidebar and has an accessibility label; (4) one click opens the
+  pull-down and picks within the budget; (5) render light and dark.
+- **Source:** brief G5-C; `Packages/GitKit/Sources/GitKit/CLIGitWorktreeService+BaseTree.swift`,
+  `App/ViewModels/BaseChangesViewModel.swift`, `App/Views/ChangesFilterMenu.swift`.
+- **Verification hint:** `CLIGitWorktreeServiceBaseTreeTests`, `BaseChangesViewModelTests`, `ChangesFilterFitTests`,
+  `WorktreeLatencyHostedTests`, `BaseChangesSnapshotTests`.
 ---
 
 ## TERM — Terminal
@@ -3490,6 +3563,25 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `App/ViewModels/TerminalTabsViewModel+Resume.swift`.
 - **Verification hint:** `AppTests/ResumeAISessionShortcutTests.swift` (1), `AppTests/TerminalResumeTests.swift` (2, 3),
   `AppTests/KeymapPresetTableTests.swift`.
+
+### FR-TERM-96 · New AI Session in New Worktree…
+- **Statement:** File → New AI Session in New Worktree… (⌃⇧⌘T, both presets, one item right after New AI Session)
+  shall ask for a branch name in a sheet: prefilled with a free suggestion, its text selected; the first rule problem
+  shown as text with a labelled warning glyph and Create disabled; the folder line shows the folder that will really
+  be made (the slug) and is hidden for an invalid name; the field follows the text size; Cancel and Create are
+  exposed to accessibility. Create runs FR-GIT-26's add, then opens the worktree as a project where the router puts
+  it and starts an AI tab there through `startAISession` (G2 baseline, G3 board). Git errors stay in the sheet; a base
+  that was not recorded opens the worktree with a notice. Disabled without a project, with the reason; a submodule is
+  refused.
+- **Rationale:** ADE roadmap G5: several agents on one repo without stepping on each other.
+- **Acceptance:** (1) key, menu place, titles EN and VI; (2) the sheet's validation and folder line; (3) the launch
+  (at once, or when the workspace is made; only the latest request waits); (4) the notice; (5) keyboard: Esc gives
+  focus back, Return creates, the new tab in another window steals no focus, no eaten click, Create shows progress
+  within the budget; (6) the real-git story: create, then remove.
+- **Source:** brief G5; `App/Services/WorktreeSessionLauncher.swift`, `App/ViewModels/WorktreeNamePromptViewModel.swift`,
+  `App/Views/WorktreeNameSheet.swift`.
+- **Verification hint:** `WorktreeCommandTests`, `WorktreeNamePromptTests`, `WorktreeSessionLauncherTests`,
+  `WorktreeSheetHostedTests`, `WorktreeSheetLookTests`, `WorktreeStoryTests`, `KeymapPresetTableTests`.
 
 ## ENV — Shell environment
 
