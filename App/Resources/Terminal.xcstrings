@@ -276,7 +276,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” hiện không phải folder hub của agent tổng nên Kite không ghi gì. Mở Cửa sổ → Agent tổng, hoặc chọn folder trong Cài đặt → Chung."
+            "value" : "“%@” hiện không phải thư mục hub của agent tổng nên Kite không ghi gì. Mở Cửa sổ → Agent tổng, hoặc chọn thư mục trong Cài đặt → Chung."
           }
         }
       }
@@ -344,7 +344,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kite lưu file này vào folder hub, mở agent tổng và gõ dòng dưới đây vào ô nhập của agent tổng. Kite không nhấn Return: hãy đọc lại dòng đó rồi tự gửi."
+            "value" : "Kite lưu file này vào thư mục hub, mở agent tổng và gõ dòng dưới đây vào ô nhập của agent tổng. Kite không nhấn Return: hãy đọc lại dòng đó rồi tự gửi."
           }
         }
       }
@@ -531,7 +531,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đường dẫn folder hub có ký tự Kite không gõ được. Chọn folder khác trong Cài đặt → Chung."
+            "value" : "Đường dẫn thư mục hub có ký tự Kite không gõ được. Chọn thư mục khác trong Cài đặt → Chung."
           }
         }
       }
@@ -565,7 +565,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cần chọn folder hub của agent tổng trước: Cài đặt → Chung → Folder agent tổng, hoặc mở Cửa sổ → Agent tổng một lần."
+            "value" : "Cần chọn thư mục hub của agent tổng trước: Cài đặt → Chung → Thư mục agent tổng, hoặc mở Cửa sổ → Agent tổng một lần."
           }
         }
       }

@@ -16,15 +16,27 @@ struct AISessionCommandField: View {
         VStack(alignment: .leading, spacing: scale.length(Layout.settingsAISessionErrorGap)) {
             field
             if let errorMessage {
-                Text(verbatim: errorMessage)
-                    .uiFont(Typography.settingsHint)
-                    .foregroundStyle(palette.systemRed)
-                    .fixedSize(horizontal: false, vertical: true)
+                error(errorMessage)
             }
         }
         .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
         .padding(.vertical, scale.length(Layout.settingsRowVerticalPadding))
         .frame(minHeight: scale.length(Layout.settingsRowHeight))
+    }
+
+    /// A red warning glyph, then the message in `secondaryLabel`: `systemRed` as text on the dark Settings card fell
+    /// under 4.5:1 (RV-REL2, as `WorktreeNameSheet`). The message itself says what is wrong, so the glyph is hidden
+    /// from VoiceOver.
+    private func error(_ message: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingXSmall)) {
+            Image(systemName: SymbolName.error)
+                .foregroundStyle(palette.systemRed)
+                .accessibilityHidden(true)
+            Text(verbatim: message)
+                .foregroundStyle(palette.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .uiFont(Typography.settingsHint)
     }
 
     private var field: some View {

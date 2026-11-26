@@ -67,7 +67,7 @@ struct CoordinatorHubFolderStateTests {
             #expect(en != key && vi != key && en != vi, "\(key)")
         }
         #expect(vietnamese.localizedString(forKey: "panel.coordinatorFolder.message", value: nil, table: nil)
-            .contains("không phải folder project"))
+            .contains("không phải thư mục project"))
     }
 
     private static func folder(_ name: String, in root: URL) throws -> URL {

@@ -105,11 +105,10 @@ struct AISessionSnapshotTests {
     )
     func noticeInThePanel(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let invalidMessage = try Self.invalidCommandMessage(language: language)
         let notices: [(String, AISessionNotice)] = [
             ("ai-notice-not-found", .toolNotFound(name: "claude")),
-            ("ai-notice-invalid", .invalidCommand(
-                message: AISessionCommandError.containsControlCharacter.localizedDescription
-            )),
+            ("ai-notice-invalid", .invalidCommand(message: invalidMessage)),
         ]
         let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
         for size in matrix.sizes(Self.sizes) {
@@ -131,11 +130,22 @@ struct AISessionSnapshotTests {
         }
     }
 
+    /// The app builds this message in its own language (`localizedDescription`); the render takes it from CoreKit's
+    /// catalog in `language`, so the Vietnamese variant shows Vietnamese (RV-REL item 6).
+    private static func invalidCommandMessage(language: String) throws -> String {
+        let key = "The AI session command cannot contain line breaks, tabs or other control characters."
+        let bundle = try LocalizationBundle.packageBundle("CoreKit_CoreKit", for: language)
+        let message = bundle.localizedString(forKey: key, value: nil, table: "TerminalErrors")
+        #expect(language == "en" || message != key, "no \(language) message for the invalid command")
+        return message
+    }
+
     private func renderSettings(
         _ tab: SettingsTab,
         named prefix: String,
         language: String,
         in directory: URL,
+        scrollsToTheEnd: Bool = false,
         configure: (FakeSettingsStore, GeneralSettingsViewModel, KeymapSettingsViewModel) -> Void,
         afterShown: (GeneralSettingsViewModel) -> Void = { _ in }
     ) async throws {
@@ -165,6 +175,9 @@ struct AISessionSnapshotTests {
                 // The pane's `refresh()` runs when it appears and takes the field back to the stored value.
                 try await Task.sleep(for: SnapshotRenderer.settleTime)
                 afterShown(general)
+                if scrollsToTheEnd {
+                    try await SettingsPaneScroll.toTheEnd(of: window)
+                }
                 try await SnapshotRenderer.render(
                     window, name: name(prefix, size, language), appearance: appearanceName, in: directory
                 )
@@ -188,7 +201,16 @@ struct AISessionSnapshotTests {
         ) { store, _, _ in
             store.set("", for: AppSettings.aiSessionCommand)
         }
-        try await renderSettings(.general, named: "ai-general-error", language: language, in: directory) { _, _, _ in
+        // The command field shows only while Custom is the default agent, and the AI agents group, with the field's
+        // error row, sits below the window's height: the render picks Custom and scrolls to the end (RV-REL item 7).
+        try await renderSettings(
+            .general,
+            named: "ai-general-error",
+            language: language,
+            in: directory,
+            scrollsToTheEnd: true
+        ) { store, _, _ in
+            store.set(AIAgentChoice.custom, for: AppSettings.aiDefaultAgent)
         } afterShown: { general in
             general.aiSessionCommand = "tool\twith-a-tab"
         }
