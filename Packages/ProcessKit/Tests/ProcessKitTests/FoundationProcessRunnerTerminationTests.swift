@@ -31,9 +31,13 @@ struct FoundationProcessRunnerTerminationTests {
         #expect(!ShellScriptHarness.isGone(pid))
         timer.fire(0) // The timeout passes.
         #expect(await run.error == .timedOut(executable: harness.shell, timeout: Self.timeout))
-        // SIGTERM was enough: the grace period was started and ended by the exit, never waited out.
-        #expect(timer.requests.map(\.duration) == [timer.requests[0].duration, Self.longGrace])
-        #expect(timer.requests[1].outcome == .cancelled)
+        // SIGTERM was enough: the run ended with only the timeout fired, so the grace period was never waited out.
+        // The child may exit before the grace wait starts (no grace request at all) or during it (a request the exit
+        // cancels, which the detached timer task may record only after the run threw); either way it never fires.
+        #expect(timer.requests[0].outcome == .fired)
+        let graceRequests = timer.requests.dropFirst()
+        #expect(graceRequests.count <= 1)
+        #expect(graceRequests.allSatisfy { $0.duration == Self.longGrace && $0.outcome != .fired })
         #expect(ShellScriptHarness.isGone(pid))
     }
 
