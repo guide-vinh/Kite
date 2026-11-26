@@ -52,7 +52,9 @@ struct KiteSkySnapshotTests {
             try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
             output.feedSample(ClaudeCodeSampleOutput.sessionText)
             try await SnapshotRenderer.render(
-                window, name: name, appearance: appearanceName, in: directory, backdrop: Self.backdrop(appearance)
+                window, name: name, appearance: appearanceName, in: directory, backdrop: Self.backdrop(appearance),
+                // Drawn from their own captures: the window's pass drew them upside down (RV-REL).
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView }
             )
             await project.close()
             window.close()

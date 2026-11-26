@@ -40,7 +40,10 @@ struct FileActionsSnapshotTests {
             alert.addButton(withTitle: String(localized: "trash.confirm.cancel", table: "Workspace"))
             alert.window.appearance = NSAppearance(named: appearance)
             alert.layout()
-            try await SnapshotRenderer.render(alert.window, name: "cm-trash", appearance: appearanceName, in: directory)
+            try await SnapshotRenderer.render(
+                alert.window, name: "cm-trash", appearance: appearanceName, in: directory,
+                backdrop: AlertBackdrop.color(appearance)
+            )
         }
     }
 }
