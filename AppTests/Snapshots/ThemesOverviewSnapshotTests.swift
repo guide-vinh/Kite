@@ -60,7 +60,9 @@ struct ThemesOverviewSnapshotTests {
         try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
         output.feedSample(ClaudeCodeSampleOutput.sessionText)
         let image = try await SnapshotRenderer.capture(
-            window, snapshot: snapshot, backdrop: Self.backdrop(theme, appearance)
+            window, snapshot: snapshot, backdrop: Self.backdrop(theme, appearance),
+            // Drawn from their own captures: the window's pass drew them upside down (RV-REL).
+            terminalViews: output.realSessions.compactMap { $0.view as? NSView }
         )
         await project.close()
         window.close()

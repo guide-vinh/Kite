@@ -75,7 +75,8 @@ struct WorktreeSnapshotTests {
                 alert.window,
                 name: "worktree-loss-alert",
                 appearance: name,
-                in: directory
+                in: directory,
+                backdrop: AlertBackdrop.color(appearance)
             )
         }
     }
