@@ -51,7 +51,10 @@ struct ExploreParsingTests {
     }
 
     @Test func exploreLockLivesInTheAgentFolder() {
-        let paths = AgentPaths(root: URL(fileURLWithPath: "/r"), identity: CopyIdentity())
+        let paths = AgentPaths(
+            root: URL(fileURLWithPath: "/r"), identity: CopyIdentity(),
+            agentBase: URL(fileURLWithPath: "/r/build/live-check")
+        )
         #expect(paths.exploreLock.path == "/r/build/live-check/agent/explore.lock")
         #expect(paths.exploreLockOwner.path == "/r/build/live-check/agent/explore.lock/owner")
         #expect(paths.isInsideAgentFolder(paths.exploreLock))
@@ -100,7 +103,10 @@ struct DefaultsEntryTests {
 }
 
 struct FixturePathPolicyTests {
-    let paths = AgentPaths(root: URL(fileURLWithPath: "/r"), identity: CopyIdentity())
+    let paths = AgentPaths(
+        root: URL(fileURLWithPath: "/r"), identity: CopyIdentity(),
+        agentBase: URL(fileURLWithPath: "/r/build/live-check")
+    )
 
     @Test func onlyStrictDescendantsOfTheFixturesFolder() throws {
         #expect(FixturePathPolicy.isFixture(paths.fixtures.appendingPathComponent("in-sync"), paths: paths))

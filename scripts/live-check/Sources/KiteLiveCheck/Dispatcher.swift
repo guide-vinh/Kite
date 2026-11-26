@@ -20,8 +20,12 @@ struct Dispatcher {
                 return .success
             }
             let root = try await MainCheckout.resolve(override: command.root, tools: tools)
-            let paths = AgentPaths(root: root, identity: CopyIdentity())
+            let identity = CopyIdentity()
+            let agentBase = AgentPaths.defaultAgentBase(identity: identity)
+            let paths = AgentPaths(root: root, identity: identity, agentBase: agentBase)
+            try ProtectedFolderGuard(folders: .current()).require(paths.agentFolder, role: "agent folder")
             console.line("main checkout: \(root.path)")
+            console.line("agent folder: \(paths.agentFolder.path)")
             return try await execute(paths: paths, tools: tools)
         } catch {
             console.error("kite-live-check \(command.subcommand.rawValue): \(error.localizedDescription)")

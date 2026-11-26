@@ -23,9 +23,9 @@ extension WorkspaceViewModel {
         }
     }
 
-    func startWatching() -> AsyncStream<FileChangeEvent>? {
+    func startWatching() async -> AsyncStream<FileChangeEvent>? {
         do throws(FileSystemError) {
-            return try services.watcher.events(for: project.url, debounce: Timing.fileEventDebounce)
+            return try await services.watcher.events(for: project.url, debounce: Timing.fileEventDebounce)
         } catch {
             services.logger.error("File watching could not start; the tree works without live updates")
             errors.report(WatchFailure(root: project.url, error: error))
@@ -40,8 +40,8 @@ extension WorkspaceViewModel {
     /// and
     /// the open files check the disk. Returns the catch-up (awaited by tests); `nil` when the watcher failed again.
     @discardableResult
-    func retryWatching() -> Task<Void, Never>? {
-        guard let events = startWatching() else {
+    func retryWatching() async -> Task<Void, Never>? {
+        guard let events = await startWatching() else {
             return nil
         }
         errors.watchRecovered()

@@ -112,6 +112,22 @@ set only in [06-traceability.md](06-traceability.md).
 - **Verification hint:** measurement. `EditorPerformanceTests.swift::typingInATenThousandLineFileStaysResponsive`;
   numbers in `docs/slp/reports/15-editor.md`.
 
+### NFR-PERF-09 · Opening a project never blocks the main thread
+- **Statement:** Opening a project shall not hold the main thread longer than `Timing.projectOpenMainThreadBudget`
+  (100 ms), even while starting the file watcher waits on the kernel for seconds (a Files & Folders consent prompt
+  for Documents, Desktop or Downloads).
+- **Rationale:** LC5/LC6: `FSEventStreamCreate` with `kFSEventStreamCreateFlagWatchRoot` opens the project folder and
+  every parent; under a protected folder that `open()` waits for the user's consent, and Kite called it on the main
+  thread, so the window beachballed (ADR 2026-11-26 "LC6").
+- **Acceptance:** `FileWatcher.events(for:debounce:)` is `async`; `FSEventsFileWatcher` checks the root and creates
+  and starts the stream on its own queue. With the watcher's start held back for 2 s, the longest main-actor stall
+  stays within the budget, the tree loads and events arrive once the start returns, and `start()` returns when the
+  stream ends.
+- **Source:** Brief LC6 (Supervisor, 2026-11-26).
+- **Verification hint:** test. `AppTests/WorkspaceBlockedWatchTests.swift`;
+  `Packages/FileSystemKit/Tests/FileSystemKitTests/FSEventsWatcherBlockedStartTests.swift`. Live: open a project
+  under Documents in a fresh copy (consent prompt shown, window responsive).
+
 ---
 
 ## SEC — Security and privacy

@@ -14,11 +14,11 @@ Computed by a script from the two matrices below (not counted by hand).
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
 | Functional (FR) | 140 | 153 | 0 | 1 | 294 |
-| Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 178 | 166 | 5 | 3 | 352 |
+| Non-functional (NFR) | 38 | 14 | 5 | 2 | 59 |
+| **All** | 178 | 167 | 5 | 3 | 353 |
 
-Rows: 352 (294 FR, 58 NFR; counted 2026-11-25, G11, after FR-TERM-100 to FR-TERM-102 were added; the script is
-described in `docs/slp/reports/G2.md`). Requirement IDs defined in 02 and 03: 352 (294 FR, 58 NFR).
+Rows: 353 (294 FR, 59 NFR; counted 2026-11-26, LC6, after NFR-PERF-09 was added; the script is
+described in `docs/slp/reports/G2.md`). Requirement IDs defined in 02 and 03: 353 (294 FR, 59 NFR).
 Every row has a defined ID, every defined ID has a row and no ID has two rows. FR-SET-27 says "Done" and counts as
 Verified. No ID is retired.
 
@@ -501,6 +501,7 @@ Verified. No ID is retired.
 | NFR-PERF-06 | Tree stays responsive with a large project | Missing: pending manual check by user (tree responsiveness with a large project; `docs/slp/reports/07b-tree-git.md` "Not done"). | Pending |
 | NFR-PERF-07 | Opening a 1 MB file in the editor < 200 ms | Measurement: `Packages/EditorKit/Tests/EditorKitTests/EditorPerformanceTests.swift`: `opensAMegabyteSwiftFileWithinBudget` (`make perf-editor`, Debug, 3 runs): min 25.4 / median 26.9 / max 122.1 ms (report 15 round D). Missing: the span excludes the disk read and the view-model update; no end-to-end measurement in the app. | Partially |
 | NFR-PERF-08 | Typing stays responsive in a 10k-line file | Measurement: `Packages/EditorKit/Tests/EditorKitTests/EditorPerformanceTests.swift`: `typingInATenThousandLineFileStaysResponsive` (`make perf-editor`, 200 keystrokes, 3 runs): min 1.36 / median 1.52 / max 1.73 ms (report 15 round D). | Verified |
+| NFR-PERF-09 | Opening a project never blocks the main thread | Test: `AppTests/WorkspaceBlockedWatchTests.swift`: `aBlockedWatchStartNeverStallsTheMainThreadAndEventsArriveAfterIt` (watcher start held 2 s; longest main-actor stall 1-3 ms with the fix, 1.99 s on the old synchronous start, LC6); `Packages/FileSystemKit/Tests/FileSystemKitTests/FSEventsWatcherBlockedStartTests.swift` (all: main actor runs while the real watcher's `FSEventStreamCreate` is blocked, events after). Missing: a live check of a fresh copy opening a project under Documents (prompt shown, window responsive); PO-attended. | Partially |
 | NFR-SEC-01 | No network calls | Code review (this pass): grep `URLSession\|NWConnection\|socket(\|https?://` over `App/` and `Packages/*/Sources`: 0 hits. Only dependency SwiftTerm (NFR-SEC-09). | Verified |
 | NFR-SEC-02 | No telemetry | Code review (this pass): same grep, 0 hits; dependencies are SwiftTerm only (`Packages/*/Package.swift`; DECISIONS 2026-10-28 "SwiftTerm v1.19.0 pinned …"). | Verified |
 | NFR-SEC-03 | No reading of secrets | Code review (this pass): grep `\.ssh\|SecItem\|Keychain\|"\.env` over `App/` and `Packages/*/Sources`: 0 hits. At the time of this pass Phase 1 had no editor and read no file contents (lister and file info read attributes only); the editor was added to the scope later (ADR 0025, DECISIONS 2026-10-30 "Scope added by the user") and reads only the file the user selects. Find in Files (review 24 round C) never reads `.env*`, `.ssh/**` or keychains and reads hidden files only with the toggle on: `Packages/CoreKit/Tests/CoreKitTests/SensitivePathRuleTests.swift` (all), `Packages/GitKit/Tests/GitKitTests/GitGrepSearchBoundsTests.swift` (secret tests, real git), `Packages/FileSystemKit/Tests/FileSystemKitTests/FileManagerContentSearcherTests.swift`: `secretsAreNeverSearchedAndHiddenFilesOnlyWithTheToggle`, `rootInsideASSHFolderFindsNothing`. | Verified |

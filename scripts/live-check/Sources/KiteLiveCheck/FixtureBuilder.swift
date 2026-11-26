@@ -13,6 +13,7 @@ struct FixtureBuilder {
         guard paths.isInsideAgentFolder(root) else {
             throw HarnessError.safetyRefusal("fixtures folder \(root.path) is outside the agent folder")
         }
+        try ProtectedFolderGuard(folders: .current()).require(root, role: "fixtures folder")
         let manager = FileManager.default
         if manager.fileExists(atPath: root.path) {
             try manager.removeItem(at: root)

@@ -2,18 +2,23 @@ import CoreServices
 import Foundation
 
 /// Creates and starts FSEventStreams whose callback forwards raw events into a `RawEventSink`.
-enum FSEventStreamFactory {
+///
+/// `kFSEventStreamCreateFlagWatchRoot` is kept (ADR 2026-11-26, LC6): it reports a move, rename or deletion of the
+/// project folder or of one of its parents (`RootChanged`, so the tree lists again and shows that the folder is gone).
+/// It makes `FSEventStreamCreate` open the root and every parent, which blocks for as long as the kernel holds that
+/// `open()` (a privacy check of a protected folder), so `FSEventsFileWatcher` only calls `start` on its own queue.
+struct FSEventStreamFactory: EventStreamStarting {
     private static let contextVersion: CFIndex = 0
-    private static let createFlags = FSEventStreamCreateFlags(
+    static let createFlags = FSEventStreamCreateFlags(
         kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagWatchRoot | kFSEventStreamCreateFlagUseCFTypes
     )
 
     /// Creates the stream on `path`, schedules it on `queue` and starts it.
     /// Returns `nil` if creating or starting fails; nothing is leaked in that case.
     /// The stream retains `sink` (context retain/release callbacks) until it is released.
-    static func start(path: String, sink: RawEventSink, queue: DispatchQueue) -> FSEventStreamRef? {
+    func start(path: String, sink: RawEventSink, queue: DispatchQueue) -> FSEventStreamRef? {
         var context = FSEventStreamContext(
-            version: contextVersion,
+            version: Self.contextVersion,
             info: Unmanaged.passUnretained(sink).toOpaque(),
             retain: { info in
                 guard let info else { return nil }
@@ -37,7 +42,7 @@ enum FSEventStreamFactory {
             [path] as CFArray,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
             FileSystemTiming.streamLatency.timeInterval,
-            createFlags
+            Self.createFlags
         ) else { return nil }
         FSEventStreamSetDispatchQueue(stream, queue)
         guard FSEventStreamStart(stream) else {

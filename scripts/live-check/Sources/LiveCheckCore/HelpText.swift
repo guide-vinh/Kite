@@ -7,11 +7,11 @@ public enum HelpText {
 
     USAGE
       kite-live-check prepare --app <Kite.app> [--root <main checkout>]
-          Copy the app to <root>/build/live-check/agent/KiteAgentCheck.app, rename the executable and the
+          Copy the app to <agent folder>/KiteAgentCheck.app, rename the executable and the
           Info.plist (bundle id com.kite.app.agentcheck; Sparkle's SUEnableAutomaticChecks and SUAutomaticallyUpdate
           set NO, SUFeedURL and SUPublicEDKey kept), re-sign ad hoc, verify, check for process conflicts.
       kite-live-check fixtures [--root <main checkout>]
-          Recreate <root>/build/live-check/agent/fixtures/ (sample repos and files, neutral names).
+          Recreate <agent folder>/fixtures/ (sample repos and files, neutral names).
       kite-live-check guard-selftest
           Read the real frontmost app and show that the focus guard refuses input (the copy is not running).
       kite-live-check dry-run --app <Kite.app> [--engine kite|swiftterm] [--root <main checkout>]
@@ -51,12 +51,12 @@ public enum HelpText {
           run at once, naming the remote host:port (exit 4).
       kite-live-check explore --app <Kite.app> --owner <text> [--open <fixture path>]... [--default <key>=<value>]...
                               [--out <file>] [--root <main checkout>]
-          Exploration for check authors: no input, no activation. Takes <root>/build/live-check/agent/explore.lock
+          Exploration for check authors: no input, no activation. Takes <agent folder>/explore.lock
           (refuses if taken), prepares the copy and the fixtures, writes each --default into the copy's domain
           only (com.kite.app.agentcheck), launches the copy hidden without activating it (--open is refused:
           opening a folder unhides the copy; seed its restore state with --default instead), and writes an Accessibility dump of every
           window and of the whole menu bar (title, enabled, shortcut) plus the window list (id, title, bounds) to
-          <file> (default <root>/build/live-check/agent/explore-<yyyyMMdd-HHmmss>.txt). If the copy becomes active
+          <file> (default <agent folder>/explore-<yyyyMMdd-HHmmss>.txt). If the copy becomes active
           or visible, or the frontmost app changes, it quits the copy at once and exits 2. Always quits the copy
           and cleans up (also on SIGINT/SIGTERM), then removes the lock.
           --default value types: a prefix bool:, int: or string: forces the type (bool: takes true/false/yes/no/1/0;
@@ -64,6 +64,9 @@ public enum HelpText {
           without a prefix, true/false is -bool, a whole number is -int, anything else is -string.
 
     <root> defaults to the main checkout, from `git rev-parse --path-format=absolute --git-common-dir`.
+    <agent folder> is <system temp folder>/com.kite.app.agentcheck/agent/ (copy, fixtures, stubs, PID file), outside
+    the checkout: the copy and anything it opens are refused inside Documents, Desktop or Downloads, where macOS asks
+    for access and the copy hangs until someone answers (LC6). Evidence stays under <root>/build/evidence/.
 
     EXIT STATUS
       0 no check failed   1 a check failed   2 run aborted (focus lost 3 times, safety refusal, copy died,

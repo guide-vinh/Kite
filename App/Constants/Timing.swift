@@ -7,6 +7,9 @@ enum Timing {
     /// Debounce of file system events before the tree and the git panel refresh. Short enough that a change is
     /// visible in both well within a second (FSEvents latency + this + one listing + one `git status`).
     static let fileEventDebounce: Duration = .milliseconds(200)
+    /// The longest opening a project may hold the main thread (NFR-PERF-09, LC6), even while the file watcher's start
+    /// waits on the kernel for seconds: below the 250 ms at which macOS reports an app hang.
+    static let projectOpenMainThreadBudget: Duration = .milliseconds(100)
     /// Idle time after the last change of the Find in Files query or options before the search runs: one `git grep`
     /// per pause in typing, not per keystroke. Short, so the results follow a pause quickly (UX1-19); "Searching…"
     /// shows from the keystroke on.
