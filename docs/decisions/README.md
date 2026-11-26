@@ -1,23 +1,40 @@
-# Architecture Decision Records
+# Decision records
 
-An ADR records one significant architectural or process decision: the context, the decision, the alternatives that
-were rejected, the consequences and the evidence behind it. One decision per file.
+One decision per file, in two forms. Both are listed, newest first, by `make decisions` (date, title, path).
 
-`../DECISIONS.md` stays the short chronological log (CLAUDE.md §9.7). Each of its sections links to the ADRs that
-explain it in depth.
+- **Dated decisions (since 2026-11-26, and the 162 entries moved from the old `../DECISIONS.md` log):**
+  `YYYY-MM/YYYY-MM-DD-<slug>.md`, in a folder per month. Every product, design and process decision gets one:
+  date, author, context, decision, alternatives considered, consequences.
+- **Numbered ADRs (0001–0040, 2026-10-28 to 2026-11-08):** `NNNN-<slug>.md`, longer records with evidence and
+  references. They keep their names because code and docs refer to them; the index below lists them.
 
-## When to write one
-- A choice that is hard to reverse or that later steps must follow (structure, dependencies, build gates, process).
+`../DECISIONS.md` is a static pointer page. Never add an entry to it: `make test` fails on a `## YYYY-` heading there.
+
+## Add a dated decision
+1. Copy [`template.md`](template.md) to `<YYYY-MM>/<YYYY-MM-DD>-<slug>.md` (make the month folder if it is new). The
+   slug is short, ASCII and kebab-case, taken from the title. If the name is taken, add `-2`.
+2. Fill the title, `Date` (the same date as the file name), `Author` and every section. Commit it with the change.
+
+`make test` (`scripts/test-decisions.sh`) checks that each file name matches its `Date:` line and sits in its month
+folder.
+
+## Find one
+- `make decisions`, or `make decisions | grep -i sparkle`
+- `ls 2026-11/`, `ls 2026-11/2026-11-2*`
+- `grep -ril 'full authority' .`
+
+## When to write a numbered ADR instead
+- A choice that is hard to reverse or that later steps must follow (structure, dependencies, build gates, process),
+  and that needs its evidence and rejected alternatives written out at length.
 - A deviation from `CLAUDE.md` or from an approved plan.
-- A choice made between real alternatives, where the reason would otherwise be lost.
 
 Small, local design choices stay in the step's brief, report or review.
 
-## How to write one
+## How to write a numbered ADR
 1. Copy [`0000-template.md`](0000-template.md) to `NNNN-<short-kebab-title>.md` (next free number, 4 digits).
-2. Fill every section. Only write what a source records: DECISIONS.md, a brief/report/review, the code or the git
-   log. If no alternative is recorded, write "None recorded." or mark an obvious one "(not recorded in sources)".
-3. Add a row to the index below and an `ADR:` link line to the matching `../DECISIONS.md` section.
+2. Fill every section. Only write what a source records: a dated decision, a brief/report/review, the code or the
+   git log. If no alternative is recorded, write "None recorded." or mark an obvious one "(not recorded in sources)".
+3. Add a row to the index below, and link the ADR from the dated decision it explains.
 
 ## Status values
 - **Proposed** — under discussion or work in progress; not binding yet.

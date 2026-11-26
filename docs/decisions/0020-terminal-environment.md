@@ -67,9 +67,9 @@
   constant); captured variables kept; `TERM`/`COLORTERM` override; overrides win.
 
 ## References
-- [DECISIONS — Step 2 ProcessKit accepted](../DECISIONS.md#2026-10-29--step-2-processkit-accepted-supervisor-decisions-on-the-leads-open-points)
-- [DECISIONS — Step 6 TerminalKit accepted](../DECISIONS.md#2026-10-29--step-6-terminalkit-accepted)
-- [DECISIONS — Step 7c terminal UI accepted](../DECISIONS.md#2026-10-29--step-7c-terminal-ui-accepted-phase-1-mvp-features-complete)
+- [DECISIONS — Step 2 ProcessKit accepted](2026-10/2026-10-29-step-2-processkit-accepted.md)
+- [DECISIONS — Step 6 TerminalKit accepted](2026-10/2026-10-29-step-6-terminalkit-accepted.md)
+- [DECISIONS — Step 7c terminal UI accepted](2026-10/2026-10-29-step-7c-terminal-ui-accepted.md)
 - Brief [`06-terminalkit.md`](../slp/briefs/06-terminalkit.md), review [`06-terminalkit.md`](../slp/reviews/06-terminalkit.md),
   report [`06-terminalkit.md`](../slp/reports/06-terminalkit.md)
 - Commits: merge `0e5da44` (step 6), merge `add2942` (step 7c)

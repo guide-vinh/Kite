@@ -64,8 +64,8 @@
   test).
 
 ## References
-- [DECISIONS — Step 7a App shell accepted (recorded retroactively)](../DECISIONS.md#2026-10-29--step-7a-app-shell-accepted-recorded-retroactively)
-- [DECISIONS — Step 7b file tree + git panel accepted](../DECISIONS.md#2026-10-29--step-7b-file-tree--git-panel-accepted)
+- [DECISIONS — Step 7a App shell accepted (recorded retroactively)](2026-10/2026-10-29-step-7a-app-shell-accepted.md)
+- [DECISIONS — Step 7b file tree + git panel accepted](2026-10/2026-10-29-step-7b-file-tree-git-panel-accepted.md)
 - STATE ("Requirements carried to later steps", "Tooling notes"): [`STATE.md`](../slp/STATE.md)
 - Briefs [`02-processkit.md`](../slp/briefs/02-processkit.md), [`03-gitkit-parser.md`](../slp/briefs/03-gitkit-parser.md),
   [`05-filesystemkit.md`](../slp/briefs/05-filesystemkit.md), [`06-terminalkit.md`](../slp/briefs/06-terminalkit.md)

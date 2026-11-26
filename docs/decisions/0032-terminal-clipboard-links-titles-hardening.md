@@ -66,7 +66,7 @@
 - Counts and gate output: report [`tsec-harden-swiftterm.md`](../slp/reports/tsec-harden-swiftterm.md).
 
 ## References
-- [DECISIONS — 2026-11-04 User decision: replace SwiftTerm with Kite's own terminal](../DECISIONS.md#2026-11-04--user-decision-replace-swiftterm-with-kites-own-terminal)
+- [DECISIONS — 2026-11-04 User decision: replace SwiftTerm with Kite's own terminal](2026-11/2026-11-04-user-decision-replace-swiftterm-with-kite-s-own.md)
 - Brief [`tsec-harden-swiftterm.md`](../slp/briefs/tsec-harden-swiftterm.md), report
   [`tsec-harden-swiftterm.md`](../slp/reports/tsec-harden-swiftterm.md)
 - Code: `Packages/TerminalKit/Sources/TerminalKit/TerminalDelegateProxy.swift`, `TerminalLinkPolicy.swift`,

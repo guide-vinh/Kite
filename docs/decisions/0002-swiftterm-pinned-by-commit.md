@@ -61,7 +61,7 @@
 - Scaffold commit `55b072e`.
 
 ## References
-- [`../DECISIONS.md#2026-10-28--swiftterm-v1190-pinned-by-commit-464df5207fc2432e16c9a23abe538187196daf5f`](../DECISIONS.md#2026-10-28--swiftterm-v1190-pinned-by-commit-464df5207fc2432e16c9a23abe538187196daf5f)
+- [`2026-10/2026-10-28-swiftterm-v1-19-0-pinned-by-commit.md`](2026-10/2026-10-28-swiftterm-v1-19-0-pinned-by-commit.md)
   — "SwiftTerm v1.19.0 pinned by commit …"
 - [Makefile](../../Makefile), [Packages/TerminalKit/Package.swift](../../Packages/TerminalKit/Package.swift),
   [Package.resolved](../../Packages/TerminalKit/Package.resolved)

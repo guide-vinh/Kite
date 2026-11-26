@@ -119,9 +119,9 @@ session whose foreground process is something other than its idle login shell. I
   the disabled state "may not refresh live with no window".
 
 ## References
-- [DECISIONS — Step 6 TerminalKit accepted](../DECISIONS.md#2026-10-29--step-6-terminalkit-accepted)
-- [DECISIONS — Step 7c terminal UI accepted](../DECISIONS.md#2026-10-29--step-7c-terminal-ui-accepted-phase-1-mvp-features-complete)
-- [DECISIONS — Step 7a App shell accepted (⌘W clash)](../DECISIONS.md#2026-10-29--step-7a-app-shell-accepted-recorded-retroactively)
+- [DECISIONS — Step 6 TerminalKit accepted](2026-10/2026-10-29-step-6-terminalkit-accepted.md)
+- [DECISIONS — Step 7c terminal UI accepted](2026-10/2026-10-29-step-7c-terminal-ui-accepted.md)
+- [DECISIONS — Step 7a App shell accepted (⌘W clash)](2026-10/2026-10-29-step-7a-app-shell-accepted.md)
 - Review/report [`06-terminalkit.md`](../slp/reviews/06-terminalkit.md) / [report](../slp/reports/06-terminalkit.md);
   brief [`07c-terminal-ui.md`](../slp/briefs/07c-terminal-ui.md), review
   [`07c-terminal-ui.md`](../slp/reviews/07c-terminal-ui.md), report [`07c-terminal-ui.md`](../slp/reports/07c-terminal-ui.md)

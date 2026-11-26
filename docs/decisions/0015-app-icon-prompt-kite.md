@@ -50,7 +50,7 @@
 - Lead checked the 1024/128/32/16 previews on `#ECECEC` and `#1E1E1E`; accepted with no fix round.
 
 ## References
-- [DECISIONS — App icon](../DECISIONS.md#2026-10-29--app-icon)
+- [DECISIONS — App icon](2026-10/2026-10-29-app-icon.md)
 - Brief [`design-logo.md`](../slp/briefs/design-logo.md), review [`design-logo.md`](../slp/reviews/design-logo.md)
   (sections "Recommendation" and "Final — Prompt Kite, no tail")
 - Commits: `8b256df` (three concepts), `e7932a6` (final icon and AppIcon set)

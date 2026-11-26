@@ -1,0 +1,24 @@
+# Step 28 UI text size merged
+- **Date:** 2026-11-06
+- **Author:** Not recorded.
+
+- **Decision:** Merged step 28 into main (ADR 0036).
+  - Settings › Appearance › Text gets a "Text size" row: Small, Medium, Large or Extra Large, with factors 0.9, 1, 1.15 and 1.3. The default is Medium, which is pixel-identical to before apart from the new Settings rows.
+  - One `UIScale` in the environment, with `FontToken` and `ScalableLength` tokens, scales the whole UI chrome live. Editor and terminal text keep their own sizes.
+  - The step-22 sidebar size is relabelled "(relative)" and multiplies with the new scale.
+  - The Settings window height goes from 560 to 600, after Fable's must-fix review.
+- **Supervisor clean gate:** exit 0. App 1455.
+- **Perf, open item:** recorded honestly, not as a pass.
+  - The editor scroll interval and terminal work are within the before band.
+  - The terminal-stream frame interval is above the before band (8.51–8.73 ms) in 3 of 6 branch runs, by up to 0.6 ms. Main alone measured 8.40–8.56.
+  - The Lead found no mechanism: Medium resolves to the base values, and the grid does not read the scale.
+  - **Follow-up:** about 5 alternating runs of `make perf-frames` on branch and main at the same load, before calling it noise.
+- **Known limits and follow-ups:**
+  - Standard AppKit controls stay at system size. The option is `.controlSize` at Large and Extra Large.
+  - Fable's "later" items:
+    - Small tiers collide: secondary and caption are both 10, tab and body both 11.5.
+    - Scale the default sidebar and rail widths.
+    - Settings tab chips need a minimum width of 72 pt.
+    - Extra Large keycaps should be hint − 1.
+  - Base renders are nondeterministic in two places: the Find in Files `scrollTo` timing, and sub-pixel edges.
+  - Not checked live; not run on macOS 14.

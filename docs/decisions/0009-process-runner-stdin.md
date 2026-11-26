@@ -58,8 +58,8 @@
 - Supervisor re-checked the step-2 delta: only the 4 files above changed (DECISIONS "Step 4 GitKit service accepted").
 
 ## References
-- [DECISIONS — Build gates under GNU Make 3.81 (Step 4 bullet and Correction)](../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381)
-- [DECISIONS — Step 4 GitKit service accepted](../DECISIONS.md#2026-10-29--step-4-gitkit-service-accepted)
+- [DECISIONS — Build gates under GNU Make 3.81 (Step 4 bullet and Correction)](2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md)
+- [DECISIONS — Step 4 GitKit service accepted](2026-10/2026-10-29-step-4-gitkit-service-accepted.md)
 - Brief [`04-gitkit-service.md`](../slp/briefs/04-gitkit-service.md) (Fix round 1, F1a/F1b),
   review [`04-gitkit-service.md`](../slp/reviews/04-gitkit-service.md),
   report [`04-gitkit-service.md`](../slp/reports/04-gitkit-service.md)

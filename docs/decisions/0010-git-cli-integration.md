@@ -61,8 +61,8 @@
   - A fake-runner test asserts the environment variables set and stripped.
 
 ## References
-- [DECISIONS — Step 3 GitKit parser accepted](../DECISIONS.md#2026-10-29--step-3-gitkit-parser-accepted)
-- [DECISIONS — Step 4 GitKit service accepted](../DECISIONS.md#2026-10-29--step-4-gitkit-service-accepted)
+- [DECISIONS — Step 3 GitKit parser accepted](2026-10/2026-10-29-step-3-gitkit-parser-accepted.md)
+- [DECISIONS — Step 4 GitKit service accepted](2026-10/2026-10-29-step-4-gitkit-service-accepted.md)
 - CLAUDE.md §5 (`../../CLAUDE.md`)
 - Briefs/reviews/reports [`03-gitkit-parser.md`](../slp/reviews/03-gitkit-parser.md),
   [`04-gitkit-service.md`](../slp/reviews/04-gitkit-service.md)

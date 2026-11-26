@@ -629,7 +629,7 @@ set only in [06-traceability.md](06-traceability.md).
 
 ### NFR-MAINT-11 · Commits and decisions
 - **Statement:** Kite's history shall use one Conventional Commit per completed step, and important decisions shall
-  be recorded in `docs/DECISIONS.md` (date, decision, reason).
+  be recorded one per file in `docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md` (date, author, decision, reason).
 - **Rationale:** `CLAUDE.md §9.6`, `§9.7`.
 - **Acceptance:** `scripts/git-hooks/commit-msg` rejects messages that are not Conventional Commits (installed by
   `make hooks`, which `make generate` runs). `docs/DECISIONS.md` has an entry per decision.

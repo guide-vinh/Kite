@@ -35,7 +35,7 @@ None recorded.
 - The hook was not run for this ADR (the worktree sandbox refused commands naming the hook path).
 
 ## References
-- [`../DECISIONS.md#2026-10-29--commit-message-hook`](../DECISIONS.md#2026-10-29--commit-message-hook)
+- [`2026-10/2026-10-29-commit-message-hook.md`](2026-10/2026-10-29-commit-message-hook.md)
   — "Commit message hook"
 - [scripts/git-hooks/commit-msg](../../scripts/git-hooks/commit-msg), [Makefile](../../Makefile) targets `hooks`,
   `generate`

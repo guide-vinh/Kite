@@ -93,7 +93,7 @@ build: $(PIN_PREREQ)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-live-check
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -439,6 +439,16 @@ test-render-scripts:
 .PHONY: test-ci-scripts
 test-ci-scripts:
 	scripts/test-gate-remote.sh
+
+# Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
+# prints them all, numbered ADRs too, newest first (date, title, path); the index is never committed. The layout check
+# is part of `make test`.
+.PHONY: decisions test-decisions
+decisions:
+	@python3 -I scripts/decisions.py index
+
+test-decisions:
+	scripts/test-decisions.sh
 
 # TEMB second guard: the TerminalEmbedDemo target depends on the TerminalUI product only (sabotaged copies must fail).
 # Part of `make test`.

@@ -80,7 +80,7 @@
   `../slp/reports/31-project-switcher.md`.
 
 ## References
-- `../DECISIONS.md#2026-11-03--user-decisions-project-rail-fast-project-switching`
+- `2026-11/2026-11-03-user-decisions-project-rail.md`
 - ADR 0023 (one window per project), 0027 (Quick Open card), 0034 (Search Everywhere; cards close each other),
   0036 (UI text size).
 - `../design/project-switcher/spec.md`, `../design/project-switcher/tokens.md`.

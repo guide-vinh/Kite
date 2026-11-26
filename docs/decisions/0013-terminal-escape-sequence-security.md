@@ -49,8 +49,8 @@
 - TerminalKit 37 tests, 3 runs, no flakes.
 
 ## References
-- [DECISIONS — Step 6 TerminalKit accepted](../DECISIONS.md#2026-10-29--step-6-terminalkit-accepted)
-- [DECISIONS — SwiftTerm v1.19.0 pinned by commit (Known vulnerabilities)](../DECISIONS.md#2026-10-28--swiftterm-v1190-pinned-by-commit-464df5207fc2432e16c9a23abe538187196daf5f)
+- [DECISIONS — Step 6 TerminalKit accepted](2026-10/2026-10-29-step-6-terminalkit-accepted.md)
+- [DECISIONS — SwiftTerm v1.19.0 pinned by commit (Known vulnerabilities)](2026-10/2026-10-28-swiftterm-v1-19-0-pinned-by-commit.md)
 - Brief [`06-terminalkit.md`](../slp/briefs/06-terminalkit.md) (Security — OSC 52; Fix round 1),
   review [`06-terminalkit.md`](../slp/reviews/06-terminalkit.md), report [`06-terminalkit.md`](../slp/reports/06-terminalkit.md)
 - Code: `Packages/TerminalKit/Sources/TerminalKit/TerminalDelegateProxy.swift`, `ClipboardWritePolicy.swift`

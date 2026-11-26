@@ -96,7 +96,8 @@ Non-goals: LSP, refactoring, debugger, plugin system, indexing. Keep it small an
 5. Never leave TODO stubs, fake data, or placeholder implementations claiming to be done.
    If something is not finished, say so explicitly.
 6. One commit per completed step, Conventional Commits (`feat(git): ...`, `fix(terminal): ...`).
-7. Record important decisions in `docs/DECISIONS.md` (date, decision, reason).
+7. Record important decisions as one file each, `docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md`, copied from
+   `docs/decisions/template.md` (date, author, decision, reason). Never append to `docs/DECISIONS.md`.
 8. At the end of each task, report: what was done, what was verified and how,
    known limitations, suggested next step.
 9. After merging a worktree branch into `main`, remove that worktree and its branch right away

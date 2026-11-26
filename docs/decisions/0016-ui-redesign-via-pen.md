@@ -33,7 +33,7 @@
 - None yet: the design task is in progress.
 
 ## References
-- [DECISIONS — UI redesign requested](../DECISIONS.md#2026-10-29--ui-redesign-requested)
+- [DECISIONS — UI redesign requested](2026-10/2026-10-29-ui-redesign-requested.md)
 - Brief `docs/slp/briefs/design-ui.md` (on main, uncommitted at the time of writing; no link from this worktree)
 
 ## Status note — 2026-10-29: Accepted
