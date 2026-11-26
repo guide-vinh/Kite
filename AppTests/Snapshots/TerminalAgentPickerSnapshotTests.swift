@@ -186,7 +186,7 @@ struct TerminalAgentPickerSnapshotTests {
                     height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight(at: scale))
                 )
                 let window = SnapshotRenderer.window(with: view, appearance: appearance, size: contentSize)
-                try await scrollToTheEnd(of: window) // The AI Session group is at the pane's end.
+                try await SettingsPaneScroll.toTheEnd(of: window) // The AI Session group is at the pane's end.
                 try await SnapshotRenderer.render(
                     window, name: "\(prefix)-\(size.rawValue)-\(language)", appearance: appearanceName,
                     in: directory
@@ -194,19 +194,5 @@ struct TerminalAgentPickerSnapshotTests {
                 window.close()
             }
         }
-    }
-
-    /// Scrolls the Settings pane to its last row.
-    private func scrollToTheEnd(of window: NSWindow) async throws {
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
-        window.layoutIfNeeded()
-        let scrollView = try #require(FirstClickProbe.view(of: NSScrollView.self, under: window.contentView) {
-            ($0.documentView?.bounds.height ?? 0) > 0
-        })
-        let document = try #require(scrollView.documentView)
-        let visible = scrollView.documentVisibleRect
-        let end = document.isFlipped ? max(0, document.bounds.height - visible.height) : 0
-        scrollView.contentView.scroll(to: NSPoint(x: 0, y: end))
-        scrollView.reflectScrolledClipView(scrollView.contentView)
     }
 }
