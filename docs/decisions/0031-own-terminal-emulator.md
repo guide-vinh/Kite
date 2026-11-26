@@ -10,7 +10,7 @@ Numbering: 0030 is the step-25 keymap ADR ([`0030-keymap-presets.md`](0030-keyma
 on its branch until main was merged into step 25).
 
 ## Context
-- **User decision 2026-11-04** ([DECISIONS](../DECISIONS.md#2026-11-04--user-decision-replace-swiftterm-with-kites-own-terminal)):
+- **User decision 2026-11-04** ([DECISIONS](2026-11/2026-11-04-user-decision-replace-swiftterm-with-kite-s-own.md)):
   Kite writes its own terminal with no third-party code, to remove the supply-chain risk. SwiftTerm stays behind a
   switch until the own terminal runs Claude Code, vim, htop, less, the git pager and fzf well; then SwiftTerm and its
   pin are removed. [yêu cầu]
@@ -348,7 +348,7 @@ baseline and SwiftTerm v1.19.0's numbers on the same fixtures.
 - No numbers in D10 have been measured yet; they are targets.
 
 ## References
-- [DECISIONS — 2026-11-04 User decision: replace SwiftTerm with Kite's own terminal](../DECISIONS.md#2026-11-04--user-decision-replace-swiftterm-with-kites-own-terminal)
+- [DECISIONS — 2026-11-04 User decision: replace SwiftTerm with Kite's own terminal](2026-11/2026-11-04-user-decision-replace-swiftterm-with-kite-s-own.md)
 - Related ADRs: [0002](0002-swiftterm-pinned-by-commit.md), [0003](0003-lock-enforcement-verify-pins.md),
   [0007](0007-login-shell-environment.md), [0012](0012-terminal-session-view-anyobject.md),
   [0013](0013-terminal-escape-sequence-security.md), [0017](0017-typed-settings.md),

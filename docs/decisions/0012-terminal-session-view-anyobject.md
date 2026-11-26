@@ -35,7 +35,7 @@
 - Review `07c-terminal-ui.md`: `as? NSView` with typed `TerminalPanelError.unsupportedView`.
 
 ## References
-- [DECISIONS — Step 6 TerminalKit accepted](../DECISIONS.md#2026-10-29--step-6-terminalkit-accepted)
+- [DECISIONS — Step 6 TerminalKit accepted](2026-10/2026-10-29-step-6-terminalkit-accepted.md)
 - [`docs/slp/STATE.md`](../slp/STATE.md) ("Target CoreKit protocols"; "7c, terminal")
 - Brief [`06-terminalkit.md`](../slp/briefs/06-terminalkit.md) (design choice "CoreKit stays UI-free"),
   review [`06-terminalkit.md`](../slp/reviews/06-terminalkit.md), review [`07c-terminal-ui.md`](../slp/reviews/07c-terminal-ui.md)

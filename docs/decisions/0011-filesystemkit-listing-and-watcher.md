@@ -60,8 +60,8 @@
   - Supervisor re-run: 268 / 308 / 285 ms. Peer max 327 ms. Every run asserts ≤ 1.0 s.
 
 ## References
-- [DECISIONS — Step 5 FileSystemKit accepted](../DECISIONS.md#2026-10-29--step-5-filesystemkit-accepted)
-- [DECISIONS — Step 7b file tree + git panel accepted](../DECISIONS.md#2026-10-29--step-7b-file-tree--git-panel-accepted)
+- [DECISIONS — Step 5 FileSystemKit accepted](2026-10/2026-10-29-step-5-filesystemkit-accepted.md)
+- [DECISIONS — Step 7b file tree + git panel accepted](2026-10/2026-10-29-step-7b-file-tree-git-panel-accepted.md)
 - [`docs/slp/STATE.md`](../slp/STATE.md) ("Design choices already made", "7b, FS events", "Step 8")
 - Brief/review/report `05-filesystemkit.md` ([review](../slp/reviews/05-filesystemkit.md)); review/report
   `07b-tree-git.md` ([review](../slp/reviews/07b-tree-git.md))

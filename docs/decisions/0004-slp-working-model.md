@@ -54,9 +54,9 @@
 - Steps 2–7c each have a brief, report and review under `docs/slp/` (`02-processkit` … `07c-terminal-ui`).
 
 ## References
-- [`../DECISIONS.md#2026-10-28--working-model-supervisorleadpeer`](../DECISIONS.md#2026-10-28--working-model-supervisorleadpeer)
+- [`2026-10/2026-10-28-working-model-supervisorleadpeer.md`](2026-10/2026-10-28-working-model-supervisorleadpeer.md)
   — "Working model: Supervisor–Lead–Peer"
-- [`../DECISIONS.md#2026-10-29--authority-delegated-to-the-supervisor`](../DECISIONS.md#2026-10-29--authority-delegated-to-the-supervisor)
+- [`2026-10/2026-10-29-authority-delegated-to-the-supervisor.md`](2026-10/2026-10-29-authority-delegated-to-the-supervisor.md)
   — "Authority delegated to the Supervisor"
 - [docs/slp/README.md](../slp/README.md), [STATE.md](../slp/STATE.md), [CLAUDE.md](../../CLAUDE.md) §9
 - Commits `55b072e`, `44f6260`

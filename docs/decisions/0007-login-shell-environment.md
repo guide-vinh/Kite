@@ -65,11 +65,11 @@
   standard input, so it still gets the null device (ADR 0009).
 
 ## References
-- [`../DECISIONS.md#2026-10-29--step-2-processkit-accepted-supervisor-decisions-on-the-leads-open-points`](../DECISIONS.md#2026-10-29--step-2-processkit-accepted-supervisor-decisions-on-the-leads-open-points)
+- [`2026-10/2026-10-29-step-2-processkit-accepted.md`](2026-10/2026-10-29-step-2-processkit-accepted.md)
   — "Step 2 ProcessKit accepted"
-- [`../DECISIONS.md#2026-10-29--step-7c-terminal-ui-accepted-phase-1-mvp-features-complete`](../DECISIONS.md#2026-10-29--step-7c-terminal-ui-accepted-phase-1-mvp-features-complete)
+- [`2026-10/2026-10-29-step-7c-terminal-ui-accepted.md`](2026-10/2026-10-29-step-7c-terminal-ui-accepted.md)
   — "Step 7c terminal UI accepted" (environment match)
-- [`../DECISIONS.md#2026-10-29--step-7b-file-tree--git-panel-accepted`](../DECISIONS.md#2026-10-29--step-7b-file-tree--git-panel-accepted)
+- [`2026-10/2026-10-29-step-7b-file-tree-git-panel-accepted.md`](2026-10/2026-10-29-step-7b-file-tree-git-panel-accepted.md)
   — "Step 7b" (`ShellEnvironmentLoader` canonical)
 - [Brief](../slp/briefs/02-processkit.md), [report](../slp/reports/02-processkit.md),
   [review](../slp/reviews/02-processkit.md) `02-processkit`; [review 07c](../slp/reviews/07c-terminal-ui.md),

@@ -69,7 +69,7 @@
   `projects.`/`layout.` keys (review `07a-app-shell.md`).
 
 ## References
-- [DECISIONS — Step 7a App shell accepted (recorded retroactively)](../DECISIONS.md#2026-10-29--step-7a-app-shell-accepted-recorded-retroactively)
+- [DECISIONS — Step 7a App shell accepted (recorded retroactively)](2026-10/2026-10-29-step-7a-app-shell-accepted.md)
 - Brief [`07a-app-shell.md`](../slp/briefs/07a-app-shell.md), review [`07a-app-shell.md`](../slp/reviews/07a-app-shell.md),
   report [`07a-app-shell.md`](../slp/reports/07a-app-shell.md)
 - Commits: `4a6a2ab` (7a implementation)

@@ -66,8 +66,8 @@
 - Brief `02-processkit.md` self-check: "Logger category, no env values logged".
 
 ## References
-- [DECISIONS — Step 3 GitKit parser accepted](../DECISIONS.md#2026-10-29--step-3-gitkit-parser-accepted)
-- [DECISIONS — Step 4 GitKit service accepted](../DECISIONS.md#2026-10-29--step-4-gitkit-service-accepted)
+- [DECISIONS — Step 3 GitKit parser accepted](2026-10/2026-10-29-step-3-gitkit-parser-accepted.md)
+- [DECISIONS — Step 4 GitKit service accepted](2026-10/2026-10-29-step-4-gitkit-service-accepted.md)
 - Reviews [`04-gitkit-service.md`](../slp/reviews/04-gitkit-service.md),
   [`05-filesystemkit.md`](../slp/reviews/05-filesystemkit.md), [`06-terminalkit.md`](../slp/reviews/06-terminalkit.md),
   [`07a-app-shell.md`](../slp/reviews/07a-app-shell.md), [`07c-terminal-ui.md`](../slp/reviews/07c-terminal-ui.md);

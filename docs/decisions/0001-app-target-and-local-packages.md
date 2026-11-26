@@ -53,8 +53,8 @@
 - Scaffold commit `55b072e` (2026-10-28).
 
 ## References
-- [`../DECISIONS.md#2026-10-28--project-structure`](../DECISIONS.md#2026-10-28--project-structure) — "Project structure"
-- [`../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381`](../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381)
+- [`2026-10/2026-10-28-project-structure.md`](2026-10/2026-10-28-project-structure.md) — "Project structure"
+- [`2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md`](2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md)
   — "Build gates under GNU Make 3.81", Step 4 bullet (`GitKitTests` may depend on `ProcessKit`)
 - [CLAUDE.md](../../CLAUDE.md) §2, §3; [STATE.md](../slp/STATE.md) "What exists now"
 - [project.yml](../../project.yml), [Packages/GitKit/Package.swift](../../Packages/GitKit/Package.swift)

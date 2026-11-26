@@ -50,7 +50,7 @@
 - Clean rebuild: App 57 tests, all packages pass, lint `0/221 files require formatting` (review 07a).
 
 ## References
-- [DECISIONS — Step 7a App shell accepted (recorded retroactively)](../DECISIONS.md#2026-10-29--step-7a-app-shell-accepted-recorded-retroactively)
+- [DECISIONS — Step 7a App shell accepted (recorded retroactively)](2026-10/2026-10-29-step-7a-app-shell-accepted.md)
 - Brief [`07a-app-shell.md`](../slp/briefs/07a-app-shell.md) (fix rounds 2–4),
   review [`07a-app-shell.md`](../slp/reviews/07a-app-shell.md), report [`07a-app-shell.md`](../slp/reports/07a-app-shell.md)
 - Commits: `4a6a2ab` (implementation), `9d83519` (merge), `a87cdff` (acceptance)

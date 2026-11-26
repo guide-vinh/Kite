@@ -51,7 +51,7 @@
 - Commits: `2b143e7` (fix), `7ccceac` (merge), `324fa92` / `c5f3ccc` (fail-closed gate).
 
 ## References
-- [`../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381`](../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381)
+- [`2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md`](2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md)
   — "Build gates under GNU Make 3.81"
 - [docs/slp/README.md](../slp/README.md) "Zero-warning gate"
 - [Brief](../slp/briefs/fix-make-gates.md), [report](../slp/reports/fix-make-gates.md),

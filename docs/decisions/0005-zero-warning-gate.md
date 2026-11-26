@@ -52,9 +52,9 @@
 - Commits: `44f6260` (gate + allowlist), `324fa92` (fail closed), `c5f3ccc` (merge).
 
 ## References
-- [`../DECISIONS.md#2026-10-28--known-non-diagnostic-build-output--resolved-2026-10-29`](../DECISIONS.md#2026-10-28--known-non-diagnostic-build-output--resolved-2026-10-29)
+- [`2026-10/2026-10-28-known-non-diagnostic-build-output-resolved-2026.md`](2026-10/2026-10-28-known-non-diagnostic-build-output-resolved-2026.md)
   — "Known non-diagnostic build output → resolved 2026-10-29"
-- [`../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381`](../DECISIONS.md#2026-10-29--build-gates-under-gnu-make-381)
+- [`2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md`](2026-10/2026-10-29-build-gates-under-gnu-make-3-81.md)
   — "Build gates under GNU Make 3.81" (fail-closed bullet)
 - [scripts/allowed-warnings.txt](../../scripts/allowed-warnings.txt),
   [scripts/check-warnings.sh](../../scripts/check-warnings.sh), [Makefile](../../Makefile)
