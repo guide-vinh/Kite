@@ -19,6 +19,7 @@ struct CopyPreparer {
         let renamed = try InfoPlistRename(identity: identity).rename(sourceData)
         console.step("prepare: \(source.path) (\(renamed.sourceBundleID)) → \(paths.copyApp.path)")
         try await ProcessSnapshotReader(tools: tools).requireNoConflicts(paths: paths, expectedPID: nil)
+        try ProtectedFolderGuard(folders: .current()).require(paths.copyApp, role: "copy")
         try removeOldCopy()
         try FileManager.default.createDirectory(at: paths.agentFolder, withIntermediateDirectories: true)
         try FileManager.default.copyItem(at: source, to: paths.copyApp)

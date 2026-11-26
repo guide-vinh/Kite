@@ -53,7 +53,11 @@ struct CleanupPlanTests {
 }
 
 struct AgentPathsTests {
-    let paths = AgentPaths(root: URL(fileURLWithPath: "/repo", isDirectory: true), identity: CopyIdentity())
+    let paths = AgentPaths(
+        root: URL(fileURLWithPath: "/repo", isDirectory: true),
+        identity: CopyIdentity(),
+        agentBase: URL(fileURLWithPath: "/repo/build/live-check", isDirectory: true)
+    )
 
     @Test func layout() {
         #expect(paths.agentFolder.path == "/repo/build/live-check/agent")

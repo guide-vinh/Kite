@@ -94,12 +94,14 @@ struct CopyLauncher {
         guard PlistReader.bundleID(at: paths.copyInfoPlist) == paths.identity.bundleID,
               paths.isInsideAgentFolder(paths.copyApp)
         else { throw HarnessError.safetyRefusal("\(paths.copyApp.path) is not the prepared copy") }
+        try ProtectedFolderGuard(folders: .current()).require(paths.copyApp, role: "copy")
     }
 
     private func requireFixtures(_ urls: [URL]) throws {
         for url in urls {
             guard FixturePathPolicy.isFixture(url, paths: paths), FileManager.default.fileExists(atPath: url.path)
             else { throw HarnessError.notAFixture(url.path) }
+            try ProtectedFolderGuard(folders: .current()).require(url, role: "fixture")
         }
     }
 }

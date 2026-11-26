@@ -1,15 +1,25 @@
 import Foundation
 
-/// Every location the harness writes, derived from the main checkout's root: the agent folder
-/// `build/live-check/agent/` (copy, fixtures, PID file), evidence under `build/evidence/<round>/`, and the heavy lock.
-/// Nothing else under `build/live-check/` is ever written (the user's own files live there).
+/// Every location the harness writes. The agent folder `<agent base>/agent/` (copy, fixtures, stubs, PID file, explore
+/// lock and dumps) lies outside the main checkout, in the system temp folder by default (`defaultAgentBase`), because
+/// the checkout may sit in a privacy-protected folder such as Documents (LC6: every copy there asked for access and
+/// hung). Evidence (`build/evidence/<round>/`) and the heavy lock stay in the checkout; the copy never reads them.
+/// Nothing under the checkout's `build/live-check/` is ever written (the user's own files live there).
 public struct AgentPaths: Sendable, Equatable {
     public let root: URL
     public let identity: CopyIdentity
+    /// The folder that holds `agent/`; must not be in a `ProtectedFolders` folder.
+    public let agentBase: URL
 
-    public init(root: URL, identity: CopyIdentity) {
+    public init(root: URL, identity: CopyIdentity, agentBase: URL) {
         self.root = root.standardizedFileURL
         self.identity = identity
+        self.agentBase = agentBase.standardizedFileURL
+    }
+
+    /// `<system temp folder>/<copy bundle id>/`, resolved at run time (the user's own temp folder, not protected).
+    public static func defaultAgentBase(identity: CopyIdentity, fileManager: FileManager = .default) -> URL {
+        fileManager.temporaryDirectory.appendingPathComponent(identity.bundleID, isDirectory: true)
     }
 
     public var buildFolder: URL {
@@ -17,8 +27,7 @@ public struct AgentPaths: Sendable, Equatable {
     }
 
     public var agentFolder: URL {
-        buildFolder.appendingPathComponent("live-check", isDirectory: true)
-            .appendingPathComponent("agent", isDirectory: true)
+        agentBase.appendingPathComponent("agent", isDirectory: true)
     }
 
     public var copyApp: URL {
