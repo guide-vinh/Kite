@@ -48,7 +48,7 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored let defaultTitle: String
     @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
     /// Folds a burst of grid changes into a few `TIOCSWINSZ` (A4); the engine itself reflows at once.
-    @ObservationIgnored let resizeThrottle = TerminalResizeThrottle()
+    @ObservationIgnored let resizeThrottle: TerminalResizeThrottle
     /// A zoom is being applied: its grid change is sent at once (`apply(fontName:size:)`).
     @ObservationIgnored var resizesAtOnce = false
     /// Shell integration (brief 49 Peer 1): status, commands from the OSC 633 payloads the engine queues.
@@ -112,6 +112,7 @@ public final class KiteTerminalSession: TerminalSession {
         self.foregroundInspector = foregroundInspector
         self.logger = logger
         self.seams = seams
+        resizeThrottle = TerminalResizeThrottle(clock: seams.resizeClock)
         var generator = SystemRandomNumberGenerator()
         let plan = ShellIntegrationLaunch.plan(
             setup: configuration.shellIntegration, failure: configuration.shellIntegrationFailure,

@@ -21,18 +21,18 @@ enum ResizeAnimation {
         }
     }
 
-    /// Applies every size with `apply`, a frame interval apart, and returns how long it took from the first to the
-    /// last size.
-    static func run(_ apply: (NSSize) -> Void) async throws -> Duration {
-        let clock = ContinuousClock()
-        let start = clock.now
+    /// Applies every size with `apply`, a frame interval apart on `clock` (moved by hand, so no wall-clock sleep: the
+    /// main actor may be busy with other tests for seconds per hop), and returns how long that took on the clock,
+    /// from the first to the last size.
+    static func run(on clock: ManualResizeClock, _ apply: (NSSize) -> Void) -> Duration {
+        let start = clock.elapsed
         for (index, size) in sizes.enumerated() {
             if index > 0 {
-                try await Task.sleep(for: frameInterval)
+                clock.advance(by: frameInterval)
             }
             apply(size)
         }
-        return clock.now - start
+        return clock.elapsed - start
     }
 
     /// Sends are at least an interval apart, the first at the first size and the last at most an interval after the

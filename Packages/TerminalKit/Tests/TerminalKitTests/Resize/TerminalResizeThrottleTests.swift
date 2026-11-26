@@ -14,7 +14,7 @@ struct TerminalResizeThrottleTests {
     }
 
     private func makeThrottle(_ clock: ManualResizeClock, into sent: Sent) -> TerminalResizeThrottle {
-        let throttle = TerminalResizeThrottle(interval: Self.interval, now: { clock.now }, schedule: clock.scheduler)
+        let throttle = TerminalResizeThrottle(interval: Self.interval, clock: clock.resizeClock)
         throttle.send = { grid in
             sent.grids.append(grid)
             sent.times.append(clock.elapsed)

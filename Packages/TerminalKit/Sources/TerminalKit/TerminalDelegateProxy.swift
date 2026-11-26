@@ -39,7 +39,7 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     /// The resolve-and-open task of the last ⌘-clicked `path:line[:col]` (`+PathLinks`; tests wait on it).
     var pathLinkTask: Task<Void, Never>?
     /// Folds a burst of grid changes into a few window-size changes; `SwiftTermSession` opens and closes it.
-    let resizeThrottle = TerminalResizeThrottle()
+    let resizeThrottle: TerminalResizeThrottle
     /// The view whose grid changed last: the trailing send names it. Weak: the session owns the view.
     private weak var sizeSource: TerminalView?
     /// The shell runs (or ran): grid changes go through `resizeThrottle`.
@@ -53,6 +53,7 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     ///   - fileLinkHandler, projectRoot: brief 49 P3 (see above); `localHostNames` count as this Mac in a `file` link.
     ///   - currentEvent: the event being handled when SwiftTerm asks to open a link (production:
     ///     `NSApplication.shared.currentEvent`). Only a left mouse-up with ⌘ counts as a ⌘-click.
+    ///   - resizeClock: the resize throttle's clock (a seam: tests move it by hand).
     init(
         target: any TerminalViewDelegate,
         linkOpener: any TerminalLinkOpening,
@@ -60,7 +61,8 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
         fileLinkHandler: (any TerminalLinkHandling)? = nil,
         projectRoot: String? = nil,
         localHostNames: [String] = KiteLocalHostNames.current(),
-        currentEvent: @escaping @MainActor () -> NSEvent? = { NSApplication.shared.currentEvent }
+        currentEvent: @escaping @MainActor () -> NSEvent? = { NSApplication.shared.currentEvent },
+        resizeClock: TerminalResizeClock = .live
     ) {
         self.target = target
         self.linkOpener = linkOpener
@@ -69,6 +71,7 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
         self.projectRoot = projectRoot
         self.localHostNames = localHostNames
         self.currentEvent = currentEvent
+        resizeThrottle = TerminalResizeThrottle(clock: resizeClock)
         resizeThrottle.send = { [weak self] grid in
             guard let self, let source = sizeSource else {
                 return

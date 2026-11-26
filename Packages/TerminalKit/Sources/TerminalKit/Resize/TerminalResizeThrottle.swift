@@ -4,10 +4,10 @@
 @MainActor
 final class TerminalResizeThrottle {
     /// Runs `action` on the main actor after `delay`. Timers are not cancelled: a stale one finds nothing to do.
-    typealias Scheduler = @MainActor (_ delay: Duration, _ action: @escaping @MainActor @Sendable () -> Void) -> Void
+    typealias Scheduler = @MainActor @Sendable (_ delay: Duration, _ action: @escaping @MainActor @Sendable () -> Void) -> Void
 
     /// One `Task` per trailing send.
-    static let taskScheduler: Scheduler = { delay, action in
+    nonisolated static let taskScheduler: Scheduler = { delay, action in
         Task { @MainActor in
             do {
                 try await Task.sleep(for: delay)
@@ -25,14 +25,10 @@ final class TerminalResizeThrottle {
     private let now: @MainActor () -> ContinuousClock.Instant
     private let schedule: Scheduler
 
-    init(
-        interval: Duration = TerminalKitTiming.resizeCoalesceInterval,
-        now: @escaping @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now },
-        schedule: @escaping Scheduler = taskScheduler
-    ) {
+    init(interval: Duration = TerminalKitTiming.resizeCoalesceInterval, clock: TerminalResizeClock = .live) {
         coalescing = TerminalResizeCoalescing(interval: interval)
-        self.now = now
-        self.schedule = schedule
+        now = clock.now
+        schedule = clock.schedule
     }
 
     /// A trailing send is waiting. Read by tests.

@@ -1,3 +1,4 @@
+import AppKit
 import CoreKit
 import Darwin
 import Foundation
@@ -80,16 +81,23 @@ enum TerminalTestSupport {
         )
     }
 
-    /// Uses a spy link opener, so no test can open a URL with `NSWorkspace`.
+    /// Uses a spy link opener, so no test can open a URL with `NSWorkspace`. `resizeClock`: the resize throttle's
+    /// clock (a `ManualResizeClock` for the resize tests).
     static func makeSession(
         _ configuration: TerminalConfiguration,
-        linkOpener: SpyLinkOpener = SpyLinkOpener()
+        linkOpener: SpyLinkOpener = SpyLinkOpener(),
+        resizeClock: TerminalResizeClock = .live
     ) -> SwiftTermSession {
         let session = SwiftTermSession(
             configuration: configuration,
             logger: logger,
             locale: Locale(identifier: "en_US"),
-            linkOpener: linkOpener
+            localeAvailability: .live(),
+            linkOpener: linkOpener,
+            foregroundInspector: LibprocForegroundProcessInspector(),
+            openFileInEditor: nil,
+            linkWorkspace: NSWorkspace.shared,
+            resizeClock: resizeClock
         )
         ScrollerStylePin.pin(session.terminalView)
         return session

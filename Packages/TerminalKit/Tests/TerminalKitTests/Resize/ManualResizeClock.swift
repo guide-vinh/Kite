@@ -17,10 +17,14 @@ final class ManualResizeClock {
         origin + elapsed
     }
 
-    var scheduler: TerminalResizeThrottle.Scheduler {
-        { delay, action in
-            self.timers.append(Timer(deadline: self.elapsed + delay, action: action))
-        }
+    /// What the throttle reads and schedules on: this clock.
+    var resizeClock: TerminalResizeClock {
+        TerminalResizeClock(
+            now: { self.now },
+            schedule: { delay, action in
+                self.timers.append(Timer(deadline: self.elapsed + delay, action: action))
+            }
+        )
     }
 
     func advance(by interval: Duration) {

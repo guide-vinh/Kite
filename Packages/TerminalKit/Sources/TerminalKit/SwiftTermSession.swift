@@ -62,6 +62,7 @@ public final class SwiftTermSession: TerminalSession {
     /// - Parameters:
     ///   - linkWorkspace: where ⌘-clicked files are revealed (a seam: tests pass a fake).
     ///   - program: `TERM_PROGRAM` and its version for the shell (step 50 A10); `nil` sets neither.
+    ///   - resizeClock: the resize throttle's clock (a seam: tests move it by hand).
     init(
         configuration: TerminalConfiguration,
         logger: Logger,
@@ -71,7 +72,8 @@ public final class SwiftTermSession: TerminalSession {
         foregroundInspector: any ForegroundProcessInspecting,
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
         linkWorkspace: any TerminalWorkspace,
-        program: TerminalProgramIdentity? = nil
+        program: TerminalProgramIdentity? = nil,
+        resizeClock: TerminalResizeClock = .live
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
@@ -100,7 +102,8 @@ public final class SwiftTermSession: TerminalSession {
                 projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
                 openFileInEditor: openFileInEditor
             ),
-            projectRoot: configuration.projectRoot?.path(percentEncoded: false)
+            projectRoot: configuration.projectRoot?.path(percentEncoded: false),
+            resizeClock: resizeClock
         )
         exitRelay = ProcessExitRelay()
         reaper = ChildProcessReaper(gracePeriod: TerminalKitTiming.terminationGracePeriod)
