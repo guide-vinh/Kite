@@ -15,6 +15,5 @@ Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParitySwiftTermViewDriver.swi
 Packages/TerminalKit/Tests/TerminalKitTests/Perf/TermPerfFrameDriver.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Perf/TermPerfIdleWindow.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Recording/RecordingPTYSession.swift recording timestamps, no assertion
-Packages/TerminalKit/Tests/TerminalKitTests/Resize/ResizeAnimation.swift the send bound scales with the measured time
 Packages/TerminalKit/Tests/TerminalKitTests/SwiftTermActivityWait.swift the elapsed time is only failure detail
 Packages/TerminalKit/Tests/TerminalKitTests/Wheel/WheelHarness.swift helper of the opt-in wheel perf suite
