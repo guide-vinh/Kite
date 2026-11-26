@@ -11,6 +11,9 @@ public enum ResultsMarkdown {
     public static let wholeChecksHeading = "### Whole checks"
     public static let manualPartsHeading = "### Manual parts"
     public static let notRunHeading = "## Not run"
+    public static let queuedHeading = "## Waiting for focus (queued)"
+    public static let queuedNote = "Focus-safe mode: these checks need input and the copy was never frontmost when "
+        + "they were tried; nothing was activated. Bring the copy to the front during a run, or check them by hand."
     public static let none = "- none"
     public static let networkHeading = "## Network"
     public static let networkNote = "Internet sockets of the copy's process tree (`lsof -nP -a -p <pids> -i`) after "
@@ -42,10 +45,14 @@ public enum ResultsMarkdown {
         let ran = summary.lines.filter { $0.outcome.status == "PASS" || $0.outcome.status == "FAIL" }
         let person = summary.lines.filter { $0.outcome.status == "PERSON" }
         let notRun = summary.lines.filter { $0.outcome.status == "NOT RUN" }
+        let queued = summary.lines.filter { $0.outcome.status == "QUEUED" }
         out += ["", ranHeading] + items(ran, screenshots)
         out += ["", personHeading, "", wholeChecksHeading] + items(person, screenshots)
         out += ["", manualPartsHeading] + manualParts(summary.lines)
         out += ["", notRunHeading] + items(notRun, screenshots)
+        if !queued.isEmpty {
+            out += ["", queuedHeading, queuedNote] + items(queued, screenshots)
+        }
         out += ["", networkHeading, networkNote] + network(summary.networkFindings)
         out += ["", summary.footer(exitStatus: status)]
         return out.joined(separator: "\n") + "\n"

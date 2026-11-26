@@ -83,7 +83,9 @@ final class CheckContext {
     /// exit (said in the log). Preferences and saved state are kept. Throws `HarnessError.quitFailed` (aborts the run).
     func quitCopy() async throws {
         let terminator = CopyTerminator(identity: identity, console: console, label: "[\(currentCheckID)] quit")
-        guard try await terminator.quit(pid: pid) else {
+        // Focus-safe mode: a normal quit only while the copy is frontmost (its quit question would activate it).
+        let quit = gate.mode == .focusSafe ? terminator.quitForCleanup : terminator.quit
+        guard try await quit(pid) else {
             throw HarnessError.quitFailed("pid \(pid) is still running")
         }
         // try?: the PID file may already be gone; the next launch writes a new one.
@@ -109,7 +111,7 @@ final class CheckContext {
         }
         let chosen = appearance ?? self.appearance
         var options = LaunchOptions(appearance: chosen, extraArguments: extraArguments, urls: urls)
-        options.activates = activates
+        options.activates = activates && gate.mode.activatesCopy
         options.language = language
         let newPID = try await launcher.launch(options)
         log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue), \(language.rawValue))")

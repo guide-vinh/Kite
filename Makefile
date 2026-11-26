@@ -332,13 +332,13 @@ live-check-dry-run:
 
 live-check:
 	@test -n "$(APP)" -a -n "$(LOCK_OWNER)" \
-		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B|terminal] [APPEARANCE=dark] [ENGINE=kite|swiftterm] [ROUND=LC1]"; exit 3; }
+		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B|terminal] [APPEARANCE=dark] [ENGINE=kite|swiftterm] [ROUND=LC1] [MODE=classic]"; exit 3; }
 	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
 	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" run --app "$(APP)" --lock-owner "$(LOCK_OWNER)" \
 		$(if $(CHECKS),--checks "$(CHECKS)") $(if $(APPEARANCE),--appearance "$(APPEARANCE)") \
 		$(if $(ENGINE),--engine "$(ENGINE)") \
-		$(if $(ROUND),--round "$(ROUND)")
+		$(if $(ROUND),--round "$(ROUND)") $(if $(MODE),--mode "$(MODE)")
 
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
 # team id, notary profile, releases repo). The signing identity is resolved at run time from

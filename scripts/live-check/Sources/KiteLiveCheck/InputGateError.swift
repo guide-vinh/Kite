@@ -10,6 +10,9 @@ enum InputGateError: Error, LocalizedError {
     case screenLocked
     /// Focus was lost `Limits.maxFocusLosses` times: the run stops.
     case runAborted(String)
+    /// Focus-safe mode (brief LC4): the copy is not frontmost, so no input is sent and no loss is counted; the check is
+    /// QUEUED, "waiting for focus", and runs again from its start once the copy is frontmost.
+    case needsFocus(String)
     /// The element belongs to another process than the copy's PID.
     case elementNotInCopy(String)
     case accessibilityFailed(action: String, code: Int32)
@@ -21,6 +24,7 @@ enum InputGateError: Error, LocalizedError {
         case let .focusLost(reason): reason
         case .screenLocked: SessionLockState.lockedReason
         case let .runAborted(reason): "run aborted: \(reason)"
+        case let .needsFocus(reason): reason
         case let .elementNotInCopy(detail): "refusing: element is not in the copy (\(detail))"
         case let .accessibilityFailed(action, code): "\(action) failed (AXError \(code))"
         case let .eventCreationFailed(detail): "could not create the event: \(detail)"

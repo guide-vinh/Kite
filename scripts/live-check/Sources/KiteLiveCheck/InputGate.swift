@@ -15,8 +15,14 @@ final class InputGate {
     private let frontmost: FrontmostAppReader
     private let console: Console
     private(set) var focusGuard: FocusGuard
+    /// Focus-safe mode: a copy that is not frontmost refuses the event with `.needsFocus` (no loss counted).
+    let mode: RunMode
+    /// Focus-safe mode: events refused because the copy was not frontmost, over the run. `CheckRunner` turns a check
+    /// with a refusal into QUEUED even when its own code caught the error, since its verdict lacks those steps.
+    private(set) var focusRefusals = 0
 
-    init(pid: pid_t, identity: CopyIdentity, console: Console) {
+    init(pid: pid_t, identity: CopyIdentity, console: Console, mode: RunMode = .classic) {
+        self.mode = mode
         self.pid = pid
         self.identity = identity
         self.console = console
@@ -159,7 +165,14 @@ final class InputGate {
             console.line("input refused: \(SessionLockState.lockedReason)")
             throw InputGateError.screenLocked
         }
-        switch focusGuard.evaluate(frontmostBundleID: frontmost.frontmostBundleID) {
+        let front = frontmost.frontmostBundleID
+        if mode == .focusSafe, front != identity.bundleID {
+            let reason = FocusQueuePolicy.queuedReason(frontmostBundleID: front)
+            console.line("input refused: \(reason)")
+            focusRefusals += 1
+            throw InputGateError.needsFocus(reason)
+        }
+        switch focusGuard.evaluate(frontmostBundleID: front) {
         case .proceed:
             return
         case let .failCheck(reason):

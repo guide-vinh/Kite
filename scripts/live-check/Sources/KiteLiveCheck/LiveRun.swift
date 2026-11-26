@@ -86,9 +86,13 @@ struct LiveRun {
     }
 
     private func loop(evidence: EvidenceStore) async throws -> RunSummary {
+        var options = LaunchOptions(appearance: command.appearance)
+        options.activates = command.mode.activatesCopy
+        console.line("mode: \(command.mode.rawValue)"
+            + (command.mode == .focusSafe ? " (nothing is activated; checks that need input wait for focus)" : ""))
         let pid = try await CopyLauncher(paths: paths, tools: tools, console: console, engine: command.engine)
-            .launch(appearance: command.appearance)
-        let gate = InputGate(pid: pid, identity: paths.identity, console: console)
+            .launch(options)
+        let gate = InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode)
         let context = CheckContext(
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
             appearance: command.appearance, forcedEngine: command.engine
@@ -97,8 +101,13 @@ struct LiveRun {
         let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context, regainer: regainer)
         let starter = FreshStarter(context: context, regainer: regainer, console: console)
         let resumer = CheckResumer(runner: runner, starter: starter, gate: gate, console: console)
-        var summary = RunSummary()
         let checks = selectedChecks()
+        if command.mode == .focusSafe {
+            var summary = await FocusSafeLoop(runner: runner, starter: starter, gate: gate, console: console).run(checks)
+            summary.focusTakes = 0
+            return summary
+        }
+        var summary = RunSummary()
         for (index, definition) in checks.enumerated() {
             if Task.isCancelled {
                 summary.abort("cancelled by a signal")
@@ -215,7 +224,7 @@ struct LiveRun {
     ) {
         let header = [
             "app: \(command.app ?? "-")", "copy: \(paths.identity.bundleID)",
-            "appearance: \(command.appearance.rawValue)", engineLine, "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
+            "appearance: \(command.appearance.rawValue)", "mode: \(command.mode.rawValue)", engineLine, "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
         ]
         do {
             try evidence.writeResults(summary, header: header, exitStatus: exitStatus)

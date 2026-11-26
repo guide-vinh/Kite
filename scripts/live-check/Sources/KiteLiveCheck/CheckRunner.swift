@@ -36,10 +36,21 @@ struct CheckRunner {
             id: line.id, title: line.title, outcome: outcome,
             screenshotPath: line.screenshotPath, manualParts: line.manualParts
         )
-        return CheckStep(
+        var watchedStep = CheckStep(
             line: watched, abortReason: violation ?? step.abortReason, network: reading,
             interruption: violation == nil ? step.interruption : nil, networkViolation: violation
         )
+        watchedStep.queuedAfterStart = step.queuedAfterStart
+        return watchedStep
+    }
+
+    /// Whether running `definition` would act on the copy at all: an automated check with an implementation. The others
+    /// (needs a person, not run, no implementation yet) end before any launch-dependent step.
+    func touchesCopy(_ definition: CheckDefinition) -> Bool {
+        let requirement = definition.effectiveRequirement { relative in
+            FileManager.default.fileExists(atPath: context.paths.root.appendingPathComponent(relative).path)
+        }
+        return requirement == .automated && registry.implementation(for: definition.id) != nil
     }
 
     /// The NOT RUN step for `definition` with `reason` (a lock pause or a focus wait gave up).
@@ -64,11 +75,21 @@ struct CheckRunner {
             return step(definition, .notRun("the copy is not running"), screenshot: nil, abort: "the copy died")
         }
         context.currentCheckID = definition.id
-        if let refused = await regainFocus(definition) {
+        // Focus-safe mode never activates anything: `FocusSafeLoop` decided before the start (brief LC4).
+        if context.gate.mode == .classic, let refused = await regainFocus(definition) {
             return refused
         }
         context.log("start: \(definition.title)")
-        let ending = await outcome(of: check, timeout: definition.timeout)
+        let refusalsBefore = context.gate.focusRefusals
+        var ending = await outcome(of: check, timeout: definition.timeout)
+        if context.gate.focusRefusals > refusalsBefore, ending.outcome.status != "QUEUED", ending.abort == nil {
+            ending.outcome = .queued(FocusQueuePolicy.queuedReason(frontmostBundleID: context.gate.frontmostBundleID)
+                + " (input refused part way; the check's own verdict was: \(ending.outcome.status))")
+        }
+        if ending.outcome.isFailure, let hang = await CopyHangProbe(context: context).noteIfUnresponsive() {
+            context.log(hang)
+            ending.outcome = .fail("\(ending.outcome.reason); \(hang)")
+        }
         let shot = ending.interruption == nil ? await context.screenshot() : nil
         var result = step(
             definition, ending.outcome, screenshot: shot,
@@ -76,6 +97,7 @@ struct CheckRunner {
         )
         result.interruption = ending.interruption
         result.networkViolation = ending.network
+        result.queuedAfterStart = ending.outcome.status == "QUEUED"
         return result
     }
 
@@ -139,6 +161,8 @@ struct CheckRunner {
             Ending(outcome: .notRun(SessionLockState.lockedReason), interruption: .screenLocked)
         case let InputGateError.focusLost(reason):
             Ending(outcome: .notRun(reason), interruption: .focusLost(reason))
+        case let InputGateError.needsFocus(reason):
+            Ending(outcome: .queued(reason))
         case let InputGateError.runAborted(reason):
             Ending(outcome: .fail(reason), abort: reason)
         case let error as HarnessError where error.isAbort:
@@ -173,12 +197,13 @@ struct CheckRunner {
         case let .fail(text): .fail("\(text); \(note)")
         case let .needsPerson(text): .needsPerson("\(text); \(note)")
         case let .notRun(text): .notRun("\(text); \(note)")
+        case let .queued(text): .queued("\(text); \(note)")
         }
     }
 
     private static func text(of outcome: CheckOutcome) -> String {
         switch outcome {
-        case let .pass(text), let .fail(text), let .needsPerson(text), let .notRun(text): text
+        case let .pass(text), let .fail(text), let .needsPerson(text), let .notRun(text), let .queued(text): text
         }
     }
 }

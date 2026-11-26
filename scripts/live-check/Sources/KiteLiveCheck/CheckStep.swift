@@ -10,4 +10,7 @@ struct CheckStep: Sendable {
     var network: NetworkReading?
     var interruption: CheckInterruption?
     var networkViolation: String?
+    /// Focus-safe mode: the check started and was refused input part way (QUEUED); the copy is in an unknown state,
+    /// so it is relaunched fresh before the next check.
+    var queuedAfterStart = false
 }

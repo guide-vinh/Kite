@@ -44,7 +44,7 @@ public struct ResultLine: Sendable, Equatable {
         let box = switch outcome {
         case .pass: "[x]"
         case .fail: "[ ]"
-        case .needsPerson, .notRun: "[-]"
+        case .needsPerson, .notRun, .queued: "[-]"
         }
         let shot = screenshotPath.map { " (`\(Self.singleLine($0))`)" } ?? ""
         return "- \(box) **\(Self.singleLine(id))** \(Self.singleLine(title)): \(outcome.status), "

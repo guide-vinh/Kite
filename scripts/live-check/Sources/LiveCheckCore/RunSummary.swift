@@ -59,13 +59,21 @@ public struct RunSummary: Sendable, Equatable {
         if networkViolation != nil {
             return .networkUsed
         }
-        if isAborted || lines.contains(where: Self.isAbortingNotRun) {
+        if isAborted || lines.contains(where: Self.isAbortingNotRun) || lines.contains(where: Self.isQueued) {
             return .aborted
         }
         if lines.contains(where: \.outcome.isFailure) {
             return .checkFailed
         }
         return .success
+    }
+
+    /// A QUEUED line (focus-safe mode): the run did not finish its job, so it exits 2 like a focus NOT RUN.
+    public static func isQueued(_ line: ResultLine) -> Bool {
+        if case .queued = line.outcome {
+            return true
+        }
+        return false
     }
 
     /// A NOT RUN line whose reason starts with one of `abortingNotRunReasons`.
@@ -76,7 +84,8 @@ public struct RunSummary: Sendable, Equatable {
 
     /// Counts per status, in a fixed order, e.g. `PASS 3, FAIL 1, PERSON 0, NOT RUN 24`.
     public var counts: String {
-        let statuses = ["PASS", "FAIL", "PERSON", "NOT RUN"]
+        let queued = lines.contains { $0.outcome.status == "QUEUED" }
+        let statuses = ["PASS", "FAIL", "PERSON", "NOT RUN"] + (queued ? ["QUEUED"] : [])
         return statuses.map { status in
             "\(status) \(lines.filter { $0.outcome.status == status }.count)"
         }.joined(separator: ", ")

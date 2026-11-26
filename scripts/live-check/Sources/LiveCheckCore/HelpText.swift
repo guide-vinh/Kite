@@ -23,7 +23,7 @@ public enum HelpText {
           LaunchServices registration and the copy itself.
       kite-live-check run --app <Kite.app> --lock-owner <owner> [--checks A,B,...|terminal] [--evidence <dir>]
                           [--round <name>] [--appearance light|dark] [--engine kite|swiftterm]
-                          [--root <main checkout>]
+                          [--mode focus-safe|classic] [--root <main checkout>]
           The live run. Refuses unless <root>/build/heavy.lock/owner equals <owner>. Launches the copy by path,
           runs the checks with guarded input, writes results.md, results.txt, a log, one PNG per check and the
           checks' AX readouts (<id>-ax.txt) to <evidence> (default <root>/build/evidence/<round>/<yyyyMMdd-HHmm>/;
@@ -35,7 +35,14 @@ public enum HelpText {
           every launch and relaunch and reads it back (a mismatch refuses the launch); checks that set the engine
           themselves (G, H, 43.1, and every Kite-engine session) use it and put it back to it; results.md names it.
           caffeinate -dimsu -w <harness pid> runs for the whole run and is stopped in cleanup.
-          Before each implemented check, a copy that is not frontmost is activated once (at most 2 times per run);
+          --mode focus-safe (the default, brief LC4): nothing is ever activated. The copy is launched and relaunched
+          without activating it; read-only checks (V1.updater) run in the background; a check that needs input
+          starts only while the copy is frontmost (read fresh) and is QUEUED ("waiting for focus") otherwise, or
+          when input is refused part way (the copy is then relaunched fresh). After the first pass the queue is
+          polled every 5 s for at most 20 min (lock pauses excluded): whenever a person brings the copy to the
+          front, the next queued check runs. A locked screen pauses every check. QUEUED lines exit 2.
+          --mode classic (LC1/LC2): before each implemented check, a copy that is not frontmost is activated once
+          (at most 2 times per run);
           if it still is not frontmost, the run waits for it (poll 5 s, at most 10 min, nothing else activated),
           then the check is NOT RUN "copy not frontmost" and counts as a focus loss. A locked screen pauses the run
           (poll 30 s, at most 2 h); a check interrupted by a lock or a focus loss runs again from its start after a

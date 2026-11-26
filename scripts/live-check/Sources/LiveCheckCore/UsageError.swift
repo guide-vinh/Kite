@@ -15,6 +15,7 @@ public enum UsageError: Error, Sendable, Equatable, LocalizedError {
     case badOpenPath(String)
     case badRound(String)
     case badEngine(String)
+    case badMode(String)
 
     public var errorDescription: String? {
         switch self {
@@ -29,6 +30,7 @@ public enum UsageError: Error, Sendable, Equatable, LocalizedError {
         case let .badAppearance(value): "--appearance must be light or dark, not \(value)"
         case let .badDefault(detail): "--default: \(detail)"
         case let .badOpenPath(path): "--open takes a path relative to the fixtures folder (no /, ~, . or ..), not \(path)"
+        case let .badMode(value): "--mode must be focus-safe or classic, not \(value)"
         case let .badEngine(value): "--engine must be kite or swiftterm, not \(value)"
         case let .badRound(value): "--round takes 1 to \(EvidenceRound.maxLength) ASCII letters or digits, not \(value)"
         }

@@ -15,6 +15,12 @@ public enum EvidenceNaming {
         return index <= 1 ? "\(base).png" : "\(base)-\(index).png"
     }
 
+    /// The copy's stacks after a FAIL while it did not answer Accessibility (`CopyHangProbe`, brief LC4).
+    public static func hangSampleName(checkID: String) -> String {
+        let safe = checkID.map { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" ? $0 : "_" }
+        return "\(String(safe))-hang-sample.txt"
+    }
+
     /// `explore`'s dump name, to the second so two explores in one minute do not collide.
     public static let exploreStampFormat = "yyyyMMdd-HHmmss"
 
