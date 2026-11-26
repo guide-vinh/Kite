@@ -8,7 +8,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - Verification hints name tests as `File.swift::function`. Test file names are unique in the repository. App tests
   live in `AppTests/`; kit tests live in `Packages/<Kit>/Tests/<Kit>Tests/`. Every name was found with grep. "manual"
   means a check in the running app; no test covers it.
-- `PROMPT` means `PROMPT-phase1.md`. `DECISIONS` means `docs/DECISIONS.md`.
+- `PROMPT` means `PROMPT-phase1.md`. `DECISIONS` means the decision records in `docs/decisions/` (the dated ones until 2026-11-26 were the
+  `docs/DECISIONS.md` log; `make decisions` lists them).
 
 | Area | Code | Count |
 |---|---|---|

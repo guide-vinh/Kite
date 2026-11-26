@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fail if a build/test log contains any "warning:" line other than the approved exceptions
-# listed (one extended regex per line) in scripts/allowed-warnings.txt. See docs/DECISIONS.md.
+# listed (one extended regex per line) in scripts/allowed-warnings.txt. See docs/decisions/ (make decisions).
 # Usage: scripts/check-warnings.sh <log> <allowlist>
 # Fails closed: a missing/empty argument or a missing/unreadable log or allowlist exits 2.
 

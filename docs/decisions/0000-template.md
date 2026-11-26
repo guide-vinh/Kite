@@ -22,4 +22,4 @@ What was decided, in short bullets. Name the files, types and commands involved.
 (commands run, numbers, commits — only what the sources record)
 
 ## References
-(relative links: `../DECISIONS.md#…` with the section name, briefs, reviews, reports, commit SHAs)
+(relative links: the dated decisions `YYYY-MM/YYYY-MM-DD-<slug>.md`, briefs, reviews, reports, commit SHAs)
