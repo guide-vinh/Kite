@@ -19,7 +19,8 @@ struct WorkspaceBlockedWatchTests {
 
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
 
-    /// A main-actor heartbeat for `window`: the longest time a beat came late (past its sleep), i.e. the longest stretch
+    /// A main-actor heartbeat for `window`: the longest time a beat came late (past its sleep), i.e. the longest
+    /// stretch
     /// in which the main actor ran nothing else.
     private static func longestMainActorStall(during window: Duration) async -> Duration {
         let clock = ContinuousClock()
@@ -69,4 +70,3 @@ struct WorkspaceBlockedWatchTests {
         #expect(await Poll.until { returned.withLock { $0 } }, "start() returns once the stream ends")
     }
 }
-

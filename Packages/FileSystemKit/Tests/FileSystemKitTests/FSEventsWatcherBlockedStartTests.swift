@@ -11,7 +11,8 @@ extension FileSystemIntegrationTests {
     @MainActor
     struct FSEventsWatcherBlockedStartTests {
         private static func watcher(_ starter: BlockingStreamStarter) -> FSEventsFileWatcher {
-            FSEventsFileWatcher(loggerFactory: LoggerFactory(subsystem: "FileSystemKitTests"), starter: starter) { _ in }
+            FSEventsFileWatcher(loggerFactory: LoggerFactory(subsystem: "FileSystemKitTests"), starter: starter) { _ in
+            }
         }
 
         @Test func aBlockedStreamCreationLeavesTheMainActorFreeAndEventsArriveAfterIt() async throws {

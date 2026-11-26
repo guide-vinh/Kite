@@ -28,7 +28,8 @@ final class WatchStartGate: Sendable {
     /// Called by the fake on the thread that runs its start.
     func block() {
         state.withLock { $0.entered = true }
-        let seconds = Double(limit.components.seconds) + Double(limit.components.attoseconds) / Self.attosecondsPerSecond
+        let seconds = Double(limit.components.seconds) + Double(limit.components.attoseconds) / Self
+            .attosecondsPerSecond
         _ = release.wait(timeout: .now() + seconds) // Released early or timed out: either way the start goes on.
         state.withLock { $0.returned = true }
     }
