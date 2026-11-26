@@ -60,10 +60,18 @@ struct FocusSafeModeTests {
     @Test func queueWaitsThenStops() {
         #expect(policy.next(frontmostBundleID: copy, copyBundleID: copy, sessionUsable: true, waited: .seconds(90))
             == .runNext)
-        #expect(policy.next(frontmostBundleID: "com.other", copyBundleID: copy, sessionUsable: true,
-                            waited: .seconds(55)) == .wait)
-        let stop = policy.next(frontmostBundleID: "com.other", copyBundleID: copy, sessionUsable: true,
-                               waited: .seconds(60))
+        #expect(policy.next(
+            frontmostBundleID: "com.other",
+            copyBundleID: copy,
+            sessionUsable: true,
+            waited: .seconds(55)
+        ) == .wait)
+        let stop = policy.next(
+            frontmostBundleID: "com.other",
+            copyBundleID: copy,
+            sessionUsable: true,
+            waited: .seconds(60)
+        )
         guard case let .stop(reason) = stop else {
             Issue.record("expected stop, got \(stop)")
             return

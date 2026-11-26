@@ -103,7 +103,8 @@ struct LiveRun {
         let resumer = CheckResumer(runner: runner, starter: starter, gate: gate, console: console)
         let checks = selectedChecks()
         if command.mode == .focusSafe {
-            var summary = await FocusSafeLoop(runner: runner, starter: starter, gate: gate, console: console).run(checks)
+            var summary = await FocusSafeLoop(runner: runner, starter: starter, gate: gate, console: console)
+                .run(checks)
             summary.focusTakes = 0
             return summary
         }
@@ -224,7 +225,8 @@ struct LiveRun {
     ) {
         let header = [
             "app: \(command.app ?? "-")", "copy: \(paths.identity.bundleID)",
-            "appearance: \(command.appearance.rawValue)", "mode: \(command.mode.rawValue)", engineLine, "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
+            "appearance: \(command.appearance.rawValue)", "mode: \(command.mode.rawValue)", engineLine,
+            "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
         ]
         do {
             try evidence.writeResults(summary, header: header, exitStatus: exitStatus)
