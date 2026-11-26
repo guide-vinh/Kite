@@ -25,7 +25,7 @@ struct WatchSessionDebounceTests {
         let coalescer = PathCoalescer(root: temp.url)
         let (_, rawContinuation) = AsyncStream.makeStream(of: [RawFileEvent].self)
         let queue = DispatchSerialQueue(label: "FileSystemKitTests.debounce")
-        let stream = try #require(FSEventStreamFactory.start(
+        let stream = try #require(FSEventStreamFactory().start(
             path: coalescer.resolvedRootPath, sink: RawEventSink(continuation: rawContinuation), queue: queue
         ))
         let (events, output) = AsyncStream.makeStream(of: FileChangeEvent.self)

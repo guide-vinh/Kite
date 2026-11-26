@@ -84,7 +84,7 @@ struct WatchFailureRetryTests {
         let (workspace, task) = await failedWorkspace(watcher)
         defer { task.cancel() }
         #expect(workspace.errors.watchFailure == failure(root))
-        #expect(workspace.retryWatching() == nil)
+        #expect(await workspace.retryWatching() == nil)
         #expect(watcher.startAttempts == 2)
         #expect(workspace.errors.watchFailure == failure(root))
         #expect(workspace.errorMessage == failure(root).message())
@@ -96,7 +96,7 @@ struct WatchFailureRetryTests {
         let workspace = started.workspace
         defer { started.task.cancel() }
         watcher.setFailure(nil)
-        let catchUp = try #require(workspace.retryWatching())
+        let catchUp = try #require(await workspace.retryWatching())
         await catchUp.value
         #expect(workspace.errors.watchFailure == nil)
         #expect(workspace.errorMessage == nil)
@@ -122,7 +122,7 @@ struct WatchFailureRetryTests {
         #expect(!workspace.tree.rows.contains { $0.node.url == created.url }, "not listed while nothing watched")
         let listed = await lister.listCount(of: root)
         watcher.setFailure(nil)
-        let catchUp = try #require(workspace.retryWatching())
+        let catchUp = try #require(await workspace.retryWatching())
         await catchUp.value
         #expect(await lister.listCount(of: root) > listed)
         #expect(workspace.tree.rows.contains { $0.node.url == created.url }, "the catch-up lists the root again")
@@ -136,7 +136,7 @@ struct WatchFailureRetryTests {
         defer { started.task.cancel() }
         let lister = started.fixture.lister
         let listed = await lister.listCount(of: root)
-        #expect(started.workspace.retryWatching() == nil)
+        #expect(await started.workspace.retryWatching() == nil)
         #expect(await lister.listCount(of: root) == listed)
     }
 
@@ -147,7 +147,7 @@ struct WatchFailureRetryTests {
         defer { task.cancel() }
         workspace.errors.report(FileSystemError.permissionDenied(root))
         watcher.setFailure(nil)
-        workspace.retryWatching()
+        await workspace.retryWatching()
         #expect(workspace.errorMessage == FileSystemError.permissionDenied(root).errorDescription)
         workspace.close()
     }

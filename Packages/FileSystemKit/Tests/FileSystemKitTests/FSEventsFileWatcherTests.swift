@@ -99,31 +99,31 @@ extension FileSystemIntegrationTests {
             let temp = try TemporaryDirectory()
             defer { temp.remove() }
             do {
-                let stream = try watcher.events(for: temp.url, debounce: TestTiming.watcherDebounce)
+                let stream = try await watcher.events(for: temp.url, debounce: TestTiming.watcherDebounce)
                 _ = stream
             }
 
             #expect(await lifecycleCompletes())
         }
 
-        @Test func missingRootThrowsNotFound() throws {
+        @Test func missingRootThrowsNotFound() async throws {
             let temp = try TemporaryDirectory()
             defer { temp.remove() }
             let missing = temp.url.appending(path: "missing", directoryHint: .isDirectory)
 
-            #expect(throws: FileSystemError.notFound(missing)) {
-                try watcher.events(for: missing, debounce: TestTiming.watcherDebounce)
+            await #expect(throws: FileSystemError.notFound(missing)) {
+                try await watcher.events(for: missing, debounce: TestTiming.watcherDebounce)
             }
             #expect(recorder.recorded.isEmpty)
         }
 
-        @Test func fileRootThrowsNotADirectory() throws {
+        @Test func fileRootThrowsNotADirectory() async throws {
             let temp = try TemporaryDirectory()
             defer { temp.remove() }
             let file = try temp.makeFile("file.txt")
 
-            #expect(throws: FileSystemError.notADirectory(file)) {
-                try watcher.events(for: file, debounce: TestTiming.watcherDebounce)
+            await #expect(throws: FileSystemError.notADirectory(file)) {
+                try await watcher.events(for: file, debounce: TestTiming.watcherDebounce)
             }
         }
     }

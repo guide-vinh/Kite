@@ -30,7 +30,7 @@ extension WorkspaceViewModel {
         isRunning = true
         defer { isRunning = false }
         retriedWatchTask?.cancel() // This run's stream replaces one a Retry started.
-        let events = startWatching()
+        let events = await startWatching() // Suspends, never blocks: the stream is created off the main thread (LC6).
         await withTaskGroup(of: Void.self) { group in
             group.addTask {
                 await self.tree.loadRoot()

@@ -101,7 +101,7 @@ struct ProjectWindowContent: View {
         }
         let title = WatchFailure.retryTitle(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
         return LabeledAction(title: Text(verbatim: title)) { [viewModel] in
-            viewModel.retryWatching()
+            Task { await viewModel.retryWatching() }
         }
     }
 

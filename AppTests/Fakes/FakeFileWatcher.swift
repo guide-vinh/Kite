@@ -17,10 +17,13 @@ final class FakeFileWatcher: FileWatcher {
     private let failure: OSAllocatedUnfairLock<FileSystemError?>
     private let attempts = OSAllocatedUnfairLock<Int>(initialState: 0)
     private let finishesAtOnce: Bool
+    private let startGate: WatchStartGate?
 
-    init(failure: FileSystemError? = nil, finishesAtOnce: Bool = false) {
+    /// - Parameter startGate: blocks every start's thread until it is released (LC6: a start that waits on the kernel).
+    init(failure: FileSystemError? = nil, finishesAtOnce: Bool = false, startGate: WatchStartGate? = nil) {
         self.failure = OSAllocatedUnfairLock(initialState: failure)
         self.finishesAtOnce = finishesAtOnce
+        self.startGate = startGate
     }
 
     /// The next starts fail with `failure` (`nil`: they succeed).
@@ -42,8 +45,9 @@ final class FakeFileWatcher: FileWatcher {
         terminations.withLock { $0 }
     }
 
-    func events(for root: URL, debounce _: Duration) throws(FileSystemError) -> AsyncStream<FileChangeEvent> {
+    func events(for root: URL, debounce _: Duration) async throws(FileSystemError) -> AsyncStream<FileChangeEvent> {
         attempts.withLock { $0 += 1 }
+        startGate?.block()
         if let failure = failure.withLock({ $0 }) {
             throw failure
         }
