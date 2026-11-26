@@ -2161,7 +2161,7 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **Context:** the LC2 night run (2026-11-25 23:59) activated the copy at every launch; 55 of 56 FAILs and 55 of 56
   `terminate()` calls came from a copy whose main thread stopped answering right after a project window opened
   (Accessibility reads came back empty, the quit Apple event was never handled). Background launches of the same
-  build answered in 23 of 24 probe runs (LC3, LC4). The PO also works on this Mac while runs go on.
+  build answered in 25 of 26 probe runs (LC3, LC4). The PO also works on this Mac while runs go on.
 - **Decision:** `kite-live-check run` takes `--mode focus-safe|classic`, default focus-safe: nothing is ever
   activated; launches and relaunches do not activate the copy; read-only checks (`CheckInputNeed`, today V1.updater)
   run in the background; a check that needs input starts only while the copy is frontmost (read fresh before the
