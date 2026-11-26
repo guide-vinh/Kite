@@ -10,38 +10,42 @@ import Testing
 /// and `start()` returns when the stream ends.
 @MainActor
 struct WorkspaceBlockedWatchTests {
-    /// How long the probe hops to the main actor while the start is held back (shorter than `WatchStartGate`'s limit).
+    /// How long the heartbeat runs on the main actor while the start is held back.
     private static let probeWindow: Duration = .seconds(1)
-    /// Pause between two hops of the probe.
+    /// How long the start is held back at most: past the probe window, so the heartbeat overlaps the hold.
+    private static let startHeldBack: Duration = .seconds(2)
+    /// The heartbeat's sleep between two beats.
     private static let probeInterval: Duration = .milliseconds(10)
 
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
 
-    /// The longest single hop onto the main actor, sampled from off it for `window`.
-    private nonisolated static func longestMainActorHop(during window: Duration) async -> Duration {
+    /// A main-actor heartbeat for `window`: the longest time a beat came late (past its sleep), i.e. the longest stretch
+    /// in which the main actor ran nothing else.
+    private static func longestMainActorStall(during window: Duration) async -> Duration {
         let clock = ContinuousClock()
         let end = clock.now + window
+        var last = clock.now
         var longest = Duration.zero
         while clock.now < end {
-            let before = clock.now
-            await MainActor.run {}
-            longest = max(longest, clock.now - before)
             do {
                 try await Task.sleep(for: probeInterval)
             } catch {
                 return longest // Cancelled: report what was measured.
             }
+            let now = clock.now
+            longest = max(longest, now - last - probeInterval)
+            last = now
         }
         return longest
     }
 
     @Test(.tags(.timingBudget), .runsTimingBudget)
     func aBlockedWatchStartNeverStallsTheMainThreadAndEventsArriveAfterIt() async {
-        let gate = WatchStartGate()
+        let gate = WatchStartGate(limit: Self.startHeldBack)
         let fixture = WorkspaceFixture(watcher: FakeFileWatcher(startGate: gate))
         await fixture.lister.setChildren([FileNodeFactory.file("README.md", in: root)], of: root)
         let workspace = fixture.makeWorkspace(project: root)
-        let probe = Task.detached { await Self.longestMainActorHop(during: Self.probeWindow) }
+        let probe = Task { await Self.longestMainActorStall(during: Self.probeWindow) }
         let returned = OSAllocatedUnfairLock(initialState: false)
         let start = Task {
             await workspace.start()
