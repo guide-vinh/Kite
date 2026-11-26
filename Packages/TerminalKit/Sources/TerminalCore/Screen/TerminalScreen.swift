@@ -25,6 +25,8 @@ public struct TerminalScreen: Sendable {
     public internal(set) var firstLineNumber = 0
     /// The shell marks of the scrollback lines, kept as lines enter and leave it (brief 49 fix round 2, S1).
     var scrollbackMarks = TerminalScrollbackMarkIndex()
+    /// The agent turn being placed (G7, `TerminalScreen+AgentTurns`); `nil` while none is armed.
+    var agentTurnWindow: TerminalAgentTurnWindow?
     /// The OSC 8 links behind every `linkID` of both grids (shared by both screens).
     var hyperlinks: TerminalHyperlinkTable
     /// Link id of the characters printed next (OSC 8); `TerminalCell.noLinkID` outside a link.

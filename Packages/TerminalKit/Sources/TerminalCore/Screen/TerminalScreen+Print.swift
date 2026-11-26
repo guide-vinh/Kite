@@ -137,6 +137,9 @@ extension TerminalScreen {
         if isWrapPending {
             wrapToNextRow()
         }
+        if agentTurnWindow != nil {
+            noteAgentTurnPrint()
+        }
         if modes.insert {
             let blank = eraseCell()
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow, blank: blank)
@@ -165,6 +168,9 @@ extension TerminalScreen {
                 return
             }
             wrapToNextRow(leavingPadding: grid[cursor.row].cells[cursor.column].isDefaultBlank)
+        }
+        if agentTurnWindow != nil {
+            noteAgentTurnPrint()
         }
         if modes.insert {
             let blank = eraseCell()

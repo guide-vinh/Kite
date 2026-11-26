@@ -53,6 +53,9 @@ extension KiteTerminalSession {
             self?.sendInput(bytes)
             self?.onUserInput?()
         }
+        gridView.onSubmitKey = { [weak self] bytes in
+            self?.noteSubmitKey(bytes)
+        }
         gridView.onGridSizeChange = { [weak self] columns, rows in
             self?.gridDidChange(columns: columns, rows: rows)
         }

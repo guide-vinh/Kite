@@ -63,6 +63,8 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored var theme: TerminalTheme?
     /// The restored output to feed before the shell starts (`+Scrollback`); emptied once fed.
     @ObservationIgnored var restoredScrollbackBytes: [UInt8]
+    /// G7: the newest armed agent turn; the tasks of an older one do nothing (`+AgentTurns`).
+    @ObservationIgnored var agentTurnGeneration = 0
 
     /// - Parameters:
     ///   - options: Option-as-Meta, scrollback length and scroll-to-bottom-on-input, read once here.

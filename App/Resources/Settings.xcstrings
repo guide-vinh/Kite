@@ -1471,6 +1471,23 @@
         }
       }
     },
+    "settings.keymap.action.jumpToNextAgentTurn" : {
+      "comment" : "Settings → Keymap: name of the jumpToNextAgentTurn action (the focused terminal scrolls to the next prompt submitted to an AI agent).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Agent Turn"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt AI tiếp theo"
+          }
+        }
+      }
+    },
     "settings.keymap.action.jumpToNextPrompt" : {
       "comment" : "Settings → Keymap: name of the jumpToNextPrompt action (the focused terminal scrolls to the next prompt).",
       "localizations" : {
@@ -1484,6 +1501,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.jumpToPreviousAgentTurn" : {
+      "comment" : "Settings → Keymap: name of the jumpToPreviousAgentTurn action (the focused terminal scrolls to the previous prompt submitted to an AI agent).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Agent Turn"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt AI trước"
           }
         }
       }

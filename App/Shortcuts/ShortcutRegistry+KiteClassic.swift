@@ -57,6 +57,9 @@ extension ShortcutRegistry {
         // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4): Terminal.app's and VS Code's terminal keys.
         case .jumpToPreviousPrompt: jumpToPreviousPrompt
         case .jumpToNextPrompt: jumpToNextPrompt
+        // ⌥⌘↑ / ⌥⌘↓, Previous / Next Agent Turn (G7), the same in both presets.
+        case .jumpToPreviousAgentTurn: jumpToPreviousAgentTurn
+        case .jumpToNextAgentTurn: jumpToNextAgentTurn
         // ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End (KX-03), the same in both presets.
         case .scrollbackPageUp: scrollbackPageUp
         case .scrollbackPageDown: scrollbackPageDown

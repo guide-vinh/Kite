@@ -86,6 +86,14 @@ final class SurfaceFakeSession: TerminalSession {
         return true
     }
 
+    var supportsAgentTurns = true
+    var hasAgentTurns = false
+
+    func jumpToAgentTurn(_ direction: TerminalPromptDirection) -> Bool {
+        actions.append("turn \(direction)")
+        return true
+    }
+
     func lastCommandOutput() -> String? {
         nil
     }

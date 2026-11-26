@@ -145,6 +145,24 @@ public struct TerminalEmulator: Sendable {
         screen.clearTerminal()
     }
 
+    /// G7 agent turns (`TerminalScreen+AgentTurns`): arm a turn at a submitted prompt, confirm it once the foreground
+    /// program is known to be an agent, close (settle) or cancel it.
+    public mutating func armAgentTurn() {
+        screen.armAgentTurn()
+    }
+
+    public mutating func confirmAgentTurn() {
+        screen.confirmAgentTurn()
+    }
+
+    public mutating func closeAgentTurn() {
+        screen.closeAgentTurn()
+    }
+
+    public mutating func cancelAgentTurn() {
+        screen.cancelAgentTurn()
+    }
+
     /// The style of the cell at `row`, `column` (0-based, must be inside the screen).
     public func style(atRow row: Int, column: Int) -> TerminalStyle {
         screen.style(atRow: row, column: column)

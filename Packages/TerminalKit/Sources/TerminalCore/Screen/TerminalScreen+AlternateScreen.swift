@@ -9,6 +9,7 @@ extension TerminalScreen {
         guard toAlternate != isAlternateScreenActive else {
             return
         }
+        closeAgentTurn() // The alternate screen takes no turn (G7).
         swap(&grid, &inactiveGrid)
         swap(&savedCursor, &inactiveSavedCursor)
         isAlternateScreenActive = toAlternate

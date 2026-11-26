@@ -12,6 +12,20 @@ public extension SwiftTermSession {
         kiteView?.jumpToPrompt(older: direction == .previous) ?? false
     }
 
+    /// G7: SwiftTerm keeps no agent-turn marks (its buffer lines have no room for Kite's marks, and keeping them by
+    /// line number through its reflow would mean patching it); the menu items are disabled on this engine.
+    var supportsAgentTurns: Bool {
+        false
+    }
+
+    var hasAgentTurns: Bool {
+        false
+    }
+
+    func jumpToAgentTurn(_: TerminalPromptDirection) -> Bool {
+        false
+    }
+
     func lastCommandOutput() -> String? {
         kiteView?.lastCommandOutput()
     }

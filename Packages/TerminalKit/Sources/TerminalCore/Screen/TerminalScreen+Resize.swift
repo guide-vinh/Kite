@@ -24,6 +24,7 @@ extension TerminalScreen {
         guard newColumns != self.columns || newRows != self.rows else {
             return
         }
+        closeAgentTurn() // Settled before rows move; the mark then travels with its row (G7).
         let oldColumns = self.columns
         if newColumns == oldColumns {
             resizeRows(to: newRows)

@@ -1205,6 +1205,23 @@
         }
       }
     },
+    "terminal.menu.needsKiteEngine" : {
+      "comment" : "Help tag of the Previous / Next Agent Turn menu items while the focused terminal runs on the SwiftTerm engine, which keeps no agent-turn marks (G7).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs the Kite terminal engine (Settings › Shell › Engine)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần bộ máy Terminal Kite (Cài đặt › Dòng lệnh › Bộ máy)"
+          }
+        }
+      }
+    },
     "terminal.menu.needsMainScreen" : {
       "comment" : "Help tag of the terminal's scroll menu items while a full-screen program (alternate screen) is shown: it has no scrollback to scroll.",
       "localizations" : {
@@ -1256,6 +1273,23 @@
         }
       }
     },
+    "terminal.menu.nextAgentTurn" : {
+      "comment" : "View menu item (⌥⌘↓, terminal focused): scrolls the terminal to the next prompt submitted to an AI agent (Claude Code, Codex) and briefly marks its row (G7).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Agent Turn"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt AI tiếp theo"
+          }
+        }
+      }
+    },
     "terminal.menu.nextPrompt" : {
       "comment" : "View menu item (⌘↓, terminal focused): scrolls the terminal to the next prompt.",
       "localizations" : {
@@ -1286,6 +1320,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở ảnh cuối trong đầu ra terminal"
+          }
+        }
+      }
+    },
+    "terminal.menu.previousAgentTurn" : {
+      "comment" : "View menu item (⌥⌘↑, terminal focused): scrolls the terminal to the previous prompt submitted to an AI agent (Claude Code, Codex) and briefly marks its row (G7).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Agent Turn"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt AI trước"
           }
         }
       }

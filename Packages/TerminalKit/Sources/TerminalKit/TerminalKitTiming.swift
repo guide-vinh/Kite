@@ -46,4 +46,14 @@ enum TerminalKitTiming {
     /// How long the hint of an image paste outside Claude Code and Codex stays (step 50 A8): long enough to read one
     /// short sentence, then it goes by itself. It never takes focus or a click.
     static let pasteHintDuration: Duration = .seconds(4)
+    /// How long an agent turn stays open after a submitted prompt (G7, `TerminalScreen+AgentTurns`): the mark moves
+    /// to the topmost row the agent prints on in that time. Claude Code and Codex echo the prompt into their transcript
+    /// within a frame or two (≈ 16–100 ms); 1.5 s leaves room for a slow first frame on a loaded machine, while later
+    /// output, printed below the echo, cannot move the mark anyway.
+    static let agentTurnWindow: Duration = .milliseconds(1500)
+    /// How long the row cue of a jump to an agent turn shows at full strength (G7): long enough to find the row after
+    /// the view moved, short enough not to linger over the text.
+    static let agentTurnCueHold: Duration = .milliseconds(900)
+    /// How long the cue then fades out (none with Reduce Motion).
+    static let agentTurnCueFade: Duration = .milliseconds(350)
 }

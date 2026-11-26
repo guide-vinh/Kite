@@ -45,6 +45,8 @@ extension ShortcutAction {
         case .toggleMaximizeTerminal: "settings.keymap.action.toggleMaximizeTerminal"
         case .jumpToPreviousPrompt: "settings.keymap.action.jumpToPreviousPrompt"
         case .jumpToNextPrompt: "settings.keymap.action.jumpToNextPrompt"
+        case .jumpToPreviousAgentTurn: "settings.keymap.action.jumpToPreviousAgentTurn"
+        case .jumpToNextAgentTurn: "settings.keymap.action.jumpToNextAgentTurn"
         case .scrollbackPageUp: "settings.keymap.action.scrollbackPageUp"
         case .scrollbackPageDown: "settings.keymap.action.scrollbackPageDown"
         case .scrollbackTop: "settings.keymap.action.scrollbackTop"
