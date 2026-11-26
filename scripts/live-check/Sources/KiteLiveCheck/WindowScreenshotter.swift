@@ -1,0 +1,29 @@
+import Foundation
+import LiveCheckCore
+
+/// Screenshots of the copy's window only: `screencapture -l <window id> -o -x <path>`, never the whole screen. Needs no
+/// focus and sends no input. A blank or one-colour result is kept but noted (`ScreenshotResult.blankNote`).
+@MainActor
+struct WindowScreenshotter {
+    let pid: pid_t
+    let tools: ToolBox
+
+    func capture(to url: URL, windowTitle: String? = nil) async -> ScreenshotResult {
+        guard let window = WindowLocator.window(pid: pid, title: windowTitle) else {
+            return ScreenshotResult(url: nil, note: "no on-screen window of pid \(pid) to capture")
+        }
+        do {
+            let screencapture = try tools.tool("screencapture")
+            _ = try await tools.shell.checked(screencapture, ["-l", String(window.id), "-o", "-x", url.path])
+        } catch {
+            return ScreenshotResult(url: nil, note: "screenshot failed: \(error.localizedDescription)")
+        }
+        do {
+            let image = try PNGCodec.read(url)
+            let blank = PixelUniformity.isBlankOrUniform(image)
+            return ScreenshotResult(url: url, note: blank ? ScreenshotResult.blankNote : nil)
+        } catch {
+            return ScreenshotResult(url: url, note: "screenshot unreadable: \(error.localizedDescription)")
+        }
+    }
+}
