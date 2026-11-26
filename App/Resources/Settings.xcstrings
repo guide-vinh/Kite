@@ -3718,7 +3718,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folder agent tổng"
+            "value" : "Thư mục agent tổng"
           }
         }
       }
@@ -3769,7 +3769,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quên folder này; lần sau Agent tổng dùng Documents/Kite Hub"
+            "value" : "Quên thư mục này; lần sau Agent tổng dùng Documents/Kite Hub"
           }
         }
       }
@@ -3803,7 +3803,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn folder hub của agent tổng"
+            "value" : "Chọn thư mục hub của agent tổng"
           }
         }
       }

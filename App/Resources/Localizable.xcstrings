@@ -983,7 +983,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn folder Hub của agent tổng (không phải folder project). Kite mở folder này và chạy agent tổng ở đó."
+            "value" : "Chọn thư mục Hub của agent tổng (không phải thư mục project). Kite mở thư mục này và chạy agent tổng ở đó."
           }
         }
       }
@@ -1000,7 +1000,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” có vẻ là folder project, không phải Hub của agent tổng"
+            "value" : "“%@” có vẻ là thư mục project, không phải Hub của agent tổng"
           }
         }
       }
@@ -1017,7 +1017,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folder này có CLAUDE.md riêng nhưng không có skill agent tổng (%@). Kite sẽ không sửa folder này và không chạy agent tổng trong đó. Hãy chọn folder Hub, hoặc một folder trống để tạo Hub."
+            "value" : "Thư mục này có CLAUDE.md riêng nhưng không có skill agent tổng (%@). Kite sẽ không sửa thư mục này và không chạy agent tổng trong đó. Hãy chọn thư mục Hub, hoặc một thư mục trống để tạo Hub."
           }
         }
       }
@@ -1034,7 +1034,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn folder khác…"
+            "value" : "Chọn thư mục khác…"
           }
         }
       }
@@ -1068,7 +1068,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kite không tìm được folder “%@” trống trong Documents. Hãy chọn folder Hub trong Cài đặt → Chung."
+            "value" : "Kite không tìm được thư mục “%@” trống trong Documents. Hãy chọn thư mục Hub trong Cài đặt → Chung."
           }
         }
       }
