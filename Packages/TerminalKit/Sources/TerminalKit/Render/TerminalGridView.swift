@@ -103,6 +103,12 @@ final class TerminalGridView: NSView {
     /// shell integration is on (`tracksPromptMarks`, set by `KiteTerminalSession`).
     let failureMarkView = TerminalFailureMarkView(frame: .zero)
     var tracksPromptMarks = false
+    /// G7: each encoded Return / Enter key, with its bytes, just before they are sent
+    /// (`KiteTerminalSession+AgentTurns`).
+    var onSubmitKey: ((_ bytes: [UInt8]) -> Void)?
+    /// G7: the agent-turn row cue (`+AgentTurns`) and the last jump, which the next jump steps from.
+    let turnCueView = TerminalTurnCueView(frame: .zero)
+    var agentTurnJump: TerminalAgentTurnJump?
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -165,6 +171,7 @@ final class TerminalGridView: NSView {
         installCursorOverlay()
         installTransfer()
         installNewOutputPill()
+        installTurnCue()
         pathLinkVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         imagePathVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         observeReduceMotion(workspaceNotifications)

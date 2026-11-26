@@ -181,6 +181,18 @@ final class FakeTerminalSession: TerminalSession {
         return jumpResult
     }
 
+    /// G7: scripted by the test; the Kite engine's answers by default.
+    @ObservationIgnored var supportsAgentTurns = true
+    @ObservationIgnored var hasAgentTurns = false
+    /// Every direction `jumpToAgentTurn(_:)` was asked for, in order; it answers `agentTurnJumpResult`.
+    @ObservationIgnored var agentTurnJumpResult = true
+    @ObservationIgnored private(set) var agentTurnJumps: [TerminalPromptDirection] = []
+
+    func jumpToAgentTurn(_ direction: TerminalPromptDirection) -> Bool {
+        agentTurnJumps.append(direction)
+        return agentTurnJumpResult
+    }
+
     func lastCommandOutput() -> String? {
         lastOutput
     }

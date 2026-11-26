@@ -5,7 +5,9 @@ import SwiftUI
 /// (`TerminalTabsViewModel+CommandBlocks`):
 /// - Edit: Clear Terminal (⌘K), Copy Clean (⌥⌘C, step 50 A11), Select Output of Last Command, Copy Output of Last
 ///   Command (no keys);
-/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll to Top
+/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓), Previous Agent Turn (⌥⌘↑), Next Agent Turn (⌥⌘↓, G7: disabled on
+///   the SwiftTerm engine, `TerminalAgentTurnAvailability`); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll
+/// to Top
 ///   (⌘Home), Scroll to Bottom (⌘End) (KX-03), disabled also while the focused terminal shows the alternate screen,
 ///   which has no scrollback (`TerminalScrollbackAvailability`); Open Last Image in Terminal Output (⌥⌘I, G11).
 ///
@@ -56,6 +58,8 @@ struct TerminalBlockCommands: Commands {
         CommandGroup(before: .toolbar) {
             promptItem(.previous)
             promptItem(.next)
+            agentTurnItem(.previous)
+            agentTurnItem(.next)
             Divider()
             ForEach(TerminalScrollbackMove.allCases, id: \.self) { move in
                 scrollbackItem(move)
@@ -99,6 +103,24 @@ struct TerminalBlockCommands: Commands {
             move.menuTitle
         }
         .keyboardShortcut(keymap.shortcut(for: move.shortcutAction))
+        .disabled(!availability.isAvailable)
+        .help(availability.reason() ?? "")
+    }
+
+    /// G7: Previous / Next Agent Turn; disabled without a focused terminal and on the SwiftTerm engine.
+    private func agentTurnItem(_ direction: TerminalPromptDirection) -> some View {
+        let availability = terminal?.agentTurnAvailability ?? .noFocus
+        return Button {
+            terminal?.jumpToAgentTurn(direction)
+        } label: {
+            switch direction {
+            case .previous: Text("terminal.menu.previousAgentTurn", tableName: "Terminal")
+            case .next: Text("terminal.menu.nextAgentTurn", tableName: "Terminal")
+            }
+        }
+        .keyboardShortcut(
+            keymap.shortcut(for: direction == .previous ? .jumpToPreviousAgentTurn : .jumpToNextAgentTurn)
+        )
         .disabled(!availability.isAvailable)
         .help(availability.reason() ?? "")
     }

@@ -103,6 +103,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.toggleMaximizeTerminal",
         // Brief 49 Peer 4: the terminal's prompt and clear keys.
         "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
+        "settings.keymap.action.jumpToPreviousAgentTurn", "settings.keymap.action.jumpToNextAgentTurn",
         "settings.keymap.action.clearTerminal",
         // KX-03: the terminal's scrollback keys.
         "settings.keymap.action.scrollbackPageUp", "settings.keymap.action.scrollbackPageDown",

@@ -33,6 +33,11 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     /// An empty line.
     public init() {}
 
+    /// Applies `change` to the line's shell marks (G7 settles an agent turn on a line already in the scrollback).
+    mutating func updateShellMarks(_ change: (inout TerminalShellRowMarks) -> Void) {
+        change(&shellMarks)
+    }
+
     /// The stored form of `row`, its style ids resolved through `styles` and its link ids through `links`.
     init(row: TerminalRow, styles: TerminalStyleTable, links: TerminalHyperlinkTable = TerminalHyperlinkTable()) {
         shellMarks = row.shellMarks

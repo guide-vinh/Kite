@@ -98,6 +98,7 @@ extension TerminalGridView: TerminalLastOutputActions {
     /// prompt records only while shell integration is on, and only those of the rows in view, from the engine's mark
     /// index (no snapshot, no walk over the scrollback; brief 49 fix round 2, S1).
     func updateFailureMarks() {
+        placeTurnCue() // G7: the agent-turn cue follows its row the same way.
         failureMarkView.place(beside: self)
         let rowHeight = renderer.metrics.cellHeight
         let top = viewport.topLine

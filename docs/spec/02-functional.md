@@ -3718,6 +3718,55 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `AppTests/WorkspaceTerminalImageTests.swift::openLastImageNeedsAFocusedTerminalAndShowsItsNewestImage` (2);
   `AppTests/KeymapPresetTableTests.swift`.
 
+### FR-TERM-103 · Agent turns are marked where the user submits a prompt to an agent
+- **Statement:** On Kite's engine, each ↩ the user presses in a tab while Claude Code or Codex runs in its foreground
+  on the normal screen shall mark one agent turn: the topmost row the agent prints on within
+  `TerminalKitTiming.agentTurnWindow` (1.5 s) after the key, which is where both agents echo the submitted prompt
+  (Claude Code above its live area, Codex in the history above its viewport), never the agent's input box. No turn is
+  taken for a key that does not submit the line (⇧↩, ⌥↩ as Meta, ⌃J, ↩ while an input method composes, a paste), for
+  ↩ at the shell's own prompt (the shell has the foreground; that is a command block, FR-TERM-22), for ↩ to any other
+  program, or on the alternate screen. A turn is a row mark: it moves with its row, enters the scrollback with it,
+  leaves with it when the scrollback is trimmed, and survives a resize and reflow; ED 2 / ED 3, Clear Terminal and
+  RIS drop what they clear. Turns are not restored with the output of a restored tab (the restored text carries no
+  marks, like prompt marks). The SwiftTerm engine marks no turns.
+- **Rationale:** ADE roadmap G7: find "what I asked / where the answer starts" in long agent transcripts.
+- **Acceptance:** (1) the rule: only CR (or CR LF) submits, only on the normal screen, only with a program other than
+  the shell in the foreground at the key, kept only when that program is an agent; (2) the mark goes on the topmost
+  row printed in the window, on both agents' byte shapes; (3) trim, reflow, alternate screen, full repaint, Clear
+  Terminal and RIS as stated; (4) through a real session and PTY, ↩ at the prompt arms nothing, ↩ to the foreground
+  program arms a turn that an agent keeps and any other program cancels; (5) a live check with real Claude Code
+  (classic mode) and Codex sessions.
+- **Source:** `docs/slp/plans/ADE-roadmap.md` G7; `docs/decisions/2026-11/2026-11-26-g7-agent-turns-are-row-marks-at-the-echoed-prompt.md`;
+  `Packages/TerminalKit/Sources/TerminalCore/Shell/TerminalAgentTurnRule.swift`,
+  `Packages/TerminalKit/Sources/TerminalCore/Host/TerminalScreen+AgentTurns.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Turns/KiteTerminalSession+AgentTurns.swift`.
+- **Verification hint:** `TerminalCoreTests/Shell/TerminalAgentTurnRuleTests.swift` (1);
+  `TerminalKitTests/AgentFixtures/AgentTurnFixtureTests.swift` (2); `TerminalCoreTests/Shell/TerminalAgentTurnScreenTests.swift`
+  (3); `TerminalKitTests/Session/KiteSessionAgentTurnTests.swift`, `TerminalKitTests/Input/GridAgentTurnKeyTests.swift` (4).
+
+### FR-TERM-104 · Previous / Next Agent Turn
+- **Statement:** View → Previous Agent Turn (⌥⌘↑) and Next Agent Turn (⌥⌘↓), in both presets and in Settings → Keymap,
+  shall scroll the focused terminal so the previous / next turn (FR-TERM-103) is its top row, or on screen when the
+  view is clamped at the live bottom, and show which row it is: the row is tinted with the system accent colour for
+  `TerminalKitTiming.agentTurnCueHold`, then fades out (at once with Reduce
+  Motion); the cue follows its row while shown and needs no hover. A jump right after a jump steps from the turn it
+  landed on. Nothing is sent to the program and the keyboard focus stays in the terminal. They are `.terminal` keys:
+  disabled without a focused terminal, and disabled with the help tag "Needs the Kite terminal engine (Settings ›
+  Shell › Engine)" on the SwiftTerm engine.
+- **Rationale:** ADE roadmap G7.
+- **Acceptance:** (1) the keys in both presets, no conflict, not reserved, two View items beside Previous / Next Prompt,
+  titles and help tags EN and VI; (2) the lookup: from the view, chained after a jump, none that way; (3) on the real
+  view: the view moves, the cue shows on the row and leaves with it, the focus stays, nothing is sent; (4) hosted: the
+  key through the main menu moves the view within `keyToScrollBudget` (250 ms: menu dispatch included) and the jump itself within one frame
+  (16 ms); (5) the cue renders in light and dark.
+- **Source:** brief G7; `App/Commands/TerminalBlockCommands.swift`, `App/Shortcuts/ShortcutRegistry+AgentTurns.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Turns/TerminalGridView+AgentTurns.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Turns/TerminalTurnCueView.swift`.
+- **Verification hint:** `AppTests/TerminalAgentTurnCommandTests.swift` (1), `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift`
+  (the keys reach their items, never the program); `TerminalCoreTests/Shell/TerminalAgentTurnRuleTests.swift` (2);
+  `TerminalKitTests/AgentFixtures/AgentTurnFixtureTests.swift::previousAndNextMoveTheViewShowTheCueAndKeepTheFocus` (3);
+  `AppTests/TerminalAgentTurnJumpHostedTests.swift` (4); `AppTests/Snapshots/TerminalAgentTurnCueSnapshotTests.swift` (5).
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

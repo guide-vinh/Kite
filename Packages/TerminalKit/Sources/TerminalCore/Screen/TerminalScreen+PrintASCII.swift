@@ -38,6 +38,9 @@ extension TerminalScreen: VTParserTarget {
         if isWrapPending {
             wrapToNextRow()
         }
+        if agentTurnWindow != nil {
+            noteAgentTurnPrint()
+        }
         let column = cursor.column
         let count = min(columns - column, bytes.count - start)
         grid[cursor.row].writeASCII(

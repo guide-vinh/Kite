@@ -18,6 +18,8 @@ public extension TerminalSurface {
             return true
         case let .jumpToPrompt(direction):
             return session.jumpToPrompt(direction)
+        case let .jumpToAgentTurn(direction):
+            return session.jumpToAgentTurn(direction)
         case .copyClean:
             return session.copyCleanSelection()
         case .selectLastCommandOutput:

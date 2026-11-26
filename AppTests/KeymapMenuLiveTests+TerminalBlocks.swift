@@ -19,7 +19,7 @@ extension KeymapMenuLiveTests {
     /// Image in Terminal Output (⌥⌘I, View) as well.
     private static let blockActions: [ShortcutAction] = [
         .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean, .scrollbackPageUp, .scrollbackPageDown,
-        .scrollbackTop, .scrollbackBottom, .openLastTerminalImage,
+        .scrollbackTop, .scrollbackBottom, .openLastTerminalImage, .jumpToPreviousAgentTurn, .jumpToNextAgentTurn,
     ]
     private static let blockTitles: [ShortcutAction: String] = [
         .jumpToPreviousPrompt: "terminal.menu.previousPrompt", .jumpToNextPrompt: "terminal.menu.nextPrompt",
@@ -27,6 +27,8 @@ extension KeymapMenuLiveTests {
         .scrollbackPageUp: "terminal.menu.scrollbackPageUp", .scrollbackPageDown: "terminal.menu.scrollbackPageDown",
         .scrollbackTop: "terminal.menu.scrollbackTop", .scrollbackBottom: "terminal.menu.scrollbackBottom",
         .openLastTerminalImage: "terminal.menu.openLastImage",
+        .jumpToPreviousAgentTurn: "terminal.menu.previousAgentTurn",
+        .jumpToNextAgentTurn: "terminal.menu.nextAgentTurn",
     ]
 
     @Test(arguments: TerminalEngineChoice.allCases)

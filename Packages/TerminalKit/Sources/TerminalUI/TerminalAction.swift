@@ -9,6 +9,8 @@ public enum TerminalAction: Sendable, Equatable {
     case clear
     /// Scrolls to the previous or next prompt the shell marked.
     case jumpToPrompt(TerminalPromptDirection)
+    /// Scrolls to the previous or next agent turn (G7) and briefly marks its row.
+    case jumpToAgentTurn(TerminalPromptDirection)
     /// Copies the selection without box borders, agent markers and trailing spaces.
     case copyClean
     /// Selects the last finished command's output.

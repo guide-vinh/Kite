@@ -11,6 +11,7 @@ extension TerminalScreen {
     ///
     /// On the alternate screen the program owns what is shown: only the normal screen's scrollback is dropped.
     mutating func clearTerminal() {
+        closeAgentTurn()
         guard !isAlternateScreenActive else {
             clearScrollback()
             needsFullRedraw = true

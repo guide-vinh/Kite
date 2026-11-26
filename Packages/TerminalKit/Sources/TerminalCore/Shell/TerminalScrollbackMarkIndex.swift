@@ -10,7 +10,7 @@ import Foundation
 struct TerminalScrollbackMarkIndex: Sendable {
     struct Entry: Sendable, Equatable {
         let line: Int
-        let marks: TerminalShellRowMarks
+        var marks: TerminalShellRowMarks
     }
 
     /// Dropped entries are removed from storage once there are at least this many and they are half of it.
@@ -58,6 +58,19 @@ struct TerminalScrollbackMarkIndex: Sendable {
         for (offset, line) in lines.enumerated() {
             append(line: firstLine + offset, marks: line.shellMarks)
         }
+    }
+
+    /// Applies `change` to the marks of every entry at or after `line` that holds a pending agent turn (G7); returns
+    /// the lines changed, oldest first.
+    mutating func settlePendingAgentTurns(
+        atOrAfter line: Int, _ change: (inout TerminalShellRowMarks) -> Void
+    ) -> [Int] {
+        var changed: [Int] = []
+        for position in firstIndex(atOrAfter: line) ..< storage.count where storage[position].marks.isPendingAgentTurn {
+            change(&storage[position].marks)
+            changed.append(storage[position].line)
+        }
+        return changed
     }
 
     /// The position in `entries` of the first entry at or after `line`.

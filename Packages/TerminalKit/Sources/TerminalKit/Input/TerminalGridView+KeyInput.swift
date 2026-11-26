@@ -66,6 +66,9 @@ extension TerminalGridView {
         if key.key == .backspace {
             input.noteBackspace()
         }
+        if key.key == .enter || key.key == .keypad(.enter) {
+            onSubmitKey?(bytes) // G7: an agent turn is judged before the bytes reach the program.
+        }
         send(bytes)
     }
 

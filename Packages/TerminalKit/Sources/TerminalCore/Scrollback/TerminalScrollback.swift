@@ -33,6 +33,12 @@ struct TerminalScrollback: Sendable {
         storage[(start + index) % storage.count]
     }
 
+    /// Applies `change` to the shell marks of the line at `index` (G7 settles an agent turn there); must be in
+    /// `0 ..< count`.
+    mutating func updateShellMarks(at index: Int, _ change: (inout TerminalShellRowMarks) -> Void) {
+        storage[(start + index) % storage.count].updateShellMarks(change)
+    }
+
     /// Adds `line` as the newest, then drops the oldest lines until both caps hold.
     mutating func append(_ line: TerminalScrollbackLine) {
         guard lineCap > 0 else {

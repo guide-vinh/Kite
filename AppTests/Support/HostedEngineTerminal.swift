@@ -41,6 +41,11 @@ final class HostedEngineTerminal {
     private let session: (any TerminalSession)?
     private var gridBytes: [UInt8] = []
 
+    /// The Kite session behind the view (`.kite` only; G7's hosted jump test calls it as the App's menu does).
+    var kiteSession: KiteTerminalSession? {
+        session as? KiteTerminalSession
+    }
+
     /// Every byte the view sent towards the shell.
     var sentBytes: [UInt8] {
         swiftTerm?.delegate.sentBytes ?? gridBytes

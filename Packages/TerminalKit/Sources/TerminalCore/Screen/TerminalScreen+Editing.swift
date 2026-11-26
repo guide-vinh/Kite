@@ -27,9 +27,11 @@ extension TerminalScreen {
                 endContinuation(into: 0)
             }
         case .all:
+            closeAgentTurn() // A full repaint follows; its first row is no turn (G7).
             eraseRows(0 ..< rows, blank: blank)
             endContinuation(into: 0)
         case .scrollback:
+            closeAgentTurn()
             clearScrollback()
             return true
         }

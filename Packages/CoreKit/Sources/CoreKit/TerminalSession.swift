@@ -105,4 +105,18 @@ public protocol TerminalSession: AnyObject {
     /// `maxBytes` UTF-8 bytes. Never the alternate screen (a full-screen program's frames). Reads the buffer briefly on
     /// the main actor (or copies it under its lock) and builds the text off it.
     func scrollbackText(maxLines: Int, maxBytes: Int) async -> String
+
+    // MARK: Agent turns (G7, FR-TERM-103/104)
+
+    /// Whether the session's engine marks agent turns (each prompt submitted with ↩ to Claude Code or Codex on the
+    /// normal screen). `false` on the SwiftTerm engine: its rows carry no marks Kite can keep through reflow without
+    /// patching SwiftTerm.
+    var supportsAgentTurns: Bool { get }
+    /// Whether the normal screen or its scrollback holds at least one agent turn.
+    var hasAgentTurns: Bool { get }
+    /// Scrolls the view so the previous or next agent turn is on screen (its row at the top unless the view is clamped
+    /// at the live bottom) and briefly marks its row. `false`, and nothing moves, when there is no turn that way, on
+    /// the alternate screen, or when `supportsAgentTurns` is `false`. Nothing is sent to the program, and the keyboard
+    /// focus stays where it is.
+    func jumpToAgentTurn(_ direction: TerminalPromptDirection) -> Bool
 }
