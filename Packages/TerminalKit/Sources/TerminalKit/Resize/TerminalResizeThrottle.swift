@@ -4,7 +4,8 @@
 @MainActor
 final class TerminalResizeThrottle {
     /// Runs `action` on the main actor after `delay`. Timers are not cancelled: a stale one finds nothing to do.
-    typealias Scheduler = @MainActor @Sendable (_ delay: Duration, _ action: @escaping @MainActor @Sendable () -> Void) -> Void
+    typealias Action = @MainActor @Sendable () -> Void
+    typealias Scheduler = @MainActor @Sendable (_ delay: Duration, _ action: @escaping Action) -> Void
 
     /// One `Task` per trailing send.
     nonisolated static let taskScheduler: Scheduler = { delay, action in
