@@ -31,4 +31,6 @@ public extension Limits {
     /// 42.7: `leftMouseDragged` events between the press on the divider and the release, when its `AXValue` is
     /// refused.
     static let dividerDragSteps = 12
+    /// ROWL: ⇧⌘G sent to the open panel at most this many times before the Go to field counts as not found.
+    static let goToSends = 3
 }
