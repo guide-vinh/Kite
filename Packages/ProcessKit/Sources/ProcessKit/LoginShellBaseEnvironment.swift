@@ -6,7 +6,8 @@ enum LoginShellBaseEnvironment {
     private typealias Key = LoginShellBaseEnvironmentKey
 
     /// - Parameters:
-    ///   - inherited: Kite's own process environment; only `__CF_USER_TEXT_ENCODING` is read from it.
+    ///   - inherited: Kite's own process environment; only `LoginShellBaseEnvironmentKey.inherited`
+    ///     (`__CF_USER_TEXT_ENCODING`, `SSH_AUTH_SOCK`) is read from it.
     ///   - shell: the shell that will run (`SHELL`); `nil` omits `SHELL`.
     ///   - values: account, temp dir, default PATH and locale sources.
     /// - Returns: the allowlisted variables whose value could be derived; never an empty value.
@@ -17,7 +18,7 @@ enum LoginShellBaseEnvironment {
     ) -> [String: String] {
         let user = values.accountUserName()
         let localeVariable = UTF8LocaleVariable.resolve(for: values.locale(), availability: values.localeAvailability)
-        let candidates: [String: String?] = [
+        var candidates: [String: String?] = [
             Key.home: values.accountHome(),
             Key.user: user,
             Key.logName: user,
@@ -25,8 +26,10 @@ enum LoginShellBaseEnvironment {
             Key.temporaryDirectory: values.temporaryDirectory(),
             localeVariable.key: localeVariable.value,
             Key.path: values.defaultSearchPath(),
-            Key.textEncoding: inherited[Key.textEncoding],
         ]
+        for key in Key.inherited {
+            candidates[key] = inherited[key]
+        }
         return candidates.compactMapValues { value in
             guard let value, !value.isEmpty else { return nil }
             return value
