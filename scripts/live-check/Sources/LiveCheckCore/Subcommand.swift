@@ -9,6 +9,7 @@ public enum Subcommand: String, Sendable, CaseIterable {
     case cleanup
     case run
     case explore
+    case axSmoke = "ax-smoke"
     case help
 
     /// Options this subcommand accepts (`--help` is accepted everywhere).
@@ -21,6 +22,7 @@ public enum Subcommand: String, Sendable, CaseIterable {
         case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--round", "--appearance", "--engine",
                     "--mode"]
         case .explore: ["--app", "--root", "--owner", "--open", "--default", "--out"]
+        case .axSmoke: ["--app", "--root", "--owner", "--launches"]
         }
     }
 
@@ -28,7 +30,7 @@ public enum Subcommand: String, Sendable, CaseIterable {
         switch self {
         case .prepare, .dryRun: ["--app"]
         case .run: ["--app", "--lock-owner"]
-        case .explore: ["--app", "--owner"]
+        case .explore, .axSmoke: ["--app", "--owner"]
         case .fixtures, .cleanup, .guardSelftest, .help: []
         }
     }

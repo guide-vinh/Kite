@@ -50,6 +50,9 @@ struct Dispatcher {
         case .explore:
             let explore = ExploreCommand(command: command, paths: paths, tools: tools, console: console)
             return try await explore.execute(app: sourceApp())
+        case .axSmoke:
+            let smoke = AXSmokeCommand(command: command, paths: paths, tools: tools, console: console)
+            return try await smoke.execute(app: sourceApp())
         case .guardSelftest, .help:
             break
         }

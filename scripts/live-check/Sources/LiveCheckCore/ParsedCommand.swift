@@ -18,7 +18,7 @@ public struct ParsedCommand: Sendable, Equatable {
     public let engine: TerminalEngine?
     /// `run`: focus-safe (default) or classic (`--mode`, brief LC4).
     public let mode: RunMode
-    /// `explore`: the owner text of its lock.
+    /// `explore`, `ax-smoke`: the owner text of its lock.
     public let owner: String?
     /// `explore`: fixture paths (relative to the fixtures folder, validated) the copy opens at launch, in order.
     public let opens: [String]
@@ -26,6 +26,8 @@ public struct ParsedCommand: Sendable, Equatable {
     public let defaults: [DefaultsEntry]
     /// `explore`: the dump file (default `<agent folder>/explore-<stamp>.txt`).
     public let out: String?
+    /// `ax-smoke`: how many fresh launches (`--launches`, default `Limits.axSmokeLaunches`).
+    public let launches: Int
 
     public init(
         subcommand: Subcommand,
@@ -41,7 +43,8 @@ public struct ParsedCommand: Sendable, Equatable {
         owner: String? = nil,
         opens: [String] = [],
         defaults: [DefaultsEntry] = [],
-        out: String? = nil
+        out: String? = nil,
+        launches: Int = Limits.axSmokeLaunches
     ) {
         self.subcommand = subcommand
         self.app = app
@@ -57,5 +60,6 @@ public struct ParsedCommand: Sendable, Equatable {
         self.opens = opens
         self.defaults = defaults
         self.out = out
+        self.launches = launches
     }
 }

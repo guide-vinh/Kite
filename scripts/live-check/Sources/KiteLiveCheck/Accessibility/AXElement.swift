@@ -13,9 +13,14 @@ struct AXElement {
     }
 
     func attribute(_ name: String) -> CFTypeRef? {
+        read(name).value
+    }
+
+    /// The value with the read's `AXError` kept (LC8): `nil` with `.success` is not the same as no answer.
+    func read(_ name: String) -> (value: CFTypeRef?, error: AXError) {
         var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(raw, name as CFString, &value) == .success else { return nil }
-        return value
+        let error = AXUIElementCopyAttributeValue(raw, name as CFString, &value)
+        return (error == .success ? value : nil, error)
     }
 
     func string(_ name: String) -> String? {
@@ -32,13 +37,20 @@ struct AXElement {
     }
 
     func elements(_ name: String) -> [AXElement] {
-        guard let value = attribute(name), CFGetTypeID(value) == CFArrayGetTypeID(),
-              let array = value as? [AnyObject]
-        else { return [] }
-        return array.compactMap { item in
+        elementsReading(name).elements
+    }
+
+    /// The elements of an array attribute and the read's `AXError`.
+    func elementsReading(_ name: String) -> (elements: [AXElement], error: AXError) {
+        let (value, error) = read(name)
+        guard let value, CFGetTypeID(value) == CFArrayGetTypeID(), let array = value as? [AnyObject] else {
+            return ([], error)
+        }
+        let elements = array.compactMap { item -> AXElement? in
             guard CFGetTypeID(item) == AXUIElementGetTypeID() else { return nil }
             return AXElement(raw: unsafeDowncast(item, to: AXUIElement.self))
         }
+        return (elements, error)
     }
 
     var role: String? {
@@ -67,6 +79,11 @@ struct AXElement {
 
     var children: [AXElement] {
         elements(kAXChildrenAttribute)
+    }
+
+    /// The children and the read's `AXError` (LC8: dumps name an error, so empty and no answer differ).
+    var childrenReading: (elements: [AXElement], error: AXError) {
+        elementsReading(kAXChildrenAttribute)
     }
 
     var windows: [AXElement] {

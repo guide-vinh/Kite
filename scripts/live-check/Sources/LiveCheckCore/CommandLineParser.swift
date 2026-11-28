@@ -37,7 +37,8 @@ public struct CommandLineParser: Sendable {
             owner: values["--owner"],
             opens: (all["--open"] ?? []).map(FixturePathPolicy.relativePath),
             defaults: (all["--default"] ?? []).map(DefaultsEntry.parse),
-            out: values["--out"]
+            out: values["--out"],
+            launches: values["--launches"].map(launchCount) ?? Limits.axSmokeLaunches
         )
     }
 
@@ -69,6 +70,13 @@ public struct CommandLineParser: Sendable {
         let unknown = catalog.selection(ids).unknown
         guard unknown.isEmpty else { throw UsageError.unknownChecks(unknown) }
         return ids
+    }
+
+    private func launchCount(_ value: String) throws -> Int {
+        guard let count = Int(value), (1 ... Limits.axSmokeMaxLaunches).contains(count) else {
+            throw UsageError.badLaunchCount(value)
+        }
+        return count
     }
 
     private func appearance(_ value: String?) throws -> Appearance {
