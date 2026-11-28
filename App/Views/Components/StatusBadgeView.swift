@@ -9,7 +9,7 @@ struct StatusBadgeView: View {
     var width: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
-
+    @Environment(\.locale) private var locale
     @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
@@ -22,8 +22,8 @@ struct StatusBadgeView: View {
                     RoundedRectangle(cornerRadius: Layout.Radius.keyCap).fill(palette.asset(plate))
                 }
             }
-            .accessibilityLabel(Text(verbatim: status.label))
-            .help(Text(verbatim: status.label))
+            .accessibilityLabel(Text(verbatim: status.label(locale: locale)))
+            .help(Text(verbatim: status.label(locale: locale)))
     }
 
     /// White on a focused selection or on the conflict plate; the status colour otherwise.

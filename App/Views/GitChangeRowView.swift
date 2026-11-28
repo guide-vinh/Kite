@@ -20,6 +20,7 @@ struct GitChangeRowView: View {
     @Environment(\.backgroundProminence) private var backgroundProminence
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.changesRowFitProbe) private var fitProbe
+    @Environment(\.locale) private var locale
     @State private var isHovered = false
     @State private var isNameTruncated = false
     @State private var isPathTruncated = false
@@ -46,11 +47,11 @@ struct GitChangeRowView: View {
         }
         .help(Text(verbatim: tooltip))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
+        .accessibilityLabel(Text(verbatim: row.accessibilityLabel(locale: locale)))
         .accessibilityActions {
             if let perform {
                 ForEach(row.actions) { action in
-                    Button(action.title) {
+                    Button(action.title(locale: locale)) {
                         perform(action)
                     }
                 }

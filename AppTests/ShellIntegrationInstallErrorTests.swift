@@ -58,8 +58,7 @@ struct ShellIntegrationInstallErrorTests {
     }
 
     @Test func theNoteShowsTheErrorAfterRecordingAndTheSwitch() {
-        let message = Self.error.localizedDescription
-        let unavailable = CommandHistoryNotice.integrationUnavailable(message)
+        let unavailable = CommandHistoryNotice.integrationUnavailable(Self.error)
         #expect(CommandHistoryNotice.current(
             isRecordingOn: true, isIntegrationOn: true, installError: Self.error, activeStatus: nil
         ) == unavailable)
@@ -79,16 +78,26 @@ struct ShellIntegrationInstallErrorTests {
             == .integrationOff)
     }
 
+    /// The whole note, the error's own message included, is in the view's language whatever the process's is
+    /// (RV-REL3: the Vietnamese render showed the English error inside the Vietnamese note).
     @Test(arguments: [
-        ("en", "Command history needs shell integration, which could not be set up: "),
-        ("vi", "Lịch sử lệnh cần tích hợp shell, nhưng không thể thiết lập: "),
+        (
+            "en",
+            "Command history needs shell integration, which could not be set up: "
+                + "Kite could not write the shell integration files in “zsh”."
+        ),
+        (
+            "vi",
+            "Lịch sử lệnh cần tích hợp shell, nhưng không thể thiết lập: "
+                + "Kite không ghi được các tệp tích hợp shell vào “zsh”."
+        ),
     ])
-    func theNotesTextCarriesTheError(language: String, prefix: String) throws {
-        let bundle = try LocalizationBundle.bundle(for: language)
+    func theNotesTextCarriesTheError(language: String, note: String) {
+        let locale = Locale(identifier: language)
         let text = CommandHistoryText.notice(
-            .integrationUnavailable("Reason."), bundle: bundle, locale: Locale(identifier: language)
+            .integrationUnavailable(Self.error), bundle: LocalizedBundle.bundle(for: locale), locale: locale
         )
-        #expect(text == prefix + "Reason.")
+        #expect(text == note)
     }
 
     @Test func theCardShowsTheNote() {
@@ -97,7 +106,7 @@ struct ShellIntegrationInstallErrorTests {
         defer { workspace.close() }
         workspace.commandHistory.installError = { Self.error }
         workspace.commandHistory.refreshNotice()
-        #expect(workspace.commandHistory.notice == .integrationUnavailable(Self.error.localizedDescription))
+        #expect(workspace.commandHistory.notice == .integrationUnavailable(Self.error))
     }
 
     @Test func theSettingsHintShowsTheErrorWhileTheSwitchIsOn() {
@@ -106,9 +115,8 @@ struct ShellIntegrationInstallErrorTests {
         #expect(viewModel.shellIntegrationError == nil)
         installError = Self.error
         viewModel.refresh()
-        #expect(viewModel.shellIntegrationError == Self.error.localizedDescription)
-        #expect(GeneralSettingsViewModel(store: store) { Self.error }.shellIntegrationError
-            == Self.error.localizedDescription)
+        #expect(viewModel.shellIntegrationError == Self.error)
+        #expect(GeneralSettingsViewModel(store: store) { Self.error }.shellIntegrationError == Self.error)
     }
 
     @Test(arguments: [

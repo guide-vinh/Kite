@@ -7,6 +7,7 @@ struct GitRowActionsView: View {
     let perform: (GitChangeRowAction) -> Void
     @Environment(\.uiScale) private var scale
     @Environment(\.changesRowPressedOverride) private var pressedOverride
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.changeActionGap)) {
@@ -17,8 +18,8 @@ struct GitRowActionsView: View {
                     Image(systemName: action.symbol)
                 }
                 .buttonStyle(GitRowActionButtonStyle(action: action, isForcedPressed: pressedOverride == action))
-                .help(Text(verbatim: action.title))
-                .accessibilityLabel(Text(verbatim: action.title))
+                .help(Text(verbatim: action.title(locale: locale)))
+                .accessibilityLabel(Text(verbatim: action.title(locale: locale)))
             }
         }
     }

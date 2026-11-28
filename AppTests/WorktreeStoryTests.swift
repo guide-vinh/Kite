@@ -72,7 +72,8 @@ struct WorktreeStoryTests {
         let prompt = try #require(story.actions.launcher.prompt)
         #expect(prompt.name == "ai-session-1")
         await prompt.create()
-        #expect(await waitUntil { story.presenter.presented.count == 1 }, "\(prompt.failureMessage ?? "")")
+        let failure = prompt.failure?.localizedDescription ?? ""
+        #expect(await waitUntil { story.presenter.presented.count == 1 }, "\(failure)")
         let worktree = try #require(story.presenter.presented.first)
         #expect(worktree.lastPathComponent == "ai-session-1")
         #expect(worktree.deletingLastPathComponent().lastPathComponent == "project-worktrees")

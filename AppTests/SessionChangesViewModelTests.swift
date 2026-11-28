@@ -175,12 +175,12 @@ struct SessionChangesViewModelTests {
         let (fixture, workspace) = try await started()
         await fixture.snapshots.setChanges(.failure(.snapshotStorageFailed))
         let session = try await reviewing(workspace)
-        guard case let .failed(_, message) = session.state else {
+        guard case let .failed(_, error) = session.state else {
             Issue.record("expected the error line")
             return
         }
-        #expect(message == GitError.snapshotStorageFailed.errorDescription)
-        #expect(workspace.errorMessage == message)
+        #expect(error == .snapshotStorageFailed)
+        #expect(workspace.errorMessage == error.errorDescription)
     }
 
     @Test func aLaterFailureKeepsTheRows() async throws {

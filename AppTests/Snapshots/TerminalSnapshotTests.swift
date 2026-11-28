@@ -89,7 +89,7 @@ struct TerminalSnapshotTests {
             // A view that is not an NSView: "The terminal view could not be displayed."
             SnapshotProject(gitResult: .success(cleanStatus), sessions: [FakeTerminalSession(view: NSObject())])
         } prepare: { workspace in
-            #expect(await Poll.until { workspace.terminal.tabs.first?.errorMessage != nil })
+            #expect(await Poll.until { workspace.terminal.tabs.first?.error != nil })
         }
     }
 

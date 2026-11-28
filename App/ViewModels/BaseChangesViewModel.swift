@@ -190,7 +190,7 @@ final class BaseChangesViewModel {
         if case .loaded = state {
             return
         }
-        state = .failed(base, message: error.errorDescription ?? "")
+        state = .failed(base, error)
     }
 
     /// The Changes panel's repository root: the rows' paths are relative to it.

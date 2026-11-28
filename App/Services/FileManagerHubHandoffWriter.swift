@@ -20,6 +20,7 @@ struct FileManagerHubHandoffWriter: HubHandoffWriting {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         } catch {
+            // process-language: system text
             throw .writeFailed(path: folder.path(percentEncoded: false), reason: error.localizedDescription)
         }
         do {
@@ -27,6 +28,7 @@ struct FileManagerHubHandoffWriter: HubHandoffWriting {
         } catch let error as CocoaError where error.code == .fileWriteFileExists {
             throw .fileExists(path: file.path(percentEncoded: false))
         } catch {
+            // process-language: system text
             throw .writeFailed(path: file.path(percentEncoded: false), reason: error.localizedDescription)
         }
     }

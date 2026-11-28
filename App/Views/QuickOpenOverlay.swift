@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// Quick Open's card at the top centre of the project window (Xcode's Open Quickly), also used for Recent Files: the
@@ -61,7 +62,8 @@ struct QuickOpenOverlay: View {
     /// nothing; "No open files" for Recent Files without tabs.
     private var message: String? {
         if !viewModel.isQueryEmpty, let failure = viewModel.indexFailure {
-            return SearchText.quickOpenIndexFailed(reason: failure.localizedDescription, bundle: bundle, locale: locale)
+            let reason = failure.message(locale: locale)
+            return SearchText.quickOpenIndexFailed(reason: reason, bundle: bundle, locale: locale)
         }
         if !viewModel.isQueryEmpty, viewModel.isIndexing {
             return String(localized: "quickOpen.indexing", table: "Search", bundle: bundle, locale: locale)

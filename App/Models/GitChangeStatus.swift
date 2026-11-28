@@ -51,17 +51,19 @@ enum GitChangeStatus: Sendable, Equatable, CaseIterable {
         }
     }
 
-    /// The spoken / tooltip name of the status ("Modified", …).
-    var label: String {
-        switch self {
-        case .modified: String(localized: "git.status.modified", table: "Workspace")
-        case .added: String(localized: "git.status.added", table: "Workspace")
-        case .deleted: String(localized: "git.status.deleted", table: "Workspace")
-        case .renamed: String(localized: "git.status.renamed", table: "Workspace")
-        case .copied: String(localized: "git.status.copied", table: "Workspace")
-        case .typeChanged: String(localized: "git.status.typeChanged", table: "Workspace")
-        case .untracked: String(localized: "git.status.untracked", table: "Workspace")
-        case .conflicted: String(localized: "git.status.conflicted", table: "Workspace")
+    /// The spoken / tooltip name of the status ("Modified", …), in `locale`'s language (the view's `\.locale`).
+    func label(locale: Locale) -> String {
+        let bundle = LocalizedBundle.bundle(for: locale)
+        return switch self {
+        case .modified: String(localized: "git.status.modified", table: "Workspace", bundle: bundle, locale: locale)
+        case .added: String(localized: "git.status.added", table: "Workspace", bundle: bundle, locale: locale)
+        case .deleted: String(localized: "git.status.deleted", table: "Workspace", bundle: bundle, locale: locale)
+        case .renamed: String(localized: "git.status.renamed", table: "Workspace", bundle: bundle, locale: locale)
+        case .copied: String(localized: "git.status.copied", table: "Workspace", bundle: bundle, locale: locale)
+        case .typeChanged:
+            String(localized: "git.status.typeChanged", table: "Workspace", bundle: bundle, locale: locale)
+        case .untracked: String(localized: "git.status.untracked", table: "Workspace", bundle: bundle, locale: locale)
+        case .conflicted: String(localized: "git.status.conflicted", table: "Workspace", bundle: bundle, locale: locale)
         }
     }
 

@@ -30,12 +30,13 @@ struct FileNamePrompt: Equatable, Identifiable, Sendable {
         FileNameValidator.isValid(text)
     }
 
-    /// The reason the name can't be used, once validation is shown; `nil` for a valid name.
-    var validationMessage: String? {
+    /// The reason the name can't be used, once validation is shown; `nil` for a valid name. The sheet reads it in its
+    /// `\.locale`'s language.
+    var validationError: FileSystemError? {
         guard showsValidation, !isValid else {
             return nil
         }
-        return FileSystemError.invalidName(text).errorDescription
+        return .invalidName(text)
     }
 
     /// For Rename: the part of the name to preselect, the name without its extension (the whole name for a folder,

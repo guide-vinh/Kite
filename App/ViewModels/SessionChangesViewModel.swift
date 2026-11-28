@@ -260,7 +260,7 @@ final class SessionChangesViewModel {
             if case .loaded = state {
                 return // Keep the last good list; the banner says why it is not fresh.
             }
-            state = .failed(target, message: error.errorDescription ?? "")
+            state = .failed(target, error)
         }
     }
 

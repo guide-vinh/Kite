@@ -32,8 +32,8 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
     private(set) var notice: CommandHistoryNotice?
     /// The Clear History confirmation is shown.
     private(set) var isConfirmingClear = false
-    /// A failed remove or clear, shown in an alert until dismissed.
-    private(set) var failureMessage: String?
+    /// A failed remove or clear, shown in an alert (in its `\.locale`'s language) until dismissed.
+    private(set) var failure: (any Error)?
 
     /// The terminal panel's frame in the window (set by its probe, `WindowFrameProbe`; `nil` while it is not shown):
     /// the card sits on it (UX2-06).
@@ -69,7 +69,7 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
     /// What replaces the list: an error, the project's empty state (or the note explaining it), or "no match".
     var message: CommandHistoryMessage? {
         if let loadError {
-            return .error(loadError.localizedDescription)
+            return .error(loadError)
         }
         guard isLoaded else {
             return nil
@@ -135,7 +135,7 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
             do {
                 try await store.remove(command: row.command, project: project)
             } catch {
-                self?.failureMessage = error.localizedDescription
+                self?.failure = error
                 self?.reload()
             }
         }
@@ -203,7 +203,7 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
                 try await store.clear(project: project)
                 self?.show([], error: nil)
             } catch {
-                self?.failureMessage = error.localizedDescription
+                self?.failure = error
             }
         }
         lastTask = task
@@ -211,7 +211,7 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
     }
 
     func dismissFailure() {
-        failureMessage = nil
+        failure = nil
     }
 
     // MARK: Private

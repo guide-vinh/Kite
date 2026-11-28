@@ -6,8 +6,4 @@ struct GitChangeSection: Sendable, Equatable, Identifiable {
     var id: GitSectionKind {
         kind
     }
-
-    var title: String {
-        kind.title
-    }
 }

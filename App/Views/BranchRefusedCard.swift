@@ -10,12 +10,13 @@ struct BranchRefusedCard: View {
     let stash: () -> Void
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         BranchCardHeader(
             symbol: SymbolName.branchProblem,
             tint: palette.asset(.statusDeletedText),
-            title: BranchPopupText.refusedTitle(target.name)
+            title: BranchPopupText.refusedTitle(target.name, bundle: bundle, locale: locale)
         )
         strip
         Text("git.switch.refused.hint", tableName: "Git")
@@ -32,7 +33,7 @@ struct BranchRefusedCard: View {
 
     private var strip: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.spacingXSmall)) {
-            Text(verbatim: BranchPopupText.refusedMessage(rows.count))
+            Text(verbatim: BranchPopupText.refusedMessage(rows.count, bundle: bundle, locale: locale))
                 .uiFont(Typography.branchCardBody)
                 .foregroundStyle(palette.label)
                 .fixedSize(horizontal: false, vertical: true)
@@ -53,5 +54,10 @@ struct BranchRefusedCard: View {
     private var listMaxHeight: CGFloat {
         let visibleRows = CGFloat(min(rows.count, Limits.switchConflictRows))
         return min(scale.length(Layout.branchConflictRowHeight) * visibleRows, scroll.maxHeight)
+    }
+
+    /// The `.lproj` of the view's `\.locale`: the sentences follow it, not the process's language.
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 }

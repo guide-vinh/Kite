@@ -28,8 +28,9 @@ final class TerminalNotificationSettingsViewModel {
     }
 
     private(set) var permission: LocalNotificationAuthorization = .notDetermined
-    /// Why macOS could not be asked; shown in the switch's hint until the next attempt.
-    private(set) var permissionError: String?
+    /// Why macOS could not be asked; shown in the switch's hint (in the pane's `\.locale`'s language) until the next
+    /// attempt.
+    private(set) var permissionError: LocalNotificationError?
     /// The last permission request (tests await it).
     @ObservationIgnored private(set) var permissionRequest: Task<Void, Never>?
 
@@ -71,10 +72,10 @@ final class TerminalNotificationSettingsViewModel {
 
     private func requestPermission() async {
         permissionError = nil
-        do {
+        do throws(LocalNotificationError) {
             permission = try await poster.requestAuthorization()
         } catch {
-            permissionError = error.localizedDescription
+            permissionError = error
             permission = await poster.authorizationStatus()
         }
     }

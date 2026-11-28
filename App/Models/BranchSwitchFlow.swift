@@ -68,12 +68,12 @@ struct BranchSwitchFlow: Sendable, Equatable {
         target: BranchSwitchTarget,
         step: BranchGitStep
     ) -> BranchSwitchPhase {
-        let message = BranchPopupText.failure(error, during: step)
+        let failure = GitStepFailure(error: error, step: step)
         switch error {
         case let .wouldOverwrite(files): return .refused(target, files: files)
-        case let .switchFailed(output): return .failed(target, message: message, output: output)
+        case let .switchFailed(output): return .failed(target, failure: failure, output: output)
         case .switchFailedAfterStash: return .stashKept(target)
-        default: return .failed(target, message: message, output: nil)
+        default: return .failed(target, failure: failure, output: nil)
         }
     }
 

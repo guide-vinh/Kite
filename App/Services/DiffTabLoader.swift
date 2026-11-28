@@ -23,7 +23,7 @@ struct DiffTabLoader: Sendable {
                 originalPath: key.originalPath
             )
         } catch {
-            return DiffContent(body: .failed(error.errorDescription ?? ""))
+            return DiffContent(body: .failed(.git(error)))
         }
     }
 
@@ -53,7 +53,7 @@ struct DiffTabLoader: Sendable {
             if case .notFound = error {
                 return DiffContent(body: .noConflictMarkers, notes: [.conflict]) // Deleted on one side.
             }
-            return DiffContent(body: .failed(error.errorDescription ?? ""))
+            return DiffContent(body: .failed(.file(error)))
         }
     }
 

@@ -6,11 +6,8 @@ import Testing
 /// The success text's one rule (brief 29B r3 fix 1, F3): the rule alone, then the view the toast uses.
 @MainActor
 struct CommitSuccessFitTests {
-    private static let success = CommitSuccess(
-        text: "Committed a9f3c1e · feat(git): branch popup",
-        lead: "Committed a9f3c1e",
-        tail: " · feat(git): branch popup"
-    )
+    private static let success = CommitSuccess(shortOID: "a9f3c1e", subject: "feat(git): branch popup")
+    private static let english = Locale(identifier: "en")
 
     private let fit = CommitSuccessFit(lead: 100, tail: 80, minimumTail: 30)
 
@@ -47,8 +44,8 @@ struct CommitSuccessFitTests {
 
     @Test func theViewKeepsTheLeadWholeAtEveryWidth() {
         let view = CommitSuccessTextView(success: Self.success)
-        let lead = wholeWidth(Self.success.lead)
-        let tail = wholeWidth(Self.success.tail)
+        let lead = wholeWidth(Self.success.lead(locale: Self.english))
+        let tail = wholeWidth(Self.success.tail(locale: Self.english))
         let minimum = Layout.commitSuccessTailMinWidth.base
         #expect(abs(width(of: view, in: 1000) - (lead + tail)) < 1, "hugs its text")
         #expect(abs(width(of: view, in: lead + minimum + 10) - (lead + minimum + 10)) < 1, "the subject truncates")

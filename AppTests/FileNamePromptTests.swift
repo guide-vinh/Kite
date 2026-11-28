@@ -16,16 +16,16 @@ struct FileNamePromptTests {
     @Test func newPromptShowsNoMessageUntilEdited() {
         var prompt = FileNamePrompt(kind: .newFile, folder: folder)
         #expect(!prompt.isValid)
-        #expect(prompt.validationMessage == nil)
+        #expect(prompt.validationError == nil)
         prompt.showsValidation = true
-        #expect(prompt.validationMessage == FileSystemError.invalidName("").errorDescription)
+        #expect(prompt.validationError == .invalidName(""))
     }
 
     @Test func validNameHasNoMessage() {
         var prompt = FileNamePrompt(kind: .newFolder, folder: folder, text: "Tài liệu")
         prompt.showsValidation = true
         #expect(prompt.isValid)
-        #expect(prompt.validationMessage == nil)
+        #expect(prompt.validationError == nil)
     }
 
     @Test(arguments: [

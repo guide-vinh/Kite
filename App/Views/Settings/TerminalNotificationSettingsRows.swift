@@ -10,6 +10,7 @@ struct TerminalNotificationSettingsRows: View {
     @Environment(TerminalNotificationSettingsViewModel.self)
     private var viewModel: TerminalNotificationSettingsViewModel?
     @Environment(\.uiScale) private var scale
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if let viewModel {
@@ -24,7 +25,7 @@ struct TerminalNotificationSettingsRows: View {
 
     private func switchRow(_ viewModel: TerminalNotificationSettingsViewModel) -> some View {
         let title = Text("settings.shell.notifications.background", tableName: "Settings")
-        let hint = Self.hint(viewModel)
+        let hint = Self.hint(viewModel, locale: locale)
         return SettingsRow(title: title, hint: hint) {
             HStack(spacing: scale.length(Layout.settingsRowControlGap)) {
                 if viewModel.showsDeniedHint {
@@ -58,9 +59,9 @@ struct TerminalNotificationSettingsRows: View {
         }
     }
 
-    private static func hint(_ viewModel: TerminalNotificationSettingsViewModel) -> Text {
+    private static func hint(_ viewModel: TerminalNotificationSettingsViewModel, locale: Locale) -> Text {
         if let error = viewModel.permissionError {
-            return Text(verbatim: error)
+            return Text(verbatim: error.message(locale: locale))
         }
         if viewModel.showsDeniedHint {
             return Text("settings.shell.notifications.denied", tableName: "Settings")

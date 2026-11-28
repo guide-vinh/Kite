@@ -47,7 +47,7 @@ extension WorkspaceViewModel {
     /// Whether the discard or the amend card is open: the cards that sit over the editor's "No file open" text, which
     /// makes way for them (step 37 item 2, `WorkspaceMainView`).
     var hasGitConfirmationCard: Bool {
-        changes.discardCard != nil || commit.amendCard != nil
+        changes.discardRequest != nil || commit.amendCard != nil
     }
 
     /// Whether the editor's "No file open" state makes way: under the discard and amend cards, and under the Command

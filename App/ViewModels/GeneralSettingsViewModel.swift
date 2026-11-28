@@ -59,8 +59,9 @@ final class GeneralSettingsViewModel {
     }
 
     /// Why shell integration is not available in this app run although the switch is on: the install's readable
-    /// error, shown under the switch (S2); `nil` when it installed (or the switch is off). Re-read by `refresh()`.
-    private(set) var shellIntegrationError: String?
+    /// error, shown under the switch (S2) in the view's language; `nil` when it installed (or the switch is off).
+    /// Re-read by `refresh()`.
+    private(set) var shellIntegrationError: ShellIntegrationError?
 
     /// Whether the terminals' commands are remembered per project (`terminal.commandHistory`, read at each command,
     /// FR-TERM-20). Off keeps what is saved.
@@ -79,8 +80,8 @@ final class GeneralSettingsViewModel {
         didSet { applyAISessionCommand() }
     }
 
-    /// Why `aiSessionCommand` cannot be used; shown under the field.
-    private(set) var aiSessionCommandError: String?
+    /// Why `aiSessionCommand` cannot be used; shown under the field in the view's language.
+    private(set) var aiSessionCommandError: AISessionCommandError?
 
     /// The agent the sparkle starts until one is picked from its menu (`terminal.aiDefaultAgent`, step 50 A2). A change
     /// also forgets the last-used agent, so the sparkle starts the new default at once.
@@ -129,7 +130,7 @@ final class GeneralSettingsViewModel {
         namesClaudeSessions = store.value(for: AppSettings.aiNamesClaudeSessions)
         coordinatorFolderPath = store.value(for: AppSettings.aiCoordinatorFolder)
         self.installError = installError
-        shellIntegrationError = installError()?.localizedDescription
+        shellIntegrationError = installError()
         let command = store.value(for: AppSettings.aiSessionCommand)
         aiSessionCommand = command
         aiSessionCommandError = Self.validationError(of: command)
@@ -159,7 +160,7 @@ final class GeneralSettingsViewModel {
         if previewTab != usesPreviewTab {
             usesPreviewTab = previewTab
         }
-        let integrationError = installError()?.localizedDescription
+        let integrationError = installError()
         if integrationError != shellIntegrationError {
             shellIntegrationError = integrationError
         }
@@ -192,12 +193,12 @@ final class GeneralSettingsViewModel {
         store.set(aiSessionCommand, for: AppSettings.aiSessionCommand)
     }
 
-    private static func validationError(of value: String) -> String? {
+    private static func validationError(of value: String) -> AISessionCommandError? {
         do {
             _ = try AISessionCommand(settingsValue: value)
             return nil
         } catch {
-            return error.errorDescription
+            return error
         }
     }
 }

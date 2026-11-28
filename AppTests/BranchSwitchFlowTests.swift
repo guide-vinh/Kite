@@ -55,7 +55,7 @@ struct BranchSwitchFlowTests {
     @Test func anotherErrorCarriesItsDescriptionAndNoOutput() {
         let error = GitError.branchNotFound(name: "main")
         let flow = flow(after: .start(main), .failed(error))
-        #expect(flow.phase == .failed(main, message: error.errorDescription ?? "", output: nil))
+        #expect(flow.phase == .failed(main, failure: GitStepFailure(error: error, step: main.step), output: nil))
         #expect(BranchPopupText.failure(error, during: .switching) == error.errorDescription)
     }
 

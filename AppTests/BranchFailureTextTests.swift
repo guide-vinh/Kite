@@ -13,8 +13,8 @@ struct BranchFailureTextTests {
     private let created = BranchSwitchTarget(name: "new", action: .create)
 
     private func message(of phase: BranchSwitchPhase) -> String? {
-        if case let .failed(_, message, _) = phase {
-            return message
+        if case let .failed(_, failure, _) = phase {
+            return failure.errorDescription
         }
         return nil
     }
@@ -57,8 +57,13 @@ struct BranchFailureTextTests {
         )
         fixture.service.setBranches(.failure(Self.exitCode))
         await fixture.open()
-        #expect(fixture.popup.loading == .failed(BranchPopupText.failure(Self.exitCode, during: .listing)))
-        #expect(fixture.popup.loading != .failed(Self.exitSentence))
+        #expect(fixture.popup.loading == .failed(Self.exitCode))
+        let vietnamese = Locale(identifier: "vi")
+        let text = GitStepFailure(error: Self.exitCode, step: .listing).message(locale: vietnamese)
+        #expect(text == BranchPopupText.failure(
+            Self.exitCode, during: .listing, bundle: LocalizedBundle.bundle(for: vietnamese), locale: vietnamese
+        ))
+        #expect(text != BranchPopupText.failure(Self.exitCode, during: .listing))
     }
 
     @Test func aPlainSwitchShowsTheSentence() {

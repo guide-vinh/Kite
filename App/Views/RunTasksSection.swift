@@ -7,6 +7,7 @@ import SwiftUI
 struct RunTasksSection: View {
     let viewModel: RunPanelViewModel
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Section {
@@ -17,7 +18,7 @@ struct RunTasksSection: View {
             }
             ForEach(viewModel.failures, id: \.sourcePath) { failure in
                 RunNoteRow(
-                    text: Text(verbatim: failure.error.localizedDescription),
+                    text: Text(verbatim: failure.error.message(locale: locale)),
                     systemImage: SymbolName.runSourceFailure,
                     tint: palette.systemRed
                 )

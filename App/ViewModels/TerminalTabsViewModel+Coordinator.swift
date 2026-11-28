@@ -28,7 +28,7 @@ extension TerminalTabsViewModel {
             command = try AISessionCommand(settingsValue: line)
         } catch {
             aiSessionNotice = nil
-            showAISessionNotice(.invalidCommand(message: error.localizedDescription))
+            showAISessionNotice(.invalidCommand(error))
             onUserOpenedTab?()
             return
         }

@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// Why the Find in Files preview shows a message instead of code.
@@ -12,8 +13,8 @@ enum FindPreviewNotice: Equatable, Sendable {
     case tooLarge
     /// The match line is no longer in the file (it changed since the search).
     case lineGone
-    /// Reading the file failed; `reason` is the error's description.
-    case failed(reason: String)
+    /// Reading the file failed; the message words the error in the same language.
+    case failed(TextFileError)
 
     /// Whether the pane shows the message: "Select a result to preview it" only while there is a result to select
     /// (UX2-33: under an empty list, or an invalid pattern, it pointed at nothing); the pane stays, blank.
@@ -35,7 +36,8 @@ enum FindPreviewNotice: Equatable, Sendable {
             return String(localized: "findPopup.preview.tooLarge", table: table, bundle: bundle, locale: locale)
         case .lineGone:
             return String(localized: "findPopup.preview.lineGone", table: table, bundle: bundle, locale: locale)
-        case let .failed(reason):
+        case let .failed(error):
+            let reason = error.message(locale: locale)
             return String(
                 localized: "findPopup.preview.failed", defaultValue: "Couldn't read the file. \(reason)",
                 table: table, bundle: bundle, locale: locale

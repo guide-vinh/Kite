@@ -85,7 +85,7 @@ struct ProjectSwitchCardFocusHostedTests {
         case .findInFiles: workspace.findPopup.isPresented
         case .commandHistory: workspace.commandHistory.isPresented
         case .branchPopup: workspace.branchPopup.isPresented
-        case .discard: workspace.changes.discardCard != nil
+        case .discard: workspace.changes.discardRequest != nil
         case .amend: workspace.commit.amendCard != nil
         case .projectSwitcher: switcher.viewModel.isPresented(in: TwoProjectWindow.harbor)
         }

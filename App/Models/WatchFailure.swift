@@ -33,7 +33,7 @@ struct WatchFailure: Sendable, Equatable {
     private func text(home: URL, bundle: Bundle, locale: Locale, path shown: (String) -> String) -> String {
         guard case .watchFailed = error else {
             // The folder is gone or no longer a folder: the file system message says which.
-            return error.errorDescription ?? error.localizedDescription
+            return error.message(locale: locale)
         }
         let path = shown(Project(url: root).displayPath(home: home))
         return String(

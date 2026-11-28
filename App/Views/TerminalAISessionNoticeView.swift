@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// New AI Session's dismissible notice in the terminal panel, with the fallback notice's look: the tool was not found,
@@ -6,6 +7,7 @@ struct TerminalAISessionNoticeView: View {
     let notice: AISessionNotice
     let onDismiss: () -> Void
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         BannerView(
@@ -21,8 +23,8 @@ struct TerminalAISessionNoticeView: View {
         switch notice {
         case let .toolNotFound(name):
             Text("terminal.aiSession.notFound \(name)", tableName: "Terminal")
-        case let .invalidCommand(message):
-            Text(verbatim: message)
+        case let .invalidCommand(error):
+            Text(verbatim: error.message(locale: locale))
         case .shellBusy:
             Text("terminal.resume.shellBusy", tableName: "Terminal")
         }

@@ -6,6 +6,7 @@ struct CommitMetaRow: View {
     let viewModel: CommitViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(alignment: .lastTextBaseline, spacing: scale.length(Layout.commitLineGap)) {
@@ -23,7 +24,8 @@ struct CommitMetaRow: View {
 
     private var counter: some View {
         let metrics = viewModel.metrics
-        return Text(verbatim: GitCommitText.counter(metrics.length))
+        let text = GitCommitText.counter(metrics.length, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        return Text(verbatim: text)
             .uiFont(metrics.tier == .within ? Typography.commitCounter : Typography.commitCounterOver)
             .foregroundStyle(color(of: metrics.tier))
             .lineLimit(1)

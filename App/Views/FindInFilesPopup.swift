@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// Find in Files as a JetBrains-style popup on the level-3 card (`QuickOpenCard`: scrim, `ContentBackground`,
@@ -69,7 +70,7 @@ struct FindInFilesPopup: View {
                 FindQueryBar(viewModel: viewModel, focusRequest: popup.focusRequest, keys: keys)
             }
             if let error = viewModel.patternError {
-                Text(verbatim: error)
+                Text(verbatim: error.message(locale: locale))
                     .uiFont(Typography.callout)
                     .foregroundStyle(palette.sunText)
                     .fixedSize(horizontal: false, vertical: true)

@@ -64,6 +64,7 @@ struct FileDetail: Sendable, Equatable {
         guard !fileExtension.isEmpty else {
             return nil
         }
+        // process-language: a file kind, not an error
         return UTType(filenameExtension: fileExtension)?.localizedDescription
     }
 }

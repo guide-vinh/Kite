@@ -72,7 +72,7 @@ struct TerminalTabsLifecycleTests {
         #expect(tab.session == nil)
         #expect(tab.error == .start(.noUsableShell))
         #expect(!tab.isRunning)
-        let message = try #require(tab.errorMessage)
+        let message = try #require(tab.error?.errorDescription)
         #expect(!message.isEmpty)
         #expect(message == TerminalError.noUsableShell.errorDescription)
 
@@ -95,7 +95,7 @@ struct TerminalTabsLifecycleTests {
         #expect(bad.error == .start(.workingDirectoryMissing(projectRoot)))
         #expect(bad.session == nil)
         #expect(bad.hostedView == nil)
-        #expect(bad.errorMessage?.contains("kite") == true)
+        #expect(bad.error?.errorDescription?.contains("kite") == true)
 
         viewModel.restart(id: bad.id)
         #expect(bad.error == nil)
@@ -108,7 +108,7 @@ struct TerminalTabsLifecycleTests {
         let tab = try #require(viewModel.tabs.first)
         #expect(tab.error == .unsupportedView)
         #expect(fixture.sessionProvider.sessions.first?.startCount == 0)
-        let message = try #require(tab.errorMessage)
+        let message = try #require(tab.error?.errorDescription)
         #expect(!message.isEmpty)
         #expect(message != "terminal.error.unsupportedView")
     }

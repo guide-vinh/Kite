@@ -5,10 +5,11 @@ import SwiftUI
 public struct TerminalSurfaceDefaultChrome: View {
     let content: TerminalSurfaceContent
     let onRestart: () -> Void
+    @Environment(\.locale) private var locale
 
     /// The error in place of the terminal, or the terminal with an exit bar once the shell ended.
     public var body: some View {
-        if let message = content.errorMessage {
+        if let message = content.errorMessage(locale: locale) {
             TerminalSurfaceErrorPlaceholder(message: message, onRetry: onRestart)
         } else {
             VStack(spacing: 0) {

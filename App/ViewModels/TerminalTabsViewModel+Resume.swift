@@ -94,7 +94,7 @@ extension TerminalTabsViewModel {
         do throws(AISessionCommandError) {
             command = try AISessionCommand(settingsValue: line)
         } catch {
-            showAISessionNotice(.invalidCommand(message: error.localizedDescription))
+            showAISessionNotice(.invalidCommand(error))
             return
         }
         switch await typeAgentLine(command, in: tab, takesBaseline: true) {

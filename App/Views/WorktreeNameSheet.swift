@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// The sheet of New AI Session in New Worktree… (G5), styled as the file name sheet (`FileNameSheet`): the title, the
@@ -19,7 +20,7 @@ struct WorktreeNameSheet: View {
                 .foregroundStyle(palette.label)
             VStack(alignment: .leading, spacing: scale.length(Layout.spacingXSmall)) {
                 WorktreeNameField(prompt: prompt, submit: create)
-                if let issue = prompt.issueMessage {
+                if let issue = prompt.issueMessage(locale: locale) {
                     message(issue)
                         .accessibilityIdentifier(AccessibilityID.issue)
                 }
@@ -76,7 +77,7 @@ struct WorktreeNameSheet: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.progress)
-        } else if let failure = prompt.failureMessage {
+        } else if let failure = prompt.failure?.message(locale: locale) {
             VStack(alignment: .leading, spacing: scale.length(Layout.spacingXSmall)) {
                 message(failure)
                 if let detail = prompt.failureDetail {

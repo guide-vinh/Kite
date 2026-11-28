@@ -24,10 +24,7 @@ extension CommitViewModel {
         if case let .available(commits) = amendAvailability {
             ahead = commits
         }
-        return GitAmendCard(
-            title: GitCommitText.amendTitle(),
-            message: GitCommitText.amendConfirm(shortOID: summary.shortOID, subject: summary.subject, ahead: ahead)
-        )
+        return GitAmendCard(shortOID: summary.shortOID, subject: summary.subject, ahead: ahead)
     }
 
     func toggleAmend() {
@@ -92,7 +89,7 @@ extension CommitViewModel {
                 guard !Task.isCancelled else { return }
                 self?.log(.lastCommitFailed)
                 self?.apply(.loaded(nil))
-                self?.failure = CommitFailure(title: error.errorDescription ?? GitCommitText.rejectedTitle())
+                self?.failure = CommitFailure(title: .error(error))
             }
         }
     }

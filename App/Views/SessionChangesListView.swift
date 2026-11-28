@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// "This session" (FR-GIT-23): the notice lines, then the files that differ from the session's baseline, in git's
@@ -8,16 +9,18 @@ struct SessionChangesListView: View {
     /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
     let focus: ToolWindowFocus
 
+    @Environment(\.locale) private var locale
+
     var body: some View {
         switch sessionChanges.state {
         case .idle, .loading:
             LoadingStateView(label: Text("git.session.loading", tableName: "Git"))
-        case let .failed(_, message):
+        case let .failed(_, error):
             EmptyStateView(
                 style: .compact,
                 systemImage: SymbolName.gitUnavailable,
                 title: Text("git.session.failed.title", tableName: "Git"),
-                message: Text(verbatim: message),
+                message: Text(verbatim: error.message(locale: locale)),
                 placement: .sidebarTop
             )
         case let .loaded(target, rows, _):

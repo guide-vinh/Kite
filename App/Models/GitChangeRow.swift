@@ -51,10 +51,15 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
         return directory.count > minimum ? directory.prefix(minimum) + Self.ellipsis : directory
     }
 
-    /// What VoiceOver reads, the same however much of the row fits: name, folder, tag, then status.
-    var accessibilityLabel: String {
-        let tag = isSubmodule ? String(localized: "git.change.submodule", table: "Workspace") : ""
-        return [fileName, directory, tag, status.label].filter { !$0.isEmpty }.joined(separator: ", ")
+    /// What VoiceOver reads, the same however much of the row fits: name, folder, tag, then status, in `locale`'s
+    /// language (the view's `\.locale`).
+    func accessibilityLabel(locale: Locale) -> String {
+        let bundle = LocalizedBundle.bundle(for: locale)
+        let tag = isSubmodule
+            ? String(localized: "git.change.submodule", table: "Workspace", bundle: bundle, locale: locale)
+            : ""
+        return [fileName, directory, tag, status.label(locale: locale)].filter { !$0.isEmpty }
+            .joined(separator: ", ")
     }
 
     /// What this row offers (hover buttons, context menu, keys).

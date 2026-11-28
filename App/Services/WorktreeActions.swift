@@ -38,8 +38,8 @@ final class WorktreeActions {
         case let fact? where fact.isSubmodule:
             return .submodule
         case let fact?:
-            if case let .failed(message) = fact.kind {
-                return .failed(message: message)
+            if case let .failed(error) = fact.kind {
+                return .failed(error)
             }
         }
         return workspace.terminal.canStartAISession ? nil : .cannotOpenTab
@@ -62,8 +62,8 @@ final class WorktreeActions {
             return .mainWorktree
         case .linked:
             return nil
-        case let .failed(message):
-            return .failed(message: message)
+        case let .failed(error):
+            return .failed(error)
         }
     }
 

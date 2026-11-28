@@ -7,8 +7,9 @@ enum BaseChangesState: Sendable, Equatable {
     case loading(GitWorktreeBase)
     /// The rows in git's order and the snapshot of now they were read against.
     case loaded(GitWorktreeBase, rows: [GitChangeRow], current: GitSnapshot)
-    /// The first read for this base failed (a later failure keeps the rows and goes to the banner).
-    case failed(GitWorktreeBase, message: String)
+    /// The first read for this base failed (a later failure keeps the rows and goes to the banner). The list words
+    /// the error in its `\.locale`'s language.
+    case failed(GitWorktreeBase, GitError)
 
     var base: GitWorktreeBase? {
         switch self {

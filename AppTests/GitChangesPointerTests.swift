@@ -10,6 +10,7 @@ import Testing
 @Suite(.serialized)
 struct GitChangesPointerTests {
     private typealias Factory = GitStatusFactory
+    private static let english = Locale(identifier: "en")
 
     /// The table's rows: a section header, then its files.
     private enum Row {
@@ -76,7 +77,7 @@ struct GitChangesPointerTests {
     }
 
     private func titles(_ actions: GitChangeRowAction...) -> [String] {
-        actions.map(\.title)
+        actions.map { $0.title(locale: Self.english) }
     }
 
     /// The menu's items before its first separator: the Git ones.
@@ -125,7 +126,8 @@ struct GitChangesPointerTests {
     @Test func theMenuActsOnTheRow() async throws {
         let (harness, table) = try await open()
         let menu = try menu(row: Row.first, in: table)
-        let stage = try #require(menu.items.firstIndex { $0.title == GitChangeRowAction.stage.title })
+        let title = GitChangeRowAction.stage.title(locale: Self.english)
+        let stage = try #require(menu.items.firstIndex { $0.title == title })
         menu.performActionForItem(at: stage)
         await harness.workspace.changes.waitUntilIdle()
         #expect(await Poll.until {
@@ -137,10 +139,11 @@ struct GitChangesPointerTests {
     @Test func theMenusDiscardOnlyAsks() async throws {
         let (harness, table) = try await open()
         let menu = try menu(row: Row.first, in: table)
-        let discard = try #require(menu.items.firstIndex { $0.title == GitChangeRowAction.discard.title })
+        let title = GitChangeRowAction.discard.title(locale: Self.english)
+        let discard = try #require(menu.items.firstIndex { $0.title == title })
         menu.performActionForItem(at: discard)
         let model = harness.workspace.changes
-        #expect(await Poll.until { model.discardCard != nil })
+        #expect(await Poll.until { model.discardRequest != nil })
         #expect(await harness.project.fixture.index.calls.isEmpty)
         model.cancelDiscard()
         await harness.close()

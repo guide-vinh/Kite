@@ -15,7 +15,7 @@ struct AISessionCommandFieldHost: View {
                 isFocused: $model.isFocused
             )
         } else {
-            AISessionCommandField(text: $model.text, errorMessage: model.errorMessage)
+            AISessionCommandField(text: $model.text, error: model.error)
         }
     }
 }

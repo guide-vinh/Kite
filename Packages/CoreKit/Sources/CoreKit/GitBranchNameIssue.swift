@@ -33,6 +33,11 @@ public enum GitBranchNameIssue: Sendable, Equatable, Hashable {
         localizedMessage(bundle: .module)
     }
 
+    /// The message in `locale`'s language, for a view that passes its `\.locale`.
+    public func message(locale: Locale) -> String {
+        localizedMessage(bundle: CoreKitLanguageBundle.bundle(for: locale))
+    }
+
     /// The message looked up in `bundle`; tests pass a single-language `.lproj` bundle.
     func localizedMessage(bundle: Bundle) -> String {
         switch self {

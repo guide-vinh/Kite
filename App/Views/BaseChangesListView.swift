@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// "Against <base>" (G5-C): the notice naming the base and its merge base, then the files that differ from the merge
@@ -18,12 +19,12 @@ struct BaseChangesListView: View {
             LoadingStateView(label: Text(verbatim: ChangesFilterText.loading(
                 base.branch, bundle: bundle, locale: locale
             )))
-        case let .failed(base, message):
+        case let .failed(base, error):
             EmptyStateView(
                 style: .compact,
                 systemImage: SymbolName.gitUnavailable,
                 title: Text(verbatim: ChangesFilterText.failedTitle(base.branch, bundle: bundle, locale: locale)),
-                message: Text(verbatim: message),
+                message: Text(verbatim: error.message(locale: locale)),
                 placement: .sidebarTop
             )
         case let .loaded(base, rows, _):

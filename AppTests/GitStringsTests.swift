@@ -54,7 +54,9 @@ struct GitStringsTests {
         let one = GitCommitText.amendConfirm(shortOID: "a", subject: "s", ahead: 1, bundle: en)
         #expect(one.hasSuffix("The branch is 1 commit ahead, so nothing published changes."))
         let vietnamese = GitCommitText.amendConfirm(shortOID: "a", subject: "s", ahead: 3, bundle: vi)
-        #expect(vietnamese.hasSuffix("Nhánh đang đi trước 3 commit nên không ảnh hưởng gì đã đẩy."))
+        #expect(vietnamese.hasSuffix("Nhánh đang đi trước 3 commit nên không ảnh hưởng tới commit nào đã đẩy."))
+        let stale = GitCommitText.amendStale(bundle: vi)
+        #expect(stale == "Commit cuối đã thay đổi. Hãy bật lại “Sửa commit cuối” để xem lại.")
     }
 
     @Test func theSentencesWithArgumentsAreTranslated() throws {

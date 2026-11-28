@@ -25,12 +25,8 @@ enum CommandHistoryText {
             String(localized: "terminal.history.recordingOff", table: "Terminal", bundle: bundle, locale: locale)
         case .integrationOff:
             String(localized: "terminal.history.integrationOff", table: "Terminal", bundle: bundle, locale: locale)
-        case let .integrationUnavailable(reason):
-            String(
-                localized: "terminal.history.integrationUnavailable",
-                defaultValue: "Command history needs shell integration, which could not be set up: \(reason)",
-                table: "Terminal", bundle: bundle, locale: locale
-            )
+        case let .integrationUnavailable(error):
+            integrationUnavailable(reason: error.message(locale: locale), bundle: bundle, locale: locale)
         case let .unsupportedShell(name):
             String(
                 localized: "terminal.history.unsupportedShell",
@@ -42,10 +38,19 @@ enum CommandHistoryText {
         }
     }
 
+    /// The install error's note; `reason` is the error's message in the same language.
+    private static func integrationUnavailable(reason: String, bundle: Bundle, locale: Locale) -> String {
+        String(
+            localized: "terminal.history.integrationUnavailable",
+            defaultValue: "Command history needs shell integration, which could not be set up: \(reason)",
+            table: "Terminal", bundle: bundle, locale: locale
+        )
+    }
+
     static func message(_ message: CommandHistoryMessage, bundle: Bundle, locale: Locale) -> String {
         switch message {
-        case let .error(text):
-            text
+        case let .error(error):
+            error.message(locale: locale)
         case let .notice(notice):
             Self.notice(notice, bundle: bundle, locale: locale)
         case .empty:

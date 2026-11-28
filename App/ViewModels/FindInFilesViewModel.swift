@@ -79,7 +79,7 @@ final class FindInFilesViewModel {
     private(set) var isTruncated = false
     private(set) var isSearching = false
     /// "The regular expression is not valid." under the field.
-    private(set) var patternError: String?
+    private(set) var patternError: SearchError?
     /// The query of the shown results (`nil` before the first search or after clearing).
     private(set) var searchedQuery: ContentSearchQuery?
 
@@ -227,7 +227,7 @@ final class FindInFilesViewModel {
         isTruncated = false
         searchedQuery = query
         if case .invalidPattern = error {
-            patternError = error.errorDescription
+            patternError = error
             return
         }
         patternError = nil

@@ -123,7 +123,7 @@ struct FileTreeActionsNameSheetTests {
         await actions.confirmPrompt()
         let prompt = try #require(actions.namePrompt)
         #expect(!prompt.isValid)
-        #expect(prompt.validationMessage == FileSystemError.invalidName(name).errorDescription)
+        #expect(prompt.validationError == .invalidName(name))
         #expect(await fixture.fileOperator.calls.isEmpty)
         #expect(workspace.errorMessage == nil)
     }

@@ -12,8 +12,15 @@ final class SettingsErrorCenter {
     /// overwritten, so it is shown once per run; a dismissed banner does not come back on the next read.
     @ObservationIgnored private var reportedUnreadableKeys: Set<String> = []
 
+    /// The message in the process's language (tests); the banners read `message(locale:)`.
     var message: String? {
+        // process-language: tests only
         error?.errorDescription
+    }
+
+    /// `message` in `locale`'s language (the banner's `\.locale`).
+    func message(locale: Locale) -> String? {
+        error?.message(locale: locale)
     }
 
     func report(_ error: SettingsError) {

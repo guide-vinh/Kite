@@ -12,8 +12,9 @@ struct ProjectWorktreeFact: Sendable, Equatable {
         case main
         /// A linked worktree (`git worktree add`): removable through Remove Worktree….
         case linked
-        /// The context could not be read; `message` says why (the commands show it as their reason).
-        case failed(message: String)
+        /// The context could not be read; the error says why (the commands show it as their reason, in the view's
+        /// language).
+        case failed(GitError)
     }
 
     var kind: Kind

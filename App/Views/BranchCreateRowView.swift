@@ -8,6 +8,7 @@ struct BranchCreateRowView: View {
     let isSelected: Bool
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.branchPopupRowGap)) {
@@ -25,7 +26,7 @@ struct BranchCreateRowView: View {
                     .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(verbatim: BranchPopupText.createSource(row.source))
+                Text(verbatim: BranchPopupText.createSource(row.source, bundle: bundle, locale: locale))
                     .uiFont(Typography.branchRowDetail)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .lineLimit(1)
@@ -40,19 +41,24 @@ struct BranchCreateRowView: View {
         }
         .contentShape(Rectangle())
         .opacity(row.isEnabled ? Layout.fullOpacity : Layout.branchCreateDisabledOpacity)
-        .help(Text(verbatim: BranchPopupText.createTitle(row.name)))
+        .help(Text(verbatim: BranchPopupText.createTitle(row.name, bundle: bundle, locale: locale)))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: BranchPopupText.createTitle(row.name)))
+        .accessibilityLabel(Text(verbatim: BranchPopupText.createTitle(row.name, bundle: bundle, locale: locale)))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     /// The sentence with the name itself in SF Mono and the accent.
     private var title: AttributedString {
-        var title = AttributedString(BranchPopupText.createTitle(row.name))
+        var title = AttributedString(BranchPopupText.createTitle(row.name, bundle: bundle, locale: locale))
         if let range = title.range(of: row.name) {
             title[range].font = scale.font(Typography.branchCreateName)
             title[range].foregroundColor = isSelected ? palette.onSelection : palette.accentText
         }
         return title
+    }
+
+    /// The `.lproj` of the view's `\.locale`: the sentences follow it, not the process's language.
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 }

@@ -12,12 +12,13 @@ struct BranchFailedCard: View {
     let retry: () -> Void
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         BranchCardHeader(
             symbol: SymbolName.branchProblem,
             tint: palette.asset(.statusDeletedText),
-            title: BranchPopupText.refusedTitle(target.name)
+            title: BranchPopupText.refusedTitle(target.name, bundle: bundle, locale: locale)
         )
         strip
         BranchCardButtons(cancel: cancel) {
@@ -65,5 +66,10 @@ struct BranchFailedCard: View {
             palette.contentBackground,
             in: RoundedRectangle(cornerRadius: Layout.Radius.crumb, style: .continuous)
         )
+    }
+
+    /// The `.lproj` of the view's `\.locale`: the sentences follow it, not the process's language.
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 }

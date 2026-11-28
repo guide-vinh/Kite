@@ -21,6 +21,7 @@ struct CommitFailureCardView: View {
     @Environment(\.commitOutputFadeProbe) private var fadeProbe
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.commitFailureSpacing)) {
@@ -45,7 +46,7 @@ struct CommitFailureCardView: View {
                     .uiFont(Typography.commitFailureGlyph)
                     .foregroundStyle(palette.asset(.statusDeletedText))
                     .accessibilityHidden(true)
-                Text(verbatim: failure.title)
+                Text(verbatim: failure.title.text(locale: locale))
                     .uiFont(Typography.commitFailureTitle)
                     .foregroundStyle(palette.label)
                     .fixedSize(horizontal: false, vertical: true)
@@ -75,7 +76,7 @@ struct CommitFailureCardView: View {
             }
         ) {
             VStack(alignment: .leading, spacing: scale.length(Layout.commitFailureSpacing)) {
-                if let message = failure.message {
+                if let message = failure.message?.text(locale: locale) {
                     Text(verbatim: message)
                         .uiFont(Typography.commitFailureMessage)
                         .foregroundStyle(palette.label)

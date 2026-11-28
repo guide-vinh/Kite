@@ -1,7 +1,7 @@
 import Foundation
 
 /// Why a file's details could not be shown.
-public enum FileInfoError: Error, LocalizedError, Equatable, Sendable {
+public enum FileInfoError: Error, LocaleMessageError, Equatable, Sendable {
     /// The attributes of `path` could not be read (missing, permission denied, ...).
     case unreadable(path: String)
 
@@ -22,10 +22,22 @@ public enum FileInfoError: Error, LocalizedError, Equatable, Sendable {
     }
 
     public var errorDescription: String? {
+        message(bundle: .module, locale: .current)
+    }
+
+    /// The message in `locale`'s language, for a view that passes its `\.locale`.
+    public func message(locale: Locale) -> String {
+        message(bundle: CoreKitLanguageBundle.bundle(for: locale), locale: locale)
+    }
+
+    private func message(bundle: Bundle, locale: Locale) -> String {
         let path = displayPath
         return switch self {
         case .unreadable:
-            String(localized: "fileInfo.error.unreadable \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileInfo.error.unreadable \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         }
     }
 }

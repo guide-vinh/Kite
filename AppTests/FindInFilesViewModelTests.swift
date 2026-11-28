@@ -126,7 +126,7 @@ struct FindInFilesViewModelTests {
         harness.viewModel.isRegex = true
         harness.viewModel.query = "("
         await harness.viewModel.searchNow().value
-        #expect(harness.viewModel.patternError == SearchError.invalidPattern.errorDescription)
+        #expect(harness.viewModel.patternError == .invalidPattern)
         #expect(harness.errors.message == nil)
 
         await harness.searcher.setOutcome(.failure(.git(.commandFailed(exitCode: 2))))

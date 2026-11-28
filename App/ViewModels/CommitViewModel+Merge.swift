@@ -19,7 +19,7 @@ extension CommitViewModel {
                 self?.prefill(message)
             } catch {
                 self?.log(.mergeMessageFailed)
-                self?.failure = CommitFailure(title: error.errorDescription ?? GitCommitText.rejectedTitle())
+                self?.failure = CommitFailure(title: .error(error))
             }
         }
     }

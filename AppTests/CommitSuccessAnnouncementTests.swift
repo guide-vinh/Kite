@@ -1,4 +1,5 @@
 import CoreKit
+import Foundation
 @testable import Kite
 import Testing
 
@@ -9,8 +10,9 @@ struct CommitSuccessAnnouncementTests: CommitScenario {
         let (fixture, workspace) = await started()
         await commit(workspace.commit, message: "feat(git): branch popup\n\nBody")
         let shown = try #require(workspace.commit.success)
-        #expect(shown.text == "Committed a9f3c1e · feat(git): branch popup")
-        #expect(fixture.announcer.announcements == [shown.text])
+        let text = shown.text(locale: Locale(identifier: "en"))
+        #expect(text == "Committed a9f3c1e · feat(git): branch popup")
+        #expect(fixture.announcer.announcements == [text], "the test process runs in English")
     }
 
     @Test func eachCommitIsAnnouncedOnce() async {

@@ -93,7 +93,7 @@ build: $(PIN_PREREQ)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -449,6 +449,12 @@ decisions:
 
 test-decisions:
 	scripts/test-decisions.sh
+
+# Error-language guard (RV-REL3): App and TerminalUI keep typed errors and word them with the view's locale; no
+# `.localizedDescription` / `.errorDescription` turned into a String for the UI. Self-test plus the real tree.
+.PHONY: test-error-locale
+test-error-locale:
+	scripts/test-check-error-locale.sh
 
 # TEMB second guard: the TerminalEmbedDemo target depends on the TerminalUI product only (sabotaged copies must fail).
 # Part of `make test`.

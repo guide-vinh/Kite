@@ -147,7 +147,7 @@ final class CommitViewModel: QuickOpenFieldModel {
         do throws(GitError) {
             if let replaced, try await service.lastCommit(in: root)?.oid != replaced.oid {
                 amend.apply(.finish)
-                failure = CommitFailure(title: GitCommitText.amendStale())
+                failure = CommitFailure(title: .amendStale)
             } else {
                 let result = try await service.commit(message: message, amend: replaced != nil, in: root)
                 succeeded(result, message: message)
@@ -168,11 +168,7 @@ final class CommitViewModel: QuickOpenFieldModel {
         returnKeyboardAfterCommit()
         let summary = CommitMessageMetrics(message: message).summary
         let shortOID = String(result.oid.prefix(Limits.shortObjectIDLength))
-        showSuccess(CommitSuccess(
-            text: GitCommitText.success(shortOID, subject: summary),
-            lead: GitCommitText.successLead(shortOID),
-            tail: GitCommitText.successTail(summary)
-        ))
+        showSuccess(CommitSuccess(shortOID: shortOID, subject: summary))
     }
 
     /// UX1-17: the emptied field gives the keyboard back to the view it took it from (in the Claude Code loop, the
@@ -187,14 +183,14 @@ final class CommitViewModel: QuickOpenFieldModel {
 
     private func failed(_ error: GitError, service: any GitCommitting, root: URL) async {
         log(.commitFailed)
-        var card = CommitFailure(title: GitCommitText.rejectedTitle())
+        var card = CommitFailure(title: .rejected)
         if case let .commitFailed(output) = error {
             card.output = output
             if await isIdentityMissing(service: service, root: root) {
-                card.message = GitCommitText.identityHint()
+                card.message = .identityHint
             }
         } else {
-            card.message = error.errorDescription
+            card.message = .error(error)
         }
         failure = card
     }
@@ -212,7 +208,8 @@ final class CommitViewModel: QuickOpenFieldModel {
     /// Shows the toast and tells VoiceOver: an element that appears is not spoken by itself.
     private func showSuccess(_ shown: CommitSuccess) {
         success = shown
-        announcer.announce(shown.text)
+        // Process language: VoiceOver speaks the app's language; nothing on screen shows this string.
+        announcer.announce(GitCommitText.success(shown.shortOID, subject: shown.subject))
         toastTask?.cancel()
         toastTask = Task { [weak self, sleep] in
             do {

@@ -1,4 +1,5 @@
 import CoreKit
+import Foundation
 @testable import Kite
 import Testing
 
@@ -41,8 +42,9 @@ struct GitChangeStatusTests {
         #expect(all.count == 8)
         #expect(Set(all.map(\.badgeLetter)).count == all.count)
         #expect(Set(all.map(\.badgeTextAsset)).count == all.count)
-        #expect(Set(all.map(\.label)).count == all.count)
-        #expect(all.allSatisfy { !$0.label.hasPrefix("git.status.") })
+        let labels = all.map { $0.label(locale: Locale(identifier: "en")) }
+        #expect(Set(labels).count == all.count)
+        #expect(labels.allSatisfy { !$0.hasPrefix("git.status.") })
     }
 
     @Test(arguments: [

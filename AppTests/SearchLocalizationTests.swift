@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 @testable import Kite
 import Testing
@@ -87,10 +88,13 @@ struct SearchLocalizationTests {
             == "Kết quả: 1.200 · Tệp: 3")
         #expect(SearchText.previewLine(1234, bundle: en, locale: Self.english) == "Line 1234")
         #expect(SearchText.previewLine(1234, bundle: vi, locale: Self.vietnamese) == "Dòng 1234")
-        #expect(FindPreviewNotice.failed(reason: "Denied.").text(bundle: en, locale: Self.english)
-            == "Couldn't read the file. Denied.")
-        #expect(FindPreviewNotice.failed(reason: "Denied.").text(bundle: vi, locale: Self.vietnamese)
-            == "Không đọc được tệp. Denied.")
+        let error = TextFileError.permissionDenied(path: "/p/a.swift")
+        let denied = FindPreviewNotice.failed(error)
+        #expect(denied.text(bundle: en, locale: Self.english)
+            == "Couldn't read the file. " + error.message(locale: Self.english))
+        #expect(denied.text(bundle: vi, locale: Self.vietnamese)
+            == "Không đọc được tệp. " + error.message(locale: Self.vietnamese))
+        #expect(error.message(locale: Self.vietnamese) != error.message(locale: Self.english))
         let notices: [FindPreviewNotice] = [.noSelection, .unavailable, .binary, .tooLarge, .lineGone]
         let english = notices.map { $0.text(bundle: en, locale: Self.english) }
         let vietnamese = notices.map { $0.text(bundle: vi, locale: Self.vietnamese) }
