@@ -756,7 +756,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ “%2$@” sẽ được thay bằng commit mới với phần đã stage và thông điệp này. Nhánh đang đi trước %3$lld commit nên không ảnh hưởng gì đã đẩy."
+            "value" : "%1$@ “%2$@” sẽ được thay bằng commit mới với phần đã stage và thông điệp này. Nhánh đang đi trước %3$lld commit nên không ảnh hưởng tới commit nào đã đẩy."
           }
         }
       }
@@ -828,7 +828,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commit cuối đã thay đổi. Hãy bật lại sửa commit để xem lại."
+            "value" : "Commit cuối đã thay đổi. Hãy bật lại “Sửa commit cuối” để xem lại."
           }
         }
       }

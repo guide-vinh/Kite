@@ -5,12 +5,13 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), VIGIT: the git panel's code-built labels in English and Vietnamese,
 /// light and dark, in the real window while the process runs in English: the section headers and "Amending", the amend
-/// card, the success toast, the discard card and the branch popup's rows and create row. Files:
+/// card, the success toast, the ready commit button with its ⌘↩ cap (VIPOLISH2), the discard card and the branch popup's
+/// rows and create row. Files:
 /// `locale-<shot>-<en|vi>-<light|dark>.png`.
 @MainActor
 struct GitPanelLocaleSnapshotTests {
     enum Shot: String, CaseIterable, Sendable {
-        case amendOn = "amend-on", amendConfirm = "amend-confirm", success, discard, branchCreate = "branch-create"
+        case amendOn = "amend-on", amendConfirm = "amend-confirm", success, ready, discard, branchCreate = "branch-create"
     }
 
     private static let languages = ["en", "vi"]
@@ -53,6 +54,9 @@ struct GitPanelLocaleSnapshotTests {
             commit.draft = "feat(git): branch popup"
             commit.commit()
             _ = await Poll.until { commit.success != nil }
+        case .ready:
+            commit.draft = "feat(git): branch popup"
+            _ = await Poll.until { commit.canCommit }
         case .discard:
             let changes = window.workspace.changes
             changes.requestDiscard(changes.presentation?.rows(in: .unstaged) ?? [])

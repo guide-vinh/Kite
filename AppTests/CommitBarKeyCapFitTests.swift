@@ -3,9 +3,10 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// The ⌘↩ cap on the commit button at the snapshot suites' sidebar widths (GITPOLISH): Vietnamese "Sửa commit cuối"
-/// stacks under the toggle and keeps its cap; English stays on one row with its cap. Mirrors the order of
-/// `CommitAreaView.bar`'s `ViewThatFits`: row with cap, row without, stack with cap, stack without.
+/// The ⌘↩ cap on the commit button at the snapshot suites' sidebar widths (GITPOLISH, VIPOLISH2): in Vietnamese the
+/// button stacks under the toggle and keeps its cap, with Amend on and off; English stays on one row with its cap.
+/// Mirrors the order of `CommitAreaView.bar`'s `ViewThatFits`: row with cap, stack with cap, row without cap, then
+/// stack without cap.
 @MainActor
 struct CommitBarKeyCapFitTests {
     enum Form: Equatable {
@@ -35,15 +36,15 @@ struct CommitBarKeyCapFitTests {
         if toggle + spacing + withCap <= column {
             return .rowWithCap
         }
-        if toggle + spacing + withoutCap <= column {
-            return .row
+        if withCap <= column {
+            return .stackWithCap
         }
-        return withCap <= column ? .stackWithCap : .stack
+        return toggle + spacing + withoutCap <= column ? .row : .stack
     }
 
-    @Test(arguments: [Layout.sidebarDefaultWidth, Layout.sidebarMinWidth])
-    func theStackedVietnameseAmendButtonKeepsItsCap(sidebar: Double) {
-        #expect(form(language: "vi", isAmending: true, sidebar: sidebar) == .stackWithCap)
+    @Test(arguments: [true, false], [Layout.sidebarDefaultWidth, Layout.sidebarMinWidth])
+    func theStackedVietnameseButtonKeepsItsCap(isAmending: Bool, sidebar: Double) {
+        #expect(form(language: "vi", isAmending: isAmending, sidebar: sidebar) == .stackWithCap)
     }
 
     @Test(arguments: [true, false], [Layout.sidebarDefaultWidth, Layout.sidebarMinWidth])

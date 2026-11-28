@@ -64,14 +64,15 @@ struct CommitAreaView: View {
         }
     }
 
-    /// In a narrow sidebar the cap goes first, then the button moves under the toggle, where it gets its cap back
-    /// (GITPOLISH: the stacked Vietnamese "Sửa commit cuối" lost ⌘↩) and drops it only when even that does not fit.
+    /// The button keeps its ⌘↩ cap whenever it fits: when the row cannot hold the toggle and the capped button, the
+    /// button moves under the toggle with its cap (GITPOLISH: "Sửa commit cuối"; VIPOLISH2: Vietnamese "Commit" with
+    /// Amend off). Only when even the stack cannot fit the cap does it go, first on one row, then stacked.
     /// Nothing ever clips.
     private var bar: some View {
         ViewThatFits(in: .horizontal) {
             barRow(showsKeyCap: true)
-            barRow(showsKeyCap: false)
             barStack(showsKeyCap: true)
+            barRow(showsKeyCap: false)
             barStack(showsKeyCap: false)
         }
     }
