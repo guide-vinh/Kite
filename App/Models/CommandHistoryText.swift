@@ -49,8 +49,8 @@ enum CommandHistoryText {
 
     static func message(_ message: CommandHistoryMessage, bundle: Bundle, locale: Locale) -> String {
         switch message {
-        case let .error(text):
-            text
+        case let .error(error):
+            error.message(locale: locale)
         case let .notice(notice):
             Self.notice(notice, bundle: bundle, locale: locale)
         case .empty:

@@ -69,7 +69,7 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
     /// What replaces the list: an error, the project's empty state (or the note explaining it), or "no match".
     var message: CommandHistoryMessage? {
         if let loadError {
-            return .error(loadError.localizedDescription)
+            return .error(loadError)
         }
         guard isLoaded else {
             return nil

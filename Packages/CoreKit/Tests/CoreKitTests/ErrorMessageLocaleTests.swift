@@ -34,6 +34,14 @@ struct ErrorMessageLocaleTests {
         #expect(vietnamese != english)
     }
 
+    @Test func commandHistoryErrorFollowsTheGivenLocale() {
+        for error in [CommandHistoryError.unreadable, .cannotWrite, .cannotDelete] {
+            let english = error.message(locale: Self.english)
+            #expect(english.hasPrefix("Kite could not"))
+            #expect(error.message(locale: Self.vietnamese).hasPrefix("Kite không"))
+        }
+    }
+
     /// A language CoreKit has no table for falls back to the module, as `localizedDescription` does.
     @Test func unknownLanguageFallsBackToTheProcessLanguage() {
         let error = AISessionCommandError.containsControlCharacter
