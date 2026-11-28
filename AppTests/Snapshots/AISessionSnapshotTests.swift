@@ -105,10 +105,9 @@ struct AISessionSnapshotTests {
     )
     func noticeInThePanel(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        let invalidMessage = try Self.invalidCommandMessage(language: language)
         let notices: [(String, AISessionNotice)] = [
             ("ai-notice-not-found", .toolNotFound(name: "claude")),
-            ("ai-notice-invalid", .invalidCommand(message: invalidMessage)),
+            ("ai-notice-invalid", .invalidCommand(.containsControlCharacter)),
         ]
         let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
         for size in matrix.sizes(Self.sizes) {
@@ -128,16 +127,6 @@ struct AISessionSnapshotTests {
                 }
             }
         }
-    }
-
-    /// The app builds this message in its own language (`localizedDescription`); the render takes it from CoreKit's
-    /// catalog in `language`, so the Vietnamese variant shows Vietnamese (RV-REL item 6).
-    private static func invalidCommandMessage(language: String) throws -> String {
-        let key = "The AI session command cannot contain line breaks, tabs or other control characters."
-        let bundle = try LocalizationBundle.packageBundle("CoreKit_CoreKit", for: language)
-        let message = bundle.localizedString(forKey: key, value: nil, table: "TerminalErrors")
-        #expect(language == "en" || message != key, "no \(language) message for the invalid command")
-        return message
     }
 
     private func renderSettings(

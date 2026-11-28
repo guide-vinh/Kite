@@ -41,7 +41,7 @@ struct GeneralSettingsAISessionTests {
         viewModel.aiSessionCommand = "valid-tool"
         viewModel.aiSessionCommand = "bad\ttool"
         #expect(stored == "valid-tool")
-        #expect(viewModel.aiSessionCommandError == AISessionCommandError.containsControlCharacter.errorDescription)
+        #expect(viewModel.aiSessionCommandError == .containsControlCharacter)
     }
 
     @Test func fixingTheValueClearsTheError() {

@@ -6,7 +6,7 @@ import SwiftUI
 /// shown here while the last valid one stays in effect (`GeneralSettingsViewModel`).
 struct AISessionCommandField: View {
     @Binding var text: String
-    let errorMessage: String?
+    let error: AISessionCommandError?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
@@ -15,8 +15,8 @@ struct AISessionCommandField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.settingsAISessionErrorGap)) {
             field
-            if let errorMessage {
-                error(errorMessage)
+            if let error {
+                errorRow(error.message(locale: locale))
             }
         }
         .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
@@ -27,7 +27,7 @@ struct AISessionCommandField: View {
     /// A red warning glyph, then the message in `secondaryLabel`: `systemRed` as text on the dark Settings card fell
     /// under 4.5:1 (RV-REL2, as `WorktreeNameSheet`). The message itself says what is wrong, so the glyph is hidden
     /// from VoiceOver.
-    private func error(_ message: String) -> some View {
+    private func errorRow(_ message: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingXSmall)) {
             Image(systemName: SymbolName.error)
                 .foregroundStyle(palette.systemRed)

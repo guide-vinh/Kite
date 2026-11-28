@@ -89,7 +89,7 @@ struct CommandHistoryCardPlacementTests {
 
     /// The install error's notice of the snapshots, long enough to wrap at Extra Large.
     private static let unavailable = CommandHistoryNotice.integrationUnavailable(
-        "Không thể ghi vào thư mục “zsh” để cài đặt tích hợp shell."
+        .cannotWrite(folder: FileManager.default.temporaryDirectory.appending(path: "zsh"))
     )
 
     /// The overlay's geometry (`CommandHistoryOverlay.placement(in:)`) at `scale`.

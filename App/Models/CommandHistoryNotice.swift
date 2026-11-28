@@ -7,8 +7,8 @@ enum CommandHistoryNotice: Equatable, Sendable {
     case recordingOff
     /// Shell integration is off (Settings, or the active tab started without it).
     case integrationOff
-    /// Shell integration is on but this app run could not install it (S2); the error's readable message.
-    case integrationUnavailable(String)
+    /// Shell integration is on but this app run could not install it (S2); the error, read in the view's language.
+    case integrationUnavailable(ShellIntegrationError)
     /// The active tab's shell is not zsh; its file name.
     case unsupportedShell(String)
     /// The active tab's shell has not shown an integrated prompt yet.
@@ -28,13 +28,13 @@ enum CommandHistoryNotice: Equatable, Sendable {
             return .integrationOff
         }
         if let installError {
-            return .integrationUnavailable(installError.localizedDescription)
+            return .integrationUnavailable(installError)
         }
         switch activeStatus {
         case .off:
             return .integrationOff
         case let .unavailable(error):
-            return .integrationUnavailable(error.localizedDescription)
+            return .integrationUnavailable(error)
         case let .unsupportedShell(name):
             return .unsupportedShell(name)
         case .waiting:

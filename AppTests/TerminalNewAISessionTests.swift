@@ -104,11 +104,8 @@ struct TerminalNewAISessionTests {
         viewModel.onUserOpenedTab = { shownPanel += 1 }
         await viewModel.startAISession()
         #expect(viewModel.tabs.count == before)
-        guard case let .invalidCommand(message) = viewModel.aiSessionNotice else {
-            Issue.record("expected the invalid-command notice")
-            return
-        }
-        #expect(message == AISessionCommandError.containsControlCharacter.errorDescription)
+        #expect(viewModel.aiSessionNotice == .invalidCommand(.containsControlCharacter))
+        let message = AISessionCommandError.containsControlCharacter.message(locale: .current)
         #expect(fixture.announcer.announcements == [message])
         #expect(fixture.aiToolLocator.checkedNames.isEmpty)
         #expect(shownPanel == 1) // A hidden panel comes up to show why nothing opened.

@@ -57,7 +57,7 @@ extension TerminalTabsViewModel {
         do throws(AISessionCommandError) {
             command = try AISessionCommand(settingsValue: value)
         } catch {
-            showAISessionNotice(.invalidCommand(message: error.localizedDescription))
+            showAISessionNotice(.invalidCommand(error))
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }

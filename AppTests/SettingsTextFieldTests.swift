@@ -52,7 +52,7 @@ struct SettingsTextFieldTests {
         #expect(field.font?.pointSize == UITextSize.extraLarge.scale.resolvedSize(Typography.settingsRowTitle))
         field.font = .systemFont(ofSize: Typography.settingsRowTitle.size)
         field.invalidateIntrinsicContentSize()
-        model.errorMessage = "error" // A new layout of the field's row.
+        model.error = .containsControlCharacter // A new layout of the field's row.
         #expect(await Poll.until { field.frame.height == expected && field.superview?.needsLayout == false })
         window.layoutIfNeeded()
         #expect(field.frame.height == expected)

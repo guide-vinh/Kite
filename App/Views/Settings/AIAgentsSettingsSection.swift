@@ -22,7 +22,7 @@ struct AIAgentsSettingsSection: View {
                 SettingsRowDivider()
                 AISessionCommandField(
                     text: $viewModel.aiSessionCommand,
-                    errorMessage: viewModel.aiSessionCommandError
+                    error: viewModel.aiSessionCommandError
                 )
             }
             SettingsRowDivider()

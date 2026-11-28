@@ -68,7 +68,8 @@ struct GeneralSettingsView: View {
         guard viewModel.shellIntegration, let error = viewModel.shellIntegrationError else {
             return Text("settings.general.shellIntegration.note", tableName: "Settings")
         }
-        return Text("settings.general.shellIntegration.unavailable \(error)", tableName: "Settings")
+        let reason = error.message(locale: locale)
+        return Text("settings.general.shellIntegration.unavailable \(reason)", tableName: "Settings")
     }
 
     /// Restore terminal output (FR-TERM-25), under Restore terminal tabs and disabled, shown off, while that is off
