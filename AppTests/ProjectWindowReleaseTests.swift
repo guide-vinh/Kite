@@ -9,13 +9,12 @@ import Testing
 /// per project with the slot's whole environment) releases every project's hosting view (and its SwiftUI graph) and
 /// each project's `WorkspaceViewModel`.
 ///
-/// Known issue, as shipped: the closed window and its root hosting view (the window's whole SwiftUI graph) stay alive.
-/// The `NSWindow` object is kept by AppKit after it was on screen (a window with only an `NSView` behaves the same,
-/// `anAppKitOnlyWindowShownThenClosedIsAlsoKept`; one closed before it was ever on screen is released,
-/// `aHostedWindowClosedAtOnceIsReleased`), and the kept shell holds its content controller, and so its graph. Neither
-/// the app nor `HostingWindowFactory` drops that controller (Lead decision for UX1, review C m8: no teardown change
-/// before the release), so the root's release stays under `withKnownIssue`. The `diagnostic…` tests drop the
-/// controller in the test, which the app never does: they only show that no Kite object keeps the graph.
+/// Known issue: the closed `NSWindow` object stays alive. AppKit keeps a window after it was on screen (a window with
+/// only an `NSView` behaves the same, `anAppKitOnlyWindowShownThenClosedIsAlsoKept`; one closed before it was ever on
+/// screen is released, `aHostedWindowClosedAtOnceIsReleased`), and the kept shell would hold its content controller,
+/// and so its graph. The test harness drops that controller after the close (`ClosedWindowContentRelease`, AGEXHAUST),
+/// so the root hosting view and its graph are released; the shell's own retention stays under `withKnownIssue`. The
+/// `diagnostic…` tests drop the controller in the test too: they show that no Kite object keeps the graph.
 @MainActor
 @Suite(.serialized)
 struct ProjectWindowReleaseTests {
@@ -44,9 +43,7 @@ struct ProjectWindowReleaseTests {
         for workspace in opened.workspaces {
             #expect(await released(workspace), "a project's workspace")
         }
-        await withKnownIssue("as shipped, the closed window keeps its content controller and so its root graph") {
-            #expect(await released(opened.root, within: Self.knownIssueTimeout), "the window's root hosting view")
-        }
+        #expect(await released(opened.root), "the window's root hosting view, once the harness drops the controller")
         await withKnownIssue("AppKit keeps a closed test window that was on screen (an AppKit-only one too)") {
             #expect(await released(opened.window, within: Self.knownIssueTimeout), "the window")
         }
@@ -85,9 +82,10 @@ struct ProjectWindowReleaseTests {
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         let hosts = Self.hostingViews(in: window).map(Weak.init)
         let workspaces = urls.map { Weak(fixture.workspace($0)) }
+        let root = Weak(window.contentView) // Before the close: the harness drops the content one turn after it.
         window.close()
         #expect(await Poll.until { fixture.workspaces.isEmpty }, "closing the window closes its projects")
-        return (Weak(window), Weak(window.contentView), hosts, workspaces)
+        return (Weak(window), root, hosts, workspaces)
     }
 
     @Test func aHostedWindowClosedAtOnceIsReleased() async {

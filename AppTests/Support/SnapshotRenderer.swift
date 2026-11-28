@@ -56,39 +56,10 @@ enum SnapshotRenderer {
         return url
     }
 
-    /// A key-looking window (active colors) hosting `content` in `appearance`. Opened by a snapshot fixture, closing it
-    /// drops its content controller one main-actor turn later (`dropsContentWhenClosed`).
+    /// A key-looking window (active colors) hosting `content` in `appearance`. Closing it drops its content controller
+    /// one main-actor turn later (`HostingWindowFactory`, `ClosedWindowContentRelease`).
     static func window(with content: some View, appearance: NSAppearance.Name, size: NSSize = windowSize) -> NSWindow {
-        let window = HostingWindowFactory.makeWindow(
-            with: content, size: size, appearance: appearance, appearsKey: true
-        )
-        if isSnapshotFixture {
-            dropsContentWhenClosed(window)
-        }
-        return window
-    }
-
-    /// The running test is a snapshot fixture (declared under `AppTests/Snapshots/`). Other tests keep the shipped
-    /// teardown, which `ProjectWindowReleaseTests` documents (UX1 review C m8: no teardown change in the harness).
-    private static var isSnapshotFixture: Bool {
-        Test.current?.sourceLocation.filePath.contains(snapshotsFolder) == true
-    }
-
-    private static let snapshotsFolder = "/AppTests/Snapshots/"
-
-    /// AppKit keeps a closed window alive (`ProjectWindowReleaseTests`), and with it its SwiftUI graph. `make test`
-    /// hosts every snapshot fixture in one process, and the graphs of hundreds of closed windows ran AttributeGraph out
-    /// of data space ("exhausted data space" in `GitCommitSnapshotTests`, RV1-P3). Dropping the controller after the
-    /// close frees the graph; deferred one turn so the close itself finishes with its content in place.
-    private static func dropsContentWhenClosed(_ window: NSWindow) {
-        _ = NotificationCenter.default.addObserver(
-            forName: NSWindow.willCloseNotification, object: window, queue: .main
-        ) { [weak window] _ in
-            let closed = window
-            Task { @MainActor in
-                closed?.contentViewController = nil
-            }
-        }
+        HostingWindowFactory.makeWindow(with: content, size: size, appearance: appearance, appearsKey: true)
     }
 
     /// Lets the window settle, audits it as `<name>-<appearance>`, then writes its whole frame (title bar included) as

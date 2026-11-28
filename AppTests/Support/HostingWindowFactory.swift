@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 
 /// A titled, unified-toolbar window hosting SwiftUI content the way the app's `Window` scene does, with the SwiftUI
-/// toolbar and title bridged into the window (`sceneBridgingOptions`).
+/// toolbar and title bridged into the window (`sceneBridgingOptions`). Closing the window drops its content one
+/// main-actor turn later, which frees its SwiftUI graph (`ClosedWindowContentRelease`).
 @MainActor
 enum HostingWindowFactory {
     static func makeWindow(
@@ -31,6 +32,7 @@ enum HostingWindowFactory {
         window.contentViewController = controller
         window.setContentSize(size)
         window.layoutIfNeeded()
+        ClosedWindowContentRelease.install(on: window)
         return window
     }
 }
