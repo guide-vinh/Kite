@@ -62,6 +62,17 @@ public enum HelpText {
           --default value types: a prefix bool:, int: or string: forces the type (bool: takes true/false/yes/no/1/0;
           json: takes JSON text and writes it as -data, Kite's JSON-encoded settings format);
           without a prefix, true/false is -bool, a whole number is -int, anything else is -string.
+      kite-live-check ax-smoke --app <Kite.app> --owner <text> [--launches 1-20] [--root <main checkout>]
+          Background Accessibility smoke (LC8): no input, no activation. Refuses while the screen is locked.
+          Takes the explore lock, prepares the copy and the fixtures, then per launch (default 5): stale state
+          cleaned, the copy launched without activating it on the in-sync fixture (its window shows), the full
+          Accessibility tree asked for (as every launch does), up to 15 s for the rail ("Projects") under the
+          project window's projectSlot.host, the frontmost app checked unchanged, the copy force-quit by PID.
+          Prints one line per launch and "rail seen through the slot host in N of M"; exit 0 only for M of M.
+          Always cleans up, then removes the lock.
+
+    Every launch (run, relaunch, explore, ax-smoke) sets AXEnhancedUserInterface on the copy's application element,
+    reads it back and logs it: SwiftUI builds a window's Accessibility tree only once an assistive app asks (LC8).
 
     <root> defaults to the main checkout, from `git rev-parse --path-format=absolute --git-common-dir`.
     <agent folder> is <system temp folder>/com.kite.app.agentcheck/agent/ (copy, fixtures, stubs, PID file), outside

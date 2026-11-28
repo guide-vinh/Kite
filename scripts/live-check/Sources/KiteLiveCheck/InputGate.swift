@@ -85,6 +85,16 @@ final class InputGate {
         guard result == .success else { throw InputGateError.accessibilityFailed(action: name, code: result.rawValue) }
     }
 
+    /// LC8: asks the copy (application element of `pid`, which must be the copy: `CopyLauncher` passes the PID it
+    /// launched and verified) for its full Accessibility tree, as an assistive app does (`EnhancedUIReading`). Not
+    /// input: no event, no focus change, nothing the copy's views receive; so no focus check, which lets a launch in
+    /// the background ask for it. Returns the set's `AXError`.
+    static func requestEnhancedUserInterface(pid: pid_t) -> AXError {
+        AXUIElementSetAttributeValue(
+            AXUIElementCreateApplication(pid), EnhancedUIReading.attribute as CFString, kCFBooleanTrue
+        )
+    }
+
     // MARK: Key events (posted to the copy's PID)
 
     func send(_ stroke: KeyStroke) async throws {
