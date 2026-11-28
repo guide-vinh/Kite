@@ -3446,7 +3446,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không nhấp nháy khi bật Giảm chuyển động hoặc khi terminal không có focus"
+            "value" : "Không nhấp nháy khi bật Giảm chuyển động hoặc khi bạn đang làm việc ngoài terminal"
           }
         }
       }

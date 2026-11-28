@@ -18,6 +18,24 @@
         }
       }
     },
+    "shortcut.key.grave" : {
+      "comment" : "Key cap text of the ` key (left of 1), e.g. the branch popup footer's ⌃⇧` cap. A word, because the ` glyph is a faint tick at key cap size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backtick"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backtick"
+          }
+        }
+      }
+    },
     "shortcut.key.escape" : {
       "comment" : "Key cap text of the Escape key (popup field and footer hints).",
       "extractionState" : "manual",

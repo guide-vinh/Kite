@@ -61,7 +61,7 @@ struct Shortcut: Hashable, Sendable {
 
     /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T", "⌘⌫", "⌥F12" or "⌥⇧↑" (modifier glyphs in the system order
     /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, esc Escape, ⇞ / ⇟ Page Up / Down, ↖ / ↘ Home /
-    /// End, F1-F35 function keys, otherwise the character in upper case). Used where `.keyboardShortcut` draws no
+    /// End, F1-F35 function keys, "backtick" for `, otherwise the character in upper case). Used where `.keyboardShortcut` draws no
     /// hint (the Welcome screen, tooltips, Settings → Keymap, the popup key caps).
     func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let glyphs = ShortcutModifier.displayOrder
@@ -92,10 +92,15 @@ struct Shortcut: Hashable, Sendable {
             String(localized: "shortcut.key.home", bundle: bundle, locale: locale)
         case KeyEquivalent.end.character:
             String(localized: "shortcut.key.end", bundle: bundle, locale: locale)
+        case Self.graveKey:
+            String(localized: "shortcut.key.grave", bundle: bundle, locale: locale)
         default:
             functionKeyText(bundle: bundle, locale: locale) ?? String(key).uppercased(with: locale)
         }
     }
+
+    /// The ` key (left of 1). Its glyph is a faint tick at the top of a key cap, so it is named, as esc is (VINITS).
+    static let graveKey: Character = "`"
 
     /// "F12" for AppKit's `NSF12FunctionKey` character (F1-F35), `nil` for any other key.
     private func functionKeyText(bundle: Bundle, locale: Locale) -> String? {

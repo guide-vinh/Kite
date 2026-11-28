@@ -51,7 +51,20 @@ struct ShortcutDisplayTextTests {
 
     @Test func classicTerminalToolWindowReadsControlBacktick() throws {
         let bundle = try LocalizationBundle.bundle(for: "en")
-        #expect(classic.shortcut(for: .showTerminalToolWindow)?.displayText(bundle: bundle, locale: english) == "⌃`")
+        let text = classic.shortcut(for: .showTerminalToolWindow)?.displayText(bundle: bundle, locale: english)
+        #expect(text == "⌃backtick")
+    }
+
+    /// The branch popup footer's Branches cap names the ` key in both languages and presets, as esc is named, instead
+    /// of drawing its faint tick glyph (VINITS).
+    @Test(arguments: ["en", "vi"], KeymapPreset.allCases)
+    func branchesCapNamesTheGraveKey(language: String, preset: KeymapPreset) throws {
+        let bundle = try LocalizationBundle.bundle(for: language)
+        let branches = try #require(ShortcutRegistry.keymap(for: preset).shortcut(for: .branches))
+        let hint = PopupFooterHint(keys: [branches], title: Text(verbatim: "Branches"))
+        let cap = hint.keyCapText(bundle: bundle, locale: Locale(identifier: language))
+        #expect(cap == "⌃⇧backtick")
+        #expect(!cap.contains("`"))
     }
 
     @Test func modifiersFollowTheMenuOrder() throws {

@@ -20,7 +20,7 @@ struct GridTerminalKeymapDeclineTests {
 
     /// The keys the merge brief (round M3 item 1) and round A1 item 9 name; the derived list must hold each.
     private static let namedKeys: Set<String> = [
-        "⇧⌘O", "⇧⌘A", "⌘E", "⌘1", "⌘2", "⌘3", "⌘9", "⌘0", "⌥F12", "⌘L", "⌃⇧=", "⌃⇧-", "⌃⇧0", "⇧⌘P", "⌃`", "⌘⌫",
+        "⇧⌘O", "⇧⌘A", "⌘E", "⌘1", "⌘2", "⌘3", "⌘9", "⌘0", "⌥F12", "⌘L", "⌃⇧=", "⌃⇧-", "⌃⇧0", "⇧⌘P", "⌃backtick", "⌘⌫",
         "⌥⇧↑", "⌥⇧↓", "⌥⌘[", "⌥⌘]", "⌘/", "⌘D", "⌘R", "⌥⌘F",
         "⌥⌘1", "⌥⌘2", "⌥⌘3", "⌥⌘4", "⌥⌘5", "⌥⌘6", "⌥⌘7", "⌥⌘8", "⌥⌘9",
     ]

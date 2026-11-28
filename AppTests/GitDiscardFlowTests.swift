@@ -159,14 +159,24 @@ struct GitDiscardFlowTests {
         var counted = try request(row("a.txt"))
         counted.counts = GitDiscardCounts(added: 1, removed: 2)
         #expect(GitDiscardCard(request: counted, bundle: vi).message == """
-        1 dòng thêm và 2 dòng xoá trong a.txt sẽ mất. Phần đã stage của tệp này được giữ. Không thể hoàn tác.
+        1 dòng thêm và 2 dòng xoá trong a.txt sẽ bị mất. Những phần đã stage vẫn được giữ nguyên. Không thể hoàn tác.
         """)
-        #expect(try GitDiscardCard(request: request(row("a.txt")), bundle: vi).message == """
-        Các thay đổi ở a.txt sẽ mất. Phần đã stage của tệp này được giữ. Không thể hoàn tác.
+        let single = try GitDiscardCard(request: request(row("a.txt")), bundle: vi)
+        #expect(single.title == "Bỏ các thay đổi trong a.txt?")
+        #expect(single.action == "Bỏ thay đổi")
+        #expect(single.message == """
+        Các thay đổi trong a.txt sẽ bị mất. Những phần đã stage vẫn được giữ nguyên. Không thể hoàn tác.
+        """)
+        let many = try GitDiscardCard(request: request(row("a"), row("b")), bundle: vi)
+        #expect(many.message == """
+        Các thay đổi trong những tệp này sẽ bị mất. Những phần đã stage vẫn được giữ nguyên. Không thể hoàn tác.
         """)
         let mixed = try GitDiscardCard(request: request(row("a"), row("u", in: .untracked)), bundle: vi)
-        #expect(mixed.title == "Bỏ thay đổi ở 2 tệp?")
-        #expect(mixed.message.contains("Thùng rác"))
+        #expect(mixed.title == "Bỏ các thay đổi trong 2 tệp?")
+        #expect(mixed.message == """
+        Các tệp đã theo dõi sẽ mất thay đổi và không thể hoàn tác; những phần đã stage vẫn được giữ nguyên. \
+        Các tệp chưa theo dõi được chuyển vào Thùng rác, nơi bạn có thể khôi phục lại.
+        """)
         #expect(GitChangesText.trashSkipped(1, bundle: vi).hasPrefix("1 tệp không được chuyển"))
     }
 

@@ -9,7 +9,7 @@ import Testing
 @MainActor
 struct BranchPopupKeysTests {
     private static let toggle = ShortcutRegistry.keymap(for: .jetBrains).shortcut(for: .branches)
-    private static let toggleCap = "⌃⇧`"
+    private static let toggleCap = "⌃⇧backtick"
 
     private static func branch(_ name: String, current: Bool = false) -> GitBranch {
         GitBranch(

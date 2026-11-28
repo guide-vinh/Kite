@@ -31,7 +31,7 @@ struct KeymapKeyDispatchTests {
     @Test func terminalToolWindowKeysMatchTheirRealKeyEvents() throws {
         let bindings = KeymapPreset.allCases.flatMap { ShortcutRegistry.keymap(for: $0).bindings }
             .filter { $0.action == .showTerminalToolWindow }
-        #expect(bindings.map { $0.shortcut.displayText() } == ["⌥F12", "⌃`"])
+        #expect(bindings.map { $0.shortcut.displayText() } == ["⌥F12", "⌃backtick"])
         let f12 = try #require(bindings.first)
         #expect(f12.shortcut.menuKeyEquivalent.unicodeScalars.first?.value == UInt32(NSF12FunctionKey))
         #expect(f12.shortcut.modifierFlags == .option)

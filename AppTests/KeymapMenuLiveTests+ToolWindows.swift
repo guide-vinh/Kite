@@ -75,7 +75,7 @@ extension KeymapMenuLiveTests {
         for preset in [KeymapPreset.jetBrains, .kiteClassic] {
             #expect(try await switchTo(preset), "\(preset)")
             let shortcut = try #require(ShortcutRegistry.keymap(for: preset).shortcut(for: .showTerminalToolWindow))
-            #expect(shortcut.displayText() == (preset == .jetBrains ? "⌥F12" : "⌃`"))
+            #expect(shortcut.displayText() == (preset == .jetBrains ? "⌥F12" : "⌃backtick"))
             let item = try MainMenuProbe.upToDateItem(for: shortcut)
             #expect(item.title == ToolWindow.terminal.title(), "\(preset)")
             let recorder = MenuActionRecorder()

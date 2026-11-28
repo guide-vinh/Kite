@@ -67,4 +67,16 @@ struct TerminalCursorSettingsTests {
         windows[0].newTab()
         #expect(fixture.sessionProvider.configurations.last?.cursor == Self.underlineSteady)
     }
+
+    /// The Blink cursor hint reads naturally in Vietnamese, with no English "focus" in it (brief VINITS).
+    @Test func theBlinkHintIsInPlainVietnamese() throws {
+        func hint(_ language: String) throws -> String {
+            try LocalizationBundle.bundle(for: language)
+                .localizedString(forKey: "settings.terminal.cursor.blink.hint", value: nil, table: "Settings")
+        }
+        #expect(try hint("en") == "Steady with Reduce Motion or when the terminal is not focused")
+        let vietnamese = try hint("vi")
+        #expect(vietnamese == "Không nhấp nháy khi bật Giảm chuyển động hoặc khi bạn đang làm việc ngoài terminal")
+        #expect(!vietnamese.localizedCaseInsensitiveContains("focus"))
+    }
 }
