@@ -69,8 +69,9 @@ struct WorktreeTextTests {
                 + "Close its window, then try again."
                 : "Không đóng được “/work/Kite-worktrees/ai-session-1” nên worktree của nó chưa bị xoá. "
                 + "Hãy đóng cửa sổ đó rồi thử lại."))
-        #expect(WorktreeRemovalError.git(.worktreeNotFound).message(bundle: bundle)
-            == GitError.worktreeNotFound.localizedDescription)
+        let locale = Locale(identifier: language)
+        #expect(WorktreeRemovalError.git(.worktreeNotFound).message(bundle: bundle, locale: locale)
+            == GitError.worktreeNotFound.message(locale: locale))
     }
 
     @Test(arguments: ["en", "vi"])

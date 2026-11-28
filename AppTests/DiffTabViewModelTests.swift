@@ -81,7 +81,7 @@ struct DiffTabViewModelTests {
         await service.setResult(.failure(.notARepository))
         let model = model(service)
         await model.reload()
-        #expect(model.content.body == .failed(GitError.notARepository.errorDescription ?? ""))
+        #expect(model.content.body == .failed(.git(.notARepository)))
     }
 
     @Test(arguments: [

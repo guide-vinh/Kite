@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// The Command History's questions in a project window (FR-TERM-21): the Clear History confirmation (destructive
@@ -35,7 +36,7 @@ struct CommandHistoryDialogs: View {
                     Text("terminal.history.failure.ok", tableName: "Terminal")
                 }
             } message: {
-                Text(verbatim: viewModel.failureMessage ?? "")
+                Text(verbatim: viewModel.failure.map { ErrorMessage.text($0, locale: locale) } ?? "")
             }
     }
 
@@ -57,7 +58,7 @@ struct CommandHistoryDialogs: View {
 
     private var failure: Binding<Bool> {
         Binding(
-            get: { viewModel.failureMessage != nil },
+            get: { viewModel.failure != nil },
             set: { shown in
                 if !shown {
                     viewModel.dismissFailure()

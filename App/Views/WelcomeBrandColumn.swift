@@ -15,7 +15,7 @@ struct WelcomeBrandColumn: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ErrorBannerView(message: viewModel.bannerMessage, dismiss: viewModel.dismissBanner)
+            ErrorBannerView(message: viewModel.bannerMessage(locale: locale), dismiss: viewModel.dismissBanner)
                 .padding(.top, Layout.titlebarRowHeight)
             brand
                 .padding(

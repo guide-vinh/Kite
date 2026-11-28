@@ -76,7 +76,7 @@ struct DiffStateView: View {
         case .modeChanged(.becameExecutable): Text("git.diff.mode.message", tableName: "Git")
         case .modeChanged(.noLongerExecutable): Text("git.diff.mode.messageNotExecutable", tableName: "Git")
         case .modeChanged(.other): Text("git.diff.mode.messageOther", tableName: "Git")
-        case let .failed(text): Text(verbatim: text)
+        case let .failed(failure): Text(verbatim: failure.message(locale: locale))
         case .noChanges: Text("git.diff.empty.message", tableName: "Git") // Why the file is listed (UX2-48).
         default: nil
         }

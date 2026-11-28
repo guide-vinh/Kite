@@ -63,7 +63,7 @@ final class ProjectWorktreeFacts {
     private func readFact(of project: URL) async -> ProjectWorktreeFact {
         guard let service = await service() else {
             logger.error("Worktree facts: no git service")
-            return ProjectWorktreeFact(kind: .failed(message: GitError.gitNotFound.localizedDescription))
+            return ProjectWorktreeFact(kind: .failed(.gitNotFound))
         }
         do throws(GitError) {
             let context = try await service.context(for: project)
@@ -72,7 +72,7 @@ final class ProjectWorktreeFacts {
             return .notRepository
         } catch {
             logger.error("Worktree facts could not be read")
-            return ProjectWorktreeFact(kind: .failed(message: error.localizedDescription))
+            return ProjectWorktreeFact(kind: .failed(error))
         }
     }
 }

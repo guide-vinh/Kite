@@ -5,12 +5,6 @@ import Foundation
 /// for a view takes the view's `\.locale` through it rather than the process's language (`localizedDescription`).
 enum CoreKitLanguageBundle {
     static func bundle(for locale: Locale) -> Bundle {
-        guard let language = locale.language.languageCode?.identifier,
-              let path = Bundle.module.path(forResource: language, ofType: "lproj"),
-              let bundle = Bundle(path: path)
-        else {
-            return .module
-        }
-        return bundle
+        LanguageBundle.bundle(for: locale, in: .module)
     }
 }

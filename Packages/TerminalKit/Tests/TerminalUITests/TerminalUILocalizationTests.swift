@@ -52,4 +52,17 @@ struct TerminalUILocalizationTests {
         #expect(translations.count == 2)
         #expect(translations.contains(unsupported))
     }
+
+    /// The tab's error follows the view's locale, not the process's (RV-REL3 follow-up): Vietnamese text from both
+    /// TerminalUI's own table and CoreKit's, while the test process runs in English.
+    @Test func panelErrorsFollowTheGivenLocale() throws {
+        let vietnamese = Locale(identifier: "vi")
+        let english = Locale(identifier: "en")
+        let unsupported = TerminalPanelError.unsupportedView
+        #expect(unsupported.message(locale: vietnamese) == "Không thể hiển thị khung terminal.")
+        #expect(unsupported.message(locale: english) == unsupported.errorDescription)
+        let start = TerminalPanelError.start(.noUsableShell)
+        #expect(start.message(locale: vietnamese) == TerminalError.noUsableShell.message(locale: vietnamese))
+        #expect(start.message(locale: vietnamese) != start.errorDescription)
+    }
 }

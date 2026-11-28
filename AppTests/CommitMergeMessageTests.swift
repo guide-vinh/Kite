@@ -91,7 +91,7 @@ struct CommitMergeMessageTests: CommitScenario {
         let (_, workspace) = await started(changes: [conflict], operation: .merging) {
             await $0.setMergeMessage(.failure(.gitNotFound))
         }
-        #expect(workspace.commit.failure?.title == GitError.gitNotFound.errorDescription)
+        #expect(workspace.commit.failure?.title == .error(.gitNotFound))
         #expect(workspace.commit.draft.isEmpty)
     }
 

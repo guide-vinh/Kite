@@ -125,7 +125,7 @@ enum BranchPopupText {
         locale: Locale = .current
     ) -> String {
         guard case .commandFailed = error else {
-            return error.errorDescription ?? error.localizedDescription
+            return error.message(locale: locale)
         }
         return switch step {
         case .listing: String(localized: "git.failure.list", table: "Git", bundle: bundle, locale: locale)

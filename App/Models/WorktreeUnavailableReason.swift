@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// Why New AI Session in New Worktree… or Remove Worktree… is disabled (G5): the menu item's help, as Review Session
@@ -18,7 +19,7 @@ enum WorktreeUnavailableReason: Sendable, Equatable {
     /// Another worktree action is running.
     case busy
     /// The facts could not be read.
-    case failed(message: String)
+    case failed(GitError)
 
     func text(bundle: Bundle = .main, locale: Locale = .current) -> String {
         switch self {
@@ -38,8 +39,8 @@ enum WorktreeUnavailableReason: Sendable, Equatable {
             String(localized: "git.worktree.unavailable.notWorktree", table: "Git", bundle: bundle, locale: locale)
         case .busy:
             String(localized: "git.worktree.unavailable.busy", table: "Git", bundle: bundle, locale: locale)
-        case let .failed(message):
-            message
+        case let .failed(error):
+            error.message(locale: locale)
         }
     }
 }

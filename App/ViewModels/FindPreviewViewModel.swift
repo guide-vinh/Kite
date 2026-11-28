@@ -93,7 +93,7 @@ final class FindPreviewViewModel {
         } catch {
             guard current == generation else { return nil }
             logger.error("Find in Files preview could not read a file")
-            state = .notice(.failed(reason: error.localizedDescription))
+            state = .notice(.failed(error))
             return nil
         }
         guard current == generation, !Task.isCancelled else { return nil }

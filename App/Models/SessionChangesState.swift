@@ -7,8 +7,9 @@ enum SessionChangesState: Sendable, Equatable {
     case loading(SessionChangesTarget)
     /// The rows in git's order and the snapshot of now they were read against.
     case loaded(SessionChangesTarget, rows: [GitChangeRow], current: GitSnapshot)
-    /// The first read for this target failed (a later failure keeps the rows and goes to the banner).
-    case failed(SessionChangesTarget, message: String)
+    /// The first read for this target failed (a later failure keeps the rows and goes to the banner). The list words
+    /// the error in its `\.locale`'s language.
+    case failed(SessionChangesTarget, GitError)
 
     var target: SessionChangesTarget? {
         switch self {

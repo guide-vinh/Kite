@@ -106,7 +106,7 @@ struct CommitViewModelTests: CommitScenario {
         let model = workspace.commit
         let failure = try #require(model.failure)
         #expect(failure.displayedOutput == output)
-        #expect(failure.title == "The commit was rejected")
+        #expect(failure.title == .rejected)
         #expect(failure.message == nil)
         #expect(model.draft == "Keep me")
         #expect(model.success == nil)
@@ -152,7 +152,7 @@ struct CommitViewModelTests: CommitScenario {
         }
         await commit(workspace.commit, message: "Keep me")
         let failure = try #require(workspace.commit.failure)
-        #expect(failure.message == "Set user.name and user.email in git config.")
+        #expect(failure.message == .identityHint)
         #expect(failure.displayedOutput == "fatal: who are you")
         #expect(await fixture.commit.identityCalls == 1)
     }
@@ -170,7 +170,7 @@ struct CommitViewModelTests: CommitScenario {
         let (fixture, workspace) = await started { await $0.setFailure(.nothingToCommit) }
         await commit(workspace.commit, message: "Keep me")
         let failure = try #require(workspace.commit.failure)
-        #expect(failure.message == GitError.nothingToCommit.errorDescription)
+        #expect(failure.message == .error(.nothingToCommit))
         #expect(failure.output == nil)
         #expect(await fixture.commit.identityCalls == 0, "only after commitFailed")
     }

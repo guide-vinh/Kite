@@ -2,7 +2,7 @@ import Foundation
 
 /// Failures of installing the shell integration scripts at launch (FR-TERM-19). Terminals still start, without shell
 /// integration for that app run.
-public enum ShellIntegrationError: Error, LocalizedError, Sendable, Equatable {
+public enum ShellIntegrationError: Error, LocaleMessageError, Sendable, Equatable {
     /// A script that ships with Kite could not be read from the app; its file name.
     case scriptUnavailable(String)
     /// The wrapper folder or one of its files could not be created or written.

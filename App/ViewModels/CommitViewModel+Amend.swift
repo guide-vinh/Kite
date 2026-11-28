@@ -92,7 +92,7 @@ extension CommitViewModel {
                 guard !Task.isCancelled else { return }
                 self?.log(.lastCommitFailed)
                 self?.apply(.loaded(nil))
-                self?.failure = CommitFailure(title: error.errorDescription ?? GitCommitText.rejectedTitle())
+                self?.failure = CommitFailure(title: .error(error))
             }
         }
     }

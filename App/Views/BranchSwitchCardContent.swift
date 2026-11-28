@@ -8,6 +8,7 @@ struct BranchSwitchCardContent: View {
     /// The tallest the card may be (`PopupGeometry.room`).
     let room: CGFloat
     @Environment(\.uiScale) private var scale
+    @Environment(\.locale) private var locale
     @State private var fit = PopupCardFit()
 
     var body: some View {
@@ -22,10 +23,10 @@ struct BranchSwitchCardContent: View {
                     target: target, rows: viewModel.conflictRows(files), scroll: scroll, cancel: viewModel.dismiss,
                     stash: viewModel.requestStash
                 )
-            case let .failed(target, message, output):
+            case let .failed(target, failure, output):
                 BranchFailedCard(
-                    target: target, message: message, output: output, scroll: scroll, cancel: viewModel.dismiss,
-                    retry: viewModel.retry
+                    target: target, message: failure.message(locale: locale), output: output, scroll: scroll,
+                    cancel: viewModel.dismiss, retry: viewModel.retry
                 )
             case let .stashKept(target):
                 BranchFailedCard(

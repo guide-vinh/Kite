@@ -77,7 +77,7 @@ struct FindPreviewViewModelTests {
         let error = TextFileError.permissionDenied(path: Self.swiftFile.path(percentEncoded: false))
         service.setLoad(.failure(error), for: Self.swiftFile)
         await preview.show(Self.match()).value
-        #expect(preview.state == .notice(.failed(reason: error.localizedDescription)))
+        #expect(preview.state == .notice(.failed(error)))
     }
 
     @Test func aMatchLineNoLongerInTheFileSaysTheFileChanged() async {

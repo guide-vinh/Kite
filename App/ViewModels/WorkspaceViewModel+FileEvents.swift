@@ -56,12 +56,13 @@ extension WorkspaceViewModel {
     }
 
     /// The banner's text in the view's language (`bundle`, `locale`): a watcher failure is worded at display time (its
-    /// path kept on one line, `WatchFailure.bannerText`), any other message as it was reported; `nil` without one.
+    /// path kept on one line, `WatchFailure.bannerText`), any other error and the settings error in `locale`'s
+    /// language too; `nil` without one.
     func bannerMessage(bundle: Bundle = .main, locale: Locale = .current) -> String? {
         if let failure = errors.watchFailure {
             return failure.bannerText(bundle: bundle, locale: locale)
         }
-        return errorMessage
+        return errors.message(locale: locale) ?? settingsErrors.message(locale: locale)
     }
 
     func consume(_ events: AsyncStream<FileChangeEvent>) async {

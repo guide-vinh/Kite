@@ -20,8 +20,8 @@ final class WorktreeNamePromptViewModel: Identifiable {
     enum State: Sendable, Equatable {
         case editing
         case creating
-        /// `message`: the GitError's text; `detail`: git's own output when it has one.
-        case failed(message: String, detail: String?)
+        /// The error (the sheet words it in its `\.locale`'s language); `detail`: git's own output when it has one.
+        case failed(GitError, detail: String?)
     }
 
     let id = UUID()
@@ -63,6 +63,11 @@ final class WorktreeNamePromptViewModel: Identifiable {
         issues.first?.message
     }
 
+    /// `issueMessage` in `locale`'s language (the sheet's `\.locale`).
+    func issueMessage(locale: Locale) -> String? {
+        issues.first?.message(locale: locale)
+    }
+
     var isCreating: Bool {
         state == .creating
     }
@@ -91,9 +96,10 @@ final class WorktreeNamePromptViewModel: Identifiable {
         return .detached(shortID: String(head.prefix(Limits.shortObjectIDLength)))
     }
 
-    var failureMessage: String? {
-        if case let .failed(message, _) = state {
-            return message
+    /// Why Create failed; the sheet shows it in its `\.locale`'s language.
+    var failure: GitError? {
+        if case let .failed(error, _) = state {
+            return error
         }
         return nil
     }
@@ -119,7 +125,7 @@ final class WorktreeNamePromptViewModel: Identifiable {
         } catch .worktreeBaseNotRecorded {
             finish(Created(folder: folder, branch: branch, baseNotRecorded: true)) // The worktree exists.
         } catch {
-            state = .failed(message: error.localizedDescription, detail: Self.detail(of: error))
+            state = .failed(error, detail: Self.detail(of: error))
         }
     }
 

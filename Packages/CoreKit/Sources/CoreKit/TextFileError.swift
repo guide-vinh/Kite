@@ -1,7 +1,7 @@
 import Foundation
 
 /// Why a text file could not be loaded or saved.
-public enum TextFileError: Error, LocalizedError, Equatable, Sendable {
+public enum TextFileError: Error, LocaleMessageError, Equatable, Sendable {
     case notFound(path: String)
     /// Reading failed for a reason other than the ones below.
     case unreadable(path: String)
@@ -44,22 +44,52 @@ public enum TextFileError: Error, LocalizedError, Equatable, Sendable {
     }
 
     public var errorDescription: String? {
+        message(bundle: .module, locale: .current)
+    }
+
+    /// The message in `locale`'s language, for a view that passes its `\.locale`.
+    public func message(locale: Locale) -> String {
+        message(bundle: CoreKitLanguageBundle.bundle(for: locale), locale: locale)
+    }
+
+    private func message(bundle: Bundle, locale: Locale) -> String {
         let path = displayPath
         return switch self {
         case .notFound:
-            String(localized: "textFile.error.notFound \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.notFound \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         case .unreadable:
-            String(localized: "textFile.error.unreadable \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.unreadable \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         case .isDirectory:
-            String(localized: "textFile.error.isDirectory \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.isDirectory \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         case .writeFailed:
-            String(localized: "textFile.error.writeFailed \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.writeFailed \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         case .cannotEncode:
-            String(localized: "textFile.error.cannotEncode \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.cannotEncode \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         case .permissionDenied:
-            String(localized: "textFile.error.permissionDenied \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.permissionDenied \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         case .changedOnDisk:
-            String(localized: "textFile.error.changedOnDisk \(path)", table: "TextFileErrors", bundle: .module)
+            String(
+                localized: "textFile.error.changedOnDisk \(path)",
+                table: "TextFileErrors", bundle: bundle, locale: locale
+            )
         }
     }
 }

@@ -14,7 +14,7 @@ struct FindFilterGlyphsTests {
         #expect(FindPreviewNotice.noSelection.isShown(hasResults: true))
         #expect(!FindPreviewNotice.noSelection.isShown(hasResults: false))
         #expect(FindPreviewNotice.binary.isShown(hasResults: false))
-        #expect(FindPreviewNotice.failed(reason: "x").isShown(hasResults: false))
+        #expect(FindPreviewNotice.failed(.unreadable(path: "x")).isShown(hasResults: false))
     }
 
     @Test func includeAndExcludeAreToldApart() {

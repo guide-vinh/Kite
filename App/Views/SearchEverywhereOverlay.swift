@@ -18,7 +18,7 @@ struct SearchEverywhereOverlay: View {
         ) {
             field
             SearchEverywhereTabBar(selection: viewModel.tab, select: viewModel.select)
-            let status = viewModel.statusText
+            let status = viewModel.statusText(bundle: bundle, locale: locale)
             if let status {
                 Divider()
                 Text(status)

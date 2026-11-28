@@ -10,6 +10,7 @@ struct BranchPopupListView: View {
     let room: CGFloat
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
     @State private var fit = PopupCardFit()
 
     private var content: BranchPopupContent {
@@ -22,8 +23,11 @@ struct BranchPopupListView: View {
             if let reason = viewModel.context?.blockedReason() {
                 BranchPopupBlockedNote(text: reason) // UX2-43: above the rows it explains.
             }
-            if case let .failed(message) = viewModel.loading {
-                BranchPopupErrorRow(message: message, retry: { viewModel.load() })
+            if case let .failed(error) = viewModel.loading {
+                BranchPopupErrorRow(
+                    message: GitStepFailure(error: error, step: .listing).message(locale: locale),
+                    retry: { viewModel.load() }
+                )
             }
             rows
             if content.isLimited {

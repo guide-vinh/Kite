@@ -1,7 +1,7 @@
 import Foundation
 
 /// Errors from git operations.
-public enum GitError: Error, LocalizedError, Equatable, Sendable {
+public enum GitError: Error, LocaleMessageError, Equatable, Sendable {
     /// The folder is not inside a git repository.
     case notARepository
     /// Git output could not be parsed. `detail` is a short developer note without paths or file contents;
@@ -65,61 +65,74 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
         localizedMessage(bundle: .module)
     }
 
+    /// The message in `locale`'s language, for a view that passes its `\.locale`.
+    public func message(locale: Locale) -> String {
+        localizedMessage(bundle: CoreKitLanguageBundle.bundle(for: locale), locale: locale)
+    }
+
     /// The user-facing message looked up in `bundle`; tests pass a single-language `.lproj` bundle. `parseFailed`'s
     /// `detail` and the `output` of `commitFailed`, `switchFailed` and the worktree failures are deliberately not
     /// part of the message.
-    /// `processFailed` uses the wrapped `ProcessError`'s own (already localized) message.
-    func localizedMessage(bundle: Bundle) -> String {
+    /// `processFailed` uses the wrapped `ProcessError`'s own message in `locale`'s language.
+    func localizedMessage(bundle: Bundle, locale: Locale = .current) -> String {
         switch self {
         case .notARepository:
-            String(localized: "git.error.notARepository", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.notARepository", table: "GitErrors", bundle: bundle, locale: locale)
         case .parseFailed:
-            String(localized: "git.error.parseFailed", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.parseFailed", table: "GitErrors", bundle: bundle, locale: locale)
         case let .commandFailed(exitCode):
-            String(localized: "git.error.commandFailed \(Int(exitCode))", table: "GitErrors", bundle: bundle)
+            String(
+                localized: "git.error.commandFailed \(Int(exitCode))",
+                table: "GitErrors", bundle: bundle, locale: locale
+            )
         case .gitNotFound:
-            String(localized: "git.error.gitNotFound", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.gitNotFound", table: "GitErrors", bundle: bundle, locale: locale)
         case let .processFailed(error):
-            // `ProcessError` always provides a description; Foundation's generic text is the safety net.
-            error.errorDescription ?? error.localizedDescription
+            error.message(locale: locale)
         default:
-            managementMessage(bundle: bundle)
+            managementMessage(bundle: bundle, locale: locale)
         }
     }
 
     /// Messages of the branch, index and commit cases.
-    private func managementMessage(bundle: Bundle) -> String {
+    private func managementMessage(bundle: Bundle, locale: Locale) -> String {
         switch self {
         case .wouldOverwrite:
-            String(localized: "git.error.wouldOverwrite", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.wouldOverwrite", table: "GitErrors", bundle: bundle, locale: locale)
         case let .branchNotFound(name):
-            String(localized: "git.error.branchNotFound \(name)", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.branchNotFound \(name)", table: "GitErrors", bundle: bundle, locale: locale)
         case let .branchAlreadyExists(name):
-            String(localized: "git.error.branchAlreadyExists \(name)", table: "GitErrors", bundle: bundle)
+            String(
+                localized: "git.error.branchAlreadyExists \(name)",
+                table: "GitErrors", bundle: bundle, locale: locale
+            )
         case let .invalidBranchName(name):
-            String(localized: "git.error.invalidBranchName \(name)", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.invalidBranchName \(name)", table: "GitErrors", bundle: bundle, locale: locale)
         case .inProgressOperation:
-            String(localized: "git.error.inProgressOperation", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.inProgressOperation", table: "GitErrors", bundle: bundle, locale: locale)
         case .noCommits:
-            String(localized: "git.error.noCommits", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.noCommits", table: "GitErrors", bundle: bundle, locale: locale)
         case .nothingToCommit:
-            String(localized: "git.error.nothingToCommit", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.nothingToCommit", table: "GitErrors", bundle: bundle, locale: locale)
         case .emptyCommitMessage:
-            String(localized: "git.error.emptyCommitMessage", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.emptyCommitMessage", table: "GitErrors", bundle: bundle, locale: locale)
         case .commitFailed:
-            String(localized: "git.error.commitFailed", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.commitFailed", table: "GitErrors", bundle: bundle, locale: locale)
         case .switchFailed:
-            String(localized: "git.error.switchFailed", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.switchFailed", table: "GitErrors", bundle: bundle, locale: locale)
         case .switchFailedAfterStash:
-            String(localized: "git.error.switchFailedAfterStash", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.switchFailedAfterStash", table: "GitErrors", bundle: bundle, locale: locale)
         case .unsupportedPath:
-            String(localized: "git.error.unsupportedPath", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.unsupportedPath", table: "GitErrors", bundle: bundle, locale: locale)
         case let .snapshotTooLarge(fileCount, _):
-            String(localized: "git.error.snapshotTooLarge \(fileCount)", table: "GitErrors", bundle: bundle)
+            String(
+                localized: "git.error.snapshotTooLarge \(fileCount)",
+                table: "GitErrors", bundle: bundle, locale: locale
+            )
         case .snapshotStorageFailed:
-            String(localized: "git.error.snapshotStorageFailed", table: "GitErrors", bundle: bundle)
+            String(localized: "git.error.snapshotStorageFailed", table: "GitErrors", bundle: bundle, locale: locale)
         default:
-            worktreeMessage(bundle: bundle)
+            worktreeMessage(bundle: bundle, locale: locale)
         }
     }
 }

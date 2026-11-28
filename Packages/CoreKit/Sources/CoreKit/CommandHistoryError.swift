@@ -1,7 +1,7 @@
 import Foundation
 
 /// Failures of the command history (FR-TERM-20). Messages name no path and no command.
-public enum CommandHistoryError: Error, LocalizedError, Sendable, Equatable {
+public enum CommandHistoryError: Error, LocaleMessageError, Sendable, Equatable {
     /// The project's saved history exists but cannot be read (damaged, or from a newer Kite). It is kept as it is
     /// until the user clears it.
     case unreadable

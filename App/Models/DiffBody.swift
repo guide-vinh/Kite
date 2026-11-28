@@ -15,6 +15,6 @@ enum DiffBody: Sendable, Equatable {
     case emptyFile
     /// A conflicted file with no markers left.
     case noConflictMarkers
-    /// The load failed: `errorDescription`, already localized.
-    case failed(String)
+    /// The load failed; the tab words the error in its `\.locale`'s language.
+    case failed(DiffLoadFailure)
 }

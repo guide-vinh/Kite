@@ -3,13 +3,14 @@ import Foundation
 /// What the failure card shows (git spec §6). `output` is git's own text: shown as it is, never parsed, logged or put
 /// in an error's description.
 struct CommitFailure: Sendable, Equatable {
-    let title: String
-    /// A sentence under the title: the identity hint, or an error's description.
-    var message: String?
+    /// The card's title; the card words it (and `message`) in its `\.locale`'s language.
+    let title: CommitFailureText
+    /// A sentence under the title: the identity hint, or an error's message.
+    var message: CommitFailureText?
     /// Git's stdout + stderr of a failed `git commit`, whole: Copy output copies this.
     var output: String?
 
-    init(title: String, message: String? = nil, output: String? = nil) {
+    init(title: CommitFailureText, message: CommitFailureText? = nil, output: String? = nil) {
         self.title = title
         self.message = message
         self.output = output

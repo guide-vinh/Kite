@@ -70,13 +70,20 @@ final class ProjectPickerViewModel {
         version?.displayText(bundle: bundle, locale: locale)
     }
 
+    /// The open failure in the process's language (tests); the banner reads `bannerMessage(locale:)`.
     var errorMessage: String? {
+        // process-language: tests only
         error?.errorDescription
     }
 
     /// The Welcome window's banner: the last open failure, otherwise the latest settings error.
     var bannerMessage: String? {
         errorMessage ?? settingsErrors.message
+    }
+
+    /// `bannerMessage` in `locale`'s language (the Welcome window's `\.locale`).
+    func bannerMessage(locale: Locale) -> String? {
+        error?.message(locale: locale) ?? settingsErrors.message(locale: locale)
     }
 
     /// Dismisses the message `bannerMessage` currently shows.

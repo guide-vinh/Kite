@@ -112,9 +112,9 @@ struct CommandHistoryStateTests {
         history.requestClear()
         #expect(history.isConfirmingClear)
         await history.confirmClear().value
-        #expect(history.failureMessage == CommandHistoryError.cannotDelete.errorDescription)
+        #expect(history.failure as? CommandHistoryError == .cannotDelete)
         history.dismissFailure()
-        #expect(history.failureMessage == nil)
+        #expect(history.failure == nil)
         workspace.close()
     }
 
@@ -127,7 +127,7 @@ struct CommandHistoryStateTests {
         #expect(history.deleteToBeginningOfLine())
         await history.lastTask?.value
         #expect(await Poll.until { history.rows.count == Cases.entries.count })
-        #expect(history.failureMessage == CommandHistoryError.cannotWrite.errorDescription)
+        #expect(history.failure as? CommandHistoryError == .cannotWrite)
         workspace.close()
     }
 

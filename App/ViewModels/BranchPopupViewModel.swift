@@ -16,8 +16,8 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
         case idle
         /// Waiting for git. `showsSkeleton`: `Timing.gitProgressDelay` has passed.
         case loading(showsSkeleton: Bool)
-        /// Git failed; the message is the error row's text.
-        case failed(String)
+        /// Git failed; the error row words the error in its `\.locale`'s language.
+        case failed(GitError)
     }
 
     private(set) var isPresented = false
@@ -165,7 +165,7 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
             rebuild(resettingSelection: true)
         case let .failure(error):
             logger.error("Listing branches failed: \(String(describing: error), privacy: .private)")
-            loading = .failed(BranchPopupText.failure(error, during: .listing))
+            loading = .failed(error)
         }
     }
 

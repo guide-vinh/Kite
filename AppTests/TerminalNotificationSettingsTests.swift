@@ -79,7 +79,7 @@ struct TerminalNotificationSettingsTests {
         let (settings, _) = viewModel(poster)
         settings.notifiesInBackground = true
         await settings.permissionRequest?.value
-        #expect(settings.permissionError == LocalNotificationError.authorizationFailed.localizedDescription)
+        #expect(settings.permissionError == .authorizationFailed)
         #expect(settings.permission == .notDetermined)
     }
 

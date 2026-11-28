@@ -40,6 +40,7 @@ extension TerminalTabsViewModel {
             do {
                 tab.restoredScrollback = try await store.take(id: id)
             } catch {
+                // process-language: the log only
                 let reason = error.localizedDescription
                 logger.error("A terminal tab comes back without its output: \(reason, privacy: .public)")
             }

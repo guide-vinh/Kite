@@ -117,7 +117,8 @@ struct CommitAmendTests: CommitScenario {
         #expect(await fixture.commit.calls.isEmpty)
         #expect(!model.isAmending)
         #expect(model.draft == last.message, "the text stays")
-        #expect(model.failure?.title == "The last commit changed. Turn Amend on again to review it.")
+        #expect(model.failure?.title == .amendStale)
+        #expect(GitCommitText.amendStale() == "The last commit changed. Turn Amend on again to review it.")
     }
 
     @Test func aPushedCommitDisablesTheToggle() async {
@@ -193,7 +194,7 @@ struct CommitAmendTests: CommitScenario {
         await askAmend(workspace.commit)
         #expect(!workspace.commit.isAmending)
         #expect(workspace.commit.amendCard == nil)
-        #expect(workspace.commit.failure?.title == GitError.gitNotFound.errorDescription)
+        #expect(workspace.commit.failure?.title == .error(.gitNotFound))
     }
 
     @Test func theToggleIsLockedWhileACommitRuns() async {

@@ -6,9 +6,9 @@ enum BranchSwitchPhase: Sendable, Equatable {
     case switching(BranchSwitchTarget, showsProgress: Bool)
     /// Git refused: the switch would overwrite `files`.
     case refused(BranchSwitchTarget, files: [String])
-    /// The switch failed. `message` is the error's description; `output` is git's own text, shown verbatim when
-    /// present.
-    case failed(BranchSwitchTarget, message: String, output: String?)
+    /// The switch failed. The card words `failure` in its `\.locale`'s language; `output` is git's own text, shown
+    /// verbatim when present.
+    case failed(BranchSwitchTarget, failure: GitStepFailure, output: String?)
     /// "Stash and switch…": waiting for the user's answer. Nothing has run.
     case confirmStash(BranchSwitchTarget, files: [String])
     /// `git stash push`, then `git switch`.

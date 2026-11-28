@@ -147,7 +147,7 @@ final class CommitViewModel: QuickOpenFieldModel {
         do throws(GitError) {
             if let replaced, try await service.lastCommit(in: root)?.oid != replaced.oid {
                 amend.apply(.finish)
-                failure = CommitFailure(title: GitCommitText.amendStale())
+                failure = CommitFailure(title: .amendStale)
             } else {
                 let result = try await service.commit(message: message, amend: replaced != nil, in: root)
                 succeeded(result, message: message)
@@ -187,14 +187,14 @@ final class CommitViewModel: QuickOpenFieldModel {
 
     private func failed(_ error: GitError, service: any GitCommitting, root: URL) async {
         log(.commitFailed)
-        var card = CommitFailure(title: GitCommitText.rejectedTitle())
+        var card = CommitFailure(title: .rejected)
         if case let .commitFailed(output) = error {
             card.output = output
             if await isIdentityMissing(service: service, root: root) {
-                card.message = GitCommitText.identityHint()
+                card.message = .identityHint
             }
         } else {
-            card.message = error.errorDescription
+            card.message = .error(error)
         }
         failure = card
     }

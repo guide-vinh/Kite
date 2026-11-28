@@ -259,7 +259,7 @@ struct CommitStoryTests {
         defer { live.files.remove() }
         await commit(live, "Keep me")
         let model = live.workspace.commit
-        #expect(model.failure?.message == "Set user.name and user.email in git config.")
+        #expect(model.failure?.message == .identityHint)
         #expect(model.failure?.output?.isEmpty == false)
         #expect(model.draft == "Keep me")
         #expect(try await repository.succeeds(["rev-parse", "--verify", "--quiet", "HEAD"]) == false)

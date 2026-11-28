@@ -106,14 +106,15 @@ struct WorktreeNamePromptTests {
         let prompt = prompt(service: service)
         prompt.name = "mine"
         await prompt.create()
-        #expect(prompt.failureMessage == GitError.worktreeAddFailed(output: "").localizedDescription)
+        #expect(prompt.failure?.message(locale: Locale(identifier: "vi"))
+            == GitError.worktreeAddFailed(output: "").message(locale: Locale(identifier: "vi")))
         #expect(prompt.failureDetail == "fatal: hook said no")
         #expect(prompt.name == "mine")
         #expect(prompt.canCreate, "the user can try again")
         #expect(finished.created.isEmpty)
         prompt.name = "mine2"
         prompt.nameChanged()
-        #expect(prompt.failureMessage == nil, "typing clears the failure")
+        #expect(prompt.failure == nil, "typing clears the failure")
     }
 
     @Test func aBaseThatWasNotRecordedStillCountsAsCreated() async {

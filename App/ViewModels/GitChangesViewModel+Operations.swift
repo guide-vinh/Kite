@@ -48,7 +48,7 @@ extension GitChangesViewModel {
             let plan = GitChangesPlan(operation, status: status)
             if plan.skippedTrash > 0 {
                 logger.info("Skipped files that are no longer untracked")
-                errors.report(GitChangesFailure(message: GitChangesText.trashSkipped(plan.skippedTrash)))
+                errors.report(GitChangesFailure.trashSkipped(files: plan.skippedTrash))
             }
             for step in plan.steps {
                 guard await execute(step, index: services.index, root: status.root) else { return }
@@ -147,7 +147,7 @@ extension GitChangesViewModel {
     private func report(_ error: GitError, during step: BranchGitStep) {
         forgetChipMove()
         logger.error("A Changes panel operation failed") // Never the error's text: it can hold paths.
-        errors.report(GitChangesFailure(message: BranchPopupText.failure(error, during: step)))
+        errors.report(GitStepFailure(error: error, step: step))
     }
 
     /// Stops at the first failure; the list shows what is left.

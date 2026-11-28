@@ -1,7 +1,7 @@
 import Foundation
 
 /// Errors from directory listing, file watching and file operations (create, rename, move to Trash).
-public enum FileSystemError: Error, LocalizedError, Equatable, Sendable {
+public enum FileSystemError: Error, LocaleMessageError, Equatable, Sendable {
     case notFound(URL)
     case permissionDenied(URL)
     case notADirectory(URL)
@@ -53,52 +53,93 @@ public enum FileSystemError: Error, LocalizedError, Equatable, Sendable {
     }
 
     public var errorDescription: String? {
+        message(bundle: .module, locale: .current)
+    }
+
+    /// The message in `locale`'s language, for a view that passes its `\.locale`.
+    public func message(locale: Locale) -> String {
+        message(bundle: CoreKitLanguageBundle.bundle(for: locale), locale: locale)
+    }
+
+    private func message(bundle: Bundle, locale: Locale) -> String {
         let path = displayPath
         return switch self {
         case .notFound:
-            String(localized: "fileSystem.error.notFound \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.notFound \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case .permissionDenied:
-            String(localized: "fileSystem.error.permissionDenied \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.permissionDenied \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case .notADirectory:
-            String(localized: "fileSystem.error.notADirectory \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.notADirectory \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case let .readFailed(_, code):
-            String(localized: "fileSystem.error.readFailed \(path) \(code)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.readFailed \(path) \(code)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case .watchFailed:
-            String(localized: "fileSystem.error.watchFailed \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.watchFailed \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         default:
-            operationErrorDescription(path: path)
+            operationMessage(path: path, bundle: bundle, locale: locale)
         }
     }
 
     /// Messages of the file operation cases (create, rename, move to Trash).
-    private func operationErrorDescription(path: String) -> String? {
+    private func operationMessage(path: String, bundle: Bundle, locale: Locale) -> String {
         switch self {
         case .invalidName:
-            String(localized: "fileSystem.error.invalidName \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.invalidName \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case .nameTaken:
-            String(localized: "fileSystem.error.nameTaken \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.nameTaken \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case .outsideProject:
-            String(localized: "fileSystem.error.outsideProject \(path)", table: "FileSystemErrors", bundle: .module)
+            String(
+                localized: "fileSystem.error.outsideProject \(path)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         case .projectRootNotModifiable:
             String(
                 localized: "fileSystem.error.projectRootNotModifiable \(path)",
                 table: "FileSystemErrors",
-                bundle: .module
+                bundle: bundle,
+                locale: locale
             )
         case let .writeFailed(_, code):
             String(
                 localized: "fileSystem.error.writeFailed \(path) \(code)",
                 table: "FileSystemErrors",
-                bundle: .module
+                bundle: bundle,
+                locale: locale
             )
         case let .trashFailed(_, code):
             String(
                 localized: "fileSystem.error.trashFailed \(path) \(code)",
                 table: "FileSystemErrors",
-                bundle: .module
+                bundle: bundle,
+                locale: locale
             )
         default:
-            nil // Listing and watching cases are handled by `errorDescription`.
+            // Unreachable: the listing and watching cases are handled by `message(bundle:locale:)`. Reuse the
+            // generic read message rather than trapping.
+            String(
+                localized: "fileSystem.error.readFailed \(path) \(0)",
+                table: "FileSystemErrors", bundle: bundle, locale: locale
+            )
         }
     }
 }

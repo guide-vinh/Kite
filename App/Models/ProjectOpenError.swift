@@ -2,7 +2,7 @@ import CoreKit
 import Foundation
 
 /// Why a folder could not be opened as a project.
-enum ProjectOpenError: Error, LocalizedError, Equatable {
+enum ProjectOpenError: Error, LocaleMessageError, Equatable {
     /// Nothing exists at `path`.
     case notFound(path: String)
     /// `path` exists but is not a directory.
@@ -15,22 +15,33 @@ enum ProjectOpenError: Error, LocalizedError, Equatable {
     case worktree(WorktreeRemovalError)
 
     var errorDescription: String? {
+        message(bundle: .main, locale: .current)
+    }
+
+    /// The message in `locale`'s language (the Welcome banner's `\.locale`).
+    func message(locale: Locale) -> String {
+        message(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+    }
+
+    private func message(bundle: Bundle, locale: Locale) -> String {
         switch self {
         case let .hubTemplate(error):
-            error.errorDescription
+            error.message(locale: locale)
         case let .file(error):
-            error.errorDescription
+            error.message(locale: locale)
         case let .worktree(error):
-            error.errorDescription
+            error.message(locale: locale)
         case let .notFound(path):
             String(
                 localized: "error.project.notFound",
-                defaultValue: "The folder “\(Self.displayPath(path))” could not be found."
+                defaultValue: "The folder “\(Self.displayPath(path))” could not be found.",
+                bundle: bundle, locale: locale
             )
         case let .notADirectory(path):
             String(
                 localized: "error.project.notADirectory",
-                defaultValue: "“\(Self.displayPath(path))” is not a folder."
+                defaultValue: "“\(Self.displayPath(path))” is not a folder.",
+                bundle: bundle, locale: locale
             )
         }
     }

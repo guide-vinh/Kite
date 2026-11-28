@@ -91,17 +91,17 @@ struct CommitRulesTests {
 
     @Test func shortOutputIsUntouched() {
         let output = "  exact\n\twith spaces \n\n"
-        #expect(CommitFailure(title: "t", output: output).displayedOutput == output)
+        #expect(CommitFailure(title: .rejected, output: output).displayedOutput == output)
     }
 
     @Test func onlyTheFinalNewlineLeavesTheScreen() {
-        #expect(CommitFailure(title: "t", output: " a\n\n b \n\n").visibleOutput == " a\n\n b \n")
-        #expect(CommitFailure(title: "t", output: "a").visibleOutput == "a")
+        #expect(CommitFailure(title: .rejected, output: " a\n\n b \n\n").visibleOutput == " a\n\n b \n")
+        #expect(CommitFailure(title: .rejected, output: "a").visibleOutput == "a")
     }
 
     @Test func longOutputIsCutForDisplayOnly() {
         let output = String(repeating: "x", count: Limits.hookOutputBytes + 10)
-        let failure = CommitFailure(title: "t", output: output)
+        let failure = CommitFailure(title: .rejected, output: output)
         #expect(failure.displayedOutput?.utf8.count == Limits.hookOutputBytes)
         #expect(failure.output == output)
     }

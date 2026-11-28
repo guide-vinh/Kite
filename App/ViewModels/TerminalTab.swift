@@ -120,10 +120,6 @@ final class TerminalTab: Identifiable {
         customName ?? title
     }
 
-    var errorMessage: String? {
-        error?.errorDescription
-    }
-
     /// `true` once the current session's shell has ended (the tab shows the exited marker).
     var hasExited: Bool {
         exitStatus != nil

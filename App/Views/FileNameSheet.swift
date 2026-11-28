@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 /// The sheet of New File…, New Folder… and Rename…: a title, the folder it works in, the name field, the live
@@ -11,6 +12,7 @@ struct FileNameSheet: View {
 
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.spacingLarge)) {
@@ -25,7 +27,7 @@ struct FileNameSheet: View {
                     .truncationMode(.middle)
             }
             FileNameField(prompt: prompt, text: text, submit: confirm)
-            if let message = prompt.validationMessage {
+            if let message = prompt.validationError?.message(locale: locale) {
                 Text(verbatim: message)
                     .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)

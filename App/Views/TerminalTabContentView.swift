@@ -15,12 +15,13 @@ struct TerminalTabContentView: View {
     var resumeOffer: TerminalAgentResume?
     var onResume: () -> Void = {}
     var onDismissResume: () -> Void = {}
+    @Environment(\.locale) private var locale
 
     var body: some View {
         TerminalSurfaceView(
             surface: tab.surface, isSelected: isSelected, mayTakeFocus: mayTakeFocus, onFocusChange: onFocusChange
         ) { content in
-            if let message = content.errorMessage {
+            if let message = content.errorMessage(locale: locale) {
                 TerminalErrorView(message: message, onRetry: onRestart)
             } else {
                 VStack(spacing: 0) {
