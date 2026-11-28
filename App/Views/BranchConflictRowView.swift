@@ -18,7 +18,7 @@ struct BranchConflictRowView: View {
                     .frame(width: scale.length(Layout.branchConflictLetterWidth))
             }
             FileSymbolView(
-                symbol: .file(named: row.fileName),
+                symbol: .file(named: row.symbolName),
                 pointSize: scale.length(Layout.fileSymbolPointSize),
                 frameSize: scale.length(Layout.mediumIconSize),
                 isOnSelection: false

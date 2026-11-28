@@ -64,16 +64,23 @@ struct CommitAreaView: View {
         }
     }
 
-    /// In a narrow sidebar the cap goes first, then the button moves under the toggle: neither ever clips.
+    /// In a narrow sidebar the cap goes first, then the button moves under the toggle, where it gets its cap back
+    /// (GITPOLISH: the stacked Vietnamese "Sửa commit cuối" lost ⌘↩) and drops it only when even that does not fit.
+    /// Nothing ever clips.
     private var bar: some View {
         ViewThatFits(in: .horizontal) {
             barRow(showsKeyCap: true)
             barRow(showsKeyCap: false)
-            VStack(alignment: .leading, spacing: scale.length(Layout.commitAreaSpacing)) {
-                amendToggle
-                commitButton(showsKeyCap: false)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
+            barStack(showsKeyCap: true)
+            barStack(showsKeyCap: false)
+        }
+    }
+
+    private func barStack(showsKeyCap: Bool) -> some View {
+        VStack(alignment: .leading, spacing: scale.length(Layout.commitAreaSpacing)) {
+            amendToggle
+            commitButton(showsKeyCap: showsKeyCap)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 

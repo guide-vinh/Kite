@@ -75,9 +75,7 @@ struct GitDiscardCardContent: View {
     }
 
     private var rows: [BranchConflictRow] {
-        card.files.map {
-            BranchConflictRow(path: $0.path, fileName: $0.baseName, directory: $0.directory, status: $0.status)
-        }
+        BranchConflictRow.rows(discarding: card.files)
     }
 
     private var visibleRows: CGFloat {
