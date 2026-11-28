@@ -82,6 +82,9 @@ public enum TerminalLabels {
     public static let editorTextArea = "Editor"
     /// `panel.openFolder.prompt`: the open panel's default button.
     public static let openPanelPrompt = "Open"
+    /// ROWL: the Edit menu item with the open panel's Go to key, ⇧⌘G (`editor.menu.findPrevious`,
+    /// `ShortcutRegistry.findPrevious`), named when the Go to field is not found.
+    public static let findPreviousPath = ["Edit", "Find Previous"]
     /// The stand-in AI tool's output (`FixtureContents.standInScript`).
     public static let standInOutput = "stand-in running"
     /// The AI command of check D, which exists nowhere.

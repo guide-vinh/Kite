@@ -2,10 +2,15 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// The open panel's Go to field (L, L2.open.panel): ⇧⌘G posted to the copy, then the field. LC2 run 2 found no field
-/// as the app's focused element; the field is now also taken when it is focused inside the panel or another window of
-/// the copy (the Go to sheet is a child of the panel). Kite is not sandboxed, so the panel runs in the copy's process.
-/// The failure names what was focused and how many text fields the panel held, never the panel's file names.
+/// The open panel's Go to field (L, L2.sfo.panel): ⇧⌘G posted to the copy, then the field. The field is taken when it
+/// is the app's focused element or focused inside the panel or another window of the copy (the Go to sheet is a child
+/// of the panel).
+///
+/// ROWL: the panel is a shell window of the copy whose file browser is a remote view (`OpenPanelFocus`); its "Open"
+/// button shows before the browser takes keys, so ⇧⌘G sent right then was lost. `OpenPanelGoToPolicy` decides when
+/// to send: once the panel is the focused window with the focus in its browser, and again when no field shows.
+/// The failure names what was focused, how many text fields the panel held and the copy's Find Previous item (it
+/// has the same key), never the panel's file names.
 @MainActor
 struct OpenPanelGoTo {
     let context: CheckContext
@@ -13,16 +18,46 @@ struct OpenPanelGoTo {
     let name: String
 
     static let fieldRoles: Set<String> = [kAXTextFieldRole, kAXComboBoxRole]
+    static let goToKey = KeyStroke(.g, [.command, .shift])
 
     func field(in panel: AXElement) async throws -> AXElement {
-        try await context.gate.send(KeyStroke(.g, [.command, .shift]))
-        var field: AXElement?
-        _ = try await Waiter.until(timeout: Timing.terminalUIWait) {
-            field = find(in: panel)
-            return field != nil
+        let policy = OpenPanelGoToPolicy()
+        let clock = ContinuousClock()
+        let start = clock.now
+        var lastSend: ContinuousClock.Instant?
+        var sends = 0
+        while true {
+            if lastSend != nil, let field = find(in: panel) {
+                return field
+            }
+            let focus = focus(of: panel)
+            switch policy.decide(
+                focus: focus, sends: sends, sinceStart: clock.now - start, sinceLastSend: lastSend.map { clock.now - $0 }
+            ) {
+            case .wait:
+                try await Waiter.pause(Timing.pollInterval)
+            case let .send(ready):
+                sends += 1
+                context.log("⇧⌘G \(sends) of \(policy.maxSends)\(ready ? "" : " (panel not taking keys yet)"): "
+                    + focus.summary)
+                try await context.gate.send(Self.goToKey)
+                lastSend = clock.now
+            case let .giveUp(reason):
+                throw V1CheckError.notFound("\(name) (focused); \(reason); \(readout(panel))")
+            }
         }
-        guard let field else { throw V1CheckError.notFound("\(name) (focused); \(readout(panel))") }
-        return field
+    }
+
+    /// Whether the panel is the copy's focused window and where the copy's keyboard focus is.
+    private func focus(of panel: AXElement) -> OpenPanelFocus {
+        let focusedWindow = context.app.element(kAXFocusedWindowAttribute)
+        let focused = context.app.focusedElement
+        let focusWindow = focused?.element(kAXWindowAttribute)
+        return OpenPanelFocus(
+            panelIsFocusedWindow: focusedWindow.map { CFEqual($0.raw, panel.raw) } ?? false,
+            focusedRole: focused?.role,
+            focusIsInPanel: focusWindow.map { CFEqual($0.raw, panel.raw) } ?? false
+        )
     }
 
     private func find(in panel: AXElement) -> AXElement? {
@@ -50,6 +85,9 @@ struct OpenPanelGoTo {
             [element.role, element.subrole, element.label].compactMap(\.self).joined(separator: " ")
         } ?? "nothing"
         let sheets = panel.children.filter { $0.role == kAXSheetRole }.count
-        return "focused: \(focused); text fields in the panel: \(fields(under: panel).count); sheets: \(sheets)"
+        let findPrevious = AXSearch.menuItem(path: TerminalLabels.findPreviousPath, in: context.app)
+            .map { $0.isEnabled == true ? "enabled" : "disabled" } ?? "not found"
+        return "focused: \(focused); \(focus(of: panel).summary); text fields in the panel: "
+            + "\(fields(under: panel).count); sheets: \(sheets); Edit > Find Previous: \(findPrevious)"
     }
 }

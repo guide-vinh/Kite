@@ -26,4 +26,8 @@ public extension Timing {
     static let typedFileWait: Duration = .seconds(10)
     /// Pause between two posted mouse events of a drag, so the copy's event queue sees each position.
     static let dragEventGap: Duration = .milliseconds(15)
+    /// ROWL: until the open panel's file browser takes keys, before the first ⇧⌘G (`OpenPanelGoToPolicy`).
+    static let openPanelReadyWait: Duration = .seconds(5)
+    /// ROWL: after one ⇧⌘G, until the Go to field shows, before ⇧⌘G is sent again.
+    static let goToFieldWait: Duration = .seconds(3)
 }
