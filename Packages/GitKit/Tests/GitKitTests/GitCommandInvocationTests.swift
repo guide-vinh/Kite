@@ -5,11 +5,13 @@ import Testing
 
 /// Exact executable, arguments, environment, working directory and timeout of every git call.
 struct GitCommandInvocationTests {
+    /// `SSH_AUTH_SOCK` passes through, so ssh commit signing (`gpg.format=ssh`) and hooks that use ssh reach the agent.
     @Test func environmentIsInheritedSanitizedAndForced() async throws {
         let inherited = ShellEnvironment(shell: nil, variables: [
             "PATH": "/fake/bin",
             "HOME": "/fake/home",
             "EDITOR": "vim",
+            "SSH_AUTH_SOCK": "/fake/agent.sock",
             "LC_ALL": "vi_VN.UTF-8",
             "GIT_TERMINAL_PROMPT": "1",
             "GIT_DIR": "/elsewhere/.git",
@@ -27,6 +29,7 @@ struct GitCommandInvocationTests {
             "PATH": "/fake/bin",
             "HOME": "/fake/home",
             "EDITOR": "vim",
+            "SSH_AUTH_SOCK": "/fake/agent.sock",
             "LC_ALL": "C",
             "GIT_TERMINAL_PROMPT": "0",
             "GIT_OPTIONAL_LOCKS": "0",

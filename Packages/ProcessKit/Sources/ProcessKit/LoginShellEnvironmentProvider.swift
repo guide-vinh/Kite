@@ -7,7 +7,7 @@ import os
 ///
 /// The shell starts from a clean, launchd-like base environment (`LoginShellBaseEnvironmentKey.all`: account
 /// `HOME`/`USER`/`LOGNAME`, `SHELL`, `TMPDIR`, `LANG` or `LC_CTYPE`, the system default `PATH`,
-/// `__CF_USER_TEXT_ENCODING`),
+/// `__CF_USER_TEXT_ENCODING`, launchd's `SSH_AUTH_SOCK`),
 /// never from Kite's own process environment, so the result depends only on the account and the shell's startup
 /// files, not on how Kite was launched. On any failure the same clean base is returned with a `.fallback` source.
 /// Stateless: resolving once at startup is the composition root's job.
@@ -27,8 +27,8 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
     private let parser = EnvironmentOutputParser(marker: environmentMarker)
 
     /// - Parameters:
-    ///   - inheritedEnvironment: Kite's own process environment. Only `__CF_USER_TEXT_ENCODING` is read from it;
-    ///     nothing else is passed to the shell or returned.
+    ///   - inheritedEnvironment: Kite's own process environment. Only `__CF_USER_TEXT_ENCODING` and
+    ///     `SSH_AUTH_SOCK` are read from it; nothing else is passed to the shell or returned.
     ///   - systemValues: sources for the clean base environment (`LoginShellSystemValues.live()` in the app).
     public init(
         runner: any ProcessRunner,
@@ -48,7 +48,7 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
 
     /// Same as the designated init with `systemValues: .live()`.
     /// - Parameter baseEnvironment: treated as the **inherited** environment (Kite's process environment):
-    ///   only `__CF_USER_TEXT_ENCODING` is read from it. It is no longer passed to the shell or used as fallback.
+    ///   only `__CF_USER_TEXT_ENCODING` and `SSH_AUTH_SOCK` are read from it. It is no longer passed to the shell or used as fallback.
     public init(
         runner: any ProcessRunner,
         shellResolver: LoginShellResolver,

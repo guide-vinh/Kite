@@ -5,13 +5,15 @@ import Testing
 struct LoginShellBaseEnvironmentTests {
     private typealias Fake = FakeLoginShellSystemValues
     private static let shell = URL(fileURLWithPath: "fake-shell", relativeTo: FileManager.default.temporaryDirectory)
+    private static let agentSocket = FileManager.default.temporaryDirectory.appendingPathComponent("agent.sock").path
     private static let inherited = [
-        "__CF_USER_TEXT_ENCODING": Fake.textEncoding, "CLAUDE_CODE_CHILD_SESSION": "1", "FOO": "bar",
+        "__CF_USER_TEXT_ENCODING": Fake.textEncoding, "SSH_AUTH_SOCK": agentSocket,
+        "CLAUDE_CODE_CHILD_SESSION": "1", "FOO": "bar",
     ]
 
     @Test func allValuesPresentGivesExactlyTheAllowlist() {
         let base = LoginShellBaseEnvironment.make(inherited: Self.inherited, shell: Self.shell, values: Fake.make())
-        #expect(base == Fake.expectedBase(shell: Self.shell))
+        #expect(base == Fake.expectedBase(shell: Self.shell).merging(["SSH_AUTH_SOCK": Self.agentSocket]) { $1 })
         #expect(Set(base.keys) == LoginShellBaseEnvironmentKey.all.subtracting(["LC_CTYPE"]))
     }
 
@@ -39,7 +41,8 @@ struct LoginShellBaseEnvironmentTests {
         let base = LoginShellBaseEnvironment.make(inherited: ["FOO": "bar"], shell: Self.shell, values: Fake.make())
         #expect(base["__CF_USER_TEXT_ENCODING"] == nil)
         #expect(base["FOO"] == nil)
-        #expect(Set(base.keys) == LoginShellBaseEnvironmentKey.all.subtracting(["LC_CTYPE", "__CF_USER_TEXT_ENCODING"]))
+        let notInherited: Set = ["LC_CTYPE", "__CF_USER_TEXT_ENCODING", "SSH_AUTH_SOCK"]
+        #expect(Set(base.keys) == LoginShellBaseEnvironmentKey.all.subtracting(notInherited))
     }
 
     @Test(arguments: ["en", "en_001", "es_419"])
