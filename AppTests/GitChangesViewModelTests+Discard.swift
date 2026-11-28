@@ -14,9 +14,9 @@ extension GitChangesViewModelTests {
             model.userSelected([id("m.txt", .unstaged), id("u.txt", .untracked)])
             model.requestDiscardOfSelection()
             await model.waitUntilCountsLoad()
-            #expect(model.discardCard != nil)
+            #expect(model.discardRequest != nil)
             answer()
-            #expect(model.discardCard == nil)
+            #expect(model.discardRequest == nil)
             await model.waitUntilIdle()
         }
         #expect(await fixture.index.calls.isEmpty)
@@ -53,9 +53,9 @@ extension GitChangesViewModelTests {
         await fixture.diff.setResult(.success(.diff(GitFileDiff(change: .modified, hunks: [hunk]))))
         model.userSelected([id("m.txt", .unstaged)])
         model.requestDiscardOfSelection()
-        #expect(model.discardCard == nil, "loaded before the card shows")
+        #expect(model.discardRequest == nil, "loaded before the card shows")
         await model.waitUntilCountsLoad()
-        #expect(model.discardCard?.message.contains("1 added and 0 removed") == true)
+        #expect(model.discardCard(locale: Locale(identifier: "en"))?.message.contains("1 added and 0 removed") == true)
         // The click's diff tab reads the same side; nothing asks for another.
         let request = GitDiffRequest(path: GitRepositoryPath("m.txt"), source: .unstaged)
         #expect(await fixture.diff.requests.allSatisfy { $0 == request })
@@ -68,15 +68,29 @@ extension GitChangesViewModelTests {
         await fixture.diff.setResult(.failure(.unsupportedPath))
         try model.requestDiscard([row("m.txt", .unstaged, in: model)])
         await model.waitUntilCountsLoad()
-        #expect(model.discardCard?.message.contains("m.txt") == true)
+        #expect(model.discardCard(locale: Locale(identifier: "en"))?.message.contains("m.txt") == true)
         #expect(workspace.errorMessage == nil, "the card still says what is lost")
+    }
+
+    /// VIGIT: the card is worded in the view's language, not the process's (English here).
+    @Test func theCardIsWordedInTheGivenLocale() async throws {
+        let (fixture, workspace) = try await started()
+        let model = workspace.changes
+        await fixture.diff.setResult(.failure(.unsupportedPath))
+        try model.requestDiscard([row("m.txt", .unstaged, in: model)])
+        await model.waitUntilCountsLoad()
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        let action = vi.localizedString(forKey: "git.discard.action", value: nil, table: "Git")
+        let card = try #require(model.discardCard(locale: Locale(identifier: "vi")))
+        #expect(card.action == action)
+        #expect(card.action != model.discardCard(locale: Locale(identifier: "en"))?.action)
     }
 
     @Test func theStrictGateSkipsAndTellsTheUser() async throws {
         let (fixture, workspace) = try await started()
         let model = workspace.changes
         try model.requestDiscard([row("u.txt", .untracked, in: model)]) // No click: opening the fake file would report.
-        #expect(model.discardCard != nil)
+        #expect(model.discardRequest != nil)
         // Between the card and the click, something staged the file.
         await fixture.git.setResult(.success(Factory.status(changes: [Factory.change("u.txt", index: .added)])))
         model.confirmDiscard()
@@ -91,7 +105,7 @@ extension GitChangesViewModelTests {
         model.userSelected([id("u.txt", .untracked)])
         model.requestDiscardOfSelection()
         workspace.showFindInFiles()
-        #expect(model.discardCard == nil)
+        #expect(model.discardRequest == nil)
         await model.waitUntilIdle()
         #expect(await fixture.fileOperator.calls.isEmpty)
     }

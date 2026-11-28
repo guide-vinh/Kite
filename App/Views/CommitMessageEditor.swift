@@ -40,7 +40,10 @@ struct CommitMessageEditor: NSViewRepresentable {
         textView.autoresizingMask = .width
         textView.textContainer?.widthTracksTextView = true
         textView.textContainer?.lineFragmentPadding = 0
-        textView.setAccessibilityLabel(GitCommitText.placeholder())
+        let locale = context.environment.locale
+        textView.setAccessibilityLabel(
+            GitCommitText.placeholder(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        )
         textView.delegate = context.coordinator
         let coordinator = context.coordinator
         textView.onFocusChange = { [weak coordinator] in coordinator?.viewModel.isFieldFocused = $0 }

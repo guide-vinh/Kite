@@ -11,13 +11,14 @@ struct GitAmendCardContent: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
     @State private var fit = PopupCardFit()
 
     var body: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.branchCardSpacing)) {
-            BranchCardHeader(symbol: SymbolName.commitAmend, tint: palette.sunText, title: card.title)
+            BranchCardHeader(symbol: SymbolName.commitAmend, tint: palette.sunText, title: card.title(locale: locale))
             PopupCardScroller(maxHeight: fit.listMaxHeight(room: room), onHeightChange: { fit.list = $0 }) {
-                Text(verbatim: card.message)
+                Text(verbatim: card.message(locale: locale))
                     .uiFont(Typography.branchCardBody)
                     .foregroundStyle(palette.secondaryLabel)
                     .frame(maxWidth: .infinity, alignment: .leading)

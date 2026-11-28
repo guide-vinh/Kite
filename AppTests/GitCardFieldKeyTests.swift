@@ -118,7 +118,7 @@ struct GitCardFieldKeyTests {
         let restore = recorder.swap(into: item)
         defer { restore() }
         #expect(try press(Self.commandDelete, in: hosted))
-        #expect(hosted.workspace.changes.discardCard != nil, "the card still asks")
+        #expect(hosted.workspace.changes.discardRequest != nil, "the card still asks")
         await expectNothingTrashed(hosted, recorder)
         hosted.workspace.changes.cancelDiscard()
         await hosted.workspace.changes.waitUntilIdle()
@@ -145,7 +145,7 @@ struct GitCardFieldKeyTests {
         let editor = try await askDiscard(hosted)
         #expect(hosted.window.firstResponder !== tree)
         editor.doCommand(by: Self.cancel)
-        #expect(hosted.workspace.changes.discardCard == nil)
+        #expect(hosted.workspace.changes.discardRequest == nil)
         #expect(hosted.window.firstResponder === tree)
         await hosted.close()
     }

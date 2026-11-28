@@ -30,7 +30,9 @@ struct BranchSwitchCardContent: View {
                 )
             case let .stashKept(target):
                 BranchFailedCard(
-                    target: target, message: BranchPopupText.stashKept(), output: nil, scroll: scroll,
+                    target: target,
+                    message: BranchPopupText.stashKept(bundle: LocalizedBundle.bundle(for: locale), locale: locale),
+                    output: nil, scroll: scroll,
                     cancel: viewModel.dismiss, retry: viewModel.retry
                 )
             case let .confirmStash(target, _):

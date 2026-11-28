@@ -139,15 +139,15 @@ struct ProjectWindowContent: View {
     /// The confirmation of a discard in the Changes panel.
     private var discardCard: some View {
         ZStack {
-            if let card = viewModel.changes.discardCard {
+            if let card = viewModel.changes.discardCard(locale: locale) {
                 GitDiscardOverlay(viewModel: viewModel.changes, card: card)
                     .environment(\.popupScrimBehavior, .modal { [changes = viewModel.changes] in
-                        changes.discardCard != nil
+                        changes.discardRequest != nil
                     })
                     .transition(Self.popupTransition)
             }
         }
-        .animation(Motion.popupDismiss, value: viewModel.changes.discardCard != nil)
+        .animation(Motion.popupDismiss, value: viewModel.changes.discardRequest != nil)
     }
 
     /// The confirmation of Amend in the commit area.

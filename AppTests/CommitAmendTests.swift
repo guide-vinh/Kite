@@ -163,19 +163,21 @@ struct CommitAmendTests: CommitScenario {
     @Test func theCardNamesTheCommitAndTheCount() async {
         let (_, workspace) = await started()
         await askAmend(workspace.commit)
-        #expect(workspace.commit.amendCard == GitAmendCard(
-            title: "Amend the last commit?",
-            message: """
-            a1b2c3d “feat(rail): active plate on glass” will be replaced by a new commit with the staged changes and \
-            this message. The branch is 2 commits ahead, so nothing published changes.
-            """
-        ))
+        let card = workspace.commit.amendCard
+        #expect(card == GitAmendCard(shortOID: "a1b2c3d", subject: "feat(rail): active plate on glass", ahead: 2))
+        let english = Locale(identifier: "en")
+        #expect(card?.title(locale: english) == "Amend the last commit?")
+        #expect(card?.message(locale: english) == """
+        a1b2c3d “feat(rail): active plate on glass” will be replaced by a new commit with the staged changes and \
+        this message. The branch is 2 commits ahead, so nothing published changes.
+        """)
     }
 
     @Test func oneCommitAheadIsSingular() async {
         let (_, workspace) = await started(aheadBehind: GitAheadBehind(ahead: 1, behind: 0))
         await askAmend(workspace.commit)
-        #expect(workspace.commit.amendCard?.message.contains("The branch is 1 commit ahead,") == true)
+        let message = workspace.commit.amendCard?.message(locale: Locale(identifier: "en"))
+        #expect(message?.contains("The branch is 1 commit ahead,") == true)
     }
 
     @Test(arguments: [true, false])
@@ -183,7 +185,7 @@ struct CommitAmendTests: CommitScenario {
         let head = detached ? GitHead.detached(oid: "abc") : .branch(name: "main", oid: "abc")
         let (_, workspace) = await started(head: head, aheadBehind: nil)
         await askAmend(workspace.commit)
-        #expect(workspace.commit.amendCard?.message == """
+        #expect(workspace.commit.amendCard?.message(locale: Locale(identifier: "en")) == """
         a1b2c3d “feat(rail): active plate on glass” will be replaced by a new commit with the staged changes and this \
         message.
         """)

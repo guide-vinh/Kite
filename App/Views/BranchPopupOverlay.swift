@@ -29,6 +29,9 @@ struct BranchPopupOverlay: View {
             }
         }
         .ignoresSafeArea()
+        .onChange(of: locale, initial: true) { _, locale in
+            viewModel.use(locale: locale)
+        }
     }
 
     /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).

@@ -86,7 +86,7 @@ struct CommitStoryTests {
         #expect(try await count(repository) == "2\n")
         #expect(model.draft.isEmpty)
         let short = try await head(repository).prefix(Limits.shortObjectIDLength)
-        #expect(model.success?.text == "Committed \(short) · Add b")
+        #expect(model.success?.text(locale: Locale(identifier: "en")) == "Committed \(short) · Add b")
         #expect(live.workspace.changes.presentation?.isClean == true, "Staged empties")
     }
 
@@ -176,8 +176,8 @@ struct CommitStoryTests {
         #expect(model.amendAvailability == .available(ahead: 1))
         model.toggleAmend()
         await model.waitUntilIdle()
-        #expect(model.amendCard?.message.contains("Add b") == true)
-        #expect(model.amendCard?.message.contains("1 commit ahead") == true)
+        #expect(model.amendCard?.message(locale: Locale(identifier: "en")).contains("Add b") == true)
+        #expect(model.amendCard?.message(locale: Locale(identifier: "en")).contains("1 commit ahead") == true)
         model.cancelAmend()
     }
 
@@ -279,7 +279,7 @@ struct CommitStoryTests {
         #expect(try await message(repository) == "On detached\n\n")
         model.toggleAmend()
         await model.waitUntilIdle()
-        #expect(model.amendCard?.message.contains("ahead") == false)
+        #expect(model.amendCard?.message(locale: Locale(identifier: "en")).contains("ahead") == false)
         model.cancelAmend()
     }
 
@@ -292,7 +292,7 @@ struct CommitStoryTests {
         defer { live.files.remove() }
         await commit(live, "Sửa lỗi đếm từ 🪁\n\nThân: “trích dẫn”")
         #expect(try await message(repository) == "Sửa lỗi đếm từ 🪁\n\nThân: “trích dẫn”\n\n")
-        let summary = live.workspace.commit.success?.text ?? ""
+        let summary = live.workspace.commit.success?.text(locale: Locale(identifier: "en")) ?? ""
         #expect(summary.hasSuffix("· Sửa lỗi đếm từ 🪁"))
     }
 }

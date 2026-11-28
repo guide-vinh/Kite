@@ -73,7 +73,7 @@ struct GitChangesEditorDiscardTests {
         model.userSelected([GitChangeRowID(section: .untracked, path: GitRepositoryPath("u.txt"))])
         model.requestDiscardOfSelection()
         await model.waitUntilCountsLoad()
-        #expect(model.discardCard != nil)
+        #expect(model.discardRequest != nil)
         model.confirmDiscard()
         let prompter = live.workspace.unsavedChanges
         #expect(await Poll.until { prompter.prompt != nil }, "the question comes first")

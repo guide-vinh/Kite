@@ -50,7 +50,7 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         let hosted = try await hosted()
         await holdSwitch(in: hosted)
         await askDiscard(in: hosted)
-        #expect(hosted.workspace.changes.discardCard == nil)
+        #expect(hosted.workspace.changes.discardRequest == nil)
         try await expectGitNotStopped(in: hosted)
         await hosted.close()
     }
@@ -141,14 +141,14 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         let diff = hosted.tool.project.fixture.diff
         await diff.hold(true)
         changes.requestDiscard(Array(changes.presentation?.rows(in: .unstaged).prefix(1) ?? []))
-        #expect(changes.discardCard == nil)
+        #expect(changes.discardRequest == nil)
         hosted.window.orderFront(nil)
         try clickBranchButton(in: hosted)
         let isOpen = await Poll.until { hosted.workspace.branchPopup.isPresented }
         await diff.hold(false)
         await changes.waitUntilCountsLoad()
         #expect(isOpen)
-        #expect(changes.discardCard == nil)
+        #expect(changes.discardRequest == nil)
         await expectNothingDiscarded(in: hosted)
         await hosted.close()
     }
@@ -198,7 +198,7 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         popup.requestStash()
         popup.confirmStash()
         await askDiscard(in: hosted)
-        #expect(hosted.workspace.changes.discardCard == nil)
+        #expect(hosted.workspace.changes.discardRequest == nil)
         #expect(popup.isPresented)
         service.release()
         await popup.waitUntilOperationEnds()

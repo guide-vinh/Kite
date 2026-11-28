@@ -61,11 +61,11 @@ struct GitChangesKeyTests {
         let answers = [#selector(NSResponder.cancelOperation(_:)), #selector(NSResponder.insertNewline(_:))]
         for answer in answers {
             try press(ShortcutRegistry.discardChanges, in: harness)
-            #expect(await Poll.until { model.discardCard != nil })
+            #expect(await Poll.until { model.discardRequest != nil })
             #expect(await Poll.until { hasFieldFocus(harness) }, "the card's field has the keyboard")
             let editor = try #require(harness.window.firstResponder as? NSTextView)
             editor.doCommand(by: answer)
-            #expect(await Poll.until { model.discardCard == nil }, "\(answer)")
+            #expect(await Poll.until { model.discardRequest == nil }, "\(answer)")
             #expect(
                 await Poll.until { harness.window.firstResponder is NSTableView },
                 "the keyboard goes back to the list"
@@ -85,7 +85,7 @@ struct GitChangesKeyTests {
         try press(ShortcutRegistry.toggleStaged, in: harness)
         await model.waitUntilIdle()
         #expect(await harness.project.fixture.index.calls.isEmpty)
-        #expect(model.discardCard != nil)
+        #expect(model.discardRequest != nil)
         model.cancelDiscard()
         await harness.close()
     }

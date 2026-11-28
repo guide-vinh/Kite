@@ -36,7 +36,7 @@ struct GitStatusPresentationTests {
         #expect(presentation.sections[2].rows.last?.status == .deleted)
         #expect(presentation.changedFileCount == 5)
         #expect(!presentation.isClean)
-        #expect(Set(presentation.sections.map(\.title)).count == 4)
+        #expect(Set(presentation.sections.map { $0.kind.title(locale: Locale(identifier: "en")) }).count == 4)
     }
 
     /// Renames (staged and modified), a conflict, untracked files, a submodule on both sides and a rename whose source
@@ -59,7 +59,7 @@ struct GitStatusPresentationTests {
     }
 
     @Test func statusLabelsAreLocalizedAndDistinct() {
-        let labels = GitChangeStatus.allCases.map(\.label)
+        let labels = GitChangeStatus.allCases.map { $0.label(locale: Locale(identifier: "en")) }
         #expect(Set(labels).count == GitChangeStatus.allCases.count)
         #expect(labels.allSatisfy { !$0.hasPrefix("git.status.") })
     }

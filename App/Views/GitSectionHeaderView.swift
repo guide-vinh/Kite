@@ -9,10 +9,11 @@ struct GitSectionHeaderView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.changesSectionHeaderProbe) private var probe
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.rowInnerSpacing)) {
-            Text(verbatim: section.title)
+            Text(verbatim: section.kind.title(locale: locale))
                 .uiFont(Typography.changeSectionTitle)
                 .lineLimit(1)
                 .fixedSize() // The name and the count stay whole: the link gives way first.

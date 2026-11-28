@@ -7,17 +7,23 @@ struct BranchProgressCard: View {
     let changes: Int
     let cancel: (() -> Void)?
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         BranchCardHeader(
             symbol: SymbolName.branchProgress,
             tint: palette.asset(.accentColor),
-            title: BranchPopupText.progressTitle(target.name)
+            title: BranchPopupText.progressTitle(target.name, bundle: bundle, locale: locale)
         )
-        Text(verbatim: BranchPopupText.progressMessage(changes))
+        Text(verbatim: BranchPopupText.progressMessage(changes, bundle: bundle, locale: locale))
             .uiFont(Typography.branchCardBody)
             .foregroundStyle(palette.secondaryLabel)
         BranchProgressBar()
         BranchCardButtons(cancel: cancel)
+    }
+
+    /// The `.lproj` of the view's `\.locale`: the sentences follow it, not the process's language.
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 }

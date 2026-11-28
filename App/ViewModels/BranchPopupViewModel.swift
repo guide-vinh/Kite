@@ -60,6 +60,8 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
     @ObservationIgnored private var branches: [GitBranch] = []
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let calendar: Calendar
+    /// The popup view's `\.locale` (`use(locale:)`): the rows' dates and the HEAD row's title are worded in it.
+    @ObservationIgnored private var locale = Locale.current
 
     init(
         projectRoot: URL,
@@ -75,6 +77,13 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
         self.progressDelay = progressDelay
         self.now = now
         self.calendar = calendar
+    }
+
+    /// The popup view's language: the rows follow it, not the process's (renders in Vietnamese, an English process).
+    func use(locale: Locale) {
+        guard locale != self.locale else { return }
+        self.locale = locale
+        rebuild(resettingSelection: false)
     }
 
     /// What HEAD allows, from the last status; `nil` while there is nothing to list (not a repository, no status yet).
@@ -272,7 +281,9 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
         }
         content = BranchPopupContent(
             branches: branches, query: query, context: context,
-            environment: BranchPopupContent.Environment(now: now(), calendar: calendar)
+            environment: BranchPopupContent.Environment(
+                now: now(), calendar: calendar, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+            )
         )
         if resettingSelection {
             selectedIndex = content.initialSelection(query: query)

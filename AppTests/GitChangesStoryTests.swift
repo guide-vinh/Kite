@@ -153,7 +153,8 @@ struct GitChangesStoryTests {
         select("a.txt", .unstaged, live)
         model.requestDiscardOfSelection()
         await model.waitUntilCountsLoad()
-        #expect(model.discardCard?.message.hasPrefix("1 added and 0 removed lines in a.txt") == true)
+        let message = model.discardCard(locale: Locale(identifier: "en"))?.message
+        #expect(message?.hasPrefix("1 added and 0 removed lines in a.txt") == true)
         model.confirmDiscard()
         await model.waitUntilIdle()
         #expect(try read("a.txt", repository) == "staged\n")
@@ -175,7 +176,8 @@ struct GitChangesStoryTests {
         select("x.bin", .unstaged, live)
         model.requestDiscardOfSelection()
         await model.waitUntilCountsLoad()
-        #expect(model.discardCard?.message == GitChangesText.discardMessageNoCounts("x.bin"))
+        let english = Locale(identifier: "en")
+        #expect(model.discardCard(locale: english)?.message == GitChangesText.discardMessageNoCounts("x.bin"))
     }
 
     @Test func anUntrackedFileGoesToTheFakeTrashNotToNothing() async throws {
@@ -242,7 +244,7 @@ struct GitChangesStoryTests {
                 model.userSelected(selection)
                 model.requestDiscardOfSelection()
                 await model.waitUntilCountsLoad()
-                #expect(model.discardCard != nil)
+                #expect(model.discardRequest != nil)
                 answer()
                 await model.waitUntilIdle()
             }

@@ -1,3 +1,5 @@
+import Foundation
+
 /// What can be done to a Changes row (git spec §4, brief 29B round 2 requirement 8).
 enum GitChangeRowAction: Sendable, Equatable, CaseIterable, Identifiable {
     case stage
@@ -20,13 +22,17 @@ enum GitChangeRowAction: Sendable, Equatable, CaseIterable, Identifiable {
         }
     }
 
-    /// The row button's tooltip and the context menu item.
-    var title: String {
+    /// The row button's tooltip and the context menu item, in `locale`'s language (the view's `\.locale`).
+    func title(locale: Locale) -> String {
+        title(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+    }
+
+    func title(bundle: Bundle, locale: Locale) -> String {
         switch self {
-        case .stage: String(localized: "git.changes.stage", table: "Git")
-        case .unstage: String(localized: "git.changes.unstage", table: "Git")
-        case .discard: String(localized: "git.changes.discard", table: "Git")
-        case .markResolved: String(localized: "git.changes.markResolved", table: "Git")
+        case .stage: String(localized: "git.changes.stage", table: "Git", bundle: bundle, locale: locale)
+        case .unstage: String(localized: "git.changes.unstage", table: "Git", bundle: bundle, locale: locale)
+        case .discard: String(localized: "git.changes.discard", table: "Git", bundle: bundle, locale: locale)
+        case .markResolved: String(localized: "git.changes.markResolved", table: "Git", bundle: bundle, locale: locale)
         }
     }
 

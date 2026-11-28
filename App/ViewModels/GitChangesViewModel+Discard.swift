@@ -4,12 +4,17 @@ import Foundation
 /// The discard card's side effects (git spec §5): `GitDiscardFlow` decides, this runs. `confirmDiscard()`, the card's
 /// destructive button, is the only way to a discard or a move to the Trash.
 extension GitChangesViewModel {
-    /// The card to show, once its line counts have loaded.
-    var discardCard: GitDiscardCard? {
+    /// What the card asks about, once its line counts have loaded.
+    var discardRequest: GitDiscardRequest? {
         if case let .confirming(request) = discard.phase {
-            return GitDiscardCard(request: request)
+            return request
         }
         return nil
+    }
+
+    /// The card to show, worded in `locale`'s language (the view's `\.locale`).
+    func discardCard(locale: Locale) -> GitDiscardCard? {
+        discardRequest.map { GitDiscardCard(request: $0, bundle: LocalizedBundle.bundle(for: locale), locale: locale) }
     }
 
     /// Whether the selection has a row that can be discarded (Git > Discard Changes…).
@@ -37,7 +42,7 @@ extension GitChangesViewModel {
     func cancelDiscard() {
         guard discard.phase != .idle else { return }
         countsTask?.cancel()
-        let wasShown = discardCard != nil
+        let wasShown = discardRequest != nil
         apply(.cancel)
         if wasShown {
             restoreFocus?()

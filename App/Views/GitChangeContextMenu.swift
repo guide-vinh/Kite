@@ -8,6 +8,7 @@ struct GitChangeContextMenu: View {
     let repositoryRoot: URL
     let changes: GitChangesViewModel
     let actions: FileTreeActionsViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let targets = changes.targets(for: row)
@@ -16,7 +17,7 @@ struct GitChangeContextMenu: View {
                 Button(role: action == .discard ? .destructive : nil) {
                     changes.perform(action, on: targets)
                 } label: {
-                    Text(verbatim: action.title)
+                    Text(verbatim: action.title(locale: locale))
                 }
             }
         }

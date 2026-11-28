@@ -31,7 +31,7 @@ struct EditorEmptyStateCardTests {
             let rows = workspace.changes.presentation?.rows(in: .unstaged) ?? []
             workspace.changes.requestDiscard(Array(rows.prefix(1)))
             await workspace.changes.waitUntilCountsLoad()
-            #expect(workspace.changes.discardCard != nil)
+            #expect(workspace.changes.discardRequest != nil)
         case .amend:
             workspace.commit.toggleAmend()
             #expect(await Poll.until { workspace.commit.amendCard != nil })

@@ -24,10 +24,7 @@ extension CommitViewModel {
         if case let .available(commits) = amendAvailability {
             ahead = commits
         }
-        return GitAmendCard(
-            title: GitCommitText.amendTitle(),
-            message: GitCommitText.amendConfirm(shortOID: summary.shortOID, subject: summary.subject, ahead: ahead)
-        )
+        return GitAmendCard(shortOID: summary.shortOID, subject: summary.subject, ahead: ahead)
     }
 
     func toggleAmend() {

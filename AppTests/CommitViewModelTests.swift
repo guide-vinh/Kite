@@ -77,7 +77,7 @@ struct CommitViewModelTests: CommitScenario {
         model.attach(fixture.commit)
         await git.waitUntilIdle()
         await commit(model, message: "feat(git): branch popup\n\nBody")
-        #expect(model.success?.text == "Committed a9f3c1e · feat(git): branch popup")
+        #expect(model.success?.text(locale: Locale(identifier: "en")) == "Committed a9f3c1e · feat(git): branch popup")
         #expect(await Poll.until { await !clock.requests.isEmpty })
         #expect(await clock.requests == [.seconds(Timing.commitToastFadeIn) + Timing.commitToast])
         await clock.fire()

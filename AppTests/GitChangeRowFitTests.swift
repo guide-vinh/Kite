@@ -1,5 +1,6 @@
 import CoreGraphics
 import CoreKit
+import Foundation
 @testable import Kite
 import Testing
 
@@ -74,9 +75,11 @@ struct GitChangeRowFitTests {
     @Test func theAccessibilityLabelKeepsWhatTheRowMayDrop() {
         let change = GitStatusFactory.change("vendor/deep/SwiftTerm", worktree: .modified, isSubmodule: true)
         let row = GitChangeRow(change: change, section: .unstaged)
-        #expect(row.accessibilityLabel.hasPrefix("SwiftTerm, vendor/deep, "))
-        #expect(row.accessibilityLabel.hasSuffix(row.status.label))
-        #expect(row.accessibilityLabel.contains(String(localized: "git.change.submodule", table: "Workspace")))
+        let english = Locale(identifier: "en")
+        let label = row.accessibilityLabel(locale: english)
+        #expect(label.hasPrefix("SwiftTerm, vendor/deep, "))
+        #expect(label.hasSuffix(row.status.label(locale: english)))
+        #expect(label.contains(String(localized: "git.change.submodule", table: "Workspace")))
     }
 }
 

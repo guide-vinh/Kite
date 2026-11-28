@@ -32,7 +32,8 @@ struct BranchPopupListView: View {
             rows
             if content.isLimited {
                 note(BranchPopupText.limitNote(
-                    query: viewModel.query, shown: content.rows.count, matches: content.matchCount
+                    query: viewModel.query, shown: content.rows.count, matches: content.matchCount,
+                    bundle: LocalizedBundle.bundle(for: locale), locale: locale
                 ))
             }
             if let row = content.createRow {
@@ -110,7 +111,9 @@ struct BranchPopupListView: View {
                     viewModel.createFromQuery()
                 }
             if let problem = row.problem {
-                BranchPopupProblemLine(text: problem.message())
+                BranchPopupProblemLine(
+                    text: problem.message(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+                )
             }
         }
     }

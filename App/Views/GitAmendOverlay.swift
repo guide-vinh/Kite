@@ -6,11 +6,14 @@ struct GitAmendOverlay: View {
     let viewModel: CommitViewModel
     let card: GitAmendCard
     @Environment(\.uiScale) private var scale
+    @Environment(\.locale) private var locale
 
     var body: some View {
         GeometryReader { proxy in
             let placement = placement(in: proxy.size)
-            QuickOpenCard(accessibilityLabel: card.title, placement: placement, dismiss: viewModel.cancelAmend) {
+            QuickOpenCard(
+                accessibilityLabel: card.title(locale: locale), placement: placement, dismiss: viewModel.cancelAmend
+            ) {
                 keyField
                 GitAmendCardContent(
                     card: card, room: placement.maxHeight, cancel: viewModel.cancelAmend,
@@ -25,7 +28,7 @@ struct GitAmendOverlay: View {
         QuickOpenField(
             viewModel: viewModel,
             placeholder: "",
-            accessibilityLabel: card.title,
+            accessibilityLabel: card.title(locale: locale),
             installFocusRestorer: { viewModel.restoreFocus = $0 },
             claimsCommandDelete: true
         )
