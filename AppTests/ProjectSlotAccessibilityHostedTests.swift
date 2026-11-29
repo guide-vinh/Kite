@@ -43,6 +43,33 @@ struct ProjectSlotAccessibilityHostedTests {
         #expect(await Poll.until { fixture.workspaces.isEmpty })
     }
 
+    /// AXSLOT: an assistive app that connects after the window is drawn. The window's environment says accessibility
+    /// is off when the window opens and turns it on later, as the outer graph does on an outside client's first
+    /// request (`ax-smoke`). The shown host must then publish the rail without any other change to the window; before
+    /// the fix it kept the stale `false` of the environment copy it was made with, and exposed nothing.
+    @Test func theRailIsExposedWhenAccessibilityTurnsOnAfterTheWindowOpened() async throws {
+        LayoutElementCollector.enableAccessibility()
+        let fixture = ProjectWindowsFixture()
+        let railFixture = ProjectRailFixture(current: harbor, projectCount: 1)
+        defer { railFixture.stop() }
+        let id = fixture.windows.makeWindow(with: harbor)
+        let view = ProjectWindowView(
+            windowID: id, windows: fixture.windows, picker: fixture.picker, workspaces: fixture.workspaces,
+            rail: railFixture.rail
+        )
+        let assistive = AssistiveSwitch()
+        let window = SnapshotRenderer.window(
+            with: LateAccessibilityRoot(assistive: assistive) { view }, appearance: .aqua
+        )
+        #expect(await Poll.until { window.title.contains(harbor.lastPathComponent) && slotHosts(in: window).count == 1 })
+        #expect(exposedRails(in: window).isEmpty, "accessibility is still off: no rail yet")
+
+        assistive.isOn = true
+        try await expectOneRailThroughTheShownHost(in: window, "after accessibility turned on")
+        window.close()
+        #expect(await Poll.until { fixture.workspaces.isEmpty })
+    }
+
     /// Polled whole: right after the window is drawn, its accessibility children can list the host before the host
     /// is in the window's view tree.
     private func expectOneRailThroughTheShownHost(in window: NSWindow, _ step: String) async throws {

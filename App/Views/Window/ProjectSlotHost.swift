@@ -10,6 +10,12 @@ import SwiftUI
 /// The hosted content gets this view's whole environment (`\.self`), as if it were drawn in place. Before the host
 /// hides, it takes the keyboard from its own views (`makeFirstResponder(nil)`): left to AppKit, hiding the first
 /// responder's ancestor walks the key view loop during this update (see `TerminalHostContainerView.releaseFocus()`).
+///
+/// `\.self` hands the hosted graph a copy of this view's environment, and that copy replaces the hosted graph's own
+/// `accessibilityEnabled`. At launch the copy says `false`; the outer graph turns it `true` only when an assistive app
+/// first asks it for its children. SwiftUI calls `updateNSView` again only for the environment keys it read, so
+/// `content(in:)` reads that key: without the read the hosted project kept the stale `false` and published no
+/// Accessibility children until a window change refreshed the whole environment (AXSLOT, `docs/slp/reports/LC2.md`).
 struct ProjectSlotHost: NSViewRepresentable {
     /// The host's identifier: a view finds its own project's host by it (`CommitTextView`, review A m6).
     static let hostIdentifier = NSUserInterfaceItemIdentifier("projectSlot.host")
@@ -43,6 +49,7 @@ struct ProjectSlotHost: NSViewRepresentable {
         AnyView(
             ProjectWindowContent(viewModel: workspace, standsAlone: false)
                 .environment(\.self, environment)
+                .environment(\.accessibilityEnabled, environment.accessibilityEnabled)
         )
     }
 }

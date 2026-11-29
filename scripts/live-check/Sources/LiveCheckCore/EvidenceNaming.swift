@@ -1,7 +1,9 @@
 import Foundation
 
 /// Names inside an evidence folder: `<id>.png` for a check's first screenshot, `<id>-2.png`, `<id>-3.png`… after it,
-/// plus the results files and the log. The folder name is `yyyyMMdd-HHmm` of the run's start (local time).
+/// plus the results files and the log. The folder name is `yyyyMMdd-HHmm` of the run's start (local time), with
+/// `-2`, `-3`… added when an earlier run of the same minute already has that folder (AXPROBE: a second run in one
+/// minute wrote over the first one's log and screenshots).
 public enum EvidenceNaming {
     public static let resultsMarkdown = "results.md"
     public static let resultsText = "results.txt"
@@ -26,6 +28,19 @@ public enum EvidenceNaming {
 
     public static func folderName(for date: Date, timeZone: TimeZone) -> String {
         stamp(date, timeZone: timeZone, format: stampFormat)
+    }
+
+    /// `folderName(for:timeZone:)`, or the first of `<stamp>-2`, `<stamp>-3`… that `isTaken` does not claim.
+    public static func uniqueFolderName(
+        for date: Date, timeZone: TimeZone, isTaken: (String) -> Bool
+    ) -> String {
+        let base = folderName(for: date, timeZone: timeZone)
+        guard isTaken(base) else { return base }
+        var index = 2
+        while isTaken("\(base)-\(index)") {
+            index += 1
+        }
+        return "\(base)-\(index)"
     }
 
     /// `explore-<yyyyMMdd-HHmmss>.txt`.

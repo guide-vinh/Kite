@@ -82,6 +82,20 @@ struct SmallPartsTests {
         #expect(EvidenceNaming.folderName(for: date, timeZone: utc) == "20261111-1600")
     }
 
+    /// AXPROBE: a second run in the same minute gets a folder of its own instead of writing over the first one's.
+    @Test func folderStampIsUniqueWithinOneMinute() throws {
+        let utc = try #require(TimeZone(identifier: "UTC"))
+        let date = Date(timeIntervalSince1970: 1_794_412_800) // 2026-11-11 16:00 UTC
+        func name(taken: Set<String>) -> String {
+            EvidenceNaming.uniqueFolderName(for: date, timeZone: utc) { taken.contains($0) }
+        }
+        #expect(name(taken: []) == "20261111-1600")
+        #expect(name(taken: ["20261111-1559"]) == "20261111-1600")
+        #expect(name(taken: ["20261111-1600"]) == "20261111-1600-2")
+        #expect(name(taken: ["20261111-1600", "20261111-1600-2", "20261111-1600-3"]) == "20261111-1600-4")
+        #expect(name(taken: ["20261111-1600", "20261111-1600-3"]) == "20261111-1600-2")
+    }
+
     @Test func lockOwner() {
         #expect(LockOwnerCheck.check(ownerFileContents: "LC1-run\n", requestedOwner: "LC1-run") == .held)
         #expect(LockOwnerCheck.check(ownerFileContents: nil, requestedOwner: "LC1-run") == .noLock)

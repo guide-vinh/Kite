@@ -196,8 +196,11 @@ struct LiveRun {
         if let evidence = command.evidence {
             return URL(fileURLWithPath: evidence, isDirectory: true)
         }
-        let name = EvidenceNaming.folderName(for: Date(), timeZone: .current)
-        return paths.evidenceRoot(round: command.round).appendingPathComponent(name, isDirectory: true)
+        let root = paths.evidenceRoot(round: command.round)
+        let name = EvidenceNaming.uniqueFolderName(for: Date(), timeZone: .current) { name in
+            FileManager.default.fileExists(atPath: root.appendingPathComponent(name, isDirectory: true).path)
+        }
+        return root.appendingPathComponent(name, isDirectory: true)
     }
 
     private func cleanUp() async -> Bool {
