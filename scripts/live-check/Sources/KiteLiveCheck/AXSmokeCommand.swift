@@ -82,7 +82,8 @@ struct AXSmokeCommand {
 
     private func oneLaunch(_ index: Int) async throws -> AXSmokeLaunch {
         let before = FrontmostAppReader(identity: paths.identity).frontmostBundleID
-        console.step("ax-smoke: launch \(index) of \(command.launches), not activating (frontmost: \(before ?? "none"))")
+        let frontmost = before ?? "none"
+        console.step("ax-smoke: launch \(index) of \(command.launches), not activating (frontmost: \(frontmost))")
         let fixture = paths.fixtures.appendingPathComponent(AXSmokeTally.fixture, isDirectory: true)
         let options = LaunchOptions(appearance: .light, urls: [fixture], activates: false, hides: false)
         let pid = try await CopyLauncher(paths: paths, tools: tools, console: console).launch(options)

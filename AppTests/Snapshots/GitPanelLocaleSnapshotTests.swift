@@ -5,9 +5,8 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), VIGIT: the git panel's code-built labels in English and Vietnamese,
 /// light and dark, in the real window while the process runs in English: the section headers and "Amending", the amend
-/// card, the success toast, the ready commit button with its ⌘↩ cap (VIPOLISH2), the discard card and the branch popup's
-/// rows and create row. Files:
-/// `locale-<shot>-<en|vi>-<light|dark>.png`.
+/// card, the success toast, the ready commit button with its ⌘↩ cap (VIPOLISH2), the discard card and the branch
+/// popup's rows and create row. Files: `locale-<shot>-<en|vi>-<light|dark>.png`.
 @MainActor
 struct GitPanelLocaleSnapshotTests {
     enum Shot: String, CaseIterable, Sendable {

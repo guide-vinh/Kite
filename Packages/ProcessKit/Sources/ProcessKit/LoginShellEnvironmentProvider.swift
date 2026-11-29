@@ -48,7 +48,8 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
 
     /// Same as the designated init with `systemValues: .live()`.
     /// - Parameter baseEnvironment: treated as the **inherited** environment (Kite's process environment):
-    ///   only `__CF_USER_TEXT_ENCODING` and `SSH_AUTH_SOCK` are read from it. It is no longer passed to the shell or used as fallback.
+    ///   only `__CF_USER_TEXT_ENCODING` and `SSH_AUTH_SOCK` are read from it. It is no longer passed to the shell
+    ///   or used as fallback.
     public init(
         runner: any ProcessRunner,
         shellResolver: LoginShellResolver,

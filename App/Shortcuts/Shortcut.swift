@@ -61,8 +61,8 @@ struct Shortcut: Hashable, Sendable {
 
     /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T", "⌘⌫", "⌥F12" or "⌥⇧↑" (modifier glyphs in the system order
     /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, esc Escape, ⇞ / ⇟ Page Up / Down, ↖ / ↘ Home /
-    /// End, F1-F35 function keys, "backtick" for `, otherwise the character in upper case). Used where `.keyboardShortcut` draws no
-    /// hint (the Welcome screen, tooltips, Settings → Keymap, the popup key caps).
+    /// End, F1-F35 function keys, "backtick" for `, otherwise the character in upper case). Used where
+    /// `.keyboardShortcut` draws no hint (the Welcome screen, tooltips, Settings → Keymap, the popup key caps).
     func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let glyphs = ShortcutModifier.displayOrder
             .filter(modifiers.contains)

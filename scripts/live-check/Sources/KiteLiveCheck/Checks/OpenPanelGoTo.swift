@@ -32,7 +32,10 @@ struct OpenPanelGoTo {
             }
             let focus = focus(of: panel)
             switch policy.decide(
-                focus: focus, sends: sends, sinceStart: clock.now - start, sinceLastSend: lastSend.map { clock.now - $0 }
+                focus: focus,
+                sends: sends,
+                sinceStart: clock.now - start,
+                sinceLastSend: lastSend.map { clock.now - $0 }
             ) {
             case .wait:
                 try await Waiter.pause(Timing.pollInterval)
