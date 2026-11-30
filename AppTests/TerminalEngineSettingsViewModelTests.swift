@@ -13,7 +13,7 @@ struct TerminalEngineSettingsViewModelTests {
 
     @Test func startsFromTheDefaults() {
         let viewModel = TerminalEngineSettingsViewModel(store: store)
-        #expect(viewModel.usesKiteTerminal == false)
+        #expect(viewModel.usesKiteTerminal == true)
         #expect(viewModel.optionAsMeta == .left)
         #expect(viewModel.scrollbackLines == Limits.defaultScrollbackLines)
         #expect(viewModel.scrollbackRange == KiteTerminalOptions.scrollbackLineRange)
@@ -24,13 +24,13 @@ struct TerminalEngineSettingsViewModelTests {
     /// UX2-35: the Kite-terminal-only rows are disabled while new tabs use SwiftTerm, and follow the engine switch.
     @Test func kiteOnlyRowsFollowTheEngine() {
         let viewModel = TerminalEngineSettingsViewModel(store: store)
-        #expect(!viewModel.areKiteOnlySettingsEnabled)
-        viewModel.usesKiteTerminal = true
         #expect(viewModel.areKiteOnlySettingsEnabled)
         viewModel.usesKiteTerminal = false
         #expect(!viewModel.areKiteOnlySettingsEnabled)
-        store.set(.kite, for: AppSettings.terminalEngine)
-        #expect(TerminalEngineSettingsViewModel(store: store).areKiteOnlySettingsEnabled)
+        viewModel.usesKiteTerminal = true
+        #expect(viewModel.areKiteOnlySettingsEnabled)
+        store.set(.swiftTerm, for: AppSettings.terminalEngine)
+        #expect(!TerminalEngineSettingsViewModel(store: store).areKiteOnlySettingsEnabled)
     }
 
     /// T12w C: the scroll-to-bottom switch starts from the store and writes only its key.

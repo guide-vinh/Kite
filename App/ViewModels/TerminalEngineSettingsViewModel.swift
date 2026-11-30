@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import TerminalKit
 
-/// Settings > Terminal, Kite terminal section: the beta engine switch (`terminal.engine`), the Option-as-Meta choice
+/// Settings > Terminal, Kite terminal section: the engine switch (`terminal.engine`), the Option-as-Meta choice
 /// (`terminal.optionAsMeta`), the scrollback length (`terminal.scrollbackLines`) and scroll to bottom on input
 /// (`terminal.scrollToBottomOnInput`). Each change is written to the store at once; the terminal provider reads the
 /// store at each new tab, so running tabs keep their settings, except the scrollback length, which open SwiftTerm
@@ -11,7 +11,7 @@ import TerminalKit
 @MainActor
 @Observable
 final class TerminalEngineSettingsViewModel {
-    /// On: new tabs use Kite's own terminal; off: SwiftTerm (the default).
+    /// On: new tabs use Kite's own terminal (the default); off: SwiftTerm.
     var usesKiteTerminal: Bool {
         didSet { store.set(usesKiteTerminal ? .kite : .swiftTerm, for: AppSettings.terminalEngine) }
     }

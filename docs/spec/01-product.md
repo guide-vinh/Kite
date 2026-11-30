@@ -4,19 +4,24 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md).
 
 ## Vision
 
-Kite (a working name) is a **lightweight, native macOS IDE optimized for working with Claude Code**. It has a file
-tree, a fast terminal, a git review panel and a light code viewer and editor (added to the scope by the user on
-2026-10-30, see Non-goals). It stays small and fast. It is not a full IDE (source: `CLAUDE.md §1`).
+Kite (a working name) is a **lightweight, native macOS Agent Development Environment (ADE)**: a home for Claude Code
+and Codex sessions running in its terminal. Its main user is the agent session and the person supervising it: many
+sessions at once, which one needs you, what each changed, its context, and handing work between sessions. It has a
+fast terminal, git review and commit, a file tree, and a light editor kept for review and quick fixes. It stays
+small and fast (sources: `CLAUDE.md §1`, "Kite is an ADE" in
+`docs/decisions/2026-11/2026-11-24-pol2-codex-pill-mark-run-rows-answer-the.md`).
 
 ## Target users
 
-Developers on macOS who work with Claude Code in a terminal and want the project's files, a terminal that behaves
-like their own login shell, and the git changes, all in one small native window, without the weight of a full IDE.
+Developers on macOS who do most of their work through AI agents in a terminal (Claude Code, Codex) and want to run
+and watch several sessions, review and commit what the agents changed, and resume them, in one small native app.
 
 ## Goals
 
 | Goal | Source |
 |---|---|
+| Run and supervise many agent sessions: state, needs you, context, one click to the session. | DECISIONS 2026-11-24 |
+| Review what an agent changed, and commit it, without leaving Kite. | DECISIONS 2026-11-24 |
 | Open a project folder and work in it: file tree, terminal, git changes. | `CLAUDE.md §1`, `PROMPT-phase1.md` "Goal of Phase 1" |
 | The terminal uses the user's real login-shell environment (nvm, Homebrew, …), so `node`, `claude` and `git` resolve as in Terminal.app. | `CLAUDE.md §4`, `PROMPT-phase1.md` "Acceptance criteria" |
 | Stay fast: cold launch < 1 s, lazy tree that handles 50k files, debounced live updates. | `CLAUDE.md §7` |
@@ -26,6 +31,9 @@ like their own login shell, and the git changes, all in one small native window,
 ## Non-goals
 
 **Never (product non-goals, `CLAUDE.md §1`):** LSP, refactoring, a debugger, a plugin system, indexing.
+**Not pursued (DECISIONS 2026-11-24):** code-authoring features in the editor (navigation, outline, bookmarks,
+replace in files, rich editing). The editor gets fixes only when a defect blocks review. Calling model APIs or any
+network service: agents run as the user's own CLI tools; Kite only reads their local files.
 
 **Not in Phase 1 (`PROMPT-phase1.md` "Scope — OUT", minus the user's additions below):** a diff view, staging and
 commit, search, Claude Code IDE integration.

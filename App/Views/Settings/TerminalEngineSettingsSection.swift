@@ -1,7 +1,7 @@
 import SwiftUI
 import TerminalKit
 
-/// Settings > Shell, Kite terminal group (the pane's last group): the "Kite terminal (beta)" switch for new tabs, the
+/// Settings > Shell, Kite terminal group (the pane's last group): the "Kite terminal" switch for new tabs, the
 /// Option-as-Meta segmented control and the scroll-to-bottom-on-input switch (both Kite terminal only, said in their
 /// hints, and disabled while new tabs use SwiftTerm, UX2-35), and the scrollback stepper (both engines). The view
 /// model comes from the environment (set by the Settings scene); without one the group is not shown.

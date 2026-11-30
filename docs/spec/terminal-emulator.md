@@ -181,7 +181,7 @@ targets [lựa chọn thiết kế; Q13]; T17 records baselines and SwiftTerm's 
 ## 9. Migration (TE-MIG)
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
-| TE-MIG-01 | a typed Settings key `terminal.engine` (`.swiftTerm` default until parity, `.kite`) picks the provider for new tabs | settings round-trip tests; `AppEnvironment` test with both values | U, A | [lựa chọn thiết kế]; visibility [chưa rõ] Q9 |
+| TE-MIG-01 | a typed Settings key `terminal.engine` (`.kite` the default since G1, 2026-11-30; `.swiftTerm` until TE-MIG-05) picks the provider for new tabs | settings round-trip tests; `AppEnvironment` test with both values | U, A | [lựa chọn thiết kế]; visibility [chưa rõ] Q9 |
 | TE-MIG-02 | CoreKit `TerminalSession`/`TerminalSessionProvider` unchanged; App code outside `AppEnvironment` and Settings unchanged | diff review | R | [lựa chọn thiết kế] |
 | TE-MIG-03 | all existing App terminal tests pass with either engine | KiteTests run twice (parameterized provider) | A | [yêu cầu] |
 | TE-MIG-04 | the parity checklist (§ below) is signed by the user before the default flips | checklist in the T19 review | M | [yêu cầu] |

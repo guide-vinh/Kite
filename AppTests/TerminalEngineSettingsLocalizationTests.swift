@@ -39,8 +39,10 @@ struct TerminalEngineSettingsLocalizationTests {
         #expect(try String(format: string(key, language: "vi"), "10.000") == "10.000 dòng")
     }
 
-    @Test func betaSwitchReadsAsInTheBrief() throws {
-        #expect(try string("settings.terminal.engine.kite", language: "en") == "Kite terminal (beta)")
+    /// G1: the switch is no longer a beta once the Kite engine is the default.
+    @Test func engineSwitchReadsAsTheDefaultEngine() throws {
+        #expect(try string("settings.terminal.engine.kite", language: "en") == "Kite terminal")
+        #expect(try string("settings.terminal.engine.kite", language: "vi") == "Terminal Kite")
         #expect(
             try string("settings.terminal.engine.kite.note", language: "en")
                 == "Applies to new terminal tabs. Running tabs keep their engine."
