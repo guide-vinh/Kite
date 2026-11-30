@@ -11,6 +11,7 @@ struct TerminalHeaderButtons: View {
     let showsAgentChevron: Bool
 
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
 
     var body: some View {
         newTabButton
@@ -34,6 +35,6 @@ struct TerminalHeaderButtons: View {
         .takesFirstClick() // UX1-12 (a SwiftUI button already does; said here so it stays so).
         .disabled(!viewModel.canCreateTab)
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
-        .help(NewTabHelpText.text(keymap: keymap))
+        .help(NewTabHelpText.text(keymap: keymap, bundle: LocalizedBundle.bundle(for: locale), locale: locale))
     }
 }

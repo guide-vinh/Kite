@@ -85,7 +85,7 @@ struct ProjectRailRowContent: View {
 
     private var detail: String {
         worktree == nil
-            ? ProjectRailRowDetail.text(for: item)
+            ? ProjectRailRowDetail.text(for: item, bundle: bundle, locale: locale)
             : ProjectRailRowDetail.worktreeText(for: item, bundle: bundle, locale: locale)
     }
 

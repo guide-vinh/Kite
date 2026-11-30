@@ -167,12 +167,16 @@ struct TerminalPillAgentMarksTests {
         #expect(ProjectRailBadge.badges(for: item).map(\.kind) == [.bell])
         #expect(ProjectRailGlyph.glyphs(for: item) == [.bell])
         let bundle = try LocalizationBundle.bundle(for: "en")
-        #expect(ProjectRailAccessibility.value(for: item, isCurrent: false, bundle: bundle) == "a terminal needs you")
-        #expect(ProjectRailAccessibility.popoverLines(for: item, bundle: bundle).last?.text == "A terminal needs you")
-        #expect(ProjectRailGlyph.bell.help(for: item, bundle: bundle) == "A terminal needs you")
+        let locale = Locale(identifier: "en")
+        #expect(ProjectRailAccessibility.value(for: item, isCurrent: false, bundle: bundle, locale: locale)
+            == "a terminal needs you")
+        #expect(ProjectRailAccessibility.popoverLines(for: item, bundle: bundle, locale: locale).last?.text
+            == "A terminal needs you")
+        #expect(ProjectRailGlyph.bell.help(for: item, bundle: bundle, locale: locale) == "A terminal needs you")
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
-        #expect(ProjectRailAccessibility
-            .value(for: item, isCurrent: false, bundle: vietnamese) == "một terminal đang chờ bạn")
+        #expect(ProjectRailAccessibility.value(
+            for: item, isCurrent: false, bundle: vietnamese, locale: Locale(identifier: "vi")
+        ) == "một terminal đang chờ bạn")
 
         try terminal.select(id: #require(terminal.tabs.last).id)
         #expect(registry.railSnapshot(for: project)?.needsAttention == false, "seen")
@@ -182,12 +186,14 @@ struct TerminalPillAgentMarksTests {
     @Test(arguments: [("en", "Codex running"), ("vi", "Codex đang chạy")])
     func theRailNamesCodex(language: String, text: String) throws {
         let bundle = try LocalizationBundle.bundle(for: language)
+        let locale = Locale(identifier: language)
         let item = ProjectRailItem(
             url: project, snapshot: ProjectRailSnapshot(branch: nil, changedFileCount: 0),
             terminal: ProjectTerminalStatus(isTerminalRunning: true, claude: .running, agent: .codex)
         )
-        #expect(ProjectRailAccessibility.popoverLines(for: item, bundle: bundle).last?.text == text)
-        #expect(ProjectRailGlyph.claude.help(for: item, bundle: bundle) == text)
-        #expect(ProjectRailAccessibility.value(for: item, isCurrent: false, bundle: bundle).hasSuffix(text))
+        #expect(ProjectRailAccessibility.popoverLines(for: item, bundle: bundle, locale: locale).last?.text == text)
+        #expect(ProjectRailGlyph.claude.help(for: item, bundle: bundle, locale: locale) == text)
+        #expect(ProjectRailAccessibility.value(for: item, isCurrent: false, bundle: bundle, locale: locale)
+            .hasSuffix(text))
     }
 }

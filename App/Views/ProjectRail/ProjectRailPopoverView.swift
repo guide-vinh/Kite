@@ -14,15 +14,16 @@ struct ProjectRailPopoverView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.projectRailPopoverSpacing)) {
             header
             Divider()
-            if let branch = item.branch {
+            if let branch = item.branch(bundle: bundle, locale: locale) {
                 line(glyph: Image(systemName: SymbolName.branch), text: branch)
             }
-            ForEach(ProjectRailAccessibility.popoverLines(for: item)) { status in
+            ForEach(ProjectRailAccessibility.popoverLines(for: item, bundle: bundle, locale: locale)) { status in
                 line(for: status)
             }
             Divider()
@@ -30,6 +31,11 @@ struct ProjectRailPopoverView: View {
         }
         .padding(scale.length(Layout.projectRailPopoverPadding))
         .frame(width: scale.length(Layout.projectRailPopoverWidth), alignment: .leading)
+    }
+
+    /// The string tables of the view's language (`\.locale`), so the lines follow the footer's `Text`.
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 
     private var header: some View {

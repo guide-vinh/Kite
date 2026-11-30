@@ -68,9 +68,7 @@ struct ProjectRailModelTests {
         #expect(status.claude == claude)
     }
 
-    @Test func snapshotFromGitState() throws {
-        let english = try LocalizationBundle.bundle(for: "en")
-        let locale = Locale(identifier: "en")
+    @Test func snapshotFromGitState() {
         for state in [GitPanelState.waitingForEnvironment, .loading, .notARepository, .unavailable] {
             #expect(ProjectRailSnapshot(gitState: state) == ProjectRailSnapshot(branch: nil, changedFileCount: 0))
         }
@@ -80,14 +78,14 @@ struct ProjectRailModelTests {
             GitStatusFactory.change("c.txt", kind: .untracked),
         ]
         let ready = GitPanelState.ready(GitStatusPresentation(status: GitStatusFactory.status(changes: changes)))
-        let snapshot = ProjectRailSnapshot(gitState: ready, bundle: english, locale: locale)
-        #expect(snapshot.branch == "main")
+        let snapshot = ProjectRailSnapshot(gitState: ready)
+        #expect(snapshot.head == .branch(name: "main"))
         #expect(snapshot.changedFileCount == 3)
         let detached = GitPanelState.ready(GitStatusPresentation(status: GitStatusFactory.status(
             head: .detached(oid: "1a2b3c4d5e6f7a8b9c0d1a2b3c4d5e6f7a8b9c0d")
         )))
-        let detachedSnapshot = ProjectRailSnapshot(gitState: detached, bundle: english, locale: locale)
-        #expect(detachedSnapshot.branch == "Detached at 1a2b3c4")
+        let detachedSnapshot = ProjectRailSnapshot(gitState: detached)
+        #expect(detachedSnapshot.head == .detached(shortID: "1a2b3c4"))
         #expect(detachedSnapshot.changedFileCount == 0)
     }
 

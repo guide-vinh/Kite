@@ -9,6 +9,7 @@ struct ProjectRailHeaderView: View {
     let openCount: Int
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: 0) {
@@ -16,7 +17,8 @@ struct ProjectRailHeaderView: View {
                 .uiFont(Typography.railHeaderTitle)
             Spacer(minLength: scale.length(Layout.projectRailRowGlyphsGap))
             Text(String(
-                localized: "projectRail.header.openCount", defaultValue: "\(openCount) open", table: Self.table
+                localized: "projectRail.header.openCount", defaultValue: "\(openCount) open", table: Self.table,
+                bundle: LocalizedBundle.bundle(for: locale), locale: locale
             ))
             .uiFont(Typography.railHeaderCount)
         }

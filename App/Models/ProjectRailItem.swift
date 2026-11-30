@@ -7,8 +7,8 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
     let name: String
     let initials: String
     private(set) var avatar: ProjectAvatarColor
-    /// `nil`: not a repository, or unknown yet. Detached HEAD uses the git panel's short form.
-    let branch: String?
+    /// `nil`: not a repository, or unknown yet. Worded by `branch(bundle:locale:)`.
+    let head: GitHeadDisplay?
     let changedFileCount: Int
     let isTerminalRunning: Bool
     let claude: ProjectClaudeActivity
@@ -30,6 +30,12 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
     /// Whether the tile shows the attention mark (the bell badge): a bell mark or "needs you".
     var showsAttentionMark: Bool {
         hasBellMark || needsAttention
+    }
+
+    /// The HEAD text in `bundle`'s language ("main", "Detached at 1a2b3c4", "main — No commits yet", the git panel's
+    /// short form); `nil` when not a repository or not read yet. A view passes its `\.locale` and that `.lproj`.
+    func branch(bundle: Bundle, locale: Locale) -> String? {
+        head?.title(bundle: bundle, locale: locale)
     }
 
     /// Whether the project has uncommitted changes (the bottom-left badge).
@@ -56,7 +62,7 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
         name = url.lastPathComponent
         initials = ProjectInitials.make(from: url.lastPathComponent)
         avatar = avatarOverride ?? ProjectAvatarColor(path: url)
-        branch = snapshot.branch
+        head = snapshot.head
         changedFileCount = snapshot.changedFileCount
         hasBellMark = snapshot.hasBellMark
         needsAttention = snapshot.needsAttention

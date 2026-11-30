@@ -11,6 +11,7 @@ struct FindResultLineRow: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let snippet = SearchSnippet(line: match.lineText, ranges: match.matchRanges)
@@ -38,7 +39,9 @@ struct FindResultLineRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: SearchText.lineLabel(line: match.line, text: snippet.text)))
+        .accessibilityLabel(Text(verbatim: SearchText.lineLabel(
+            line: match.line, text: snippet.text, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        )))
         .accessibilityAddTraits(.isButton)
     }
 

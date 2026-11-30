@@ -100,14 +100,14 @@ struct ProjectRailViewModelTests {
 
     @Test func dirtyAndBranchComeFromTheGitSnapshot() {
         source.snapshots[Self.kite] = ProjectRailSnapshot(branch: "main", changedFileCount: 12)
-        source.snapshots[Self.web] = ProjectRailSnapshot(branch: "Detached at 1a2b3c4", changedFileCount: 0)
+        source.snapshots[Self.web] = ProjectRailSnapshot(head: .detached(shortID: "1a2b3c4"), changedFileCount: 0)
         let items = makeViewModel().items
-        #expect(items[0].branch == "main")
+        #expect(items[0].head == .branch(name: "main"))
         #expect(items[0].changedFileCount == 12)
         #expect(items[0].isDirty)
-        #expect(items[1].branch == "Detached at 1a2b3c4")
+        #expect(items[1].head == .detached(shortID: "1a2b3c4"))
         #expect(!items[1].isDirty)
-        #expect(items[2].branch == nil)
+        #expect(items[2].head == nil)
     }
 
     @Test func terminalAndClaudeComeFromThePoll() async {

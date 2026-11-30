@@ -75,7 +75,8 @@ struct ProjectRailTileView: View {
         }
         .accessibilityLabel(Text(verbatim: item.name))
         .accessibilityValue(Text(verbatim: ProjectRailAccessibility.value(
-            for: item, isCurrent: isCurrent, worktree: worktree
+            for: item, isCurrent: isCurrent, worktree: worktree, bundle: LocalizedBundle.bundle(for: locale),
+            locale: locale
         )))
         .accessibilityHint(Text("projectRail.tile.hint", tableName: "ProjectRail"))
         .modifier(ProjectRailAccessibilityActions(viewModel: viewModel, url: item.url, groups: groups))

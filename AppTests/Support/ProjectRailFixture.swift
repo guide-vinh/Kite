@@ -64,7 +64,7 @@ struct ProjectRailFixture {
         source.snapshots = [
             Self.others[0]: ProjectRailSnapshot(branch: "main", changedFileCount: 3),
             Self.others[1]: ProjectRailSnapshot(branch: "main", changedFileCount: 0),
-            Self.others[2]: ProjectRailSnapshot(branch: "Detached at 1a2b3c4", changedFileCount: 0),
+            Self.others[2]: ProjectRailSnapshot(head: .detached(shortID: "1a2b3c4"), changedFileCount: 0),
             Self.others[4]: ProjectRailSnapshot(branch: "main", changedFileCount: 1),
         ]
         source.activities = [

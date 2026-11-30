@@ -49,17 +49,18 @@ struct ProjectSwitcherStringsTests {
     @Test func recentAndMissingLabels() throws {
         let bundle = try LocalizationBundle.bundle(for: "en")
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let locale = Locale(identifier: "en")
         let recent = ProjectSwitcherRow(recent: RecentProjectItem(url: Fixture.site, isAvailable: true))
         let missing = ProjectSwitcherRow(recent: RecentProjectItem(url: Fixture.gone, isAvailable: false))
-        #expect(ProjectSwitcherAccessibility.label(for: recent, bundle: bundle)
+        #expect(ProjectSwitcherAccessibility.label(for: recent, bundle: bundle, locale: locale)
             == "kite-site, recent project, /Developer/kite-site")
-        #expect(ProjectSwitcherAccessibility.label(for: missing, bundle: bundle)
+        #expect(ProjectSwitcherAccessibility.label(for: missing, bundle: bundle, locale: locale)
             == "old-api, folder not found, /Developer/old-api")
-        #expect(ProjectSwitcherAccessibility.label(for: missing, bundle: vietnamese)
+        #expect(ProjectSwitcherAccessibility.label(for: missing, bundle: vietnamese, locale: Locale(identifier: "vi"))
             == "old-api, không tìm thấy thư mục, /Developer/old-api")
-        #expect(ProjectSwitcherAccessibility.hint(for: recent, bundle: bundle) == "Opens this project")
-        #expect(ProjectSwitcherAccessibility.hint(for: missing, bundle: bundle).isEmpty)
-        #expect(ProjectSwitcherAccessibility.value(for: recent, shortcut: nil, bundle: bundle).isEmpty)
+        #expect(ProjectSwitcherAccessibility.hint(for: recent, bundle: bundle, locale: locale) == "Opens this project")
+        #expect(ProjectSwitcherAccessibility.hint(for: missing, bundle: bundle, locale: locale).isEmpty)
+        #expect(ProjectSwitcherAccessibility.value(for: recent, shortcut: nil, bundle: bundle, locale: locale).isEmpty)
     }
 
     @Test func openRowsReadLikeTheRailPlusTheirKey() throws {
@@ -68,12 +69,13 @@ struct ProjectSwitcherStringsTests {
         let open = ProjectSwitcherRow(openItem: item, isCurrent: false, shortcutSlot: 2)
         let current = ProjectSwitcherRow(openItem: item, isCurrent: true, shortcutSlot: 2)
         let locale = Locale(identifier: "en")
-        #expect(ProjectSwitcherAccessibility.label(for: open, bundle: bundle) == "maple-web")
+        #expect(ProjectSwitcherAccessibility.label(for: open, bundle: bundle, locale: locale) == "maple-web")
         #expect(ProjectSwitcherAccessibility.value(for: open, shortcut: "⌥⌘2", bundle: bundle, locale: locale)
             == "branch main, 3 uncommitted changes, ⌥⌘2")
         #expect(ProjectSwitcherAccessibility.value(for: current, shortcut: nil, bundle: bundle, locale: locale)
             == "current project, branch main, 3 uncommitted changes")
-        #expect(ProjectSwitcherAccessibility.hint(for: open, bundle: bundle) == "Switches to this project")
-        #expect(ProjectSwitcherAccessibility.hint(for: current, bundle: bundle) == "Current project")
+        #expect(ProjectSwitcherAccessibility.hint(for: open, bundle: bundle, locale: locale)
+            == "Switches to this project")
+        #expect(ProjectSwitcherAccessibility.hint(for: current, bundle: bundle, locale: locale) == "Current project")
     }
 }

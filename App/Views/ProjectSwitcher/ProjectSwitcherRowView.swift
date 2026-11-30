@@ -13,6 +13,7 @@ struct ProjectSwitcherRowView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.recentRowAvatarGap)) {
@@ -105,11 +106,16 @@ struct ProjectSwitcherRowView: View {
             HStack(spacing: 0) {
                 highlighted(row.path, ranges: row.pathHighlights, font: Typography.railRowDetail, color: secondary)
                     .truncationMode(.middle)
-                if let branch = row.openItem?.branch {
+                if let branch = row.openItem?.branch(bundle: bundle, locale: locale) {
                     branchText(branch)
                 }
             }
         }
+    }
+
+    /// The string tables of the view's language (`\.locale`).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 
     /// " · main": the separator string (its own spaces are the gap on each side of the dot, tokens.md), then the

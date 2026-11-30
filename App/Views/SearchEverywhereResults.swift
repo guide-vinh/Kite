@@ -7,6 +7,7 @@ struct SearchEverywhereResults: View {
     let icons: FileIconStore
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
     @Environment(\.popupContentHeight) private var contentHeight
 
     var body: some View {
@@ -79,7 +80,9 @@ struct SearchEverywhereResults: View {
             )
         case let .findInFiles(query):
             SearchEverywhereRowView(
-                symbol: SymbolName.searchEverywhereFindInFiles, title: SearchText.findInFilesRow(query: query),
+                symbol: SymbolName.searchEverywhereFindInFiles, title: SearchText.findInFilesRow(
+                    query: query, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+                ),
                 highlights: [], detail: "", shortcut: nil, isEnabled: true, isSelected: isSelected
             )
         }

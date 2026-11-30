@@ -55,6 +55,29 @@ sabotage_source cursor-push 'func f() { NSCursor.pointingHand.push() }' CursorSt
 sabotage_source destructive-delete 'func f() { service.deleteUntrackedFilesDestructively() }' GitChangesGuard
 sabotage_source git-clean 'let arguments = ["clean", "-fd"]' GitChangesGuard
 
+# A view that resolves its text in the process's language (VIRAIL): a bare String(localized:), a model text call
+# without the view's bundle; a marked process-language read and a call that passes the bundle pass.
+sabotage_view() { # <name> <expected status> <lines...>
+    local name="$1" status="$2" dir="$work/$1"
+    shift 2
+    copy_tree "$dir"
+    printf '%s\n' "$@" > "$dir/App/Views/ZZSabotageView.swift"
+    if [ "$status" -eq 0 ]; then
+        expect "$name" "$dir" 0 "check-app-sources: ok"
+    else
+        expect "$name" "$dir" 1 "ViewLocale: App/Views/ZZSabotageView.swift:$status resolves text without"
+    fi
+}
+sabotage_view view-string 2 'import SwiftUI' 'let a = String(localized: "projectRail.label", table: "ProjectRail")'
+sabotage_view view-model-call 3 'import SwiftUI' 'let a = 1' 'let b = TerminalMaximizeHelpText.text(' \
+    '    isMaximized: true, keymap: keymap' ')'
+sabotage_view view-search-call 1 'let a = SearchText.findInFilesRow(query: query)'
+sabotage_view view-bundled 0 'let a = String(' '    localized: "k", table: "T",' \
+    '    bundle: LocalizedBundle.bundle(for: locale), locale: locale' ')' \
+    'let b = SearchText.findInFilesRow(query: q, bundle: bundle, locale: locale)'
+sabotage_view view-exempt 0 '// process-language: an NSAlert worded by the system' \
+    'let a = String(localized: "k", table: "T")'
+
 # A Vietnamese value that says "Folder" in an App catalog.
 dir="$work/wording"
 copy_tree "$dir"
@@ -78,6 +101,7 @@ expect "few sources (cursor)" "$work/small" 1 "CursorStackGuard: the guard must 
 expect "few sources (git)" "$work/small" 1 "GitChangesGuard: the guard must really read the sources"
 expect "no catalogs" "$work/small" 1 "VietnameseWording: the guard must really read the catalogs"
 expect "no values" "$work/small" 1 "VietnameseWording: the guard must really read Vietnamese values"
+expect "no localized functions" "$work/small" 1 "ViewLocale: the guard must really read the localized functions"
 
 # Catalogs under .build/ are not read.
 dir="$work/build-catalog"

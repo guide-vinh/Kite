@@ -11,13 +11,11 @@ enum ProjectRailRowDetail {
     static func text(
         for item: ProjectRailItem,
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
-        bundle: Bundle = .main,
-        locale: Locale = .current
+        bundle: Bundle,
+        locale: Locale
     ) -> String {
-        joined(
-            item.branch ?? Project(url: item.url).displayPath(home: home), trail(of: item, bundle, locale), bundle,
-            locale
-        )
+        let lead = item.branch(bundle: bundle, locale: locale) ?? Project(url: item.url).displayPath(home: home)
+        return joined(lead, trail(of: item, bundle, locale), bundle, locale)
     }
 
     /// "12 changed" or the terminal job; `nil` when neither applies.
@@ -41,13 +39,13 @@ enum ProjectRailRowDetail {
 
     /// G5-C: a linked worktree's row name, "harbor · ai-session-1" (main repository · branch).
     static func worktreeName(
-        _ worktree: ProjectRailEntry.Worktree, bundle: Bundle = .main, locale: Locale = .current
+        _ worktree: ProjectRailEntry.Worktree, bundle: Bundle, locale: Locale
     ) -> String {
         joined(worktree.mainName, worktree.branch, bundle, locale)
     }
 
     /// G5-C: a linked worktree's second line: "worktree", then " · 2 changed" or " · <job>" as `text(for:)` adds.
-    static func worktreeText(for item: ProjectRailItem, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    static func worktreeText(for item: ProjectRailItem, bundle: Bundle, locale: Locale) -> String {
         let lead = String(localized: "projectRail.row.worktree", table: table, bundle: bundle, locale: locale)
         return joined(lead, trail(of: item, bundle, locale), bundle, locale)
     }

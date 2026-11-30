@@ -23,7 +23,7 @@ struct ProjectRailBellSnapshotTests {
         for url in ringing {
             let snapshot = fixture.source.railSnapshot(for: url)
             fixture.source.snapshots[url] = ProjectRailSnapshot(
-                branch: snapshot?.branch, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
+                head: snapshot?.head, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
             )
         }
         await fixture.pollOnce()

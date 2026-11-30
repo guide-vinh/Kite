@@ -7,6 +7,7 @@ import SwiftUI
 struct TerminalMaximizeButton: View {
     let control: TerminalMaximizeControl
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Button {
@@ -16,8 +17,10 @@ struct TerminalMaximizeButton: View {
                 .uiFont(Typography.terminalNewTab)
         }
         .buttonStyle(IconButtonStyle(surface: .panel, isOn: control.isMaximized))
-        .accessibilityLabel(Text(verbatim: TerminalMaximizeHelpText.label()))
+        .accessibilityLabel(Text(verbatim: TerminalMaximizeHelpText.label(bundle: LocalizedBundle.bundle(for: locale), locale: locale)))
         .accessibilityAddTraits(control.accessibilityTraits)
-        .help(TerminalMaximizeHelpText.text(isMaximized: control.isMaximized, keymap: keymap))
+        .help(TerminalMaximizeHelpText.text(
+            isMaximized: control.isMaximized, keymap: keymap, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        ))
     }
 }

@@ -27,6 +27,7 @@ struct EditorTabButton: View {
     @State private var isTitleTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
     @Environment(\.sidebarTypography) private var typography
     @Environment(\.controlActiveState) private var controlActiveState
 
@@ -168,13 +169,15 @@ struct EditorTabButton: View {
     }
 
     private var accessibilityLabel: String {
+        let bundle = LocalizedBundle.bundle(for: locale)
         let label = EditorTabLabel.accessibilityLabel(
-            fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty
+            fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty, bundle: bundle, locale: locale
         )
         guard let diff = tab.diff else {
             return label
         }
         return diff.key.side.isSession
-            ? DiffText.sessionTabAccessibilityLabel(label) : DiffText.tabAccessibilityLabel(label)
+            ? DiffText.sessionTabAccessibilityLabel(label, bundle: bundle, locale: locale)
+            : DiffText.tabAccessibilityLabel(label, bundle: bundle, locale: locale)
     }
 }

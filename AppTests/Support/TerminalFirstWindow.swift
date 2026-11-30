@@ -56,7 +56,7 @@ struct TerminalFirstWindow {
         if let bellJump {
             let snapshot = rail.source.snapshots[bellJump.project]
             rail.source.snapshots[bellJump.project] = ProjectRailSnapshot(
-                branch: snapshot?.branch, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
+                head: snapshot?.head, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
             )
         }
         let content = ProjectWindowContent(viewModel: workspace)

@@ -31,7 +31,7 @@ struct ProjectRailIconSnapshotTests {
         for url in [SnapshotProject.root, ProjectRailFixture.others[1]] {
             let snapshot = fixture.source.railSnapshot(for: url)
             fixture.source.snapshots[url] = ProjectRailSnapshot(
-                branch: snapshot?.branch, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
+                head: snapshot?.head, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
             )
         }
         await fixture.pollOnce()
@@ -97,6 +97,49 @@ struct ProjectRailIconSnapshotTests {
     }
 
     private static let popoverHeight: CGFloat = 200
+
+    /// The Welcome window's recents (VIRAIL): the opaque app icon fills its avatar, the transparent ones sit inset on
+    /// the plate, the others keep their initials.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func recentsWithIcons() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let icons = await ProjectIconRenderFixture.store()
+        for cell in Self.cells() {
+            let window = await Self.welcome(cell: cell, icons: icons)
+            try await SnapshotRenderer.render(
+                window, name: "railicon-recents-\(cell.size.rawValue)-\(cell.language)", appearance: cell.appearance.name,
+                in: directory
+            )
+            window.close()
+        }
+    }
+
+    private static func welcome(
+        cell: (size: UITextSize, language: String, appearance: RenderMatrix.Appearance), icons: ProjectIconStore
+    ) async -> NSWindow {
+        let recents = [SnapshotProject.root] + ProjectRailFixture.others
+        let fixture = WorkspaceFixture()
+        fixture.store.set(recents, for: AppSettings.recentProjects)
+        fixture.store.set(cell.size, for: AppSettings.uiTextSize)
+        let picker = ProjectPickerViewModel(
+            store: fixture.store, picker: FakeFolderPicker(), validator: FakeFolderValidator(directories: Set(recents)),
+            appName: "Kite", logger: WorkspaceFixture.logger, restoresOpenProjects: false,
+            version: AppVersion(version: "0.6", build: "27")
+        )
+        await picker.refreshAvailability()
+        let settings = AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier())
+        let size = NSSize(
+            width: Layout.welcomeWindowWidth.base * cell.size.scale.factor,
+            height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight.base) * cell.size.scale.factor
+        )
+        let view = WelcomeView(viewModel: picker, showsDropRing: false)
+            .ignoresSafeArea()
+            .frame(width: size.width, height: size.height)
+            .windowChrome(.welcome, title: picker.windowTitle)
+            .appTheme(settings)
+            .environment(\.locale, Locale(identifier: cell.language))
+            .environment(\.projectIcons, icons)
+        return SnapshotRenderer.window(with: view, appearance: cell.appearance.appearance, size: size)
+    }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func switcherWithIcons() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())

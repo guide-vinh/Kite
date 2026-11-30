@@ -11,8 +11,8 @@ enum ProjectRailAccessibility {
         for item: ProjectRailItem,
         isCurrent: Bool,
         worktree: ProjectRailEntry.Worktree? = nil,
-        bundle: Bundle = .main,
-        locale: Locale = .current
+        bundle: Bundle,
+        locale: Locale
     ) -> String {
         let text = { (key: String.LocalizationValue) in
             String(localized: key, table: table, bundle: bundle, locale: locale)
@@ -27,7 +27,7 @@ enum ProjectRailAccessibility {
                 table: table, bundle: bundle, locale: locale
             ))
         }
-        if let branch = item.branch {
+        if let branch = item.branch(bundle: bundle, locale: locale) {
             parts.append(String(
                 localized: "projectRail.accessibility.branch", defaultValue: "branch \(branch)",
                 table: table, bundle: bundle, locale: locale
@@ -53,7 +53,7 @@ enum ProjectRailAccessibility {
     }
 
     /// "12 uncommitted changes" / "1 uncommitted change" (catalog plural variations).
-    static func changes(_ count: Int, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    static func changes(_ count: Int, bundle: Bundle, locale: Locale) -> String {
         String(
             localized: "projectRail.status.changes", defaultValue: "\(count) uncommitted changes",
             table: table, bundle: bundle, locale: locale
@@ -63,13 +63,13 @@ enum ProjectRailAccessibility {
     /// The popover's status lines: changes (only in a repository), terminal, and Claude when it runs.
     static func popoverLines(
         for item: ProjectRailItem,
-        bundle: Bundle = .main,
-        locale: Locale = .current
+        bundle: Bundle,
+        locale: Locale
     ) -> [ProjectRailStatusLine] {
         var lines: [ProjectRailStatusLine] = []
         if item.isDirty {
             lines.append(.init(kind: .changes, text: changes(item.changedFileCount, bundle: bundle, locale: locale)))
-        } else if item.branch != nil {
+        } else if item.head != nil {
             lines.append(.init(kind: .noChanges, text: String(
                 localized: "projectRail.popover.noChanges", table: table, bundle: bundle, locale: locale
             )))
@@ -90,14 +90,14 @@ enum ProjectRailAccessibility {
     }
 
     /// "Claude running" / "Codex running" (step 50 A2): the popover line and the row glyph's tooltip.
-    static func agentRunning(_ agent: TerminalAgentKind?, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    static func agentRunning(_ agent: TerminalAgentKind?, bundle: Bundle, locale: Locale) -> String {
         let key: String.LocalizationValue = agent == .codex
             ? "projectRail.popover.codexRunning" : "projectRail.popover.claudeRunning"
         return String(localized: key, table: table, bundle: bundle, locale: locale)
     }
 
     /// "A terminal needs you" while a tab needs the user (step 50 A3), else "Terminal bell rang".
-    static func attention(of item: ProjectRailItem, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    static func attention(of item: ProjectRailItem, bundle: Bundle, locale: Locale) -> String {
         let key: String.LocalizationValue = item.needsAttention ? "projectRail.help.needsYou" : "projectRail.help.bell"
         return String(localized: key, table: table, bundle: bundle, locale: locale)
     }

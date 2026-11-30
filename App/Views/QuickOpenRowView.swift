@@ -12,6 +12,7 @@ struct QuickOpenRowView: View {
     @State private var isFolderTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
@@ -39,7 +40,9 @@ struct QuickOpenRowView: View {
             row, isNameTruncated: isNameTruncated, isFolderTruncated: isFolderTruncated
         ) ?? ""))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: SearchText.quickOpenRowLabel(row)))
+        .accessibilityLabel(Text(verbatim: SearchText.quickOpenRowLabel(
+            row, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        )))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 

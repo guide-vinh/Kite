@@ -22,7 +22,7 @@ enum ProjectRailGlyph: Sendable, Equatable, CaseIterable {
     }
 
     /// What the glyph means for `item` ("12 uncommitted changes", "Terminal bell rang").
-    func help(for item: ProjectRailItem, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    func help(for item: ProjectRailItem, bundle: Bundle, locale: Locale) -> String {
         switch self {
         case .dirty:
             ProjectRailAccessibility.changes(item.changedFileCount, bundle: bundle, locale: locale)

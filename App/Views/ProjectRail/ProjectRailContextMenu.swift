@@ -13,6 +13,7 @@ struct ProjectRailContextMenu: View {
     /// The rail as drawn (`ProjectRailGroupMove.groups(of:)`): a group moves as one.
     let groups: [[URL]]
     @Environment(\.worktreeActions) private var worktrees
+    @Environment(\.locale) private var locale
 
     private var moves: [ProjectRailMoveItem] {
         viewModel.moveItems(for: item.url, in: groups)
@@ -23,7 +24,8 @@ struct ProjectRailContextMenu: View {
             viewModel.switchTo(item.url, from: current)
         } label: {
             Text(String(
-                localized: "projectRail.menu.switchTo", defaultValue: "Switch to \(item.name)", table: Self.table
+                localized: "projectRail.menu.switchTo", defaultValue: "Switch to \(item.name)", table: Self.table,
+                bundle: LocalizedBundle.bundle(for: locale), locale: locale
             ))
         }
         .disabled(item.url == current)

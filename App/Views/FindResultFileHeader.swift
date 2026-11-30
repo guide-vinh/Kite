@@ -8,6 +8,7 @@ struct FindResultFileHeader: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
@@ -36,7 +37,9 @@ struct FindResultFileHeader: View {
         .frame(height: typography.findFileRowHeight)
         .help(Text(verbatim: group.relativePath))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: SearchText.fileLabel(path: group.relativePath, count: group.matches.count)))
+        .accessibilityLabel(Text(verbatim: SearchText.fileLabel(
+            path: group.relativePath, count: group.matches.count, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        )))
         .accessibilityAddTraits(.isHeader)
     }
 }

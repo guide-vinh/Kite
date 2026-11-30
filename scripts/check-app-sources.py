@@ -9,6 +9,11 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
                        Swift source names `deleteUntrackedFilesDestructively` or `"clean"` (`git clean`).
   VietnameseWording    ADR 2026-11-27 vi-uses-thu-muc-not-folder: no Vietnamese value of a String Catalog under App/
                        or Packages/ (outside .build/) says "folder", in any case, plural and device variations included.
+  ViewLocale           VIRAIL (after ERRLOC/VIGIT): a view words its text in its SwiftUI locale, not the process's
+                       language. Under App/Views/, a `String(localized:)` call must pass `bundle:`, and a call to a
+                       `Type.function(` declared outside App/Views/ whose every overload defaults
+                       `bundle: Bundle = .main` must pass `bundle:` (the view's `LocalizedBundle.bundle(for: locale)`).
+                       A deliberate process-language read sits right under a `// process-language: <reason>` line.
 Each guard also fails when it read too little to mean anything (the "must really read" checks).
 
 Usage: python3 -I scripts/check-app-sources.py [<repository root>]   (default: the checkout this script is in)
@@ -17,6 +22,7 @@ Prints one line per issue. Exit status: 0 clean, 1 on any issue, 2 when App/ or 
 
 import json
 import os
+import re
 import sys
 
 MIN_SOURCES = 100
@@ -25,6 +31,14 @@ MIN_VIETNAMESE_VALUES = 100
 CURSOR_FORBIDDEN = ("NSCursor.pop", ".push()")
 GIT_FORBIDDEN = ("deleteUntrackedFilesDestructively", '"clean"')
 FORBIDDEN_WORD = "folder"
+MIN_LOCALIZED_FUNCTIONS = 50
+VIEWS = os.path.join("App", "Views")
+EXEMPT = "// process-language: "
+DEFAULT_BUNDLE = re.compile(r"bundle:\s*Bundle\s*=\s*\.main\b")
+TYPE_DECLARATION = re.compile(
+    r"^\s*(?:(?:private|fileprivate|public|internal|final)\s+)*(?:enum|struct|class|extension)\s+(\w+)", re.M
+)
+STATIC_FUNCTION = re.compile(r"\bstatic\s+func\s+(\w+)\s*\(")
 VIETNAMESE = "vi"
 
 
@@ -93,6 +107,65 @@ def wording_guard(root):
     return issues
 
 
+def call_end(text, start):
+    """The index after the parenthesis that closes the one before `start`."""
+    depth, index = 1, start
+    while depth and index < len(text):
+        depth += {"(": 1, ")": -1}.get(text[index], 0)
+        index += 1
+    return index
+
+
+def localized_functions(sources):
+    """`Type.function` pairs declared outside App/Views/ whose every overload defaults `bundle:` to `.main`."""
+    overloads = {}
+    for path in sources:
+        if f"{os.sep}{VIEWS}{os.sep}" in path:
+            continue
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        types = [(match.start(), match.group(1)) for match in TYPE_DECLARATION.finditer(text)]
+        for match in STATIC_FUNCTION.finditer(text):
+            owners = [name for start, name in types if start < match.start()]
+            if owners:
+                signature = text[match.start():call_end(text, match.end())]
+                key = f"{owners[-1]}.{match.group(1)}"
+                overloads.setdefault(key, []).append(bool(DEFAULT_BUNDLE.search(signature)))
+    return {key for key, defaults in overloads.items() if all(defaults)}
+
+
+def unbundled_calls(text, pattern):
+    """Line numbers of the calls matching `pattern` that pass no `bundle:` and are not marked process-language."""
+    lines = text.split("\n")
+    found = []
+    for match in re.finditer(pattern, text):
+        line = text.count("\n", 0, match.start())
+        if "bundle:" in text[match.start():call_end(text, match.end())]:
+            continue
+        if line > 0 and EXEMPT in lines[line - 1]:
+            continue
+        found.append(line + 1)
+    return found
+
+
+def view_locale_guard(root, sources):
+    name = "ViewLocale"
+    functions = localized_functions(sources)
+    issues = []
+    if len(functions) <= MIN_LOCALIZED_FUNCTIONS:
+        issues.append(f"{name}: the guard must really read the localized functions ({len(functions)} found)")
+    views = [path for path in sources if f"{os.sep}{VIEWS}{os.sep}" in path]
+    calls = r"\bString\(\s*localized:"
+    if functions:
+        calls += r"|\b(?:" + "|".join(re.escape(key) for key in sorted(functions)) + r")\("
+    for path in views:
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        for line in unbundled_calls(text, calls):
+            issues.append(f"{name}: {os.path.relpath(path, root)}:{line} resolves text without the view's bundle")
+    return issues
+
+
 def main(arguments):
     default_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     root = os.path.abspath(arguments[0] if arguments else default_root)
@@ -104,6 +177,7 @@ def main(arguments):
     issues = source_guard("CursorStackGuard", sources, CURSOR_FORBIDDEN)
     issues += source_guard("GitChangesGuard", sources, GIT_FORBIDDEN)
     issues += wording_guard(root)
+    issues += view_locale_guard(root, sources)
     for issue in issues:
         print(issue)
     if issues:

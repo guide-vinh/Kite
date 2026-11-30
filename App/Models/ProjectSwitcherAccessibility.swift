@@ -6,7 +6,7 @@ enum ProjectSwitcherAccessibility {
     private static let railTable = "ProjectRail"
 
     /// An open row's name; "«name», recent project, «~path»" or "«name», folder not found, «~path»" for the others.
-    static func label(for row: ProjectSwitcherRow, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    static func label(for row: ProjectSwitcherRow, bundle: Bundle, locale: Locale) -> String {
         let (name, path) = (row.name, row.path)
         switch row.kind {
         case .open, .current:
@@ -26,8 +26,8 @@ enum ProjectSwitcherAccessibility {
     static func value(
         for row: ProjectSwitcherRow,
         shortcut: String?,
-        bundle: Bundle = .main,
-        locale: Locale = .current
+        bundle: Bundle,
+        locale: Locale
     ) -> String {
         guard let item = row.openItem else {
             return ""
@@ -42,7 +42,7 @@ enum ProjectSwitcherAccessibility {
     }
 
     /// "Switches to this project", "Current project", "Opens this project"; nothing on a missing row.
-    static func hint(for row: ProjectSwitcherRow, bundle: Bundle = .main, locale: Locale = .current) -> String {
+    static func hint(for row: ProjectSwitcherRow, bundle: Bundle, locale: Locale) -> String {
         switch row.kind {
         case .open:
             String(localized: "projectRail.tile.hint", table: railTable, bundle: bundle, locale: locale)
