@@ -25,7 +25,7 @@ public enum TerminalEngine: String, Sendable, Equatable, CaseIterable {
         "\"\(appValue)\""
     }
 
-    /// Settings > Shell > "Kite terminal (beta)" is on for this engine.
+    /// Settings > Shell > "Kite terminal" is on for this engine.
     public var isKite: Bool {
         self == .kite
     }
