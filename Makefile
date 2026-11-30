@@ -95,7 +95,7 @@ build: $(PIN_PREREQ)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -457,6 +457,13 @@ test-decisions:
 .PHONY: test-error-locale
 test-error-locale:
 	scripts/test-check-error-locale.sh
+
+# Source guards that read the repository (cursor stack, no permanent delete, Vietnamese "folder"): run here under the
+# terminal, never in the hosted test bundle, whose host must not read a checkout in ~/Documents (ADR 2026-11-30
+# test-host-outside-documents). Self-test (sabotaged copies) plus the real tree. Part of `make test`.
+.PHONY: test-app-sources
+test-app-sources:
+	scripts/test-check-app-sources.sh
 
 # TEMB second guard: the TerminalEmbedDemo target depends on the TerminalUI product only (sabotaged copies must fail).
 # Part of `make test`.
