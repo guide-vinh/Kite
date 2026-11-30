@@ -12,4 +12,19 @@ public enum FileSystemLimits {
     public static let projectTaskManifestMaxBytes = 1024 * 1024
     /// Task detection looks for `Package.swift` at the project root and this many folder levels below it.
     public static let swiftPackageSearchDepth = 2
+
+    /// The project icon search looks for an `.xcassets` catalog in folders down to this many levels below the root
+    /// (`ios/Runner/Assets.xcassets`, `App/Resources/Assets.xcassets`: the catalog itself 3 levels down).
+    public static let projectIconCatalogSearchDepth = 3
+    /// The project icon search lists at most this many folders while looking for a catalog or an `.icns`, so a huge
+    /// tree costs no more than a small one.
+    public static let projectIconMaxFoldersListed = 256
+    /// A catalog's `Contents.json` larger than this many bytes is not read (a real one is about 1–5 KiB).
+    public static let projectIconContentsMaxBytes = 64 * 1024
+    /// Icons are decoded at this many times the requested pixel size before their transparent margins are trimmed,
+    /// so a macOS icon (its squircle inset by about a tenth) still fills the requested size after trimming.
+    public static let projectIconDecodeHeadroom = 2
+    /// Pixels at least this opaque (0–255) count as the icon when its transparent margins are trimmed; fainter ones
+    /// (a macOS icon's drop shadow) are trimmed away.
+    public static let projectIconTrimAlphaThreshold: UInt8 = 128
 }
