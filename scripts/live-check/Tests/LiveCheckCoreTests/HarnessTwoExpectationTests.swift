@@ -104,7 +104,12 @@ struct HarnessTwoExpectationTests {
         )
         #expect(layout.isMaximized)
         let bottom = CGRect(x: 306, y: 560, width: 976, height: 255)
-        #expect(!MaximizedLayout(terminal: bottom, window: window, railShown: true, railToggleShown: false,
-                                 railFrame: rail).isMaximized)
+        #expect(!MaximizedLayout(
+            terminal: bottom,
+            window: window,
+            railShown: true,
+            railToggleShown: false,
+            railFrame: rail
+        ).isMaximized)
     }
 }

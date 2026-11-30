@@ -61,7 +61,9 @@ struct ProjectSlotAccessibilityHostedTests {
         let window = SnapshotRenderer.window(
             with: LateAccessibilityRoot(assistive: assistive) { view }, appearance: .aqua
         )
-        #expect(await Poll.until { window.title.contains(harbor.lastPathComponent) && slotHosts(in: window).count == 1 })
+        #expect(await Poll.until {
+            window.title.contains(harbor.lastPathComponent) && slotHosts(in: window).count == 1
+        })
         #expect(exposedRails(in: window).isEmpty, "accessibility is still off: no rail yet")
 
         assistive.isOn = true
