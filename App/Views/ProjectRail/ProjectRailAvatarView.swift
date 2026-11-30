@@ -24,8 +24,8 @@ struct ProjectRailAvatarView: View {
     var body: some View {
         let shape = ProjectRailAvatarShape(cutouts: cutouts, cornerRadius: cornerRadius)
         Group {
-            if let icon = projectURL.flatMap({ icons?.icon(for: $0) }) {
-                iconFace(icon, in: shape)
+            if let projectURL, let icons, let icon = icons.icon(for: projectURL) {
+                iconFace(icon, fit: icons.fit(for: projectURL), in: shape)
             } else {
                 initialsFace(in: shape)
             }
@@ -61,14 +61,18 @@ struct ProjectRailAvatarView: View {
             }
     }
 
-    private func iconFace(_ icon: CGImage, in shape: ProjectRailAvatarShape) -> some View {
-        shape
+    /// The icon on the plate: filling the avatar when opaque, inset by `Layout.projectIconTransparentInset` when it
+    /// has transparency (`ProjectIconFit`), clipped to the avatar's shape (its badges' cut-outs included) either way.
+    private func iconFace(_ icon: CGImage, fit: ProjectIconFit, in shape: ProjectRailAvatarShape) -> some View {
+        let inset = fit == .inset ? size * Layout.projectIconTransparentInset : 0
+        return shape
             .fill(palette.projectIconPlate)
             .overlay {
                 Image(decorative: icon, scale: 1)
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
+                    .padding(inset)
                     .frame(width: size, height: size)
                     .clipShape(shape)
             }

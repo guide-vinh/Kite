@@ -24,6 +24,9 @@ extension Layout {
     static let projectRailInitialsSize: CGFloat = 13
     /// How far wide initials (e.g. "WW", emoji) may shrink to stay inside a smaller avatar.
     static let projectRailInitialsMinimumScale: CGFloat = 0.7
+    /// A project icon with transparency (`ProjectIconFit.inset`) keeps this share of the avatar's side free on each
+    /// side, on the white plate (4 pt of the rail's 32 pt avatar), so the corners do not cut it.
+    static let projectIconTransparentInset: CGFloat = 0.125
     /// The hover / active plate's side.
     static let projectRailPlateSize: ScalableLength = 40
     /// Width of the focus ring drawn on the plate.

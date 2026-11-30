@@ -16,6 +16,14 @@ struct ProjectIconStoreTests {
         return FakeProjectIconProvider(icons: [lantern: icon].compactMapValues { $0 }, changes: changes)
     }
 
+    /// The fit is measured once when the icon arrives (VIRAIL): the fake's opaque square fills its avatar.
+    @Test func anArrivedIconCarriesItsFit() async {
+        let store = ProjectIconStore(provider: provider(), isEnabled: true)
+        await store.load(lantern)
+        #expect(store.fit(for: lantern) == .fill)
+        #expect(store.fit(for: harbor) == .inset)
+    }
+
     @Test func loadsOnceAndRemembersAFolderWithoutAnIcon() async {
         let provider = provider()
         let store = ProjectIconStore(provider: provider, isEnabled: true)

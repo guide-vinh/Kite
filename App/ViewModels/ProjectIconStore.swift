@@ -20,7 +20,13 @@ final class ProjectIconStore {
     /// Bumped when an icon arrives or goes, so avatars re-read `icon(for:)`.
     private(set) var revision = 0
 
-    @ObservationIgnored private var cache: LRUCache<URL, ProjectIcon?>
+    /// An icon with how it sits in its avatar (`ProjectIconFit`), measured once when it arrives.
+    private struct Fitted: Equatable {
+        let icon: ProjectIcon
+        let fit: ProjectIconFit
+    }
+
+    @ObservationIgnored private var cache: LRUCache<URL, Fitted?>
     @ObservationIgnored private var lookups: [URL: Task<Void, Never>] = [:]
     @ObservationIgnored private var debounced: [URL: Task<Void, Never>] = [:]
     @ObservationIgnored private let provider: any ProjectIconProviding
@@ -50,7 +56,12 @@ final class ProjectIconStore {
         guard isEnabled else {
             return nil
         }
-        return cache.peek(url)??.image
+        return cache.peek(url)??.icon.image
+    }
+
+    /// How the icon of `url` sits in its avatar: filling it (opaque) or inset on the plate (with transparency).
+    func fit(for url: URL) -> ProjectIconFit {
+        cache.peek(url)??.fit ?? .inset
     }
 
     /// Whether the icon of `url` is being looked up right now.
@@ -132,8 +143,9 @@ final class ProjectIconStore {
     }
 
     private func store(_ icon: ProjectIcon?, for url: URL) {
-        let changed = cache.peek(url) != .some(icon)
-        cache.insert(icon, for: url)
+        let fitted = icon.map { Fitted(icon: $0, fit: ProjectIconFit.of($0.image)) }
+        let changed = cache.peek(url) != .some(fitted)
+        cache.insert(fitted, for: url)
         if changed {
             revision += 1
         }
