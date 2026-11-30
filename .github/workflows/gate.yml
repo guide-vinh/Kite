@@ -17,8 +17,11 @@ on:
 permissions:
   contents: read
 
+# One group per gated ref (ADR 2026-11-30-gate-runs-queue-per-branch): runs of different gate/* branches queue on the
+# single self-hosted runner instead of replacing each other; a newer pending run of the SAME ref still replaces that
+# ref's older pending run (GitHub keeps one pending run per group). A running gate is never cancelled.
 concurrency:
-  group: gate
+  group: gate-${{ inputs.ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
