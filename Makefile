@@ -10,7 +10,9 @@ PROJECT        := Kite.xcodeproj
 SCHEME         := Kite
 CONFIGURATION  := Debug
 BUILD_DIR      := build
-DERIVED_DATA   := $(BUILD_DIR)/DerivedData
+# Outside the checkout, so the test host never reads a privacy-protected folder (~/Documents) when the checkout is in
+# one (ADR 2026-11-30 test-host-outside-documents; scripts/derived-data-path.sh). `make clean` removes it.
+DERIVED_DATA   := $(shell scripts/derived-data-path.sh)
 SOURCE_PKGS    := $(BUILD_DIR)/SourcePackages
 LOCKFILE       := Packages/TerminalKit/Package.resolved
 APP_LOCKFILE   := scripts/app-package-pins.resolved
@@ -579,5 +581,6 @@ audit:
 		|| echo "audit: tag $(SPARKLE_VERSION) = $(SPARKLE_REV); OSV: no known vulnerabilities"
 
 clean:
-	rm -rf $(BUILD_DIR) $(PROJECT)
+	@test -n "$(DERIVED_DATA)" || { echo "clean: scripts/derived-data-path.sh printed nothing"; exit 1; }
+	rm -rf $(BUILD_DIR) $(PROJECT) "$(DERIVED_DATA)"
 	@for pkg in $(PACKAGES); do rm -rf Packages/$$pkg/.build; done

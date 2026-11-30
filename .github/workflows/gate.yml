@@ -146,7 +146,8 @@ jobs:
 
       - name: Clean build state
         shell: bash
-        run: rm -rf build/DerivedData Packages/*/.build
+        # DerivedData lives outside the checkout (scripts/derived-data-path.sh); build/DerivedData is the old place.
+        run: rm -rf "$(scripts/derived-data-path.sh)" build/DerivedData Packages/*/.build
 
       - name: Gate (scripts/gate.sh, blocking make generate build test)
         shell: bash

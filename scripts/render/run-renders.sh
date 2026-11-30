@@ -27,6 +27,8 @@ lock=${KITE_HEAVY_LOCK:-}
 read -r -a xcodebuild <<< "${KITE_RENDER_XCODEBUILD:-xcodebuild}"
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
+# The same DerivedData as `make test` (outside the checkout, ADR 2026-11-30 test-host-outside-documents).
+derived_data=$("$repo_root/scripts/derived-data-path.sh")
 mkdir -p "$out_dir"
 out_dir=$(cd "$out_dir" && pwd -P)
 log_dir="$out_dir.logs"
@@ -66,7 +68,7 @@ run_batch() { # <number> <suite>...
     start=$(date +%s)
     status=0
     (cd "$repo_root" && env "${environment[@]}" "${xcodebuild[@]}" -project Kite.xcodeproj -scheme Kite \
-        -configuration Debug -destination 'platform=macOS' -derivedDataPath build/DerivedData \
+        -configuration Debug -destination 'platform=macOS' -derivedDataPath "$derived_data" \
         -clonedSourcePackagesDirPath build/SourcePackages -disableAutomaticPackageResolution \
         -skipPackagePluginValidation test "${only[@]}") > "$log" 2>&1 || status=$?
     seconds=$(($(date +%s) - start))
