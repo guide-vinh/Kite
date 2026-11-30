@@ -10,7 +10,9 @@ PROJECT        := Kite.xcodeproj
 SCHEME         := Kite
 CONFIGURATION  := Debug
 BUILD_DIR      := build
-DERIVED_DATA   := $(BUILD_DIR)/DerivedData
+# Outside the checkout, so the test host never reads a privacy-protected folder (~/Documents) when the checkout is in
+# one (ADR 2026-11-30 test-host-outside-documents; scripts/derived-data-path.sh). `make clean` removes it.
+DERIVED_DATA   := $(shell scripts/derived-data-path.sh)
 SOURCE_PKGS    := $(BUILD_DIR)/SourcePackages
 LOCKFILE       := Packages/TerminalKit/Package.resolved
 APP_LOCKFILE   := scripts/app-package-pins.resolved
@@ -93,7 +95,7 @@ build: $(PIN_PREREQ)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -456,6 +458,13 @@ test-decisions:
 test-error-locale:
 	scripts/test-check-error-locale.sh
 
+# Source guards that read the repository (cursor stack, no permanent delete, Vietnamese "folder"): run here under the
+# terminal, never in the hosted test bundle, whose host must not read a checkout in ~/Documents (ADR 2026-11-30
+# test-host-outside-documents). Self-test (sabotaged copies) plus the real tree. Part of `make test`.
+.PHONY: test-app-sources
+test-app-sources:
+	scripts/test-check-app-sources.sh
+
 # TEMB second guard: the TerminalEmbedDemo target depends on the TerminalUI product only (sabotaged copies must fail).
 # Part of `make test`.
 .PHONY: test-demo-scripts
@@ -579,5 +588,6 @@ audit:
 		|| echo "audit: tag $(SPARKLE_VERSION) = $(SPARKLE_REV); OSV: no known vulnerabilities"
 
 clean:
-	rm -rf $(BUILD_DIR) $(PROJECT)
+	@test -n "$(DERIVED_DATA)" || { echo "clean: scripts/derived-data-path.sh printed nothing"; exit 1; }
+	rm -rf $(BUILD_DIR) $(PROJECT) "$(DERIVED_DATA)"
 	@for pkg in $(PACKAGES); do rm -rf Packages/$$pkg/.build; done
