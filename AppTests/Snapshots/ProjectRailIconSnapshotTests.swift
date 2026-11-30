@@ -112,7 +112,8 @@ struct ProjectRailIconSnapshotTests {
         for cell in Self.cells() {
             let window = await Self.welcome(cell: cell, icons: icons)
             try await SnapshotRenderer.render(
-                window, name: "railicon-recents-\(cell.size.rawValue)-\(cell.language)", appearance: cell.appearance.name,
+                window, name: "railicon-recents-\(cell.size.rawValue)-\(cell.language)",
+                appearance: cell.appearance.name,
                 in: directory
             )
             window.close()

@@ -133,7 +133,8 @@ struct ExtraLargeTextLayoutTests {
     }
 
     /// An expanded rail row at Extra Large: with all three status glyphs on the name's line, a dirty project's
-    /// Vietnamese second line ("main · 12 …") fits whole beside the avatar, and the name over the second line fits the row height.
+    /// Vietnamese second line ("main · 12 …") fits whole beside the avatar, and the name over the second line fits the
+    /// row height.
     @Test func expandedRailRowFits() throws {
         let item = ProjectRailItem(
             url: URL(filePath: "/Developer/maple-web", directoryHint: .isDirectory),

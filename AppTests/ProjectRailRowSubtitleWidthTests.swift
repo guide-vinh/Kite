@@ -25,10 +25,16 @@ struct ProjectRailRowSubtitleWidthTests {
 
     /// The frames (window coordinates) of the row's texts, by their full text.
     private static func textFrames(of item: ProjectRailItem, scale: UIScale) -> [String: CGRect] {
-        let row = ProjectRailRowContent(item: item, isCurrent: true, isHovered: false, isPressed: false, isFocused: false)
-            .environment(\.uiScale, scale)
-            .environment(\.locale, Locale(identifier: "en"))
-            .environment(\.palette, Palette(theme: .kiteSky))
+        let row = ProjectRailRowContent(
+            item: item,
+            isCurrent: true,
+            isHovered: false,
+            isPressed: false,
+            isFocused: false
+        )
+        .environment(\.uiScale, scale)
+        .environment(\.locale, Locale(identifier: "en"))
+        .environment(\.palette, Palette(theme: .kiteSky))
         let host = NSHostingView(rootView: row)
         let size = host.fittingSize
         let window = NSWindow(
@@ -57,7 +63,8 @@ struct ProjectRailRowSubtitleWidthTests {
         #expect(abs(busyDetail.width - plainDetail.width) <= character, "\(busyDetail.width) vs \(plainDetail.width)")
         #expect(abs(busyDetail.minX - plainDetail.minX) < 1)
         // Nothing runs past the plate's trailing padding, and the name stops before the glyphs.
-        let plateEnd = (scale.length(Layout.projectRailExpandedWidth) + scale.length(Layout.projectRailRowPlateWidth)) / 2
+        let rowWidth = scale.length(Layout.projectRailExpandedWidth)
+        let plateEnd = (rowWidth + scale.length(Layout.projectRailRowPlateWidth)) / 2
         let textEnd = plateEnd - scale.length(Layout.projectRailRowTrailingPadding)
         #expect(busyDetail.maxX <= textEnd + 1)
         let name = try #require(busy[Self.longName])
