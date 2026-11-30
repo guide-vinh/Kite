@@ -33,4 +33,8 @@ public extension Limits {
     static let dividerDragSteps = 12
     /// ROWL: ⇧⌘G sent to the open panel at most this many times before the Go to field counts as not found.
     static let goToSends = 3
+    /// HARNESS2: room for processes started between counting and listing them (`OpenPanelServiceLocator`).
+    static let processListSlack = 64
+    /// `proc_pidpath` wants a buffer of `PROC_PIDPATHINFO_MAXSIZE` (4 × `MAXPATHLEN`).
+    static let pidPathBufferFactor = 4
 }

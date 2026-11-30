@@ -41,4 +41,18 @@ struct LabelCatalogTests {
         let format = try #require(try Self.english("branchAccessory.accessibility.branch", table: "Workspace"))
         #expect(format.replacingOccurrences(of: "%@", with: "main") == EditorBranchLabel.spokenBranch("main"))
     }
+
+    /// HARNESS2: the engine switch's tab, the attention marks and the rail toggle (G, H, I, M, N, O).
+    @Test func harnessTwoLabels() throws {
+        #expect(try Self.english("settings.tab.shell", table: "Settings") == TerminalLabels.shellTab)
+        #expect(try Self.english("settings.terminal.engine.kite", table: "Settings") == TerminalLabels.kiteEngineSwitch)
+        #expect(try Self.english("terminal.tab.needsYou", table: "Terminal") == TerminalLabels.pillNeedsYou)
+        #expect(try Self.english("terminal.tab.bell", table: "Terminal") == TerminalLabels.pillBell)
+        #expect(try Self.english("projectRail.accessibility.needsYou", table: "ProjectRail") == V1Labels.needsYou)
+        #expect(try Self.english("projectRail.accessibility.bell", table: "ProjectRail") == V1Labels.bellRang)
+        #expect(try Self.english("projectRail.footer.expand", table: "ProjectRail") == V1Labels.expandRail)
+        #expect(try Self.english("projectRail.footer.collapse", table: "ProjectRail") == V1Labels.collapseRail)
+        let jump = try #require(try Self.english("terminal.bellJump.help", table: "Terminal"))
+        #expect(jump.replacingOccurrences(of: "%@", with: "ahead") == TerminalLabels.bellJump(project: "ahead"))
+    }
 }

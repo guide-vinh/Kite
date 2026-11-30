@@ -6,8 +6,9 @@ import LiveCheckCore
 /// Window-level driving: ⌘O through the copy's open panel (NSOpenPanel, in the copy's own process), window size by
 /// `AXSize`, full screen by ⌃⌘F, the terminal header's Maximize Terminal button.
 extension TerminalDriver {
-    /// ⌘O, then in the open panel: ⇧⌘G (Go to Folder), the folder's path as the field's `AXValue`, Return, and the
-    /// panel's "Open" button (AXPress; with no file chosen it opens the folder shown). Waits until the folder is shown.
+    /// ⌘O, then in the open panel: ⇧⌘G (Go to Folder; to the copy, then to the copy's panel service, `OpenPanelGoTo`),
+    /// the folder's path as the field's `AXValue`, Return (to the field's process), and the panel's "Open" button
+    /// (AXPress; with no file chosen it opens the folder shown). Waits until the folder is shown.
     func openWithPanel(_ relative: String) async throws {
         try await context.gate.send(KeyStroke(.o, [.command]))
         let panel = try await waitForPanel()
@@ -15,7 +16,7 @@ extension TerminalDriver {
         let field = try await goTo.field(in: panel)
         try context.gate.setValue(context.fixture(relative).path, on: field)
         try await Waiter.pause(Timing.settleAfterInput)
-        try await context.gate.send(KeyStroke(.returnKey))
+        try await goTo.pressReturn(in: field)
         try await Waiter.pause(Timing.settleAfterInput)
         guard let open = AXSearch.first(
             AXQuery(role: kAXButtonRole, title: TerminalLabels.openPanelPrompt),
@@ -56,13 +57,38 @@ extension TerminalDriver {
         try await Waiter.pause(Timing.settleAfterInput)
     }
 
-    /// ⌃⌘F and a wait until the window reports full screen `on`, then a settle pause.
-    func toggleFullScreen(_ window: AXElement, to on: Bool) async throws {
+    /// ⌃⌘F and a wait until the window reports full screen `on`, then a settle pause. HARNESS2: on this macOS ⌃⌘F
+    /// posted to the copy did not enter full screen (twice, `20261130-1207`, `-1210`); then the window's full screen
+    /// is set the way its green button does (`AXFullScreen`), logged with the copy's full-screen menu item and its
+    /// key, so the row still proves maximize and full screen together. Returns how it went in.
+    @discardableResult
+    func toggleFullScreen(_ window: AXElement, to on: Bool) async throws -> String {
         try await context.gate.send(KeyStroke(.f, [.control, .command]))
+        if try await Waiter.until(timeout: Timing.fullScreenWait, { TerminalAX.isFullScreen(window) == on }) {
+            try await Waiter.pause(Timing.fullScreenSettle)
+            return "⌃⌘F"
+        }
+        context.log("⌃⌘F did not \(on ? "enter" : "leave") full screen; \(fullScreenMenuReadout()); "
+            + "setting AXFullScreen (the green button's action)")
+        try context.gate.setAttribute("AXFullScreen", to: on ? kCFBooleanTrue : kCFBooleanFalse, on: window)
         guard try await Waiter.until(timeout: Timing.fullScreenWait, { TerminalAX.isFullScreen(window) == on }) else {
-            throw V1CheckError.timedOut("full screen \(on ? "entered" : "left") after ⌃⌘F")
+            throw V1CheckError.timedOut("full screen \(on ? "entered" : "left") after ⌃⌘F and AXFullScreen")
         }
         try await Waiter.pause(Timing.fullScreenSettle)
+        return "AXFullScreen"
+    }
+
+    /// The copy's menu items about full screen with their key (`AXMenuItemCmdChar`, `AXMenuItemCmdModifiers`).
+    private func fullScreenMenuReadout() -> String {
+        guard let bar = app.menuBar else { return "no menu bar" }
+        let items = AXSearch.all(AXQuery(role: kAXMenuItemRole), under: bar)
+            .filter { ($0.title ?? "").localizedCaseInsensitiveContains("full screen") }
+        guard !items.isEmpty else { return "no full-screen menu item" }
+        return items.map { item in
+            let key = item.string(kAXMenuItemCmdCharAttribute) ?? "none"
+            let modifiers = (item.attribute(kAXMenuItemCmdModifiersAttribute) as? Int).map(String.init) ?? "?"
+            return "\"\(item.title ?? "")\" key \(key) modifiers \(modifiers)"
+        }.joined(separator: ", ")
     }
 
     func maximizeButton(in window: AXElement) throws -> AXElement {
@@ -72,20 +98,43 @@ extension TerminalDriver {
         return button
     }
 
-    /// Whether the terminal is maximized: the rail is gone and the terminal covers most of the window.
+    /// Whether the terminal is maximized (`MaximizedLayout`): it covers most of the window and the rail is kept
+    /// collapsed (no Expand / Collapse Rail button) or gone.
     func isMaximized(_ window: AXElement) -> Bool {
-        guard let terminal = workspace.terminal(in: window), let area = TerminalAX.frame(of: terminal),
-              let whole = TerminalAX.frame(of: window) else { return false }
-        return workspace.rail(in: window) == nil
-            && TerminalGeometry.covers(area, whole, fraction: Limits.maximizedCoverage)
+        maximizedLayout(of: window).isMaximized
+    }
+
+    /// The Accessibility readings `isMaximized` judges.
+    func maximizedLayout(of window: AXElement) -> MaximizedLayout {
+        let rail = workspace.rail(in: window)
+        let toggle = [V1Labels.expandRail, V1Labels.collapseRail].contains { label in
+            TerminalAX.button(label, under: rail ?? window) != nil
+        }
+        return MaximizedLayout(
+            terminal: workspace.terminal(in: window).flatMap(TerminalAX.frame(of:)),
+            window: TerminalAX.frame(of: window),
+            railShown: rail != nil,
+            railToggleShown: toggle,
+            railFrame: rail.flatMap(TerminalAX.frame(of:))
+        )
     }
 
     /// Presses Maximize Terminal (or Restore: the same button) and waits for the state `maximized`.
     func pressMaximize(in window: AXElement, expecting maximized: Bool) async throws {
         try context.gate.press(maximizeButton(in: window))
         guard try await Waiter.until(timeout: Timing.terminalUIWait, { isMaximized(window) == maximized }) else {
-            throw V1CheckError.timedOut("terminal \(maximized ? "maximized" : "restored") after the button")
+            throw V1CheckError.timedOut("terminal \(maximized ? "maximized" : "restored") after the button; saw "
+                + describeMaximized(window))
         }
+    }
+
+    /// The rail and frames `isMaximized` read, for messages.
+    func describeMaximized(_ window: AXElement) -> String {
+        let layout = maximizedLayout(of: window)
+        let terminal = layout.terminal.map(TerminalGeometry.describe) ?? "no terminal"
+        let whole = layout.window.map(TerminalGeometry.describe) ?? "no frame"
+        let screen = TerminalAX.isFullScreen(window) ? "full screen" : "not full screen"
+        return "\(layout.railSummary), terminal \(terminal) in window \(whole), \(screen)"
     }
 
     /// Cleanup: leaves full screen and restores a maximized terminal in the front window, if so.

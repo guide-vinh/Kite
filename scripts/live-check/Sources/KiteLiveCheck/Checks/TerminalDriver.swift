@@ -110,7 +110,9 @@ struct TerminalDriver {
     }
 
     /// Runs a check's steps, then always `cleanup` (which logs its own errors) and `finish()`, also when a step
-    /// throws (the error is then rethrown for the runner). Returns the verdict's outcome.
+    /// throws (the error is then rethrown for the runner). Returns the verdict's outcome. When a step throws or the
+    /// verdict failed, the front project window is captured first, while it still shows the failure
+    /// (`CheckContext.failureScreenshot`).
     func session(
         cleanup: () async -> Void = {},
         _ steps: (inout TerminalVerdict) async throws -> Void
@@ -119,13 +121,26 @@ struct TerminalDriver {
         do {
             try await steps(&verdict)
         } catch {
+            await captureFailure()
             await cleanup()
             await finish()
             throw error
         }
+        if verdict.hasFailed {
+            await captureFailure()
+        }
         await cleanup()
         await finish()
         return verdict.outcome
+    }
+
+    /// Screenshot of the front project window (by its title; the largest window when titles are not readable).
+    private func captureFailure() async {
+        let title = workspace.frontWindow?.title
+        let shot = await context.screenshot(windowTitle: title)
+        context.failureScreenshot = shot
+        context.log("failure screenshot of \(title.map { "\"\($0)\"" } ?? "the largest window"): "
+            + (shot.url?.lastPathComponent ?? shot.note ?? "none"))
     }
 
     /// Runs `body`, logging (not throwing) its error: for cleanup steps.

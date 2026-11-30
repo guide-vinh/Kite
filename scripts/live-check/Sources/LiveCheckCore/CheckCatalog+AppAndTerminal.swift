@@ -34,7 +34,7 @@ extension CheckCatalog {
         message shows in full, not cut.
         """),
         CheckDefinition(id: "G", title: "Vietnamese input, SwiftTerm terminal", expected: """
-        Settings > Terminal > turn off "Kite terminal (beta)", open a new tab. With OpenKey Telex type (no Enter): \
+        Settings > Shell > turn off "Kite terminal (beta)", open a new tab. With OpenKey Telex type (no Enter): \
         tieesng → tiếng, Vieejt → Việt, nguwowif → người, dduwowngf → đường, eej then Backspace → empty. Clear the \
         line, type "git push" very fast 10 times: right every time, never "git puâh".
         """, manualParts: [CheckCatalog.telexPart]),
@@ -42,8 +42,8 @@ extension CheckCatalog {
         Turn on "Kite terminal (beta)", open a new tab, and repeat exactly what check G does.
         """, manualParts: [CheckCatalog.telexPart]),
         CheckDefinition(id: "I", title: "Terminal bell", expected: """
-        Type: printf '\\a' → one soft flash, no sound. In a tab that is not selected: a bell mark; selecting the tab \
-        removes the mark.
+        Type: printf '\\a' → one soft flash, no sound. In a tab that is not selected: the "Needs you" mark; \
+        selecting the tab removes the mark.
         """, manualParts: [
             "no sound: whether the bell is silent can only be heard by a person",
             "the soft flash: its overlay is hidden from Accessibility",

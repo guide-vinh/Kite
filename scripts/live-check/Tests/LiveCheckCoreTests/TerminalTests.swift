@@ -117,8 +117,9 @@ struct TerminalTextTests {
     }
 
     @Test func pillBellAndNotice() {
-        #expect(TerminalText.pillHasBell(["Running, zsh, Bell rang", nil]))
-        #expect(!TerminalText.pillHasBell(["Running, zsh", nil]))
+        #expect(TerminalText.pillHasMark(["Running, zsh, Bell rang", nil]))
+        #expect(!TerminalText.pillNeedsYou(["Running, zsh, Bell rang", nil]))
+        #expect(!TerminalText.pillHasMark(["Running, zsh", nil]))
         let notice = "“kite-no-such-tool” was not found in your login shell. Install it, or change the command."
         #expect(TerminalText.noticeNames("kite-no-such-tool", in: ["Dismiss", notice]))
         #expect(!TerminalText.noticeNames("kite-no-such-tool", in: ["Checking for “kite-no-such-tool”…"]))

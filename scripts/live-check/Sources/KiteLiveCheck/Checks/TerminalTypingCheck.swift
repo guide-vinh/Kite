@@ -2,7 +2,7 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// G (SwiftTerm) and H (Kite terminal): in-sync; Settings > Terminal > "Kite terminal (beta)" switched off (G) or on
+/// G (SwiftTerm) and H (Kite terminal): in-sync; Settings > Shell > "Kite terminal (beta)" switched off (G) or on
 /// (H) by AXPress; "+" opens a new tab, whose engine is checked (H: a Kite terminal text area shows; G: none, the
 /// SwiftTerm view has no AX text). The terminal gets the focus (H: AXFocused; G: a PID-posted click in the panel),
 /// then `cat > fixtures/typed-<id>.txt` is typed, and once the file exists (the shell ran it) "git push" + Return is
@@ -50,12 +50,12 @@ struct TerminalTypingCheck: Check {
         })
     }
 
-    /// Switches "Kite terminal (beta)" to `on` in Settings > Terminal; returns its state before.
+    /// Switches "Kite terminal (beta)" to `on` in Settings > Shell; returns its state before.
     @discardableResult
     private func setEngine(_ on: Bool, _ driver: TerminalDriver) async throws -> Bool {
         let window = try await driver.openSettings()
         let query = AXQuery(role: kAXCheckBoxRole, label: TerminalLabels.kiteEngineSwitch)
-        _ = try await driver.showTab(TerminalLabels.terminalTab, in: window, ready: query)
+        _ = try await driver.showTab(TerminalLabels.shellTab, in: window, ready: query)
         let before = driver.switchIsOn(TerminalLabels.kiteEngineSwitch, in: window) ?? false
         try await driver.setSwitch(TerminalLabels.kiteEngineSwitch, on: on, in: window)
         try await driver.closeSettings()

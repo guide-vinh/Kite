@@ -1,9 +1,13 @@
+import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// I: in-sync (Kite engine). `printf '\a'` in the selected tab: that pill gets no bell mark (a tab in view is only
-/// flashed). Then `sleep 2; printf '\a'` in tab 1 and "+" at once: tab 2 is selected when the bell rings, so pill 1's
-/// combined label gets "Bell rang"; pressing pill 1 (AXPress, its default action) selects it and the mark goes.
+/// I: in-sync (Kite engine). `printf '\a'` in the selected tab: that pill gets no mark (a tab in view is only
+/// flashed). Then `sleep 2; printf '\a'` in that tab and "+" at once: the new tab is selected when the bell rings,
+/// so the bell's tab needs the user and its pill's combined label gets "Needs you". The bell's tab is the pill that
+/// was selected (`AXSelected`), not the first one: tabs of earlier checks can be restored (HARNESS2 run 1 had seven,
+/// the bell's the sixth) (step 50 A3, `terminal.tab.needsYou`; before it was
+/// "Bell rang"); pressing that pill (AXPress, its default action) selects it and every mark goes.
 /// The flash is not observable by AX (its overlay is hidden from Accessibility and lasts a moment); "no sound" is the
 /// catalog's manual part.
 struct TerminalBellCheck: Check {
@@ -23,26 +27,41 @@ struct TerminalBellCheck: Check {
             try await driver.workspace.run(Self.bellCommand)
             try await Waiter.pause(Timing.settleAfterInput)
             _ = await context.screenshot()
-            let selected = driver.pills(in: window).first
+            let pills = driver.pills(in: window)
+            let index = pills.firstIndex(where: Self.isSelected) ?? 0
+            let selected = pills.indices.contains(index) ? pills[index] : nil
+            verdict.note("the bell's tab is pill \(index + 1) of \(pills.count)")
             verdict.require(
-                selected.map { !TerminalText.pillHasBell(TerminalAX.ownTexts($0)) } == true,
+                selected.map { !TerminalText.pillHasMark(TerminalAX.ownTexts($0)) } == true,
                 "a bell in the tab in view leaves no mark",
                 seen: label(selected)
             )
             try await driver.workspace.run(Self.delayedBell(Timing.terminalBellDelayArgument))
             try await driver.newTab()
+            let bellPill = { () -> AXElement? in
+                let all = driver.pills(in: window)
+                return all.indices.contains(index) ? all[index] : nil
+            }
             let marked = try await Waiter.until(timeout: Timing.terminalBellWait) {
-                driver.pills(in: window).first.map { TerminalText.pillHasBell(TerminalAX.ownTexts($0)) } == true
+                bellPill().map { TerminalText.pillNeedsYou(TerminalAX.ownTexts($0)) } == true
             }
-            let first = driver.pills(in: window).first
-            verdict.require(marked, "a bell in the tab not selected marks its pill", seen: label(first))
-            guard let first else { return }
-            try context.gate.press(first)
+            verdict.require(
+                marked,
+                "a bell in the tab not selected marks its pill \"\(TerminalLabels.pillNeedsYou)\"",
+                seen: label(bellPill())
+            )
+            guard let marked = bellPill() else { return }
+            try context.gate.press(marked)
             let cleared = try await Waiter.until(timeout: Timing.terminalUIWait) {
-                driver.pills(in: window).first.map { !TerminalText.pillHasBell(TerminalAX.ownTexts($0)) } == true
+                bellPill().map { !TerminalText.pillHasMark(TerminalAX.ownTexts($0)) } == true
             }
-            verdict.require(cleared, "selecting the tab removes the mark", seen: label(driver.pills(in: window).first))
+            verdict.require(cleared, "selecting the tab removes the mark", seen: label(bellPill()))
         }
+    }
+
+    /// SwiftUI's selected trait reaches Accessibility as `AXSelected` (or value 1), as `T43Driver.isSelected` reads it.
+    static func isSelected(_ pill: AXElement) -> Bool {
+        pill.bool(kAXSelectedAttribute) == true || pill.valueText == "1"
     }
 
     private func label(_ pill: AXElement?) -> String {

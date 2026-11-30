@@ -5,10 +5,17 @@ import Foundation
 public enum V1Labels {
     /// `ProjectRail.xcstrings` `projectRail.label`: the rail group's label.
     public static let rail = "Projects"
+    /// `projectRail.footer.expand` / `projectRail.footer.collapse`: the rail footer's toggle, left out while a
+    /// maximized terminal keeps the rail collapsed (`ProjectRailFooterView`).
+    public static let expandRail = "Expand Rail"
+    public static let collapseRail = "Collapse Rail"
     /// `projectRail.accessibility.current`: first part of the current tile's value.
     public static let currentProject = "current project"
-    /// `projectRail.accessibility.bell`: part of a tile's value while its bell mark shows.
+    /// `projectRail.accessibility.bell`: part of a tile's value while its bell mark shows and no tab needs the user.
     public static let bellRang = "terminal bell rang"
+    /// `projectRail.accessibility.needsYou`: the same part while a tab of the project needs the user (step 50 A3,
+    /// `ProjectRailAccessibility.value`): what a bell in a project not shown raises.
+    public static let needsYou = "a terminal needs you"
     /// `projectRail.accessibility.claude`: part of a tile's value while Claude runs in its terminal.
     public static let claudeRunning = "Claude running"
     /// `projectRail.action.closeProject`: the tile's named Accessibility action.

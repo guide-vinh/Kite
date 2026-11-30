@@ -87,10 +87,11 @@ struct L2OpenPanelCheck: Check {
 
     /// ⇧⌘G, the file's path in the Go to field, Return, then the panel's Open (AXPress).
     private func choose(_ file: URL, in panel: AXElement, _ context: CheckContext) async throws {
-        let field = try await OpenPanelGoTo(context: context, name: "the open panel's Go to field").field(in: panel)
+        let goTo = OpenPanelGoTo(context: context, name: "the open panel's Go to field")
+        let field = try await goTo.field(in: panel)
         try context.gate.setValue(file.path, on: field)
         try await Waiter.pause(Timing.settleAfterInput)
-        try await context.gate.send(KeyStroke(.returnKey))
+        try await goTo.pressReturn(in: field)
         try await Waiter.pause(Timing.settleAfterInput)
         guard let open = AXSearch.first(AXQuery(role: kAXButtonRole, title: L2Labels.openFilePrompt), under: panel)
         else { throw V1CheckError.notFound("the open panel's \"\(L2Labels.openFilePrompt)\" button") }

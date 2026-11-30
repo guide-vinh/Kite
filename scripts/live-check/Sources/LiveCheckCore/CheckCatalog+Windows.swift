@@ -16,12 +16,14 @@ extension CheckCatalog {
         """, manualParts: ["the bell badge's place (top-left of the tile): drawn, not an AX property (screenshot)"]),
         CheckDefinition(id: "N", title: "Maximize the terminal", expected: """
         In in-sync press the Maximize button next to the sparkle button (or ⇧⌘' JetBrains / ⇧⌘↩ classic): only the \
-        terminal is left. Press again: the layout returns exactly as before. Then ⌃⌘F (full screen) → maximize → \
+        terminal is left, beside the rail drawn collapsed. Press again: the layout returns exactly as before. Then \
+        ⌃⌘F (full screen) → maximize → \
         restore → ⌃⌘F to leave; and maximize first, then ⌃⌘F: both ways only the terminal shows in full screen.
         """),
         CheckDefinition(id: "O", title: "Bell while maximized", expected: """
-        In ahead type: sleep 5; printf '\\a' and switch to in-sync at once and maximize the terminal: a bell button \
-        appears after the Restore button; pressing it shows ahead.
+        In ahead type: sleep 5; printf '\\a' and switch to in-sync at once and maximize the terminal: ahead's tile \
+        on the collapsed rail gets the needs-you mark (a window without a rail: a bell button after the Restore \
+        button); pressing it shows ahead.
         """),
         CheckDefinition(id: "P", title: "Zoom per pane", expected: """
         In in-sync open README.md. Click in the terminal, ⌘+ twice: only the terminal text grows. Click in the \
