@@ -2,12 +2,12 @@ import CoreGraphics
 import Foundation
 import LiveCheckCore
 
-/// N: in-sync (Kite engine). The header's Maximize Terminal button (AXPress): the rail is gone and the terminal
-/// covers most of the window; pressed again, every layout frame (window, rail, terminal, every split pane) is back
-/// within rounding. Then ⌃⌘F (full screen), ⇧⌘' (the default JetBrains key; Kite classic's ⇧⌘↩ is not pressed) to
-/// maximize and again to restore, ⌃⌘F to leave; and maximize first, then ⌃⌘F: maximized in full screen; ⌃⌘F, then
-/// restore. Both ways only the terminal shows (rail gone, terminal covering the full-screen window). Full screen
-/// is read from the window's `AXFullScreen`.
+/// N: in-sync (Kite engine). The header's Maximize Terminal button (AXPress): the rail is kept collapsed (no Expand /
+/// Collapse Rail button, `ProjectRailSidebar.forcesCollapsed`, 854a239f) and the terminal covers most of the window;
+/// pressed again, every layout frame (window, rail, terminal, every split pane) is back within rounding. Then ⌃⌘F
+/// (full screen), ⇧⌘' (the default JetBrains key; Kite classic's ⇧⌘↩ is not pressed) to maximize and again to
+/// restore, ⌃⌘F to leave; and maximize first, then ⌃⌘F: maximized in full screen; ⌃⌘F, then restore. Both ways
+/// only the terminal shows beside the collapsed rail (`MaximizedLayout`). Full screen is read from `AXFullScreen`.
 struct TerminalMaximizeCheck: Check {
     let id = "N"
     /// The default JetBrains keymap's Maximize Terminal key.
@@ -20,8 +20,7 @@ struct TerminalMaximizeCheck: Check {
             let window = try driver.window()
             let before = driver.layout(of: window)
             try await driver.pressMaximize(in: window, expecting: true)
-            let terminal = TerminalAX.describe(driver.workspace.terminal(in: window))
-            verdict.note("maximized by the button: rail gone, terminal \(terminal)")
+            verdict.note("maximized by the button: \(driver.describeMaximized(window))")
             _ = await context.screenshot()
             try await driver.pressMaximize(in: window, expecting: false)
             let changed = TerminalDriver.changed(before, driver.layout(of: window))
@@ -81,9 +80,6 @@ struct TerminalMaximizeCheck: Check {
     }
 
     private func describe(_ driver: TerminalDriver, _ window: AXElement) -> String {
-        let rail = driver.workspace.rail(in: window) == nil ? "no rail" : "rail shown"
-        let terminal = TerminalAX.describe(driver.workspace.terminal(in: window))
-        let screen = TerminalAX.isFullScreen(window) ? "full screen" : "not full screen"
-        return "\(rail), terminal \(terminal) in window \(TerminalAX.describe(window)), \(screen)"
+        driver.describeMaximized(window)
     }
 }

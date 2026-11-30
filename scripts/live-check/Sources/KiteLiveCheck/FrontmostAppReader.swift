@@ -24,7 +24,7 @@ struct FrontmostAppReader {
         var pid: pid_t = 0
         let pidError = AXUIElementGetPid(element, &pid)
         guard pidError == .success else { return (nil, pidError.rawValue) }
-        return (NSRunningApplication(processIdentifier: pid)?.bundleIdentifier, 0)
+        return (bundleID(ofPID: pid), 0)
     }
 
     var accessibilityBundleID: String? {
@@ -32,12 +32,24 @@ struct FrontmostAppReader {
     }
 
     var workspaceBundleID: String? {
-        NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        NSWorkspace.shared.frontmostApplication.flatMap { bundleID(ofPID: $0.processIdentifier) }
     }
 
     /// The bundle id of the app owning the front on-screen normal window (`WindowLocator.frontWindowOwnerPID`).
     var windowServerBundleID: String? {
-        WindowLocator.frontWindowOwnerPID().flatMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
+        WindowLocator.frontWindowOwnerPID().flatMap(bundleID(ofPID:))
+    }
+
+    /// HARNESS2: the bundle id of `pid`, where the copy's own open-panel service instance counts as the copy
+    /// (`OpenPanelServiceMatch.reading`): while the open panel's Go to sheet has the keys, that instance is in front.
+    private func bundleID(ofPID pid: pid_t) -> String? {
+        let bundleID = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+        guard bundleID == OpenPanelServiceMatch.bundleID else { return bundleID }
+        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: identity.bundleID)
+        let isCopysService = copies.contains { OpenPanelServiceLocator.isCopysService(pid, copy: $0.processIdentifier) }
+        return OpenPanelServiceMatch.reading(
+            bundleID: bundleID, isCopysService: isCopysService, copyBundleID: identity.bundleID
+        )
     }
 
     var frontmostBundleID: String? {

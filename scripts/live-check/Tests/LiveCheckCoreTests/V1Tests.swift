@@ -56,9 +56,9 @@ struct V1LatencyStatsTests {
 struct V1RailTileStateTests {
     @Test func readsTheParts() {
         let current = V1RailTileState(value: "current project, terminal running, terminal bell rang")
-        #expect(current.isCurrent && current.hasBellMark && !current.isClaudeRunning)
+        #expect(current.isCurrent && current.attention == .bell && !current.isClaudeRunning)
         let other = V1RailTileState(value: "branch main, terminal running, Claude running")
-        #expect(!other.isCurrent && !other.hasBellMark && other.isClaudeRunning)
+        #expect(!other.isCurrent && !other.hasAttentionMark && other.isClaudeRunning)
     }
 
     @Test func currentOnlyAsTheFirstPartAndNilIsNothing() {

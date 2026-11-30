@@ -6,7 +6,9 @@ import LiveCheckCore
 /// The ONLY way the harness sends input to anything. Before every single event it asks `FocusGuard` whether the
 /// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise (`.screenLocked`, no loss counted, while the
 /// screen is locked). Key and mouse events are posted to the copy's
-/// PID (`postToPid`), never globally; Accessibility actions only on elements of the copy's PID. No other file may call
+/// PID (`postToPid`), never globally; Accessibility actions only on elements of the copy's PID. One exception
+/// (HARNESS2): the copy's own open-panel service instance (`OpenPanelServiceLocator`), which serves the open panel's
+/// file browser and Go to sheet, may get key events and Accessibility actions too. No other file may call
 /// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
 @MainActor
 final class InputGate {
@@ -121,6 +123,21 @@ final class InputGate {
         }
     }
 
+    /// HARNESS2: a key stroke posted to the copy's own open-panel service instance (checked again here, so no other
+    /// process gets it), with the same focus check before each event.
+    func sendToPanelService(_ stroke: KeyStroke, servicePID: pid_t) async throws {
+        guard OpenPanelServiceLocator.isCopysService(servicePID, copy: pid) else {
+            throw InputGateError.elementNotInCopy("pid \(servicePID) is not the copy's open-panel service")
+        }
+        for keyDown in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: stroke.key.rawValue, keyDown: keyDown)
+            else { throw InputGateError.eventCreationFailed("\(stroke)") }
+            event.flags = EventFlags.flags(for: stroke.modifiers)
+            try checkFocus()
+            event.postToPid(servicePID)
+        }
+    }
+
     // MARK: Mouse events (posted to the copy's PID; the real cursor is not moved)
 
     /// A click at a point in global screen coordinates (top-left origin). Use only when no Accessibility action does
@@ -195,7 +212,8 @@ final class InputGate {
     }
 
     private func requireCopy(_ element: AXElement) throws {
-        guard let owner = element.pid, owner == pid else {
+        guard let owner = element.pid,
+              owner == pid || OpenPanelServiceLocator.isCopysService(owner, copy: pid) else {
             throw InputGateError
                 .elementNotInCopy("element pid \(element.pid.map(String.init) ?? "unknown"), copy \(pid)")
         }

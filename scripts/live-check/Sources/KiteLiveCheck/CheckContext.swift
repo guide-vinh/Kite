@@ -19,6 +19,10 @@ final class CheckContext {
     let forcedEngine: TerminalEngine?
     /// The check being run (set by the runner), for screenshot names.
     var currentCheckID = ""
+    /// A failing check's screenshot taken before its own cleanup closed its windows (`TerminalDriver.session`); the
+    /// runner reports it instead of a shot taken after the check, which would show the Welcome window (AXSLOT N.png).
+    /// The runner clears it before each check.
+    var failureScreenshot: ScreenshotResult?
 
     init(
         pid: pid_t,
@@ -58,6 +62,7 @@ final class CheckContext {
     }
 
     /// Screenshot of the copy's window (no focus needed) as the current check's next PNG.
+    /// With `windowTitle`, that window of the copy when its title is readable, else the largest.
     func screenshot(windowTitle: String? = nil) async -> ScreenshotResult {
         let url = evidence.nextScreenshotURL(checkID: currentCheckID)
         return await WindowScreenshotter(pid: pid, tools: tools).capture(to: url, windowTitle: windowTitle)

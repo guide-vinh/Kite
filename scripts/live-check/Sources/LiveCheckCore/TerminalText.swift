@@ -25,9 +25,14 @@ public enum TerminalText {
         return wrong + extra.map { "(extra line) \($0)" }
     }
 
-    /// The terminal pill's combined Accessibility text has the bell mark (`terminal.tab.bell`).
-    public static func pillHasBell(_ texts: [String?]) -> Bool {
-        texts.contains { $0?.contains(TerminalLabels.pillBell) == true }
+    /// The terminal pill's combined Accessibility text has an attention mark ("Needs you" or "Bell rang").
+    public static func pillHasMark(_ texts: [String?]) -> Bool {
+        AttentionMark.pill(texts) != nil
+    }
+
+    /// The pill says its tab needs the user (`terminal.tab.needsYou`): what a bell in a tab not seen raises.
+    public static func pillNeedsYou(_ texts: [String?]) -> Bool {
+        AttentionMark.pill(texts) == .needsYou
     }
 
     /// The AI-session notice names the missing command and says it was not found.

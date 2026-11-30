@@ -41,9 +41,15 @@ struct OpenPanelGoTo {
                 try await Waiter.pause(Timing.pollInterval)
             case let .send(ready):
                 sends += 1
-                context.log("⇧⌘G \(sends) of \(policy.maxSends)\(ready ? "" : " (panel not taking keys yet)"): "
-                    + focus.summary)
-                try await context.gate.send(Self.goToKey)
+                let service = OpenPanelServiceLocator.servicePID(forCopy: context.pid)
+                let target = OpenPanelKeyTarget.goTo(send: sends, serviceFound: service != nil)
+                context.log("⇧⌘G \(sends) of \(policy.maxSends) to \(describe(target, service))"
+                    + "\(ready ? "" : " (panel not taking keys yet)"): \(focus.summary)")
+                if target == .panelService, let service {
+                    try await context.gate.sendToPanelService(Self.goToKey, servicePID: service)
+                } else {
+                    try await context.gate.send(Self.goToKey)
+                }
                 lastSend = clock.now
             case let .giveUp(reason):
                 throw V1CheckError.notFound("\(name) (focused); \(reason); \(readout(panel))")
@@ -63,16 +69,48 @@ struct OpenPanelGoTo {
         )
     }
 
+    /// The focused Go to field: in the copy (its focused element, the panel, its windows), then in the copy's
+    /// open-panel service instance, which hosts the browser and its sheet.
     private func find(in panel: AXElement) -> AXElement? {
-        if let focused = context.app.focusedElement, isField(focused) {
-            return focused
+        var apps = [context.app]
+        if let service = OpenPanelServiceLocator.servicePID(forCopy: context.pid) {
+            apps.append(.application(pid: service))
         }
-        for root in [panel] + context.app.windows {
-            if let hit = fields(under: root).first(where: { $0.bool(kAXFocusedAttribute) == true }) {
-                return hit
+        for app in apps {
+            if let focused = app.focusedElement, isField(focused) {
+                return focused
+            }
+            let roots = app.pid == context.pid ? [panel] + app.windows : app.windows
+            for root in roots {
+                if let hit = fields(under: root).first(where: { $0.bool(kAXFocusedAttribute) == true }) {
+                    return hit
+                }
             }
         }
         return nil
+    }
+
+    /// Posts the Go to sheet's Return where the sheet takes keys: the copy's panel service when it is running
+    /// (`OpenPanelKeyTarget.returnKey`; HARNESS2 saw the sheet there, filled, while a Return to the copy was lost),
+    /// else the copy. Logged.
+    func pressReturn(in field: AXElement) async throws {
+        let stroke = KeyStroke(.returnKey)
+        let service = OpenPanelServiceLocator.servicePID(forCopy: context.pid)
+        let target = OpenPanelKeyTarget.returnKey(serviceFound: service != nil)
+        context.log("Return in the Go to field (field pid \(field.pid.map(String.init) ?? "?")) to "
+            + describe(target, service))
+        if target == .panelService, let service {
+            try await context.gate.sendToPanelService(stroke, servicePID: service)
+        } else {
+            try await context.gate.send(stroke)
+        }
+    }
+
+    private func describe(_ target: OpenPanelKeyTarget, _ service: pid_t?) -> String {
+        switch target {
+        case .copy: "the copy" + (service.map { " (panel service pid \($0) found)" } ?? " (no panel service found)")
+        case .panelService: "the copy's panel service pid \(service.map(String.init) ?? "?")"
+        }
     }
 
     private func isField(_ element: AXElement) -> Bool {
@@ -90,7 +128,15 @@ struct OpenPanelGoTo {
         let sheets = panel.children.filter { $0.role == kAXSheetRole }.count
         let findPrevious = AXSearch.menuItem(path: TerminalLabels.findPreviousPath, in: context.app)
             .map { $0.isEnabled == true ? "enabled" : "disabled" } ?? "not found"
+        let service = OpenPanelServiceLocator.servicePID(forCopy: context.pid)
+        let serviceReadout = service.map { pid in
+            let app = AXElement.application(pid: pid)
+            let focus = app.focusedElement.map { [$0.role, $0.subrole].compactMap(\.self).joined(separator: " ") }
+            return "panel service pid \(pid): \(app.windows.count) AX window(s), focused \(focus ?? "nothing"), "
+                + "text fields \(app.windows.map { fields(under: $0).count }.reduce(0, +))"
+        } ?? "no panel service of the copy found"
         return "focused: \(focused); \(focus(of: panel).summary); text fields in the panel: "
-            + "\(fields(under: panel).count); sheets: \(sheets); Edit > Find Previous: \(findPrevious)"
+            + "\(fields(under: panel).count); sheets: \(sheets); Edit > Find Previous: \(findPrevious); "
+            + serviceReadout
     }
 }

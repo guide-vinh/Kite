@@ -25,6 +25,9 @@ public enum TerminalLabels {
     /// `settings.tab.*`: the Settings tab chips (buttons with these labels).
     public static let generalTab = "General"
     public static let terminalTab = "Terminal"
+    /// `settings.tab.shell`: the tab that holds the engine switch since the step 50 split of Settings > Terminal
+    /// (`ShellSettingsView` → `TerminalEngineSettingsSection`).
+    public static let shellTab = "Shell"
     public static let keymapTab = "Keymap"
     /// `settings.keymap.search`: the Keymap filter field's label.
     public static let keymapSearchField = "Search shortcuts"
@@ -40,7 +43,7 @@ public enum TerminalLabels {
     /// `settings.general.openProjectsIn.currentWindow` / `.newWindow`: the segments of "Open projects in".
     public static let currentWindow = "Current window"
     public static let newWindow = "New window"
-    /// `settings.terminal.engine.kite`: the engine switch's label.
+    /// `settings.terminal.engine.kite`: the engine switch's label, on the Shell tab (`shellTab`).
     public static let kiteEngineSwitch = "Kite terminal (beta)"
 
     // MARK: Settings keys (`AppSettings`), read from the copy's own domain
@@ -58,8 +61,12 @@ public enum TerminalLabels {
     public static let newAISessionButton = "New AI Session"
     /// `terminal.maximize`: the Maximize Terminal button (same label while maximized).
     public static let maximizeButton = "Maximize Terminal"
-    /// `terminal.tab.bell`: part of a pill's combined label while it has a bell mark.
+    /// `terminal.tab.bell`: part of a pill's combined label while it has a bell mark and does not need the user
+    /// (`TerminalPillAgentMarks.attentionLabel`).
     public static let pillBell = "Bell rang"
+    /// `terminal.tab.needsYou`: the same mark's label while the tab needs the user (step 50 A3, 68330c30): a bell in
+    /// a tab that is not seen raises this (`TerminalTabsViewModel+AgentState.raiseAttention`).
+    public static let pillNeedsYou = "Needs you"
     /// `terminal.aiSession.dismiss`: the notice's × button.
     public static let dismiss = "Dismiss"
     /// `terminal.aiSession.notFound`: the notice names the command and says this.

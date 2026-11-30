@@ -26,7 +26,8 @@ final class V1Switch8Run {
     // MARK: Setup
 
     /// Starts a ticker in every project but the last; in the last one a bell after `Timing.bellDelayArgument`
-    /// seconds then a ticker, and switches away at once: the last tile must get the bell mark in the background.
+    /// seconds then a ticker, and switches away at once: the last tile must get the "a terminal needs you" mark in the
+    /// background (step 50 A3).
     func startTickers() async throws {
         for name in names.dropLast() {
             try await workspace.show(name)
@@ -38,7 +39,7 @@ final class V1Switch8Run {
             .run("sleep \(Timing.bellDelayArgument); printf '\\a'; " + V1Ticker.command(tag: bellProject))
         try await workspace.show(first)
         let rang = try await Waiter.until(timeout: Timing.bellWait) {
-            workspace.frontWindow.flatMap { workspace.tileState(bellProject, in: $0) }?.hasBellMark == true
+            workspace.frontWindow.flatMap { workspace.tileState(bellProject, in: $0) }?.attention == .needsYou
         }
         let value = workspace.frontWindow.flatMap { workspace.tile(bellProject, in: $0) }?.valueText ?? "none"
         record(rang, "bell mark on background project \(bellProject): tile value \"\(value)\"")

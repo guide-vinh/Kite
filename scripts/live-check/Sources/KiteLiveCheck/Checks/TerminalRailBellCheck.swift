@@ -2,8 +2,9 @@ import Foundation
 import LiveCheckCore
 
 /// M: in-sync and ahead in one window. In in-sync `sleep 2; printf '\a'`, then the ahead tile at once: within the
-/// bell wait the in-sync tile's value says "terminal bell rang" (the rail's bell badge). Pressing the in-sync tile:
-/// the tile's bell and the in-sync pill's "Bell rang" mark are both gone. The badge's place (top-left corner of the
+/// bell wait the in-sync tile's value says "a terminal needs you" (the rail's badge; step 50 A3,
+/// `projectRail.accessibility.needsYou`, before "terminal bell rang"). Pressing the in-sync tile: the tile's mark and
+/// the in-sync pill's mark ("Needs you" or "Bell rang") are all gone. The badge's place (top-left corner of the
 /// tile) is drawn, not an AX property: a screenshot is taken while it shows.
 struct TerminalRailBellCheck: Check {
     let id = "M"
@@ -18,18 +19,18 @@ struct TerminalRailBellCheck: Check {
             try await driver.select(FixtureContents.aheadRepo)
             let window = try driver.window()
             let rang = try await Waiter.until(timeout: Timing.terminalBellWait) {
-                driver.workspace.tileState(inSync, in: window)?.hasBellMark == true
+                driver.workspace.tileState(inSync, in: window)?.attention == .needsYou
             }
             verdict.require(
                 rang,
-                "the in-sync tile gets the bell badge",
+                "the in-sync tile gets the badge \"\(V1Labels.needsYou)\"",
                 seen: driver.workspace.tile(inSync, in: window)?.valueText ?? "no tile"
             )
             _ = await context.screenshot()
             try await driver.select(inSync)
             let cleared = try await Waiter.until(timeout: Timing.terminalUIWait) {
-                driver.workspace.tileState(inSync, in: window)?.hasBellMark == false
-                    && !driver.pills(in: window).contains { TerminalText.pillHasBell(TerminalAX.ownTexts($0)) }
+                driver.workspace.tileState(inSync, in: window)?.hasAttentionMark == false
+                    && !driver.pills(in: window).contains { TerminalText.pillHasMark(TerminalAX.ownTexts($0)) }
             }
             let pills = driver.pills(in: window)
                 .map { TerminalAX.ownTexts($0).compactMap(\.self).joined(separator: " ") }

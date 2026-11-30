@@ -75,6 +75,7 @@ struct CheckRunner {
             return step(definition, .notRun("the copy is not running"), screenshot: nil, abort: "the copy died")
         }
         context.currentCheckID = definition.id
+        context.failureScreenshot = nil
         // Focus-safe mode never activates anything: `FocusSafeLoop` decided before the start (brief LC4).
         if context.gate.mode == .classic, let refused = await regainFocus(definition) {
             return refused
@@ -90,7 +91,7 @@ struct CheckRunner {
             context.log(hang)
             ending.outcome = .fail("\(ending.outcome.reason); \(hang)")
         }
-        let shot = ending.interruption == nil ? await context.screenshot() : nil
+        let shot = ending.interruption == nil ? await afterCheckScreenshot(ending.outcome) : nil
         var result = step(
             definition, ending.outcome, screenshot: shot,
             abort: ending.abort ?? (context.copyIsAlive ? nil : "the copy died")
@@ -99,6 +100,14 @@ struct CheckRunner {
         result.networkViolation = ending.network
         result.queuedAfterStart = ending.outcome.status == "QUEUED"
         return result
+    }
+
+    /// The check's own failure shot of its project window (taken before its cleanup), else one taken now.
+    private func afterCheckScreenshot(_ outcome: CheckOutcome) async -> ScreenshotResult {
+        if outcome.isFailure, let shot = context.failureScreenshot {
+            return shot
+        }
+        return await context.screenshot()
     }
 
     /// `nil` = the copy is frontmost (perhaps after one re-activation or a wait); otherwise the check's step.
