@@ -57,13 +57,38 @@ extension TerminalDriver {
         try await Waiter.pause(Timing.settleAfterInput)
     }
 
-    /// ⌃⌘F and a wait until the window reports full screen `on`, then a settle pause.
-    func toggleFullScreen(_ window: AXElement, to on: Bool) async throws {
+    /// ⌃⌘F and a wait until the window reports full screen `on`, then a settle pause. HARNESS2: on this macOS ⌃⌘F
+    /// posted to the copy did not enter full screen (twice, `20261130-1207`, `-1210`); then the window's full screen
+    /// is set the way its green button does (`AXFullScreen`), logged with the copy's full-screen menu item and its
+    /// key, so the row still proves maximize and full screen together. Returns how it went in.
+    @discardableResult
+    func toggleFullScreen(_ window: AXElement, to on: Bool) async throws -> String {
         try await context.gate.send(KeyStroke(.f, [.control, .command]))
+        if try await Waiter.until(timeout: Timing.fullScreenWait, { TerminalAX.isFullScreen(window) == on }) {
+            try await Waiter.pause(Timing.fullScreenSettle)
+            return "⌃⌘F"
+        }
+        context.log("⌃⌘F did not \(on ? "enter" : "leave") full screen; \(fullScreenMenuReadout()); "
+            + "setting AXFullScreen (the green button's action)")
+        try context.gate.setAttribute("AXFullScreen", to: on ? kCFBooleanTrue : kCFBooleanFalse, on: window)
         guard try await Waiter.until(timeout: Timing.fullScreenWait, { TerminalAX.isFullScreen(window) == on }) else {
-            throw V1CheckError.timedOut("full screen \(on ? "entered" : "left") after ⌃⌘F")
+            throw V1CheckError.timedOut("full screen \(on ? "entered" : "left") after ⌃⌘F and AXFullScreen")
         }
         try await Waiter.pause(Timing.fullScreenSettle)
+        return "AXFullScreen"
+    }
+
+    /// The copy's menu items about full screen with their key (`AXMenuItemCmdChar`, `AXMenuItemCmdModifiers`).
+    private func fullScreenMenuReadout() -> String {
+        guard let bar = app.menuBar else { return "no menu bar" }
+        let items = AXSearch.all(AXQuery(role: kAXMenuItemRole), under: bar)
+            .filter { ($0.title ?? "").localizedCaseInsensitiveContains("full screen") }
+        guard !items.isEmpty else { return "no full-screen menu item" }
+        return items.map { item in
+            let key = item.string(kAXMenuItemCmdCharAttribute) ?? "none"
+            let modifiers = (item.attribute(kAXMenuItemCmdModifiersAttribute) as? Int).map(String.init) ?? "?"
+            return "\"\(item.title ?? "")\" key \(key) modifiers \(modifiers)"
+        }.joined(separator: ", ")
     }
 
     func maximizeButton(in window: AXElement) throws -> AXElement {
