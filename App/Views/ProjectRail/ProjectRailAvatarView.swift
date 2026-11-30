@@ -1,12 +1,17 @@
 import SwiftUI
 
-/// A project's avatar: its fixed fill with the white two-letter initials (13 pt semibold; 12 in a small avatar), minus
-/// its badges' cut-outs when it carries badges. Decorative for accessibility: the tile or popover around it carries the
-/// name.
+/// A project's avatar: its fixed fill with the white two-letter initials (13 pt semibold; 12 in a small avatar), or the
+/// project's own app icon when its folder has one and Settings > General shows them (`ProjectIconStore`, read from the
+/// environment for `projectURL`), minus its badges' cut-outs when it carries badges. The icon fills the same rounded
+/// square, clipped to it, on a neutral plate (a transparent icon shows the plate, never the glass), so the avatar keeps
+/// its size and shape and nothing moves when the icon arrives after the initials. Decorative for accessibility: the
+/// tile or popover around it carries the name.
 struct ProjectRailAvatarView: View {
     let initials: String
     let avatar: ProjectAvatarColor
     let size: CGFloat
+    /// The project whose icon replaces the initials; `nil`: always the initials.
+    var projectURL: URL?
     /// Holes for the badges' rings (`ProjectRailBadge.cutout(inAvatarOf:)`).
     var cutouts: [CGRect] = []
     /// The corner radius (spec §5: 8 for the rail's 32 pt avatar, 7 for a 26–28 pt one).
@@ -14,12 +19,35 @@ struct ProjectRailAvatarView: View {
     /// The initials' font (spec §6: 13 semibold, 12 in a 26–28 pt avatar).
     var initialsFont: FontToken = Typography.railInitials
     @Environment(\.palette) private var palette
+    @Environment(\.projectIcons) private var icons
 
     var body: some View {
         let shape = ProjectRailAvatarShape(cutouts: cutouts, cornerRadius: cornerRadius)
+        Group {
+            if let icon = projectURL.flatMap({ icons?.icon(for: $0) }) {
+                iconFace(icon, in: shape)
+            } else {
+                initialsFace(in: shape)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+        .task(id: iconRequest) {
+            if let iconRequest {
+                await icons?.load(iconRequest)
+            }
+        }
+    }
+
+    /// The project to look up; `nil` while there is nothing to look up (no project, no store, the setting off), so
+    /// switching the setting on starts the lookup.
+    private var iconRequest: URL? {
+        icons?.isEnabled == true ? projectURL : nil
+    }
+
+    private func initialsFace(in shape: ProjectRailAvatarShape) -> some View {
         shape
             .fill(palette.avatar(avatar))
-            .frame(width: size, height: size)
             .overlay {
                 Text(verbatim: initials)
                     .uiFont(initialsFont)
@@ -31,6 +59,18 @@ struct ProjectRailAvatarView: View {
                     .frame(width: size, height: size)
                     .clipShape(shape)
             }
-            .accessibilityHidden(true)
+    }
+
+    private func iconFace(_ icon: CGImage, in shape: ProjectRailAvatarShape) -> some View {
+        shape
+            .fill(palette.projectIconPlate)
+            .overlay {
+                Image(decorative: icon, scale: 1)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: size, height: size)
+                    .clipShape(shape)
+            }
     }
 }

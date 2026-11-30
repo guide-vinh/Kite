@@ -46,6 +46,7 @@ struct ProjectSwitcherRowView: View {
             initials: row.initials,
             avatar: row.avatar,
             size: scale.length(Layout.recentAvatarSize),
+            projectURL: row.url,
             cornerRadius: Layout.Radius.smallAvatar,
             initialsFont: Typography.recentInitials
         )

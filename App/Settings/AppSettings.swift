@@ -203,6 +203,12 @@ enum AppSettings {
         name: "projectRail.avatarColors",
         defaultValue: ProjectRailColorOverrides()
     )
+    /// Whether the rail, the project switcher and the recents show a project's own app icon (found in its folder) in
+    /// place of its initials (Settings > General). On by default (ADR 2026-11-30 project-rail-shows-the-project-icon).
+    static let projectRailShowsProjectIcons = SettingsKey<Bool>(
+        name: "projectRail.showsProjectIcons",
+        defaultValue: true
+    )
     /// Whether the editor draws faint marks for spaces and tabs (View > Show Whitespace, Settings > Editor). App-wide.
     static let editorShowsWhitespace = SettingsKey<Bool>(name: "editor.showsWhitespace", defaultValue: false)
     /// Whether typing an opening bracket or quote inserts its closer (Settings > Editor).

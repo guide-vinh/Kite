@@ -69,6 +69,15 @@ final class GeneralSettingsViewModel {
         didSet { store.set(commandHistory, for: AppSettings.terminalCommandHistory) }
     }
 
+    /// Whether the rail shows the projects' own app icons (`projectRail.showsProjectIcons`); a change reaches every
+    /// window at once (`onShowsProjectIconsChange`).
+    var showsProjectIcons: Bool {
+        didSet {
+            store.set(showsProjectIcons, for: AppSettings.projectRailShowsProjectIcons)
+            onShowsProjectIconsChange?(showsProjectIcons)
+        }
+    }
+
     /// Where an opened project goes: the current project window (default) or a window of its own.
     var projectOpenTarget: ProjectOpenTarget {
         didSet { store.set(projectOpenTarget, for: AppSettings.projectOpenTarget) }
@@ -114,6 +123,8 @@ final class GeneralSettingsViewModel {
     @ObservationIgnored private var isReadingStore = false
     /// Called after Choose… or Clear stored a hub folder (Send to Coordinator…'s menus follow it, G9).
     @ObservationIgnored var onCoordinatorFolderChange: (@MainActor () -> Void)?
+    /// Called after the Show project icons switch changed (the composition root hands it to `ProjectIconStore`).
+    @ObservationIgnored var onShowsProjectIconsChange: (@MainActor (Bool) -> Void)?
     @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
 
     /// - Parameters:
@@ -139,6 +150,7 @@ final class GeneralSettingsViewModel {
         respectGitignore = store.value(for: AppSettings.respectGitignore)
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
+        showsProjectIcons = store.value(for: AppSettings.projectRailShowsProjectIcons)
         restoresTerminalTabs = store.value(for: AppSettings.restoresTerminalTabs)
         restoresTerminalOutput = store.value(for: AppSettings.terminalRestoresScrollback)
         shellIntegration = store.value(for: AppSettings.terminalShellIntegration)

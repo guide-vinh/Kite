@@ -86,6 +86,8 @@ final class AppEnvironment {
     let worktrees: WorktreeActions
     /// Send to Coordinator… (G9, `+HubHandoff`).
     let hubHandoff: HubHandoffViewModel
+    /// The projects' own app icons in every avatar (`+ProjectIcons`).
+    let projectIcons: ProjectIconStore
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -122,6 +124,9 @@ final class AppEnvironment {
         services.commandHistory = Self.commandHistoryStore(
             bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
         )
+        let icons = Self.projectIconStore(store: store)
+        projectIcons = icons
+        services.projectIcons = icons
         let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store, scrollback: scrollback)
         let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, logger: logger)
@@ -174,6 +179,7 @@ final class AppEnvironment {
         generalSettings = GeneralSettingsViewModel(
             store: store, installError: { loader.shellIntegrationError }, coordinatorFolderPicker: hubChooser
         )
+        Self.follow(generalSettings, with: icons)
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }

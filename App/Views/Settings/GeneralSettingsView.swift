@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Settings > General: the file tree defaults for newly opened windows (Show hidden files, Respect .gitignore, with a
-/// footnote), where opened projects go (brief 42c) and whether their terminal tabs are restored (FR-TERM-18), whether
+/// footnote), where opened projects go (brief 42c), whether their terminal tabs are restored (FR-TERM-18) and whether
+/// the rail shows the projects' own icons (ADR 2026-11-30 project-rail-shows-the-project-icon), whether
 /// new tabs get shell integration (FR-TERM-19) and remember their commands (FR-TERM-20), the AI agents group (the
 /// default agent and Custom command, the coordinator folder, session naming, ⌘V images, background notifications;
 /// `AIAgentsSettingsSection`, steps 50 and 52), and
@@ -40,6 +41,12 @@ struct GeneralSettingsView: View {
                 )
                 SettingsRowDivider()
                 restoresOutputRow
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: $viewModel.showsProjectIcons,
+                    title: Text("settings.general.showsProjectIcons", tableName: "Settings"),
+                    hint: Text("settings.general.showsProjectIcons.note", tableName: "Settings")
+                )
             }
             SettingsGroup(title: Text("settings.general.terminal", tableName: "Settings")) {
                 SettingsSwitchRow(

@@ -9,6 +9,7 @@ extension WorkspaceViewModel {
         git.requestRefresh()
         fileIndex.apply(event) // Queued off the main actor; the tree does not wait for it.
         run.handle(event) // A changed manifest detects the tasks again (debounced).
+        services.projectIcons?.handle(event, root: project.url) // A changed icon place: the rail's icon (debounced).
         await tree.handle(event)
         await editorTabs.handle(event)
     }

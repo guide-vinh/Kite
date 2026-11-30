@@ -42,6 +42,7 @@ struct ProjectRailTileContent: View {
                 initials: item.initials,
                 avatar: item.avatar,
                 size: scale.length(Layout.projectRailAvatarSize),
+                projectURL: item.url,
                 cutouts: cutouts
             )
             .overlay {

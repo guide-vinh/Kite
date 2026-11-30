@@ -20,6 +20,7 @@ struct SettingsLocalizationTests {
         "settings.general.openProjectsIn.currentWindow", "settings.general.openProjectsIn.newWindow",
         // Settings → General → Restore terminal tabs (step 43 B4).
         "settings.general.restoresTerminalTabs", "settings.general.restoresTerminalTabs.note",
+        "settings.general.showsProjectIcons", "settings.general.showsProjectIcons.note",
         // Settings → General → Restore terminal output (brief 49 Peer 5, FR-TERM-25).
         "settings.general.restoresTerminalOutput", "settings.general.restoresTerminalOutput.note %@",
         // Settings → General → Terminal: shell integration and command history (brief 49 Peers 1 and 2).
