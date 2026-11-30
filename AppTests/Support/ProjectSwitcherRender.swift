@@ -40,7 +40,8 @@ struct ProjectSwitcherRender {
         projectCount: Int = 6,
         hasRecents: Bool = true,
         current: URL = SnapshotProject.root,
-        locale: String = "en"
+        locale: String = "en",
+        icons: ProjectIconStore? = nil
     ) async throws -> ProjectSwitcherRender {
         // The window's header names the rail's branch of the shown project (another `current` is a rail sample on
         // "main").
@@ -67,6 +68,7 @@ struct ProjectSwitcherRender {
             .environment(\.projectSwitcher, switcher)
             .environment(\.keymap, ShortcutRegistry.keymap(for: .jetBrains))
             .environment(\.locale, Locale(identifier: locale))
+            .environment(\.projectIcons, icons)
             .tint(palette.accent)
         let window = SnapshotRenderer.window(with: content, appearance: appearance, size: size)
         return ProjectSwitcherRender(

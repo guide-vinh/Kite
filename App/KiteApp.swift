@@ -12,6 +12,7 @@ struct KiteApp: App {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
             RootView(viewModel: environment.projectPicker)
                 .environment(\.projectWindowRouter, environment.projectWindowRouter)
+                .environment(\.projectIcons, environment.projectIcons)
                 .appTheme(environment.appearanceSettings)
                 .keymap(environment.keymapSettings)
                 .task {
@@ -69,6 +70,7 @@ struct KiteApp: App {
             .environment(\.worktreeActions, environment.worktrees)
             .environment(\.hubHandoff, environment.hubHandoff)
             .environment(\.sessionsBoard, environment.sessionsBoard)
+            .environment(\.projectIcons, environment.projectIcons)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .task {

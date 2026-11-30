@@ -29,4 +29,7 @@ struct WorkspaceServices: Sendable {
     let logger: Logger
     /// The terminals' command history (FR-TERM-20); `nil` (the app under test, most tests): nothing is remembered.
     var commandHistory: (any CommandHistoryStore)?
+    /// The projects' icons in the rail (looked up again when the project opens and on its file events); `nil` (most
+    /// tests): nothing is looked up.
+    var projectIcons: ProjectIconStore?
 }

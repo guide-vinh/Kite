@@ -38,6 +38,7 @@ extension WorkspaceViewModel {
             }
             group.addTask { await self.editorTabs.restore() }
             group.addTask { await self.connectGit() }
+            group.addTask { await self.services.projectIcons?.refresh(self.project.url) } // Opened: its icon again.
             if let events {
                 group.addTask { await self.consume(events) }
             }

@@ -25,7 +25,8 @@ struct ProjectRailRowContent: View {
             ProjectRailAvatarView(
                 initials: item.initials,
                 avatar: item.avatar,
-                size: scale.length(Layout.projectRailAvatarSize)
+                size: scale.length(Layout.projectRailAvatarSize),
+                projectURL: item.url
             )
             .padding(.leading, scale.length(Layout.projectRailRowAvatarInset))
             texts

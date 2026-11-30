@@ -873,6 +873,40 @@
         }
       }
     },
+    "settings.general.showsProjectIcons" : {
+      "comment" : "Settings > General > Projects: switch that shows each project's own app icon in the project rail instead of its initials.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show project icons in the rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện biểu tượng dự án trên thanh dự án"
+          }
+        }
+      }
+    },
+    "settings.general.showsProjectIcons.note" : {
+      "comment" : "Hint under the Show project icons switch in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the app icon found in a project's folder (an Xcode app icon, an .icns file, a favicon or a launcher icon) in place of its initials."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện biểu tượng ứng dụng tìm thấy trong thư mục của dự án (biểu tượng ứng dụng Xcode, tệp .icns, favicon hoặc biểu tượng launcher) thay cho chữ viết tắt."
+          }
+        }
+      }
+    },
     "settings.general.shellIntegration" : {
       "comment" : "Settings > General > Terminal: switch that starts zsh in new terminal tabs with Kite's shell integration (prompt and command marks).",
       "localizations" : {

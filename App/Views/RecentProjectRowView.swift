@@ -84,6 +84,7 @@ struct RecentProjectRowView: View {
             initials: item.initials,
             avatar: item.avatar,
             size: scale.length(Layout.recentAvatarSize),
+            projectURL: item.url,
             cornerRadius: Layout.Radius.smallAvatar,
             initialsFont: Typography.recentInitials
         )

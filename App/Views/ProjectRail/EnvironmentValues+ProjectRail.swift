@@ -8,4 +8,7 @@ extension EnvironmentValues {
     /// Expand / Collapse control: set while the window's terminal is maximized (`ProjectRailSidebar`). The app-wide
     /// setting is left alone, so restoring brings the rail back as it was, and other windows are unaffected.
     @Entry var projectRailForcesCollapsed = false
+    /// The projects' own app icons (`ProjectIconStore`), set on every window by `KiteApp`; `nil` (previews, most
+    /// tests): avatars show their initials.
+    @Entry var projectIcons: ProjectIconStore?
 }

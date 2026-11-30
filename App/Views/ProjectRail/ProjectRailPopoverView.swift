@@ -35,7 +35,8 @@ struct ProjectRailPopoverView: View {
     private var header: some View {
         HStack(spacing: scale.length(Layout.projectRailPopoverSpacing)) {
             ProjectRailAvatarView(
-                initials: item.initials, avatar: item.avatar, size: scale.length(Layout.projectRailPopoverAvatarSize)
+                initials: item.initials, avatar: item.avatar, size: scale.length(Layout.projectRailPopoverAvatarSize),
+                projectURL: item.url
             )
             VStack(alignment: .leading) {
                 Text(verbatim: item.name)
