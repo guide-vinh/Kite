@@ -27,12 +27,12 @@ struct EngineSwitchingTerminalSessionProviderTests {
         }
         #expect(reads.count == 0)
         let first = provider.makeSession(configuration: configuration)
-        store.set(.kite, for: AppSettings.terminalEngine)
+        store.set(.swiftTerm, for: AppSettings.terminalEngine)
         let second = provider.makeSession(configuration: configuration)
 
-        #expect(reads.values == [.swiftTerm, .kite])
-        #expect(swiftTerm.sessions.map(\.id) == [first.id])
-        #expect(kite.sessions.map(\.id) == [second.id])
+        #expect(reads.values == [.kite, .swiftTerm])
+        #expect(kite.sessions.map(\.id) == [first.id])
+        #expect(swiftTerm.sessions.map(\.id) == [second.id])
         #expect(swiftTerm.configurations == [configuration])
         #expect(kite.configurations == [configuration])
     }
@@ -56,20 +56,20 @@ struct EngineSwitchingTerminalSessionProviderTests {
         #expect(swiftTerm.sessions.count == 1)
     }
 
-    /// The app's provider builds a SwiftTerm session by default and a Kite session once `terminal.engine` is `.kite`
-    /// (nothing is started; under tests the store is in memory).
+    /// The app's provider builds a Kite session by default (G1) and a SwiftTerm session once `terminal.engine` is
+    /// `.swiftTerm` (nothing is started; under tests the store is in memory).
     @Test func appEnvironmentBuildsBothEnginesFromTheStoredValue() {
         let environment = AppEnvironment(
             processEnvironment: [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]
         )
         let provider = environment.terminalSessionProvider
-        #expect(provider.makeSession(configuration: configuration) is SwiftTermSession)
-
-        environment.settingsStore.set(.kite, for: AppSettings.terminalEngine)
         #expect(provider.makeSession(configuration: configuration) is KiteTerminalSession)
 
         environment.settingsStore.set(.swiftTerm, for: AppSettings.terminalEngine)
         #expect(provider.makeSession(configuration: configuration) is SwiftTermSession)
+
+        environment.settingsStore.set(.kite, for: AppSettings.terminalEngine)
+        #expect(provider.makeSession(configuration: configuration) is KiteTerminalSession)
     }
 
     /// The Settings view model and the provider share the store: the toggle decides the next tab's engine.
@@ -77,7 +77,9 @@ struct EngineSwitchingTerminalSessionProviderTests {
         let environment = AppEnvironment(
             processEnvironment: [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]
         )
-        #expect(environment.terminalEngineSettings.usesKiteTerminal == false)
+        #expect(environment.terminalEngineSettings.usesKiteTerminal == true)
+        environment.terminalEngineSettings.usesKiteTerminal = false
+        #expect(environment.terminalSessionProvider.makeSession(configuration: configuration) is SwiftTermSession)
         environment.terminalEngineSettings.usesKiteTerminal = true
         #expect(environment.terminalSessionProvider.makeSession(configuration: configuration) is KiteTerminalSession)
     }

@@ -79,7 +79,7 @@ run_timing() { # <log>
     if [ "${#only[@]}" -gt 0 ]; then
         # The same flags as `make test` (Makefile XCODEBUILD), without building again.
         xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
-            -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
+            -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
             -disableAutomaticPackageResolution -skipPackagePluginValidation test-without-building "${only[@]}" \
             >> "$log" 2>&1 < /dev/null
     fi

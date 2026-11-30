@@ -5,15 +5,15 @@ import os
 import TerminalKit
 import Testing
 
-/// The three Kite terminal settings keys (T10 Round B): defaults (SwiftTerm stays the default engine), stored values
+/// The three Kite terminal settings keys (T10 Round B): defaults (the Kite engine is the default, G1), stored values
 /// round-trip, an undecodable stored value reads as the default, and the Kite options read from them are clamped.
 struct TerminalEngineSettingsKeysTests {
     private let store = FakeSettingsStore()
 
-    @Test func defaultEngineIsSwiftTerm() {
+    @Test func defaultEngineIsKite() {
         #expect(AppSettings.terminalEngine.name == "terminal.engine")
-        #expect(AppSettings.terminalEngine.defaultValue == .swiftTerm)
-        #expect(store.value(for: AppSettings.terminalEngine) == .swiftTerm)
+        #expect(AppSettings.terminalEngine.defaultValue == .kite)
+        #expect(store.value(for: AppSettings.terminalEngine) == .kite)
     }
 
     @Test func kiteOptionDefaultsAreTerminalKits() {
@@ -70,7 +70,7 @@ struct TerminalEngineSettingsKeysTests {
             store.set("not-a-choice", for: SettingsKey<String>(name: name, defaultValue: ""))
         }
         store.set("lots", for: SettingsKey<String>(name: "terminal.scrollbackLines", defaultValue: ""))
-        #expect(store.value(for: AppSettings.terminalEngine) == .swiftTerm)
+        #expect(store.value(for: AppSettings.terminalEngine) == .kite)
         #expect(store.value(for: AppSettings.terminalOptionAsMeta) == .left)
         #expect(store.value(for: AppSettings.terminalScrollbackLines) == Limits.defaultScrollbackLines)
     }
@@ -83,8 +83,8 @@ struct TerminalEngineSettingsKeysTests {
             defaults: suite.defaults,
             logger: Logger(subsystem: "kite.tests", category: "TerminalEngineSettingsKeysTests")
         )
-        #expect(real.value(for: AppSettings.terminalEngine) == .swiftTerm)
-        real.set(.kite, for: AppSettings.terminalEngine)
         #expect(real.value(for: AppSettings.terminalEngine) == .kite)
+        real.set(.swiftTerm, for: AppSettings.terminalEngine)
+        #expect(real.value(for: AppSettings.terminalEngine) == .swiftTerm)
     }
 }

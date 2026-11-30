@@ -44,7 +44,7 @@ public enum TerminalLabels {
     public static let currentWindow = "Current window"
     public static let newWindow = "New window"
     /// `settings.terminal.engine.kite`: the engine switch's label, on the Shell tab (`shellTab`).
-    public static let kiteEngineSwitch = "Kite terminal (beta)"
+    public static let kiteEngineSwitch = "Kite terminal"
 
     // MARK: Settings keys (`AppSettings`), read from the copy's own domain
 

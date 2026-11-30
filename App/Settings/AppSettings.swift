@@ -85,9 +85,9 @@ enum AppSettings {
     /// The keymap preset every menu and key handler reads (Settings → Keymap). The only place that names the default
     /// preset.
     static let keymapPreset = SettingsKey<KeymapPreset>(name: "keymap.preset", defaultValue: .jetBrains)
-    /// The engine of new terminal tabs, read at each new tab (running tabs keep theirs). SwiftTerm by default; Kite's
-    /// own terminal is the beta switch (ADR 0031 D11).
-    static let terminalEngine = SettingsKey<TerminalEngineChoice>(name: "terminal.engine", defaultValue: .swiftTerm)
+    /// The engine of new terminal tabs, read at each new tab (running tabs keep theirs). Kite's own terminal by default
+    /// (G1, decision 2026-11-30 "kite-engine-is-the-default"); SwiftTerm stays selectable until TE-MIG-05 (ADR 0031).
+    static let terminalEngine = SettingsKey<TerminalEngineChoice>(name: "terminal.engine", defaultValue: .kite)
     /// Which Option key the Kite terminal sends as Meta (left by default, DECISIONS Q3). Kite terminal only.
     static let terminalOptionAsMeta = SettingsKey<KiteOptionAsMeta>(name: "terminal.optionAsMeta", defaultValue: .left)
     /// Lines of scrollback a terminal keeps (DECISIONS Q1; default 20,000, DECISIONS 2026-11-16); clamped to

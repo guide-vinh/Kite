@@ -3,8 +3,7 @@ import LiveCheckCore
 
 /// 43.1: `claude` (the harness's claude stub, never the real tool: `V1ClaudeCheck.stubLine`; its banner prints the
 /// "⏺ Read(README.md)" / "⎿  Read 1 line" pair whose ⎿ join is judged) in `projects/p1`, first in a tab of the default
-/// engine
-/// (SwiftTerm, Settings > Shell > "Kite terminal (beta)" off), then in a new tab after switching it on. SwiftTerm
+/// engine (Kite, Settings > Shell > "Kite terminal" on, G1), then in a new tab after switching it off. SwiftTerm
 /// shows no AX text, so there the start is seen in `ps` (a `claude` process under the copy) and the screenshot is
 /// taken after a settle; in the Kite engine the screen is recognised as V1.claude does (`V1ClaudeScreen`). Either
 /// way it is quit with V1.claude's logic (Escape on the trust question, else ⌃C twice; never a prompt) and no
@@ -32,20 +31,25 @@ struct T43ClaudeJoinCheck: Check {
                 try await forcedPart(forced, t43, &verdict)
                 return
             }
-            engineBefore = try await t43.setKiteEngine(false)
-            let window = try t43.terminal.window()
+            let firstIsKite = try await t43.workspace.waitForTerminal()
             verdict.require(
-                t43.workspace.terminal(in: window) == nil, "the first tab uses the default engine (SwiftTerm)",
-                seen: t43.workspace.terminal(in: window) == nil ? "no Kite text area" : "a Kite text area"
+                firstIsKite, "the first tab uses the default engine (Kite)",
+                seen: firstIsKite ? "a Kite text area" : "no Kite text area"
             )
-            guard try await swiftTermPart(t43, &verdict) else { return }
-            try await t43.setKiteEngine(true)
+            guard firstIsKite else { return }
+            guard try await kitePart(t43, &verdict) else { return }
+            engineBefore = try await t43.setKiteEngine(false)
             try await t43.terminal.newTab()
-            guard try await t43.workspace.waitForTerminal() else {
-                verdict.require(false, "the new tab uses the Kite engine", seen: "no Kite text area")
-                return
+            let window = try t43.terminal.window()
+            let secondIsSwiftTerm = try await Waiter.until(timeout: Timing.terminalUIWait) {
+                t43.workspace.terminal(in: window) == nil
             }
-            try await kitePart(t43, &verdict)
+            verdict.require(
+                secondIsSwiftTerm, "the new tab uses the SwiftTerm engine",
+                seen: secondIsSwiftTerm ? "no Kite text area" : "a Kite text area"
+            )
+            guard secondIsSwiftTerm else { return }
+            _ = try await swiftTermPart(t43, &verdict)
         })
     }
 
@@ -66,7 +70,7 @@ struct T43ClaudeJoinCheck: Check {
         )
         guard hasKiteText == engine.isKite else { return }
         if engine.isKite {
-            try await kitePart(t43, &verdict)
+            _ = try await kitePart(t43, &verdict)
         } else {
             _ = try await swiftTermPart(t43, &verdict)
         }
@@ -94,8 +98,9 @@ struct T43ClaudeJoinCheck: Check {
         return exited
     }
 
+    /// Returns whether the check may go on (Claude Code's interface showed, claude quit and the shell answered).
     @MainActor
-    private func kitePart(_ t43: T43Driver, _ verdict: inout TerminalVerdict) async throws {
+    private func kitePart(_ t43: T43Driver, _ verdict: inout TerminalVerdict) async throws -> Bool {
         let context = t43.context
         let workspace = t43.workspace
         try await workspace.run(V1ClaudeCheck.stubLine(context))
@@ -110,9 +115,10 @@ struct T43ClaudeJoinCheck: Check {
             context, workspace, screen: screen, interrupt: { try await workspace.interrupt() }
         )
         verdict.require(exited, "Kite: claude quits", seen: exited ? "no claude process left" : "still runs")
-        guard exited, screen.isClaudeInterface else { return }
+        guard exited, screen.isClaudeInterface else { return false }
         let answers = try await workspace.shellAnswers(tag: "t43-claude")
         verdict.require(answers, "Kite: the shell answers after claude", seen: answers ? "marker shown" : "no marker")
+        return answers
     }
 
     @MainActor

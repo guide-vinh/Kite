@@ -2619,18 +2619,18 @@
       }
     },
     "settings.terminal.engine.kite" : {
-      "comment" : "Toggle: new terminal tabs use Kite's own terminal instead of SwiftTerm (beta).",
+      "comment" : "Toggle: new terminal tabs use Kite's own terminal (on by default); off, they use SwiftTerm.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kite terminal (beta)"
+            "value" : "Kite terminal"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminal Kite (thử nghiệm)"
+            "value" : "Terminal Kite"
           }
         }
       }
