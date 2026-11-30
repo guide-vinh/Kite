@@ -4,9 +4,10 @@ import SwiftUI
 /// A text field that becomes the window's first responder as soon as it joins a window (the Quick Open card's field
 /// takes the keyboard from the editor or the terminal when the card appears). It remembers the responder it took the
 /// keyboard from, so a card that closes can give it back (`restorePreviousFocus()`). A field editor is never
-/// remembered: the window has one, shared, so once this field edits with it, giving it "back" would change nothing
-/// and the keyboard would fall to the window when the card goes. Behind a field editor the field it edits is
-/// remembered, or, when that field is another card's (one card replacing another), what that card remembered.
+/// remembered: a field editor only edits for a field, so giving it "back" would change nothing and the keyboard would
+/// fall to the window when the card goes. Behind a field editor the field it edits is remembered, or, when that field
+/// is another card's (one card replacing another), what that card remembered. The field edits with its own field
+/// editor, which does no text checking (`QueryFieldEditor`).
 final class FocusOnAppearTextField: NSTextField {
     /// What the ⌫ key types (`NSDeleteCharacter`).
     private static let deleteCharacter = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
@@ -21,6 +22,15 @@ final class FocusOnAppearTextField: NSTextField {
     /// fade-out; that field must not take the keyboard from what the click or key gave it to (UX1 fix round).
     var mayTakeFocus: @MainActor () -> Bool = { true }
     private weak var previousResponder: NSResponder?
+
+    override class var cellClass: AnyClass? {
+        get {
+            FindPopupFieldCell.self
+        }
+        set {
+            super.cellClass = newValue
+        }
+    }
 
     /// ⌘↩ is not a command of the field editor, so it arrives here, on its way to the menu.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -39,8 +49,20 @@ final class FocusOnAppearTextField: NSTextField {
         return true
     }
 
+    /// Editing begins: the cell has just set its field editor up, text checking included, so it is turned off again.
+    override func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        if became, let editor = currentEditor() as? NSTextView {
+            QueryFieldEditor.turnOffTextChecking(in: editor)
+        }
+        return became
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if let cell = cell as? FindPopupFieldCell, cell.fieldEditor == nil {
+            cell.fieldEditor = QueryFieldEditor.make()
+        }
         takeFocusIfShown()
     }
 

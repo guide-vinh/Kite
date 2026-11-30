@@ -129,6 +129,25 @@ struct PopupFocusRestoreTests {
         #expect(plain.currentEditor() === editor)
     }
 
+    /// MAINWAIT: the field edits with its own field editor, which checks nothing (text checking pending on resign made
+    /// AppKit wait on main for the data detectors scanner), and typed text still gives the keyboard back on close.
+    @Test func typedTextStillGivesTheKeyboardBackWithoutTextChecking() throws {
+        let (window, content, previous) = window()
+        defer { window.close() }
+        let field = cardField(y: 20)
+        content.addSubview(field)
+        let editor = try #require(field.currentEditor() as? NSTextView)
+        #expect(window.firstResponder === editor)
+        #expect(editor !== window.fieldEditor(false, for: nil), "not the window's shared field editor")
+        #expect(editor.enabledTextCheckingTypes == 0)
+        #expect(!editor.isContinuousSpellCheckingEnabled && !editor.isGrammarCheckingEnabled)
+        #expect(!editor.isAutomaticTextCompletionEnabled && !editor.isAutomaticDataDetectionEnabled)
+        editor.insertText("main 12 Harbor Street", replacementRange: editor.selectedRange())
+        #expect(field.stringValue == "main 12 Harbor Street")
+        field.restorePreviousFocus()
+        #expect(window.firstResponder === previous)
+    }
+
     private static func fields(in root: NSView) -> [FocusOnAppearTextField] {
         var found: [FocusOnAppearTextField] = []
         if let field = root as? FocusOnAppearTextField {
