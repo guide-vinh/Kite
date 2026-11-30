@@ -37,7 +37,7 @@ struct GitGrepGlobPathspecsTests {
         -> GitGrepContentSearcher
     {
         GitGrepContentSearcher(
-            runner: FoundationProcessRunner(logger: Logger(subsystem: GitTestSandbox.subsystem, category: "test")),
+            runner: sandbox.runner,
             locator: PathExecutableLocator(), environment: sandbox.environment,
             loggerFactory: LoggerFactory(subsystem: GitTestSandbox.subsystem), maxOutputBytes: maxOutputBytes
         )

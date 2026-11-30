@@ -63,7 +63,7 @@ struct GitSearchHardeningTests {
         try #require(FileManager.default.fileExists(atPath: marker.path), "the textconv driver must run when asked")
         try FileManager.default.removeItem(at: marker)
 
-        let runner = FoundationProcessRunner(logger: Logger(subsystem: GitTestSandbox.subsystem, category: "test"))
+        let runner = sandbox.runner
         let factory = LoggerFactory(subsystem: GitTestSandbox.subsystem)
         let grep = GitGrepContentSearcher(
             runner: runner, locator: PathExecutableLocator(), environment: sandbox.environment, loggerFactory: factory

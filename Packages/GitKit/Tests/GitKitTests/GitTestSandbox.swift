@@ -11,6 +11,9 @@ import Testing
 struct GitTestSandbox {
     static let setupTimeout: Duration = .seconds(30)
     static let subsystem = "GitKitTests"
+    /// Child processes the whole test run keeps alive at once: one per core, so no git call queues behind the others
+    /// inside its own timeout (`SlotLimitedProcessRunner`).
+    private static let processSlots = ProcessSlots(limit: ProcessInfo.processInfo.activeProcessorCount)
 
     /// The sandbox as `FileManager` reports it (on macOS usually `/var/...`).
     let directory: URL
@@ -18,7 +21,8 @@ struct GitTestSandbox {
     let realDirectory: URL
     let environment: ShellEnvironment
     let git: URL
-    private let runner: FoundationProcessRunner
+    /// The runner of every git call of the tests: bounded by `processSlots`.
+    let runner: SlotLimitedProcessRunner
 
     init() throws {
         directory = FileManager.default.temporaryDirectory
@@ -43,7 +47,10 @@ struct GitTestSandbox {
         ]
         environment = ShellEnvironment(shell: nil, variables: variables, source: .loginShell)
         git = try #require(PathExecutableLocator().locate("git", in: environment), "git must be on PATH")
-        runner = FoundationProcessRunner(logger: Logger(subsystem: Self.subsystem, category: "sandbox"))
+        runner = SlotLimitedProcessRunner(
+            base: FoundationProcessRunner(logger: Logger(subsystem: Self.subsystem, category: "sandbox")),
+            slots: Self.processSlots
+        )
     }
 
     func makeService() -> CLIGitService {

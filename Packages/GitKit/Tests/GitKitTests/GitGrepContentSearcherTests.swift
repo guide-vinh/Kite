@@ -9,7 +9,7 @@ import Testing
 struct GitGrepContentSearcherTests {
     private func makeSearcher(_ sandbox: GitTestSandbox, maxCount: Int = 100) -> GitGrepContentSearcher {
         GitGrepContentSearcher(
-            runner: FoundationProcessRunner(logger: Logger(subsystem: GitTestSandbox.subsystem, category: "test")),
+            runner: sandbox.runner,
             locator: PathExecutableLocator(), environment: sandbox.environment,
             loggerFactory: LoggerFactory(subsystem: GitTestSandbox.subsystem), maxCountPerFile: maxCount
         )
