@@ -2,8 +2,10 @@
 # Self-test of scripts/gate-remote.sh (`make test-ci-scripts`, part of `make test`; no network, no real git or gh):
 # stub `git`, `gh` and `launchctl` on PATH log their arguments. Cases: bad task names (empty, upper case, leading dot
 # or dash, a slash, spaces, "main") exit 2 and call nothing; bad usage exits 2; a good name pushes HEAD to
-# gate/<task> without --force, watches the run of that commit, downloads gate-log into the given dir and exits 0 on
-# success, 1 on failure; a run that never appears exits 1; --cleanup deletes gate/<task> and validates the name;
+# gate/<task> without --force, watches the run that push created (older runs of the same commit are ignored),
+# retries gh API errors while watching up to the limit, downloads gate-log into the given dir and exits 0 only on the
+# conclusion success; failure, an empty conclusion, cancelled, timed_out, a run that never completes and a run that
+# never appears exit 1; --cleanup deletes gate/<task> and validates the name;
 # SSH_AUTH_SOCK comes from launchctl when unset and is kept when set. The timing-budget guard
 # (scripts/check-timing-budget-tags.sh, CI2) passes on the repository and fails on fake trees that break it.
 # Runs shellcheck on the scripts when it is installed.
@@ -16,22 +18,37 @@ gate_remote="$script_dir/gate-remote.sh"
 work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-gate-remote: mktemp failed" >&2; exit 1; }
 trap 'rm -rf "${work:?}"' EXIT
 mkdir -p "$work/bin"
-export STUB_LOG="$work/calls"
+export STUB_LOG="$work/calls" STUB_STATE="$work/state"
 
 cat > "$work/bin/git" << 'EOF'
 #!/bin/bash
 echo "git $* SSH_AUTH_SOCK=${SSH_AUTH_SOCK:-}" >> "$STUB_LOG"
 [ "$1" = rev-parse ] && echo 0123456789abcdef0123456789abcdef01234567
+[ "$1" = push ] && [ "${STUB_GIT_STATUS:-0}" -eq 0 ] && touch "$STUB_STATE/pushed"
 exit "${STUB_GIT_STATUS:-0}"
 EOF
+# gh: `run list` prints the STUB_OLD_RUNS ids (runs of the same commit from before the push) and, once git pushed,
+# the new run 4242 unless STUB_NO_RUN is set; old ids come first so a script taking the first id would watch them.
+# `run view` fails STUB_VIEW_FAILS times (an API timeout), then prints "<STUB_STATUS> <STUB_CONCLUSION>".
 cat > "$work/bin/gh" << 'EOF'
 #!/bin/bash
 echo "gh $*" >> "$STUB_LOG"
 case "$1 $2" in
-    "run list") [ -n "${STUB_NO_RUN:-}" ] || echo 4242 ;;
+    "run list")
+        for id in ${STUB_OLD_RUNS:-}; do echo "$id"; done
+        if [ -f "$STUB_STATE/pushed" ] && [ -z "${STUB_NO_RUN:-}" ]; then echo 4242; fi
+        ;;
     "run watch") exit "${STUB_WATCH_STATUS:-0}" ;;
     "run download") while [ "$#" -gt 0 ]; do [ "$1" = --dir ] && touch "$2/gate.log"; shift; done ;;
-    "run view") echo "${STUB_CONCLUSION:-success}" ;;
+    "run view")
+        fails=$(cat "$STUB_STATE/view-fails" 2> /dev/null || echo 0)
+        if [ "$fails" -lt "${STUB_VIEW_FAILS:-0}" ]; then
+            echo $((fails + 1)) > "$STUB_STATE/view-fails"
+            echo "Post https://api.github.com/graphql: net/http: request canceled (Client.Timeout exceeded)" >&2
+            exit 1
+        fi
+        echo "${STUB_STATUS:-completed} ${STUB_CONCLUSION-success}"
+        ;;
 esac
 EOF
 cat > "$work/bin/launchctl" << 'EOF'
@@ -45,7 +62,10 @@ pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1${2:+ ($2)}"; failures=$((failures + 1)); }
 run() { # <args...>: runs gate-remote.sh with the stubs; status in $status, output in $work/out
     : > "$STUB_LOG"
+    rm -rf "${STUB_STATE:?}"
+    mkdir -p "$STUB_STATE"
     (cd "$work" && PATH="$work/bin:$PATH" KITE_GATE_FIND_TRIES=2 KITE_GATE_FIND_INTERVAL=0 \
+        KITE_GATE_WATCH_TRIES=3 KITE_GATE_WATCH_INTERVAL=0 \
         "$gate_remote" "$@") > "$work/out" 2>&1
     status=$?
 }
@@ -84,7 +104,7 @@ check "never force pushes" bash -c "! grep -qE -- '--force|-f |\\+HEAD' '$STUB_L
 check "SSH_AUTH_SOCK from launchctl when unset" calls_have "SSH_AUTH_SOCK=/launchd/agent.sock"
 check "finds the run of that commit" \
     calls_have "--branch gate/ci1-smoke.v2 --commit 0123456789abcdef0123456789abcdef01234567"
-check "watches the run" calls_have "gh run watch 4242 --exit-status"
+check "watches the run" calls_have "gh run watch 4242"
 check "downloads gate-log into the dir" calls_have "gh run download 4242 --name gate-log --dir $work/logs"
 check "the log is in the dir" test -f "$work/logs/gate.log"
 check "prints the conclusion" grep -qF "conclusion: success" "$work/out"
@@ -97,6 +117,38 @@ STUB_WATCH_STATUS=1 STUB_CONCLUSION=failure run ci1-smoke
 expect_status 1 "a failed run exits 1"
 check "a failed run still downloads the log" calls_have "gh run download 4242"
 check "a failed run prints the conclusion" grep -qF "conclusion: failure" "$work/out"
+
+STUB_CONCLUSION="" run ci1-smoke
+expect_status 1 "an empty conclusion exits 1"
+check "an empty conclusion says why" grep -qF "completed without a conclusion" "$work/out"
+
+STUB_CONCLUSION=cancelled run ci1-smoke
+expect_status 1 "a cancelled run exits 1"
+check "a cancelled run says why" grep -qF "was cancelled" "$work/out"
+
+STUB_CONCLUSION=timed_out run ci1-smoke
+expect_status 1 "a timed-out run exits 1"
+
+STUB_WATCH_STATUS=1 STUB_VIEW_FAILS=2 run ci1-smoke
+expect_status 0 "an API timeout while watching, then success, exits 0"
+check "the API timeout is retried" bash -c "[ \$(grep -c 'gh run watch 4242' '$STUB_LOG') -eq 3 ]"
+check "the retry is reported" grep -qF "failed (try 1 of 3), retrying" "$work/out"
+
+STUB_WATCH_STATUS=1 STUB_VIEW_FAILS=9 run ci1-smoke
+expect_status 1 "API errors past the watch limit exit 1"
+check "no conclusion is read from API errors" bash -c "! grep -qF 'conclusion:' '$work/out'"
+
+STUB_STATUS=in_progress STUB_CONCLUSION="" run ci1-smoke
+expect_status 1 "a run that never completes exits 1"
+
+STUB_OLD_RUNS="4100 4000" STUB_CONCLUSION=success run ci1-smoke
+expect_status 0 "older runs of the same commit are ignored"
+check "watches the new run, not an older one" bash -c "grep -qF 'gh run watch 4242' '$STUB_LOG' \
+    && ! grep -qE 'gh run (watch|view|download) 4(1|0)00' '$STUB_LOG'"
+
+STUB_OLD_RUNS="4100" STUB_NO_RUN=1 run ci1-smoke
+expect_status 1 "only an older run of the same commit exits 1"
+check "never watches the older run" bash -c "! grep -qF 'run watch' '$STUB_LOG'"
 
 STUB_NO_RUN=1 run ci1-smoke
 expect_status 1 "a run that never appears exits 1"
