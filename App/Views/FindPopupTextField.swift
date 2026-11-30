@@ -36,8 +36,9 @@ struct FindPopupTextField: NSViewRepresentable {
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.takesFocusOnUnhide = keys != nil // The query field (review C M1).
         field.mayTakeFocus = context.environment.popupScrimBehavior.isActive
-        if keys != nil, let cell = field.cell as? FindPopupFieldCell {
-            cell.fieldEditor = context.coordinator.makeFieldEditor()
+        if let cell = field.cell as? FindPopupFieldCell {
+            // Each field edits with its own field editor, with no text checking (`QueryFieldEditor`, MAINWAIT).
+            cell.fieldEditor = keys != nil ? context.coordinator.makeFieldEditor() : QueryFieldEditor.make()
         }
         return field
     }

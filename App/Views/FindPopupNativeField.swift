@@ -5,7 +5,8 @@ import AppKit
 /// to see the responder the keyboard is taken from.
 ///
 /// The query field (`takesFocusOnUnhide`) takes the keyboard back when its project is shown again with the popup still
-/// open, and no field takes it while its project is hidden (review C M1, as `FocusOnAppearTextField`).
+/// open, and no field takes it while its project is hidden (review C M1, as `FocusOnAppearTextField`). Each field
+/// edits with its own field editor, which does no text checking (`QueryFieldEditor`).
 final class FindPopupNativeField: NSTextField {
     /// Whether the field takes the keyboard when its project is shown again (the query field).
     var takesFocusOnUnhide = false
@@ -20,6 +21,16 @@ final class FindPopupNativeField: NSTextField {
         set {
             super.cellClass = newValue
         }
+    }
+
+    /// Editing begins: the cell has just set its field editor up, text checking included, so it is turned off again
+    /// (`QueryFieldEditor`, MAINWAIT).
+    override func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        if became, let editor = currentEditor() as? NSTextView {
+            QueryFieldEditor.turnOffTextChecking(in: editor)
+        }
+        return became
     }
 
     func requestFocus() {

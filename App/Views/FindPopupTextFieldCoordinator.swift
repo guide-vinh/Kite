@@ -17,11 +17,12 @@ final class FindPopupTextFieldCoordinator: NSObject, NSTextFieldDelegate {
         self.onSubmit = onSubmit
     }
 
-    /// The query's field editor, with the keys of the moment.
+    /// The query's field editor, with the keys of the moment and no text checking (`QueryFieldEditor`).
     func makeFieldEditor() -> FindPopupFieldEditor {
         let editor = FindPopupFieldEditor(frame: .zero)
         editor.isFieldEditor = true
         editor.allowsUndo = true
+        QueryFieldEditor.turnOffTextChecking(in: editor)
         editor.keyHandler = { [weak self] event in
             self?.keys?.handle(event) ?? false
         }

@@ -1,7 +1,8 @@
 import AppKit
 
-/// The field editor of a card's query field (`FocusOnAppearTextField`): its own, not the window's shared one, with no
-/// text checking at all. A query is a file name, a branch or a line number, never prose, and text checking (spelling,
+/// The field editor of a card's query field (`FocusOnAppearTextField`) and of Find in Files' fields
+/// (`FindPopupNativeField`): its own, not the window's shared one, with no text checking at all. A query is a file
+/// name, a branch, a line number or a glob, never prose, and text checking (spelling,
 /// grammar, data detectors, completion, predictions) runs what is pending when the editor gives up the keyboard. On
 /// that resign AppKit waited on main for the data detectors scanner, loaded by a lower-QoS thread (a priority
 /// inversion the Thread Performance Checker reported as a hang risk, MAINWAIT).
