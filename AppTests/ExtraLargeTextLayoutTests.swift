@@ -132,8 +132,8 @@ struct ExtraLargeTextLayoutTests {
         #expect(card <= Self.scale.length(Layout.windowMinWidth), "the card fits the Extra Large minimum window")
     }
 
-    /// An expanded rail row at Extra Large: with all three status glyphs, a dirty project's Vietnamese second line
-    /// ("main · 12 …") fits whole beside the avatar, and the name over the second line fits the row height.
+    /// An expanded rail row at Extra Large: with all three status glyphs on the name's line, a dirty project's
+    /// Vietnamese second line ("main · 12 …") fits whole beside the avatar, and the name over the second line fits the row height.
     @Test func expandedRailRowFits() throws {
         let item = ProjectRailItem(
             url: URL(filePath: "/Developer/maple-web", directoryHint: .isDirectory),
@@ -145,11 +145,13 @@ struct ExtraLargeTextLayoutTests {
         #expect(detail.hasPrefix("main"))
         let glyphs = Self.fittingSize(of: ProjectRailRowGlyphs(item: item)).width
         #expect(glyphs >= 2 * length(Layout.projectRailRowGlyphSize) + length(Layout.projectRailRowDirtyDotSize))
-        let room = length(Layout.projectRailRowPlateWidth) - length(Layout.projectRailRowAvatarInset)
+        // The glyphs share the name's line only (RAILPOLISH): the second line has the whole text width.
+        let detailRoom = length(Layout.projectRailRowPlateWidth) - length(Layout.projectRailRowAvatarInset)
             - length(Layout.projectRailAvatarSize) - length(Layout.projectRailRowAvatarGap)
-            - length(Layout.projectRailRowGlyphsGap) - glyphs - length(Layout.projectRailRowTrailingPadding)
+            - length(Layout.projectRailRowTrailingPadding)
+        let room = detailRoom - length(Layout.projectRailRowGlyphsGap) - glyphs
         let detailSize = Self.size(of: detail, font: Self.scale.font(Typography.railRowDetail))
-        #expect(detailSize.width <= room, "\(detail): \(detailSize.width) > \(room)")
+        #expect(detailSize.width <= detailRoom, "\(detail): \(detailSize.width) > \(detailRoom)")
         let name = Self.size(of: item.name, font: Self.scale.font(Typography.railRowNameCurrent))
         #expect(name.width <= room, "\(item.name): \(name.width) > \(room)")
         #expect(name.height + detailSize.height <= length(Layout.projectRailTileHeight))

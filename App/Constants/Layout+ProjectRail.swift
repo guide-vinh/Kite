@@ -27,6 +27,9 @@ extension Layout {
     /// A project icon with transparency (`ProjectIconFit.inset`) keeps this share of the avatar's side free on each
     /// side, on the white plate (4 pt of the rail's 32 pt avatar), so the corners do not cut it.
     static let projectIconTransparentInset: CGFloat = 0.125
+    /// Width of the hairline around that plate (ADR 2026-11-30 icon-plate-hairline), drawn inside the avatar's shape at
+    /// its corner radius (`Layout.Radius.avatar` in the rail, the caller's `cornerRadius` elsewhere).
+    static let projectIconPlateHairlineWidth: CGFloat = hairlineWidth
     /// The hover / active plate's side.
     static let projectRailPlateSize: ScalableLength = 40
     /// Width of the focus ring drawn on the plate.

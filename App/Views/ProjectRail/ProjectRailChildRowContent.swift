@@ -26,10 +26,8 @@ struct ProjectRailChildRowContent: View {
                 .padding(.leading, scale.length(Layout.projectRailRowAvatarInset) + indent)
             texts
                 .padding(.leading, scale.length(Layout.projectRailRowAvatarGap))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ProjectRailRowGlyphs(item: item)
-                .padding(.leading, scale.length(Layout.projectRailRowGlyphsGap))
                 .padding(.trailing, scale.length(Layout.projectRailRowTrailingPadding))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(width: scale.length(Layout.projectRailRowPlateWidth), height: scale.length(Layout.projectRailTileHeight))
         .background {
@@ -55,14 +53,20 @@ struct ProjectRailChildRowContent: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: worktree.branch)
-                .uiFont(isCurrent ? Typography.railRowNameCurrent : Typography.railRowName)
-                .foregroundStyle(palette.label)
+            HStack(spacing: 0) {
+                Text(verbatim: worktree.branch)
+                    .uiFont(isCurrent ? Typography.railRowNameCurrent : Typography.railRowName)
+                    .foregroundStyle(palette.label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ProjectRailRowGlyphs(item: item)
+                    .padding(.leading, scale.length(Layout.projectRailRowGlyphsGap))
+            }
             Text(verbatim: ProjectRailRowDetail.worktreeText(
                 for: item, bundle: LocalizedBundle.bundle(for: locale), locale: locale
             ))
             .uiFont(Typography.railRowDetail)
             .foregroundStyle(plate.usesLabelForSecondaryText ? palette.label : palette.secondaryLabel)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .lineLimit(1)
         .truncationMode(.tail)

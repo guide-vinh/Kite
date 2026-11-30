@@ -76,5 +76,19 @@ struct ProjectRailAvatarView: View {
                     .frame(width: size, height: size)
                     .clipShape(shape)
             }
+            .overlay {
+                if fit == .inset {
+                    plateHairline(in: shape)
+                }
+            }
+    }
+
+    /// The inset icon's plate edge (ADR 2026-11-30 icon-plate-hairline): a `separator` hairline inside the avatar's
+    /// shape (its corner radius and badge cut-outs), so the white plate keeps its outline on a white card or the light
+    /// rail. The stroke is twice as wide and clipped to the shape, which leaves only its inner half.
+    private func plateHairline(in shape: ProjectRailAvatarShape) -> some View {
+        shape
+            .stroke(palette.separator, lineWidth: Layout.projectIconPlateHairlineWidth * 2)
+            .clipShape(shape)
     }
 }

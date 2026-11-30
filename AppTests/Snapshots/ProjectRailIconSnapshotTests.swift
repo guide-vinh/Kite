@@ -46,16 +46,16 @@ struct ProjectRailIconSnapshotTests {
             let fixture = await Self.fixture(expanded: expanded)
             for cell in Self.cells() {
                 let scale = cell.size.scale
+                let width = Self.frameWidth(railWidth: fixture.rail.railWidth(at: scale))
                 let rail = ProjectRailView(viewModel: fixture.rail, current: SnapshotProject.root, errors: nil)
                     .frame(width: fixture.rail.railWidth(at: scale))
+                    .frame(width: width, alignment: .leading)
                     .background(palette.shellBackground)
                     .environment(\.palette, palette)
                     .environment(\.uiScale, scale)
                     .environment(\.locale, Locale(identifier: cell.language))
                     .environment(\.projectIcons, icons)
-                let size = NSSize(
-                    width: fixture.rail.railWidth(at: scale), height: (Self.baseHeight * scale.factor).rounded()
-                )
+                let size = NSSize(width: width, height: (Self.baseHeight * scale.factor).rounded())
                 let window = SnapshotRenderer.window(with: rail, appearance: cell.appearance.appearance, size: size)
                 try await SnapshotRenderer.render(
                     window, name: "railicon-\(name)-\(cell.size.rawValue)-\(cell.language)",
@@ -65,6 +65,12 @@ struct ProjectRailIconSnapshotTests {
             }
             fixture.stop()
         }
+    }
+
+    /// The render's width: the rail's, or wide enough for the traffic lights (which do not scale) with their leading
+    /// margin on each side, so the collapsed rail at Extra Large does not cut them (RAILPOLISH).
+    private static func frameWidth(railWidth: CGFloat) -> CGFloat {
+        max(railWidth, Layout.trafficLightsTrailingEdge + Layout.trafficLightsLeadingEdge)
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func popoverOfAnIconTile() async throws {
