@@ -53,4 +53,11 @@ struct TerminalEngineSettingsLocalizationTests {
         #expect(try string(key, language: "en") == "Scroll to bottom on input")
         #expect(try string(key, language: "vi") == "Cuộn xuống cuối khi gõ")
     }
+
+    /// MAINWAIT: the scrollback length reaches open tabs of both engines too (`followScrollback`).
+    @Test func scrollbackHintSaysEveryTab() throws {
+        let key = "settings.terminal.engine.scrollback.hint"
+        #expect(try string(key, language: "en") == "Applies to every tab, open tabs included.")
+        #expect(try string(key, language: "vi") == "Áp dụng cho mọi tab, kể cả tab đang mở.")
+    }
 }

@@ -2789,18 +2789,18 @@
       }
     },
     "settings.terminal.engine.scrollback.hint" : {
-      "comment" : "Note under the scrollback setting: which tabs it applies to.",
+      "comment" : "Note under the scrollback setting: which tabs it applies to (every tab of both engines, open ones at once).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New tabs, and open tabs that do not use the Kite terminal"
+            "value" : "Applies to every tab, open tabs included."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tab mới và các tab đang mở không dùng terminal Kite"
+            "value" : "Áp dụng cho mọi tab, kể cả tab đang mở."
           }
         }
       }
