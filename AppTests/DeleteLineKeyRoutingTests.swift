@@ -17,12 +17,14 @@ struct DeleteLineKeyRoutingTests {
     private static let text = "keep\nremove me\nlast\n"
 
     /// A hosted editor with `keymap`'s editor key commands, the caret inside "remove me".
-    private func hostedEditor(_ keymap: Keymap) async throws -> (EditorFixture, HostedKeyCommandEditor) {
+    private func hostedEditor(
+        _ keymap: Keymap, sibling: NSView? = nil
+    ) async throws -> (EditorFixture, HostedKeyCommandEditor) {
         let fixture = EditorFixture()
         let document = try await fixture.openFile(Self.text)
         let hosted = try HostedKeyCommandEditor(
             document: document, editor: fixture.editor,
-            commands: EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap)
+            commands: EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap), sibling: sibling
         )
         hosted.textView.setSelectedRange(NSRange(location: ("keep\nremove" as NSString).length, length: 0))
         return (fixture, hosted)
@@ -54,10 +56,9 @@ struct DeleteLineKeyRoutingTests {
     }
 
     @Test func withAnotherViewFocusedTheEditorDoesNotTakeTheKey() async throws {
-        let (_, hosted) = try await hostedEditor(Self.jetBrains)
-        defer { hosted.window.close() }
         let tree = FocusableView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
-        try #require(hosted.window.contentView).addSubview(tree)
+        let (_, hosted) = try await hostedEditor(Self.jetBrains, sibling: tree)
+        defer { hosted.window.close() }
         #expect(hosted.window.makeFirstResponder(tree))
         #expect(try !hosted.textView.performKeyEquivalent(with: RealKeyEvent.keyDown(for: Self.commandDelete)))
         #expect(hosted.textView.string == Self.text)
@@ -112,20 +113,24 @@ struct DeleteLineKeyRoutingTests {
     }
 }
 
-/// A real `CodeEditorView` for an open document with the given key commands, hosted offscreen.
+/// A real `CodeEditorView` for an open document with the given key commands, hosted offscreen; a `sibling` (a view
+/// the test gives the keyboard instead) sits in its bottom-left corner.
 @MainActor
 private struct HostedKeyCommandEditor {
     let window: NSWindow
     let textView: NSTextView
 
-    init(document: EditorDocument, editor: EditorViewModel, commands: [EditorKeyCommand]) throws {
+    init(document: EditorDocument, editor: EditorViewModel, commands: [EditorKeyCommand], sibling: NSView?) throws {
         let palette = EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)
         let view = CodeEditorView(
             buffer: document.buffer,
             configuration: editor.configuration(for: document, palette: palette),
             keyCommands: commands
         )
-        window = HostingWindowFactory.makeWindow(with: view, size: HostedEditor.size)
+        window = HostingWindowFactory.makeWindow(
+            with: view.overlay(alignment: .bottomLeading) { sibling.map(HostedViewSlot.init(view:)) },
+            size: HostedEditor.size
+        )
         window.displayIfNeeded()
         let contentView = try #require(window.contentView)
         textView = try #require(HostedEditor.firstTextView(in: contentView))

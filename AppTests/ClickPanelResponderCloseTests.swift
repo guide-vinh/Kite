@@ -15,7 +15,7 @@ struct ClickPanelResponderCloseTests {
     private static let gap: CGFloat = 4
 
     @Test func aResponderChangeHidesTheCardNowAndTellsItsOwnerLater() async throws {
-        let window = HostingWindowFactory.makeWindow(with: EmptyView(), size: Self.size)
+        let window = PlainWindowFactory.makeWindow(size: Self.size)
         window.orderFront(nil)
         let content = try #require(window.contentView)
         let opening = FocusableView(frame: NSRect(origin: .zero, size: Self.viewSize))

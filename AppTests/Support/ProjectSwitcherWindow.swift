@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The real project window (`ProjectWindowContent`, fakes only) with a real project switcher in its environment, whose
 /// `open` opens the card as Window > Switch Project… does; the workspace's hook is installed as `ProjectWindowView`
-/// does.
+/// does. A `sibling` (a view the test gives the keyboard first) sits in the content's bottom-left corner.
 @MainActor
 struct ProjectSwitcherWindow {
     typealias Fixture = ProjectSwitcherFixture
@@ -25,7 +25,8 @@ struct ProjectSwitcherWindow {
     static func make(
         keymap: Keymap = ShortcutRegistry.keymap(for: .jetBrains),
         files: [URL] = [ToolWindowsWindow.swiftFile],
-        gitStatus: GitRepositoryStatus = GitStatusFactory.status(root: SnapshotProject.root)
+        gitStatus: GitRepositoryStatus = GitStatusFactory.status(root: SnapshotProject.root),
+        sibling: NSView? = nil
     ) async throws -> ProjectSwitcherWindow {
         let root = SnapshotProject.root
         let fixture = ProjectSwitcherFixture(open: [root, Fixture.web, Fixture.term])
@@ -33,6 +34,7 @@ struct ProjectSwitcherWindow {
             sidebarVisible: true, terminalVisible: false, sessions: [], gitStatus: gitStatus, files: files,
             wrap: { content in
                 AnyView(content
+                    .overlay(alignment: .bottomLeading) { sibling.map(HostedViewSlot.init(view:)) }
                     .environment(\.projectSwitcher, fixture.viewModel)
                     .environment(\.keymap, keymap))
             }

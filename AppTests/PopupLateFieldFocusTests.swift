@@ -45,7 +45,7 @@ struct PopupLateFieldFocusTests {
         presence.isPresented = presented
         let host = NSHostingView(rootView: Host(presence: presence, showsField: false))
         let holder = FocusableView(frame: NSRect(origin: .zero, size: NSSize(width: 10, height: 10)))
-        let window = HostingWindowFactory.makeWindow(with: EmptyView(), size: Self.size)
+        let window = PlainWindowFactory.makeWindow(size: Self.size)
         let content = try #require(window.contentView)
         host.frame = content.bounds
         content.addSubview(host)

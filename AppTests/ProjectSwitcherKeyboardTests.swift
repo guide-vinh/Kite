@@ -11,9 +11,9 @@ struct ProjectSwitcherKeyboardTests {
     private typealias Fixture = ProjectSwitcherFixture
 
     private func hosted() async throws -> (ProjectSwitcherWindow, NSTextField, NSTextView, FocusableView) {
-        let hosted = try await ProjectSwitcherWindow.make()
         let previous = FocusableView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
-        try #require(hosted.window.contentView).addSubview(previous)
+        let hosted = try await ProjectSwitcherWindow.make(sibling: previous)
+        #expect(await Poll.until { previous.window === hosted.window }, "the view joined the window")
         #expect(hosted.window.makeFirstResponder(previous))
         hosted.open()
         #expect(await Poll.until { hosted.fieldEditor() != nil }, "the field took the keyboard")
