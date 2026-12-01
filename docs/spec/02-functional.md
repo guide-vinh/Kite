@@ -3664,13 +3664,19 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (3), `KeymapPresetTableTests.swift`.
 
 ### FR-TERM-100 · An image path printed in the terminal opens in Kite's image viewer
-- **Statement:** On both engines a ⌘-click on a printed path to an image the viewer decodes (png, jpg/jpeg, gif, heic,
+- **Statement:** On both engines a click on a printed path to an image the viewer decodes (png, jpg/jpeg, gif, heic,
   tif/tiff, bmp, webp, ico), and the context menu's Open Image on it, shall show the image in a viewer pane over the
   trailing side of the terminal panel, with the image preview's fit, zoom and pixel size; the menu's Quick Look shall
   show it in the system Quick Look panel. This holds inside or outside the project, with the editor area hidden or the
   terminal maximized, for absolute, `~/` and relative paths (shell folder, then project root), paths in quotes or
   backticks, followed by `:`, `)` or `.`, soft-wrapped, and paths with spaces (quoted, or unquoted when the joined
-  reading names an existing file). The ⌘-hover underline appears once the file is found. A missing, unreadable, too
+  reading names an existing file). The click is a plain click (left button, no modifier, released on the pressed
+  cell, no drag) on a path whose file was found, while Settings → Shell → "Open image paths with a single click" is on
+  (default; `terminal.opensImagePathsOnClick`), also while the program reports the mouse (the click is then not sent to
+  it); ⌘-click always works, and with the setting off only ⌘-click does. Other links and file paths keep ⌘-click. A
+  drag from the path selects and opens nothing; a double or triple click still selects. Hovering a found image path
+  underlines it with the pointing hand (without ⌘ while the setting is on; no tooltip without ⌘); the underline
+  appears once the file is found. A missing, unreadable, too
   large or non-image file shows a readable message, never a blank pane. Nothing opens without the user's click or key;
   the viewer takes the keyboard when opened and gives it back to the terminal on Esc or Close; decoding runs off the
   main actor within `Limits.previewImages`.
@@ -3682,13 +3688,18 @@ OSC 52 clipboard handling and title reports are security requirements: see
   Open Image and Quick Look on an image path only; (5) resolution of `~/`, relative, symlinked and missing paths;
   (6) the viewer's messages EN and VI; (7) in a real window: nothing before the request, the image within the budget,
   the terminal keeps its size, Esc gives the keyboard back; (8) renders light Medium and dark Extra Large;
-  (9) a live check with a real agent session.
-- **Source:** brief G11; `Packages/TerminalKit/Sources/TerminalCore/Links/TerminalImagePathDetector*.swift`,
+  (9) a live check with a real agent session; (10) IMAGECLICK: a plain click on a found image path opens it on both
+  engines, also with mouse reporting on (nothing written to the program), and does nothing on other text, another
+  path or a missing image, after a drag, or with the setting off (⌘-click still opens); the hover without ⌘ underlines
+  only a found image path; a double click still selects; the setting's key, default and strings EN and VI.
+- **Source:** brief G11, brief IMAGECLICK (ADR 2026-12-01 "image paths open on a plain click");
+  `Packages/TerminalKit/Sources/TerminalCore/Links/TerminalImagePathDetector*.swift`,
   `Packages/TerminalKit/Sources/TerminalKit/Images/`, `App/ViewModels/TerminalImageViewerViewModel.swift`,
   `App/ViewModels/WorkspaceViewModel+TerminalImages.swift`, `App/Views/TerminalImageViewer*.swift`.
 - **Verification hint:** `TerminalCoreTests/Links/ImagePathDetectorTests.swift` (1); `TerminalKitTests/Links/ImagePathClickTests.swift`
   (2–4); `TerminalKitTests/Links/ImagePathResolverTests.swift` (5); `AppTests/TerminalImageViewerViewModelTests.swift`
-  (6); `AppTests/TerminalImageViewerHostedTests.swift` (7); `AppTests/Snapshots/TerminalImageViewerSnapshotTests.swift` (8).
+  (6); `AppTests/TerminalImageViewerHostedTests.swift` (7); `AppTests/Snapshots/TerminalImageViewerSnapshotTests.swift` (8);
+  `TerminalKitTests/Links/ImagePathPlainClickTests.swift`, `AppTests/TerminalBehaviorSettingsTests.swift` (10).
 
 ### FR-TERM-101 · The viewer steps through the images a tab printed and reloads a changed file
 - **Statement:** With the viewer open on an image a tab printed, ← and → (and the header's Previous and Next) shall

@@ -112,6 +112,13 @@ enum AppSettings {
     /// Whether finishing a mouse selection in a terminal copies it (off by default). Both engines, read at each
     /// selection, so open tabs follow.
     static let terminalCopiesOnSelect = SettingsKey<Bool>(name: "terminal.copiesOnSelect", defaultValue: false)
+    /// Whether a plain click on a printed image path whose file exists opens the image viewer, also while the program
+    /// reports the mouse, and hovering it underlines it (on by default, Supervisor decision 2026-12-01, IMAGECLICK);
+    /// off: only ⌘-click opens it (G11). Both engines, read at each press and hover, so open tabs follow.
+    static let terminalOpensImagePathsOnClick = SettingsKey<Bool>(
+        name: "terminal.opensImagePathsOnClick",
+        defaultValue: true
+    )
     /// Whether Kite turns on macOS Secure Event Input while the focused terminal is at a password prompt (FR-TERM-88;
     /// on
     /// by default, Supervisor decision 2026-11-21, KX-SKE). Both engines; read at each check, so open tabs follow.

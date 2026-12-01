@@ -29,7 +29,8 @@ struct SettingsShellTabTests {
             .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks,
         ])
         #expect(SettingsControl.allCases.filter { $0.tab == .shell } == [
-            .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalSecureInput,
+            .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalOpensImagePathsOnClick,
+            .terminalSecureInput,
         ])
         #expect(SettingsControl.terminalPastesImagesIntoAgents.tab == .general, "step 50 X3c: General's AI agents")
     }

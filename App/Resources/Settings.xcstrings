@@ -3349,6 +3349,40 @@
         }
       }
     },
+    "settings.terminal.behavior.imageClick" : {
+      "comment" : "Label and switch: a single click on an image path printed in a terminal opens the image viewer (off: ⌘-click only).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open image paths with a single click"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở đường dẫn ảnh bằng một cú nhấp"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.imageClick.note" : {
+      "comment" : "Hint under the Open image paths with a single click switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A click on an image path printed in the terminal shows the image. Other links still need ⌘-click."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấp vào đường dẫn ảnh in trong terminal để xem ảnh. Các liên kết khác vẫn cần ⌘-nhấp."
+          }
+        }
+      }
+    },
     "settings.terminal.cursor" : {
       "comment" : "Title of the Settings > Terminal group with the cursor shape and blink.",
       "localizations" : {

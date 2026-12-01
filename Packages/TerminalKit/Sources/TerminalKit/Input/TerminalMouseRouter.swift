@@ -16,6 +16,11 @@ enum TerminalMouseRouter {
         return reports(modes: modes, shiftHeld: bypass, isAtBottom: isAtBottom)
     }
 
+    /// True for a press that may open an image path on its release (IMAGECLICK): click count 1 and no ⌘, ⇧, ⌥ or ⌃.
+    static func isPlainClick(clickCount: Int, flags: NSEvent.ModifierFlags) -> Bool {
+        clickCount == 1 && flags.intersection([.command, .shift, .option, .control]).isEmpty
+    }
+
     /// True when a press starts a rectangular selection: Option held and the program does not track the mouse. With
     /// tracking on the Option is the bypass, so the selection is linear [design choice, brief KE-A].
     static func selectsRectangle(flags: NSEvent.ModifierFlags, modes: TerminalModes) -> Bool {

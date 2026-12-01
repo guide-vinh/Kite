@@ -3,12 +3,11 @@ import Foundation
 import Observation
 
 /// Settings > Shell, Behaviour section: Shift-Return as a new line (`terminal.shiftReturnSendsNewline`), copy on
-/// select (`terminal.copiesOnSelect`), secure input at password prompts (`terminal.secureInputAtPasswordPrompts`,
-/// applied at once through `onSecureInputChange`), ⌘V of an image into AI agents (`terminal.pastesImagesIntoAgents`)
-/// and the
-/// folder of new tabs (`terminal.newTabFolder`). Each change is written to the store at once; terminal views read the
-/// first three at each key, selection or paste (so open tabs follow at once) and the panel reads the folder at each
-/// new tab.
+/// select (`terminal.copiesOnSelect`), a plain click on an image path (`terminal.opensImagePathsOnClick`), secure
+/// input at password prompts (`terminal.secureInputAtPasswordPrompts`, applied at once through `onSecureInputChange`),
+/// ⌘V of an image into AI agents (`terminal.pastesImagesIntoAgents`) and the folder of new tabs
+/// (`terminal.newTabFolder`). Each change is written to the store at once; terminal views read the switches at each
+/// key, click, selection or paste (so open tabs follow at once) and the panel reads the folder at each new tab.
 @MainActor
 @Observable
 final class TerminalBehaviorSettingsViewModel {
@@ -25,6 +24,11 @@ final class TerminalBehaviorSettingsViewModel {
     /// On: ⌘V with only an image sends ⌃V to Claude Code or Codex, and shows a hint elsewhere.
     var pastesImagesIntoAgents: Bool {
         didSet { store.set(pastesImagesIntoAgents, for: AppSettings.terminalPastesImagesIntoAgents) }
+    }
+
+    /// On: a plain click on a printed image path opens it; off: only ⌘-click does.
+    var opensImagePathsOnClick: Bool {
+        didSet { store.set(opensImagePathsOnClick, for: AppSettings.terminalOpensImagePathsOnClick) }
     }
 
     /// On: secure input while the focused terminal is at a password prompt (FR-TERM-88).
@@ -50,6 +54,7 @@ final class TerminalBehaviorSettingsViewModel {
         shiftReturnSendsNewline = store.value(for: AppSettings.terminalShiftReturnSendsNewline)
         copiesOnSelect = store.value(for: AppSettings.terminalCopiesOnSelect)
         pastesImagesIntoAgents = store.value(for: AppSettings.terminalPastesImagesIntoAgents)
+        opensImagePathsOnClick = store.value(for: AppSettings.terminalOpensImagePathsOnClick)
         newTabFolder = store.value(for: AppSettings.terminalNewTabFolder)
         secureInputAtPasswordPrompts = store.value(for: AppSettings.terminalSecureInputAtPasswordPrompts)
     }

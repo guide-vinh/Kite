@@ -21,6 +21,8 @@ struct TerminalBehaviorSettingsTests {
         #expect(AppSettings.terminalCopiesOnSelect.defaultValue == false)
         #expect(AppSettings.terminalPastesImagesIntoAgents.name == "terminal.pastesImagesIntoAgents")
         #expect(AppSettings.terminalPastesImagesIntoAgents.defaultValue == true)
+        #expect(AppSettings.terminalOpensImagePathsOnClick.name == "terminal.opensImagePathsOnClick")
+        #expect(AppSettings.terminalOpensImagePathsOnClick.defaultValue == true, "IMAGECLICK: on by default")
         #expect(AppSettings.terminalNewTabFolder.name == "terminal.newTabFolder")
         #expect(AppSettings.terminalNewTabFolder.defaultValue == .projectFolder)
         #expect(TerminalNewTabFolder.allCases.map(\.rawValue) == ["projectFolder", "currentTabFolder"])
@@ -31,10 +33,12 @@ struct TerminalBehaviorSettingsTests {
         #expect(viewModel.shiftReturnSendsNewline == true)
         #expect(viewModel.copiesOnSelect == false)
         #expect(viewModel.pastesImagesIntoAgents == true)
+        #expect(viewModel.opensImagePathsOnClick == true)
         #expect(viewModel.newTabFolder == .projectFolder)
         #expect(viewModel.newTabFolderChoices == [.projectFolder, .currentTabFolder])
         #expect(TerminalInputBehavior(store: store) == TerminalInputBehavior(
-            shiftReturnSendsNewline: true, copiesOnSelect: false, pastesImagesIntoAgents: true
+            shiftReturnSendsNewline: true, copiesOnSelect: false, pastesImagesIntoAgents: true,
+            opensImagePathsOnClick: true
         ))
     }
 
@@ -52,6 +56,10 @@ struct TerminalBehaviorSettingsTests {
         #expect(!store.hasValue(for: AppSettings.terminalPastesImagesIntoAgents))
         viewModel.pastesImagesIntoAgents = false
         #expect(store.value(for: AppSettings.terminalPastesImagesIntoAgents) == false)
+        #expect(!store.hasValue(for: AppSettings.terminalOpensImagePathsOnClick))
+        viewModel.opensImagePathsOnClick = false
+        #expect(store.value(for: AppSettings.terminalOpensImagePathsOnClick) == false)
+        #expect(TerminalInputBehavior(store: store).opensImagePathsOnClick == false)
     }
 
     /// Open tabs read the store when a key or selection comes, so the behaviour changes as soon as the switch does.
@@ -66,6 +74,8 @@ struct TerminalBehaviorSettingsTests {
         #expect(behavior().pastesImagesIntoAgents == false)
         viewModel.shiftReturnSendsNewline = true
         viewModel.copiesOnSelect = false
+        viewModel.opensImagePathsOnClick = false
+        #expect(behavior().opensImagePathsOnClick == false)
         #expect(behavior() == TerminalInputBehavior(shiftReturnSendsNewline: true, copiesOnSelect: false))
     }
 
@@ -79,10 +89,12 @@ struct TerminalBehaviorSettingsTests {
         viewModel.copiesOnSelect = true
         viewModel.newTabFolder = .currentTabFolder
         viewModel.pastesImagesIntoAgents = false
+        viewModel.opensImagePathsOnClick = false
         let reopened = TerminalBehaviorSettingsViewModel(store: defaults)
         #expect(reopened.shiftReturnSendsNewline == false)
         #expect(reopened.copiesOnSelect == true)
         #expect(reopened.pastesImagesIntoAgents == false)
+        #expect(reopened.opensImagePathsOnClick == false)
         #expect(reopened.newTabFolder == .currentTabFolder)
         #expect(TerminalInputBehavior(store: defaults) == TerminalInputBehavior(
             shiftReturnSendsNewline: false, copiesOnSelect: true, pastesImagesIntoAgents: false

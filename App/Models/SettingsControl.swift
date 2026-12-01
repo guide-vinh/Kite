@@ -22,6 +22,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case shiftReturnSendsNewline
     case terminalNewTabFolder
     case terminalCopiesOnSelect
+    case terminalOpensImagePathsOnClick
     case terminalSecureInput
     case terminalPastesImagesIntoAgents
     case keymapPreset
@@ -40,7 +41,8 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
              .ensuresFinalNewlineOnSave: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks: .terminal
-        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalSecureInput: .shell
+        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalOpensImagePathsOnClick,
+             .terminalSecureInput: .shell
         case .keymapPreset, .keymapShortcuts: .keymap
         }
     }
@@ -82,6 +84,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .shiftReturnSendsNewline: "settings.terminal.behavior.shiftReturn"
         case .terminalNewTabFolder: "settings.terminal.behavior.newTabFolder"
         case .terminalCopiesOnSelect: "settings.terminal.behavior.copyOnSelect"
+        case .terminalOpensImagePathsOnClick: "settings.terminal.behavior.imageClick"
         case .terminalSecureInput: "settings.terminal.behavior.secureInput"
         case .terminalPastesImagesIntoAgents: "settings.terminal.behavior.pasteImages"
         case .keymapPreset: "settings.keymap.preset"
@@ -114,6 +117,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .shiftReturnSendsNewline: "searchEverywhere.settings.keywords.shiftReturnSendsNewline"
         case .terminalNewTabFolder: "searchEverywhere.settings.keywords.terminalNewTabFolder"
         case .terminalCopiesOnSelect: "searchEverywhere.settings.keywords.terminalCopiesOnSelect"
+        case .terminalOpensImagePathsOnClick: "searchEverywhere.settings.keywords.terminalOpensImagePathsOnClick"
         case .terminalSecureInput: "searchEverywhere.settings.keywords.terminalSecureInput"
         case .terminalPastesImagesIntoAgents: "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents"
         case .keymapPreset: "searchEverywhere.settings.keywords.keymapPreset"

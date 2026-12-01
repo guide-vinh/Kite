@@ -12,12 +12,18 @@ public struct TerminalInputBehavior: Sendable, Equatable {
     /// foreground (the agent reads the image from the pasteboard itself), else shows a short hint. Off: such a paste
     /// does nothing, as before.
     public var pastesImagesIntoAgents: Bool
+    /// A plain left click (no modifier, no drag, released on the pressed cell) on a printed image path whose file was
+    /// found opens it (IMAGECLICK, FR-TERM-100), even while the program reports the mouse; hovering such a path
+    /// underlines it with the pointing hand. Off: only ⌘-click opens it (G11).
+    public var opensImagePathsOnClick: Bool
 
     public init(
-        shiftReturnSendsNewline: Bool = false, copiesOnSelect: Bool = false, pastesImagesIntoAgents: Bool = false
+        shiftReturnSendsNewline: Bool = false, copiesOnSelect: Bool = false, pastesImagesIntoAgents: Bool = false,
+        opensImagePathsOnClick: Bool = false
     ) {
         self.shiftReturnSendsNewline = shiftReturnSendsNewline
         self.copiesOnSelect = copiesOnSelect
         self.pastesImagesIntoAgents = pastesImagesIntoAgents
+        self.opensImagePathsOnClick = opensImagePathsOnClick
     }
 }

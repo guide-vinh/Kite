@@ -4,14 +4,15 @@ import TerminalCore
 /// Mouse buttons on the own terminal view (brief T11 B, TE-IN-07/09, ADR 0031 D7). Each press decides once what its
 /// gesture does until the release: report to the program (`TerminalMouseRouter.reports`) or, for the left button,
 /// select text; a selection finished with copy on select on (`inputBehavior`, FR-TERM-30) is copied at the release.
-/// A ⌘-press over a link (T12, `+LinkClick`) is decided before both. The view shows the I-beam cursor
+/// A ⌘-press over a link (T12, `+LinkClick`) is decided before both, then a plain press on a found image path
+/// (IMAGECLICK, `+ImageClick`). The view shows the I-beam cursor
 /// (the pointing hand over a ⌘-hovered link); a tracking area delivers `mouseMoved` for any-event tracking (1003) and
 /// the ⌘-hover (`+LinkHover`), and `mouseExited`.
 extension TerminalGridView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
-        if beginLinkClick(with: event, at: point) {
+        if beginLinkClick(with: event, at: point) || beginImageClick(with: event, at: point) {
             return
         }
         if beginReporting(.left, with: event, at: point) {
@@ -26,6 +27,7 @@ extension TerminalGridView {
         case let .reporting(button):
             reportMotion(button, with: event, at: point)
         case .selecting:
+            dropImageClick(ifOff: point)
             extendSelection(to: point)
             updateAutoScroll()
         case .link, nil:
@@ -47,6 +49,7 @@ extension TerminalGridView {
             // Frames during the press kept the selection; it is checked against the output once now, then copy on
             // select (KE-A).
             finishSelectionPress()
+            finishImageClick(at: convert(event.locationInWindow, from: nil))
         case nil:
             break
         }

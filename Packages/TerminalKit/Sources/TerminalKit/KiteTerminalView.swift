@@ -148,11 +148,14 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var onImagePathClick: ((TerminalImagePath, TerminalImageRequest.Action) -> Void)?
     /// The ⌘-press on a `path:line[:col]` this view took, until its release.
     var pathLinkPress: KiteTerminalPathPress?
+    /// A plain press on a found image path that selects as usual (`+ImageClick`), until its release or a drag off it.
+    var imageClickPress: KiteTerminalPathPress?
 
-    /// A ⌘-press on a path link is taken first (`+PathLinks`); any other press is tracked for copy on select
-    /// (`+InputBehavior`) and goes to SwiftTerm.
+    /// A ⌘-press on a path link is taken first (`+PathLinks`), then a plain press on a found image path while the
+    /// program reports the mouse (`+ImageClick`); any other press is tracked for copy on select (`+InputBehavior`) and
+    /// goes to SwiftTerm.
     override func mouseDown(with event: NSEvent) {
-        if beginPathLinkClick(with: event) {
+        if beginPathLinkClick(with: event) || beginImageClick(with: event) {
             return
         }
         selectionPress = TerminalSelectionPress(isPressed: true, clickCount: event.clickCount)
@@ -164,6 +167,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
         if pathLinkPress != nil {
             return // The press is on a path link: no selection, nothing reported.
         }
+        dropImageClick(ifOff: event)
         anchorSelectionDrag()
         super.mouseDragged(with: event)
     }
@@ -175,6 +179,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
         super.mouseUp(with: event)
         endSelectionPress()
         finishSelectionPress()
+        finishImageClick(with: event)
     }
 
     /// Every style SwiftTerm shows goes through here: steady while Reduce Motion is on (`+Cursor`).

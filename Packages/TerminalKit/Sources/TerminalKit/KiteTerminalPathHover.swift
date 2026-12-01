@@ -5,7 +5,8 @@ import TerminalCore
 /// `flagsChanged` are not open, so this object owns a tracking area on the view (pointer moves and exits) and, while
 /// the view is in a window, a local monitor of modifier changes that never consumes the event. While ⌘ is held over a
 /// path the view's `pathLocation(column:row:)` finds, its cells are underlined (`TerminalLinkUnderlineView`) and the
-/// cursor is the pointing hand. A `path:line[:col]` is underlined at once (as on the Kite engine); an agent tool path
+/// cursor is the pointing hand; a found image path also without ⌘ while a plain click opens it (IMAGECLICK). A
+/// `path:line[:col]` is underlined at once (as on the Kite engine); an agent tool path
 /// or a bare path only once `verifier` found it opens in the editor. Nothing is logged.
 @MainActor
 final class KiteTerminalPathHover: NSResponder {
@@ -96,23 +97,39 @@ final class KiteTerminalPathHover: NSResponder {
         underlineView.show(ranges.map { view?.underlineRects(of: $0) ?? [] } ?? [])
     }
 
-    /// The cell under the pointer while ⌘ is held and no path press is under way.
-    private func hoveredCell() -> (column: Int, row: Int)? {
-        guard isCommandHeld, let view, view.pathLinkPress == nil, let pointer, view.bounds.contains(pointer) else {
+    /// The cell under the pointer while ⌘ is held (or, with `plainToo`, without it) and no path press is under way.
+    private func hoveredCell(plainToo: Bool = false) -> (column: Int, row: Int)? {
+        guard isCommandHeld || plainToo, let view, view.pathLinkPress == nil, let pointer,
+              view.bounds.contains(pointer)
+        else {
             return nil
         }
         return view.bufferCell(at: pointer)
     }
 
     /// Whether an image path is under the pointer (G11; it wins over the other path forms), and its candidate once
-    /// its file was found.
+    /// its file was found. Without ⌘ too while a plain click opens image paths (IMAGECLICK).
     private func imageCandidate() -> (Bool, TerminalImagePath.Candidate?) {
-        guard let view, let cell = hoveredCell(), let image = view.imagePath(column: cell.column, row: cell.row) else {
+        guard let view, let cell = hoveredCell(plainToo: view.inputBehavior().opensImagePathsOnClick),
+              let image = view.imagePath(column: cell.column, row: cell.row)
+        else {
             imageVerifier.reset()
             return (false, nil)
         }
         verifier.reset()
         return (true, imageVerifier.shownCandidate(image, projectRoot: projectRoot, shellFolder: shellFolder))
+    }
+
+    /// The image path at `column` of absolute buffer `row` once its file was found and the cell is on the found
+    /// candidate (IMAGECLICK); `nil` otherwise. Starts the check when that path was not checked yet.
+    func foundImagePath(column: Int, row: Int) -> TerminalImagePath? {
+        guard let view, let image = view.imagePath(column: column, row: row),
+              let candidate = imageVerifier.shownCandidate(image, projectRoot: projectRoot, shellFolder: shellFolder)
+        else {
+            return nil
+        }
+        let position = TerminalTextPosition(line: row, column: column)
+        return candidate.cellRanges.contains { $0.contains(position) } ? image : nil
     }
 
     /// The path under the pointer while ⌘ is held and no path press is under way, when it may be shown.

@@ -1279,6 +1279,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.terminalOpensImagePathsOnClick" : {
+      "comment" : "Search Everywhere: words that also find the terminalOpensImagePathsOnClick Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal image picture path click open viewer link"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal ảnh hình đường dẫn nhấp mở xem liên kết"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents" : {
       "comment" : "Search Everywhere: words that also find the terminalPastesImagesIntoAgents Settings control (space-separated).",
       "extractionState" : "manual",

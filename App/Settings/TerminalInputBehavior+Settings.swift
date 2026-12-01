@@ -3,12 +3,13 @@ import TerminalKit
 
 extension TerminalInputBehavior {
     /// The input conveniences stored in Settings (`terminal.shiftReturnSendsNewline`, `terminal.copiesOnSelect`,
-    /// `terminal.pastesImagesIntoAgents`).
+    /// `terminal.pastesImagesIntoAgents`, `terminal.opensImagePathsOnClick`).
     init(store: any SettingsStore) {
         self.init(
             shiftReturnSendsNewline: store.value(for: AppSettings.terminalShiftReturnSendsNewline),
             copiesOnSelect: store.value(for: AppSettings.terminalCopiesOnSelect),
-            pastesImagesIntoAgents: store.value(for: AppSettings.terminalPastesImagesIntoAgents)
+            pastesImagesIntoAgents: store.value(for: AppSettings.terminalPastesImagesIntoAgents),
+            opensImagePathsOnClick: store.value(for: AppSettings.terminalOpensImagePathsOnClick)
         )
     }
 }

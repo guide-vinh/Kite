@@ -3,8 +3,9 @@ import TerminalCore
 
 /// ⌘-hover over links (brief T12 B1, ADR 0031 D9): while ⌘ is held and the pointer is over an OSC 8 link or a
 /// detected URL, the link's cells are underlined, the cursor is the pointing hand and the tooltip shows the target
-/// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ nothing is shown [design choice: a
-/// plain click never opens a link]. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
+/// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ only a found image path is shown
+/// (underline and pointing hand, no tooltip) while "Open image paths with a single click" is on (IMAGECLICK); other
+/// links never open on a plain click. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
 /// rows of the old and new link are redrawn. An agent tool path or a bare path is underlined only once it is known to
 /// open in the editor (step 50 X4b, FR-TERM-55; `TerminalPathLinkVerifier`).
 extension TerminalGridView {
@@ -34,12 +35,15 @@ extension TerminalGridView {
         if target != nil {
             NSCursor.pointingHand.set()
         }
+        let tip = linkHover.isCommandHeld ? target.map { Self.linkToolTip(for: $0.uri) } : nil
+        if toolTip != tip {
+            toolTip = tip
+        }
         guard target != linkHover.target else {
             return
         }
         let rows = linkViewRows(linkHover.target).union(linkViewRows(target))
         linkHover.target = target
-        toolTip = target.map { Self.linkToolTip(for: $0.uri) }
         if target == nil, linkHover.pointer != nil {
             NSCursor.iBeam.set()
         }
@@ -47,12 +51,14 @@ extension TerminalGridView {
         invalidate(rowRects(rows))
     }
 
-    /// The link under the pointer while ⌘ is held and no button is pressed; nil otherwise. An agent tool path or a
+    /// The link under the pointer while ⌘ is held (without ⌘: an image path only, when a plain click opens it) and no
+    /// button is pressed; nil otherwise. An agent tool path or a
     /// bare path (step 50 X4b) counts only once `pathLinkVerifier` found it opens in the editor; an image path (G11)
     /// once
     /// `imagePathVerifier` found its file, underlined under the candidate that named it.
     func hoveredLinkTarget() -> TerminalLinkTarget? {
-        guard linkHover.isCommandHeld, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
+        let showsImages = linkHover.isCommandHeld || inputBehavior().opensImagePathsOnClick
+        guard showsImages, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
               !drawnRows.isEmpty,
               let target = TerminalLinkHit.link(at: textPosition(at: point, granularity: .word), in: engine.reader())
         else {
@@ -66,6 +72,10 @@ extension TerminalGridView {
             return shown.map { TerminalLinkTarget(imagePath: image, candidate: $0) }
         }
         imagePathVerifier.reset()
+        guard linkHover.isCommandHeld else {
+            pathLinkVerifier.reset()
+            return nil // Without ⌘ only an image path shows (IMAGECLICK).
+        }
         guard let location = target.pathLocation, location.form.requiresProjectFile else {
             pathLinkVerifier.reset()
             return target

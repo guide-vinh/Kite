@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
-/// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch and the secure
+/// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch, the single-click
+/// image paths switch (IMAGECLICK) and the secure
 /// input at password prompts switch (FR-TERM-88). (The ⌘V image switch and the background notification rows are in
 /// Settings > General's AI agents group, `AIAgentsSettingsSection`, step 50 X3c.) The view model comes from the
 /// environment (set by the Settings scene);
@@ -26,6 +27,13 @@ struct TerminalBehaviorSettingsSection: View {
                     title: Text("settings.terminal.behavior.copyOnSelect", tableName: "Settings"),
                     hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings"),
                     control: .terminalCopiesOnSelect
+                )
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).opensImagePathsOnClick,
+                    title: Text("settings.terminal.behavior.imageClick", tableName: "Settings"),
+                    hint: Text("settings.terminal.behavior.imageClick.note", tableName: "Settings"),
+                    control: .terminalOpensImagePathsOnClick
                 )
                 SettingsRowDivider()
                 SettingsSwitchRow(
