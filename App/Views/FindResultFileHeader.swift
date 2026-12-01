@@ -38,7 +38,8 @@ struct FindResultFileHeader: View {
         .help(Text(verbatim: group.relativePath))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: SearchText.fileLabel(
-            path: group.relativePath, count: group.matches.count, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+            path: group.relativePath, count: group.matches.count, bundle: LocalizedBundle.bundle(for: locale),
+            locale: locale
         )))
         .accessibilityAddTraits(.isHeader)
     }

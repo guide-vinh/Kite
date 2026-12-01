@@ -2,14 +2,14 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// G (SwiftTerm) and H (Kite terminal): in-sync; Settings > Shell > "Kite terminal" (on by default) switched off (G) or on
-/// (H) by AXPress; "+" opens a new tab, whose engine is checked (H: a Kite terminal text area shows; G: none, the
+/// G (SwiftTerm) and H (Kite terminal): in-sync; Settings > Shell > "Kite terminal" (on by default) switched off (G) or
+/// on (H) by AXPress; "+" opens a new tab, whose engine is checked (H: a Kite terminal text area shows; G: none, the
 /// SwiftTerm view has no AX text). The terminal gets the focus (H: AXFocused; G: a PID-posted click in the panel),
 /// then `cat > fixtures/typed-<id>.txt` is typed, and once the file exists (the shell ran it) "git push" + Return is
 /// typed 10 times as fast as the gate allows, then ⌃D. Pass: the file holds exactly 10 lines "git push".
 /// The Vietnamese part is the catalog's manual part: OpenKey Telex is a global event tap, and key events posted to the
-/// copy's PID
-/// bypass it, so no Telex composition can be produced, and the fast typing here is not Telex's fast typing either.
+/// copy's PID bypass it, so no Telex composition can be produced, and the fast typing here is not Telex's fast typing
+/// either.
 /// The switch is put back as it was, the projects closed. With `--engine` both G and H use the forced engine (the
 /// switch set to it, and put back to it, not to the state before); the outcome notes it.
 struct TerminalTypingCheck: Check {

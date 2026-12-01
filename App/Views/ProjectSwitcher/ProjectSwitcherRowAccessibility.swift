@@ -17,11 +17,19 @@ private struct ProjectSwitcherRowAccessibility: ViewModifier {
         let bundle = LocalizedBundle.bundle(for: locale)
         let element = content
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: ProjectSwitcherAccessibility.label(for: row, bundle: bundle, locale: locale)))
+            .accessibilityLabel(Text(verbatim: ProjectSwitcherAccessibility.label(
+                for: row,
+                bundle: bundle,
+                locale: locale
+            )))
             .accessibilityValue(Text(verbatim: ProjectSwitcherAccessibility.value(
                 for: row, shortcut: shortcut, bundle: bundle, locale: locale
             )))
-            .accessibilityHint(Text(verbatim: ProjectSwitcherAccessibility.hint(for: row, bundle: bundle, locale: locale)))
+            .accessibilityHint(Text(verbatim: ProjectSwitcherAccessibility.hint(
+                for: row,
+                bundle: bundle,
+                locale: locale
+            )))
             .accessibilityAddTraits(traits)
         if row.kind == .missing {
             element.accessibilityAction(named: Text("recents.remove"), remove)

@@ -17,10 +17,14 @@ struct TerminalMaximizeButton: View {
                 .uiFont(Typography.terminalNewTab)
         }
         .buttonStyle(IconButtonStyle(surface: .panel, isOn: control.isMaximized))
-        .accessibilityLabel(Text(verbatim: TerminalMaximizeHelpText.label(bundle: LocalizedBundle.bundle(for: locale), locale: locale)))
+        .accessibilityLabel(Text(verbatim: TerminalMaximizeHelpText.label(
+            bundle: LocalizedBundle.bundle(for: locale),
+            locale: locale
+        )))
         .accessibilityAddTraits(control.accessibilityTraits)
         .help(TerminalMaximizeHelpText.text(
-            isMaximized: control.isMaximized, keymap: keymap, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+            isMaximized: control.isMaximized, keymap: keymap, bundle: LocalizedBundle.bundle(for: locale),
+            locale: locale
         ))
     }
 }

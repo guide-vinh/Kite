@@ -36,8 +36,7 @@ struct T43ClaudeJoinCheck: Check {
                 firstIsKite, "the first tab uses the default engine (Kite)",
                 seen: firstIsKite ? "a Kite text area" : "no Kite text area"
             )
-            guard firstIsKite else { return }
-            guard try await kitePart(t43, &verdict) else { return }
+            guard firstIsKite, try await kitePart(t43, &verdict) else { return }
             engineBefore = try await t43.setKiteEngine(false)
             try await t43.terminal.newTab()
             let window = try t43.terminal.window()
