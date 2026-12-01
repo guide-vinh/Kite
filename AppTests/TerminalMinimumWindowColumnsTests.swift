@@ -9,11 +9,12 @@ import Testing
 @Suite(.serialized)
 struct TerminalMinimumWindowColumnsTests {
     private nonisolated static let cases: [(UITextSize, Bool, Int)] = [
-        (.medium, true, 53), (.medium, false, 79), (.extraLarge, true, 71), (.extraLarge, false, 108),
+        (.medium, true, 50), (.medium, false, 79), (.extraLarge, true, 70), (.extraLarge, false, 108),
     ]
 
-    /// The columns at the minimum window: with the sidebar shown it gives way to its minimum (53 at Medium, 71 at
-    /// Extra Large); hidden, the terminal has nearly the whole window (79, 108).
+    /// The columns at the minimum window: with the sidebar shown it gives way to its minimum (50 at Medium, 70 at
+    /// Extra Large; 53 and 71 before the collapsed rail took the traffic lights' width, RAILCENTER); hidden, the
+    /// terminal has nearly the whole window (79, 108).
     @Test(arguments: TerminalEngineChoice.allCases, cases)
     func theTerminalKeepsItsColumnsAtTheMinimumWindow(
         engine: TerminalEngineChoice, layout: (UITextSize, Bool, Int)
@@ -35,7 +36,7 @@ struct TerminalMinimumWindowColumnsTests {
     /// columns at Medium; and in a narrower one the sidebar gives way to its minimum before the terminal drops below.
     @Test(arguments: TerminalEngineChoice.allCases)
     func theTerminalWidthHoldsEightyColumnsAndTheSidebarGivesWay(engine: TerminalEngineChoice) async throws {
-        let rail = Layout.projectRailWidth.base
+        let rail = Layout.projectRailCollapsedWidth(at: .medium)
         let wide = rail + CGFloat(Layout.sidebarDefaultWidth + Layout.mainAreaTerminalWidth)
         let opened = await TerminalFirstWindow.open(
             size: .medium, language: "en", appearance: .darkAqua, width: .fixed(wide), engine: engine

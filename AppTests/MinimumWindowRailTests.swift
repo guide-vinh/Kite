@@ -21,7 +21,7 @@ struct MinimumWindowRailTests {
         #expect(shown)
         let strip = try #require(harness.tabStripFrame())
         let bounds = harness.contentBounds
-        let sidebarColumn = Double(Layout.projectRailWidth.base) + Layout.sidebarMinWidth
+        let sidebarColumn = Double(Layout.projectRailCollapsedWidth(at: .medium)) + Layout.sidebarMinWidth
         #expect(strip.minX >= sidebarColumn - Self.tolerance, "tab strip at \(strip.minX)")
         #expect(strip.maxX <= bounds.maxX + Self.tolerance)
         #expect(harness.rail.rail.items.count == 6)

@@ -48,21 +48,22 @@ struct ProjectRailExpandedTests {
 
     @Test func columnWidthFollowsTheState() {
         let viewModel = makeViewModel()
-        #expect(viewModel.railWidth(at: .medium) == 52)
-        #expect(viewModel.columnWidth(at: .medium) == 52) // No edge: the rail sits on the glass.
-        #expect(viewModel.columnWidth(at: .medium) == Double(Layout.projectRailWidth.base))
+        // RAILCENTER: collapsed, as wide as the traffic lights need (72 + 12 - 8).
+        #expect(viewModel.railWidth(at: .medium) == 76)
+        #expect(viewModel.columnWidth(at: .medium) == 76) // No edge: the rail sits on the glass.
+        #expect(viewModel.columnWidth(at: .medium) == Double(Layout.projectRailCollapsedMinimumWidth))
         viewModel.setExpanded(true)
         #expect(viewModel.railWidth(at: .medium) == 212)
         #expect(viewModel.columnWidth(at: .medium) == 212)
     }
 
-    /// Fix round 1 (F1): the window minimum grows by what the expanded rail takes beyond the collapsed one (720 + 160),
+    /// Fix round 1 (F1): the window minimum grows by what the expanded rail takes beyond the collapsed one (720 + 136),
     /// enough for the rail, the sidebar's minimum and the main area's minimum; collapsing restores it.
     @Test func windowMinimumWidthFollowsTheState() {
         let viewModel = makeViewModel()
         #expect(viewModel.windowMinWidth(at: .medium) == Layout.windowMinWidth.base)
         viewModel.setExpanded(true)
-        #expect(viewModel.windowMinWidth(at: .medium) == 880)
+        #expect(viewModel.windowMinWidth(at: .medium) == 856)
         let needed = viewModel.columnWidth(at: .medium) + Layout.sidebarMinWidth + Layout.mainAreaMinWidth
         #expect(Double(viewModel.windowMinWidth(at: .medium)) >= needed)
         viewModel.setExpanded(false)

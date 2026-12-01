@@ -4,9 +4,16 @@ import SwiftUI
 extension Layout {
     // MARK: Column
 
-    /// Width of the collapsed rail (it takes this much before the sidebar column: the rail alone, with no edge;
-    /// Floating Glass spec §2).
+    /// The collapsed tile's design width: the tile metrics below (plate, avatar, badges) are drawn for a rail this wide
+    /// (Floating Glass spec §2). The collapsed rail itself is `projectRailCollapsedWidth(at:)`, never narrower.
     static let projectRailWidth: ScalableLength = 52
+    /// The least width of the collapsed rail (RAILCENTER, ADR 2026-12-01 collapsed-rail-centred): the panel after it,
+    /// one `panelGutter` on, starts `windowButtonsPanelGap` after the zoom button, so the rail runs from the window's
+    /// edge to that panel, under the traffic lights (which do not scale), and nothing is left over on its right.
+    static let projectRailCollapsedMinimumWidth: CGFloat =
+        trafficLightsTrailingEdge + windowButtonsPanelGap - panelGutter
+    /// The most a collapsed tile grows beyond its design size to fill a wider rail (avatar 32 → 40 pt at Medium).
+    static let projectRailTileMaximumGrowth: CGFloat = 1.25
     /// Space above the first tile.
     static let projectRailTopPadding: ScalableLength = 8
     /// Space below the last tile, and below the footer's last button.
@@ -149,4 +156,18 @@ extension Layout {
     static let projectRailFooterRowGlyphGap: ScalableLength = 10
     /// Space between the full-width hairline and the first expanded row (render 03).
     static let projectRailFooterExpandedHairlineGap: ScalableLength = 6
+
+    // MARK: Collapsed width (RAILCENTER)
+
+    /// The collapsed rail's width at `scale`: the scaled design width, or the traffic lights' need when that is wider.
+    static func projectRailCollapsedWidth(at scale: UIScale) -> CGFloat {
+        max(scale.length(projectRailWidth), projectRailCollapsedMinimumWidth)
+    }
+
+    /// The scale a collapsed tile is drawn at: `scale`, grown as the rail is wider than the tile's design width (so
+    /// the tile keeps its proportions and its margins stay equal), at most by `projectRailTileMaximumGrowth`.
+    static func projectRailTileScale(at scale: UIScale) -> UIScale {
+        let growth = projectRailCollapsedWidth(at: scale) / scale.length(projectRailWidth)
+        return UIScale(factor: scale.factor * min(growth, projectRailTileMaximumGrowth))
+    }
 }

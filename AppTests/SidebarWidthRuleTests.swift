@@ -33,7 +33,7 @@ struct SidebarWidthRuleTests {
             maximum: CGFloat(Layout.sidebarMaxWidth),
             mainPreferred: CGFloat(Layout.mainAreaTerminalWidth)
         )
-        let available = Layout.windowDefaultWidth - Layout.projectRailWidth.base
+        let available = Layout.windowDefaultWidth - Layout.projectRailCollapsedWidth(at: .medium)
         let width = medium.width(stored: CGFloat(Layout.sidebarDefaultWidth), available: available)
         #expect(width == CGFloat(Layout.sidebarDefaultWidth), "the default sidebar is untouched at 1100 pt")
         #expect(available - width >= CGFloat(Layout.mainAreaTerminalWidth))

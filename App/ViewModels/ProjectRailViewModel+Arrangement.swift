@@ -17,12 +17,19 @@ extension ProjectRailViewModel {
         isExpanded && !forcedCollapsed
     }
 
-    /// The rail's own width at the UI text size `scale`: 212 pt expanded, 52 pt collapsed at Medium (always collapsed
-    /// with `forcedCollapsed`).
+    /// The rail's own width at the UI text size `scale`: 212 pt expanded; collapsed, as wide as the traffic lights
+    /// need (`Layout.projectRailCollapsedWidth(at:)`, 76 pt at every size today) (always collapsed with
+    /// `forcedCollapsed`).
     func railWidth(at scale: UIScale, forcedCollapsed: Bool = false) -> CGFloat {
-        scale.length(
-            showsExpanded(forcedCollapsed: forcedCollapsed) ? Layout.projectRailExpandedWidth : Layout.projectRailWidth
-        )
+        showsExpanded(forcedCollapsed: forcedCollapsed)
+            ? scale.length(Layout.projectRailExpandedWidth)
+            : Layout.projectRailCollapsedWidth(at: scale)
+    }
+
+    /// The scale a collapsed tile is drawn and laid out at (`Layout.projectRailTileScale(at:)`); expanded rows stay at
+    /// `scale`.
+    func tileScale(at scale: UIScale, forcedCollapsed: Bool = false) -> UIScale {
+        showsExpanded(forcedCollapsed: forcedCollapsed) ? scale : Layout.projectRailTileScale(at: scale)
     }
 
     /// The width the rail takes before the sidebar column, in either state (no edge: the rail sits on the glass).
@@ -34,7 +41,7 @@ extension ProjectRailViewModel {
     /// the expanded rail takes beyond it, so the rail, the sidebar's and the main area's minimums all fit (brief 28b
     /// fix round 1).
     func windowMinWidth(at scale: UIScale) -> CGFloat {
-        scale.length(Layout.windowMinWidth) + railWidth(at: scale) - scale.length(Layout.projectRailWidth)
+        scale.length(Layout.windowMinWidth) + railWidth(at: scale) - Layout.projectRailCollapsedWidth(at: scale)
     }
 
     // MARK: Drag and drop

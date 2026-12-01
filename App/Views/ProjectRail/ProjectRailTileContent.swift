@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A tile's drawing (52 × 40): the 3 × 20 accent bar flush with the rail's left edge when current, the 40 pt plate at
-/// x 6, and the 32 pt avatar centred on it with its badges. Each badge's 2 pt ring is a hole in the avatar, and a bump
+/// A tile's drawing (52 × 40 at its design size; in the rail it is as wide as the rail and drawn at the grown tile
+/// scale, RAILCENTER): the 3 × 20 accent bar flush with the rail's left edge when current, the 40 pt plate centred,
+/// and the 32 pt avatar centred on it with its badges. Each badge's 2 pt ring is a hole in the avatar, and a bump
 /// of the plate when a plate is shown, so the badge sits fully on the plate (or, without a plate, on the glass) and the
 /// ring is always exactly that surface. No plate by default (`ProjectRailPlate`: hover, pressed, current); the avatar
 /// is
@@ -17,6 +18,8 @@ struct ProjectRailTileContent: View {
     /// For a child: the line to its main repository's tile or a sibling's above (a sibling's avatar is smaller, so the
     /// line is longer); none when the overflow drew it away from its group.
     var join = ProjectRailJoin.none
+    /// The rail's width the tile is centred in; `nil`: the tile's design width (`Layout.projectRailWidth`).
+    var width: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -55,7 +58,9 @@ struct ProjectRailTileContent: View {
                 connector
             }
         }
-        .frame(width: scale.length(Layout.projectRailWidth), height: scale.length(Layout.projectRailTileHeight))
+        .frame(
+            width: width ?? scale.length(Layout.projectRailWidth), height: scale.length(Layout.projectRailTileHeight)
+        )
         .overlay(alignment: .leading) {
             if isCurrent {
                 ProjectRailActiveBar()

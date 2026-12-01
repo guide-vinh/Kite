@@ -57,7 +57,8 @@ struct ProjectRailHoverClickTests {
     private func tileFrame(_ index: Int, in window: NSWindow) throws -> NSRect {
         let rows = ProjectRailDropTarget.rowFrames(
             count: Self.urls.count, top: scale.length(Layout.projectRailTopPadding),
-            rowHeight: scale.length(Layout.projectRailTileHeight), gap: scale.length(Layout.projectRailTileGap)
+            rowHeight: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileHeight),
+            gap: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileGap)
         )
         let height = try #require(window.contentView?.bounds.height)
         // The coordinator tile (step 52) sits above the projects.

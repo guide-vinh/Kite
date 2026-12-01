@@ -131,7 +131,8 @@ struct FirstClickChromeHostedTests {
         let titleRow = content.bounds.height - shot.window.contentLayoutRect.height
         let rows = ProjectRailDropTarget.rowFrames(
             count: 2, top: titleRow + scale.length(Layout.projectRailTopPadding),
-            rowHeight: scale.length(Layout.projectRailTileHeight), gap: scale.length(Layout.projectRailTileGap)
+            rowHeight: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileHeight),
+            gap: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileGap)
         )
         let tile = NSPoint(x: scale.length(Layout.projectRailWidth) / 2, y: content.bounds.height - rows[1].midY)
         #expect(try FirstClickProbe.takesFirstClick(at: tile, in: shot.window))

@@ -99,7 +99,8 @@ struct WorktreeLatencyHostedTests {
     private func centre(ofTile index: Int, in window: NSWindow) throws -> NSPoint {
         let rows = ProjectRailDropTarget.rowFrames(
             count: index + 1, top: scale.length(Layout.projectRailTopPadding),
-            rowHeight: scale.length(Layout.projectRailTileHeight), gap: scale.length(Layout.projectRailTileGap)
+            rowHeight: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileHeight),
+            gap: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileGap)
         )
         let height = try #require(window.contentView?.bounds.height)
         let row = rows[index].offsetBy(dx: 0, dy: ProjectRailCoordinatorTile.height(at: scale, isExpanded: false))

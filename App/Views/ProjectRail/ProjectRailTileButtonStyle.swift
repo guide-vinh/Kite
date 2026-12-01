@@ -13,7 +13,12 @@ struct ProjectRailTileButtonStyle: ButtonStyle {
     /// G5-C: how the tile relates to a worktree, and how it joins the tile above (`ProjectRailJoin`).
     var role = ProjectRailEntry.Role.project
     var join = ProjectRailJoin.none
+    /// Collapsed: the scale the tile is drawn at (`ProjectRailViewModel.tileScale`) and the rail's width it is centred
+    /// in; `nil` keeps the environment's scale and the tile's design width.
+    var tileScale: UIScale?
+    var width: CGFloat?
     var onPress: () -> Void = {}
+    @Environment(\.uiScale) private var scale
 
     func makeBody(configuration: Configuration) -> some View {
         content(configuration: configuration)
@@ -47,8 +52,10 @@ struct ProjectRailTileButtonStyle: ButtonStyle {
                 isPressed: configuration.isPressed,
                 isFocused: isFocused,
                 role: role,
-                join: join
+                join: join,
+                width: width
             )
+            .environment(\.uiScale, tileScale ?? scale)
         }
     }
 }

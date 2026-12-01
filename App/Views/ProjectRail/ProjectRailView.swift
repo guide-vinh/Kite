@@ -101,7 +101,7 @@ struct ProjectRailView: View {
     private func overflow(total: Int) -> ProjectRailOverflow {
         ProjectRailOverflow(
             total: total, available: overflowHeight ?? 0, top: topPadding,
-            rowHeight: scale.length(Layout.projectRailTileHeight), gap: rowGap,
+            rowHeight: rowHeight, gap: rowGap,
             bottom: scale.length(Layout.projectRailBottomPadding)
         )
     }
@@ -148,7 +148,7 @@ struct ProjectRailView: View {
     /// The rows' frames in the stack (from the same constants the stack is laid out with).
     private func rowFrames(count: Int) -> [CGRect] {
         ProjectRailDropTarget.rowFrames(
-            count: count, top: topPadding, rowHeight: scale.length(Layout.projectRailTileHeight), gap: rowGap
+            count: count, top: topPadding, rowHeight: rowHeight, gap: rowGap
         )
     }
 
@@ -162,7 +162,17 @@ struct ProjectRailView: View {
         isExpanded ? 0 : scale.length(Layout.projectRailTopPadding)
     }
 
+    /// Collapsed, the tiles' height and gap grow with the tile (`ProjectRailViewModel.tileScale`), so the column keeps
+    /// its proportions.
+    private var tileScale: UIScale {
+        viewModel.tileScale(at: scale, forcedCollapsed: forcesCollapsed)
+    }
+
+    private var rowHeight: CGFloat {
+        tileScale.length(Layout.projectRailTileHeight)
+    }
+
     private var rowGap: CGFloat {
-        isExpanded ? scale.length(Layout.projectRailRowGap) : scale.length(Layout.projectRailTileGap)
+        isExpanded ? scale.length(Layout.projectRailRowGap) : tileScale.length(Layout.projectRailTileGap)
     }
 }

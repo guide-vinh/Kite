@@ -57,7 +57,7 @@ struct TextSizeWindowGeometryTests {
         #expect(Double(Self.extraLarge.length(Layout.windowMinHeight)) >= needed)
     }
 
-    /// The rail's width and the window minimum it sets: 68 / 276 pt and 936 / 1144 pt at Extra Large, enough for the
+    /// The rail's width and the window minimum it sets: 76 / 276 pt and 936 / 1136 pt at Extra Large, enough for the
     /// rail, the sidebar's and the main area's minimums.
     @Test func railAndWindowMinimumWidthFollowTheScale() {
         let rail = ProjectRailViewModel(
@@ -66,12 +66,12 @@ struct TextSizeWindowGeometryTests {
             opener: FakeProjectOpener(), settings: FakeSettingsStore(), announcer: FakeProjectRailAnnouncer(),
             logger: Logger(subsystem: "kite.tests", category: "TextSizeWindowGeometryTests")
         )
-        #expect(rail.railWidth(at: Self.extraLarge) == 68)
+        #expect(rail.railWidth(at: Self.extraLarge) == 76) // RAILCENTER: the traffic lights' need, over 68.
         #expect(rail.windowMinWidth(at: Self.extraLarge) == 936)
         rail.setExpanded(true)
         #expect(rail.railWidth(at: Self.extraLarge) == 276)
         #expect(rail.columnWidth(at: Self.extraLarge) == 276)
-        #expect(rail.windowMinWidth(at: Self.extraLarge) == 1144)
+        #expect(rail.windowMinWidth(at: Self.extraLarge) == 1136)
         let needed = rail.columnWidth(at: Self.extraLarge) + Layout.sidebarMinimumWidth(at: Self.extraLarge)
             + Layout.mainAreaMinWidth
         #expect(Double(rail.windowMinWidth(at: Self.extraLarge)) >= needed)

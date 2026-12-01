@@ -53,7 +53,8 @@ struct TerminalMaximizeRailTests {
     private func collapsedTileCentre(_ index: Int, in host: ToolWindowsWindow) -> NSPoint {
         let rows = ProjectRailDropTarget.rowFrames(
             count: Self.others.count + 1, top: scale.length(Layout.projectRailTopPadding),
-            rowHeight: scale.length(Layout.projectRailTileHeight), gap: scale.length(Layout.projectRailTileGap)
+            rowHeight: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileHeight),
+            gap: Layout.projectRailTileScale(at: scale).length(Layout.projectRailTileGap)
         )
         let top = host.topRowHeight + ProjectRailCoordinatorTile.height(at: scale, isExpanded: false)
         let row = rows[index].offsetBy(dx: 0, dy: top)
@@ -80,7 +81,7 @@ struct TerminalMaximizeRailTests {
         let projectRail = try #require(rail)
         host.window.orderFront(nil)
         let expanded = CGFloat(projectRail.columnWidth(at: scale))
-        let collapsed = scale.length(Layout.projectRailWidth)
+        let collapsed = Layout.projectRailCollapsedWidth(at: scale)
         #expect(await Poll.until { (mainSplitFrame(in: host.window)?.minX ?? 0) >= expanded - tolerance })
         #expect(await Poll.until { host.workspace.terminal.selectedTab?.hostedView != nil }, "the terminal tab opened")
 

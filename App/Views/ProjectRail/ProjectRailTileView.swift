@@ -38,6 +38,16 @@ struct ProjectRailTileView: View {
         item.url == current
     }
 
+    /// The rail's width: the tile's hit area spans it.
+    private var width: CGFloat {
+        viewModel.railWidth(at: scale, forcedCollapsed: forcesCollapsed)
+    }
+
+    /// Collapsed, the tile grows with the rail (RAILCENTER); its hint and popover stay at `scale`.
+    private var tileScale: UIScale {
+        viewModel.tileScale(at: scale, forcedCollapsed: forcesCollapsed)
+    }
+
     private var worktree: ProjectRailEntry.Worktree? {
         switch role {
         case .project: nil
@@ -54,14 +64,11 @@ struct ProjectRailTileView: View {
         .buttonStyle(ProjectRailTileButtonStyle(
             item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused,
             isExpanded: viewModel.showsExpanded(forcedCollapsed: forcesCollapsed), role: role,
-            join: join, onPress: pressed
+            join: join, tileScale: tileScale, width: width, onPress: pressed
         ))
         .focused($isFocused)
         .focusEffectDisabled()
-        .frame(
-            width: viewModel.railWidth(at: scale, forcedCollapsed: forcesCollapsed),
-            height: scale.length(Layout.projectRailTileHeight)
-        )
+        .frame(width: width, height: tileScale.length(Layout.projectRailTileHeight))
         .modifier(ProjectRailTileDrag(viewModel: viewModel, url: item.url, isEnabled: isDraggable))
         .onHover(perform: hoverChanged)
         .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
