@@ -33,6 +33,8 @@ final class TerminalGridView: NSView {
     /// Shift-Return as a new line and copy on select (`+KeyInput`, `+Mouse`), read when they apply so Settings changes
     /// reach open tabs; the session provider sets it.
     var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
+    /// The agent CLI in the pty's foreground now, read at a Shift-Return (CODEXNL); the session sets it.
+    var foregroundAgent: @MainActor () -> AgentToolKind? = { nil }
     /// Whether the view's window is key. A test seam: a test host cannot make a real window key.
     var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
     /// The window's backing scale (fonts, backing store). A test seam: a test cannot move a window to another screen.

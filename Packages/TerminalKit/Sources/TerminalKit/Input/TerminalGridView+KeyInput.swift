@@ -5,7 +5,8 @@ import TerminalCore
 /// main menu; keys the input method never composes are encoded at once; everything else goes through
 /// `interpretKeyEvents` so IMEs (OpenKey, Telex, dead keys, Press-and-Hold) work as in an AppKit text view.
 /// Shift-Return
-/// sends ESC CR when `inputBehavior` says so and nothing is being composed (FR-TERM-28). Every byte leaves through
+/// sends a new line when `inputBehavior` says so and nothing is being composed (FR-TERM-28): ⌃J while Codex has the
+/// foreground (`foregroundAgent`, CODEXNL), else ESC CR. Every byte leaves through
 /// `onInput`; typed text is never logged.
 extension TerminalGridView {
     override func keyDown(with event: NSEvent) {
@@ -19,7 +20,7 @@ extension TerminalGridView {
             return
         }
         if TerminalShiftReturn.matches(event), inputBehavior().shiftReturnSendsNewline {
-            send(TerminalShiftReturn.newlineBytes)
+            send(TerminalShiftReturn.newlineBytes(for: foregroundAgent()))
             return
         }
         let options = keyEncodingOptions()

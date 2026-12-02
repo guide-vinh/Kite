@@ -36,6 +36,26 @@ struct PseudoTerminalForegroundTests {
         #expect(reaped)
     }
 
+    /// CODEXNL: the synchronous read Shift-Return uses sees no agent at the shell prompt, none while another program
+    /// runs, and none once the session ended (the agent rule itself: `TerminalForegroundActivityAgentTests`).
+    @Test func foregroundAgentIsNilForTheShellAndOtherPrograms() async throws {
+        let environment = try await PTYTestEnvironment()
+        defer { environment.removeDirectory() }
+        let recorder = PseudoTerminalRecorder()
+        let inspector = LibprocForegroundProcessInspector()
+        let terminal = try await recorder.start(environment.interactiveShell())
+        let prompted = try await recorder.waitForOutput(PTYTestEnvironment.prompt)
+        try #require(prompted, "output: \(recorder.output)")
+        #expect(terminal.foregroundAgent == nil)
+        try terminal.write(Array(("sleep 100" + PTYTestBytes.returnKey).utf8))
+        let running = try await waitForActivity(.running(processNames: ["sleep"]), of: terminal, inspector: inspector)
+        try #require(running)
+        #expect(terminal.foregroundOwner == .program)
+        #expect(terminal.foregroundAgent == nil)
+        terminal.terminate()
+        #expect(terminal.foregroundAgent == nil)
+    }
+
     @Test func resizeReachesTheChild() async throws {
         let environment = try await PTYTestEnvironment()
         defer { environment.removeDirectory() }

@@ -80,6 +80,13 @@ extension KiteTerminalSession {
         gridView.transfer.agentInForeground = { [weak self] in
             await self?.foregroundActivity().runsAIAgent ?? false
         }
+        // CODEXNL: Shift-Return's bytes depend on the agent in the foreground at the key, read at once.
+        gridView.foregroundAgent = { [weak self] in
+            guard let self, state == .running else {
+                return nil
+            }
+            return terminal?.foregroundAgent
+        }
     }
 
     /// Writes input to the PTY. Input before the spawn returned is dropped (logged); a refused write

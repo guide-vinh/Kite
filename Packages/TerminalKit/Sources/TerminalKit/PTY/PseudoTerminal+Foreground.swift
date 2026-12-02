@@ -1,3 +1,4 @@
+import CoreKit
 import Darwin
 import TerminalCore
 
@@ -21,6 +22,23 @@ extension PseudoTerminal {
             } ?? .unknown
         } catch {
             return .unknown // Unreachable: the body never throws, and `withOpenDescriptor` only throws the body's error.
+        }
+    }
+
+    /// The agent CLI in the foreground now (CODEXNL, Shift-Return), read like `foregroundOwner` under the closing lock
+    /// (`LibprocForegroundProcessInspector.foregroundAgent`); `nil` once the session ended, for the shell's own group
+    /// or for any other program.
+    var foregroundAgent: AgentToolKind? {
+        guard isRunning else {
+            return nil
+        }
+        let shell = pid
+        do {
+            return try master.withOpenDescriptor { descriptor in
+                LibprocForegroundProcessInspector.foregroundAgent(shellPID: shell, terminalDescriptor: descriptor)
+            } ?? nil
+        } catch {
+            return nil // Unreachable: the body never throws, and `withOpenDescriptor` only throws the body's error.
         }
     }
 }

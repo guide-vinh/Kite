@@ -32,18 +32,17 @@ enum TerminalAgentKind: String, Sendable, Equatable, CaseIterable {
         }
     }
 
-    /// The agent among a foreground job's processes: TerminalKit's path rule (`includesClaude`, `includesCodex`), or a
-    /// process whose name is the CLI's executable name, ignoring case. Claude wins when both run.
+    /// The agent among a foreground job's processes, by CoreKit's one rule (`TerminalForegroundActivity.agent`, which
+    /// Shift-Return shares, CODEXNL): TerminalKit's path rule (`includesClaude`, `includesCodex`), or a process whose
+    /// name is the CLI's executable name, ignoring case. Claude wins when both run.
     static func detect(processNames: [String], includesClaude: Bool, includesCodex: Bool) -> TerminalAgentKind? {
-        let named = { (kind: TerminalAgentKind) in
-            processNames.contains { $0.caseInsensitiveCompare(kind.processName) == .orderedSame }
+        let activity = TerminalForegroundActivity.running(
+            processNames: processNames, includesClaude: includesClaude, includesCodex: includesCodex
+        )
+        return switch activity.agent {
+        case .claude: .claude
+        case .codex: .codex
+        case nil: nil
         }
-        if includesClaude || named(.claude) {
-            return .claude
-        }
-        if includesCodex || named(.codex) {
-            return .codex
-        }
-        return nil
     }
 }

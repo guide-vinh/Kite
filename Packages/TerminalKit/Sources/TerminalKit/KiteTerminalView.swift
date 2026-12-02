@@ -74,6 +74,8 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Shift-Return as a new line and copy on select (`+InputBehavior`), read when they apply so Settings changes reach
     /// open tabs; the session provider sets it.
     var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
+    /// The agent CLI in the pty's foreground now, read at a Shift-Return (CODEXNL); the session sets it.
+    var foregroundAgent: @MainActor () -> AgentToolKind? = { nil }
     /// Where copy on select and Copy Clean write; the general pasteboard, as SwiftTerm's Copy. A test seam.
     var selectionPasteboard: NSPasteboard = .general
     /// The press under way (`mouseDown` to `mouseUp`) and whether SwiftTerm changed the selection during it.

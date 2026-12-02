@@ -2567,7 +2567,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** With Settings → Shell → Behavior → "Shift-Return inserts a new line" on
   (`terminal.shiftReturnSendsNewline`, on by default), Shift-Return (the main Return key with Shift as the only one of Shift, Control, Option and Command;
   Caps Lock does not count) in a terminal tab sends ESC CR (`1B 0D`), which Claude Code reads as "new line in the
-  prompt". Return, keypad Enter and Return with Control or Option are unchanged. While an input method composes,
+  prompt". While Codex has the tab's foreground (the pills' agent rule, `TerminalForegroundActivity.agent`, read at
+  the key) it sends ⌃J (`0A`) instead, Codex's own new-line key (CODEXNL, ADR 2026-12-02). Return, keypad Enter and
+  Return with Control or Option are unchanged. While an input method composes,
   Shift-Return belongs to the composition and ESC CR is not sent. With the switch off, Shift-Return sends what the
   engine sends by itself: a plain CR on both engines, which keep the kitty keyboard protocol off (FR-TERM-33). With
   the switch on, ESC CR is sent. (Should kitty flags ever be set on SwiftTerm, the key is SwiftTerm's: `CSI 13 ; 2 u`.)
@@ -2575,15 +2577,17 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   Code-style multi-line prompts.
 - **Rationale:** Step 50 C3 and Supervisor decision 2026-11-14 (3): multi-line prompts in Claude Code out of the box,
   without `/terminal-setup`; a shell reads ESC CR as Meta-Return, usually harmless.
-- **Acceptance:** (1) On: ESC CR on both engines (SwiftTerm: without kitty flags, FR-TERM-33). (2) Off: the
+- **Acceptance:** (1) On: ESC CR on both engines (SwiftTerm: without kitty flags, FR-TERM-33); ⌃J while Codex has
+  the foreground, ESC CR for Claude Code and a plain shell (CODEXNL). (2) Off: the
   engine's own bytes (recorded per engine and mode). (3) Return unchanged; Option / Control / keypad Enter are not the
   new line key. (4) While composing, no ESC CR. (5) A switch change reaches an open tab at the next key.
 - **Source:** `docs/slp/briefs/50-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Input/TerminalShiftReturn.swift`,
   `TerminalInputBehavior.swift`, `TerminalGridView+KeyInput.swift`, `KiteTerminalView.swift`
   (`interpretKeyEvents`), `KiteTerminalView+InputBehavior.swift`; `App/Settings/TerminalInputBehavior+Settings.swift`.
 - **Verification hint:** `GridShiftReturnTests.swift` (all, Kite engine, real `keyDown`); `SwiftTermShiftReturnTests.swift`
-  (all, SwiftTerm, real `keyDown`); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live:
-  LC1 steps 1 and 2 (`docs/slp/reports/50-terminal-comfort.md` §9).
+  (all, SwiftTerm, real `keyDown`); `GridShiftReturnCodexTests.swift`, `SwiftTermShiftReturnCodexTests.swift` (Codex,
+  both engines); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live: LC1 steps 1 and 2
+  (`docs/slp/reports/50-terminal-comfort.md` §9); Codex 0.160.0 measured in a pty (ADR 2026-12-02).
 
 ### FR-TERM-29 · New tabs open in the current tab's folder
 - **Statement:** Settings → Shell → Behavior → "New tabs open in" (`terminal.newTabFolder`): "Project folder" (the
