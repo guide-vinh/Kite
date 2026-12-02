@@ -9,7 +9,7 @@
 
 set -u
 
-readonly PROCEDURE="docs/slp/T16-recording-procedure.md"
+readonly PROCEDURE="docs/recording-procedure.md"
 
 [ "$#" -eq 4 ] || {
     echo "usage: $0 <target> <recordings folder> <subfolder> <next step>" >&2

@@ -528,7 +528,7 @@ test-termrec: verify-pins
 		$(TERMREC_TEST_FLAGS) --filter 'TerminalRecorder|LocalClaude' --skip '$(CLAUDE_ENTRY_SUITES)'
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-termrec.log $(ALLOWED_WARNINGS)
 
-# Local Claude recordings (brief T16 B4; procedure in docs/slp/T16-recording-procedure.md). Never part of `make test`,
+# Local Claude recordings (brief T16 B4; procedure in docs/recording-procedure.md). Never part of `make test`,
 # never skipped silently: scripts/check-claude-recordings.sh fails with a clear message when there is nothing to work
 # on, the entry test fails when KITE_CLAUDE_RECORDINGS or the files are missing, and the log must show the entry's
 # final "done" line. Same flag pair and .build as test-termrec. CLAUDE_RECORDINGS_DIR may be overridden on the command

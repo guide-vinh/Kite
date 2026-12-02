@@ -2,6 +2,7 @@
 - **Date:** 2026-11-09
 - **Author:** Not recorded.
 
-- **Decision:** rename `maple-web`, `calm-pond`, `harbor-lights` and `woodland-harvest-notebook-ink-compass-v2` in test data to neutral invented names (step 39).
-  Reason: the screenshots feed the public website, and `calm-pond` matches the user's company.
+- **Decision:** project, folder and repository names in test data, fixtures and renders are neutral invented names (step 39).
+  The earlier names, which matched a real company and its clients, were replaced.
+  Reason: the screenshots feed the public website, so no fixture may name a real company, client or person.
 - **PO decision, 2026-11-09:** the Supervisor decides product and design calls and reports them. Pushing, deploying and relaxing a test criterion still go to the user.

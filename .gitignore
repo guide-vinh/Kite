@@ -16,3 +16,6 @@ Packages/TerminalKit/Tests/TerminalKitTests/Fixtures/sessions/*.sequences.actual
 
 # Local terminal recordings (brief T16, DECISIONS Q8): stay on this machine, never committed
 /recordings/
+
+# Internal Supervisor work log, local only
+/docs/slp/
