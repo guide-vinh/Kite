@@ -69,9 +69,11 @@ struct TerminalRealCycleFormatTests {
 
     /// `cacheDisplay` of the view in its window brings the layer up to date first (`updateLayer()`, a change not yet
     /// displayed included) and shows exactly a full redraw; `draw(_:)` is not involved. (Without a window AppKit
-    /// still calls `draw(_:)`, which the existing snapshot tests cover.)
+    /// still calls `draw(_:)`, which the existing snapshot tests cover.) The view draws at its window's own scale:
+    /// `bitmapImageRepForCachingDisplay` sizes the bitmap by the window's backing scale, so a view pinned to another
+    /// scale (2x on a 1x CI display) would be resampled into it and never equal a full redraw.
     @Test func cacheDisplayShowsTheUpToDateLayer() throws {
-        let host = try Self.filledAndShifted()
+        let host = try Self.filledAndShifted(scale: nil)
         defer { host.close() }
         let view = host.view
         host.feed("\r\n" + TerminalScrollShiftPixelTests.line(82))
