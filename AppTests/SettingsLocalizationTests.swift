@@ -95,6 +95,12 @@ struct SettingsLocalizationTests {
         "settings.general.aiAgents.coordinatorFolder.clear", "settings.general.aiAgents.coordinatorFolder.clear.help",
         "settings.general.aiAgents.coordinatorFolder.choose",
         "settings.general.aiAgents.coordinatorFolder.choose.help",
+        // Chat view and Claude Code folder (CHATVIEW).
+        "settings.general.aiAgents.chatView", "settings.general.aiAgents.chatView.hint",
+        "settings.general.aiAgents.claudeFolder", "settings.general.aiAgents.claudeFolder.hint",
+        "settings.general.aiAgents.claudeFolder.automatic", "settings.general.aiAgents.claudeFolder.reset",
+        "settings.general.aiAgents.claudeFolder.reset.help", "settings.general.aiAgents.claudeFolder.choose",
+        "settings.general.aiAgents.claudeFolder.choose.help",
         "settings.keymap.action.quickOpen", "settings.keymap.action.recentFiles", "settings.keymap.action.renameItem",
         "settings.keymap.action.replace", "settings.keymap.action.save", "settings.keymap.action.selectNextTab",
         "settings.keymap.action.selectNextTabAlternate", "settings.keymap.action.selectPreviousTab",
@@ -114,6 +120,7 @@ struct SettingsLocalizationTests {
         // Step 50 A11: Copy Clean.
         "settings.keymap.action.copyClean",
         "settings.keymap.action.openLastTerminalImage",
+        "settings.keymap.action.toggleChat",
         // Brief 49 Peer 2: the command history popup.
         "settings.keymap.action.showCommandHistory",
         "settings.keymap.action.useSelectionForFind",
