@@ -7,8 +7,10 @@ import Testing
 /// The live `KERN_PROCARGS2` read, on a child this test starts with a controlled environment (never another
 /// process): a copy of the system `bash`, signed ad hoc (macOS hides the environment of platform binaries, and Claude
 /// Code is not one), waiting on its own `read` builtin (no grandchild). Only the recorded child is terminated.
+/// Each test is skipped cleanly where `codesign` is not on the system path (the copy cannot be signed there).
 @Suite(.serialized)
 struct SysctlProcessEnvironmentReaderTests {
+    static let canSignCopies = systemToolURL("codesign") != nil
     private static let folder = "/Volumes/Invented/claude-config"
     private static let waitScript = "read line"
 
@@ -51,14 +53,17 @@ struct SysctlProcessEnvironmentReaderTests {
     }
 
     private static func systemTool(_ name: String) throws -> URL {
+        try #require(systemToolURL(name))
+    }
+
+    private static func systemToolURL(_ name: String) -> URL? {
         let length = confstr(_CS_PATH, nil, 0)
         var bytes = [CChar](repeating: 0, count: length)
         _ = confstr(_CS_PATH, &bytes, length)
         let path = String(decoding: bytes.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
-        let tool = path.split(separator: ":")
+        return path.split(separator: ":")
             .map { URL(filePath: String($0), directoryHint: .isDirectory).appending(path: name) }
             .first { FileManager.default.isExecutableFile(atPath: $0.path(percentEncoded: false)) }
-        return try #require(tool)
     }
 
     private static func startTime(of pid: pid_t) -> Date? {
@@ -71,7 +76,8 @@ struct SysctlProcessEnvironmentReaderTests {
             + TimeInterval(info.pbi_start_tvusec) / 1_000_000)
     }
 
-    @Test func readsTheChildsOwnValue() throws {
+    @Test(.enabled(if: canSignCopies, "needs codesign on the system path"))
+    func readsTheChildsOwnValue() throws {
         let log = RecordingFactsLog()
         try Self.withChild(environment: ["CLAUDE_CONFIG_DIR": Self.folder, "LC_ALL": "C"]) { process in
             let folder = SysctlProcessEnvironmentReader(log: log).claudeConfigFolder(of: process)
@@ -80,19 +86,22 @@ struct SysctlProcessEnvironmentReaderTests {
         #expect(log.events.isEmpty)
     }
 
-    @Test func anArgumentIsNotTheEnvironment() throws {
+    @Test(.enabled(if: canSignCopies, "needs codesign on the system path"))
+    func anArgumentIsNotTheEnvironment() throws {
         try Self.withChild(environment: ["LC_ALL": "C"], name: "CLAUDE_CONFIG_DIR=\(Self.folder)") { process in
             #expect(SysctlProcessEnvironmentReader(log: RecordingFactsLog()).claudeConfigFolder(of: process) == nil)
         }
     }
 
-    @Test func aRelativeValueIsIgnored() throws {
+    @Test(.enabled(if: canSignCopies, "needs codesign on the system path"))
+    func aRelativeValueIsIgnored() throws {
         try Self.withChild(environment: ["CLAUDE_CONFIG_DIR": "relative/config"]) { process in
             #expect(SysctlProcessEnvironmentReader(log: RecordingFactsLog()).claudeConfigFolder(of: process) == nil)
         }
     }
 
-    @Test func anotherStartTimeIsNotRead() throws {
+    @Test(.enabled(if: canSignCopies, "needs codesign on the system path"))
+    func anotherStartTimeIsNotRead() throws {
         let log = RecordingFactsLog()
         try Self.withChild(environment: ["CLAUDE_CONFIG_DIR": Self.folder]) { process in
             let reused = AgentProcessIdentity(
