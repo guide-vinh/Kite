@@ -8,9 +8,9 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
 
 ## Files
 - Pen source: `S/project-rail.pen`. It was started from a copy of `round6/repo/design/kite-ui.pen`, and the old frames were removed from that copy. The original file is untouched.
-- Renders (@2x): `S/00-components-states.png`, `S/01-collapsed-light.png`, `S/02-collapsed-dark.png`,
-  `S/03-expanded-light.png`, `S/04-hover-contextmenu-light.png`, `S/05-quick-switcher-dark.png`,
-  `S/06-architecture-options.png`.
+- Renders (@2x): `S/00-components-states.png`, `S/01-collapsed-light.png`, `S/02-collapsed-dark.png`.
+  The expanded, hover and context menu, quick switcher and architecture options renders: (mockup removed; see the
+  shipped app).
 - Before-fix renders for the self-critique: `S/review/before-*.png`.
 - Base look: round 6 direction **A "Native Pro"**, using its Kite Sky light/dark slots from `round6/palettes.json`. It keeps the 40 pt title row with Xcode-style tabs, the 26 pt jump bar and the 36 pt terminal header with pill tabs. The sidebar header has the name and a branch chip, with a navigator icon row below it (from the round 2 plan).
 - Mock caveats: Inter and JetBrains Mono stand in for SF Pro and SF Mono, because Pen has no SF fonts. Lucide icons stand in for SF Symbols. The real SF Symbol names are listed below.

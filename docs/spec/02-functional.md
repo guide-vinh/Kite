@@ -3280,7 +3280,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
   ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
   With no session the popover says "No AI sessions running". Data comes from what Kite tracks plus, from step 52, a
   read-only list of fields in the AI tool's own local session files (FR-TERM-89); no network.
-  *Amended 2026-11-21 (S52):* the PO asked for context used and real state (the menu bar lacks a lot of information, such as how much context has been used); the tool's local files are the only source (DECISIONS 2026-11-21 "Menu bar reads AI session files").
+  *Amended 2026-11-21 (S52):* the PO asked for context used and real state, noting that the rows lacked
+  facts such as how much context was used; the tool's local files are the only source (DECISIONS 2026-11-21 "Menu
+  bar reads AI session files").
 - **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
 - **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
   shell drop; (3) bell and needs you read "Needs you"; (4) time from the state change, else from the first sighting,
@@ -3452,8 +3454,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   project, left untouched, or a folder that is gone) is named once in the hub window's banner (EN, VI), not an alert.
   A folder that cannot be created, or no free name, shows the readable error and stores nothing. Settings → General →
   Choose… still picks another folder and still turns down a project.
-- **Rationale:** PO 2026-11-21: "nếu click chưa trỏ đúng folder thì cứ tự tạo 1 folder mặc định rồi init template
-  file vào đó" (DECISIONS 2026-11-21).
+- **Rationale:** PO 2026-11-21: when the click finds no hub folder set, create a default folder and write the
+  template files into it (DECISIONS 2026-11-21).
 - **Acceptance:** (1) nothing stored: `Kite Hub` created, every template file written, stored, coordinator started;
   (2) an existing default hub is reused byte for byte; (3) a project named `Kite Hub` is untouched and `Kite Hub 2` is
   used; (4) a stored folder that is gone falls back to the default; (5) a stored project is untouched, the default is

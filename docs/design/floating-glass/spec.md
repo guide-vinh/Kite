@@ -12,10 +12,10 @@ Mock caveats: Pen has no SF fonts, so **Inter** stands in for SF Pro and **JetBr
 | `floating-glass.pen` | Pen document. **Not saved to disk by the tool** (see §13): the file on disk is still the project-rail base it was copied from; the Floating Glass frames live in the open Pen document until the user presses ⌘S there. All PNGs below were exported by the pen tool's own `Export`. |
 | `01-window-kite-sky-light.png`, `02-window-kite-sky-dark.png` | Main window, Kite Sky, rail collapsed (the default). |
 | `03-window-paper-light.png`, `04-window-fern-dark.png` | The same window in two other themes, from the same token rules. |
-| `05-rail-expanded-light.png` | Rail expanded (212 pt), sidebar focused (accent selection). |
+| Rail expanded | Rail expanded (212 pt), sidebar focused (accent selection). (mockup removed; see the shipped app) |
 | `06-empty-states-light.png`, `07-empty-states-dark.png` | No file open + no terminal + no git repository, in one window. |
 | `08-search-everywhere-dark.png`, `09-find-in-files-light.png` | The two popups on the glass/card language. |
-| `10-welcome-light.png`, `11-welcome-dark.png` | Welcome window 740 × 460. |
+| Welcome | Welcome window 740 × 460. (mockup removed; see the shipped app) |
 | `12-settings-light.png`, `13-settings-dark.png` | Settings 680 × 520, Appearance pane. |
 | `14-components-light.png`, `15-components-dark.png` | Component sheet: every state of every chip. |
 | `tokens.py`, `tokens.json`, `contrast.md` | Token derivation (rules in §10), the values in `themes.json` shape, and the 716 measured pairs (§11). `python3 -I docs/design/floating-glass/tokens.py` regenerates both. |
