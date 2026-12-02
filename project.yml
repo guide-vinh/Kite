@@ -117,7 +117,8 @@ targets:
         KITE_SPARKLE_PUBLIC_KEY: ""
       configs:
         Release:
-          KITE_SPARKLE_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
+          # The appcast.xml asset of the Kite repo's latest release (scripts/dist.sh; ADR 2026-12-02).
+          KITE_SPARKLE_FEED_URL: https://github.com/guide-vinh/Kite/releases/latest/download/appcast.xml
           KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
 
   KiteTests:

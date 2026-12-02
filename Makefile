@@ -375,7 +375,9 @@ verify-sign: generate verify-pins
 
 # make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release-build`),
 # Developer ID signature, notarization (notarytool keychain profile), staple, Sparkle sign_update, appcast item, then
-# publish to the releases repo (`gh release create`, appcast.xml pushed to its main; the first run creates main).
+# publish to the releases repo, the Kite repo itself: one `gh release create v<x.y.z>` with the zip and the full
+# appcast.xml as assets (the app reads releases/latest/download/appcast.xml); while KITE_LEGACY_RELEASES_REPO is set in
+# dist.conf (the bridge release), also the old way to that repo (zip release, appcast.xml pushed to its main).
 # Refuses a dirty tree and a version not greater than project.yml's; writes the new version and build number into
 # project.yml only after a successful publish (commit it). Output in build/dist/<x.y.z>/.
 # Both targets regenerate the project first, so a key pasted into project.yml reaches the build; a real dist refuses an

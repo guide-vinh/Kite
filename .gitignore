@@ -19,3 +19,6 @@ Packages/TerminalKit/Tests/TerminalKitTests/Fixtures/sessions/*.sequences.actual
 
 # Internal Supervisor work log, local only
 /docs/slp/
+
+# This Mac's Developer ID team id for scripts/dist.sh (ADR 2026-12-02), never committed
+/scripts/dist.local.conf

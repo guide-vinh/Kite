@@ -1,89 +1,133 @@
 # Kite
 
-Kite is a lightweight, native macOS IDE for working with Claude Code: a file tree, a fast terminal, git review and
-commit, and a light code viewer/editor.
+[![Latest release](https://img.shields.io/github/v/release/guide-vinh/Kite?label=latest)](https://github.com/guide-vinh/Kite/releases/latest)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Non-goals: LSP, refactoring, a debugger, a plugin system, indexing. Kite stays small and fast.
+Kite is a small, native macOS app for working with AI agents in the terminal. Run Claude Code and Codex sessions
+side by side, see which one needs you, review what each one changed, and commit it, all in one window.
 
-## Requirements
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+  <img alt="A Kite project window: the changes in the sidebar, a diff of one file, and three agent sessions in the terminal below" src="docs/images/hero-light.png">
+</picture>
 
-- macOS 14 or later
-- Xcode (Swift 6)
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (the Xcode project is generated from `project.yml`)
-- [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) for `make lint`
+## What Kite does
 
-## Build and run
+**The terminal comes first.** Every project window has a fast terminal with tabs that behave like your own login
+shell. **New AI Session** (⇧⌘T) starts Claude Code, Codex or a command of your own in a new tab. Each agent tab
+shows its own mark, a ring while it works, and a bell when it needs you. Maximize the terminal when the agent is
+all you want to see.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agents-terminal-dark.png">
+  <img alt="The terminal maximized: an agent asks before it runs a command; the other tabs show a Codex session that needs you and a Claude Code session at work" src="docs/images/agents-terminal-light.png">
+</picture>
+
+**Every session on one board.** **AI Sessions** (⌃⌥⌘S) lists the agent tabs of all open projects: working, needs
+you, idle or error, the model, how much of the context window is used, and the branch. Press ↩ to jump to a
+session, ⌘↩ to review its changes. **Next Session That Needs You** (⌃⌥⌘N) takes you straight to the next one waiting.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sessions-board-dark.png">
+  <img alt="The AI Sessions board with seven sessions in three projects, two of them near the context limit" src="docs/images/sessions-board-light.png">
+</picture>
+
+**Review what the agent changed.** Kite remembers where each AI session started, so **Review Session Changes**
+(⌃⌥⌘R) shows only that session's work, not your own edits mixed in. Stage, unstage, read the diff unified or
+split, and commit from the Changes panel. Discarding changes always asks first.
+
+**See the images an agent makes.** When an agent prints the path of a screenshot, click it (or press ⌥⌘I for the
+last one) and it opens in a viewer beside the terminal.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/image-viewer-dark.png">
+  <img alt="The image viewer beside the terminal, showing the second of three screenshots an agent printed" src="docs/images/image-viewer-light.png">
+</picture>
+
+**Keep an eye on agents from the menu bar.** The menu bar icon lists every agent session by project, with the
+ones that need you first. Click one to go to its tab.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-bar-dark.png">
+  <img alt="The menu bar panel: five agent sessions in two projects, with New AI Session and Open Kite below" src="docs/images/menu-bar-light.png" width="408">
+</picture>
+
+**More for agent work:**
+
+- **Resume after quit.** A restored tab that ran an agent offers to resume that session.
+- **One worktree per session.** **New AI Session in New Worktree** (⌃⇧⌘T) gives an agent its own git worktree, so
+  parallel agents on one repository don't step on each other.
+- **One Coordinator for every project.** The Coordinator (⌃⌥⌘A) is one Claude Code session, an orchestrator for
+  your multi-agent work: you tell it the job, it hands tasks to each project's session, follows them and gathers the
+  results. **Send to Coordinator** (⌃⌥⌘H) hands a finished task back to it.
+- **Shift-Return makes a new line** in both Claude Code and Codex.
+- **Jump between turns.** ⌥⌘↑ and ⌥⌘↓ move through a long transcript one agent turn at a time.
+- **Many projects, one app.** The project rail keeps your open projects at hand, each with its own app icon or
+  its initials; ⌃⌘P switches between them.
+
+Kite also has a file tree and a light editor, kept for reading and quick fixes. Kite speaks English and
+Vietnamese.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-vietnamese-dark.png">
+  <img alt="Kite's Shell settings in Vietnamese" src="docs/images/settings-vietnamese-light.png" width="680">
+</picture>
+
+## Download
+
+Get **Kite-x.y.z.zip** from the [latest release](https://github.com/guide-vinh/Kite/releases/latest).
+
+Requirements: macOS 14 Sonoma or later.
+
+## Install
+
+1. Unzip the download.
+2. Drag **Kite.app** into your **Applications** folder.
+3. Open Kite. The app is signed with a Developer ID and notarized by Apple, so it opens without a security warning.
+
+## Updates
+
+Kite updates itself through [Sparkle](https://sparkle-project.org):
+
+- **Kite → Check for Updates…** checks right away.
+- Automatic checks can be turned on or off in **Settings → General**.
+- Every update is checked against Kite's signing key before it installs.
+
+The feed Kite reads is the `appcast.xml` attached to the
+[latest release](https://github.com/guide-vinh/Kite/releases/latest) of this repository. The release script attaches
+it to every release; please do not edit it by hand: a wrong entry breaks updates for everyone.
+
+## Privacy
+
+Kite sends no telemetry and makes no network calls of its own. The only exception is the update check: it reads
+`appcast.xml` from this repository's latest release and downloads the update zip when you install one. Agents run
+as your own command-line tools; Kite only reads their local session files to show their state.
+
+## Build from source
+
+Requirements: macOS 14 or later, Xcode 27.2, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (the Xcode
+project is generated from `project.yml`). [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) is needed for
+`make lint` only.
 
 ```sh
-make generate && make build && make run
+make generate build   # generate Kite.xcodeproj, then a Debug build (warnings are errors)
+make run              # build and launch it
+make test             # every package's tests and the app's tests
 ```
 
-`make test` runs every package's tests and the app's tests. `make build` and `make test` fail on any compiler
-warning that is not on the reviewed allowlist.
+Debug builds have no updater (the feed is empty there). `make release-build` builds a Release
+`build/release/Kite.app` that reads the same update feed, signed ad hoc on your Mac (no Developer ID, no
+notarization). Measured performance targets are in [docs/performance.md](docs/performance.md).
 
-## Install for daily use
+## Contributing
 
-Build a Release app:
+Read [CLAUDE.md](CLAUDE.md) first: it holds the project's rules (architecture, no hardcoding, git safety, testing)
+and the Definition of Done that every change must meet. Decisions are recorded one file each under
+[docs/decisions/](docs/decisions/). Kite deliberately stays small: no LSP, refactoring, debugger, plugin system or
+indexing.
 
-```sh
-make generate && make release-build
-```
+## License
 
-This builds `build/release/Kite.app`, checks its signature with `codesign --verify` and prints its version and build
-number. Each release raises the build number in `project.yml` by one; commit that change.
-
-Install it:
-
-```sh
-make install
-```
-
-This copies the app to `~/Applications/Kite.app` (the folder is created if missing) and prints the path. Set
-`KITE_INSTALL_DIR` to install somewhere else. It refuses while Kite is running from there: quit Kite first.
-
-First launch: open Kite from `~/Applications`. The app is signed ad hoc on your Mac, not with a Developer ID, so macOS
-may refuse to open it. If it does, right-click (or Control-click) Kite in Finder and choose Open, or open System
-Settings → Privacy & Security and click Open Anyway next to the message about Kite.
-
-Update: pull the new sources, run `make generate && make release-build`, quit Kite, then run `make install`.
-
-Not provided: a Developer ID signature, notarization, a DMG and automatic updates.
-
-## Performance
-
-Measured on 2026-11-02 on one machine: Apple M4 Pro, macOS 27.0.1, Xcode 27.0.
-
-These numbers describe this one machine only. They are not a comparison with any other editor or IDE.
-
-Each target was run 3 times as a separate `make` invocation. Every target listed here reports 3 or more samples per
-invocation, so each cell shows the **min / median / max of the three invocations' medians**.
-
-| Metric | Target | Build | How | min / median / max |
-|---|---|---|---|---|
-| Cold launch to first window | < 1 s | Release | `make perf-launch-release`: new process, app's own launch log line | not measured yet (see below) |
-| Idle memory | — | Release | `make perf-memory`: `phys_footprint` 10 s after the repo and 1 terminal tab are open | not measured yet (see below) |
-| Idle CPU | — | Release | `make perf-memory`: CPU time used over 30 s idle, as % of one core | not measured yet (see below) |
-| Cold launch to first window (reference) | < 1 s | Debug | `make perf-launch` | 215 / 227 / 228 ms |
-| List a 50k-entry folder | < 1 s | Debug | `make perf` | 0.581 / 0.586 / 0.660 s |
-| Open a 1 MB file in the editor | < 200 ms | Debug | `make perf-editor` | 20.8 / 20.9 / 22.3 ms |
-| Keystroke in a 10k-line file | — | Debug | `make perf-editor` (200 keystrokes) | 1.58 / 1.58 / 1.59 ms |
-| Quick Open keystroke (worst query's median) | < 50 ms | Release | `make perf-search`: 50k files, typed queries | 1.2 / 1.2 / 1.2 ms |
-| Quick Open index build + first results | — | Release | `make perf-search`: 50k files | 259.1 / 260.2 / 280.9 ms |
-| File change → tree and git panel | ≤ 1 s | Debug | `make perf-fs`: real FSEvents, create / rename / delete | 283.5 / 310.3 / 317.1 ms |
-
-The Release launch, memory and CPU rows are not filled in. These targets launch a separate bench build (`make
-build-bench`: Release, bundle id renamed at build time, so the user's own Kite and its settings stay untouched). On
-this machine, macOS Gatekeeper did not allow that locally built, ad-hoc signed app to launch from the scripted
-session, so no measurement could be made.
-
-### Reproduce
-
-```sh
-make perf-launch-release   # Release cold launch (bench build with its own bundle id)
-make perf-memory           # Release idle memory and CPU, this repository open with 1 terminal tab
-make perf-launch           # Debug cold launch
-make perf                  # 50k-entry folder listing
-make perf-editor           # open a 1 MB file; keystrokes in 10k lines
-make perf-search           # Quick Open on 50k files (optimized build)
-make perf-fs               # file-event latency to the tree and the git panel
-```
+Kite is released under the [MIT License](LICENSE). It includes third-party code under its own licenses, listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
