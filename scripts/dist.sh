@@ -11,22 +11,34 @@
 #       Release build with MARKETING_VERSION=<x.y.z> (not lower than project.yml's; equal is fine for the first
 #       release; a version already released or in the feed is refused) and the next build number (same zero-warning and recorder gates
 #       as `make release-build`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain profile),
-#       staple, validate, spctl, re-zip, Sparkle sign_update, appcast item, then publish to the releases repo:
-#       first run only, branch main is created with an empty appcast.xml; then `gh release create` with the zip;
-#       then the appcast with the new item is committed and pushed to main. Only after that are the new version and
-#       build number written into project.yml (commit it). Output in build/dist/<x.y.z>/.
+#       staple, validate, spctl, re-zip, Sparkle sign_update, appcast item, then publish to the releases repo
+#       (KITE_RELEASES_REPO, the Kite repo itself; ADR 2026-12-02): the feed is an asset of every release, so before
+#       the build the appcast.xml of the latest release is downloaded (build/dist/feed/; `gh release view` and
+#       `gh release download`), the new item is added to it, and ONE `gh release create v<x.y.z> <zip> appcast.xml
+#       --latest` publishes the zip and the full feed together. The app reads
+#       https://github.com/<repo>/releases/latest/download/appcast.xml (project.yml's Release KITE_SPARKLE_FEED_URL;
+#       the built Info.plist must name exactly that URL, or the run stops). Nothing is committed to the repo.
+#       While KITE_LEGACY_RELEASES_REPO is set (the bridge release only), the release is ALSO published the old way to
+#       that repo, so installed copies that still read its raw appcast.xml find it: clean clone in
+#       build/dist/Kite-releases, first run only main is created with an empty appcast.xml, `gh release create` with
+#       the zip there, then its own appcast (enclosure URL in that repo) is committed and pushed to its main.
+#       When the releases repo has no release yet, the new feed starts from the legacy feed (full history).
+#       Only after publishing are the new version and build number written into project.yml (commit it). Output in
+#       build/dist/<x.y.z>/ (appcast.xml, and legacy-appcast.xml while the legacy repo is set).
 #       --dry-run: no network at all (no clone, fetch, push, gh, timestamp), no notarization, no sign_update; the
-#       appcast item is marked as not signed, the would-be appcast is written next to the zip, the publish commands
-#       are printed, project.yml is left unchanged.
+#       appcast item is marked as not signed, the would-be appcasts are written next to the zip (from the local
+#       build/dist/feed/appcast.xml, else the legacy checkout's feed, else empty), the publish commands are printed,
+#       project.yml is left unchanged.
 #   scripts/dist.sh dist <x.y.z> --republish [--dry-run]
 #       Republishes the latest released version with the next build number (release.sh asks first): the same build,
 #       signature, notarization, zip and sign_update as above, but the release v<x.y.z> must exist already and the
 #       feed must hold its item as its latest version, with a build lower than the new one (checked on the fetched
-#       feed before building). Then `gh release upload v<x.y.z> <zip> --clobber` replaces the zip of the existing
-#       release (no new release, no tag change), the feed item of that version is replaced (new sparkle:version,
-#       length, edSignature, pubDate; the other items kept), committed and pushed to main, and the release notes are
-#       updated to the new build. project.yml gets the new build number. A dry run needs the local releases checkout
-#       (build/dist/Kite-releases) and prints the item it would replace.
+#       feed before building). Then `gh release upload v<x.y.z> <zip> appcast.xml --clobber` replaces the zip and the
+#       feed of the existing release (no new release, no tag change; the feed item of that version is replaced: new
+#       sparkle:version, length, edSignature, pubDate; the other items kept), and the release notes are updated to
+#       the new build. With the legacy repo set, the same is done there the old way (upload --clobber, feed pushed to
+#       its main). project.yml gets the new build number. A dry run needs the local feed (build/dist/feed or the
+#       legacy checkout) and prints the item it would replace.
 #   scripts/dist.sh notarize [--dry-run]
 #       Notarized local build without publishing: Release build of project.yml's current version with the next build
 #       number (same gates as `dist`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain
@@ -35,7 +47,7 @@
 #       --dry-run: everything up to notarization (signed with --timestamp=none), then the notarize and staple
 #       commands are printed instead of run (no network).
 # Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), SPARKLE_BIN (folder of sign_update,
-# default the SwiftPM artifact under build/SourcePackages), KITE_RELEASES_REMOTE (clone URL of the releases repo).
+# default the SwiftPM artifact under build/SourcePackages), KITE_LEGACY_RELEASES_REMOTE (clone URL of the legacy repo).
 # Output: numbered step headers ("==> dist [n/total] ..."), green success, yellow warnings, red errors on stderr;
 # colors only on a terminal with NO_COLOR unset (scripts/lib/term-style.sh), plain text otherwise.
 # Exit status: 0 on success, 1 on a failed step, 2 on bad arguments.
@@ -54,10 +66,13 @@ readonly BUILT_APP="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
 readonly NOTARIZE_DIR="$BUILD_DIR/notarize"
 readonly VERIFY_DIR="$BUILD_DIR/verify-sign"
 readonly CHECKOUT="$DIST_DIR/$APP_NAME-releases"
+readonly FEED_DIR="$DIST_DIR/feed"
+readonly FEED_NAME=appcast.xml
 readonly SPARKLE_BIN="${SPARKLE_BIN:-$BUILD_DIR/SourcePackages/artifacts/sparkle/Sparkle/bin}"
 readonly DEVELOPER_ID="$script_dir/developer-id.sh"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
+readonly REPO_PATTERN='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'
 
 # shellcheck source-path=SCRIPTDIR source=lib/term-style.sh
 . "$script_dir/lib/term-style.sh"
@@ -76,6 +91,7 @@ made() { made_files+=("$1"); }
 load_conf() {
     local key value
     team_id="" notary_profile="" releases_repo="" releases_branch="" sparkle_account=""
+    legacy_repo="" legacy_branch=""
     [ -f "$conf" ] || die "no config file at $conf"
     while IFS='=' read -r key value; do
         case "$key" in
@@ -83,15 +99,30 @@ load_conf() {
             KITE_NOTARY_PROFILE) notary_profile=$value ;;
             KITE_RELEASES_REPO) releases_repo=$value ;;
             KITE_RELEASES_BRANCH) releases_branch=$value ;;
+            KITE_LEGACY_RELEASES_REPO) legacy_repo=$value ;;
+            KITE_LEGACY_RELEASES_BRANCH) legacy_branch=$value ;;
             KITE_SPARKLE_ACCOUNT) sparkle_account=$value ;;
         esac
     done < <(grep -E '^[A-Z_]+=' "$conf")
     [ -n "$team_id" ] || die "KITE_TEAM_ID is empty in $conf: set the team id of your Developer ID Application identity"
-    [[ "$releases_repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "KITE_RELEASES_REPO in $conf must be owner/name"
+    [[ "$releases_repo" =~ $REPO_PATTERN ]] || die "KITE_RELEASES_REPO in $conf must be owner/name"
     [ -n "$releases_branch" ] || die "KITE_RELEASES_BRANCH is empty in $conf"
     [ -n "$sparkle_account" ] || die "KITE_SPARKLE_ACCOUNT is empty in $conf"
-    releases_remote=${KITE_RELEASES_REMOTE:-https://github.com/$releases_repo.git}
-    feed_url="https://raw.githubusercontent.com/$releases_repo/$releases_branch/appcast.xml"
+    feed_url="https://github.com/$releases_repo/releases/latest/download/$FEED_NAME"
+    [ -n "$legacy_repo" ] || return 0
+    [[ "$legacy_repo" =~ $REPO_PATTERN ]] || die "KITE_LEGACY_RELEASES_REPO in $conf must be owner/name"
+    [ "$legacy_repo" != "$releases_repo" ] || die "KITE_LEGACY_RELEASES_REPO in $conf must differ from KITE_RELEASES_REPO"
+    [ -n "$legacy_branch" ] || die "KITE_LEGACY_RELEASES_BRANCH is empty in $conf (KITE_LEGACY_RELEASES_REPO is set)"
+    legacy_remote=${KITE_LEGACY_RELEASES_REMOTE:-https://github.com/$legacy_repo.git}
+    legacy_feed_url="https://raw.githubusercontent.com/$legacy_repo/$legacy_branch/$FEED_NAME"
+}
+
+# The built app must read the feed this run publishes (project.yml's Release KITE_SPARKLE_FEED_URL vs dist.conf).
+check_feed_url() {
+    local built
+    built=$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$BUILT_APP/Contents/Info.plist" 2> /dev/null) || built=""
+    [ "$built" = "$feed_url" ] \
+        || die "the built Info.plist has SUFeedURL '$built', not $feed_url (KITE_SPARKLE_FEED_URL in $PROJECT_FILE vs KITE_RELEASES_REPO in $conf)"
 }
 
 project_value() { # <key>: the value the app target's Release build uses (configs: Release:, else base)
@@ -111,6 +142,7 @@ build_release() {
     made "$DERIVED_DATA"
     "$script_dir/check-warnings.sh" "$3" "$script_dir/allowed-warnings.txt" || die "the Release build has warnings"
     "$script_dir/check-recorder-symbols.sh" "$BUILT_APP" absent || die "the recorder gate failed"
+    check_feed_url
     style_ok "dist: Release build $1 (build $2) passed the warning and recorder gates"
 }
 
@@ -159,10 +191,10 @@ act() {
 }
 plan_note() { [ "$dry_run" -eq 0 ] || printf '  # %s\n' "$1" >> "$plan"; }
 
-# Switches the clean checkout to the releases branch: origin's branch if it exists (remote_has_branch=1), else an
+# Switches the clean legacy checkout to its branch: origin's branch if it exists (remote_has_branch=1), else an
 # unborn branch (remote_has_branch=0, first run).
-use_releases_branch() {
-    local status branch=$releases_branch
+use_legacy_branch() {
+    local status branch=$legacy_branch
     git -C "$CHECKOUT" ls-remote --exit-code --heads origin "$branch" > /dev/null
     status=$?
     if [ "$status" -eq 2 ]; then
@@ -172,7 +204,7 @@ use_releases_branch() {
         git -C "$CHECKOUT" symbolic-ref HEAD "refs/heads/$branch" || die "cannot start branch $branch"
         return 0
     fi
-    [ "$status" -eq 0 ] || die "git ls-remote failed for $releases_remote"
+    [ "$status" -eq 0 ] || die "git ls-remote failed for $legacy_remote"
     remote_has_branch=1
     if git -C "$CHECKOUT" rev-parse --verify --quiet "refs/heads/$branch" > /dev/null; then
         { git -C "$CHECKOUT" checkout --quiet "$branch" \
@@ -185,33 +217,33 @@ use_releases_branch() {
         || die "$branch of $CHECKOUT has commits that are not on origin; push or remove them first"
 }
 
-# The checkout's origin is the releases repo: its configured URL or the one url.insteadOf rules turn it into
+# The checkout's origin is the legacy releases repo: its configured URL or the one url.insteadOf rules turn it into
 # (`remote get-url`, e.g. https rewritten to git@github.com:) names the same repository (dist-tool.py same-repo).
-checkout_is_releases_clone() {
+checkout_is_legacy_clone() {
     local configured actual
     configured=$(git -C "$CHECKOUT" config --get remote.origin.url) || return 1
     actual=$(git -C "$CHECKOUT" remote get-url origin) || return 1
-    "${DIST_TOOL[@]}" same-repo "$releases_remote" "$configured" "$actual"
+    "${DIST_TOOL[@]}" same-repo "$legacy_remote" "$configured" "$actual"
 }
 
-# Real run only: a clean clone of the releases repo in build/dist/, up to date with origin.
+# Real run with the legacy repo set: a clean clone of it in build/dist/, up to date with origin.
 prepare_checkout() {
-    step "Releases checkout of $releases_repo"
+    step "Legacy releases checkout of $legacy_repo"
     if [ -d "$CHECKOUT/.git" ]; then
-        checkout_is_releases_clone || die "$CHECKOUT is not a clone of $releases_remote"
+        checkout_is_legacy_clone || die "$CHECKOUT is not a clone of $legacy_remote"
         git -C "$CHECKOUT" fetch --quiet origin || die "git fetch failed in $CHECKOUT"
     else
-        { mkdir -p "$DIST_DIR" && git clone --quiet "$releases_remote" "$CHECKOUT"; } || die "git clone failed"
+        { mkdir -p "$DIST_DIR" && git clone --quiet "$legacy_remote" "$CHECKOUT"; } || die "git clone failed"
         made "$CHECKOUT"
     fi
     [ -z "$(git -C "$CHECKOUT" status --porcelain)" ] || die "$CHECKOUT has local changes"
-    use_releases_branch
+    use_legacy_branch
 }
 
-# Version and build number; a real run also needs a clean tree (docs/design/ may be dirty), the tools, and no
-# release of that version yet.
+# Version and build number; a real run also needs a clean tree (docs/design/ may be dirty), the tools, no release of
+# that version yet (or, for a republish, that release), and the current feed(s).
 preflight() {
-    local current tree view
+    local current tree
     [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || usage "the version must be x.y.z"
     current=$("${DIST_TOOL[@]}" marketing-version "$root/$PROJECT_FILE") || exit 1
     "${DIST_TOOL[@]}" check-version "$version" "$current" || exit 1
@@ -229,24 +261,71 @@ preflight() {
     tree=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
     [ -z "$tree" ] || die "the working tree is not clean; commit first (a real run writes $PROJECT_FILE at the end)"
     [ -x "$SPARKLE_BIN/sign_update" ] || die "no sign_update in $SPARKLE_BIN (build once, or set SPARKLE_BIN)"
-    prepare_checkout
-    if view=$(gh release view "v$version" --repo "$releases_repo" 2>&1); then
-        [ "$republish" -eq 1 ] || die "release v$version exists already in $releases_repo"
-        [ "$remote_has_branch" -eq 1 ] || die "origin has no branch $releases_branch, so no feed item to replace"
-        check_republish
+    if [ -n "$legacy_repo" ]; then
+        prepare_checkout
+        release_state "$legacy_repo"
+        [ "$republish" -eq 0 ] || [ "$remote_has_branch" -eq 1 ] \
+            || die "origin of $CHECKOUT has no branch $legacy_branch, so no feed item to replace"
+    fi
+    release_state "$releases_repo"
+    fetch_feed
+    [ "$republish" -eq 0 ] || check_republish
+}
+
+# release_state <repo>: a new release needs no release v<version> in <repo>; a republish needs it.
+release_state() {
+    local view
+    if view=$(gh release view "v$version" --repo "$1" 2>&1); then
+        [ "$republish" -eq 1 ] || die "release v$version exists already in $1"
         return 0
     fi
     case "$view" in *"release not found"*) ;; *) die "gh release view failed: $view" ;; esac
-    [ "$republish" -eq 0 ] || die "there is no release v$version in $releases_repo to republish"
+    [ "$republish" -eq 0 ] || die "there is no release v$version in $1 to republish"
 }
 
-# A republish replaces the feed item of the latest version: the feed (fetched, or the local copy in a dry run) must
-# hold it, and the new build must be greater than every build in it. Sets published_build.
+# Real run: the feed of the releases repo is the appcast.xml asset of its latest release, downloaded to
+# build/dist/feed/. No release yet (first release in that repo): no file, so the feed starts from the legacy feed.
+fetch_feed() {
+    local latest
+    step "Feed of $releases_repo (appcast.xml of its latest release)"
+    { rm -rf "$FEED_DIR" && mkdir -p "$FEED_DIR"; } || die "cannot create $FEED_DIR"
+    if latest=$(gh release view --repo "$releases_repo" --json tagName --jq .tagName 2>&1); then
+        gh release download "$latest" --repo "$releases_repo" --pattern "$FEED_NAME" --dir "$FEED_DIR" --clobber \
+            || die "cannot download $FEED_NAME of the latest release $latest of $releases_repo; a release without the feed would drop every older item"
+        made "$FEED_DIR/$FEED_NAME"
+        return 0
+    fi
+    case "$latest" in *"release not found"*) ;; *) die "gh release view failed: $latest" ;; esac
+    if [ -n "$legacy_repo" ]; then
+        style_warn "dist: $releases_repo has no release yet: the feed starts from the legacy feed of $legacy_repo"
+    else
+        style_warn "dist: $releases_repo has no release yet and no legacy repo is set: the feed starts empty"
+    fi
+}
+
+# The feed the new item is added to: the releases repo's (downloaded, or left by the last real run), else the legacy
+# checkout's while the legacy repo is set; nothing means a new, empty feed.
+main_base_feed() {
+    if [ -f "$FEED_DIR/$FEED_NAME" ]; then
+        echo "$FEED_DIR/$FEED_NAME"
+    elif [ -n "$legacy_repo" ] && [ -f "$CHECKOUT/$FEED_NAME" ]; then
+        echo "$CHECKOUT/$FEED_NAME"
+    fi
+}
+
+# A republish replaces the feed item of the latest version: each feed it changes (fetched, or the local copy in a dry
+# run) must hold it, and the new build must be greater than every build in it. Sets published_build.
 check_republish() {
-    local feed="$CHECKOUT/appcast.xml"
-    [ -f "$feed" ] || die "no feed at $feed: a republish replaces an item of the releases repo's feed"
+    local feed
+    feed=$(main_base_feed)
+    [ -n "$feed" ] || die "no local feed ($FEED_DIR/$FEED_NAME): a republish replaces an item of the releases feed"
     published_build=$("${DIST_TOOL[@]}" republish-check "$feed" "$version" "$build") \
         || die "cannot republish $version as build $build (feed: $feed)"
+    if [ -n "$legacy_repo" ]; then
+        [ -f "$CHECKOUT/$FEED_NAME" ] || die "no legacy feed at $CHECKOUT/$FEED_NAME to republish into"
+        "${DIST_TOOL[@]}" republish-check "$CHECKOUT/$FEED_NAME" "$version" "$build" > /dev/null \
+            || die "cannot republish $version as build $build (legacy feed: $CHECKOUT/$FEED_NAME)"
+    fi
     style_warn "dist: republish: replaces the zip of release v$version and its feed item (build $published_build) with build $build"
 }
 
@@ -258,8 +337,24 @@ sparkle_signature() {
     echo "$signature"
 }
 
+# add_item <base feed or empty> <out feed> <item out> <feed link> <zip URL>: the appcast with this release's item.
+add_item() {
+    local feed_args=() replace_args=()
+    [ -n "$1" ] && feed_args=(--feed "$1")
+    [ "$republish" -eq 1 ] && replace_args=(--replace)
+    "${DIST_TOOL[@]}" appcast-add ${feed_args[@]+"${feed_args[@]}"} ${replace_args[@]+"${replace_args[@]}"} \
+        --out "$2" --item-out "$3" --title "$APP_NAME" --link "$4" --version "$version" --build "$build" \
+        --url "$5" --length "$length" --min-system "$min_system" "${signature_args[@]}" \
+        || die "the appcast item was refused ($2)"
+    made "$3"
+    made "$2"
+}
+
+zip_url() { echo "https://github.com/$1/releases/download/v$version/$APP_NAME-$version.zip"; }
+
 write_appcast() {
-    local min_system length signature feed_args=() signature_args=(--unsigned) replace_args=()
+    local legacy_base=""
+    signature_args=(--unsigned)
     min_system=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist") \
         || die "no LSMinimumSystemVersion in $app"
     length=$(stat -f %z "$zip") || die "cannot read the size of $zip"
@@ -268,72 +363,86 @@ write_appcast() {
         signature=$(sparkle_signature) || exit 1
         signature_args=(--signature "$signature")
     fi
-    [ -f "$CHECKOUT/appcast.xml" ] && feed_args=(--feed "$CHECKOUT/appcast.xml")
-    [ "$republish" -eq 1 ] && replace_args=(--replace)
     step "Appcast item $version (build $build${published_build:+, replaces the item of build $published_build})"
-    "${DIST_TOOL[@]}" appcast-add ${feed_args[@]+"${feed_args[@]}"} ${replace_args[@]+"${replace_args[@]}"} \
-        --out "$out/appcast.xml" \
-        --item-out "$out/appcast-item.xml" --title "$APP_NAME" --link "$feed_url" --version "$version" \
-        --build "$build" --url "https://github.com/$releases_repo/releases/download/v$version/$APP_NAME-$version.zip" \
-        --length "$length" --min-system "$min_system" "${signature_args[@]}" || die "the appcast item was refused"
-    made "$out/appcast-item.xml"
-    made "$out/appcast.xml"
+    add_item "$(main_base_feed)" "$out/$FEED_NAME" "$out/appcast-item.xml" "$feed_url" "$(zip_url "$releases_repo")"
     cat "$out/appcast-item.xml"
+    [ -n "$legacy_repo" ] || return 0
+    [ -f "$CHECKOUT/$FEED_NAME" ] && legacy_base="$CHECKOUT/$FEED_NAME"
+    add_item "$legacy_base" "$out/legacy-$FEED_NAME" "$out/legacy-appcast-item.xml" "$legacy_feed_url" \
+        "$(zip_url "$legacy_repo")"
+    echo "dist: legacy feed item ($legacy_repo, bridge release): enclosure $(zip_url "$legacy_repo")"
 }
 
-# First run only: branch main of the releases repo starts with an empty feed, so `gh release create` can target it
-# and the feed never lists a zip that is not uploaded yet.
+# First run only: branch main of the legacy repo starts with an empty feed, so `gh release create` can target it and
+# the feed never lists a zip that is not uploaded yet.
 start_feed() {
-    act "${DIST_TOOL[@]}" appcast-new --out "$CHECKOUT/appcast.xml" --title "$APP_NAME" --link "$feed_url" \
+    act "${DIST_TOOL[@]}" appcast-new --out "$CHECKOUT/$FEED_NAME" --title "$APP_NAME" --link "$legacy_feed_url" \
         || die "cannot write the empty feed"
-    act git -C "$CHECKOUT" add appcast.xml || die "git add failed"
+    act git -C "$CHECKOUT" add "$FEED_NAME" || die "git add failed"
     act git -C "$CHECKOUT" commit --quiet -m "Start the $APP_NAME update feed" || die "git commit failed"
-    act git -C "$CHECKOUT" push --quiet -u origin "$releases_branch" || die "cannot push branch $releases_branch"
+    act git -C "$CHECKOUT" push --quiet -u origin "$legacy_branch" || die "cannot push branch $legacy_branch"
 }
 
-# Republish: the zip of the existing release is replaced (same tag, same asset name), then the feed item. Between the
-# two the old feed item no longer matches the zip, so a failed push says how to finish.
+# The legacy feed of the bridge release: copied into the checkout, committed and pushed to its branch.
+push_legacy_feed() { # <commit message> <what failed before, for the error>
+    act cp "$out/legacy-$FEED_NAME" "$CHECKOUT/$FEED_NAME" || die "cannot copy the legacy appcast"
+    act git -C "$CHECKOUT" add "$FEED_NAME" || die "git add failed"
+    act git -C "$CHECKOUT" commit --quiet -m "$1" || die "git commit failed"
+    act git -C "$CHECKOUT" push --quiet origin "$legacy_branch" \
+        || die "$2, but the legacy feed is not pushed: git -C $CHECKOUT push origin $legacy_branch"
+}
+
+# Republish: the zip and the feed of the existing release are replaced together (same tag, same asset names).
 publish_republish() {
     local tag="v$version"
     step "Republish $tag to $releases_repo (build $build replaces build $published_build)"
-    plan_note "republish of $tag: replaces its zip and the feed item of build $published_build; no new release or tag"
-    [ "$dry_run" -eq 0 ] || act git -C "$CHECKOUT" fetch --quiet origin
-    act gh release upload "$tag" "$zip" --repo "$releases_repo" --clobber \
-        || die "gh release upload failed; the feed was not changed"
-    act cp "$out/appcast.xml" "$CHECKOUT/appcast.xml" || die "cannot copy the appcast"
-    act git -C "$CHECKOUT" add appcast.xml || die "git add failed"
-    act git -C "$CHECKOUT" commit --quiet -m "$APP_NAME $version (build $build, republish)" || die "git commit failed"
-    act git -C "$CHECKOUT" push --quiet origin "$releases_branch" \
-        || die "the zip of $tag is replaced but the feed is not pushed, so updates fail its signature check until you run: git -C $CHECKOUT push origin $releases_branch"
+    plan_note "republish of $tag: replaces its zip and its $FEED_NAME (item of build $published_build); no new release or tag"
+    act gh release upload "$tag" "$zip" "$out/$FEED_NAME" --repo "$releases_repo" --clobber \
+        || die "gh release upload failed; check the assets of $tag in $releases_repo"
     act gh release edit "$tag" --repo "$releases_repo" --notes "$APP_NAME $version (build $build)" \
         || style_warn "dist: the release notes of $tag still name the old build (gh release edit failed); the zip and feed are published"
-    act "${BUILD_NUMBER[@]}" write "$root/$PROJECT_FILE" "$build" || die "cannot write the build number"
+    [ -n "$legacy_repo" ] || return 0
+    step "Republish $tag to the legacy repo $legacy_repo (bridge)"
+    [ "$dry_run" -eq 0 ] || act git -C "$CHECKOUT" fetch --quiet origin
+    act gh release upload "$tag" "$zip" --repo "$legacy_repo" --clobber \
+        || die "$tag is republished in $releases_repo, but gh release upload failed in $legacy_repo"
+    push_legacy_feed "$APP_NAME $version (build $build, republish)" "the zip of $tag in $legacy_repo is replaced"
+    act gh release edit "$tag" --repo "$legacy_repo" --notes "$APP_NAME $version (build $build)" \
+        || style_warn "dist: the release notes of $tag in $legacy_repo still name the old build"
+}
+
+# The bridge release, the old way: zip as a release of the legacy repo, its own feed pushed to its branch.
+publish_legacy() {
+    local tag="v$version"
+    step "Publish $tag to the legacy repo $legacy_repo (bridge: installed copies still read its feed)"
+    if [ "$dry_run" -eq 1 ]; then
+        [ -d "$CHECKOUT/.git" ] && act git -C "$CHECKOUT" fetch --quiet origin
+        [ -d "$CHECKOUT/.git" ] || act git clone --quiet "$legacy_remote" "$CHECKOUT"
+        plan_note "first run only (origin has no branch $legacy_branch yet):"
+        start_feed
+        plan_note "every run:"
+    elif [ "$remote_has_branch" -eq 0 ]; then
+        start_feed
+    fi
+    act gh release create "$tag" "$zip" --repo "$legacy_repo" --target "$legacy_branch" \
+        --title "$APP_NAME $version" --notes "$APP_NAME $version (build $build)" \
+        || die "$tag is published in $releases_repo, but gh release create failed in $legacy_repo"
+    push_legacy_feed "$APP_NAME $version (build $build)" "release $tag exists in $legacy_repo"
 }
 
 publish() {
     local tag="v$version"
     if [ "$republish" -eq 1 ]; then
         publish_republish
+        act "${BUILD_NUMBER[@]}" write "$root/$PROJECT_FILE" "$build" || die "cannot write the build number"
         return
     fi
-    step "Publish $tag to $releases_repo"
-    if [ "$dry_run" -eq 1 ]; then
-        [ -d "$CHECKOUT/.git" ] && act git -C "$CHECKOUT" fetch --quiet origin
-        [ -d "$CHECKOUT/.git" ] || act git clone --quiet "$releases_remote" "$CHECKOUT"
-        plan_note "first run only (origin has no branch $releases_branch yet):"
-        start_feed
-        plan_note "every run:"
-    elif [ "$remote_has_branch" -eq 0 ]; then
-        start_feed
-    fi
-    act gh release create "$tag" "$zip" --repo "$releases_repo" --target "$releases_branch" \
-        --title "$APP_NAME $version" --notes "$APP_NAME $version (build $build)" \
-        || die "gh release create failed; the feed was not changed"
-    act cp "$out/appcast.xml" "$CHECKOUT/appcast.xml" || die "cannot copy the appcast"
-    act git -C "$CHECKOUT" add appcast.xml || die "git add failed"
-    act git -C "$CHECKOUT" commit --quiet -m "$APP_NAME $version (build $build)" || die "git commit failed"
-    act git -C "$CHECKOUT" push --quiet origin "$releases_branch" \
-        || die "release $tag exists but the feed is not pushed: git -C $CHECKOUT push origin $releases_branch"
+    step "Publish $tag to $releases_repo (zip and $FEED_NAME as its assets)"
+    plan_note "read first by a real run: the $FEED_NAME of the latest release of $releases_repo (gh release view, gh release download)"
+    act gh release create "$tag" "$zip" "$out/$FEED_NAME" --repo "$releases_repo" --target "$releases_branch" \
+        --title "$APP_NAME $version" --notes "$APP_NAME $version (build $build)" --latest \
+        || die "gh release create failed; nothing was published"
+    [ -z "$legacy_repo" ] || publish_legacy
     act "${BUILD_NUMBER[@]}" write "$root/$PROJECT_FILE" "$build" || die "cannot write the build number"
     act "${DIST_TOOL[@]}" write-marketing-version "$root/$PROJECT_FILE" "$version" || die "cannot write the version"
 }
@@ -356,7 +465,7 @@ build_sign_notarize() {
 }
 
 cmd_dist() {
-    local arg
+    local arg steps legacy_steps
     version=""
     for arg in "$@"; do
         case "$arg" in
@@ -367,9 +476,13 @@ cmd_dist() {
         esac
     done
     [ -n "$version" ] || usage "dist needs a version (x.y.z)"
-    # Dry run: build, signature, zip, appcast, publish plan; a real run adds checkout, notarization, sign_update.
-    if [ "$dry_run" -eq 1 ]; then style_steps dist 5; else style_steps dist 7; fi
     load_conf
+    # Dry run: build, signature, zip, appcast, publish; a real run adds the feed download, notarization and
+    # sign_update; the legacy repo (bridge) adds its publish step and, in a real run, its checkout.
+    steps=5 legacy_steps=1
+    [ "$dry_run" -eq 1 ] || { steps=7; legacy_steps=2; }
+    [ -z "$legacy_repo" ] || steps=$((steps + legacy_steps))
+    style_steps dist "$steps"
     preflight
     out="$DIST_DIR/$version"
     zip="$out/$APP_NAME-$version.zip"
