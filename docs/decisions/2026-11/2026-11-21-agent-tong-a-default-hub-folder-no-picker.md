@@ -4,7 +4,8 @@
 
 - **Date / who:** 2026-11-21, Supervisor on the PO's request; implemented by the S53 Peer. Gone-folder fallback
   confirmed by the Supervisor on 2026-11-24.
-- **Context:** The PO said: when the coordinator is clicked and no folder is set up, create a default folder and put the template files in it. Before this, Window → Coordinator opened a folder picker on first use. For a folder
+- **Context:** PO request, 2026-11-21: when the coordinator is clicked and no folder is set up, create a default
+  folder and put the template files in it. Before this, Window → Coordinator opened a folder picker on first use. For a folder
   without `CLAUDE.md` it asked a setup question, and a stored project triggered a "looks like a project" alert
   (step 52; 2026-11-19). A stored folder that failed to open was kept (HUB-C, 2026-11-19).
 - **Decision:**
