@@ -98,7 +98,7 @@ struct ChatTranscriptPerformanceTests {
     }
 
     @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
-    func aLiveBurstOfTwentyLinesDecodesQuickly() throws {
+    func aLiveBurstOfTwentyLinesDecodesQuickly() {
         var state = ChatTranscriptState(inode: 0, start: 0)
         _ = state.append(Data(ChatTranscriptFixtureWriter.block(0).utf8))
         let burst = ChatTranscriptFixtureWriter.liveBurst(1)
