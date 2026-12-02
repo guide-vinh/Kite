@@ -10,8 +10,7 @@ struct GitFSMonitorTests {
     private static let override = ["-c", "core.fsmonitor=false"]
 
     @Test func everyGitCallStartsWithTheOverride() async throws {
-        let runner = FakeProcessRunner(outcomes: [
-            FakeGit.probeSuccess,
+        let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [
             .success(FakeGit.result(.exited(0))),
             .success(FakeGit.result(.exited(0))),
         ])
@@ -22,10 +21,10 @@ struct GitFSMonitorTests {
         )
 
         let calls = await runner.calls
-        #expect(calls.count == 3)
+        #expect(calls.count == 5)
         #expect(calls.allSatisfy { Array($0.arguments.prefix(Self.override.count)) == Self.override })
         #expect(calls.map { $0.arguments.dropFirst(Self.override.count).first } == [
-            "rev-parse", "status", "check-ignore",
+            "rev-parse", "config", "ls-files", "status", "check-ignore",
         ])
     }
 

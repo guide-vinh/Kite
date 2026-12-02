@@ -27,7 +27,9 @@ struct GitServiceFailureTests {
 
     @Test func statusTimeoutAfterSuccessfulProbeIsWrapped() async {
         let timedOut = ProcessError.timedOut(executable: FakeGit.executable, timeout: GitKitTiming.statusTimeout)
-        let service = FakeGit.service(FakeProcessRunner(outcomes: [FakeGit.probeSuccess, .failure(timedOut)]))
+        let service = FakeGit.service(FakeProcessRunner(
+            outcomes: [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [.failure(timedOut)]
+        ))
         await #expect(throws: GitError.processFailed(timedOut)) {
             try await service.status(at: FakeGit.root)
         }
@@ -91,7 +93,9 @@ struct GitServiceFailureTests {
 
     @Test func statusNonZeroExitIsMapped() async {
         let failed = Outcome.success(FakeGit.result(.exited(128), stderr: "fatal: index file corrupt"))
-        let service = FakeGit.service(FakeProcessRunner(outcomes: [FakeGit.probeSuccess, failed]))
+        let service = FakeGit.service(FakeProcessRunner(
+            outcomes: [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [failed]
+        ))
         await #expect(throws: GitError.commandFailed(exitCode: 128)) {
             try await service.status(at: FakeGit.root)
         }

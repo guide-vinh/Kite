@@ -51,4 +51,8 @@ public enum GitKitLimits {
     /// snapshot runs can delete a listed file before git reads it, and a fresh listing no longer names it. Two attempts
     /// absorb that race; a failure that repeats is real and is thrown.
     public static let snapshotUntrackedAddAttempts = 2
+    /// Repositories (the opened one plus its populated submodules, nested ones included) whose filter config one
+    /// `RepositoryFilterGuard` check reads. Two git processes each; 64 covers projects with many vendored submodules,
+    /// and a folder with more is refused rather than run unchecked.
+    public static let filterGuardMaxRepositories = 64
 }

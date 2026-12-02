@@ -70,9 +70,10 @@ extension CLIGitWorktreeService {
         guard !record.isMain else {
             return GitWorktreeRemovalCheck(worktree: record, changedFiles: [], base: nil, unmergedCommitCount: 0)
         }
+        let filterOverrides = try await RepositoryFilterGuard(commands: commands).environment(for: record.path)
         let result = try await commands.run(
             Self.statusSubcommand, arguments: Self.statusArguments, in: record.path,
-            timeout: GitKitTiming.statusTimeout
+            timeout: GitKitTiming.statusTimeout, extraEnvironment: filterOverrides
         )
         guard result.succeeded else { throw GitFailureClassifier.error(for: result) }
         let changed = try GitStatusParser().parse(result.standardOutput).changes

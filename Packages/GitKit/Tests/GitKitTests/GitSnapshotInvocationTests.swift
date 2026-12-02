@@ -57,7 +57,9 @@ struct GitSnapshotInvocationTests {
         defer { folder.remove() }
         let missingIndex = folder.root.appendingPathComponent(".git/index").path
         let runner = FakeProcessRunner(outcomes: [
-            folder.probe, Expected.exit(0, missingIndex + "\n"), Expected.exit(0),
+            folder.probe, Expected.exit(0, missingIndex + "\n"),
+        ] + FakeGit.noFilterOverrides + [
+            Expected.exit(0),
             Expected.exit(0, "a b.txt\u{0}nested/\u{0}vanished.txt\u{0}"), Expected.exit(0),
             Expected.exit(0, Self.tree + "\n"),
         ])
@@ -70,7 +72,7 @@ struct GitSnapshotInvocationTests {
             GitSnapshotExclusion(path: GitRepositoryPath("vanished.txt"), reason: .vanished),
         ]))
         let calls = await runner.calls
-        let index = try #require(calls.count > 2 ? calls[2].environment["GIT_INDEX_FILE"] : nil)
+        let index = try #require(calls.count > 4 ? calls[4].environment["GIT_INDEX_FILE"] : nil)
         #expect(index.hasPrefix(folder.temporaryBase.path + "/KiteGitSnapshot-"))
         #expect(index.hasSuffix("/index"))
         #expect(calls == [
@@ -79,6 +81,10 @@ struct GitSnapshotInvocationTests {
                 ["rev-parse", "--path-format=absolute", "--git-path", "index"],
                 timeout: GitKitTiming.repositoryProbeTimeout
             ),
+            folder.call(
+                ["config"] + RepositoryFilterGuard.filterKeysArguments, timeout: GitKitTiming.configTimeout
+            ),
+            folder.call(["ls-files", "-z", "--stage"], timeout: GitKitTiming.lsFilesTimeout),
             folder.call(
                 ["add", "-u"], timeout: GitKitTiming.snapshotAddTimeout, write: true, literal: true, index: index
             ),
@@ -98,8 +104,10 @@ struct GitSnapshotInvocationTests {
         let folder = try Folder()
         defer { folder.remove() }
         let runner = FakeProcessRunner(outcomes: [
-            folder.probe, Expected.exit(0, "/does/not/exist/index\n"), Expected.exit(0), Expected.exit(0),
-            Expected.exit(0, Self.tree + "\n"), Expected.exit(0, "M\u{0}a b.txt\u{0}"),
+            folder.probe, Expected.exit(0, "/does/not/exist/index\n"),
+        ] + FakeGit.noFilterOverrides + [
+            Expected.exit(0), Expected.exit(0), Expected.exit(0, Self.tree + "\n"),
+            Expected.exit(0, "M\u{0}a b.txt\u{0}"),
         ])
         let baseline = try GitTreeID(hex: Self.otherTree)
 
@@ -109,7 +117,8 @@ struct GitSnapshotInvocationTests {
         #expect(changes.changes == [GitSessionChange(path: GitRepositoryPath("a b.txt"), kind: .modified)])
         let calls = await runner.calls
         #expect(calls.map { Array($0.arguments.dropFirst(GitCommandRunner.globalOptions.count)) }.map(\.first) == [
-            "rev-parse", "rev-parse", "--literal-pathspecs", "ls-files", "write-tree", "diff-tree",
+            "rev-parse", "rev-parse", "config", "ls-files", "--literal-pathspecs", "ls-files", "write-tree",
+            "diff-tree",
         ])
         #expect(calls.last == folder.call(
             ["diff-tree", "-r", "-z", "--name-status", "--find-renames", "--no-ext-diff", Self.otherTree, Self.tree],
@@ -122,9 +131,8 @@ struct GitSnapshotInvocationTests {
         defer { folder.remove() }
         for output in ["", "\(Self.tree)", "\(Self.tree.uppercased())\n", "\(Self.tree)\n\(Self.tree)\n", "abc\n"] {
             let runner = FakeProcessRunner(outcomes: [
-                folder.probe, Expected.exit(0, "/does/not/exist/index\n"), Expected.exit(0), Expected.exit(0),
-                Expected.exit(0, output),
-            ])
+                folder.probe, Expected.exit(0, "/does/not/exist/index\n"),
+            ] + FakeGit.noFilterOverrides + [Expected.exit(0), Expected.exit(0), Expected.exit(0, output)])
             let service = FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase)
             do {
                 _ = try await service.snapshot(of: folder.root)
@@ -138,11 +146,12 @@ struct GitSnapshotInvocationTests {
         }
     }
 
-    /// probe, index path, `add -u`, then one listing + untracked add per attempt.
+    /// probe, index path, the filter guard (nothing found), `add -u`, then one listing + untracked add per attempt.
     private static func outcomes(
         _ folder: Folder, addExits: [Int32], tree: String? = nil
     ) -> [Result<ProcessResult, ProcessError>] {
-        var outcomes = [folder.probe, Expected.exit(0, "/does/not/exist/index\n"), Expected.exit(0)]
+        var outcomes = [folder.probe, Expected.exit(0, "/does/not/exist/index\n")] + FakeGit.noFilterOverrides
+            + [Expected.exit(0)]
         for code in addExits {
             outcomes += [Expected.exit(0, "a b.txt\u{0}"), Expected.exit(code)]
         }
@@ -166,7 +175,7 @@ struct GitSnapshotInvocationTests {
 
         #expect(try snapshot.tree == GitTreeID(hex: Self.tree))
         #expect(await Self.subcommands(runner.calls) == [
-            "rev-parse", "rev-parse", "add", "ls-files", "add", "ls-files", "add", "write-tree",
+            "rev-parse", "rev-parse", "config", "ls-files", "add", "ls-files", "add", "ls-files", "add", "write-tree",
         ])
     }
 
@@ -179,7 +188,7 @@ struct GitSnapshotInvocationTests {
             try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase).snapshot(of: folder.root)
         }
         #expect(await Self.subcommands(runner.calls) == [
-            "rev-parse", "rev-parse", "add", "ls-files", "add", "ls-files", "add",
+            "rev-parse", "rev-parse", "config", "ls-files", "add", "ls-files", "add", "ls-files", "add",
         ])
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.temporaryBase.path).isEmpty)
     }
