@@ -44,7 +44,7 @@ struct KiteSessionAgentTurnTests {
         let session = KiteTerminalSession(
             configuration: configuration, options: .default, logger: TerminalTestSupport.logger,
             locale: Locale(identifier: "en_US"),
-            foregroundInspector: PretendAgentInspector(callsItAnAgent: callsItAnAgent), seams: KiteTerminalSeams()
+            foregroundInspector: PretendAgentInspector(callsItAnAgent: callsItAnAgent), seams: .machineIndependent
         )
         ScrollerStylePin.pin(session.gridView)
         return session

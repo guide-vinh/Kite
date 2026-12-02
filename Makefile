@@ -43,6 +43,14 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
+# How many Swift Testing tests run at once in `make test` (packages and app): the machine's active CPU count.
+# Unbounded, every test starts at once; a real-shell session test's 60 s time limit then runs while it waits behind
+# the main-actor work of ~1000 other tests, which a slow 3-core CI VM (or this Mac under `taskpolicy -b`) does not
+# finish in time (measured: 187 issues unbounded, 0 at width 4). Override: `make test TEST_PARALLEL_WIDTH=n`.
+# The app test host receives it too (TEST_RUNNER_ prefix, checked in its environment), but the KiteTests target is
+# not parallelizable in the scheme, so app tests already run one at a time (at most 3 in flight with or without it).
+TEST_PARALLEL_WIDTH ?= $(shell sysctl -n hw.activecpu)
+
 .PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
@@ -98,11 +106,12 @@ build: $(PIN_PREREQ)
 test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
-		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
+		SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) $(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
 			swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
 		$(CHECK_WARNINGS) $(LOG_DIR)/test-$$pkg.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
-	$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
+	TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) \
+		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 
 # Slow self-test of the gate mechanism (on demand; not part of `make test`).

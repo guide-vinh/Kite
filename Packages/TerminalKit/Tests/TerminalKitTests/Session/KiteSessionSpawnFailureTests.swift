@@ -16,7 +16,7 @@ struct KiteSessionSpawnFailureTests {
         defer { try? FileManager.default.removeItem(at: parent) } // test cleanup; failure is harmless
         let directory = parent.appending(path: Self.hostileName, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
-        var seams = KiteTerminalSeams()
+        var seams = KiteTerminalSeams.machineIndependent
         seams.launcher = { _, _, master throws(PTYError) in
             master.close()
             throw PTYError.callFailed(call: "chdir", code: ENOENT)

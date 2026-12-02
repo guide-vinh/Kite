@@ -59,7 +59,7 @@ final class KiteSessionLinkTests {
         let session = try KiteTerminalSession(
             configuration: configuration(projectRoot: projectRoot), options: .default,
             logger: TerminalTestSupport.logger, locale: Locale(identifier: "en_US"),
-            foregroundInspector: LibprocForegroundProcessInspector(), seams: KiteTerminalSeams(),
+            foregroundInspector: LibprocForegroundProcessInspector(), seams: .machineIndependent,
             openFileInEditor: opener, linkWorkspace: workspace
         )
         ScrollerStylePin.pin(session.gridView)

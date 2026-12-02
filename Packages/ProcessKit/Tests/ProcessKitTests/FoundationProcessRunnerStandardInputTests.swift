@@ -99,8 +99,11 @@ struct FoundationProcessRunnerStandardInputTests {
             return
         }
         #expect(error as? ProcessError == .timedOut(executable: harness.shell, timeout: Self.timeout))
-        // SIGTERM ended the child: the grace period was started and ended by the exit, never waited out.
-        #expect(timer.requests.count == 2)
-        #expect(timer.requests.last?.outcome == .cancelled)
+        // SIGTERM ended the child: the grace period was never waited out. When the child dies before the grace wait
+        // registers, the wait sees the exit at once and asks for no grace sleep (seen on a fast hosted runner);
+        // otherwise the exit cancels the one grace sleep.
+        let graceRequests = timer.requests.dropFirst()
+        #expect(graceRequests.count <= 1)
+        #expect(graceRequests.allSatisfy { $0.outcome == .cancelled })
     }
 }

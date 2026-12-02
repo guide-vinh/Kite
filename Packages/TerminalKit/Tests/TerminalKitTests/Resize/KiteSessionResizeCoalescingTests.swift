@@ -33,7 +33,7 @@ struct KiteSessionResizeCoalescingTests {
     private static func startedSession(in directory: URL, clock: ManualResizeClock) async throws
         -> KiteTerminalSession
     {
-        var seams = KiteTerminalSeams()
+        var seams = KiteTerminalSeams.machineIndependent
         seams.resizeClock = clock.resizeClock
         let session = try KiteSessionTestSupport.shellSession(in: directory, seams: seams)
         session.gridView.setFrameSize(KiteSessionTestSupport.viewSize)

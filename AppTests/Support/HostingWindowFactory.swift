@@ -6,6 +6,14 @@ import SwiftUI
 /// main-actor turn later, which frees its SwiftUI graph (`ClosedWindowContentRelease`).
 @MainActor
 enum HostingWindowFactory {
+    /// What the window hosts: the content with Reduce Motion off, so hosted views animate the same on every machine
+    /// (CLAUDE.md §8; the GitHub-hosted macOS image has Reduce Motion on). `accessibilityReduceMotion` is get-only;
+    /// `_accessibilityReduceMotion` is SwiftUI's public setter for it. A test that wants it on sets it in its content.
+    /// The window's controller is an `NSHostingController<AnyView>`.
+    static func root(_ content: some View) -> AnyView {
+        AnyView(content.environment(\._accessibilityReduceMotion, false))
+    }
+
     static func makeWindow(
         with content: some View,
         size: NSSize,
@@ -25,7 +33,7 @@ enum HostingWindowFactory {
         window.animationBehavior = .none
         window.toolbarStyle = .unified
         window.appearance = appearance.flatMap(NSAppearance.init(named:)) // Before the content, so it renders in it.
-        let controller = NSHostingController(rootView: content)
+        let controller = NSHostingController(rootView: root(content))
         controller.sceneBridgingOptions = [.toolbars, .title]
         controller.sizingOptions = [] // Keep the given window size instead of the content's ideal size.
         controller.view.frame = NSRect(origin: .zero, size: size) // The window adopts this size.

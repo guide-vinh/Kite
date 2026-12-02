@@ -15,7 +15,7 @@ enum KiteSessionTestSupport {
     static func makeSession(
         _ configuration: TerminalConfiguration,
         options: KiteTerminalOptions = .default,
-        seams: KiteTerminalSeams = KiteTerminalSeams(),
+        seams: KiteTerminalSeams = .machineIndependent,
         pasteboard: NSPasteboard = .general
     ) -> KiteTerminalSession {
         let session = KiteTerminalSession(
@@ -35,7 +35,7 @@ enum KiteSessionTestSupport {
     static func shellSession(
         in directory: URL,
         options: KiteTerminalOptions = .default,
-        seams: KiteTerminalSeams = KiteTerminalSeams()
+        seams: KiteTerminalSeams = .machineIndependent
     ) throws -> KiteTerminalSession {
         let configuration = try TerminalTestSupport.isolatedConfiguration(
             directory: directory, shell: TerminalTestSupport.systemShell()
