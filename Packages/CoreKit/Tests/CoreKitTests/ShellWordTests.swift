@@ -25,6 +25,18 @@ struct ShellWordTests {
         #expect(ShellWord.quoted(word) == "'\(word)'")
     }
 
+    /// zsh expands a leading `=` (`=ls` is `/bin/ls`) and old fish a leading `%`: such words are quoted, while the
+    /// same characters later in a word stay unquoted (SECFIX 3).
+    @Test(arguments: ["=ls", "=", "%self", "%1", "=a:b"])
+    func expandingLeadingCharactersAreQuoted(word: String) {
+        #expect(ShellWord.quoted(word) == "'\(word)'")
+    }
+
+    @Test(arguments: ["~", "~user/x", "a{b,c}", "a[1]", "a?", "#x", "a&b", "a|b", "(a)", "<a", "a^b", "a b"])
+    func otherShellSpecialsAreQuoted(word: String) {
+        #expect(ShellWord.quoted(word) == "'\(word)'")
+    }
+
     @Test(arguments: ["a\nb", "a\rb", "a\tb", "\u{1B}[0m", "a\u{7F}", "\u{0}"])
     func controlCharactersAreRefused(word: String) {
         #expect(ShellWord.quoted(word) == nil)

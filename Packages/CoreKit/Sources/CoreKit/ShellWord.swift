@@ -12,6 +12,9 @@ public enum ShellWord {
     private static let safeScalars = Set(
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._/@%+=:,-".unicodeScalars
     )
+    /// Safe characters that still expand at the start of a word: zsh's `=cmd` (EQUALS: the command's path) and fish 2's
+    /// `%name` (process expansion). A word starting with one is quoted. (`~` is not in `safeScalars` at all.)
+    private static let unsafeLeadingScalars: Set<Unicode.Scalar> = ["=", "%"]
     private static let quote = "'"
     /// A single quote inside a single-quoted word: end the quotes, an escaped quote, open them again.
     private static let escapedQuote = "'\\''"
@@ -25,7 +28,9 @@ public enum ShellWord {
         guard !word.isEmpty, !containsControlCharacter(word), !word.contains(backslash) else {
             return nil
         }
-        if word.unicodeScalars.allSatisfy(safeScalars.contains) {
+        if word.unicodeScalars.allSatisfy(safeScalars.contains),
+           let first = word.unicodeScalars.first, !unsafeLeadingScalars.contains(first)
+        {
             return word
         }
         return quote + word.replacingOccurrences(of: quote, with: escapedQuote) + quote
