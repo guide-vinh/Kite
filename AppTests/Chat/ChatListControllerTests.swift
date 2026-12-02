@@ -102,4 +102,35 @@ struct ChatListControllerTests {
             "a visible row growing pushes the rows under it down"
         )
     }
+
+    /// The append budget (design §7): a long append goes into the table a few rows per turn, following the bottom
+    /// each turn; rows appended below the view are drawn at an estimate and measured on later turns, moving nothing.
+    @Test func aLongAppendGoesInAFewRowsPerTurnAndMeasuresLater() async {
+        let fixture = F()
+        _ = await fixture.openAndStream()
+        let chat = fixture.chat
+        _ = await fixture.send(ChatTranscriptDelta(inserted: (0 ..< 50).map(Self.tool), reset: true))
+        let (controller, window) = Self.host(chat)
+        defer { window.close() }
+        Self.sync(controller, chat)
+        _ = await fixture.send(ChatTranscriptDelta(inserted: (100 ..< 140).map(Self.tool)))
+        Self.sync(controller, chat)
+        #expect(controller.shownCount == 50 + Limits.chatRowsPerInsert, "one turn's rows at once")
+        #expect(Self.lastRowIsVisible(controller), "following at once")
+        #expect(await Poll.until { controller.shownCount == 90 && controller.deferred.isEmpty }, "the rest later")
+        window.layoutIfNeeded()
+        #expect(Self.lastRowIsVisible(controller), "still following after the last turn")
+        controller.scroll.contentView.scroll(to: NSPoint(x: 0, y: 100))
+        controller.scroll.reflectScrolledClipView(controller.scroll.contentView)
+        let anchor = controller.table.rect(ofRow: 10).minY - controller.scroll.contentView.bounds.minY
+        _ = await fixture.send(ChatTranscriptDelta(inserted: (200 ..< 220).map(Self.tool)))
+        Self.sync(controller, chat)
+        #expect(
+            controller.deferred.ids.count == Limits.chatRowsPerInsert, "below the view: none measured at once"
+        )
+        #expect(await Poll.until { controller.shownCount == 110 && controller.deferred.isEmpty })
+        window.layoutIfNeeded()
+        #expect(controller.table.rect(ofRow: 10).minY - controller.scroll.contentView.bounds.minY == anchor)
+        #expect(!Self.lastRowIsVisible(controller), "reading above: the list stays")
+    }
 }

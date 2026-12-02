@@ -56,4 +56,6 @@ extension Layout {
     static let chatStateMaxWidth: ScalableLength = 420
     /// A row is "at the bottom" when its end is within this many points of the list's end (follow mode).
     static let chatFollowSlack: CGFloat = 24
+    /// The height a Chat row is drawn at until it is measured (`ChatDeferredRows`, before any row was measured).
+    static let chatRowEstimatedHeight: CGFloat = 44
 }

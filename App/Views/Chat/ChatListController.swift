@@ -16,6 +16,12 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
     private(set) var environment: ChatRowEnvironment
     private var heights = ChatRowHeights()
     private let sizer = NSHostingController(rootView: AnyView(EmptyView()))
+    /// Appended rows scrolled past before they were measured (`+Deferred`).
+    var deferred = ChatDeferredRows()
+    var measuringTask: Task<Void, Never>?
+    /// The rows the table holds: appended items go in a few per turn (`+Deferred`), so this trails `chat.items`.
+    var shownCount = 0
+    var insertingTask: Task<Void, Never>?
     private var seenSequence = 0
     private var seenScrollRequest = 0
 
@@ -26,6 +32,7 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
         configure()
         seenSequence = chat.listSequence
         seenScrollRequest = chat.scrollToBottomRequest
+        shownCount = chat.items.count
         table.reloadData()
     }
 
@@ -50,7 +57,7 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
     // MARK: Data source and delegate
 
     func numberOfRows(in _: NSTableView) -> Int {
-        chat.items.count
+        shownCount
     }
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
@@ -66,10 +73,24 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
         if let height = heights[key] {
             return height
         }
+        if deferred.contains(item.id) {
+            return deferred.estimate
+        }
+        return measure(item, width: width)
+    }
+
+    /// Measures `item` at `width` (SwiftUI sizing, the costly part of an append) and keeps the height.
+    @discardableResult
+    func measure(_ item: ChatItem, width: CGFloat) -> CGFloat {
+        let key = ChatRowHeights.Key(id: item.id, revision: chat.revision(of: item.id), width: width)
+        if let height = heights[key] {
+            return height
+        }
         sizer.rootView = rowView(item)
         let size = sizer.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
         let height = max(1, size.height.rounded(.up))
         heights[key] = height
+        deferred.noteMeasured(height)
         return height
     }
 
@@ -96,7 +117,6 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
             reload()
             return
         }
-        let start = ContinuousClock.now
         let wasAtBottom = isAtBottom
         let shownRows = table.numberOfRows
         for case let .update(id) in changes {
@@ -104,26 +124,18 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
                 remeasure(row)
             }
         }
-        if chat.items.count > shownRows {
-            table.insertRows(at: IndexSet(shownRows ..< chat.items.count), withAnimation: [])
-            if wasAtBottom {
-                scrollToBottom()
-            }
-            // The new rows' views now rather than at the next display, so the time below is the whole append's
-            // (budget: design §7, 16 ms; measured in the live check, Lead note b).
-            scroll.layoutSubtreeIfNeeded()
-            let inserted = chat.items.count - shownRows
-            let elapsed = (ContinuousClock.now - start).inMilliseconds
-            chat.services.logger.debug(
-                "Chat list: inserted \(inserted, privacy: .public) rows in \(elapsed, format: .fixed(precision: 2), privacy: .public) ms"
-            )
-        }
+        insertNewRows(followingBottom: wasAtBottom)
         reportPosition()
     }
 
     /// Everything changed (a reset, removed rows, a new environment): reloads and shows the newest rows.
     private func reload() {
         heights.removeAll()
+        deferred.removeAll()
+        measuringTask?.cancel()
+        insertingTask?.cancel()
+        insertingTask = nil
+        shownCount = chat.items.count
         table.reloadData()
         scrollToBottom()
     }

@@ -28,4 +28,7 @@ extension Limits {
     static let chatLinkCandidates = 64
     /// A pasted prompt longer than this many characters is cut in its bubble (the terminal has the whole text).
     static let chatPromptCharacters = 20000
+    /// The most appended rows the Chat list inserts per turn of the main run loop (`ChatListController+Deferred`):
+    /// measuring and drawing a row costs about 1–2 ms, so a turn stays inside the 16 ms append budget (design §7).
+    static let chatRowsPerInsert = 6
 }
