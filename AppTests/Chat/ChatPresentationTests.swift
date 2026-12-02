@@ -129,17 +129,24 @@ struct ChatPresentationTests {
     func statesSayWhatHappenedInEachLanguage(language: String) {
         let locale = Locale(identifier: language)
         let bundle = LocalizedBundle.bundle(for: locale)
-        let home = FileManager.default.homeDirectoryForCurrentUser
+        let home = URL(filePath: "/Users/sample", directoryHint: .isDirectory)
         let notFound = ChatStateText(
-            state: .notFound(foldersSearched: [home.appending(path: ".claude", directoryHint: .isDirectory)]),
-            bundle: bundle, locale: locale
+            state: .notFound(foldersSearched: [
+                URL(filePath: "/Users/sample/Library/Claude Work", directoryHint: .isDirectory),
+                home.appending(path: ".claude", directoryHint: .isDirectory),
+                URL(filePath: "/Users/samples/.claude", directoryHint: .isDirectory),
+                URL(filePath: "/opt/claude/../shared", directoryHint: .isDirectory),
+            ]),
+            home: home, bundle: bundle, locale: locale
         )
-        #expect(notFound.folders == ["~/.claude"])
+        // Lead note (d): the given home becomes `~`, not the process's home; a sibling folder sharing its prefix
+        // does not, and `..` is resolved.
+        #expect(notFound.folders == ["~/Library/Claude Work", "~/.claude", "/Users/samples/.claude", "/opt/shared"])
         #expect(notFound.offersChooseFolder)
         let states: [ChatViewState] = [
             .locating, .notAgentTab, .transcriptMissing, .showing, .failed(.notFound(path: "/x/s.jsonl")),
         ]
-        let titles = states.map { ChatStateText(state: $0, bundle: bundle, locale: locale).title }
+        let titles = states.map { ChatStateText(state: $0, home: home, bundle: bundle, locale: locale).title }
         #expect(Set(titles).count == titles.count, "each state says something of its own")
         #expect(!titles.contains { $0.hasPrefix("chat.") }, "every key has a \(language) text")
     }

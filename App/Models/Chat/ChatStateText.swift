@@ -12,7 +12,8 @@ struct ChatStateText: Equatable {
     /// A passing state (looking, no messages yet): its title reads as a quiet line, not a heading.
     let isPassive: Bool
 
-    init(state: ChatViewState, bundle: Bundle = .main, locale: Locale = .current) {
+    /// - Parameter home: the folder shown as `~` in the folders looked in.
+    init(state: ChatViewState, home: URL, bundle: Bundle = .main, locale: Locale = .current) {
         var symbol = SymbolName.chatNotFound
         var message: String?
         var folders: [String] = []
@@ -31,10 +32,7 @@ struct ChatStateText: Equatable {
             message = ChatText.notAgentTabMessage(bundle: bundle, locale: locale)
         case let .notFound(searched):
             title = ChatText.notFoundTitle(bundle: bundle, locale: locale)
-            folders = searched.map { folder in
-                let path = (folder.path(percentEncoded: false) as NSString).standardizingPath
-                return (path as NSString).abbreviatingWithTildeInPath
-            }
+            folders = searched.map { ChatHomePath.abbreviate($0, home: home) }
             offersChooseFolder = true
         case .transcriptMissing, .fileRemoved:
             symbol = SymbolName.chatFileRemoved

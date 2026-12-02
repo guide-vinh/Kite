@@ -25,7 +25,12 @@ struct ChatView: View {
                     ChatWorkingFooter(status: working)
                 }
             } else {
-                ChatStateView(state: chat.state, chooseFolder: chooseFolder, showTerminal: showTerminal)
+                ChatStateView(
+                    state: chat.state,
+                    home: chat.services.home,
+                    chooseFolder: chooseFolder,
+                    showTerminal: showTerminal
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -51,7 +56,7 @@ struct ChatView: View {
 
     @ViewBuilder private var list: some View {
         if chat.items.isEmpty, chat.state == .showing {
-            ChatStateView(state: .showing, chooseFolder: nil, showTerminal: nil)
+            ChatStateView(state: .showing, home: chat.services.home, chooseFolder: nil, showTerminal: nil)
         } else {
             ChatListView(
                 chat: chat,

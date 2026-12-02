@@ -4,6 +4,8 @@ import SwiftUI
 /// looked in (home shown as `~`) and the actions the state offers.
 struct ChatStateView: View {
     let state: ChatViewState
+    /// The folder shown as `~` (`ChatServices.home`).
+    let home: URL
     let chooseFolder: (() -> Void)?
     let showTerminal: (() -> Void)?
 
@@ -12,7 +14,7 @@ struct ChatStateView: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let text = ChatStateText(state: state, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        let text = ChatStateText(state: state, home: home, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
         VStack(spacing: scale.length(Layout.chatStateSpacing)) {
             if state == .locating {
                 ProgressView().controlSize(.small)

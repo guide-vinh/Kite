@@ -15,4 +15,6 @@ struct ChatServices: Sendable {
     /// The Copy button of code blocks.
     let pasteboard: any PasteboardWriting
     let logger: Logger
+    /// The user's home folder: the states show paths under it with `~` (a render passes its invented home).
+    var home: URL = FileManager.default.homeDirectoryForCurrentUser
 }

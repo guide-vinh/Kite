@@ -14,6 +14,8 @@ final class ChatSnapshotSample {
     let reader: FakeChatTranscriptReader
     private let scene: ChatSnapshotTests.Scene
     private let items: ChatSnapshotItems
+    /// The invented user's home: the not-found state shows its folders with `~` (Lead note d).
+    static let home = URL(filePath: "/Users/sample", directoryHint: .isDirectory)
 
     init(scene: ChatSnapshotTests.Scene, project: URL) async throws {
         self.scene = scene
@@ -30,7 +32,8 @@ final class ChatSnapshotSample {
             makeReader: { reader }, locator: locator, imageData: ImageIOImageDataDecoder(),
             imageFiles: ImageIOImageFileLoader(),
             isFile: { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true },
-            pasteboard: FakePasteboardWriter(), logger: Logger(subsystem: "kite.tests", category: "ChatSnapshot")
+            pasteboard: FakePasteboardWriter(), logger: Logger(subsystem: "kite.tests", category: "ChatSnapshot"),
+            home: Self.home
         ))
         try items.prepare(reader)
         let kind: AgentToolKind = scene == .notAgent ? .codex : .claude
