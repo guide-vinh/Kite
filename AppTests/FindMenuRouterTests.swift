@@ -2,14 +2,14 @@ import AppKit
 import CoreKit
 @testable import Kite
 import os
-import SwiftUI
 @testable import TerminalKit
 @testable import TerminalUI
 import Testing
 
-/// The Edit menu's find items for a focused Kite terminal (brief T12w A): `FindMenuRouter` in a hosted window with
-/// a real `KiteTerminalSession` view (no shell is started) inside the real `TerminalHostContainerView`, whose focus
-/// report is what `TerminalTabsViewModel.isTerminalFocused` follows. The editor path is covered by the unchanged
+/// The Edit menu's find items for a focused Kite terminal (brief T12w A): `FindMenuRouter` in a plain window (the
+/// test adds AppKit views to it; see `PlainWindowFactory`) with a real `KiteTerminalSession` view (no shell is
+/// started) inside the real `TerminalHostContainerView`, whose focus report is what
+/// `TerminalTabsViewModel.isTerminalFocused` follows. The editor path is covered by the unchanged
 /// `TextFinderCommandTests` and `FileAndFindMenuTests`.
 @MainActor
 final class FindMenuRouterTests {
@@ -42,7 +42,7 @@ final class FindMenuRouterTests {
             locale: Locale(identifier: "en_US")
         )
         grid = try #require(session.view as? TerminalGridView)
-        window = HostingWindowFactory.makeWindow(with: EmptyView(), size: Constants.frame.size)
+        window = PlainWindowFactory.makeWindow(size: Constants.frame.size)
         try #require(window.contentView).addSubview(container)
         container.onFocusChange = { [weak self] focused in
             self?.terminalFocused = focused
