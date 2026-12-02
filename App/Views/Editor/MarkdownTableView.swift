@@ -5,7 +5,7 @@ import SwiftUI
 /// cell says. A table wider than the preview scrolls sideways.
 struct MarkdownTableView: View {
     let table: MarkdownTable
-    let preview: MarkdownPreviewViewModel
+    let preview: any MarkdownBlockSource
     let codeFont: Font
 
     @Environment(\.palette) private var palette
@@ -37,7 +37,7 @@ struct MarkdownTableView: View {
         GridRow {
             ForEach(Array(cells.enumerated()), id: \.offset) { column, cell in
                 Text(MarkdownInlineText.styled(
-                    preview.content.inlineText(cell), codeFont: codeFont, secondaryColor: palette.secondaryLabel,
+                    preview.inlineText(cell), codeFont: codeFont, secondaryColor: palette.secondaryLabel,
                     bundle: LocalizedBundle.bundle(for: locale), locale: locale
                 ))
                 .uiFont(font)

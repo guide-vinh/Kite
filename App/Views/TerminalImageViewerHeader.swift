@@ -12,7 +12,7 @@ struct TerminalImageViewerHeader: View {
 
     var body: some View {
         HStack(spacing: scale.length(Layout.terminalImageViewerHeaderSpacing)) {
-            Text(verbatim: viewer.currentURL?.lastPathComponent ?? "")
+            Text(verbatim: viewer.currentURL?.lastPathComponent ?? viewer.memoryImageName ?? "")
                 .foregroundStyle(palette.label)
                 .lineLimit(1)
                 .truncationMode(.middle)

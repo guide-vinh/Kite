@@ -8,7 +8,7 @@ struct MarkdownListView: View {
     private static let bullet = "•"
 
     let list: MarkdownList
-    let preview: MarkdownPreviewViewModel
+    let preview: any MarkdownBlockSource
     let codeFont: Font
 
     @Environment(\.palette) private var palette
