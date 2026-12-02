@@ -81,17 +81,26 @@ enum TerminalAutomountGuard {
     private static func mountedAutofsRoots() -> [String] {
         let count = getfsstat(nil, 0, MNT_NOWAIT)
         guard count > 0 else { return [] }
-        var mounts = [statfs](repeating: statfs(), count: Int(count))
-        let size = Int32(MemoryLayout<statfs>.stride * mounts.count)
-        let filled = mounts.withUnsafeMutableBufferPointer { getfsstat($0.baseAddress, size, MNT_NOWAIT) }
+        // `statfs` names both a struct and a function in Darwin; a typed buffer avoids the ambiguity. getfsstat fills
+        // the entries it reports, and only those are read.
+        let capacity = Int(count)
+        let buffer = UnsafeMutablePointer<statfs>.allocate(capacity: capacity)
+        defer { buffer.deallocate() }
+        let size = Int32(MemoryLayout<statfs>.stride * capacity)
+        let filled = getfsstat(buffer, size, MNT_NOWAIT)
         guard filled > 0 else { return [] }
-        return mounts.prefix(Int(filled)).compactMap { mount in
-            var mount = mount
-            let type = withUnsafeBytes(of: &mount.f_fstypename) {
-                String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self)
+        var roots: [String] = []
+        for index in 0 ..< min(Int(filled), capacity) {
+            var mount = buffer[index]
+            if cString(&mount.f_fstypename) == autofsType {
+                roots.append(cString(&mount.f_mntonname))
             }
-            guard type == autofsType else { return nil }
-            return withUnsafeBytes(of: &mount.f_mntonname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         }
+        return roots
+    }
+
+    /// The NUL-terminated text in a fixed-size C character array.
+    private static func cString(_ field: inout some Any) -> String {
+        withUnsafeBytes(of: &field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }
 }
