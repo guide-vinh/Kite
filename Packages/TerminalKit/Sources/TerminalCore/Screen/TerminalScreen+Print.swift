@@ -10,8 +10,13 @@ extension TerminalScreen {
                 printScalar(DECSpecialGraphics.map(scalar))
             }
         } else {
-            for scalar in scalars {
-                printScalar(scalar)
+            // A `while` loop over the buffer: the array iterator is a generic call per scalar in debug builds.
+            scalars.withUnsafeBufferPointer { buffer in
+                var index = 0
+                while index < buffer.count {
+                    printScalar(buffer[index])
+                    index += 1
+                }
             }
         }
         lastActionWasPrint = true
@@ -30,7 +35,7 @@ extension TerminalScreen {
             joinPrevious(scalar)
             return
         }
-        if let column = emojiClusterColumn(for: scalar) {
+        if scalar.value >= UnicodeWidth.emojiClusterFloor, let column = emojiClusterColumn(for: scalar) {
             grid[cursor.row].join(scalar, at: column)
             markDirty(cursor.row)
             // A skin tone after a one-cell base (`☝🏽`) makes it 2 cells, as VS16 does.

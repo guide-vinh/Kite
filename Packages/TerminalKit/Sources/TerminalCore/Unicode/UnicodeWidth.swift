@@ -23,6 +23,17 @@ public enum UnicodeWidth {
         if isPrintableASCII(value) {
             return narrow
         }
+        if value < UnicodeWidthBlocks.planeEnd {
+            let blockWidth = UnicodeWidthBlocks.widths[Int(value >> UnicodeWidthBlocks.blockShift)]
+            if blockWidth != UnicodeWidthBlocks.mixed {
+                return Int(blockWidth)
+            }
+        }
+        return tableWidth(of: value)
+    }
+
+    /// The width of `value` from the tables alone (`width(of:)` without the block summary).
+    static func tableWidth(of value: UInt32) -> Int {
         if contains(value, in: UnicodeWidthTable.zeroWidth) {
             return zero
         }
@@ -54,9 +65,17 @@ public enum UnicodeWidth {
     /// The regional indicator symbols U+1F1E6–U+1F1FF; two in a row make a flag.
     private static let regionalIndicators: ClosedRange<UInt32> = 0x1F1E6 ... 0x1F1FF
 
+    /// No scalar below this is a skin tone or a regional indicator, so none can join an emoji cluster
+    /// (`TerminalScreen.printScalar` skips both lookups for it, RESTOREPERF).
+    static let emojiClusterFloor: UInt32 = min(
+        regionalIndicators.lowerBound, UnicodeWidthTable.emojiModifier.first ?? regionalIndicators.lowerBound
+    )
+
     /// True for a regional indicator symbol (U+1F1E6–U+1F1FF).
     public static func isRegionalIndicator(_ scalar: Unicode.Scalar) -> Bool {
-        regionalIndicators.contains(scalar.value)
+        // Plain comparisons: `ClosedRange.contains` is a generic call in debug builds, paid per non-ASCII scalar.
+        let value = scalar.value
+        return value >= regionalIndicators.lowerBound && value <= regionalIndicators.upperBound
     }
 
     /// True for U+0020–U+007E, which are always one column wide.
@@ -70,6 +89,10 @@ public enum UnicodeWidth {
     static func contains(_ value: UInt32, in pairs: ContiguousArray<UInt32>) -> Bool {
         pairs.withUnsafeBufferPointer { buffer in
             let stride = pairStride
+            // Outside the first and last range: no search (the skin tones and most other small tables).
+            guard let lowest = buffer.first, let highest = buffer.last, value >= lowest, value <= highest else {
+                return false
+            }
             var low = 0
             var high = buffer.count / stride - 1
             while low <= high {
