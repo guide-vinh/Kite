@@ -17,6 +17,15 @@
   pushed workflow could target it). `macos-26` / `macos-latest` (Xcode 26 only; Kite needs Xcode 27). The
   `xcode-27-xlarge` larger runner (paid per minute even on a public repo; the standard runner is enough). Installing
   Xcode on another image (slow, fragile).
+- **First hosted runs (2026-12-02):** runs 46872854004 and 46879524127 failed on test-suite problems the slow 1x VM
+  exposed, not on setup (Xcode 27.2 selected, XcodeGen brewed, lint/pins/warnings passed). Each was fixed in tests:
+  a grace-period race in a ProcessKit stdin test; Kite session tests read the machine's Reduce Motion (on in the
+  image), now a `KiteTerminalSeams.reduceMotion` seam; the cacheDisplay pixel test pinned 2x on a 1x display; and
+  unbounded Swift Testing parallelism let real-shell tests hit their 60 s limit behind ~1000 tests' main-actor work,
+  now `make test` sets `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH` to `TEST_PARALLEL_WIDTH` (active CPU count).
+  The PO stopped further hosted runs (private-repo minutes nearly used): `runs-on: xcode-27` lands now and gates run
+  on hosted runners once the repo is public; until then the Supervisor gates on the self-hosted runner from a
+  separate branch.
 - **Consequences:** Until the repo is public, hosted macOS minutes count x10 against the plan's included minutes
   (a ~30-minute gate costs ~300 minutes); after it goes public, standard hosted runners are free. The hosted image
   is macOS 27.0.1, not the dev Mac's 27.2.1; SwiftFormat is 0.64.7 vs 0.64.4 (a report-only warning). The local gate
