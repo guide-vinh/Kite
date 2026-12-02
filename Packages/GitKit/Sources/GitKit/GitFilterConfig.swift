@@ -26,22 +26,47 @@ enum GitFilterConfig {
     static let gitlinkMode = Array("160000 ".utf8)
     static let stagePathSeparator = UInt8(ascii: "\t")
 
-    /// Driver names with at least one key in a repository-controlled scope, from
-    /// `git config --show-scope -z --name-only --get-regexp '^filter\.'` (NUL-terminated `<scope>`, `<key>` pairs).
-    /// - Throws: `.parseFailed` for output that is not such pairs, or a name that is not valid UTF-8 (it could not be
+    /// The standard Git LFS driver as `git lfs install` writes it (variable → value). A repository-scoped driver whose
+    /// every repository-scoped key is one of these exactly is kept: `git lfs install --local` writes them into
+    /// `.git/config`, and switching them off would make Kite's status and diff disagree with git in a terminal. They
+    /// run `git-lfs` as found on the user's own `PATH`, nothing the folder chose. Any other value is switched off.
+    static let standardLFSValues: [String: Set<String>] = [
+        "clean": ["git-lfs clean -- %f"],
+        "smudge": ["git-lfs smudge -- %f"],
+        "process": ["git-lfs filter-process"],
+        "required": ["true", "false"],
+    ]
+    static let keyValueSeparator = UInt8(ascii: "\n")
+
+    /// Driver names to switch off: those with at least one key in a repository-controlled scope that is not a standard
+    /// Git LFS value (`standardLFSValues`), from `git config --show-scope -z --get-regexp '^filter\.'`
+    /// (NUL-terminated `<scope>` and `<key>\n<value>` fields; a key without a value has no newline).
+    /// - Throws: `.parseFailed` for output that is not such pairs, or a key that is not valid UTF-8 (it could not be
     ///   overridden exactly, so the command is not run at all).
     static func untrustedFilterNames(_ output: [UInt8]) throws(GitError) -> Set<String> {
         let fields = try PorcelainV2Framing.entries(output)
         guard fields.count.isMultiple(of: 2) else { throw .parseFailed(detail: "config scope list not paired") }
         var names: Set<String> = []
         for pair in stride(from: 0, to: fields.count, by: 2) {
+            let entry = fields[pair + 1]
+            let keyEnd = entry.firstIndex(of: keyValueSeparator) ?? entry.endIndex
             guard let scope = String(bytes: fields[pair], encoding: .utf8),
-                  let key = String(bytes: fields[pair + 1], encoding: .utf8)
+                  let key = String(bytes: entry[..<keyEnd], encoding: .utf8)
             else { throw .parseFailed(detail: "config key not UTF-8") }
             guard !trustedScopes.contains(scope), let name = filterName(key) else { continue }
-            names.insert(name)
+            let value = keyEnd < entry.endIndex ? String(bytes: entry[(keyEnd + 1)...], encoding: .utf8) : nil
+            if !isStandardLFS(key: key, value: value) {
+                names.insert(name)
+            }
         }
         return names
+    }
+
+    /// Whether `value` is the standard Git LFS value of the key's variable (lower-cased by git).
+    static func isStandardLFS(key: String, value: String?) -> Bool {
+        guard let value, let separator = key.lastIndex(of: keySeparator) else { return false }
+        let variable = String(key[key.index(after: separator)...])
+        return standardLFSValues[variable]?.contains(value) == true
     }
 
     /// `<name>` of `filter.<name>.<variable>` (the name may contain dots); `nil` for a key without a name.

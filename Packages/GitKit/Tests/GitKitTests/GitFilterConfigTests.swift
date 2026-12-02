@@ -11,11 +11,29 @@ struct GitFilterConfigTests {
 
     @Test func repositoryScopedDriversAreUntrustedAndUserScopedOnesTrusted() throws {
         let output = Self.bytes([
-            "local", "filter.evil.clean", "worktree", "filter.wt.process", "global", "filter.lfs.clean",
-            "system", "filter.sys.smudge", "command", "filter.cmd.clean", "local", "filter.evil.required",
-            "local", "filter.a.b=c.clean", "global", "filter.both.clean", "local", "filter.both.smudge",
+            "local", "filter.evil.clean\nsh -c x", "worktree", "filter.wt.process\ny", "global", "filter.lfs.clean\nz",
+            "system", "filter.sys.smudge\nz", "command", "filter.cmd.clean\nz", "local", "filter.evil.required\ntrue",
+            "local", "filter.a.b=c.clean\nz", "global", "filter.both.clean\nz", "local", "filter.both.smudge\nz",
+            "local", "filter.novalue.clean",
         ])
-        #expect(try GitFilterConfig.untrustedFilterNames(output) == ["evil", "wt", "a.b=c", "both"])
+        #expect(try GitFilterConfig.untrustedFilterNames(output) == ["evil", "wt", "a.b=c", "both", "novalue"])
+    }
+
+    /// `git lfs install --local` writes the standard driver into `.git/config`: kept, under any name. One changed value
+    /// switches the whole driver off.
+    @Test func standardRepositoryLFSIsKeptAndATamperedOneSwitchedOff() throws {
+        let standard = [
+            "local", "filter.lfs.clean\ngit-lfs clean -- %f", "local", "filter.lfs.smudge\ngit-lfs smudge -- %f",
+            "local", "filter.lfs.process\ngit-lfs filter-process", "local", "filter.lfs.required\ntrue",
+            "local", "filter.other.required\nfalse",
+        ]
+        #expect(try GitFilterConfig.untrustedFilterNames(Self.bytes(standard)).isEmpty)
+        let tampered = standard + ["local", "filter.lfs.clean\nsh -c 'git-lfs clean -- %f; touch x'"]
+        #expect(try GitFilterConfig.untrustedFilterNames(Self.bytes(tampered)) == ["lfs"])
+        let extra = standard + ["local", "filter.lfs.smudge\ngit-lfs smudge -- %f "]
+        #expect(try GitFilterConfig.untrustedFilterNames(Self.bytes(extra)) == ["lfs"])
+        let unknownVariable = ["local", "filter.lfs.cleanup\ngit-lfs clean -- %f"]
+        #expect(try GitFilterConfig.untrustedFilterNames(Self.bytes(unknownVariable)) == ["lfs"])
     }
 
     @Test func noOutputMeansNoDrivers() throws {
@@ -24,8 +42,13 @@ struct GitFilterConfigTests {
 
     @Test func unpairedOrNonUTF8OutputIsRefused() {
         #expect(throws: GitError.self) { try GitFilterConfig.untrustedFilterNames(Self.bytes(["local"])) }
-        let invalid: [UInt8] = Array("local\u{0}filter.".utf8) + [0xFF] + Array(".clean\u{0}".utf8)
+        let invalid: [UInt8] = Array("local\u{0}filter.".utf8) + [0xFF] + Array(".clean\nx\u{0}".utf8)
         #expect(throws: GitError.self) { try GitFilterConfig.untrustedFilterNames(invalid) }
+    }
+
+    @Test func aValueThatIsNotUTF8SwitchesTheDriverOff() throws {
+        let output: [UInt8] = Array("local\u{0}filter.lfs.clean\n".utf8) + [0xFF] + [0]
+        #expect(try GitFilterConfig.untrustedFilterNames(output) == ["lfs"])
     }
 
     @Test(arguments: [

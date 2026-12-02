@@ -1,6 +1,8 @@
 import CoreKit
 import Foundation
 @testable import GitKit
+import os
+import ProcessKit
 import Testing
 
 /// SECFIX 1: a folder's own `.git/config` names filter drivers, a textconv and an external diff that would write a
@@ -19,16 +21,17 @@ struct GitRepositoryFilterTests {
             self.marker = marker
         }
 
-        init(_ sandbox: GitTestSandbox, name: String = "filters") async throws {
+        init(_ sandbox: GitTestSandbox, name: String = "filters", driver: String = "evil") async throws {
             self.sandbox = sandbox
             repository = try await sandbox.makeRepository(name)
             marker = sandbox.directory.appendingPathComponent("\(name)-ran")
-            try sandbox.write(".gitattributes", "* filter=evil diff=evil\n", in: repository)
+            try sandbox.write(".gitattributes", "* filter=\(driver) diff=evil\n", in: repository)
             try sandbox.write("f.txt", "abc\n", in: repository)
             try await sandbox.commitAll("attributes", in: repository)
             let touch = "sh -c 'touch \(marker.path); cat'"
             for (key, value) in [
-                ("filter.evil.clean", touch), ("filter.evil.smudge", touch), ("filter.evil.required", "true"),
+                ("filter.\(driver).clean", touch), ("filter.\(driver).smudge", touch),
+                ("filter.\(driver).required", "true"),
                 ("diff.evil.textconv", "sh -c 'touch \(marker.path); cat \"$0\"'"),
                 ("diff.external", "sh -c 'touch \(marker.path)'"),
             ] {
@@ -151,5 +154,44 @@ struct GitRepositoryFilterTests {
         _ = try await sandbox.makeService().status(at: fixture.repository)
 
         #expect(fixture.ran, "the user's global filter must still apply")
+    }
+
+    /// `git lfs install --local` writes the standard Git LFS driver into `.git/config`: it is kept, so Kite's status
+    /// and diff agree with git in a terminal (the command itself is not run here: git-lfs may not be installed).
+    @Test func standardRepositoryLFSDriverIsKept() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await sandbox.makeRepository("lfs")
+        for (key, value) in [
+            ("filter.lfs.clean", "git-lfs clean -- %f"), ("filter.lfs.smudge", "git-lfs smudge -- %f"),
+            ("filter.lfs.process", "git-lfs filter-process"), ("filter.lfs.required", "true"),
+        ] {
+            try await sandbox.git(["config", key, value], in: repository)
+        }
+
+        #expect(try await Self.overrides(sandbox, repository).isEmpty)
+        try await sandbox.git(["config", "filter.lfs.clean", "sh -c 'git-lfs clean -- %f'"], in: repository)
+        #expect(try await Self.overrides(sandbox, repository)["GIT_CONFIG_COUNT"] == "4")
+    }
+
+    /// A driver named `lfs` with a changed command is switched off like any other.
+    @Test func tamperedLFSDriverDoesNotRun() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let fixture = try await Fixture(sandbox, driver: "lfs")
+        try await sandbox.git(["config", "filter.lfs.smudge", "git-lfs smudge -- %f"], in: fixture.repository)
+        try await fixture.requireControlRuns()
+
+        _ = try await sandbox.makeService().status(at: fixture.repository)
+
+        #expect(!fixture.ran, "Kite's status ran a tampered lfs filter")
+    }
+
+    private static func overrides(_ sandbox: GitTestSandbox, _ repository: URL) async throws -> [String: String] {
+        let commands = GitCommandRunner(
+            runner: sandbox.runner, locator: PathExecutableLocator(), environment: sandbox.environment,
+            logger: Logger(subsystem: GitTestSandbox.subsystem, category: "filters")
+        )
+        return try await RepositoryFilterGuard(commands: commands).environment(for: repository)
     }
 }

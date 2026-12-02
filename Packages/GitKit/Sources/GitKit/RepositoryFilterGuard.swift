@@ -11,8 +11,8 @@ import Foundation
 /// with the submodule's own config; the overrides reach those processes through the environment.
 struct RepositoryFilterGuard: Sendable {
     static let configSubcommand = "config"
-    /// Lists keys only; `git config` reads the config files (and their includes) and runs nothing.
-    static let filterKeysArguments = ["--show-scope", "-z", "--name-only", "--get-regexp", "^filter\\."]
+    /// Lists keys and values; `git config` reads the config files (and their includes) and runs nothing.
+    static let filterKeysArguments = ["--show-scope", "-z", "--get-regexp", "^filter\\."]
     /// `git config --get-regexp` exits 1 when no key matches.
     static let noMatchExitCode: Int32 = 1
     static let lsFilesSubcommand = "ls-files"
