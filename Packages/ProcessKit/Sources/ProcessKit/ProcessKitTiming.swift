@@ -10,4 +10,7 @@ public enum ProcessKitTiming {
     /// How far an AI session's recorded start may be from the process start read with libproc (step 52): Claude Code
     /// writes `startedAt` once its runtime is up, and a reused pid differs by far more.
     public static let agentStartTimeTolerance: Duration = .seconds(5)
+    /// File change events of an open Chat view's transcript are read together after this pause (CHATVIEW design §4):
+    /// Claude Code writes several lines per block, and one read per burst keeps the view's updates few.
+    public static let chatTranscriptCoalesce: Duration = .milliseconds(100)
 }

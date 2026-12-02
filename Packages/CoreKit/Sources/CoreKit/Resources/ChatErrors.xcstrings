@@ -1,0 +1,91 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "chatTranscript.error.contentUnavailable" : {
+      "comment" : "An image or tool output in the Chat view is no longer in the conversation file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This part of the conversation is no longer in its file."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần này của hội thoại không còn trong tệp."
+          }
+        }
+      }
+    },
+    "chatTranscript.error.fileRemoved %@" : {
+      "comment" : "The conversation file was deleted or renamed while the Chat view was open. cleanupPeriodDays is a Claude Code setting name; do not translate it. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The conversation file “%@” was removed. Claude Code deletes sessions older than its cleanupPeriodDays setting."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp hội thoại “%@” đã bị xoá. Claude Code xoá các phiên cũ hơn thiết lập cleanupPeriodDays của nó."
+          }
+        }
+      }
+    },
+    "chatTranscript.error.notFound %@" : {
+      "comment" : "A Claude Code conversation file for the Chat view does not exist. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The conversation file “%@” could not be found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy tệp hội thoại “%@”."
+          }
+        }
+      }
+    },
+    "chatTranscript.error.permissionDenied %@" : {
+      "comment" : "No permission to read a Claude Code conversation file. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don’t have permission to read the conversation file “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không có quyền đọc tệp hội thoại “%@”."
+          }
+        }
+      }
+    },
+    "chatTranscript.error.unreadable %@" : {
+      "comment" : "A Claude Code conversation file could not be read. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The conversation file “%@” could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc tệp hội thoại “%@”."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

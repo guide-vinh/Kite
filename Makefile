@@ -43,7 +43,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -137,6 +137,15 @@ perf-search-debug:
 	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-search-debug.log -- \
 		swift test --package-path Packages/FileSystemKit --filter SearchPerformanceTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-search-debug.log $(ALLOWED_WARNINGS)
+
+# Opt-in chat transcript load and append times (not part of `make test`; CHATVIEW P1): invented 5 MB and 300 MB
+# transcripts generated in a temp folder, release build. Prints KITE-CHAT-PERF lines.
+perf-chat:
+	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-chat.log -- \
+		swift test -c release -Xswiftc -enable-testing --package-path Packages/ProcessKit \
+		--filter ChatTranscriptPerformanceTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-chat.log $(ALLOWED_WARNINGS)
+	@grep 'KITE-CHAT-PERF' $(LOG_DIR)/perf-chat.log
 
 # Opt-in frame times of the own terminal renderer (not part of `make test`; ADR 0031 D10, brief T8): a 200x60 grid at
 # 2x into an offscreen bitmap with mixed styled content; full redraw and one-line scrolling, 3 runs x 120 frames each,
