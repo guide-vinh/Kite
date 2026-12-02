@@ -24,6 +24,23 @@ enum ChatContentLookup {
             .joined(separator: "\n")
     }
 
+    /// A `tool_use` block's `input` as pretty-printed JSON with sorted keys (`{}` when it has none).
+    static func toolInputText(in line: Data, at blockPath: [Int]) -> String? {
+        guard let block = block(in: line, at: blockPath), block["type"] as? String == "tool_use" else {
+            return nil
+        }
+        let input = block["input"] ?? [String: Any]()
+        guard JSONSerialization.isValidJSONObject(input),
+              // `try?`: an input that cannot be written back as JSON is reported as unavailable by the caller.
+              let data = try? JSONSerialization.data(
+                  withJSONObject: input, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+              )
+        else {
+            return nil
+        }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     /// `message.content[path[0]]`, then `content[path[1]]` inside it, and so on.
     private static func block(in line: Data, at blockPath: [Int]) -> [String: Any]? {
         // `try?`: a line that no longer parses means the referenced content is gone (reported by the caller).

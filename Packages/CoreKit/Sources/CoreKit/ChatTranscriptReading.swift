@@ -11,6 +11,9 @@ public protocol ChatTranscriptReading: Sendable {
     func imageData(_ image: ChatImageRef) async throws(ChatTranscriptError) -> Data
     /// A tool result's whole text read again from the open file.
     func toolResultText(_ result: ChatContentRef) async throws(ChatTranscriptError) -> String
+    /// A tool call's whole input, pretty-printed JSON made from that one `tool_use` block, read again from the open
+    /// file.
+    func toolInputText(_ input: ChatContentRef) async throws(ChatTranscriptError) -> String
     /// Stops watching and ends the stream.
     func close() async
 }

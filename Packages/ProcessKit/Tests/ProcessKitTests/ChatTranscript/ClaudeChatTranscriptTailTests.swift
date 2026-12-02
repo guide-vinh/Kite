@@ -174,7 +174,9 @@ struct ClaudeChatTranscriptTailTests {
                 parent: nil,
                 content: [L.text("See [Image #1]"), L.image(L.pngBase64, mediaType: "image/png")]
             ),
-            L.assistant("a1", parent: "u1", message: "m", block: L.toolUse("toolu_1", name: "Bash", input: [:])),
+            L.assistant("a1", parent: "u1", message: "m", block: L.toolUse("toolu_1", name: "Bash", input: [
+                "command": "make lint", "description": "Lint the sources/tests",
+            ])),
             L.user("u2", parent: "a1", content: [
                 L.toolResult("toolu_1", content: [L.text(long), L.image(L.jpegBase64, mediaType: "image/jpeg")]),
             ]),
@@ -184,7 +186,8 @@ struct ClaudeChatTranscriptTailTests {
         _ = await log.waitFor(count: 1)
         let items = await log.deltas.first?.inserted ?? []
         guard case let .userPrompt(_, pasted) = items.first?.kind, case let .toolCall(call) = items.last?.kind,
-              let resultRef = call.resultRef, let pastedImage = pasted.first, let resultImage = call.images.first
+              let resultRef = call.resultRef, let inputRef = call.inputRef, let pastedImage = pasted.first,
+              let resultImage = call.images.first
         else {
             Issue.record("unexpected items \(items)")
             return
@@ -192,6 +195,13 @@ struct ClaudeChatTranscriptTailTests {
         #expect(try await reader.imageData(pastedImage) == #require(Data(base64Encoded: L.pngBase64)))
         #expect(try await reader.imageData(resultImage) == #require(Data(base64Encoded: L.jpegBase64)))
         #expect(try await reader.toolResultText(resultRef) == long)
+        #expect(try await reader.toolInputText(inputRef) == """
+        {
+          "command" : "make lint",
+          "description" : "Lint the sources/tests"
+        }
+        """)
+        await #expect(throws: ChatTranscriptError.contentUnavailable) { try await reader.toolInputText(resultRef) }
         let wrong = ChatContentRef(lineOffset: 0, lineLength: resultRef.lineLength, blockPath: [0])
         await #expect(throws: ChatTranscriptError.contentUnavailable) { try await reader.toolResultText(wrong) }
         await reader.close()
