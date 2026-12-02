@@ -28,6 +28,20 @@ enum ProjectIconRenderFixture {
         return store
     }
 
+    /// A store where `opaque` has the opaque app icon and `transparent` the round mark; `others` are looked up and
+    /// found without one (the README renders, brief RELREADME).
+    static func store(opaque: URL, transparent: URL, others: [URL]) async -> ProjectIconStore {
+        var icons: [URL: ProjectIcon] = [:]
+        for (url, paint) in [(opaque, appIcon), (transparent, roundMark)] as [(URL, (CGContext, Int) -> Void)] {
+            icons[url] = image(side: Limits.projectIcons.pixelSize, paint).map { ProjectIcon(image: $0, source: url) }
+        }
+        let store = ProjectIconStore(provider: FakeProjectIconProvider(icons: icons), isEnabled: true)
+        for url in Set([opaque, transparent] + others) {
+            await store.load(url)
+        }
+        return store
+    }
+
     private static func image(side: Int, _ paint: (CGContext, Int) -> Void) -> CGImage? {
         guard let context = CGContext(
             data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,

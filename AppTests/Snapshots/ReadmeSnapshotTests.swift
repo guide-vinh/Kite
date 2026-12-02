@@ -124,10 +124,14 @@ struct ReadmeSnapshotTests {
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
             let sessions = output.sessions(titles: Sample.tabTitles)
+            let icons = await ProjectIconRenderFixture.store(
+                opaque: WebsiteSnapshotWindow.root, transparent: WebsiteSnapshotWindow.neighbours[1],
+                others: WebsiteSnapshotWindow.neighbours
+            )
             let window = try #require(await WebsiteSnapshotWindow(
                 appearance: appearance, sessions: sessions, sidebarTab: .changes,
                 bottomPanelHeight: Self.heroPanelHeight,
-                size: maximized ? Self.terminalWindowSize : BranchSnapshotWindow.windowSize
+                size: maximized ? Self.terminalWindowSize : BranchSnapshotWindow.windowSize, projectIcons: icons
             ))
             let terminal = window.workspace.terminal
             await SnapshotSessions.openTabs(sessions.count, in: terminal)

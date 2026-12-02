@@ -14,7 +14,7 @@ struct WebsiteSnapshotWindow {
     nonisolated static let root = URL(filePath: "/Developer/Quillnote", directoryHint: .isDirectory)
     nonisolated static let sources = root.appending(path: "Sources", directoryHint: .isDirectory)
     nonisolated static let openFile = sources.appending(path: "NoteStore.swift", directoryHint: .notDirectory)
-    private static let neighbours = ["harbor-api", "field-notes", "tidepool", "dotfiles"].map {
+    static let neighbours = ["harbor-api", "field-notes", "tidepool", "dotfiles"].map {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 
@@ -46,9 +46,11 @@ struct WebsiteSnapshotWindow {
     ///   - sidebarTab: the sidebar's tool window (the README renders show Changes).
     ///   - bottomPanelHeight: the stored terminal panel height; `nil` keeps the default.
     ///   - size: the window's size.
+    ///   - projectIcons: the rail's project icons; `nil` shows every project's initials.
     init?(
         appearance: NSAppearance.Name, sessions: [FakeTerminalSession], sidebarTab: SidebarTab = .files,
-        bottomPanelHeight: Double? = nil, size: NSSize = BranchSnapshotWindow.windowSize
+        bottomPanelHeight: Double? = nil, size: NSSize = BranchSnapshotWindow.windowSize,
+        projectIcons: ProjectIconStore? = nil
     ) async {
         let bytes = Int64(WebsiteSnapshotSample.swiftSource.utf8.count)
         let fileInfo = FakeFileInfoProvider(infos: [
@@ -86,7 +88,7 @@ struct WebsiteSnapshotWindow {
         rail.startPolling()
         _ = await Poll.until { (rail.poller?.roundCount ?? 0) >= 1 }
         window = SnapshotRenderer.window(
-            with: Self.content(workspace, rail: rail), appearance: appearance, size: size
+            with: Self.content(workspace, rail: rail, icons: projectIcons), appearance: appearance, size: size
         )
         _ = await Poll.until { workspace.gitServices != nil && workspace.branchLine != nil }
         _ = await Poll.until { workspace.tree.isRootLoaded }
@@ -110,13 +112,16 @@ struct WebsiteSnapshotWindow {
         window.close()
     }
 
-    private static func content(_ workspace: WorkspaceViewModel, rail: ProjectRailViewModel) -> some View {
+    private static func content(
+        _ workspace: WorkspaceViewModel, rail: ProjectRailViewModel, icons: ProjectIconStore?
+    ) -> some View {
         let store = FakeSettingsStore()
         store.set(ThemeID.kiteSky, for: AppSettings.appTheme)
         store.set(UITextSize.medium, for: AppSettings.uiTextSize)
         let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
         return ProjectWindowContent(viewModel: workspace)
             .environment(\.projectRail, rail)
+            .environment(\.projectIcons, icons)
             .environment(\.motionClock, BranchSnapshotWindow.motionClock)
             .environment(\.controlActiveState, .key)
             .environment(\.locale, Locale(identifier: "en"))
