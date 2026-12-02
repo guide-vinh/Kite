@@ -35,8 +35,10 @@ struct SwitchConflictFinder: Sendable {
 
     /// Paths (and rename sources) with a staged or unstaged change, and untracked paths.
     private func changedPaths(in root: URL) async throws(GitError) -> Set<GitRepositoryPath> {
+        let filterOverrides = try await RepositoryFilterGuard(commands: commands).environment(for: root)
         let result = try await commands.run(
-            Self.statusSubcommand, arguments: Self.statusArguments, in: root, timeout: GitKitTiming.statusTimeout
+            Self.statusSubcommand, arguments: Self.statusArguments, in: root, timeout: GitKitTiming.statusTimeout,
+            extraEnvironment: filterOverrides
         )
         guard result.succeeded else { throw GitFailureClassifier.error(for: result) }
         var paths: Set<GitRepositoryPath> = []

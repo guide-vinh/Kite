@@ -27,6 +27,7 @@ struct GitWorktreeRemovalInvocationTests {
     private static func runner(dirty: Bool, unmerged: Int) -> FakeProcessRunner {
         FakeProcessRunner(outcomes: [
             Expected.exit(0, Calls.list([(FakeGit.root.path, "main"), (linked.path, "work")])),
+        ] + FakeGit.noFilterOverrides + [
             Expected.exit(0, dirty ? "? new.txt\0" : ""), Expected.exit(1), Expected.exit(0, "\(unmerged)\n"),
             Expected.exit(0),
         ])
@@ -34,6 +35,14 @@ struct GitWorktreeRemovalInvocationTests {
 
     private static let checkCalls = [
         Calls.call(["worktree", "list", "--porcelain", "-z"], timeout: GitKitTiming.worktreeListTimeout, in: linked),
+        Calls.call(
+            [RepositoryFilterGuard.configSubcommand] + RepositoryFilterGuard.filterKeysArguments,
+            timeout: GitKitTiming.configTimeout, in: linked
+        ),
+        Calls.call(
+            [RepositoryFilterGuard.lsFilesSubcommand] + RepositoryFilterGuard.stageArguments,
+            timeout: GitKitTiming.lsFilesTimeout, in: linked
+        ),
         Calls.call(
             ["status", "--porcelain=v2", "-z", "--untracked-files=all"], timeout: GitKitTiming.statusTimeout,
             in: linked

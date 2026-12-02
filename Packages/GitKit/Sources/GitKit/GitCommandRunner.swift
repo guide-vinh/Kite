@@ -30,6 +30,12 @@ struct GitCommandRunner: Sendable {
         self.logger = logger
     }
 
+    /// The `GIT_CONFIG_COUNT` entries the user's own environment passes to git (0 when unset or not a number);
+    /// `RepositoryFilterGuard` numbers its overrides after them.
+    var inheritedConfigCount: Int {
+        environment.variables[GitFilterConfig.countVariable].flatMap { Int($0) } ?? 0
+    }
+
     /// Runs `git <globalOptions> <subcommand> <arguments...>` in `directory`, feeding `standardInput` (`nil`: null
     /// device). A non-zero exit is returned, not thrown. `outputLimit` bounds the stdout bytes held (`nil`: none), see
     /// `ProcessRunner.run(...outputLimit:)`. `readOnly: false` marks a command that writes (no `GIT_OPTIONAL_LOCKS=0`,

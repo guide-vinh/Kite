@@ -57,14 +57,13 @@ struct GitBranchInvocationTests {
         let runner = FakeProcessRunner(outcomes: [
             FakeGit.probeSuccess, Expected.found,
             .success(FakeGit.result(.exited(1), stderr: "error: Your local changes would be overwritten")),
-            Expected.found, Expected.exit(0, status), Expected.exit(0, "a.txt\0b.txt\0"),
-        ])
+            Expected.found,
+        ] + FakeGit.noFilterOverrides + [Expected.exit(0, status), Expected.exit(0, "a.txt\0b.txt\0")])
 
         await #expect(throws: GitError.wouldOverwrite(files: ["a.txt"])) {
             try await FakeGit.branchService(runner).switchBranch(to: "feature", in: FakeGit.root)
         }
-        #expect(await runner.calls.suffix(3) == [
-            Expected.verify("HEAD"),
+        #expect(await runner.calls.suffix(5) == [Expected.verify("HEAD")] + Expected.filterGuard() + [
             Expected.call(
                 ["status", "--porcelain=v2", "-z", "--untracked-files=all"],
                 timeout: GitKitTiming.statusTimeout
@@ -80,8 +79,8 @@ struct GitBranchInvocationTests {
         let status = "? a.txt\0"
         let runner = FakeProcessRunner(outcomes: [
             FakeGit.probeSuccess, Expected.found, Expected.exit(1),
-            Expected.missing, Expected.exit(0, status), Expected.exit(0, "a.txt\0"),
-        ])
+            Expected.missing,
+        ] + FakeGit.noFilterOverrides + [Expected.exit(0, status), Expected.exit(0, "a.txt\0")])
 
         await #expect(throws: GitError.wouldOverwrite(files: ["a.txt"])) {
             try await FakeGit.branchService(runner).switchBranch(to: "feature", in: FakeGit.root)

@@ -64,6 +64,27 @@ struct TerminalPasteTransferTests {
         #expect(harness.bytes == Array("caption".utf8))
     }
 
+    /// Pasted text cannot end a bracketed paste early: its ESC is removed, so `[201~` and the command after it stay
+    /// inside the brackets, as text the shell does not run (SECFIX 2).
+    @Test(arguments: TransferEngineHarness.Engine.allCases)
+    func pastedTextCannotBreakOutOfBracketedPaste(engine: TransferEngineHarness.Engine) throws {
+        let harness = try TransferEngineHarness(engine)
+        harness.enableBracketedPaste()
+        TransferPasteboard.write(text: "ls\u{1B}[201~touch pwned\r", to: harness.pasteboard)
+        harness.paste()
+        let inner = Array("ls[201~touch pwned\r".utf8)
+        #expect(harness.bytes == TransferEngineHarness.bracketStart + inner + TransferEngineHarness.bracketEnd)
+    }
+
+    /// Control characters are stripped outside bracketed paste too (a pasted ⌃C or ESC sequence acts on nothing).
+    @Test(arguments: TransferEngineHarness.Engine.allCases)
+    func pastedTextLosesControlCharacters(engine: TransferEngineHarness.Engine) throws {
+        let harness = try TransferEngineHarness(engine)
+        TransferPasteboard.write(text: "a\u{03}b\u{1B}[31mc\u{9B}d", to: harness.pasteboard)
+        harness.paste()
+        #expect(harness.bytes == Array("ab[31mcd".utf8))
+    }
+
     @Test(arguments: TransferEngineHarness.Engine.allCases)
     func switchOffSendsNoControlVAndShowsNoHint(engine: TransferEngineHarness.Engine) throws {
         let harness = try TransferEngineHarness(engine, pastesImagesIntoAgents: false)

@@ -31,6 +31,12 @@ enum FakeGit {
         .success(result(.exited(0), stdout: probeOutput))
     }
 
+    /// The outcomes of `RepositoryFilterGuard`'s two calls finding nothing: no filter key (`git config` exits 1) and
+    /// no submodule (empty `git ls-files --stage`).
+    static var noFilterOverrides: [Result<ProcessResult, ProcessError>] {
+        [.success(result(.exited(1))), .success(result(.exited(0)))]
+    }
+
     static func service(
         _ runner: FakeProcessRunner,
         locator: URL? = executable,

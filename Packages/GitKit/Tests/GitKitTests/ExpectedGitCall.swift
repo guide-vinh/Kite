@@ -37,6 +37,27 @@ enum ExpectedGitCall {
         )
     }
 
+    /// `RepositoryFilterGuard`'s calls in `directory` (`git config` for filter keys, `git ls-files --stage`).
+    static func filterGuard(in directory: URL = rootDirectory) -> [FakeProcessRunner.Call] {
+        [
+            (
+                RepositoryFilterGuard.configSubcommand,
+                RepositoryFilterGuard.filterKeysArguments,
+                GitKitTiming.configTimeout
+            ),
+            (
+                RepositoryFilterGuard.lsFilesSubcommand,
+                RepositoryFilterGuard.stageArguments,
+                GitKitTiming.lsFilesTimeout
+            ),
+        ].map { subcommand, arguments, timeout in
+            FakeProcessRunner.Call(
+                executable: FakeGit.executable, arguments: GitCommandRunner.globalOptions + [subcommand] + arguments,
+                environment: readEnvironment, currentDirectory: directory, standardInput: nil, timeout: timeout
+            )
+        }
+    }
+
     static func verify(_ ref: String) -> FakeProcessRunner.Call {
         call(["rev-parse", "--verify", "--quiet", ref], timeout: GitKitTiming.refQueryTimeout)
     }

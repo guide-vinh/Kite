@@ -69,9 +69,11 @@ public struct CLIGitDiffService: GitDiffProviding {
         if Self.readsIndex(request.source), try await isUnmerged(request.path, in: location.root) {
             return .unmerged
         }
+        let filterOverrides = Self.readsWorktree(request.source)
+            ? try await RepositoryFilterGuard(commands: commands).environment(for: location.root) : [:]
         let result = try await commands.run(
             Self.subcommand, arguments: arguments, in: location.root, timeout: GitKitTiming.diffTimeout,
-            outputLimit: maxOutputBytes, literalPathspecs: true
+            outputLimit: maxOutputBytes, literalPathspecs: true, extraEnvironment: filterOverrides
         )
         if result.isOutputTruncated {
             return .tooLarge
@@ -140,6 +142,15 @@ public struct CLIGitDiffService: GitDiffProviding {
               attributes[.type] as? FileAttributeType != .typeDirectory
         else { return nil }
         return (attributes[.size] as? NSNumber)?.int64Value
+    }
+
+    /// The unstaged and untracked sides read worktree files, which git passes through the repository's clean filters
+    /// (`RepositoryFilterGuard`); the staged side and snapshot trees compare stored objects only.
+    private static func readsWorktree(_ source: GitDiffSource) -> Bool {
+        switch source {
+        case .unstaged, .untracked: true
+        case .staged, .trees: false
+        }
     }
 
     /// The path has conflict stages in the index (non-empty `ls-files --unmerged` output). Only the exit status and

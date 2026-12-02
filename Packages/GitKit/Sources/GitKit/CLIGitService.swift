@@ -22,9 +22,10 @@ public struct CLIGitService: GitService {
 
     public func status(at folder: URL) async throws(GitError) -> GitRepositoryStatus {
         let location = try await RepositoryProbe(commands: commands).locate(folder)
+        let filterOverrides = try await RepositoryFilterGuard(commands: commands).environment(for: location.root)
         let result = try await commands.run(
             Self.statusSubcommand, arguments: Self.statusArguments,
-            in: location.root, timeout: GitKitTiming.statusTimeout
+            in: location.root, timeout: GitKitTiming.statusTimeout, extraEnvironment: filterOverrides
         )
         guard result.succeeded else {
             throw GitFailureClassifier.error(for: result)

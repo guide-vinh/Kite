@@ -21,20 +21,25 @@ enum TerminalPathLocationResolver {
     static func action(
         for location: TerminalPathLocation,
         shellFolder: URL?,
-        projectRoot: String?
+        projectRoot: String?,
+        skipsAutomounts: Bool = false
     ) async -> TerminalLinkAction? {
-        resolve(location, shellFolder: shellFolder, projectRoot: projectRoot)
+        resolve(location, shellFolder: shellFolder, projectRoot: projectRoot, skipsAutomounts: skipsAutomounts)
     }
 
     /// The action for `location`, or `nil` when no candidate is an existing regular file. Blocking file system calls.
+    /// `skipsAutomounts` (a hover, not a click): a candidate in or linked into an automounted folder is skipped
+    /// without being looked up (`TerminalAutomountGuard`).
     static func resolve(
         _ location: TerminalPathLocation,
         shellFolder: URL?,
-        projectRoot: String?
+        projectRoot: String?,
+        skipsAutomounts: Bool = false
     ) -> TerminalLinkAction? {
         let line = TerminalFileLine(line: location.line, column: location.column)
+        let automountRoots = skipsAutomounts ? TerminalAutomountGuard.roots() : nil
         for candidate in candidates(for: location.path, shellFolder: shellFolder, projectRoot: projectRoot)
-            where isRegularFile(candidate)
+            where isRegularFile(candidate, avoiding: automountRoots)
         {
             let action = TerminalLinkRouting.fileAction(path: candidate, line: line, projectRoot: projectRoot)
             guard location.form.requiresProjectFile else {
@@ -70,9 +75,16 @@ enum TerminalPathLocationResolver {
         URL(filePath: path).standardizedFileURL.path(percentEncoded: false)
     }
 
-    /// True when `path`, symlinks resolved, is an existing regular file.
-    private static func isRegularFile(_ path: String) -> Bool {
-        let resolved = URL(filePath: path).resolvingSymlinksInPath()
+    /// True when `path`, symlinks resolved, is an existing regular file; false without a lookup when it is in or
+    /// linked into one of `automountRoots`.
+    private static func isRegularFile(_ path: String, avoiding automountRoots: [String]?) -> Bool {
+        let resolved: URL
+        if let automountRoots {
+            guard let local = TerminalAutomountGuard.localPath(path, roots: automountRoots) else { return false }
+            resolved = URL(filePath: local)
+        } else {
+            resolved = URL(filePath: path).resolvingSymlinksInPath()
+        }
         // `try?`: an item whose attributes cannot be read is treated as missing (the click then does nothing).
         let values = try? resolved.resourceValues(forKeys: [.isRegularFileKey])
         return values?.isRegularFile == true
