@@ -79,10 +79,23 @@ extension TerminalScreen {
         recycleRowsUp(count)
         if isFullScreenRegion, !isAlternateScreenActive {
             scrolledUpLines += count
-            dirtyFlags.removeFirst(count)
-            dirtyFlags.append(contentsOf: repeatElement(true, count: count))
+            shiftDirtyFlagsUp(count)
         } else {
             markDirty(scrollTop ... scrollBottom)
+        }
+    }
+
+    /// The dirty flags after a full-screen scroll up by `count` (at most `rows`): the flags move up with their rows
+    /// and the `count` rows exposed at the bottom are dirty. In place: `removeFirst` and `append(contentsOf:)` were
+    /// generic calls per line feed in debug builds, a cost a restored tab pays for every line it feeds (RESTOREPERF).
+    private mutating func shiftDirtyFlagsUp(_ count: Int) {
+        dirtyFlags.withUnsafeMutableBufferPointer { flags in
+            let shift = min(count, flags.count)
+            guard let base = flags.baseAddress, shift > 0 else {
+                return
+            }
+            base.update(from: base + shift, count: flags.count - shift)
+            (base + flags.count - shift).update(repeating: true, count: shift)
         }
     }
 
@@ -105,10 +118,13 @@ extension TerminalScreen {
     /// The rows are blanked with the default blank before `eraseCell()` runs, so a style compaction it may trigger
     /// sees what it would see with the rows removed.
     private mutating func recycleRowsUp(_ count: Int) {
-        for _ in 0 ..< count {
+        // A `while` loop: range iteration is a generic call per step in debug builds, paid per line feed.
+        var moved = 0
+        while moved < count {
             var row = grid.remove(at: scrollTop)
             row.reset(blank: .blank)
             grid.insert(row, at: scrollBottom)
+            moved += 1
         }
         noteCellWrites(count * columns)
         let blank = eraseCell()
