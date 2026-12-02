@@ -84,6 +84,8 @@ final class AppEnvironment {
     let claudeSessionLocator: any ClaudeSessionLocating
     /// Makes a tab's Chat view model when its Chat opens (CHATVIEW, `+Chat`).
     let chatViews: ChatViewModelFactory
+    /// Where Chat shows and the Claude Code folder (Settings → General, every window's panes; `+Chat`).
+    let chatSettings: ChatSettingsViewModel
     /// The sessions board's view model and "Next session that needs you" (G3, `+SessionsBoard`).
     let sessionsBoard: SessionsBoardViewModel
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
@@ -129,6 +131,13 @@ final class AppEnvironment {
         )
         services.commandHistory = Self.commandHistoryStore(
             bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
+        )
+        let agentSessions = Self.agentSessionReaders(
+            isUnderTest: isUnderTest, loader: loader, store: store, logger: loggerFactory.logger(for: .processKit)
+        )
+        claudeSessionLocator = agentSessions.locator
+        (chatViews, chatSettings, services.chat) = Self.chat(
+            locator: agentSessions.locator, facts: agentSessions.facts, store: store, loggerFactory: loggerFactory
         )
         let icons = Self.projectIconStore(store: store)
         projectIcons = icons
@@ -222,13 +231,6 @@ final class AppEnvironment {
         projectRail = rail
         let board = Self.sessionsBoard(registry: registry, windows: windows, switcher: switcher, rail: rail)
         sessionsBoard = board
-        let agentSessions = Self.agentSessionReaders(
-            isUnderTest: isUnderTest, loader: loader, store: store, logger: loggerFactory.logger(for: .processKit)
-        )
-        claudeSessionLocator = agentSessions.locator
-        chatViews = Self.chatViews(
-            locator: agentSessions.locator, readerLogger: loggerFactory.logger(for: .processKit), logger: logger
-        )
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
             factsReader: agentSessions.facts,

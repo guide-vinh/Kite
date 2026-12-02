@@ -17,10 +17,13 @@ struct ChatLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseTranslated() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 42)
+        #expect(english.count == 59) // 42 (P3) + 17 around the view (P4: pane, toggle, footer, layout, panel).
         #expect(Set(english.keys) == Set(vietnamese.keys))
         let same = english.keys.filter { english[$0] == vietnamese[$0] }
-        #expect(same == ["chat.list.label"], "only the feature's name stays as is")
+        #expect(
+            Set(same) == ["chat.list.label", "chat.pane.title", "chat.segment.terminal"],
+            "only the feature's name and the Terminal segment stay as is"
+        )
         #expect(english.allSatisfy { !$0.value.isEmpty && $0.value != $0.key })
     }
 

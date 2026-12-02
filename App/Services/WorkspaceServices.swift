@@ -32,4 +32,6 @@ struct WorkspaceServices: Sendable {
     /// The projects' icons in the rail (looked up again when the project opens and on its file events); `nil` (most
     /// tests): nothing is looked up.
     var projectIcons: ProjectIconStore?
+    /// Each terminal tab's Chat (CHATVIEW); `nil` (most tests): no Chat toggle, no pane.
+    var chat: WorkspaceChatServices?
 }

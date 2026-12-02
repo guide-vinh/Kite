@@ -23,4 +23,14 @@ extension SymbolName {
     static let chatNotFound = "bubble.left.and.text.bubble.right"
     static let chatFileRemoved = "doc.badge.ellipsis"
     static let chatSystemNote = "command"
+    /// The tab bar's Chat toggle, A's Chat segment and the pane header's symbol.
+    static let chatToggle = "bubble.left.and.text.bubble.right"
+    /// A's Terminal segment.
+    static let chatTerminalSegment = "terminal"
+    /// The pane header's Maximize / Restore and Close buttons.
+    static let chatMaximize = "arrow.up.left.and.arrow.down.right"
+    static let chatRestore = "arrow.down.right.and.arrow.up.left"
+    static let chatClose = "xmark"
+    /// A's footer ("Type in the terminal").
+    static let chatTypeInTerminal = "keyboard"
 }

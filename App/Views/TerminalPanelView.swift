@@ -21,6 +21,8 @@ struct TerminalPanelView: View {
     var headerLeadingInset: CGFloat = 0
     /// The workspace's image viewer (G11), drawn over the tabs' area while open; `nil`: none (a panel shown alone).
     var imageViewer: TerminalImageViewerViewModel?
+    /// Each tab's Chat (CHATVIEW): its pane or its place in the tab's area, and the tab bar's control; `nil`: none.
+    var chat: TerminalChatViewModel?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -80,13 +82,17 @@ struct TerminalPanelView: View {
             TerminalLoadingView()
         } else if viewModel.tabs.isEmpty {
             // The empty terminal keeps its header with "+" (spec §2 empty states).
-            TerminalTabBarView(viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset)
+            TerminalTabBarView(
+                viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat
+            )
             TerminalEmptyStateView(canCreateTab: viewModel.canCreateTab) {
                 viewModel.newTab()
             }
         } else {
             // No divider: the header's pills sit on the terminal surface.
-            TerminalTabBarView(viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset)
+            TerminalTabBarView(
+                viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat
+            )
             if let imageViewer {
                 TerminalImageViewerPane(viewer: imageViewer) {
                     tabsContent
@@ -102,18 +108,35 @@ struct TerminalPanelView: View {
         ZStack {
             ForEach(viewModel.tabs) { tab in
                 let isSelected = tab.id == viewModel.selectedTabID
-                TerminalTabContentView(
-                    tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
-                    onRestart: { viewModel.restart(id: tab.id) },
-                    onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
-                    resumeOffer: viewModel.resumeOffer(ofTab: tab.id),
-                    onResume: { Task { await viewModel.resume(tabID: tab.id) } },
-                    onDismissResume: { viewModel.dismissResumeOffer(tabID: tab.id) }
-                )
+                withChat(tab: tab, isSelected: isSelected) {
+                    tabContent(tab, isSelected: isSelected)
+                }
                 .opacity(isSelected ? Layout.fullOpacity : Layout.hiddenOpacity)
                 .allowsHitTesting(isSelected)
                 .accessibilityHidden(!isSelected)
             }
         }
+    }
+
+    /// The tab's area with its Chat (`ChatTabHost`), or the terminal alone without Chat services.
+    @ViewBuilder private func withChat(
+        tab: TerminalTab, isSelected: Bool, @ViewBuilder terminal: () -> some View
+    ) -> some View {
+        if let chat {
+            ChatTabHost(chat: chat, tab: tab, isSelected: isSelected, terminal: terminal)
+        } else {
+            terminal()
+        }
+    }
+
+    private func tabContent(_ tab: TerminalTab, isSelected: Bool) -> some View {
+        TerminalTabContentView(
+            tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
+            onRestart: { viewModel.restart(id: tab.id) },
+            onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
+            resumeOffer: viewModel.resumeOffer(ofTab: tab.id),
+            onResume: { Task { await viewModel.resume(tabID: tab.id) } },
+            onDismissResume: { viewModel.dismissResumeOffer(tabID: tab.id) }
+        )
     }
 }

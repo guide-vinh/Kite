@@ -398,19 +398,19 @@
       }
     },
     "chat.state.missing.message" : {
-      "comment" : "Message of the Chat state when the transcript file is missing.",
+      "comment" : "Chat state when the session's transcript file is not on disk.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code deletes sessions older than its cleanupPeriodDays setting. With cleanupPeriodDays set to 0, or with --no-session-persistence, it saves no conversation at all."
+            "value" : "Claude Code deletes conversations older than its cleanupPeriodDays setting (30 days unless changed), and saves none when started with --no-session-persistence."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code xoá các phiên cũ hơn thiết lập cleanupPeriodDays. Khi cleanupPeriodDays bằng 0, hoặc khi chạy với --no-session-persistence, nó không lưu cuộc hội thoại nào."
+            "value" : "Claude Code xoá các cuộc hội thoại cũ hơn thiết lập cleanupPeriodDays (30 ngày nếu không đổi), và không lưu cuộc nào khi chạy với --no-session-persistence."
           }
         }
       }
@@ -753,6 +753,312 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang làm · %@"
+          }
+        }
+      }
+    },
+    "chat.layout.besideTerminal" : {
+      "comment" : "Settings → General → AI agents, Chat view: Chat as a pane beside the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beside the terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cạnh terminal"
+          }
+        }
+      }
+    },
+    "chat.layout.inPlaceOfTerminal" : {
+      "comment" : "Settings → General → AI agents, Chat view: Chat replaces the terminal area, switched on the tab bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In place of the terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay cho terminal"
+          }
+        }
+      }
+    },
+    "chat.pane.title" : {
+      "comment" : "Name of the Chat pane, the tab bar's Chat segment and the toggle's VoiceOver label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        }
+      }
+    },
+    "chat.pane.readOnly" : {
+      "comment" : "Chat pane header, shown while the session has no title: the pane is read-only.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "read-only · type in the terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chỉ đọc · gõ trong terminal"
+          }
+        }
+      }
+    },
+    "chat.pane.maximize" : {
+      "comment" : "Chat pane header button: the pane takes the whole terminal area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Chat"
+          }
+        }
+      }
+    },
+    "chat.pane.restore" : {
+      "comment" : "Chat pane header button while maximized: back to a pane beside the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Chat Beside the Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đưa Chat về cạnh terminal"
+          }
+        }
+      }
+    },
+    "chat.pane.close" : {
+      "comment" : "Chat pane header button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng Chat"
+          }
+        }
+      }
+    },
+    "chat.menu.toggle" : {
+      "comment" : "View menu item: the selected terminal tab's Chat on or off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật/tắt Chat"
+          }
+        }
+      }
+    },
+    "chat.toggle.show.key" : {
+      "comment" : "Hint of the tab bar's Chat toggle while Chat is closed; %@ is the keyboard shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Chat (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Chat (%@)"
+          }
+        }
+      }
+    },
+    "chat.toggle.hide.key" : {
+      "comment" : "Hint of the tab bar's Chat toggle while Chat is open; %@ is the keyboard shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Chat (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn Chat (%@)"
+          }
+        }
+      }
+    },
+    "chat.toggle.show" : {
+      "comment" : "Hint of the tab bar's Chat toggle while Chat is closed (no shortcut).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Chat"
+          }
+        }
+      }
+    },
+    "chat.toggle.hide" : {
+      "comment" : "Hint of the tab bar's Chat toggle while Chat is open (no shortcut).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn Chat"
+          }
+        }
+      }
+    },
+    "chat.segment.terminal" : {
+      "comment" : "Tab bar segment showing the terminal instead of Chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "chat.footer.typeInTerminal" : {
+      "comment" : "Footer under Chat shown in place of the terminal (no shortcut).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type in the terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ trong terminal"
+          }
+        }
+      }
+    },
+    "chat.footer.typeInTerminal.key" : {
+      "comment" : "Footer under Chat shown in place of the terminal; %@ is the key that shows the terminal again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type in the terminal · %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ trong terminal · %@"
+          }
+        }
+      }
+    },
+    "panel.claudeFolder.prompt" : {
+      "comment" : "Button of the panel choosing Claude Code's config folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn"
+          }
+        }
+      }
+    },
+    "panel.claudeFolder.message" : {
+      "comment" : "Message of the panel choosing Claude Code's config folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder Claude Code keeps its sessions in (it holds “sessions” and “projects”)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn thư mục Claude Code lưu các phiên (có “sessions” và “projects”)."
           }
         }
       }

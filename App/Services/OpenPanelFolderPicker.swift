@@ -7,6 +7,8 @@ final class OpenPanelFolderPicker: FolderPicking {
     private let prompt: String?
     private let message: String?
     private let canCreateFolders: Bool
+    /// Whether the panel lists hidden folders (Claude Code's `~/.claude`).
+    private let showsHiddenFiles: Bool
     /// Where the panel opens (`nil`: where it last was).
     private let startingDirectory: @MainActor () -> URL?
 
@@ -14,11 +16,13 @@ final class OpenPanelFolderPicker: FolderPicking {
         prompt: String? = nil,
         message: String? = nil,
         canCreateFolders: Bool = false,
+        showsHiddenFiles: Bool = false,
         startingDirectory: @escaping @MainActor () -> URL? = { nil }
     ) {
         self.prompt = prompt
         self.message = message
         self.canCreateFolders = canCreateFolders
+        self.showsHiddenFiles = showsHiddenFiles
         self.startingDirectory = startingDirectory
     }
 
@@ -39,12 +43,28 @@ final class OpenPanelFolderPicker: FolderPicking {
         )
     }
 
+    /// The picker of Claude Code's config folder (CHATVIEW, Choose Folder… and Settings' Choose…): hidden folders show,
+    /// since the default one is `~/.claude`.
+    static func claudeConfigFolder(startingDirectory: @escaping @MainActor () -> URL?) -> OpenPanelFolderPicker {
+        OpenPanelFolderPicker(
+            prompt: String(localized: "panel.claudeFolder.prompt", defaultValue: "Choose", table: "Chat"),
+            message: String(
+                localized: "panel.claudeFolder.message",
+                defaultValue: "Choose the folder Claude Code keeps its sessions in (it holds “sessions” and “projects”).",
+                table: "Chat"
+            ),
+            showsHiddenFiles: true,
+            startingDirectory: startingDirectory
+        )
+    }
+
     func pickFolder() async -> URL? {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = canCreateFolders
+        panel.showsHiddenFiles = showsHiddenFiles
         panel.prompt = prompt ?? String(localized: "panel.openFolder.prompt")
         panel.message = message ?? String(localized: "panel.openFolder.message")
         if let directory = startingDirectory() {

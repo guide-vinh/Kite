@@ -97,6 +97,7 @@ struct KiteApp: App {
             .environment(environment.terminalNotificationSettings)
             .environment(environment.updates)
             .environment(environment.menuBar.viewModel)
+            .environment(environment.chatSettings)
         }
     }
 

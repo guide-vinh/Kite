@@ -123,7 +123,8 @@ struct WorkspaceView<Banner: View>: View {
                 bellJump: TerminalBellJump.shown(bellJump, isMaximized: isMaximized, windowHasRail: projectRail != nil)
             ),
             headerLeadingInset: isMaximized ? topRowInset : 0,
-            imageViewer: viewModel.imageViewer
+            imageViewer: viewModel.imageViewer,
+            chat: viewModel.chat
         )
         // Where the Command History card sits (UX2-06).
         .background(WindowFrameProbe { [history = viewModel.commandHistory] in history.panelFrameProvider = $0 })

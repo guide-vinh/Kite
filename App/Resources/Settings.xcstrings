@@ -3945,6 +3945,186 @@
           }
         }
       }
+    },
+    "settings.keymap.action.toggleChat" : {
+      "comment" : "Settings → Keymap: name of the View > Toggle Chat action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật/tắt Chat"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.chatView" : {
+      "comment" : "Settings → General → AI agents: title of the row choosing where Chat shows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat view"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ Chat"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.chatView.hint" : {
+      "comment" : "Settings → General → AI agents: hint of the Chat view row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A read-only view of the Claude Code session in a tab."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem chỉ đọc phiên Claude Code trong một tab."
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder" : {
+      "comment" : "Settings → General → AI agents: title of the Claude Code folder row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục Claude Code"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder.hint" : {
+      "comment" : "Settings → General → AI agents: hint of the Claude Code folder row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where Chat finds sessions. Automatic: the tab's CLAUDE_CONFIG_DIR, then the login shell's, then ~/.claude."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nơi Chat tìm các phiên. Tự động: CLAUDE_CONFIG_DIR của tab, rồi của login shell, rồi ~/.claude."
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder.automatic" : {
+      "comment" : "Settings → General → AI agents: the Claude Code folder row while no folder is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder.reset" : {
+      "comment" : "Settings → General → AI agents: button going back to the automatic Claude Code folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt lại"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder.reset.help" : {
+      "comment" : "Help of the Claude Code folder row's Reset button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look for Claude Code's folder automatically again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm lại thư mục Claude Code tự động"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder.choose" : {
+      "comment" : "Settings → General → AI agents: button choosing the Claude Code folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn…"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.claudeFolder.choose.help" : {
+      "comment" : "Help of the Claude Code folder row's Choose… button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder Claude Code keeps its sessions in"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn thư mục Claude Code lưu các phiên"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

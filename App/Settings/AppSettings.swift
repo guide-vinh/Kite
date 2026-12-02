@@ -264,4 +264,7 @@ enum AppSettings {
         name: "chat.claudeConfigFolderOverride",
         defaultValue: nil
     )
+    /// Where a tab's Chat shows (Settings → General → AI agents, CHATVIEW): beside the terminal (the default) or in
+    /// place of it. Read by every window at once.
+    static let chatLayout = SettingsKey<ChatLayout>(name: "chat.layout", defaultValue: .besideTerminal)
 }

@@ -113,6 +113,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// View > Open Last Image in Terminal Output (`TerminalBlockCommands`, G11, FR-TERM-102): the newest image path
     /// the focused terminal tab printed, in Kite's image viewer. `.terminal` context.
     case openLastTerminalImage
+    /// View > Toggle Chat (`ChatCommands`, CHATVIEW): the selected terminal tab's Chat, beside the terminal or in its
+    /// place (Settings); only on a tab running Claude Code, or to close an open Chat. `.global`: it acts from the
+    /// terminal, the editor and with Chat shown in place of the terminal.
+    case toggleChat
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

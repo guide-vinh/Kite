@@ -66,6 +66,7 @@ struct TerminalBlockCommands: Commands {
             }
             Divider()
             openLastImageItem
+            toggleChatItem
         }
     }
 
@@ -92,6 +93,22 @@ struct TerminalBlockCommands: Commands {
         .keyboardShortcut(keymap.shortcut(for: .openLastTerminalImage))
         .disabled(!availability.hasFocus)
         .help(availability.reasonWithoutFocus() ?? "")
+    }
+
+    /// CHATVIEW: Toggle Chat (⌃⌘C), the key window's selected tab's Chat; a `.global` key, so it acts with the
+    /// terminal, the editor or Chat itself focused. Disabled on a tab without Claude Code (the hint says why) and in a
+    /// window without Chat.
+    private var toggleChatItem: some View {
+        let chat = workspace?.chat
+        let availability = chat?.selectedAvailability ?? .noTab
+        return Button {
+            chat?.toggleSelected()
+        } label: {
+            Text("chat.menu.toggle", tableName: "Chat")
+        }
+        .keyboardShortcut(keymap.shortcut(for: .toggleChat))
+        .disabled(!availability.isAvailable)
+        .help(availability == .notClaudeTab ? ChatText.notAgentTabMessage() : "")
     }
 
     /// One scrollback item; like the prompt items it acts on the focused terminal and keeps its keyboard focus.

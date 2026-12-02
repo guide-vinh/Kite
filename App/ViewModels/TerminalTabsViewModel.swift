@@ -53,6 +53,8 @@ final class TerminalTabsViewModel {
     /// UX1-10).
     var aiToolsBeingChecked: [String] = []
     @ObservationIgnored private var didOpenFirstTab = false
+    /// Called after a tab was removed (`closeTab`, `terminateAll`): its Chat closes with it (CHATVIEW privacy ADR).
+    @ObservationIgnored var onTabClosed: (@MainActor (UUID) -> Void)?
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
     /// Asked before the user opens a tab (`newTab`): the workspace closes its cards; `false` (no tab) while git runs.
@@ -199,6 +201,7 @@ final class TerminalTabsViewModel {
         forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         tabs.remove(at: index)
         agentHooks.attention?.tabClosed(id)
+        onTabClosed?(id)
         if focusedTabID == id {
             focusedTabID = nil
         }
@@ -256,6 +259,7 @@ final class TerminalTabsViewModel {
         for tab in tabs {
             tab.surface.terminate()
             agentHooks.attention?.tabClosed(tab.id)
+            onTabClosed?(tab.id)
         }
         tabs = []
         agentHooks.attention?.refreshBadge()

@@ -62,8 +62,8 @@ extension ChatText {
         String(
             localized: "chat.state.missing.message",
             defaultValue: """
-            Claude Code deletes sessions older than its cleanupPeriodDays setting. With cleanupPeriodDays set to 0, \
-            or with --no-session-persistence, it saves no conversation at all.
+            Claude Code deletes conversations older than its cleanupPeriodDays setting (30 days unless changed), and \
+            saves none when started with --no-session-persistence.
             """,
             table: "Chat", bundle: bundle, locale: locale
         )

@@ -31,6 +31,8 @@ struct TerminalTabBarView: View {
     /// Extra room before the first pill: the traffic lights' width while the terminal is maximized (the header is
     /// then the window's top row).
     var leadingInset: CGFloat = 0
+    /// The Chat control at the strip's trailing end (CHATVIEW, `ChatToggleControl`); `nil`: none.
+    var chat: TerminalChatViewModel?
 
     @Namespace private var chipNamespace
     /// The overflowing strip's content offset (how far its pills are scrolled), read from the pills' row; `nil` until
@@ -51,6 +53,7 @@ struct TerminalTabBarView: View {
     var body: some View {
         GeometryReader { proxy in
             let available = proxy.size.width - 2 * scale.length(Layout.terminalHeaderLeadingInset) - leadingInset
+                - chatControlRoom
             let targets = naturalWidths()
             let naturals = viewModel.tabs.map { pillWidths.applied[$0.id] ?? targets[$0.id] ?? 0 }
             let strip = stripModel(available: available, naturalWidths: naturals)
@@ -99,6 +102,9 @@ struct TerminalTabBarView: View {
             }
             TerminalHeaderButtons(viewModel: viewModel, maximize: maximize, showsAgentChevron: !strip.tabsOverflow)
             Spacer(minLength: 0)
+            if let chat {
+                ChatToggleControl(chat: chat)
+            }
         }
         .onHover { inside in
             withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) { // A release re-flows smoothly, once.
@@ -293,6 +299,15 @@ struct TerminalTabBarView: View {
         withTransaction(transaction) {
             change(&pillWidths)
         }
+    }
+
+    /// The room the Chat control keeps at the trailing end (B's button or A's segments, with the gap before it).
+    private var chatControlRoom: CGFloat {
+        guard let chat else {
+            return 0
+        }
+        let room = chat.layout == .besideTerminal ? Layout.chatToggleButtonRoom : Layout.chatSegmentedControlRoom
+        return scale.length(room)
     }
 
     /// The room the buttons after the pills take: with the agent chevron (inline pills) or without it (`compact`,
