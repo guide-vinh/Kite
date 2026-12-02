@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Draws a rail tile for its button: collapsed, the active bar, the plate (pressed, current or hovered, with the focus
-/// ring) and the avatar with its badges, whose cut-out rings take the colour behind them (`ProjectRailTileContent`);
+/// ring) and the whole avatar with its badges on their rings in the rail's colour (`ProjectRailTileContent`);
 /// expanded, the row with name, second line and trailing glyphs (`ProjectRailRowContent`). `onPress` runs on
 /// mouse-down (the tile hides its hover hint at once; the switch itself stays on mouse-up).
 struct ProjectRailTileButtonStyle: ButtonStyle {

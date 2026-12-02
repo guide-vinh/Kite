@@ -2,10 +2,9 @@ import SwiftUI
 
 /// A tile's drawing (52 × 40 at its design size; in the rail it is as wide as the rail and drawn at the grown tile
 /// scale, RAILCENTER): the 3 × 20 accent bar flush with the rail's left edge when current, the 40 pt plate centred,
-/// and the 32 pt avatar centred on it with its badges. Each badge's 2 pt ring is a hole in the avatar, and a bump
-/// of the plate when a plate is shown, so the badge sits fully on the plate (or, without a plate, on the glass) and the
-/// ring is always exactly that surface. No plate by default (`ProjectRailPlate`: hover, pressed, current); the avatar
-/// is
+/// and the 32 pt avatar centred on it with its badges. The plate and the avatar are always whole rounded squares; the
+/// badges sit over the avatar's corners with a thin ring in the rail's colour (ADR 2026-12-02
+/// rail-badges-without-cut-outs). No plate by default (`ProjectRailPlate`: hover, pressed, current); the avatar is
 /// always in full colour.
 struct ProjectRailTileContent: View {
     let item: ProjectRailItem
@@ -29,27 +28,25 @@ struct ProjectRailTileContent: View {
 
     var body: some View {
         ZStack {
-            ProjectRailPlateView(
-                plate: plate,
-                shape: ProjectRailPlateShape(
-                    bumps: cutouts.map { plateBump($0) }
+            ProjectRailPlateView(plate: plate, shape: plateShape)
+                .frame(
+                    width: scale.length(Layout.projectRailPlateSize),
+                    height: scale.length(Layout.projectRailPlateSize)
                 )
-            )
-            .frame(width: scale.length(Layout.projectRailPlateSize), height: scale.length(Layout.projectRailPlateSize))
-            .overlay {
-                if isFocused {
-                    plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
+                .overlay {
+                    if isFocused {
+                        plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
+                    }
                 }
-            }
             ProjectRailAvatarView(
                 initials: item.initials,
                 avatar: item.avatar,
                 size: scale.length(Layout.projectRailAvatarSize),
-                projectURL: item.url,
-                cutouts: cutouts
+                projectURL: item.url
             )
             .overlay {
-                ProjectRailBadgesView(item: item, role: role)
+                // The avatar's own scale, passed down: the badges are laid out on exactly this avatar.
+                ProjectRailBadgesView(item: item, role: role, scale: scale)
             }
             .scaleEffect(isChild ? Layout.projectRailChildScale : 1)
         }
@@ -85,31 +82,6 @@ struct ProjectRailTileContent: View {
             .frame(width: Layout.projectRailChildConnectorWidth, height: above + own)
             .offset(y: -above)
             .allowsHitTesting(false)
-    }
-
-    /// A badge's ring in the plate's coordinates: offset by the avatar's inset, and for a child scaled about the
-    /// avatar's centre as its avatar is (`scaleEffect`), so the bump stays under its badge.
-    private func plateBump(_ cutout: CGRect) -> CGRect {
-        let factor = isChild ? Layout.projectRailChildScale : 1
-        let centre = scale.length(Layout.projectRailAvatarSize) / 2
-        let scaled = CGRect(
-            x: centre + (cutout.minX - centre) * factor, y: centre + (cutout.minY - centre) * factor,
-            width: cutout.width * factor, height: cutout.height * factor
-        )
-        return scaled.offsetBy(dx: avatarInset, dy: avatarInset)
-    }
-
-    /// The avatar's inset in the plate (4 pt: 40 pt plate, 32 pt avatar).
-    private var avatarInset: CGFloat {
-        (scale.length(Layout.projectRailPlateSize) - scale.length(Layout.projectRailAvatarSize)) / 2
-    }
-
-    /// The badges' rings, in the avatar's coordinates: holes in the avatar, bumps on the plate.
-    private var cutouts: [CGRect] {
-        ProjectRailBadge.badges(for: item, role: role).map { $0.cutout(
-            inAvatarOf: scale.length(Layout.projectRailAvatarSize),
-            scale: scale
-        ) }
     }
 
     private var plateShape: RoundedRectangle {

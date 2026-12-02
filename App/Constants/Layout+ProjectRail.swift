@@ -59,7 +59,10 @@ extension Layout {
     static let projectRailTerminalBadgeSize: ScalableLength = 9
     /// The uncommitted-changes dot (bottom-left).
     static let projectRailDirtyBadgeSize: ScalableLength = 8
-    /// The cut-out ring around every badge, in the colour behind it.
+    /// The thin ring in the rail's colour around every badge, separating it from the avatar it sits on (ADR 2026-12-02
+    /// rail-badges-without-cut-outs). Thin enough that the top tile's agent disc stays out of the gap's middle line.
+    static let projectRailBadgeSeparatorWidth: CGFloat = 1
+    /// The hollow terminal dot's ring on a selected expanded row (`ProjectRailRowGlyphs`).
     static let projectRailBadgeRingWidth: CGFloat = 2
     /// How far a badge's centre sits inside the avatar's corner.
     static let projectRailBadgeInset: ScalableLength = 2

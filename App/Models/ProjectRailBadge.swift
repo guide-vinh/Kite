@@ -2,10 +2,11 @@ import CoreGraphics
 
 /// One status badge on a rail avatar and where it sits (project rail spec §1): Claude running top-right (14 pt disc),
 /// terminal running bottom-right (9 pt dot), uncommitted changes bottom-left (8 pt dot), each centred
-/// `Layout.projectRailBadgeInset` inside the avatar's corner. Its 2 pt ring is a hole cut out of the avatar
-/// (`cutout(inAvatarOf:)`), so what shows in the ring is always exactly the surface behind the tile (rail, hover plate
-/// or active plate), also while a plate fades in. Pure geometry, in the avatar's coordinates (origin top-left). The
-/// discs and their inset follow the UI text size (`scale`); the ring's width does not (a stroke).
+/// `Layout.projectRailBadgeInset` inside the avatar's corner, over the whole avatar with a thin ring in the rail's
+/// colour
+/// (`footprint(inAvatarOf:scale:)`; ADR 2026-12-02 rail-badges-without-cut-outs). Pure geometry, in the avatar's
+/// coordinates (origin top-left). The discs and their inset follow the UI text size (`scale`); the ring's width does
+/// not (a stroke).
 struct ProjectRailBadge: Sendable, Hashable {
     enum Kind: Sendable, Hashable, CaseIterable {
         case claude
@@ -86,10 +87,10 @@ struct ProjectRailBadge: Sendable, Hashable {
         }
     }
 
-    /// The disc plus its ring: the circle cut out of the avatar.
-    func cutout(inAvatarOf side: CGFloat, scale: UIScale) -> CGRect {
+    /// The disc plus its ring: everything the badge draws over the avatar.
+    func footprint(inAvatarOf side: CGFloat, scale: UIScale) -> CGRect {
         let centre = centre(inAvatarOf: side, scale: scale)
-        let radius = diameter(at: scale) / 2 + Layout.projectRailBadgeRingWidth
+        let radius = diameter(at: scale) / 2 + Layout.projectRailBadgeSeparatorWidth
         return CGRect(x: centre.x - radius, y: centre.y - radius, width: 2 * radius, height: 2 * radius)
     }
 }
