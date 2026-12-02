@@ -3,7 +3,8 @@ import SwiftUI
 /// The coordinator's introduction (HUBINTRO), styled as Send to Coordinator…'s sheet (`HubHandoffSheet`): the rail
 /// tile's glyph and "Coordinator"; what it is and how it is used; what Start does; the hub folder Start opens (with
 /// `~`, middle-truncated, the full path in the accessibility value) and Change…; then Cancel (Esc) and Start (Return,
-/// which has the keyboard focus).
+/// which has the keyboard focus). Start and Cancel are the sheet's default and cancel buttons for assistive apps too
+/// (`SheetAccessibilityButtons`).
 struct CoordinatorIntroSheet: View {
     let request: CoordinatorIntroRequest
     let cancel: () -> Void
@@ -37,6 +38,10 @@ struct CoordinatorIntroSheet: View {
         }
         .padding(scale.length(Layout.spacingXLarge))
         .frame(width: scale.length(Layout.coordinatorIntroSheetWidth))
+        .background {
+            SheetAccessibilityButtons(defaultID: AccessibilityID.start, cancelID: AccessibilityID.cancel)
+                .accessibilityHidden(true)
+        }
         .onAppear {
             isStartFocused = true
         }
