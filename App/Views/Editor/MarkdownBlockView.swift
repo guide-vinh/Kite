@@ -6,7 +6,7 @@ import SwiftUI
 /// Colors come from the app theme (`\.palette`), sizes from the UI text size; code is in the editor font.
 struct MarkdownBlockView: View {
     let block: MarkdownBlock
-    let preview: MarkdownPreviewViewModel
+    let preview: any MarkdownBlockSource
     let codeFont: Font
 
     @Environment(\.palette) private var palette
@@ -54,7 +54,7 @@ struct MarkdownBlockView: View {
 
     private func inline(_ text: String) -> Text {
         Text(MarkdownInlineText.styled(
-            preview.content.inlineText(text), codeFont: codeFont, secondaryColor: palette.secondaryLabel,
+            preview.inlineText(text), codeFont: codeFont, secondaryColor: palette.secondaryLabel,
             bundle: LocalizedBundle.bundle(for: locale), locale: locale
         ))
     }

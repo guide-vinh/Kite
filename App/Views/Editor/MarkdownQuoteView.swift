@@ -4,7 +4,7 @@ import SwiftUI
 /// A block quote: a bar on the leading side, the quoted blocks in the secondary label color.
 struct MarkdownQuoteView: View {
     let blocks: [MarkdownBlock]
-    let preview: MarkdownPreviewViewModel
+    let preview: any MarkdownBlockSource
     let codeFont: Font
 
     @Environment(\.palette) private var palette

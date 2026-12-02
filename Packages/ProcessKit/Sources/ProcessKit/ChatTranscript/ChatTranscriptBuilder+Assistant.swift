@@ -33,7 +33,9 @@ extension ChatTranscriptBuilder {
                 lineKey: key
             )
         case let .toolUse(id, name, input):
-            let call = ChatToolCall(id: id, name: name, summary: ChatToolSummary.text(for: input))
+            let call = ChatToolCall(
+                id: id, name: name, summary: ChatToolSummary.text(for: input), inputRef: context.reference([index])
+            )
             insert(.toolCall(call), id: Self.toolItemID(id), lineKey: key)
         case .toolResult:
             insert(.unsupported(type: "tool_result"), id: "unsupported:\(key):\(index)", lineKey: key)

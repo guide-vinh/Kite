@@ -150,6 +150,20 @@ struct TerminalImageViewerViewModelTests {
         #expect(await viewer.reloadIfChanged() == false)
     }
 
+    @Test func anImageFromMemoryShowsWithoutAFile() async throws {
+        let decoded = try DecodedImage(image: FakeImageFileLoader.image(width: 64, height: 48), fileSize: 900)
+        viewer.showImage(decoded, name: "Image 1")
+        #expect(viewer.isOpen && viewer.focusRequest == 1)
+        #expect(viewer.image?.imageSize == CGSize(width: 64, height: 48))
+        #expect(viewer.memoryImageName == "Image 1" && viewer.currentURL == nil)
+        #expect(images.calls.isEmpty, "nothing is read from disk")
+        viewer.quickLookCurrent()
+        #expect(quickLook.calls.isEmpty, "no file to look at")
+        #expect(await viewer.reloadIfChanged() == false)
+        viewer.show([Self.first], at: 0)
+        #expect(viewer.memoryImageName == nil)
+    }
+
     @Test func quickLookGetsThePrintedImagesAtTheShownOne() {
         viewer.show([Self.first, Self.second], at: 1)
         viewer.quickLookCurrent()

@@ -6,7 +6,7 @@ import SwiftUI
 /// decided and loaded when the view first appears (`MarkdownPreviewViewModel.loadImage(_:)`).
 struct MarkdownImageView: View {
     let image: MarkdownImage
-    let preview: MarkdownPreviewViewModel
+    let preview: any MarkdownBlockSource
 
     @Environment(\.palette) private var palette
     @Environment(\.uiScale) private var scale

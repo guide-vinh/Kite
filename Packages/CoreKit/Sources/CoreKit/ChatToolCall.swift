@@ -6,6 +6,9 @@ public struct ChatToolCall: Sendable, Equatable {
     public let name: String
     /// One line from the input: a file path, a command, a pattern, a URL or a description.
     public let summary: String
+    /// Where the call's `tool_use` block is, so its whole input can be read on demand
+    /// (`ChatTranscriptReading.toolInputText`); nil when it is not known.
+    public let inputRef: ChatContentRef?
     public var status: ChatToolCallStatus
     /// The start of the result text, capped by named limits.
     public var resultPreview: String?
@@ -21,6 +24,7 @@ public struct ChatToolCall: Sendable, Equatable {
         id: String,
         name: String,
         summary: String,
+        inputRef: ChatContentRef? = nil,
         status: ChatToolCallStatus = .running,
         resultPreview: String? = nil,
         resultRef: ChatContentRef? = nil,
@@ -30,6 +34,7 @@ public struct ChatToolCall: Sendable, Equatable {
         self.id = id
         self.name = name
         self.summary = summary
+        self.inputRef = inputRef
         self.status = status
         self.resultPreview = resultPreview
         self.resultRef = resultRef

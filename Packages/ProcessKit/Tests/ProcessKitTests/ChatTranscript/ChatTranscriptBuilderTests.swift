@@ -14,7 +14,7 @@ struct ChatTranscriptBuilderTests {
     }
 
     @Test func assistantLinesOfOneMessageMergeIntoOneTurn() {
-        let (builder, delta) = build([
+        let texts = [
             L.user("u1", parent: nil, content: "Rename the helper"),
             L.assistant("a1", parent: "u1", message: "msg_1", block: ["type": "thinking", "thinking": "abc"]),
             L.assistant("a2", parent: "a1", message: "msg_1", block: L.text("First part.")),
@@ -24,12 +24,17 @@ struct ChatTranscriptBuilderTests {
             ])),
             L.assistant("a5", parent: "a4", message: "msg_1", block: L.text("After the tool.")),
             L.assistant("a6", parent: "a5", message: "msg_2", block: L.text("A new message.")),
-        ])
+        ]
+        let (builder, delta) = build(texts)
+        let toolLine = L.lines(texts)[4]
+        let inputRef = ChatContentRef(lineOffset: toolLine.offset, lineLength: toolLine.bytes.count, blockPath: [0])
         #expect(builder.items.map(\.kind) == [
             .userPrompt(text: "Rename the helper", images: []),
             .thinking(characterCount: 3, isRedacted: false),
             .assistantText(markdown: "First part.\n\nSecond part."),
-            .toolCall(ChatToolCall(id: "toolu_1", name: "Read", summary: "/work/demo/Sources/Helper.swift")),
+            .toolCall(ChatToolCall(
+                id: "toolu_1", name: "Read", summary: "/work/demo/Sources/Helper.swift", inputRef: inputRef
+            )),
             .assistantText(markdown: "After the tool."),
             .assistantText(markdown: "A new message."),
         ])

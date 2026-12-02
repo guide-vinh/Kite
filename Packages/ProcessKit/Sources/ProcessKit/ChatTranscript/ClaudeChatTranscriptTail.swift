@@ -67,6 +67,14 @@ public actor ClaudeChatTranscriptTail: ChatTranscriptReading {
         return text
     }
 
+    public func toolInputText(_ input: ChatContentRef) throws(ChatTranscriptError) -> String {
+        let line = try referencedLine(input)
+        guard let text = ChatContentLookup.toolInputText(in: line, at: input.blockPath) else {
+            throw .contentUnavailable
+        }
+        return text
+    }
+
     // MARK: - Loading and following
 
     private func load(_ current: Int) async {

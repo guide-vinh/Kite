@@ -18,6 +18,8 @@ final class TerminalImageViewerViewModel {
     private(set) var index = 0
     private(set) var image: ImagePreviewViewModel?
     private(set) var message: TerminalImageViewerMessage?
+    /// The name of an image shown from memory (`showImage`), which has no file.
+    private(set) var memoryImageName: String?
     /// Grows each time the viewer is opened by the user: the view takes the keyboard for it.
     private(set) var focusRequest = 0
 
@@ -66,14 +68,30 @@ final class TerminalImageViewerViewModel {
         guard files.indices.contains(index) else {
             return
         }
+        memoryImageName = nil
         self.files = files
         self.index = index
         open()
         load()
     }
 
+    /// Opens the viewer on an image decoded in memory (CHATVIEW: an image inside a session transcript): no file, so
+    /// no stepping, no Quick Look and no reload; nothing is written to disk. `name` is the header's title.
+    func showImage(_ decoded: DecodedImage, name: String) {
+        files = []
+        index = 0
+        message = nil
+        loaded = nil
+        loadTask?.cancel()
+        memoryImageName = name
+        // The preview model keys its view by URL; this one names the image and is never read.
+        image = ImagePreviewViewModel(url: URL(filePath: name, directoryHint: .notDirectory), image: decoded)
+        open()
+    }
+
     /// Opens the viewer on a message only (no file).
     func showMessage(_ message: TerminalImageViewerMessage) {
+        memoryImageName = nil
         files = []
         index = 0
         image = nil
@@ -128,6 +146,7 @@ final class TerminalImageViewerViewModel {
         watchTask = nil
         image = nil
         message = nil
+        memoryImageName = nil
         loaded = nil
         onClose?()
     }
