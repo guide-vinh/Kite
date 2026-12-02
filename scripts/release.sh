@@ -25,12 +25,14 @@
 #          with --republish: the zip and appcast.xml of the existing release are replaced (`gh release upload
 #          --clobber`, no new release, no tag change; the feed item of that version is replaced), after the same
 #          checks on the fetched feed.
-#       3. Refuses a working tree with changes outside docs/design/ (dist.sh writes project.yml at the end).
+#       3. Refuses a working tree with changes outside docs/design/ (dist.sh commits project.yml).
 #       4. Shows version, build number, releases repo and the legacy repo (if set), and asks `Publish Kite <v> to <repo>? [y/N]`
 #          (`Republish ...` for a republish); only y or yes goes on.
-#       5. Runs `scripts/dist.sh dist <v> [--republish]`, then `git add project.yml` and commits it as
-#          `chore(release): Kite <v> (build <n>)`, or `(build <n>, republish)`. It does not push; the source repo
-#          is yours to push.
+#       5. Runs `scripts/dist.sh dist <v> [--republish]`. A new release: dist.sh itself commits project.yml as
+#          `chore(release): Kite <v> (build <n>)` and pushes only the tag v<v> on that commit (the release's tag
+#          names the commit that carries the version); release.sh commits only if project.yml is still changed.
+#          A republish: release.sh commits project.yml as `(build <n>, republish)` (the tag does not move).
+#          It does not push the branch; the source repo is yours to push.
 #       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
 #   Output: numbered step headers ("==> release [n/total] ..."); every question is a "▶ <hint>" line (with the
@@ -161,9 +163,13 @@ confirm_republish() {
 commit_release() { # <version> <repo> <suffix of the build part, e.g. ", republish">
     local build tag="v$1"
     build=$("${BUILD_NUMBER[@]}" current "$root/$PROJECT_FILE") || exit 1
-    git -C "$root" add "$PROJECT_FILE" || die "git add failed"
-    git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build${3:-})" \
-        || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
+    if git -C "$root" diff --quiet HEAD -- "$PROJECT_FILE"; then
+        echo "release: dist.sh committed $PROJECT_FILE and pushed tag $tag on that commit"
+    else
+        git -C "$root" add "$PROJECT_FILE" || die "git add failed"
+        git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build${3:-})" \
+            || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
+    fi
     style_ok "release: released $tag: https://github.com/$2/releases/tag/$tag"
     echo "release: committed $PROJECT_FILE; run git push to publish the source"
 }

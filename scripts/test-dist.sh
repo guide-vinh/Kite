@@ -6,11 +6,13 @@
 #     real git) and sign_update, all logging their calls: argument checks; the built Info.plist's SUFeedURL must be
 #     the releases repo's latest-release feed (and the repo's own project.yml and dist.conf agree); the dry run (no
 #     gh, no git at all, no notarytool, no sign_update; every file made; one `gh release create` with the zip and
-#     appcast.xml in the Kite repo, no push; project.yml unchanged); the bridge dry run (legacy repo set: also the old
+#     appcast.xml in the Kite repo, --verify-tag after the planned project.yml commit, tag and tag push; project.yml
+#     unchanged); the bridge dry run (legacy repo set: also the old
 #     way to the legacy repo, its own feed with legacy zip URLs, after the Kite repo release; the new feed starts from
 #     the legacy checkout's history; unset: the checkout is ignored); the zero-warning gate; the real run's guards
-#     (dirty tree, sign_update, an existing release in either repo); the bridge real run (zip and feed assets in the
-#     Kite repo, marked latest; legacy main created with an empty feed before its `gh release create`, then its item
+#     (dirty tree, sign_update, an existing release in either repo, another branch, a remote that is not the releases
+#     repo, an existing local tag); the bridge real run (project.yml committed and tagged v1.0.0, only the tag pushed
+#     to the fake source repo, before the release; zip and feed assets in the Kite repo, marked latest; legacy main created with an empty feed before its `gh release create`, then its item
 #     pushed); the next real run without the legacy repo (feed downloaded from the latest release, both items, nothing
 #     sent to the legacy repo); a latest release without appcast.xml is refused; the legacy checkout's origin check
 #     (accepted through a url.insteadOf rewrite and in ssh vs https form, another repo refused); verify-sign; a
@@ -35,10 +37,13 @@ work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-dist: mktemp failed" >&2; ex
 trap 'rm -rf "$work"' EXIT
 root="$work/root"
 remote="$work/remote.git"
+app_remote="$work/app.git" # the releases repo's git side (the source repo): receives the release tags
 gh_store="$work/github"
 # Git never reads the developer's own configuration here (CLAUDE.md §8).
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
 printf '[user]\n\tname = Test\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
+# The fake root's origin is the releases repo's GitHub URL, rewritten to the local bare repo (as url.insteadOf would).
+printf '[url "%s"]\n\tinsteadOf = https://github.com/example-owner/example-app.git\n' "$app_remote" >> "$GIT_CONFIG_GLOBAL"
 
 failures=0
 pass() { echo "PASS $1"; }
@@ -181,13 +186,14 @@ esac"
 # latest release: view (a tag, or the latest; "release not found"), create (assets, becomes latest), upload,
 # download (one --pattern), edit. Messages follow the real gh where dist.sh reads them.
 write_gh_stub() {
-    stub gh "store='$gh_store'"'
+    stub gh "store='$gh_store' app_remote='$app_remote' real_git='$real_git'"'
 [ "$1" = release ] || exit 0
 command=$2; shift 2
-tag="" repo="" pattern="" dir="" files=()
+tag="" repo="" pattern="" dir="" files=() verify=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --repo) repo=$2; shift ;;
+        --verify-tag) verify=1 ;;
         --pattern) pattern=$2; shift ;;
         --dir) dir=$2; shift ;;
         --title|--notes|--target|--json|--jq) shift ;;
@@ -204,6 +210,9 @@ case "$command" in
         echo "$tag" ;;
     create)
         [ ! -d "$base/$tag" ] || { echo "a release with the same tag name already exists: $tag" >&2; exit 1; }
+        [ "$verify" -eq 0 ] || [ "$repo" != example-owner/example-app ] \
+            || "$real_git" --git-dir "$app_remote" rev-parse --verify --quiet "refs/tags/$tag" > /dev/null \
+            || { echo "tag $tag doesn'"'"'t exist in the remote repository" >&2; exit 1; }
         mkdir -p "$base/$tag" && cp "${files[@]}" "$base/$tag/" && echo "$tag" > "$base/latest" ;;
     upload) [ -d "$base/$tag" ] && cp "${files[@]}" "$base/$tag/" ;;
     download)
@@ -254,7 +263,9 @@ guard_stubs() {
 setup_repos() {
     mkdir -p "$root" && project_yml "$root/project.yml" 0.1.0 2 && printf 'build/\n' > "$root/.gitignore"
     "$real_git" -C "$root" init --quiet && "$real_git" -C "$root" add project.yml .gitignore \
-        && "$real_git" -C "$root" commit --quiet -m "fake repo" && "$real_git" init --quiet --bare "$remote"
+        && "$real_git" -C "$root" commit --quiet -m "fake repo" && "$real_git" init --quiet --bare "$remote" \
+        && "$real_git" init --quiet --bare "$app_remote" \
+        && "$real_git" -C "$root" remote add origin https://github.com/example-owner/example-app.git
     cat > "$work/dist.conf" <<EOF
 # test config: invented team and repos
 KITE_TEAM_ID=AAAAAAAAAA
@@ -360,8 +371,9 @@ test_dry_run() {
     check "it runs no sign_update" calls_lack '^sign_update'
     check "project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
     check "piped output has no escape codes" out_lacks $'\033'
-    check "the dry run numbers its steps 1..5" out_has '^==> dist \[1/5\] Release build 1.0.0'
-    check "the last dry-run step is 5/5" out_has '^==> dist \[5/5\] Publish v1.0.0 to example-owner/example-app'
+    check "the dry run numbers its steps 1..6" out_has '^==> dist \[1/6\] Release build 1.0.0'
+    check "the dry run commits and tags in step 5/6" out_has '^==> dist \[5/6\] Commit project.yml and tag v1.0.0'
+    check "the last dry-run step is 6/6" out_has '^==> dist \[6/6\] Publish v1.0.0 to example-owner/example-app'
     for file in Kite.app Kite-1.0.0.zip appcast.xml appcast-item.xml publish-plan.txt; do
         check "the dry run made $file" test -e "$out/$file"
         check "the file list names $file" out_has "build/dist/1.0.0/$file"
@@ -375,11 +387,18 @@ test_dry_run() {
     check "the feed's link is the latest-release asset URL" file_has "$out/appcast.xml" "<link>$MAIN_FEED_URL</link>"
     check "the would-be feed has the one item" items_are "$out/appcast.xml" "1.0.0/3"
     check "the plan creates the release with the zip and the feed as assets" \
-        plan_has "$out" "gh release create v1.0.0 $out/Kite-1.0.0.zip $out/appcast.xml --repo $MAIN_REPO --target main"
+        plan_has "$out" "gh release create v1.0.0 $out/Kite-1.0.0.zip $out/appcast.xml --repo $MAIN_REPO --verify-tag"
     check "the plan marks the release as the latest" plan_has "$out" "--latest"
-    check "the plan has no git command (nothing is pushed to the repo)" sh -c "! grep -q '^  git ' '$out/publish-plan.txt'"
+    check "the plan commits only project.yml" plan_has "$out" "git -C $root commit --quiet -m chore\(release\):\ Kite\ 1.0.0\ \(build\ 3\) -- project.yml"
+    check "the plan tags the release commit" plan_has "$out" "git -C $root tag -a v1.0.0"
+    check "the plan pushes only the tag" plan_has "$out" "git -C $root push --quiet origin refs/tags/v1.0.0"
+    check "the plan pushes no branch" sh -c "! grep -E '^  git .* push .*(main|HEAD)' '$out/publish-plan.txt'"
     check "the plan never names the legacy repo" plan_lacks "$out" "$LEGACY_REPO"
-    check "the plan writes project.yml last" sh -c "tail -n 1 '$out/publish-plan.txt' | grep -q write-marketing-version"
+    check "the plan writes project.yml before its commit" \
+        test "$(plan_line "$out" write-marketing-version)" -gt 0 -a "$(plan_line "$out" write-marketing-version)" -lt "$(plan_line "$out" " commit ")"
+    check "the plan commits before it tags" test "$(plan_line "$out" " commit ")" -lt "$(plan_line "$out" " tag -a ")"
+    check "the plan pushes the tag before the release is created" \
+        test "$(plan_line "$out" "refs/tags/v1.0.0")" -lt "$(plan_line "$out" "gh release create")"
     check "the plan is printed" out_has "gh release create v1.0.0"
 }
 
@@ -389,13 +408,13 @@ test_dry_run_bridge() {
     rm -f "$work/calls"
     TEST_CONF="$work/bridge.conf" run_dist 0 "the bridge dry run exits 0" dist 1.0.0 --dry-run
     check "the bridge dry run runs no gh or git" calls_lack '^(gh |git )'
-    check "the bridge dry run has six steps" out_has '^==> dist \[6/6\] Publish v1.0.0 to the legacy repo example-owner/example-releases'
+    check "the bridge dry run has seven steps" out_has '^==> dist \[7/7\] Publish v1.0.0 to the legacy repo example-owner/example-releases'
     check "the main feed points at the Kite repo's zip" file_has "$out/appcast-item.xml" "url=\"$(main_zip_url 1.0.0)\""
     check "the legacy feed points at the legacy repo's zip" \
         file_has "$out/legacy-appcast-item.xml" "url=\"$(legacy_zip_url 1.0.0)\""
     check "the legacy feed keeps the legacy feed link" \
         file_has "$out/legacy-appcast.xml" '<link>https://raw.githubusercontent.com/example-owner/example-releases/main/appcast.xml</link>'
-    check "the plan creates the release in the Kite repo" plan_has "$out" "--repo $MAIN_REPO --target main"
+    check "the plan creates the release in the Kite repo" plan_has "$out" "--repo $MAIN_REPO --verify-tag"
     check "the plan clones the legacy repo" plan_has "$out" "git clone --quiet $remote"
     check "the plan creates the legacy main on its first run" plan_has "$out" "push --quiet -u origin main"
     check "the plan creates the legacy release with the zip" \
@@ -405,7 +424,7 @@ test_dry_run_bridge() {
     main=$(plan_line "$out" "--repo $MAIN_REPO")
     legacy=$(plan_line "$out" "--repo $LEGACY_REPO")
     check "the Kite repo release comes before the legacy release" test "$main" -gt 0 -a "$main" -lt "$legacy"
-    check "the bridge plan writes project.yml last" sh -c "tail -n 1 '$out/publish-plan.txt' | grep -q write-marketing-version"
+    check "the bridge plan tags before both releases" test "$(plan_line "$out" "refs/tags/v1.0.0")" -lt "$main"
 }
 
 test_dry_run_current_version() {
@@ -459,6 +478,18 @@ test_real_run_guards() {
     TEST_SPARKLE_BIN="$work/nowhere" run_dist 1 "a real run refuses a missing sign_update" dist 1.0.0
     run_dist 1 "a real run refuses an existing release" dist 1.0.0
     rm -rf "$gh_store"
+    "$real_git" -C "$root" checkout --quiet -b side
+    run_dist 1 "a real run on another branch is refused" dist 1.0.0
+    check "that refusal names the releases branch" out_has "a release is committed on main"
+    "$real_git" -C "$root" checkout --quiet main && "$real_git" -C "$root" branch --quiet -D side
+    "$real_git" -C "$root" remote set-url origin https://github.com/example-owner/other-app.git
+    run_dist 1 "a real run whose origin is another repo is refused" dist 1.0.0
+    check "that refusal names the releases repo" out_has "git remote origin of $root is not $MAIN_REPO"
+    "$real_git" -C "$root" remote set-url origin https://github.com/example-owner/example-app.git
+    "$real_git" -C "$root" tag v1.0.0
+    run_dist 1 "a real run refuses an existing local tag" dist 1.0.0
+    check "that refusal names the tag" out_has "tag v1.0.0 exists already in $root"
+    "$real_git" -C "$root" tag -d v1.0.0 > /dev/null
     mkdir -p "$(release_dir "$LEGACY_REPO" v1.0.0)"
     TEST_CONF="$work/bridge.conf" run_dist 1 "a bridge run refuses a release that exists in the legacy repo" dist 1.0.0
     check "that refusal names the legacy repo" out_has "exists already in $LEGACY_REPO"
@@ -479,15 +510,18 @@ test_first_real_run() {
     check "it signs the zip for Sparkle" calls_have '^sign_update --account test-account .*/build/dist/1.0.0/Kite-1.0.0.zip'
     check "it reads the latest release of the Kite repo" calls_have "^gh release view --repo $MAIN_REPO --json tagName"
     check "it says the feed starts from the legacy feed" out_has "has no release yet: the feed starts from the legacy feed"
-    check "the bridge real run has nine steps" out_has '^==> dist \[9/9\] Publish v1.0.0 to the legacy repo'
+    check "the bridge real run has ten steps" out_has '^==> dist \[10/10\] Publish v1.0.0 to the legacy repo'
     main_feed="$(release_dir "$MAIN_REPO" v1.0.0)/appcast.xml"
     check "the Kite repo release has the zip" test -f "$(release_dir "$MAIN_REPO" v1.0.0)/Kite-1.0.0.zip"
     check "the Kite repo release has the feed with the signed 1.0.0 item" items_are "$main_feed" "1.0.0/3"
     check "that feed carries sign_update's signature" file_has "$main_feed" 'edSignature="dGVzdC1zaWc="'
     check "that feed's enclosure is the Kite repo's zip" file_has "$main_feed" "url=\"$(main_zip_url 1.0.0)\""
     check "the Kite repo release is the latest" test "$(latest_tag "$MAIN_REPO")" = v1.0.0
-    check "the Kite repo release is marked latest" calls_have "^gh release create v1.0.0 .* --repo $MAIN_REPO --target main .*--latest"
+    check "the Kite repo release is marked latest" calls_have "^gh release create v1.0.0 .* --repo $MAIN_REPO --verify-tag .*--latest"
     create=$(call_line "^gh release create v1.0.0 .* --repo $MAIN_REPO ")
+    check "the tag is pushed before the release is created" \
+        test "$(call_line '^git .* push --quiet origin refs/tags/v1.0.0')" -gt 0 -a "$(call_line 'refs/tags/v1.0.0')" -lt "$create"
+    check_release_commit 1.0.0 3
     start=$(call_line '^git .* push --quiet -u origin main')
     legacy_create=$(call_line "^gh release create v1.0.0 .* --repo $LEGACY_REPO --target main")
     push=$(call_line '^git .* push --quiet origin main')
@@ -501,8 +535,21 @@ test_first_real_run() {
     check "the legacy main has the empty feed and the item commits" test "$(remote_commits)" -eq 2
     check "project.yml has the new version" file_has "$root/project.yml" 'MARKETING_VERSION: "1.0.0"'
     check "project.yml has the new build number" file_has "$root/project.yml" 'CURRENT_PROJECT_VERSION: "3"'
-    check "the user is told to commit it" out_has "commit it"
-    "$real_git" -C "$root" commit --quiet -am "release 1.0.0"
+}
+
+# check_release_commit <version> <build>: HEAD is the release commit (project.yml only), the source remote has tag
+# v<version> on it (annotated) and no branch: only the tag was pushed.
+check_release_commit() {
+    local tagged
+    check "HEAD is the release commit of $1" test "$("$real_git" -C "$root" log -1 --format=%s)" = "chore(release): Kite $1 (build $2)"
+    check "the release commit of $1 holds only project.yml" test "$("$real_git" -C "$root" show --name-only --format= HEAD)" = project.yml
+    check "the tree is clean after the release of $1" test -z "$("$real_git" -C "$root" status --porcelain)"
+    tagged=$("$real_git" --git-dir "$app_remote" rev-parse --verify --quiet "refs/tags/v$1^{commit}")
+    check "the pushed tag v$1 names the release commit" test "$tagged" = "$("$real_git" -C "$root" rev-parse HEAD)"
+    check "the pushed tag v$1 is annotated" test "$("$real_git" --git-dir "$app_remote" cat-file -t "refs/tags/v$1")" = tag
+    check "the tagged commit carries version $1" \
+        sh -c "'$real_git' --git-dir '$app_remote' show 'v$1:project.yml' | grep -q 'MARKETING_VERSION: \"$1\"'"
+    check "no branch was pushed to the source remote" test -z "$("$real_git" --git-dir "$app_remote" for-each-ref refs/heads)"
 }
 
 # After the bridge (legacy repo unset): only the Kite repo; the feed comes from its latest release's asset.
@@ -512,7 +559,7 @@ test_second_real_run() {
     run_dist 1 "the same version again is refused" dist 1.0.0
     rm -f "$work/calls"
     STUB_SPCTL=accept run_dist 0 "the second real run exits 0" dist 1.1.0
-    check "the second real run has seven steps" out_has '^==> dist \[7/7\] Publish v1.1.0 to example-owner/example-app'
+    check "the second real run has eight steps" out_has '^==> dist \[8/8\] Publish v1.1.0 to example-owner/example-app'
     check "it downloads the feed of the latest release" \
         calls_have "^gh release download v1.0.0 --repo $MAIN_REPO --pattern appcast.xml --dir .*/build/dist/feed --clobber"
     feed="$(release_dir "$MAIN_REPO" v1.1.0)/appcast.xml"
@@ -520,11 +567,11 @@ test_second_real_run() {
     check "the new item points at the Kite repo's zip" file_has "$feed" "url=\"$(main_zip_url 1.1.0)\""
     check "the new release is the latest" test "$(latest_tag "$MAIN_REPO")" = v1.1.0
     check "nothing names the legacy repo" calls_lack "$LEGACY_REPO"
-    check "no git command runs but the tree check (nothing is pushed)" only_status_git
+    check "the only push is the tag" sh -c "! grep -E '^git .* push ' '$work/calls' | grep -qv ' push --quiet origin refs/tags/v1.1.0$'"
+    check_release_commit 1.1.0 4
     check "the legacy main is unchanged" test "$(remote_commits)" -eq "$commits"
     check "no legacy release v1.1.0" test ! -e "$(release_dir "$LEGACY_REPO" v1.1.0)"
     check "project.yml has 1.1.0" file_has "$root/project.yml" 'MARKETING_VERSION: "1.1.0"'
-    "$real_git" -C "$root" commit --quiet -am "release 1.1.0"
 }
 
 # A latest release without appcast.xml would drop the feed's history: refused before the build.

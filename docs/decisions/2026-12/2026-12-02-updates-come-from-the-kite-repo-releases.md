@@ -10,14 +10,25 @@
   no longer needed. Installed copies 0.1.0–0.1.6 keep reading the old feed URL until they update.
 - **Decision:**
   - **Feed:** `https://github.com/guide-vinh/Kite/releases/latest/download/appcast.xml` (project.yml's Release
-    `KITE_SPARKLE_FEED_URL`). `appcast.xml`, with the full history as before, is an asset of every release, so a
-    release commits nothing to the repo. Enclosures point to
+    `KITE_SPARKLE_FEED_URL`). `appcast.xml`, with the full history as before, is an asset of every release, so the
+    feed is never committed to the repo. Enclosures point to
     `https://github.com/guide-vinh/Kite/releases/download/v<x.y.z>/Kite-<x.y.z>.zip`. This supersedes the feed and
     releases-repo parts of n1b; its signing, EdDSA key and in-app rules stand.
   - **scripts/dist.sh:** `KITE_RELEASES_REPO=guide-vinh/Kite` in `scripts/dist.conf`. Before the build a real run
     downloads the latest release's `appcast.xml` (`gh release view`, `gh release download`) to `build/dist/feed/`;
     a latest release without it is refused (it would drop every older item). One
-    `gh release create v<x.y.z> <zip> appcast.xml --target main --latest` publishes the zip and the feed together.
+    `gh release create v<x.y.z> <zip> appcast.xml --verify-tag --latest` publishes the zip and the feed together.
+  - **The release tag names the released source:** the source repo is now the releases repo, so tag `v<x.y.z>` must
+    point at the commit that carries that version, not at whatever the remote main is when the release is made
+    (`--target main` tagged the remote main before `scripts/release.sh` committed project.yml). A real run (not a
+    republish) therefore writes the version and build number into project.yml, commits it as
+    `chore(release): Kite <x.y.z> (build <n>)` (project.yml only) on `KITE_RELEASES_BRANCH` (must be checked out),
+    makes the annotated tag `v<x.y.z>` on that commit and pushes only the tag to the git remote
+    `KITE_RELEASES_REMOTE` (default `origin`, checked to name `KITE_RELEASES_REPO`), then creates the release with
+    `--verify-tag`. The branch is not pushed by the script (the user pushes main, as before). `scripts/release.sh`
+    commits project.yml only if dist.sh has not (a republish: the tag does not move). If the tag push fails, nothing
+    is published and the message gives the undo commands; if `gh release create` fails after the tag push, the
+    message gives the command to finish it. The legacy repo's release (bridge) still targets its own main.
     A republish replaces both assets with `gh release upload --clobber`. The run refuses a build whose Info.plist
     `SUFeedURL` is not the feed derived from `KITE_RELEASES_REPO`, so project.yml and dist.conf cannot drift.
   - **Bridge release:** while `KITE_LEGACY_RELEASES_REPO=guide-vinh/Kite-releases` is set in dist.conf, the release is

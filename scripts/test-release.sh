@@ -1,7 +1,8 @@
 #!/bin/bash
 # Self-test of scripts/release.sh (`make test-dist-scripts`, part of `make test`; no build, no network, no keychain):
 # release.sh on a temporary git repo whose dist script is a stub (KITE_RELEASE_DIST) that logs its arguments and
-# writes the version and the next build number into project.yml, as the real dist.sh does after a release.
+# writes the version and the next build number into project.yml, as the real dist.sh does; for a new release it also
+# commits project.yml itself (the real dist.sh tags that commit), so release.sh must not commit again.
 # Cases: the suggestion (first release, next patch), Enter accepts it, a bad version re-prompts and ends with
 # status 2, a lower version is refused, a dirty tree is refused (docs/design/ may be dirty), answering N publishes
 # nothing, the online latest tag (stub KITE_RELEASE_LS_REMOTE), the offline fallback, project.yml behind, y runs dist and commits project.yml only, --dry-run passes through and does not commit; the
@@ -60,6 +61,8 @@ echo "\$*" >> "$work/calls"
 build=\$(python3 -I "$script_dir/build-number.py" next "$root/project.yml") || exit 1
 python3 -I "$script_dir/build-number.py" write "$root/project.yml" "\$build" || exit 1
 python3 -I "$script_dir/dist-tool.py" write-marketing-version "$root/project.yml" "\$2" || exit 1
+[ "\${3:-}" = --republish ] && exit 0
+git -C "$root" commit --quiet -m "chore(release): Kite \$2 (build \$build)" -- project.yml
 EOF
 chmod +x "$work/dist-stub"
 
@@ -144,6 +147,8 @@ run '\ny\n'
 expect_status 0 "$status" "Enter accepts the suggestion and y publishes"
 check "dist ran with the suggested version" grep -qx 'dist 0.1.1' "$work/calls"
 check "project.yml was committed" test "$(head_subject)" = 'chore(release): Kite 0.1.1 (build 3)'
+check "release.sh adds no second commit after dist.sh's release commit" test "$(commit_count)" -eq 2
+check "the tree is clean after the release" test -z "$(git -C "$root" status --porcelain)"
 out_has 'releases/tag/v0.1.1' && pass "the release URL is printed" || fail "the release URL is printed"
 out_has 'git push' && pass "the push reminder is printed" || fail "the push reminder is printed"
 check "only project.yml is in the commit" test "$(git -C "$root" show --name-only --format= HEAD)" = project.yml
