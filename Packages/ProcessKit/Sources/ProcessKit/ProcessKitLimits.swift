@@ -37,4 +37,6 @@ public enum ProcessKitLimits {
     public static let agentFactsCacheEntries = 256
     /// Longest session id used as a file name (a uuid has 36 characters).
     public static let agentSessionIDMaxLength = 128
+    /// The largest `KERN_PROCARGS2` buffer read for a process's `CLAUDE_CONFIG_DIR` (`kern.argmax` is 1 MiB today).
+    public static let processArgumentsMaxBytes = 4 * 1024 * 1024
 }

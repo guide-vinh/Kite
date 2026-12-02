@@ -1,0 +1,7 @@
+/// Finds a running Claude Code process's session files (CHATVIEW, design §2): its config folder (Settings override,
+/// the process's own `CLAUDE_CONFIG_DIR`, Kite's login-shell value, `~/.claude`), proven by the pid record that
+/// matches the process start, then its transcript. Read-only, off the main actor. Implemented in ProcessKit.
+public protocol ClaudeSessionLocating: Sendable {
+    /// Re-reads the pid record on each call, so a new session id in the same process (`/clear`, `/resume`) is seen.
+    func locate(_ process: AgentProcessIdentity) async -> ClaudeSessionLocation
+}

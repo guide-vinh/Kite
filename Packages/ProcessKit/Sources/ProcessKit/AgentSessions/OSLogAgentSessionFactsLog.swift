@@ -15,6 +15,8 @@ struct OSLogAgentSessionFactsLog: AgentSessionFactsLogging {
             )
         case let .codexCandidates(count):
             logger.debug("Agent facts: \(count) Codex rollouts match")
+        case let .processEnvironmentUnread(failure, errno):
+            logger.debug("Agent facts: process environment \(failure.rawValue, privacy: .public) errno \(errno)")
         }
     }
 }
