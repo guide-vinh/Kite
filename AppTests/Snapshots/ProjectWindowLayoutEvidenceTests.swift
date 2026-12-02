@@ -91,7 +91,7 @@ struct ProjectWindowLayoutEvidenceTests {
     ) -> HostedWindow {
         let window = SnapshotRenderer.window(with: content, appearance: appearance, size: size)
         return HostedWindow(window: window) {
-            (window.contentViewController as? NSHostingController<Content>)?.sizeThatFits(in: .zero)
+            (window.contentViewController as? NSHostingController<AnyView>)?.sizeThatFits(in: .zero)
         }
     }
 
