@@ -3,7 +3,8 @@
 - **Author:** CI2; PO-approved exception
 
 - **The gate workflow sets `KITE_SKIP_TIMING_BUDGET_TESTS=1`** (and `TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1`
-  for the app tests), so the tests that assert a wall-clock budget are skipped there. PO 2026-11-21: the runner skips the timing tests. Reason: the runner is a slower MacBook Air. `RestoredScrollbackFeedTimingTests` took 66 ms against its
+  for the app tests), so the tests that assert a wall-clock budget are skipped there. PO decision, 2026-11-21: the runner
+  skips the timing tests. Reason: the runner is a slower MacBook Air. `RestoredScrollbackFeedTimingTests` took 66 ms against its
   50 ms budget there (run 44845735102), and 79 ms in CI1.
 - **No budget changes. The local gate on this Mac still runs every timing test at its original budget before every
   merge.** The switch is unset by default, so `make test` runs them all.

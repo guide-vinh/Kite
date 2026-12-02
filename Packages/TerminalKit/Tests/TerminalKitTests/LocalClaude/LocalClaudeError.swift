@@ -23,7 +23,7 @@
             case let .notAFolder(name):
                 "\(name) is not a folder"
             case let .noRecordings(name):
-                "no .termrec file in \(name): see docs/slp/T16-recording-procedure.md"
+                "no .termrec file in \(name): see docs/recording-procedure.md"
             case let .unreadable(file):
                 "\(file): cannot be read"
             case let .undecodable(file, error):

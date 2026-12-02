@@ -10,7 +10,7 @@
   - stored in the gitignored folder `recordings/`;
   - a lint gate and a pre-commit hook refuse any tracked recording;
   - `make scrub-claude` and `make replay-claude` are local only and fail loudly when no recordings exist.
-- **User procedure:** `docs/slp/T16-recording-procedure.md`.
+- **User procedure:** `docs/recording-procedure.md`.
 - **Latent bug found and fixed:** every captured environment variable was passed to terminal shells. Keys starting with `KITE_TERMREC_` are now dropped, with tests.
 - **Supervisor clean gate:** exit 0. TerminalKit 731, ProcessKit 74, App 1410.
 - **Still pending:**

@@ -2,8 +2,7 @@
 - **Date:** 2026-12-01
 - **Author:** Supervisor (PO full authority 2026-11-24), brief IMAGECLICK; recorded by the Peer.
 
-- **Context:** PO 2026-12-01: ⌘-click to open an image path is awkward; can a plain click open it? (⌘-click
-  to open an image path is awkward; can a plain click open it?). G11 (ADR
+- **Context:** PO request, 2026-12-01: ⌘-click to open an image path is awkward; can a plain click open it? G11 (ADR
   `2026-11/2026-11-25-g11-an-image-path-printed-in-the-terminal-opens.md`, FR-TERM-100) opened an image path on
   ⌘-click or the context menu only. Measured 2026-12-01: Claude Code 2.1.330 turns on mouse reporting in its normal
   UI (DECSET 1000, 1002, 1003, 1006, with 1049), so in an agent tab every plain click goes to the program.

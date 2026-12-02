@@ -2,7 +2,8 @@
 - **Date:** 2026-11-26
 - **Author:** Supervisor, PO full authority 2026-11-24 (PO's request); split by the ADR-split Peer
 
-- **Context:** The PO: DECISIONS.md keeps growing; organise it by date folders or date-named files so it is easy to filter (DECISIONS.md keeps growing; organise it by date folders or date-named files so it is easy to filter).
+- **Context:** PO request, 2026-11-26: DECISIONS.md keeps growing; organise it by date folders or date-named files so
+  it is easy to filter.
   `docs/DECISIONS.md` had 2378 lines and 162 `## YYYY-MM-DD — Title` entries. Every parallel branch appended to its
   end, so almost every merge conflicted on it, three times on 2026-11-26 alone. The numbered ADRs
   `docs/decisions/0001`–`0040` stopped on 2026-11-08; code and docs refer to them by name.
