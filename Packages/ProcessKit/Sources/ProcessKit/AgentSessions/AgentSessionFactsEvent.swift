@@ -7,4 +7,6 @@ enum AgentSessionFactsEvent: Sendable, Equatable {
     case tailRead(AgentSessionFactsStage, decoded: Int, skipped: Int, bytes: Int)
     /// Codex rollouts that matched the tab's folder and start time.
     case codexCandidates(Int)
+    /// A Claude Code process's `CLAUDE_CONFIG_DIR` could not be read: why, and the errno (0 when none applies).
+    case processEnvironmentUnread(ProcessEnvironmentFailure, errno: Int32)
 }
