@@ -41,8 +41,15 @@ struct WebsiteSnapshotWindow {
     private let workspaces: WorkspaceRegistry
     private let rail: ProjectRailViewModel
 
-    /// - Parameter sessions: the terminal's tabs, in order.
-    init?(appearance: NSAppearance.Name, sessions: [FakeTerminalSession]) async {
+    /// - Parameters:
+    ///   - sessions: the terminal's tabs, in order.
+    ///   - sidebarTab: the sidebar's tool window (the README renders show Changes).
+    ///   - bottomPanelHeight: the stored terminal panel height; `nil` keeps the default.
+    ///   - size: the window's size.
+    init?(
+        appearance: NSAppearance.Name, sessions: [FakeTerminalSession], sidebarTab: SidebarTab = .files,
+        bottomPanelHeight: Double? = nil, size: NSSize = BranchSnapshotWindow.windowSize
+    ) async {
         let bytes = Int64(WebsiteSnapshotSample.swiftSource.utf8.count)
         let fileInfo = FakeFileInfoProvider(infos: [
             Self.openFile: FileInfo(url: Self.openFile, isDirectory: false, size: bytes, modificationDate: nil),
@@ -52,7 +59,10 @@ struct WebsiteSnapshotWindow {
         )
         fixture.sessionProvider.queued = sessions
         fixture.store.set(ThemeID.kiteSky, for: AppSettings.appTheme)
-        fixture.store.set(SidebarTab.files, for: AppSettings.sidebarToolWindow)
+        fixture.store.set(sidebarTab, for: AppSettings.sidebarToolWindow)
+        if let bottomPanelHeight {
+            fixture.store.set(bottomPanelHeight, for: AppSettings.bottomPanelHeight)
+        }
         let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider(
             environment: FakeShellEnvironmentProvider.sample
         ))
@@ -76,7 +86,7 @@ struct WebsiteSnapshotWindow {
         rail.startPolling()
         _ = await Poll.until { (rail.poller?.roundCount ?? 0) >= 1 }
         window = SnapshotRenderer.window(
-            with: Self.content(workspace, rail: rail), appearance: appearance, size: BranchSnapshotWindow.windowSize
+            with: Self.content(workspace, rail: rail), appearance: appearance, size: size
         )
         _ = await Poll.until { workspace.gitServices != nil && workspace.branchLine != nil }
         _ = await Poll.until { workspace.tree.isRootLoaded }
