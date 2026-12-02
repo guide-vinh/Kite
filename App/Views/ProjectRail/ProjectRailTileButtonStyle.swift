@@ -53,7 +53,8 @@ struct ProjectRailTileButtonStyle: ButtonStyle {
                 isFocused: isFocused,
                 role: role,
                 join: join,
-                width: width
+                width: width,
+                tileScale: tileScale ?? scale
             )
             .environment(\.uiScale, tileScale ?? scale)
         }

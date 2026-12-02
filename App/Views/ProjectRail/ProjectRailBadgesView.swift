@@ -62,7 +62,7 @@ struct ProjectRailBadgesView: View {
         switch agent {
         case .claude:
             Image(systemName: agent.markSymbol)
-                .uiFont(Typography.railClaudeGlyph)
+                .font(scale.font(Typography.railClaudeGlyph)) // The tile's scale, as the disc (RAILINITIALS).
                 .foregroundStyle(palette.agentBadgeGlyph(agent))
         case .codex:
             Image(systemName: agent.markSymbol)

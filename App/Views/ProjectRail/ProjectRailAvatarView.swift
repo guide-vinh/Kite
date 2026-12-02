@@ -18,6 +18,10 @@ struct ProjectRailAvatarView: View {
     var cornerRadius: CGFloat = Layout.Radius.avatar
     /// The initials' font (spec §6: 13 semibold, 12 in a 26–28 pt avatar).
     var initialsFont: FontToken = Typography.railInitials
+    /// The scale the initials are drawn at: the rail tile passes its own (RAILINITIALS), so they grow with the avatar
+    /// it sizes; `nil`: the environment's text size.
+    var scale: UIScale?
+    @Environment(\.uiScale) private var environmentScale
     @Environment(\.palette) private var palette
     @Environment(\.projectIcons) private var icons
 
@@ -50,7 +54,7 @@ struct ProjectRailAvatarView: View {
             .fill(palette.avatar(avatar))
             .overlay {
                 Text(verbatim: initials)
-                    .uiFont(initialsFont)
+                    .font((scale ?? environmentScale).font(initialsFont))
                     .foregroundStyle(palette.onSelection)
                     .lineLimit(1)
                     .minimumScaleFactor(Layout.projectRailInitialsMinimumScale)

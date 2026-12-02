@@ -19,8 +19,16 @@ struct ProjectRailTileContent: View {
     var join = ProjectRailJoin.none
     /// The rail's width the tile is centred in; `nil`: the tile's design width (`Layout.projectRailWidth`).
     var width: CGFloat?
-    @Environment(\.uiScale) private var scale
+    /// The scale the whole tile is drawn at (the grown tile scale in the rail, RAILCENTER); `nil`: the environment's.
+    /// Passed down to the initials and the badges rather than read from the environment under the tile: in a project
+    /// window (`ProjectSlotHost`) an environment override set around the tile did not reach them (RAILINITIALS).
+    var tileScale: UIScale?
+    @Environment(\.uiScale) private var environmentScale
     @Environment(\.palette) private var palette
+
+    private var scale: UIScale {
+        tileScale ?? environmentScale
+    }
 
     private var plate: ProjectRailPlate {
         .resolve(isCurrent: isCurrent, isHovered: isHovered, isPressed: isPressed)
@@ -42,7 +50,8 @@ struct ProjectRailTileContent: View {
                 initials: item.initials,
                 avatar: item.avatar,
                 size: scale.length(Layout.projectRailAvatarSize),
-                projectURL: item.url
+                projectURL: item.url,
+                scale: scale
             )
             .overlay {
                 // The avatar's own scale, passed down: the badges are laid out on exactly this avatar.
