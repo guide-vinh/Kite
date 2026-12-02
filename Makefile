@@ -47,6 +47,8 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 # Unbounded, every test starts at once; a real-shell session test's 60 s time limit then runs while it waits behind
 # the main-actor work of ~1000 other tests, which a slow 3-core CI VM (or this Mac under `taskpolicy -b`) does not
 # finish in time (measured: 187 issues unbounded, 0 at width 4). Override: `make test TEST_PARALLEL_WIDTH=n`.
+# The app test host receives it too (TEST_RUNNER_ prefix, checked in its environment), but the KiteTests target is
+# not parallelizable in the scheme, so app tests already run one at a time (at most 3 in flight with or without it).
 TEST_PARALLEL_WIDTH ?= $(shell sysctl -n hw.activecpu)
 
 .PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
