@@ -2,8 +2,10 @@ import SwiftUI
 
 /// A project's avatar: its fixed fill with the white two-letter initials (13 pt semibold; 12 in a small avatar), or the
 /// project's own app icon when its folder has one and Settings > General shows them (`ProjectIconStore`, read from the
-/// environment for `projectURL`), minus its badges' cut-outs when it carries badges. The icon fills the same rounded
-/// square, clipped to it, on a neutral plate (a transparent icon shows the plate, never the glass), so the avatar keeps
+/// environment for `projectURL`). Always the whole rounded square: badges sit over its corners with their own ring
+/// (`ProjectRailBadgesView`, ADR 2026-12-02 rail-badges-without-cut-outs), never cut into it. The icon fills the same
+/// rounded square, clipped to it, on a neutral plate (a transparent icon shows the plate, never the glass), so the
+/// avatar keeps
 /// its size and shape and nothing moves when the icon arrives after the initials. Decorative for accessibility: the
 /// tile or popover around it carries the name.
 struct ProjectRailAvatarView: View {
@@ -12,8 +14,6 @@ struct ProjectRailAvatarView: View {
     let size: CGFloat
     /// The project whose icon replaces the initials; `nil`: always the initials.
     var projectURL: URL?
-    /// Holes for the badges' rings (`ProjectRailBadge.cutout(inAvatarOf:)`).
-    var cutouts: [CGRect] = []
     /// The corner radius (spec §5: 8 for the rail's 32 pt avatar, 7 for a 26–28 pt one).
     var cornerRadius: CGFloat = Layout.Radius.avatar
     /// The initials' font (spec §6: 13 semibold, 12 in a 26–28 pt avatar).
@@ -22,7 +22,7 @@ struct ProjectRailAvatarView: View {
     @Environment(\.projectIcons) private var icons
 
     var body: some View {
-        let shape = ProjectRailAvatarShape(cutouts: cutouts, cornerRadius: cornerRadius)
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         Group {
             if let projectURL, let icons, let icon = icons.icon(for: projectURL) {
                 iconFace(icon, fit: icons.fit(for: projectURL), in: shape)
@@ -45,7 +45,7 @@ struct ProjectRailAvatarView: View {
         icons?.isEnabled == true ? projectURL : nil
     }
 
-    private func initialsFace(in shape: ProjectRailAvatarShape) -> some View {
+    private func initialsFace(in shape: RoundedRectangle) -> some View {
         shape
             .fill(palette.avatar(avatar))
             .overlay {
@@ -54,16 +54,15 @@ struct ProjectRailAvatarView: View {
                     .foregroundStyle(palette.onSelection)
                     .lineLimit(1)
                     .minimumScaleFactor(Layout.projectRailInitialsMinimumScale)
-                    // Clipped in the avatar's frame: the cut-outs are in avatar coordinates, and clipping the text's
-                    // own smaller frame put the top-left (bell) hole over the initials (brief 42 Peer 4).
+                    // Clipped in the avatar's frame, so wide initials stop at the avatar's edge.
                     .frame(width: size, height: size)
                     .clipShape(shape)
             }
     }
 
     /// The icon on the plate: filling the avatar when opaque, inset by `Layout.projectIconTransparentInset` when it
-    /// has transparency (`ProjectIconFit`), clipped to the avatar's shape (its badges' cut-outs included) either way.
-    private func iconFace(_ icon: CGImage, fit: ProjectIconFit, in shape: ProjectRailAvatarShape) -> some View {
+    /// has transparency (`ProjectIconFit`), clipped to the avatar's shape either way.
+    private func iconFace(_ icon: CGImage, fit: ProjectIconFit, in shape: RoundedRectangle) -> some View {
         let inset = fit == .inset ? size * Layout.projectIconTransparentInset : 0
         return shape
             .fill(palette.projectIconPlate)
@@ -84,9 +83,9 @@ struct ProjectRailAvatarView: View {
     }
 
     /// The inset icon's plate edge (ADR 2026-11-30 icon-plate-hairline): a `separator` hairline inside the avatar's
-    /// shape (its corner radius and badge cut-outs), so the white plate keeps its outline on a white card or the light
+    /// shape (its corner radius), so the white plate keeps its outline on a white card or the light
     /// rail. The stroke is twice as wide and clipped to the shape, which leaves only its inner half.
-    private func plateHairline(in shape: ProjectRailAvatarShape) -> some View {
+    private func plateHairline(in shape: RoundedRectangle) -> some View {
         shape
             .stroke(palette.separator, lineWidth: Layout.projectIconPlateHairlineWidth * 2)
             .clipShape(shape)

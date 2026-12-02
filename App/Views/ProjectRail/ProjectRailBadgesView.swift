@@ -4,25 +4,36 @@ import SwiftUI
 /// running top-right (14 pt disc: `ClaudeBadge` with a white sparkle for Claude Code, `SecondaryLabel` with the code
 /// glyph cut out for Codex, POL2), terminal running bottom-right (9 pt
 /// `RunningIndicator` dot), uncommitted changes bottom-left (8 pt `RailDirty` dot), a terminal bell not looked at yet
-/// top-left (8 pt accent dot, the colour of the tab's bell mark; brief 42c). Only the discs: their 2 pt rings
-/// are holes in the avatar (`ProjectRailAvatarView.cutouts`). Not accessibility elements: the tile's value says the
-/// same.
+/// top-left (8 pt accent dot, the colour of the tab's bell mark; brief 42c). Each disc has a thin ring in the rail's
+/// colour (`ShellBackground`, `Layout.projectRailBadgeSeparatorWidth`) that separates it from the avatar under it, as
+/// macOS draws a badge; the avatar itself stays whole (ADR 2026-12-02 rail-badges-without-cut-outs). Not accessibility
+/// elements: the tile's value says the same.
 struct ProjectRailBadgesView: View {
     let item: ProjectRailItem
     var role = ProjectRailEntry.Role.project
-    @Environment(\.uiScale) private var scale
+    /// The scale the avatar under the badges is drawn at (the tile's), so each badge sits on that avatar's corner.
+    let scale: UIScale
     @Environment(\.palette) private var palette
 
     var body: some View {
         let side = scale.length(Layout.projectRailAvatarSize)
         ZStack(alignment: .topLeading) {
             ForEach(ProjectRailBadge.badges(for: item, role: role), id: \.self) { badge in
-                disc(badge)
+                ringedDisc(badge)
                     .position(badge.centre(inAvatarOf: side, scale: scale))
             }
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)
+    }
+
+    /// The disc on its ring: a circle in the rail's colour as wide as the disc plus the ring on each side.
+    private func ringedDisc(_ badge: ProjectRailBadge) -> some View {
+        let footprint = badge.diameter(at: scale) + 2 * Layout.projectRailBadgeSeparatorWidth
+        return Circle()
+            .fill(palette.shellBackground)
+            .frame(width: footprint, height: footprint)
+            .overlay { disc(badge) }
     }
 
     private func disc(_ badge: ProjectRailBadge) -> some View {

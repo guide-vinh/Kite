@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Draws a `ProjectRailPlate` in `shape`: its fill, its 1 pt inner edge (a centred stroke of twice the width, clipped
-/// to the shape, so it also follows the tile plate's badge bumps) and the chip shadow when it casts one.
+/// to the shape, so only its inner half shows) and the chip shadow when it casts one.
 struct ProjectRailPlateView<PlateShape: Shape>: View {
     let plate: ProjectRailPlate
     let shape: PlateShape

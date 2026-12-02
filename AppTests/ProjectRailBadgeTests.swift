@@ -4,8 +4,8 @@ import Foundation
 import SwiftUI
 import Testing
 
-/// The rail badges' geometry (spec §1, brief 28 fix round 3): which badges show, where they sit, their rings cut out
-/// of the avatar, and the active bar kept clear.
+/// The rail badges' geometry (spec §1, brief 28 fix round 3): which badges show, where they sit, their rings over
+/// the whole avatar, and the active bar kept clear.
 struct ProjectRailBadgeTests {
     private static let side = Layout.projectRailAvatarSize.base
     /// The avatar's left edge in the 52 pt tile (centred).
@@ -40,10 +40,10 @@ struct ProjectRailBadgeTests {
         let extraLarge = UITextSize.extraLarge.scale
         #expect(bell.diameter(at: extraLarge) > bell.diameter(at: .medium))
         let side = extraLarge.length(Layout.projectRailAvatarSize)
-        let cutouts = all.map { $0.cutout(inAvatarOf: side, scale: extraLarge) }
-        for (index, cutout) in cutouts.enumerated() {
-            for other in cutouts.dropFirst(index + 1) {
-                #expect(!cutout.intersects(other), "badges overlap at Extra Large")
+        let footprints = all.map { $0.footprint(inAvatarOf: side, scale: extraLarge) }
+        for (index, footprint) in footprints.enumerated() {
+            for other in footprints.dropFirst(index + 1) {
+                #expect(!footprint.intersects(other), "badges overlap at Extra Large")
             }
         }
     }
@@ -62,41 +62,24 @@ struct ProjectRailBadgeTests {
         #expect(dirty.centre(inAvatarOf: 32, scale: .medium) == CGPoint(x: 2, y: 30)) // Bottom-left.
     }
 
-    @Test func cutoutIsTheDiscPlusATwoPointRing() {
+    @Test func footprintIsTheDiscPlusItsSeparatorRing() {
         for kind in ProjectRailBadge.Kind.allCases {
             let badge = ProjectRailBadge(kind: kind)
-            let cutout = badge.cutout(inAvatarOf: Self.side, scale: .medium)
-            #expect(cutout.width == badge.diameter(at: .medium) + 4)
-            #expect(cutout.height == cutout.width)
-            #expect(CGPoint(x: cutout.midX, y: cutout.midY) == badge.centre(inAvatarOf: Self.side, scale: .medium))
+            let footprint = badge.footprint(inAvatarOf: Self.side, scale: .medium)
+            #expect(footprint.width == badge.diameter(at: .medium) + 2 * Layout.projectRailBadgeSeparatorWidth)
+            #expect(footprint.height == footprint.width)
+            #expect(
+                CGPoint(x: footprint.midX, y: footprint.midY) == badge.centre(inAvatarOf: Self.side, scale: .medium)
+            )
         }
-    }
-
-    /// The avatar has holes where the badges sit, so the ring shows whatever is behind the tile.
-    @Test func avatarShapeIsCutOutUnderEveryBadge() {
-        let badges = ProjectRail.allBadges
-        let rect = CGRect(x: 0, y: 0, width: Self.side, height: Self.side)
-        let path = ProjectRailAvatarShape(cutouts: badges.map { $0.cutout(inAvatarOf: Self.side, scale: .medium) })
-            .path(in: rect)
-        #expect(path.contains(CGPoint(x: rect.midX, y: rect.midY)))
-        for badge in badges {
-            let centre = badge.centre(inAvatarOf: Self.side, scale: .medium)
-            let towardsAvatar: CGFloat = badge.kind == .claude ? 1 : -1 // Vertically, into the avatar.
-            let ringPoint = CGPoint(x: centre.x, y: centre.y + towardsAvatar * (badge.diameter(at: .medium) / 2 + 1))
-            #expect(!path.contains(centre), "\(badge.kind)")
-            #expect(!path.contains(ringPoint), "\(badge.kind) ring")
-        }
-        let underClaudeRing = CGPoint(x: 26, y: 6) // Inside the avatar's rounded corner and the Claude ring.
-        #expect(ProjectRailAvatarShape().path(in: rect).contains(underClaudeRing))
-        #expect(!path.contains(underClaudeRing))
     }
 
     /// On the active tile no badge (ring included) touches the 3 × 20 accent bar, and none is clipped by the rail.
     @Test func badgesKeepClearOfTheActiveBarAndInsideTheRail() {
         for badge in ProjectRail.allBadges {
-            let cutout = badge.cutout(inAvatarOf: Self.side, scale: .medium).offsetBy(dx: Self.avatarX, dy: 0)
-            #expect(cutout.minX > Layout.projectRailActiveBarSize.width, "\(badge.kind)")
-            #expect(cutout.maxX <= Layout.projectRailWidth.base, "\(badge.kind)")
+            let footprint = badge.footprint(inAvatarOf: Self.side, scale: .medium).offsetBy(dx: Self.avatarX, dy: 0)
+            #expect(footprint.minX > Layout.projectRailActiveBarSize.width, "\(badge.kind)")
+            #expect(footprint.maxX <= Layout.projectRailWidth.base, "\(badge.kind)")
         }
     }
 }
