@@ -86,7 +86,26 @@ struct AgentSessionSandbox {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? calendar.timeZone
         return AgentSessionFactsReader(
-            configDirectories: { directories }, fileReader: fileReader, log: log, calendar: calendar
+            configDirectories: { directories },
+            claudeLocator: locator(fileReader: fileReader, log: log),
+            fileReader: fileReader, log: log, calendar: calendar
+        )
+    }
+
+    /// The locator over this sandbox: no override, no process folder, the sandbox's Claude folder as the login-shell
+    /// value, and the sandbox root as the home folder (so `~/.claude` is `<root>/.claude`, never the real one).
+    func locator(
+        override: URL? = nil,
+        processFolder: URL? = nil,
+        environment: FixedProcessEnvironment? = nil,
+        fileReader: any AgentSessionFileReading = FileHandleAgentSessionFileReader(),
+        log: any AgentSessionFactsLogging = RecordingFactsLog()
+    ) -> ClaudeSessionLocator {
+        let claude = claude
+        return ClaudeSessionLocator(
+            overrideFolder: { override }, loginShellFolder: { claude }, homeDirectory: root.url,
+            environmentReader: environment ?? FixedProcessEnvironment(folder: processFolder),
+            fileReader: fileReader, log: log
         )
     }
 
