@@ -28,6 +28,12 @@
     the latest version from both repos while the legacy repo is set and names it in the confirmation.
   - **After the bridge:** remove the two `KITE_LEGACY_RELEASES_*` lines from dist.conf. Archive guide-vinh/Kite-releases
     (read-only), never delete it: copies that have not updated yet still read its appcast.xml and download its zips.
+  - **Team id out of the tree:** the Apple Developer ID team id is no longer committed. `scripts/dist.conf` holds the
+    placeholder `KITE_TEAM_ID=YOURTEAMID`; `scripts/dist.sh` (so `make verify-sign`, `make notarize`, `make dist`,
+    `make release`) takes the real id from the environment variable `KITE_TEAM_ID` if set, else from the git-ignored
+    `scripts/dist.local.conf` (`KITE_TEAM_ID=<id>`), and refuses the placeholder with a message naming both. The PO's
+    main checkout got that local file with the id from the old dist.conf. The id stays in the git history until the
+    history rewrite.
   - **Order:** the repo must be public before the bridge release. A private repo's release assets cannot be
     downloaded anonymously, so the new feed only works once it is public.
   - **Public front page and license:** README.md takes over the Kite-releases README (screenshots in `docs/images/`),

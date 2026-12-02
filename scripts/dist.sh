@@ -1,7 +1,8 @@
 #!/bin/bash
 # Developer ID builds and Sparkle releases of Kite on this Mac (brief N1, in the style of Burrow's release.sh).
-# Configuration: scripts/dist.conf (team id, notary profile, releases repo). No certificate name, Apple ID or password
-# is ever stored or printed.
+# Configuration: scripts/dist.conf (notary profile, releases repo). The team id is not committed: it comes from the
+# environment variable KITE_TEAM_ID if set, else from the git-ignored scripts/dist.local.conf (KITE_TEAM_ID=<id>);
+# dist.conf's placeholder YOURTEAMID is refused. No certificate name, Apple ID or password is ever stored or printed.
 #
 # Usage:
 #   scripts/dist.sh verify-sign
@@ -46,7 +47,8 @@
 #       project.yml is left unchanged. Output in build/notarize/<version>/ (Kite.app, Kite-<version>.zip).
 #       --dry-run: everything up to notarization (signed with --timestamp=none), then the notarize and staple
 #       commands are printed instead of run (no network).
-# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), SPARKLE_BIN (folder of sign_update,
+# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_DIST_LOCAL_CONF (the local team id
+# file), SPARKLE_BIN (folder of sign_update,
 # default the SwiftPM artifact under build/SourcePackages), KITE_LEGACY_RELEASES_REMOTE (clone URL of the legacy repo).
 # Output: numbered step headers ("==> dist [n/total] ..."), green success, yellow warnings, red errors on stderr;
 # colors only on a terminal with NO_COLOR unset (scripts/lib/term-style.sh), plain text otherwise.
@@ -56,6 +58,7 @@ set -u
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=${KITE_DIST_ROOT:-$(dirname "$script_dir")}
 conf=${KITE_DIST_CONF:-$script_dir/dist.conf}
+local_conf=${KITE_DIST_LOCAL_CONF:-$script_dir/dist.local.conf}
 
 readonly APP_NAME=Kite
 readonly PROJECT_FILE=project.yml
@@ -72,6 +75,7 @@ readonly SPARKLE_BIN="${SPARKLE_BIN:-$BUILD_DIR/SourcePackages/artifacts/sparkle
 readonly DEVELOPER_ID="$script_dir/developer-id.sh"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
+readonly TEAM_ID_PLACEHOLDER=YOURTEAMID
 readonly REPO_PATTERN='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'
 
 # shellcheck source-path=SCRIPTDIR source=lib/term-style.sh
@@ -104,7 +108,7 @@ load_conf() {
             KITE_SPARKLE_ACCOUNT) sparkle_account=$value ;;
         esac
     done < <(grep -E '^[A-Z_]+=' "$conf")
-    [ -n "$team_id" ] || die "KITE_TEAM_ID is empty in $conf: set the team id of your Developer ID Application identity"
+    resolve_team_id
     [[ "$releases_repo" =~ $REPO_PATTERN ]] || die "KITE_RELEASES_REPO in $conf must be owner/name"
     [ -n "$releases_branch" ] || die "KITE_RELEASES_BRANCH is empty in $conf"
     [ -n "$sparkle_account" ] || die "KITE_SPARKLE_ACCOUNT is empty in $conf"
@@ -115,6 +119,21 @@ load_conf() {
     [ -n "$legacy_branch" ] || die "KITE_LEGACY_RELEASES_BRANCH is empty in $conf (KITE_LEGACY_RELEASES_REPO is set)"
     legacy_remote=${KITE_LEGACY_RELEASES_REMOTE:-https://github.com/$legacy_repo.git}
     legacy_feed_url="https://raw.githubusercontent.com/$legacy_repo/$legacy_branch/$FEED_NAME"
+}
+
+# The team id: the environment's KITE_TEAM_ID, else the local file's, else dist.conf's (only the placeholder there).
+resolve_team_id() {
+    local key value
+    if [ -n "${KITE_TEAM_ID:-}" ]; then
+        team_id=$KITE_TEAM_ID
+    elif [ -f "$local_conf" ]; then
+        while IFS='=' read -r key value; do
+            [ "$key" = KITE_TEAM_ID ] && team_id=$value
+        done < <(grep -E '^KITE_TEAM_ID=' "$local_conf")
+    fi
+    if [ -z "$team_id" ] || [ "$team_id" = "$TEAM_ID_PLACEHOLDER" ]; then
+        die "no Developer ID team id: export KITE_TEAM_ID=<id>, or put the line KITE_TEAM_ID=<id> in $local_conf (git-ignored); $conf holds only the placeholder $TEAM_ID_PLACEHOLDER"
+    fi
 }
 
 # The built app must read the feed this run publishes (project.yml's Release KITE_SPARKLE_FEED_URL vs dist.conf).

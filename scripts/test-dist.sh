@@ -272,6 +272,7 @@ run_dist() { # <expected status> <name> <dist.sh arguments...>; output in $work/
     local expected=$1 name=$2 status
     shift 2
     PATH="$work/stubs:$PATH" KITE_DIST_ROOT="$root" KITE_DIST_CONF="${TEST_CONF:-$work/dist.conf}" \
+        KITE_DIST_LOCAL_CONF="${TEST_LOCAL_CONF:-$work/no-local.conf}" KITE_TEAM_ID="${TEST_TEAM_ID:-}" \
         SPARKLE_BIN="${TEST_SPARKLE_BIN:-$work/sparkle}" KITE_LEGACY_RELEASES_REMOTE="${TEST_LEGACY_REMOTE:-$remote}" \
         "$dist" "$@" > "$work/out" 2>&1
     status=$?
@@ -291,7 +292,7 @@ test_dist_arguments() {
         run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
     grep -v KITE_TEAM_ID "$work/dist.conf" > "$work/no-team.conf"
     TEST_CONF="$work/no-team.conf" run_dist 1 "an empty team id is refused" dist 1.0.0 --dry-run
-    check "the refusal names KITE_TEAM_ID" out_has "KITE_TEAM_ID is empty"
+    check "the refusal says there is no team id" out_has "no Developer ID team id"
     sed 's/^KITE_LEGACY_RELEASES_REPO=.*/KITE_LEGACY_RELEASES_REPO=example-owner\/example-app/' "$work/bridge.conf" \
         > "$work/same-legacy.conf"
     TEST_CONF="$work/same-legacy.conf" run_dist 1 "a legacy repo equal to the releases repo is refused" dist 1.0.0 --dry-run
@@ -313,6 +314,24 @@ latest_tag() { cat "$gh_store/${1//\//_}/latest" 2> /dev/null; }
 plan_has() { file_has "$1/publish-plan.txt" "$2"; }
 plan_lacks() { ! plan_has "$@"; }
 plan_line() { grep -nF -- "$2" "$1/publish-plan.txt" | head -n 1 | cut -d: -f1 | grep . || echo 0; }
+
+# The team id: dist.conf's placeholder is refused; the local file is used; the environment wins over both.
+test_team_id() {
+    sed 's/^KITE_TEAM_ID=.*/KITE_TEAM_ID=YOURTEAMID/' "$work/dist.conf" > "$work/placeholder.conf"
+    printf '# local\nKITE_TEAM_ID=BBBBBBBBBB\n' > "$work/local.conf"
+    rm -f "$work/calls"
+    TEST_CONF="$work/placeholder.conf" run_dist 1 "the placeholder team id is refused" dist 1.0.0 --dry-run
+    check "the refusal names the environment variable" out_has "export KITE_TEAM_ID=<id>"
+    check "the refusal names the local file" out_has "KITE_TEAM_ID=<id> in $work/no-local.conf"
+    check "nothing is built with the placeholder" calls_lack '^xcodebuild'
+    TEST_CONF="$work/placeholder.conf" TEST_LOCAL_CONF="$work/local.conf" \
+        run_dist 1 "the local file's team id is used" dist 1.0.0 --dry-run
+    check "the local team id reaches the signing identity lookup" out_has "BBBBBBBBBB"
+    TEST_CONF="$work/placeholder.conf" TEST_LOCAL_CONF="$work/local.conf" TEST_TEAM_ID=AAAAAAAAAA \
+        run_dist 0 "the environment's team id wins over the local file" dist 1.0.0 --dry-run
+    check "the environment's team id signs" out_lacks "BBBBBBBBBB"
+    rm -rf "$root/build/dist/1.0.0"
+}
 
 test_feed_url() {
     local expected
@@ -659,6 +678,7 @@ guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
 test_project_setting
 test_dist_arguments
+test_team_id
 test_feed_url
 test_dry_run
 test_dry_run_bridge
