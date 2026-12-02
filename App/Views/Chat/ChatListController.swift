@@ -1,5 +1,6 @@
 import AppKit
 import CoreKit
+import os
 import SwiftUI
 
 /// The Chat list (CHATVIEW, ADR 2026-12-02 chat list NSTableView): a view-based `NSTableView` whose rows are SwiftUI
@@ -95,6 +96,7 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
             reload()
             return
         }
+        let start = ContinuousClock.now
         let wasAtBottom = isAtBottom
         let shownRows = table.numberOfRows
         for case let .update(id) in changes {
@@ -107,6 +109,14 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
             if wasAtBottom {
                 scrollToBottom()
             }
+            // The new rows' views now rather than at the next display, so the time below is the whole append's
+            // (budget: design §7, 16 ms; measured in the live check, Lead note b).
+            scroll.layoutSubtreeIfNeeded()
+            let inserted = chat.items.count - shownRows
+            let elapsed = (ContinuousClock.now - start).inMilliseconds
+            chat.services.logger.debug(
+                "Chat list: inserted \(inserted, privacy: .public) rows in \(elapsed, format: .fixed(precision: 2), privacy: .public) ms"
+            )
         }
         reportPosition()
     }
