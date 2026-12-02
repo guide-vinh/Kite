@@ -46,7 +46,8 @@ struct ProjectRailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ProjectRailCoordinatorTile(isExpanded: isExpanded, errors: errors) // Step 52, above the projects.
+            // Step 52, above the projects.
+            ProjectRailCoordinatorTile(isExpanded: isExpanded, project: current, errors: errors)
             if isExpanded {
                 ProjectRailHeaderView(openCount: viewModel.items.count)
             }

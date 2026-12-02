@@ -1085,13 +1085,183 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the coordinator in its hub folder"
+            "value" : "Coordinator: one Claude Code session that coordinates your open projects"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở agent tổng trong thư mục hub"
+            "value" : "Agent tổng: một phiên Claude Code điều phối các project đang mở"
+          }
+        }
+      }
+    },
+    "coordinator.intro.title" : {
+      "comment" : "Title of the coordinator's introduction sheet (HUBINTRO): the coordinator's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng"
+          }
+        }
+      }
+    },
+    "coordinator.intro.what" : {
+      "comment" : "Coordinator introduction: what the coordinator is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One Claude Code session that coordinates the Claude Code sessions of your other open projects."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một phiên Claude Code điều phối các phiên Claude Code của những project khác đang mở."
+          }
+        }
+      }
+    },
+    "coordinator.intro.how" : {
+      "comment" : "Coordinator introduction: how it is used, and that the projects stay usable directly.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell it the work: it hands tasks to each project’s session, follows them and gathers the results. You can still work in any project directly."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn giao việc cho nó: nó chia việc cho phiên của từng project, theo dõi và gom kết quả về. Bạn vẫn có thể làm việc trực tiếp trong bất kỳ project nào."
+          }
+        }
+      }
+    },
+    "coordinator.intro.startExplanation" : {
+      "comment" : "Coordinator introduction, under the hub folder: what Start does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start: Kite opens this hub folder (created if missing) and starts Claude Code there, with access to your open projects."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu: Kite mở thư mục hub này (tạo mới nếu chưa có) và chạy Claude Code trong đó, với quyền truy cập các project đang mở."
+          }
+        }
+      }
+    },
+    "coordinator.intro.folderLabel" : {
+      "comment" : "Coordinator introduction: label over the hub folder's path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục hub"
+          }
+        }
+      }
+    },
+    "coordinator.intro.noFolder" : {
+      "comment" : "Coordinator introduction: shown instead of the path when no hub folder can be named.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite can’t find your Documents folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm thấy thư mục Documents của bạn"
+          }
+        }
+      }
+    },
+    "coordinator.intro.change" : {
+      "comment" : "Coordinator introduction: button that picks another hub folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi…"
+          }
+        }
+      }
+    },
+    "coordinator.intro.change.help" : {
+      "comment" : "Tooltip of the introduction's Change… button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another hub folder (not a project folder)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn thư mục hub khác (không phải thư mục project)"
+          }
+        }
+      }
+    },
+    "coordinator.intro.cancel" : {
+      "comment" : "Coordinator introduction: Cancel button (Esc); nothing starts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "coordinator.intro.start" : {
+      "comment" : "Coordinator introduction: Start button (Return).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu"
           }
         }
       }

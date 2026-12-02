@@ -20,6 +20,11 @@ struct ProjectRailLocalizationTests {
         "projectRail.footer.openFolder", "projectRail.footer.recent", "projectRail.recent.empty",
         "projectRail.recent.clear", "projectRail.command.emptySlot",
         "projectRail.coordinator", "projectRail.coordinator.help", // Step 52: the coordinator tile.
+        // HUBINTRO: the coordinator's introduction.
+        "coordinator.intro.title", "coordinator.intro.what", "coordinator.intro.how",
+        "coordinator.intro.startExplanation", "coordinator.intro.folderLabel", "coordinator.intro.noFolder",
+        "coordinator.intro.change", "coordinator.intro.change.help", "coordinator.intro.cancel",
+        "coordinator.intro.start",
         // Brief 28b: expanded rail, colours, reordering.
         "projectRail.row.changed", "projectRail.row.separator", "projectRail.announcement.moved",
         "projectRail.header.title", "projectRail.header.openCount", "projectRail.footer.expand",

@@ -12,6 +12,7 @@ struct KiteApp: App {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
             RootView(viewModel: environment.projectPicker)
                 .environment(\.projectWindowRouter, environment.projectWindowRouter)
+                .environment(\.coordinatorIntro, environment.coordinatorIntro)
                 .environment(\.projectIcons, environment.projectIcons)
                 .appTheme(environment.appearanceSettings)
                 .keymap(environment.keymapSettings)
@@ -54,7 +55,7 @@ struct KiteApp: App {
             GitCommands(keymap: keymap, worktrees: environment.worktrees)
             ProjectRailCommands(
                 keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
-                router: environment.projectWindowRouter, coordinator: environment.coordinator
+                router: environment.projectWindowRouter, coordinator: environment.coordinatorIntro
             )
             SessionsBoardCommands(keymap: keymap, board: environment.sessionsBoard)
         }
@@ -66,7 +67,7 @@ struct KiteApp: App {
                 windowSwitcher: environment.projectWindowSwitcher, projectSwitcher: environment.projectSwitcher
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
-            .environment(\.coordinatorLauncher, environment.coordinator)
+            .environment(\.coordinatorIntro, environment.coordinatorIntro)
             .environment(\.worktreeActions, environment.worktrees)
             .environment(\.hubHandoff, environment.hubHandoff)
             .environment(\.sessionsBoard, environment.sessionsBoard)

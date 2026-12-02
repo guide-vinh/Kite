@@ -192,4 +192,61 @@ struct CoordinatorDefaultHubTests {
         #expect(names.prefix(3) == ["Kite Hub", "Kite Hub 2", "Kite Hub 3"])
         #expect(names.count == Limits.coordinatorDefaultHubFolders)
     }
+
+    // MARK: The introduction (HUBINTRO)
+
+    /// The introduction over this launcher and the real disk; Change… picks `choice`.
+    private func intro(_ launcher: CoordinatorLauncher, choice: URL? = nil) -> CoordinatorIntroViewModel {
+        CoordinatorIntroViewModel(.init(
+            store: settings,
+            launch: { await launcher.launch(presenter: $0, errors: $1, folder: $2) },
+            plannedHub: { await launcher.plannedHubFolder(choice: $0) },
+            chooseFolder: { choice },
+            currentProject: { nil },
+            tileState: { .none }
+        ))
+    }
+
+    /// The introduction names the folder Start opens, and Cancel leaves the disk and the settings as they were.
+    @Test func theIntroductionNamesTheDefaultHubAndCancelCreatesNothing() async throws {
+        defer { cleanUp() }
+        try write("my project", to: "CLAUDE.md", in: folder("Kite Hub"))
+        let intro = intro(launcher())
+        await intro.trigger(presenter: nil, errors: nil, from: nil)
+        #expect(intro.request?.folder == folder("Kite Hub 2"))
+        intro.cancel()
+        #expect(!FileManager.default.fileExists(atPath: folder("Kite Hub 2").path(percentEncoded: false)))
+        #expect(try snapshot(documents) == ["Kite Hub/CLAUDE.md": Data("my project".utf8)])
+        #expect(!settings.hasValue(for: AppSettings.aiCoordinatorFolder))
+        #expect(!settings.hasValue(for: AppSettings.coordinatorIntroduced))
+        #expect(recorder.started.isEmpty)
+    }
+
+    @Test func startCreatesTheNamedHubAndStartsIt() async {
+        defer { cleanUp() }
+        let intro = intro(launcher())
+        await intro.trigger(presenter: nil, errors: nil, from: nil)
+        await intro.start()
+        let hub = folder("Kite Hub")
+        #expect(recorder.started == [hub])
+        #expect(stored == hub.path(percentEncoded: false))
+        #expect(settings.value(for: AppSettings.coordinatorIntroduced))
+    }
+
+    /// Change…'s folder (an empty one, as Settings' chooser returns it) is the hub: set up, stored and started; the
+    /// default hub is never made.
+    @Test func aChangedFolderIsTheHub() async throws {
+        defer { cleanUp() }
+        let chosen = root.appending(path: "My Hub", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: chosen, withIntermediateDirectories: true)
+        let intro = intro(launcher(), choice: chosen)
+        await intro.trigger(presenter: nil, errors: nil, from: nil)
+        await intro.changeFolder()
+        #expect(intro.request?.folder == chosen)
+        await intro.start()
+        #expect(recorder.started == [chosen])
+        #expect(stored == chosen.path(percentEncoded: false))
+        #expect(try text(CoordinatorHubFolderState.markerPath, in: chosen) == "template SKILL.md")
+        #expect(!FileManager.default.fileExists(atPath: folder("Kite Hub").path(percentEncoded: false)))
+    }
 }

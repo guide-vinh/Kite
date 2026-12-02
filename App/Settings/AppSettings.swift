@@ -185,6 +185,13 @@ enum AppSettings {
     /// The coordinator hub's folder (Window → Coordinator, step 52), as a file path; empty (the default): not chosen
     /// yet, so the next launch asks for it (Settings → General → AI agents shows, chooses and clears it).
     static let aiCoordinatorFolder = SettingsKey<String>(name: "terminal.aiCoordinatorFolder", defaultValue: "")
+    /// Whether the coordinator was started from its introduction once (HUBINTRO): until then Window → Coordinator, its
+    /// shortcut and the rail's tile show what it is and what Start does first (`CoordinatorIntroViewModel`).
+    static let coordinatorIntroduced = SettingsKey<Bool>(name: "coordinator.hasIntroduced", defaultValue: false)
+    /// Whether the hub window's "Try: …" hint was dismissed (HUBINTRO): then it is never shown again.
+    static let coordinatorHubHintDismissed = SettingsKey<Bool>(
+        name: "coordinator.hubHintDismissed", defaultValue: false
+    )
     /// Whether a project's terminal tabs come back when it opens again (Settings → General; on by default). Off: one
     /// fresh tab in the project root, and nothing is remembered (FR-TERM-18).
     static let restoresTerminalTabs = SettingsKey<Bool>(name: "terminal.restoresTabs", defaultValue: true)

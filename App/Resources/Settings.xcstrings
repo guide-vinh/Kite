@@ -3791,6 +3791,23 @@
         }
       }
     },
+    "settings.general.aiAgents.coordinatorFolder.hint" : {
+      "comment" : "Settings > General > AI agents: hint under Coordinator folder, what the coordinator is (HUBINTRO).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The coordinator runs here: one Claude Code session that coordinates your open projects."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng chạy ở đây: một phiên Claude Code điều phối các project đang mở."
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.coordinatorFolder.none" : {
       "comment" : "Coordinator folder row, under the title while no folder is chosen.",
       "localizations" : {

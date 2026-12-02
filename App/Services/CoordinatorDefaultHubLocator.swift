@@ -27,24 +27,41 @@ struct CoordinatorDefaultHubLocator: Sendable {
     /// candidate is taken, `.writeFailed` when the folder cannot be created.
     @concurrent
     func folder() async throws(HubTemplateError) -> URL {
-        guard let documents = documents() else {
+        guard let (candidate, exists) = await pick() else {
             throw .noDefaultFolder
+        }
+        if !exists {
+            try Self.create(candidate)
+        }
+        return candidate
+    }
+
+    /// The folder `folder()` would return, without creating anything (the coordinator's introduction names it);
+    /// `nil` where `folder()` throws `.noDefaultFolder`.
+    @concurrent
+    func plannedFolder() async -> URL? {
+        await pick()?.folder
+    }
+
+    /// The first candidate that may be the hub, and whether it exists already.
+    private func pick() async -> (folder: URL, exists: Bool)? {
+        guard let documents = documents() else {
+            return nil
         }
         for candidate in CoordinatorHub.defaultFolderCandidates(in: documents) {
             switch await inspector.state(of: candidate) {
             case .hub, .emptyCanBecomeHub:
-                return candidate
+                return (candidate, true)
             case .projectNotHub:
                 continue
             case .missing:
                 guard !Self.anythingExists(at: candidate) else {
                     continue // A file (or a dangling link) of that name: not ours to replace.
                 }
-                try Self.create(candidate)
-                return candidate
+                return (candidate, false)
             }
         }
-        throw .noDefaultFolder
+        return nil
     }
 
     private static func create(_ folder: URL) throws(HubTemplateError) {

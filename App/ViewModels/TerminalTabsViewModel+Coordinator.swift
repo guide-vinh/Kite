@@ -32,6 +32,7 @@ extension TerminalTabsViewModel {
             onUserOpenedTab?()
             return
         }
+        showCoordinatorHintIfNeeded()
         if let tab = coordinatorTab {
             select(id: tab.id)
             onUserOpenedTab?()

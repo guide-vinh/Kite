@@ -32,6 +32,8 @@ final class TerminalTabsViewModel {
     var agentPicker = AIAgentPickerState()
     /// New AI Session's notice (`+AISession`), shown until dismissed or the next attempt.
     var aiSessionNotice: AISessionNotice?
+    /// The coordinator's "Try: …" hint over the hub's terminal (`+CoordinatorHint`, HUBINTRO).
+    var showsCoordinatorHint = false
     /// The window's "terminate running processes?" question (tab close, window close, quit).
     let terminationPrompter = TerminalTerminationPrompter()
     /// The shared appearance settings (one instance for every window); the workspace's editors read the code font

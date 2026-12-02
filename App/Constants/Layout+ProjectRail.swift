@@ -171,3 +171,13 @@ extension Layout {
         return UIScale(factor: scale.factor * min(growth, projectRailTileMaximumGrowth))
     }
 }
+
+/// The coordinator tile's state marks (HUBINTRO).
+extension Layout {
+    /// The "working" ring around the tile's 16 pt glyph.
+    static let projectRailCoordinatorRingSize: ScalableLength = 24
+    /// The "needs you" dot on the glyph's top-trailing corner (the rail tile's bell badge size).
+    static let projectRailCoordinatorAttentionDotSize: ScalableLength = 7
+    /// How far the dot's centre sits out of the glyph's corner.
+    static let projectRailCoordinatorAttentionDotOffset: ScalableLength = 3
+}

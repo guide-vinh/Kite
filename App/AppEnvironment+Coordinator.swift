@@ -34,6 +34,36 @@ extension AppEnvironment {
         return launcher
     }
 
+    /// What the coordinator's introduction is built from.
+    struct CoordinatorIntroParts {
+        var store: any SettingsStore
+        var launcher: CoordinatorLauncher
+        var chooser: CoordinatorFolderChooser
+        var registry: WorkspaceRegistry
+        var windows: ProjectWindowsModel
+    }
+
+    /// The introduction (HUBINTRO) over the launcher, Settings' chooser, the frontmost window's project and the
+    /// coordinator tab of any open workspace (the hub's).
+    static func coordinatorIntro(_ parts: CoordinatorIntroParts) -> CoordinatorIntroViewModel {
+        let (launcher, registry, windows) = (parts.launcher, parts.registry, parts.windows)
+        let chooser = parts.chooser
+        return CoordinatorIntroViewModel(.init(
+            store: parts.store,
+            launch: { [weak launcher] presenter, errors, folder in
+                await launcher?.launch(presenter: presenter, errors: errors, folder: folder) ?? false
+            },
+            plannedHub: { [weak launcher] in await launcher?.plannedHubFolder(choice: $0) },
+            chooseFolder: { [weak chooser] in await chooser?.pickFolder() },
+            currentProject: { [weak windows] in
+                windows.flatMap { model in model.currentWindow.flatMap(model.activeProject(in:)) }
+            },
+            tileState: { [weak registry] in
+                registry?.openWorkspaces.lazy.compactMap(\.terminal.coordinatorTileState).first ?? .none
+            }
+        ))
+    }
+
     /// The hub folder's chooser for Settings' Choose…: its panel opens in the folder holding the current window's
     /// active project.
     static func coordinatorFolderChooser(windows: ProjectWindowsModel) -> CoordinatorFolderChooser {

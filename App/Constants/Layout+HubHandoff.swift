@@ -9,3 +9,11 @@ extension Layout {
     /// Inside the typed line's and the file preview's boxes.
     static let hubHandoffBoxPadding: ScalableLength = 8
 }
+
+/// Sizes of the coordinator's introduction (HUBINTRO). Scalable lengths follow the UI text size (ADR 0036).
+extension Layout {
+    /// The sheet's width: the explanation in a few lines at Medium.
+    static let coordinatorIntroSheetWidth: ScalableLength = 460
+    /// The title's glyph (the rail tile's).
+    static let coordinatorIntroGlyphSize: ScalableLength = 20
+}

@@ -108,6 +108,40 @@
         }
       }
     },
+    "terminal.coordinatorHint" : {
+      "comment" : "One-time hint over the coordinator's terminal in the hub window (HUBINTRO): an example of what to tell it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell the coordinator the work in your own words. Try: “Give project X: fix bug Y, report back when done.”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giao việc cho agent tổng bằng lời của bạn. Thử: “Giao cho project X: sửa lỗi Y, xong báo lại.”"
+          }
+        }
+      }
+    },
+    "terminal.coordinatorHint.dismiss" : {
+      "comment" : "Accessibility label and tooltip of the coordinator hint's dismiss button; dismissed for good.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t Show Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không hiện lại"
+          }
+        }
+      }
+    },
     "terminal.aiSession.notFound %@" : {
       "comment" : "Notice in the terminal panel when New AI Session's tool was not found. %@ is the first word of the command.",
       "localizations" : {

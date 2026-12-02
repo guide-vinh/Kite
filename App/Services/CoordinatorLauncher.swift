@@ -50,18 +50,23 @@ final class CoordinatorLauncher {
     }
 
     /// The whole flow above. `presenter`: the calling view's (a new window can open); `nil` from outside a view.
-    /// `errors`: the calling window's banner; `nil`: the Welcome banner.
-    func launch(presenter: (any ProjectPresenting)?, errors: WorkspaceErrorReporter?) async {
+    /// `errors`: the calling window's banner; `nil`: the Welcome banner. `folder`: the folder picked in the
+    /// introduction's Change… (HUBINTRO), used as a stored folder would be; `nil`: the stored one. Returns whether the
+    /// hub was opened (`false`: an error was reported, or another launch was running).
+    @discardableResult
+    func launch(
+        presenter: (any ProjectPresenting)?, errors: WorkspaceErrorReporter?, folder: URL? = nil
+    ) async -> Bool {
         guard !isLaunching else {
-            return
+            return false
         }
         isLaunching = true
         defer { isLaunching = false }
         pendingHubs.removeAll() // Only the latest request waits; an older one must not start on a later plain open.
         pendingNotice = nil
-        guard let project = await hubProject(errors: errors) else {
+        guard let project = await hubProject(errors: errors, choice: folder) else {
             pendingNotice = nil
-            return
+            return false
         }
         dependencies.store.set(project.url.path(percentEncoded: false), for: AppSettings.aiCoordinatorFolder)
         onHubStored?()
@@ -71,6 +76,21 @@ final class CoordinatorLauncher {
             dependencies.placeFromSystem(project.url)
         }
         start(project.url)
+        return true
+    }
+
+    /// The folder a launch would open, without creating or writing anything (the introduction shows it): the chosen
+    /// or stored folder when it may be the hub, else the default hub; `nil` when there is none (no Documents folder).
+    func plannedHubFolder(choice: URL? = nil) async -> URL? {
+        let stored = folderPath(choice: choice)
+        if !stored.isEmpty {
+            let folder = URL(filePath: stored, directoryHint: .isDirectory)
+            switch await dependencies.inspector.state(of: folder) {
+            case .hub, .emptyCanBecomeHub: return folder
+            case .projectNotHub, .missing: break
+            }
+        }
+        return await dependencies.defaultHub.plannedFolder()
     }
 
     /// The registry made the workspace of `url`: a pending coordinator starts there.
@@ -82,9 +102,9 @@ final class CoordinatorLauncher {
     }
 
     /// The validated hub, set up: `nil` after reporting an error (nothing stored).
-    private func hubProject(errors: WorkspaceErrorReporter?) async -> Project? {
+    private func hubProject(errors: WorkspaceErrorReporter?, choice: URL?) async -> Project? {
         do throws(HubTemplateError) {
-            let folder = try await hubFolder()
+            let folder = try await hubFolder(choice: choice)
             guard let project = await dependencies.opener.open(folder, reportingTo: errors) else {
                 return nil // The error is shown.
             }
@@ -103,9 +123,9 @@ final class CoordinatorLauncher {
         }
     }
 
-    /// The stored folder when it may be the hub, else the default hub (with a notice naming the stored folder).
-    private func hubFolder() async throws(HubTemplateError) -> URL {
-        let stored = dependencies.store.value(for: AppSettings.aiCoordinatorFolder)
+    /// The chosen (else stored) folder when it may be the hub, else the default hub (with a notice naming that folder).
+    private func hubFolder(choice: URL?) async throws(HubTemplateError) -> URL {
+        let stored = folderPath(choice: choice)
         let storedFolder = URL(filePath: stored, directoryHint: .isDirectory)
         var state: CoordinatorHubFolderState?
         if !stored.isEmpty {
@@ -124,6 +144,11 @@ final class CoordinatorLauncher {
             }
             return hub
         }
+    }
+
+    /// The chosen folder's path, else the stored one (empty: none).
+    private func folderPath(choice: URL?) -> String {
+        choice?.path(percentEncoded: false) ?? dependencies.store.value(for: AppSettings.aiCoordinatorFolder)
     }
 
     private func start(_ hub: URL) {

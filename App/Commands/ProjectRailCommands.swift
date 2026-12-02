@@ -6,7 +6,8 @@ import SwiftUI
 /// project; all are disabled outside a project window. ⌘` stays the system's window cycling. Above them, Switch
 /// Project… (⌃⌘P) opens the project quick switcher in the key project window, or closes it; above that, Coordinator
 /// (⌃⌥⌘A, step 52) opens the coordinator hub's project and its tab (`CoordinatorLauncher`), also from the Welcome
-/// window.
+/// window; the first time it shows the coordinator's introduction instead (HUBINTRO, `CoordinatorIntroViewModel`), in
+/// the key project window, else the Welcome window (opened for it).
 ///
 /// View menu: "Expand Project Rail" / "Collapse Project Rail" (title follows the state; no keyboard shortcut, spec §4),
 /// disabled outside a project window.
@@ -19,7 +20,7 @@ struct ProjectRailCommands: Commands {
     let switcher: ProjectSwitcherViewModel
     /// Where the switcher's recent projects open (`ProjectWindowRouter`).
     let router: ProjectWindowRouter
-    let coordinator: CoordinatorLauncher
+    let coordinator: CoordinatorIntroViewModel
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
@@ -36,9 +37,12 @@ struct ProjectRailCommands: Commands {
         CommandGroup(after: .windowArrangement) {
             Divider()
             Button {
-                let (errors, presenter) = (workspace?.errors, presenter)
+                let (errors, presenter, project) = (workspace?.errors, presenter, workspace?.project.url)
                 Task {
-                    await coordinator.launch(presenter: presenter, errors: errors)
+                    let shown = await coordinator.trigger(presenter: presenter, errors: errors, from: project)
+                    if shown == .welcome {
+                        openWindow(id: AppEnvironment.welcomeWindowID)
+                    }
                 }
             } label: {
                 Text(verbatim: ShortcutAction.openCoordinator.title())

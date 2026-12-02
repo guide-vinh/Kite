@@ -76,6 +76,8 @@ final class AppEnvironment {
     let updates: UpdatesViewModel
     /// Window → Coordinator and the rail's top tile (step 52, `+Coordinator`).
     let coordinator: CoordinatorLauncher
+    /// The coordinator's first-launch introduction and the tile's state (HUBINTRO, `+Coordinator`).
+    let coordinatorIntro: CoordinatorIntroViewModel
     /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
     let menuBar: MenuBarStatusItemController
     /// The sessions board's view model and "Next session that needs you" (G3, `+SessionsBoard`).
@@ -187,6 +189,9 @@ final class AppEnvironment {
             store: store, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger
         )
+        coordinatorIntro = Self.coordinatorIntro(.init(
+            store: store, launcher: coordinator, chooser: hubChooser, registry: registry, windows: windows
+        ))
         hubHandoff = Self.hubHandoff(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, launcher: coordinator,
             generalSettings: generalSettings, logger: logger

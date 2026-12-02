@@ -91,6 +91,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
         "settings.general.aiAgents.namesSessions", "settings.general.aiAgents.namesSessions.note",
         "settings.general.aiAgents.coordinatorFolder", "settings.general.aiAgents.coordinatorFolder.none",
+        "settings.general.aiAgents.coordinatorFolder.hint",
         "settings.general.aiAgents.coordinatorFolder.clear", "settings.general.aiAgents.coordinatorFolder.clear.help",
         "settings.general.aiAgents.coordinatorFolder.choose",
         "settings.general.aiAgents.coordinatorFolder.choose.help",

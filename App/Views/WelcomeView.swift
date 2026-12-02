@@ -15,6 +15,7 @@ struct WelcomeView: View {
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.projectWindowRouter) private var router
     @Environment(\.palette) private var palette
+    @Environment(\.coordinatorIntro) private var coordinatorIntro
 
     /// - Parameter showsDropRing: starts with the drop ring shown, as while a folder is dragged over the window
     ///   (renders only; a drag sets it).
@@ -39,6 +40,11 @@ struct WelcomeView: View {
         .background {
             ShellGlassBackground()
                 .ignoresSafeArea()
+        }
+        .background {
+            if let coordinatorIntro {
+                CoordinatorIntroDialogs(intro: coordinatorIntro, window: .welcome) // HUBINTRO
+            }
         }
         .overlay {
             if isDropTargeted {

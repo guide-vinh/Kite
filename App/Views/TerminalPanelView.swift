@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The workspace's bottom panel: the fallback notice and New AI Session's notice (if any) above the terminal header
-/// (its pills), over the selected tab's terminal; or the loading / no-tabs state without a header.
+/// The workspace's bottom panel: the fallback notice, New AI Session's notice and the coordinator's hint (if any) above
+/// the terminal header (its pills), over the selected tab's terminal; or the loading / no-tabs state without a header.
 ///
 /// Every tab's content stays in a `ZStack` while the tab exists; only the selected one is visible. Session views are
 /// therefore never recreated when switching tabs (they are owned by the sessions anyway), nor when the theme, the
@@ -35,6 +35,12 @@ struct TerminalPanelView: View {
             if let notice = viewModel.aiSessionNotice {
                 TerminalAISessionNoticeView(notice: notice) {
                     viewModel.dismissAISessionNotice()
+                }
+                Divider()
+            }
+            if viewModel.showsCoordinatorHint {
+                TerminalCoordinatorHintView {
+                    viewModel.dismissCoordinatorHint()
                 }
                 Divider()
             }

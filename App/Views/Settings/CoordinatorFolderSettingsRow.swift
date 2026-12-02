@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Settings > General > AI agents, "Coordinator folder" (step 52): the title over the chosen hub folder (with `~`, cut
-/// in the middle when it is too long) or "Not set", then Clear (only while one is set) and Choose…. Laid out as
-/// `SettingsRow` with a hint, but the path keeps one line.
+/// Settings > General > AI agents, "Coordinator folder" (step 52): the title, what the coordinator is (HUBINTRO, the
+/// introduction's first line), the chosen hub folder (with `~`, cut in the middle when it is too long) or "Not set",
+/// then Clear (only while one is set) and Choose…. Laid out as `SettingsRow` with a hint, but the path keeps one line.
 struct CoordinatorFolderSettingsRow: View {
     let viewModel: GeneralSettingsViewModel
     @Environment(\.uiScale) private var scale
@@ -15,6 +15,10 @@ struct CoordinatorFolderSettingsRow: View {
                 Text("settings.general.aiAgents.coordinatorFolder", tableName: "Settings")
                     .uiFont(Typography.settingsRowTitle)
                     .foregroundStyle(SettingsRowTextColors.title(in: palette, isEnabled: isEnabled))
+                Text("settings.general.aiAgents.coordinatorFolder.hint", tableName: "Settings")
+                    .uiFont(Typography.settingsHint)
+                    .foregroundStyle(SettingsRowTextColors.hint(in: palette, isEnabled: isEnabled))
+                    .fixedSize(horizontal: false, vertical: true)
                 path
                     .uiFont(Typography.settingsHint)
                     .foregroundStyle(SettingsRowTextColors.hint(in: palette, isEnabled: isEnabled))
