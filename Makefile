@@ -334,7 +334,9 @@ test-release-build-scripts:
 # it refuses unless build/heavy.lock/owner equals
 # LOCK_OWNER, holds sleep off with caffeinate, launches the copy by path, sends guarded input to it only, pauses while
 # the screen is locked or another app is frontmost (the check then runs again), stops at once on any internet socket
-# of the copy, writes evidence to build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Exit: 0 no fail,
+# of the copy, writes evidence to build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Screenshots are
+# taken only while the copy is frontmost and its window on screen (else skipped, reason logged), and every row starts
+# without remembered terminal tabs (terminal.openTabs deleted from the copy's domain, read back). Exit: 0 no fail,
 # 1 a check failed, 2 aborted, 3 setup/usage error, 4 the copy used the network.
 LIVE_CHECK_PKG   := scripts/live-check
 LIVE_CHECK_BUILD := swift build -c release --package-path $(LIVE_CHECK_PKG)

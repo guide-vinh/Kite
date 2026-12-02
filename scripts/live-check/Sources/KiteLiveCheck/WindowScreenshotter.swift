@@ -2,15 +2,26 @@ import Foundation
 import LiveCheckCore
 
 /// Screenshots of the copy's window only: `screencapture -l <window id> -o -x <path>`, never the whole screen. Needs no
-/// focus and sends no input. A blank or one-colour result is kept but noted (`ScreenshotResult.blankNote`).
+/// focus and sends no input. Before the capture `CaptureGuard` must allow it: the copy frontmost (the strict combined
+/// reading, `FrontmostAppReader`) and the window on screen; otherwise nothing is captured and the result carries the
+/// skip reason (brief HARNESS3). A blank or one-colour result is kept but noted (`ScreenshotResult.blankNote`).
 @MainActor
 struct WindowScreenshotter {
     let pid: pid_t
+    let identity: CopyIdentity
     let tools: ToolBox
 
     func capture(to url: URL, windowTitle: String? = nil) async -> ScreenshotResult {
         guard let window = WindowLocator.window(pid: pid, title: windowTitle) else {
             return ScreenshotResult(url: nil, note: "no on-screen window of pid \(pid) to capture")
+        }
+        let decision = CaptureGuard.decide(
+            frontmostBundleID: FrontmostAppReader(identity: identity).frontmostBundleID,
+            copyBundleID: identity.bundleID,
+            windowIsOnScreen: window.isOnScreen
+        )
+        if case let .skip(reason) = decision {
+            return ScreenshotResult(url: nil, note: reason)
         }
         do {
             let screencapture = try tools.tool("screencapture")
