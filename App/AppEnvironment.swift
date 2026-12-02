@@ -80,6 +80,8 @@ final class AppEnvironment {
     let coordinatorIntro: CoordinatorIntroViewModel
     /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
     let menuBar: MenuBarStatusItemController
+    /// Finds a Claude Code tab's session files (CHATVIEW, `+MenuBarSessions`); the facts reader shares it.
+    let claudeSessionLocator: any ClaudeSessionLocating
     /// The sessions board's view model and "Next session that needs you" (G3, `+SessionsBoard`).
     let sessionsBoard: SessionsBoardViewModel
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
@@ -218,11 +220,13 @@ final class AppEnvironment {
         projectRail = rail
         let board = Self.sessionsBoard(registry: registry, windows: windows, switcher: switcher, rail: rail)
         sessionsBoard = board
+        let agentSessions = Self.agentSessionReaders(
+            isUnderTest: isUnderTest, loader: loader, store: store, logger: loggerFactory.logger(for: .processKit)
+        )
+        claudeSessionLocator = agentSessions.locator
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
-            factsReader: Self.agentSessionFactsReader(
-                isUnderTest: isUnderTest, loader: loader, logger: loggerFactory.logger(for: .processKit)
-            ),
+            factsReader: agentSessions.facts,
             boardIsVisible: { [weak board] in board?.isVisible ?? false }
         ), appName: appName, isUnderTest: isUnderTest, logger: logger)
         let projectSwitcher = ProjectSwitcherViewModel(

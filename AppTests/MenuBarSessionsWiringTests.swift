@@ -47,15 +47,31 @@ struct MenuBarSessionsWiringTests {
         #expect(await feed.reader.facts(for: process, workingDirectory: nil) == nil)
     }
 
-    /// FR-TERM-89: outside tests the app reads the AI tools' own files with ProcessKit's reader. Building it reads
-    /// nothing (the config folders are asked at the first read), so this test touches no file.
-    @Test func theAppGetsTheRealReaderAndTestsTheNoneReader() {
+    /// FR-TERM-89, CHATVIEW: outside tests the app reads the AI tools' own files with ProcessKit's reader and Claude
+    /// session locator. Building them reads nothing (the config folders are asked at the first read), so this test
+    /// touches no file.
+    @Test func theAppGetsTheRealReadersAndTestsTheNoneReaders() async {
         let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider())
         let logger = LoggerFactory(subsystem: Self.subsystem).logger(for: .processKit)
-        let app = AppEnvironment.agentSessionFactsReader(isUnderTest: false, loader: loader, logger: logger)
-        let tests = AppEnvironment.agentSessionFactsReader(isUnderTest: true, loader: loader, logger: logger)
-        #expect(app is AgentSessionFactsReader)
-        #expect(tests is NoAgentSessionFactsReader)
+        let store = InMemorySettingsStore(logger: LoggerFactory(subsystem: Self.subsystem).logger(for: .app))
+        let app = AppEnvironment.agentSessionReaders(isUnderTest: false, loader: loader, store: store, logger: logger)
+        let tests = AppEnvironment.agentSessionReaders(isUnderTest: true, loader: loader, store: store, logger: logger)
+        #expect(app.facts is AgentSessionFactsReader)
+        #expect(app.locator is ClaudeSessionLocator)
+        #expect(tests.facts is NoAgentSessionFactsReader)
+        #expect(tests.locator is NoClaudeSessionLocator)
+        let process = AgentProcessIdentity(pid: 1, startedAt: Date(), kind: .claude)
+        #expect(await tests.locator.locate(process) == .notFound(foldersSearched: []))
+    }
+
+    /// CHATVIEW: the Settings override reaches the locator only as an absolute folder; nothing is set by default.
+    @Test func theConfigFolderOverrideIsAnAbsoluteFolderOrNothing() {
+        let store = InMemorySettingsStore(logger: LoggerFactory(subsystem: Self.subsystem).logger(for: .app))
+        #expect(AppEnvironment.claudeConfigFolderOverride(store) == nil)
+        store.set("/Volumes/Invented/claude-config", for: AppSettings.claudeConfigFolderOverride)
+        #expect(AppEnvironment.claudeConfigFolderOverride(store)?.lastPathComponent == "claude-config")
+        store.set("relative/claude-config", for: AppSettings.claudeConfigFolderOverride)
+        #expect(AppEnvironment.claudeConfigFolderOverride(store) == nil)
     }
 
     private static let subsystem = "MenuBarSessionsWiringTests"

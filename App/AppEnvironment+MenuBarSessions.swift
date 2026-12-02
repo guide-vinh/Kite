@@ -55,17 +55,19 @@ extension AppEnvironment {
         }
     }
 
-    /// The reader of the AI tools' own session files (FR-TERM-89): ProcessKit's, with the config folders taken at each
-    /// read from the resolved login-shell environment (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, else the home folder's
-    /// defaults). Under tests and renders it is the "none" reader, so no test reads the developer's own files.
-    static func agentSessionFactsReader(
-        isUnderTest: Bool, loader: ShellEnvironmentLoader, logger: Logger
-    ) -> any AgentSessionFactsReading {
+    /// The readers of the AI tools' own session files (FR-TERM-89, CHATVIEW): ProcessKit's facts reader, with the
+    /// config folders taken at each read from the resolved login-shell environment (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`,
+    /// else the home folder's defaults), and the Claude session locator it shares with the Chat view (Settings
+    /// override first, then the process's own `CLAUDE_CONFIG_DIR`). Under tests and renders both are the "none"
+    /// readers, so no test reads the developer's own files.
+    static func agentSessionReaders(
+        isUnderTest: Bool, loader: ShellEnvironmentLoader, store: any SettingsStore, logger: Logger
+    ) -> (facts: any AgentSessionFactsReading, locator: any ClaudeSessionLocating) {
         guard !isUnderTest else {
-            return NoAgentSessionFactsReader()
+            return (NoAgentSessionFactsReader(), NoClaudeSessionLocator())
         }
         let home = FileManager.default.homeDirectoryForCurrentUser
-        return AgentSessionFactsReader(configDirectories: { @MainActor in
+        let directories: @Sendable () async -> AgentConfigDirectories = { @MainActor in
             await loader.load()
             // `load()` returns once the environment is ready: `.loading` is not seen here (it would mean the defaults).
             let variables: [String: String] = switch loader.state {
@@ -73,8 +75,27 @@ extension AppEnvironment {
             case .loading: [:]
             }
             return AgentConfigDirectories(environment: variables, homeDirectory: home)
-        }, logger: logger)
+        }
+        let locator = ClaudeSessionLocator(
+            overrideFolder: { @MainActor in claudeConfigFolderOverride(store) },
+            loginShellFolder: { await directories().claude },
+            homeDirectory: home, logger: logger
+        )
+        let facts = AgentSessionFactsReader(configDirectories: directories, claudeLocator: locator, logger: logger)
+        return (facts, locator)
     }
+
+    /// The Settings override of Claude Code's config folder, when it is an absolute path.
+    static func claudeConfigFolderOverride(_ store: any SettingsStore) -> URL? {
+        guard let path = store.value(for: AppSettings.claudeConfigFolderOverride),
+              path.hasPrefix(absolutePathPrefix)
+        else {
+            return nil
+        }
+        return URL(filePath: path, directoryHint: .isDirectory)
+    }
+
+    private static let absolutePathPrefix = "/"
 
     private static func openKite(windows: ProjectWindowsModel, switcher: AppKitProjectWindowSwitcher) {
         NSApp.activate()

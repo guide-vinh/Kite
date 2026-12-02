@@ -257,4 +257,11 @@ enum AppSettings {
     )
     /// Whether Kite shows its AI sessions icon in the menu bar (Settings → General, step 51; on by default).
     static let menuBarShowsSessions = SettingsKey<Bool>(name: "menuBar.showsSessions", defaultValue: true)
+    /// Claude Code's config folder chosen by the user (the Chat view's Choose Folder…, CHATVIEW design §2), as an
+    /// absolute file path: tried first when a Claude Code tab's session files are looked for, before the process's own
+    /// `CLAUDE_CONFIG_DIR`, Kite's login-shell value and `~/.claude`. `nil` (the default): none chosen.
+    static let claudeConfigFolderOverride = SettingsKey<String?>(
+        name: "chat.claudeConfigFolderOverride",
+        defaultValue: nil
+    )
 }
