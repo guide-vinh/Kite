@@ -5,7 +5,7 @@ chân thẻ với key cap. ↑↓ chọn, ↩ chuyển sang dự án đang mở 
 tại đứng cuối mục đang mở, nên ⌃⌘P rồi ↩ quay về dự án trước. Thư mục mất vẫn hiện, chỉ bị xóa khi người dùng làm rõ.
 
 Labels: **[requirement]** = from the step-31 brief and the user's fixed decisions · **[design choice]** = this spec's
-decision. Source: render `docs/design/project-rail/05-quick-switcher-dark.png`, the rail spec (§1 "Quick switcher",
+decision. Source: the rail's quick switcher render (mockup removed; see the shipped app), the rail spec (§1 "Quick switcher",
 §4), the shipped `QuickOpenCard` family (Floating Glass spec §2 "Popups", §4 level 3, §5 radius 12). Where the render
 and the shipped card differ, the shipped card wins [requirement]. Every size below is a `ScalableLength` or a
 `FontToken` (ADR 0036); the exact names are in `tokens.md`.
