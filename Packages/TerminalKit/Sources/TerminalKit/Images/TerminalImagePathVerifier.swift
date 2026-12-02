@@ -31,7 +31,9 @@ final class TerminalImagePathVerifier {
             let folders = await TerminalImagePathResolver.Folders(
                 shellFolder: shellFolder(), projectRoot: projectRoot, home: home
             )
-            let resolution = await TerminalImagePathResolver.resolution(of: image, in: folders)
+            let resolution = await TerminalImagePathResolver.resolution(
+                of: image, in: folders, skipsAutomounts: true
+            )
             guard !Task.isCancelled, let self, checked == image, let resolution, resolution.fileExists else {
                 return
             }

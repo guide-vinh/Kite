@@ -31,15 +31,21 @@ enum TerminalImagePathResolver {
 
     /// `resolve(_:in:)` on the global concurrent executor, never on the caller's actor.
     @concurrent
-    static func resolution(of image: TerminalImagePath, in folders: Folders) async -> Resolution? {
-        resolve(image, in: folders)
+    static func resolution(
+        of image: TerminalImagePath,
+        in folders: Folders,
+        skipsAutomounts: Bool = false
+    ) async -> Resolution? {
+        resolve(image, in: folders, skipsAutomounts: skipsAutomounts)
     }
 
-    /// The resolution of `image`; blocking file system calls.
-    static func resolve(_ image: TerminalImagePath, in folders: Folders) -> Resolution? {
+    /// The resolution of `image`; blocking file system calls. `skipsAutomounts` (a hover or the printed-images scan,
+    /// not a click): a candidate in or linked into an automounted folder is not looked up (`TerminalAutomountGuard`).
+    static func resolve(_ image: TerminalImagePath, in folders: Folders, skipsAutomounts: Bool = false) -> Resolution? {
+        let automountRoots = skipsAutomounts ? TerminalAutomountGuard.roots() : nil
         for candidate in image.candidates {
             for path in absolutePaths(for: candidate.path, in: folders) {
-                if let file = existingImage(at: path) {
+                if let file = existingImage(at: path, avoiding: automountRoots) {
                     return Resolution(fileURL: file, fileExists: true, candidate: candidate)
                 }
             }
@@ -64,10 +70,17 @@ enum TerminalImagePathResolver {
     }
 
     /// The file at `path` with symlinks resolved, when it is an existing regular file and the path or the file has an
-    /// image extension.
-    static func existingImage(at path: String) -> URL? {
+    /// image extension; `nil` without a lookup when it is in or linked into one of `automountRoots`.
+    static func existingImage(at path: String, avoiding automountRoots: [String]? = nil) -> URL? {
         let printed = URL(filePath: path)
-        let resolved = printed.resolvingSymlinksInPath()
+        let resolved: URL
+        if let automountRoots {
+            guard let local = TerminalAutomountGuard.localPath(path, roots: automountRoots) else { return nil }
+            // Already free of symlinks; this only gives the same spelling as below (`/private/var` → `/var`).
+            resolved = URL(filePath: local).resolvingSymlinksInPath()
+        } else {
+            resolved = printed.resolvingSymlinksInPath()
+        }
         let extensions = TerminalImagePathDetector.imageExtensions
         guard extensions.contains(printed.pathExtension.lowercased())
             || extensions.contains(resolved.pathExtension.lowercased())

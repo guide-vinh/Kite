@@ -29,7 +29,7 @@ final class TerminalPathLinkVerifier {
         checkTask = Task { [weak self] in
             let folder = await shellFolder()
             let action = await TerminalPathLocationResolver.action(
-                for: location, shellFolder: folder, projectRoot: projectRoot
+                for: location, shellFolder: folder, projectRoot: projectRoot, skipsAutomounts: true
             )
             guard !Task.isCancelled, let self, checked == location, case .openInEditor = action else {
                 return
