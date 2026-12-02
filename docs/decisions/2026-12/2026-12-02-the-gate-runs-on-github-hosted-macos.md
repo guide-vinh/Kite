@@ -23,6 +23,11 @@
   image), now a `KiteTerminalSeams.reduceMotion` seam; the cacheDisplay pixel test pinned 2x on a 1x display; and
   unbounded Swift Testing parallelism let real-shell tests hit their 60 s limit behind ~1000 tests' main-actor work,
   now `make test` sets `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH` to `TEST_PARALLEL_WIDTH` (active CPU count).
+  A local proof under `taskpolicy -b` with Reduce Motion forced on (2026-12-02, HOSTEDGATE-2) found four more app
+  tests reading the machine's Reduce Motion through SwiftUI; `HostingWindowFactory` now hosts with
+  `_accessibilityReduceMotion = false` and the bell fixture sets `bellReduceMotion`. The app's tests take the width
+  too, but KiteTests is not parallelizable in the scheme, so they already ran one at a time. These test fixes land
+  on main first (branch `testfix2`); this branch only switches the runner.
   The PO stopped further hosted runs (private-repo minutes nearly used): `runs-on: xcode-27` lands now and gates run
   on hosted runners once the repo is public; until then the Supervisor gates on the self-hosted runner from a
   separate branch.
