@@ -184,7 +184,8 @@ public final class KiteTerminalSession: TerminalSession {
             ?? KiteSystemTerminalColors.renderColors(for: NSAppearance.currentDrawing())
         let view = TerminalGridView(
             engine: engine, fontName: configuration.fontName, fontSize: configuration.fontSize, colors: colors,
-            logger: logger, pasteboard: pasteboard, linkHandler: linkHandler, wakeScheduler: seams.wakeScheduler
+            logger: logger, reduceMotion: seams.reduceMotion, pasteboard: pasteboard, linkHandler: linkHandler,
+            wakeScheduler: seams.wakeScheduler
         )
         view.optionAsMeta = options.optionAsMeta.coreValue
         view.scrollsToBottomOnInput = options.scrollsToBottomOnInput
