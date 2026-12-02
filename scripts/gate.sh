@@ -1,5 +1,5 @@
 #!/bin/bash
-# The clean gate (PO 2026-11-21, the gate is build and test only; DECISIONS 2026-11-21), the same on this Mac and in
+# The clean gate (the gate is build and test only (PO decision, 2026-11-21); DECISIONS 2026-11-21), the same on this Mac and in
 # .github/workflows/gate.yml, which calls this script.
 #   BLOCKING (decides the exit status): `make generate build test` with the timing-budget tests skipped
 #     (KITE_SKIP_TIMING_BUDGET_TESTS), the per-log warning checks off (CHECK_WARNINGS=true) and the pin checks off
