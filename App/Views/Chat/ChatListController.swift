@@ -34,6 +34,7 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
             chat = newChat
             environment = newEnvironment
             seenSequence = chat.listSequence
+            labelList()
             reload()
         } else {
             apply(chat.journal.changes(since: seenSequence))
@@ -138,6 +139,12 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
         }
     }
 
+    /// The list's VoiceOver label in the view's language.
+    private func labelList() {
+        let locale = environment.locale
+        table.setAccessibilityLabel(ChatText.listLabel(bundle: LocalizedBundle.bundle(for: locale), locale: locale))
+    }
+
     private func rowView(_ item: ChatItem) -> AnyView {
         AnyView(environment.apply(to: ChatRowView(item: item, chat: chat, codeFont: environment.codeFont)))
     }
@@ -155,7 +162,7 @@ final class ChatListController: NSObject, NSTableViewDataSource, NSTableViewDele
         table.gridStyleMask = []
         table.dataSource = self
         table.delegate = self
-        table.setAccessibilityLabel(ChatText.listLabel())
+        labelList()
         scroll.documentView = table
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
