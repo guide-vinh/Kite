@@ -19,8 +19,8 @@ struct TerminalTabRenameClickTests {
         let window: NSWindow
     }
 
-    /// Two pills with short titles, each at its natural width (UX2-02).
-    private func strip() async -> Strip {
+    /// Two pills with short titles, each at its natural width (UX2-02). `standIn`: see `window(with:standIn:)`.
+    private func strip(standIn: NSView? = nil) async -> Strip {
         let fixture = TerminalTestFixture()
         fixture.sessionProvider.queued = [FakeTerminalSession(title: "zsh — a"), FakeTerminalSession(title: "zsh — b")]
         await fixture.loader.load()
@@ -32,10 +32,37 @@ struct TerminalTabRenameClickTests {
         let content = TerminalTabBarView(viewModel: terminal)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .environment(\.takesFirstClicks, false)
-        let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: Self.size)
+        let window = window(with: content, standIn: standIn)
         window.orderFront(nil)
         try? await Task.sleep(for: SnapshotRenderer.settleTime) // Only a pause; a cancelled sleep changes nothing.
         return Strip(terminal: terminal, window: window)
+    }
+
+    /// The strip's window. With a `standIn` (an AppKit view standing in for the terminal view), the strip is an
+    /// `NSHostingView` beside the stand-in in a plain content view: added to the hosting controller's view instead,
+    /// the stand-in makes SwiftUI log the fault "Adding '…' as a subview of NSHostingController.view is not
+    /// supported"; hosted inside the SwiftUI content, it keeps the rename field from getting the keyboard (measured).
+    private func window(with content: some View, standIn: NSView?) -> NSWindow {
+        guard let standIn else {
+            return SnapshotRenderer.window(with: content, appearance: .aqua, size: Self.size)
+        }
+        let window = KeyAppearanceWindow(
+            contentRect: NSRect(origin: .zero, size: Self.size),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none // As `HostingWindowFactory`: no open animation that never ends offscreen.
+        window.appearance = NSAppearance(named: .aqua)
+        let root = NSView(frame: NSRect(origin: .zero, size: Self.size))
+        let host = NSHostingView(rootView: content)
+        host.frame = root.bounds
+        host.autoresizingMask = [.width, .height]
+        root.addSubview(host)
+        root.addSubview(standIn)
+        window.contentView = root
+        return window
     }
 
     /// The centre of pill `index` in window coordinates (bottom-left origin): the pills are natural-width (UX2-02), so
@@ -122,13 +149,12 @@ struct TerminalTabRenameClickTests {
     /// A click elsewhere takes the keyboard from the field (here: an AppKit text view becomes first responder, as the
     /// terminal view does on a click in the terminal): the typed name is committed.
     @Test func losingTheKeyboardCommits() async throws {
-        let strip = await strip()
+        let terminalStandIn = NSTextView(frame: .zero)
+        let strip = await strip(standIn: terminalStandIn)
         let first = strip.terminal.tabs[0]
         try doubleClick(pill: 0, in: strip.window)
         let editor = try #require(await fieldEditor(in: strip.window), "the field has the keyboard")
         editor.insertText("logs", replacementRange: editor.selectedRange())
-        let terminalStandIn = NSTextView(frame: .zero)
-        strip.window.contentView?.addSubview(terminalStandIn)
         #expect(strip.window.makeFirstResponder(terminalStandIn))
         #expect(await Poll.until { strip.terminal.renamingTabID == nil }, "the focus loss closed the field")
         #expect(first.customName == "logs")

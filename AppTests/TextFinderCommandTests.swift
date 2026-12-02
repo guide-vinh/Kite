@@ -25,7 +25,7 @@ struct TextFinderCommandTests {
     @Test(arguments: [NSTextFinder.Action.nextMatch, .previousMatch, .setSearchString, .showFindInterface])
     func sendsTheActionTagToTheFirstResponder(action: NSTextFinder.Action) throws {
         let recorder = TextFinderActionRecorder(frame: NSRect(origin: .zero, size: HostedEditor.size))
-        let window = HostingWindowFactory.makeWindow(with: EmptyView(), size: HostedEditor.size)
+        let window = PlainWindowFactory.makeWindow(size: HostedEditor.size) // The recorder is an AppKit subview.
         defer { window.close() }
         try #require(window.contentView).addSubview(recorder)
         #expect(window.makeFirstResponder(recorder))
