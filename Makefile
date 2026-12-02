@@ -174,7 +174,7 @@ perf-terminal:
 		$(CHECK_WARNINGS) $(LOG_DIR)/perf-terminal-$$suite.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
 	@for suite in $(PERF_TERMINAL_SUITES); do \
-		grep -hE 'KITE-(TERM|RENDER)-PERF' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
+		grep -hE 'KITE-((TERM|RENDER)-PERF|AGENT) ' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
 	done
 
 # Opt-in long-running output soak (not part of `make test`, `make perf-terminal` or the gate; G10): four generated
@@ -252,6 +252,8 @@ perf-launch: build
 # build time (bundle id + BENCH_ID_SUFFIX; Bundle.main, so the logger subsystem and the preferences domain, follow it),
 # in its own derived data so it never replaces the Debug product or a Release build of the original id. Launched in
 # place: no copy, no re-signing. Same zero-warning gate as `make build`. `make clean` removes it (under BUILD_DIR).
+# Built without the hardened runtime: ad-hoc signed with it, dyld's library validation refuses the embedded
+# Sparkle.framework ("different Team IDs") and the bench app dies at launch. The shipped app is Developer ID signed.
 BENCH_ID_SUFFIX    := .bench
 BENCH_DERIVED_DATA := $(BUILD_DIR)/DerivedData-bench
 BENCH_PRODUCT      := $(BENCH_DERIVED_DATA)/Build/Products/Release/Kite.app
@@ -264,7 +266,7 @@ build-bench: verify-pins
 		-destination 'platform=macOS' -derivedDataPath $(BENCH_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-disableAutomaticPackageResolution -skipPackagePluginValidation \
-		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)" KITE_SPARKLE_FEED_URL=
+		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)" KITE_SPARKLE_FEED_URL= ENABLE_HARDENED_RUNTIME=NO
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-bench.log $(ALLOWED_WARNINGS)
 
 # Cold launch to first window of the bench variant (Release): 3 new processes, min/median/max, fails over the 1 s
