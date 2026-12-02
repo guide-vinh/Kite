@@ -1,0 +1,762 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "chat.apiError" : {
+      "comment" : "Title of a Chat row for an API error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API error"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi API"
+          }
+        }
+      }
+    },
+    "chat.cap.characters" : {
+      "comment" : "Under a tool result cut after many characters. %@: the number of characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First %@ characters shown"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiện %@ ký tự đầu"
+          }
+        }
+      }
+    },
+    "chat.cap.lines" : {
+      "comment" : "Under a tool input, result or diff cut after some lines. %lld: the number of lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First %lld lines shown"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiện %lld dòng đầu"
+          }
+        }
+      }
+    },
+    "chat.code.copy" : {
+      "comment" : "Help and VoiceOver label of the Copy button of a code block in Chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "chat.compacted" : {
+      "comment" : "Divider in Chat where Claude Code compacted the conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation compacted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã nén cuộc hội thoại"
+          }
+        }
+      }
+    },
+    "chat.content.unavailable" : {
+      "comment" : "Shown when a tool input or result can no longer be read from the transcript.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: the conversation's file changed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được: tệp của cuộc hội thoại đã thay đổi."
+          }
+        }
+      }
+    },
+    "chat.image.name" : {
+      "comment" : "Image viewer title of an image from a Chat row. %lld: its number in the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh %lld"
+          }
+        }
+      }
+    },
+    "chat.image.open" : {
+      "comment" : "Help of a Chat image thumbnail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Image Viewer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở trong trình xem ảnh"
+          }
+        }
+      }
+    },
+    "chat.image.unavailable" : {
+      "comment" : "Help of a Chat image that cannot be shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image not available"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không hiển thị được ảnh"
+          }
+        }
+      }
+    },
+    "chat.list.label" : {
+      "comment" : "VoiceOver label of the Chat list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        }
+      }
+    },
+    "chat.loading" : {
+      "comment" : "While a tool input or result is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải…"
+          }
+        }
+      }
+    },
+    "chat.newMessages" : {
+      "comment" : "Pill over the Chat list when new messages arrived below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Messages"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin nhắn mới"
+          }
+        }
+      }
+    },
+    "chat.note.interrupted" : {
+      "comment" : "Chat note where the user interrupted the agent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrupted by you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã dừng"
+          }
+        }
+      }
+    },
+    "chat.note.worked" : {
+      "comment" : "Chat note with a turn's duration. %@: the duration, e.g. 1m 12s.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worked for %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã làm trong %@"
+          }
+        }
+      }
+    },
+    "chat.notice.fileRemoved" : {
+      "comment" : "Notice above the Chat list when the transcript file disappeared.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation's file was removed (Claude Code deletes sessions older than its cleanupPeriodDays setting). The messages above were read before."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp của cuộc hội thoại này đã bị xoá (Claude Code xoá các phiên cũ hơn thiết lập cleanupPeriodDays). Các tin nhắn bên trên đã được đọc từ trước."
+          }
+        }
+      }
+    },
+    "chat.notice.loadingEarlier" : {
+      "comment" : "Notice above the Chat list while the rest of a long transcript is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading earlier messages…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải các tin nhắn trước…"
+          }
+        }
+      }
+    },
+    "chat.notice.truncated" : {
+      "comment" : "Notice above the Chat list for a very large transcript. %@: a size, e.g. 64 MB.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing the last %@ of this conversation"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiện %@ cuối của cuộc hội thoại"
+          }
+        }
+      }
+    },
+    "chat.prompt.cut" : {
+      "comment" : "Under a very long prompt cut in its Chat bubble.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest of this prompt is in the terminal."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần còn lại của lời nhắn này nằm trong terminal."
+          }
+        }
+      }
+    },
+    "chat.state.chooseFolder" : {
+      "comment" : "Button of the Chat state when the session files were not found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn thư mục…"
+          }
+        }
+      }
+    },
+    "chat.state.empty" : {
+      "comment" : "Chat state of a session without messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No messages yet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có tin nhắn."
+          }
+        }
+      }
+    },
+    "chat.state.failed.title" : {
+      "comment" : "Title of the Chat state when the transcript cannot be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn't read this conversation."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không đọc được cuộc hội thoại này."
+          }
+        }
+      }
+    },
+    "chat.state.locating" : {
+      "comment" : "Chat state while Kite looks for the session files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for this session…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tìm phiên này…"
+          }
+        }
+      }
+    },
+    "chat.state.missing.message" : {
+      "comment" : "Message of the Chat state when the transcript file is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code deletes sessions older than its cleanupPeriodDays setting. With cleanupPeriodDays set to 0, or with --no-session-persistence, it saves no conversation at all."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code xoá các phiên cũ hơn thiết lập cleanupPeriodDays. Khi cleanupPeriodDays bằng 0, hoặc khi chạy với --no-session-persistence, nó không lưu cuộc hội thoại nào."
+          }
+        }
+      }
+    },
+    "chat.state.missing.title" : {
+      "comment" : "Title of the Chat state when the transcript file is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation's file isn't there."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có tệp của cuộc hội thoại này."
+          }
+        }
+      }
+    },
+    "chat.state.notAgent.message" : {
+      "comment" : "Message of the Chat state for a tab without Claude Code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat works with Claude Code running in this tab."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat dùng được khi Claude Code đang chạy trong tab này."
+          }
+        }
+      }
+    },
+    "chat.state.notAgent.title" : {
+      "comment" : "Title of the Chat state for a tab without Claude Code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Claude Code session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có phiên Claude Code"
+          }
+        }
+      }
+    },
+    "chat.state.notFound.folders" : {
+      "comment" : "Caption above the folders Kite looked in for the session files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders looked in:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thư mục đã tìm:"
+          }
+        }
+      }
+    },
+    "chat.state.notFound.title" : {
+      "comment" : "Title of the Chat state when the session files were not found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn't find this session's files."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm thấy các tệp của phiên này."
+          }
+        }
+      }
+    },
+    "chat.state.showInTerminal" : {
+      "comment" : "Button of Chat states that goes back to the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trong Terminal"
+          }
+        }
+      }
+    },
+    "chat.thought" : {
+      "comment" : "Chat row for the agent's thinking (its text is not shown).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thought"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã suy nghĩ"
+          }
+        }
+      }
+    },
+    "chat.thought.characters" : {
+      "comment" : "Chat row for the agent's thinking. %@: its length in characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thought · %@ characters"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã suy nghĩ · %@ ký tự"
+          }
+        }
+      }
+    },
+    "chat.tool.error" : {
+      "comment" : "Status of a Chat tool row whose tool failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi"
+          }
+        }
+      }
+    },
+    "chat.tool.image" : {
+      "comment" : "Status of a Chat tool row whose result is one image. %@: its size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "image · %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ảnh · %@"
+          }
+        }
+      }
+    },
+    "chat.tool.images" : {
+      "comment" : "Status of a Chat tool row whose result has images. %lld: how many; %@: their size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld images · %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ảnh · %2$@"
+          }
+        }
+      }
+    },
+    "chat.tool.input" : {
+      "comment" : "Caption of an expanded Chat tool row's input.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu vào"
+          }
+        }
+      }
+    },
+    "chat.tool.interrupted" : {
+      "comment" : "Status of a Chat tool row the user interrupted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrupted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dừng"
+          }
+        }
+      }
+    },
+    "chat.tool.result" : {
+      "comment" : "Caption of an expanded Chat tool row's result.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết quả"
+          }
+        }
+      }
+    },
+    "chat.tool.running" : {
+      "comment" : "Status of a Chat tool row without a result yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chạy…"
+          }
+        }
+      }
+    },
+    "chat.tool.showAll" : {
+      "comment" : "Button under a Chat tool result's first lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tất cả"
+          }
+        }
+      }
+    },
+    "chat.unsupported" : {
+      "comment" : "Chat row for a transcript item Kite does not know. %@: the item's type.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite can't show this item yet (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite chưa hiển thị được mục này (%@)"
+          }
+        }
+      }
+    },
+    "chat.working" : {
+      "comment" : "Footer of Chat while the agent works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang làm"
+          }
+        }
+      }
+    },
+    "chat.working.tool" : {
+      "comment" : "Footer of Chat while the agent runs a tool. %@: the tool's name, e.g. Bash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working · %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang làm · %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

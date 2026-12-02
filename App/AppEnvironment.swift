@@ -82,6 +82,8 @@ final class AppEnvironment {
     let menuBar: MenuBarStatusItemController
     /// Finds a Claude Code tab's session files (CHATVIEW, `+MenuBarSessions`); the facts reader shares it.
     let claudeSessionLocator: any ClaudeSessionLocating
+    /// Makes a tab's Chat view model when its Chat opens (CHATVIEW, `+Chat`).
+    let chatViews: ChatViewModelFactory
     /// The sessions board's view model and "Next session that needs you" (G3, `+SessionsBoard`).
     let sessionsBoard: SessionsBoardViewModel
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
@@ -224,6 +226,9 @@ final class AppEnvironment {
             isUnderTest: isUnderTest, loader: loader, store: store, logger: loggerFactory.logger(for: .processKit)
         )
         claudeSessionLocator = agentSessions.locator
+        chatViews = Self.chatViews(
+            locator: agentSessions.locator, readerLogger: loggerFactory.logger(for: .processKit), logger: logger
+        )
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
             factsReader: agentSessions.facts,
