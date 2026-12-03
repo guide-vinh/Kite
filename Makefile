@@ -451,7 +451,7 @@ render-diff:
 test-render-scripts:
 	scripts/test-render-scripts.sh
 
-# Remote gate on the self-hosted runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
+# Remote gate on a GitHub-hosted macOS runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
 # with stub git/gh (name validation, push, picking the run the push created, watch retries, conclusions, download,
 # cleanup; shellcheck when installed). Part of `make test`.
 .PHONY: test-ci-scripts
