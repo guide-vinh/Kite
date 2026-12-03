@@ -17,6 +17,9 @@ extension Layout {
     static let chatInPlaceFooterHeight: ScalableLength = 26
     static let chatInPlaceFooterPadding: ScalableLength = 12
     static let chatInPlaceFooterSpacing: ScalableLength = 6
+    /// A's room between the line under the tab bar and the list (LIVE018: the list started flush under the tab bar),
+    /// as B's header padding.
+    static let chatInPlaceTopInset: ScalableLength = 8
     /// The tab bar's Chat toggle (B): one icon button; A's control: two segments with a symbol and a title each.
     static let chatToggleSegmentPadding: ScalableLength = 8
     static let chatToggleSegmentSpacing: ScalableLength = 4

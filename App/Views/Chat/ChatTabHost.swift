@@ -3,7 +3,8 @@ import SwiftUI
 
 /// One terminal tab's area with its Chat (CHATVIEW, design §9), placed by `ChatPanePlacement`: closed, the terminal
 /// alone; beside the terminal (B), the pane on the trailing side with the terminal narrowed beside it, or covering the
-/// whole area when maximized or too narrow; in place of the terminal (A), Chat with its footer over the whole area.
+/// whole area when maximized or too narrow; in place of the terminal (A), Chat between a line under the tab bar and
+/// its footer over the whole area.
 /// The terminal stays in the view hierarchy throughout (its session and view are never recreated).
 ///
 /// Keyboard: opening or closing the pane beside the terminal leaves the keyboard where it is. When Chat comes to cover
@@ -70,7 +71,11 @@ struct ChatTabHost<Terminal: View>: View {
             .background(palette.contentBackground)
         } else {
             VStack(spacing: 0) {
+                Rectangle() // As B's line under its header: the list does not start flush under the tab bar.
+                    .fill(palette.separator)
+                    .frame(height: Layout.chatPaneDivider)
                 view
+                    .padding(.top, scale.length(Layout.chatInPlaceTopInset))
                 Rectangle()
                     .fill(palette.separator)
                     .frame(height: Layout.chatPaneDivider)
