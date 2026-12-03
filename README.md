@@ -66,12 +66,14 @@ ones that need you first. Click one to go to its tab.
 - **Many projects, one app.** The project rail keeps your open projects at hand, each with its own app icon or
   its initials; ⌃⌘P switches between them.
 
+![The Coordinator hands tasks to each project's Supervisor; Supervisors report back](docs/images/coordinator-flow.png)
+
 Kite also has a file tree and a light editor, kept for reading and quick fixes. Kite speaks English and
 Vietnamese.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-vietnamese-dark.png">
-  <img alt="Kite's Shell settings in Vietnamese" src="docs/images/settings-vietnamese-light.png" width="680">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-shell-dark.png">
+  <img alt="Kite's Shell settings" src="docs/images/settings-shell-light.png" width="680">
 </picture>
 
 ## Download
