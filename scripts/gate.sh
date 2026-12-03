@@ -8,8 +8,8 @@
 #   REPORT (always run afterwards, never change the exit status):
 #     timing-budget   the tagged tests (scripts/check-timing-budget-tags.sh), run once; a failing one is rerun alone
 #                     once, and both results are reported;
-#     rendering       the suites with rendering tests (scripts/check-rendering-tags.sh), run once with the timing-budget
-#                     tests skipped; passed and failed test counts, the failed tests named;
+#     rendering       opt-in (KITE_GATE_RENDERING_REPORT=1; otherwise the line says skipped): the suites with rendering
+#                     tests, run once by scripts/run-rendering-tests.sh; passed and failed counts, the failed tests named;
 #     lint            make lint;
 #     verify-pins     make verify-pins;
 #     check-warnings  scripts/check-warnings.sh on the blocking output.
@@ -61,72 +61,19 @@ blocking() {
     return "$status"
 }
 
-# Prints "<path> <suite>" for every test file with the rendering tag: the suite the tag sits on, or the suite of the
-# first tagged test.
-rendering_suites() {
-    grep -rlF --include='*.swift' '.tags(.rendering)' Packages/*/Tests AppTests | grep -v '/RenderingTest\.swift$' \
-        | LC_ALL=C sort | while IFS= read -r file; do
-            awk -v file="$file" '
-                match($0, /^(final )?(struct|class|enum) [A-Za-z0-9_]+/) {
-                    split(substr($0, RSTART, RLENGTH), words, " "); type = words[length(words)]
-                    if (pending) { print file " " type; exit }
-                }
-                /^@Suite\(.*\.tags\(\.rendering\)/ { pending = 1 }
-                index($0, ".tags(.rendering)") && !/^@Suite/ && type != "" { print file " " type; exit }
-            ' "$file"
-        done
-}
-
-# Runs the given suites ("<path> <suite>" lines on stdin) once into <log>, the timing-budget tests skipped.
-run_rendering() { # <log>
-    local log=$1 path suite pkg filters only=() package_suites=""
-    while read -r path suite; do
-        case $path in
-            AppTests/*) only+=("-only-testing:KiteTests/$suite") ;;
-            Packages/*)
-                pkg=${path#Packages/}
-                package_suites+="${pkg%%/*} $suite"$'\n'
-                ;;
-        esac
-    done
-    : > "$log"
-    export KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1
-    # shellcheck disable=SC2013 # package and suite names have no spaces
-    for pkg in $(cut -d' ' -f1 <<< "$package_suites" | LC_ALL=C sort -u); do
-        filters=()
-        # shellcheck disable=SC2013
-        for suite in $(awk -v pkg="$pkg" '$1 == pkg { print $2 }' <<< "$package_suites"); do
-            filters+=(--filter "\\.$suite/")
-        done
-        swift test --package-path "Packages/$pkg" --only-use-versions-from-resolved-file "${filters[@]}" \
-            >> "$log" 2>&1 < /dev/null
-    done
-    if [ "${#only[@]}" -gt 0 ]; then
-        # The same flags as `make test` (Makefile XCODEBUILD), without building again.
-        xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
-            -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
-            -disableAutomaticPackageResolution -skipPackagePluginValidation test-without-building "${only[@]}" \
-            >> "$log" 2>&1 < /dev/null
-    fi
-    unset KITE_SKIP_TIMING_BUDGET_TESTS TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS
-}
-
+# Report-only and opt-in: runs only when KITE_GATE_RENDERING_REPORT=1 (it took ~820 s, as long as the blocking step's
+# gain); otherwise `make test-rendering` runs the same tests on demand.
 rendering_report() {
-    section "REPORT rendering tests (never blocking)"
-    local suites count passed failed names start=$SECONDS
-    suites=$(rendering_suites)
-    count=$(grep -c . <<< "$suites")
-    run_rendering "$logs/rendering.log" <<< "$suites"
-    cat "$logs/rendering.log"
-    passed=$(grep -cE 'Test [^ ]+\(.*\) passed after' "$logs/rendering.log")
-    failed=$(grep -cE 'Test [^ ]+\(.*\) failed after' "$logs/rendering.log")
-    names=$(grep -oE 'Test [^ ]+\(.*\) failed after' "$logs/rendering.log" | sed -E 's/^Test ([^ ]+\().*/\1)/' \
-        | LC_ALL=C sort -u | head -10 | tr '\n' ' ')
-    if [ "$failed" -eq 0 ] && [ "$passed" -gt 0 ]; then
-        record REPORT rendering 0 "$passed passed, 0 failed in $count suites; $((SECONDS - start)) s"
-    else
-        record REPORT rendering 1 "$passed passed, $failed failed in $count suites${names:+: $names}; $((SECONDS - start)) s"
+    if [ "${KITE_GATE_RENDERING_REPORT:-0}" != 1 ]; then
+        record REPORT rendering - "skipped (opt-in: KITE_GATE_RENDERING_REPORT=1, or make test-rendering)"
+        return
     fi
+    section "REPORT rendering tests (never blocking)"
+    local result status
+    result=$(scripts/run-rendering-tests.sh --without-building "$logs/rendering.log" | tail -1)
+    status=$?
+    cat "$logs/rendering.log"
+    record REPORT rendering "$status" "${result#rendering: }"
 }
 
 # Runs the given tests ("<path> <function>" lines on stdin) once into <log>.

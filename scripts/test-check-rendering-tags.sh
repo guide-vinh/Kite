@@ -2,6 +2,7 @@
 # Self-test of scripts/check-rendering-tags.sh (`make test-ci-scripts`, part of `make test`): the guard passes on the
 # repository and fails on fake trees that break it (an untagged capture, a tag without its condition, a stale
 # exemption); a tagged suite, a tagged test and an exempt file pass; a helper file without tests is not scanned.
+# scripts/run-rendering-tests.sh exits 2 on bad usage.
 # Runs shellcheck on the scripts when it is installed.
 # Exit status: 0 if every case passes, 1 otherwise.
 set -u
@@ -42,8 +43,13 @@ rendering_case "a stale exemption fails" 1 "@Test func a() {}" "AppTests/ATests.
 rendering_case "a helper file without tests is not scanned" 0 "enum Probe { static let p = PixelProbe.self }" ""
 rendering_case "a test without a pixel helper needs no tag" 0 "@Test func a() { #expect(1 + 1 == 2) }" ""
 
+runner="$script_dir/run-rendering-tests.sh"
+"$runner" > /dev/null 2>&1
+status=$?
+if [ "$status" -eq 2 ]; then pass "the runner without a log exits 2"; else fail "runner usage" "exit $status"; fi
+
 if command -v shellcheck > /dev/null 2>&1; then
-    if shellcheck "$check" "${BASH_SOURCE[0]}"; then pass "shellcheck"; else fail "shellcheck"; fi
+    if shellcheck "$check" "$runner" "${BASH_SOURCE[0]}"; then pass "shellcheck"; else fail "shellcheck"; fi
 else
     echo "SKIP shellcheck (not installed)"
 fi
