@@ -66,6 +66,8 @@ ones that need you first. Click one to go to its tab.
 - **Many projects, one app.** The project rail keeps your open projects at hand, each with its own app icon or
   its initials; ⌃⌘P switches between them.
 
+![The Coordinator hands tasks to each project's Supervisor; Supervisors report back](docs/images/coordinator-flow.png)
+
 Kite also has a file tree and a light editor, kept for reading and quick fixes. Kite speaks English and
 Vietnamese.
 
