@@ -18,6 +18,10 @@ struct ProjectWindowHooksTests {
         let id = fixture.window([harbor, meadow])
         let background = try #require(fixture.workspace(harbor))
         let active = try #require(fixture.workspace(meadow))
+        // Reduce Motion changes how a bell shows; the machine's setting must not decide these tests (CLAUDE.md §8).
+        for workspace in [background, active] {
+            workspace.terminal.bellReduceMotion = { false }
+        }
         await fixture.startTerminal(harbor)
         await fixture.startTerminal(meadow)
         fixture.hooks(id).applyVisibility()

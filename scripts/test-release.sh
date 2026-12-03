@@ -1,10 +1,13 @@
 #!/bin/bash
 # Self-test of scripts/release.sh (`make test-dist-scripts`, part of `make test`; no build, no network, no keychain):
 # release.sh on a temporary git repo whose dist script is a stub (KITE_RELEASE_DIST) that logs its arguments and
-# writes the version and the next build number into project.yml, as the real dist.sh does after a release.
+# writes the version and the next build number into project.yml, as the real dist.sh does; for a new release it also
+# commits project.yml itself (the real dist.sh tags that commit), so release.sh must not commit again.
 # Cases: the suggestion (first release, next patch), Enter accepts it, a bad version re-prompts and ends with
 # status 2, a lower version is refused, a dirty tree is refused (docs/design/ may be dirty), answering N publishes
-# nothing, the online latest tag (stub KITE_RELEASE_LS_REMOTE), the offline fallback, project.yml behind, y runs dist and commits project.yml only, --dry-run passes through and does not commit.
+# nothing, the online latest tag (stub KITE_RELEASE_LS_REMOTE), the offline fallback, project.yml behind, y runs dist and commits project.yml only, --dry-run passes through and does not commit; the
+# local releases feed (build/dist/feed) next to the legacy clone; the bridge release (KITE_LEGACY_RELEASES_REPO set:
+# its tags count, the offline fallback, the confirmation names it; unset: not read).
 # Republish (the version equals the latest release): it asks (default No; n and Enter run nothing), y runs dist with
 # --republish and commits "(build <n>, republish)", the dry run passes both flags, a build not greater than the local
 # feed's is refused, a lower version than the latest release is refused.
@@ -58,6 +61,8 @@ echo "\$*" >> "$work/calls"
 build=\$(python3 -I "$script_dir/build-number.py" next "$root/project.yml") || exit 1
 python3 -I "$script_dir/build-number.py" write "$root/project.yml" "\$build" || exit 1
 python3 -I "$script_dir/dist-tool.py" write-marketing-version "$root/project.yml" "\$2" || exit 1
+[ "\${3:-}" = --republish ] && exit 0
+git -C "$root" commit --quiet -m "chore(release): Kite \$2 (build \$build)" -- project.yml
 EOF
 chmod +x "$work/dist-stub"
 
@@ -78,18 +83,21 @@ new_repo() {
     git -C "$root" init --quiet && git -C "$root" add project.yml docs .gitignore && git -C "$root" commit --quiet -m init
 }
 
-# feed <version>[/<build>]...: a local clone of the releases repo whose appcast lists these versions (and builds).
-feed() {
-    local entry version build
-    mkdir -p "$root/build/dist/Kite-releases"
+# feed_in <folder> <version>[/<build>]...: a local appcast in build/dist/<folder> listing these versions (and builds).
+feed_in() {
+    local entry version build folder="$root/build/dist/$1"
+    shift
+    mkdir -p "$folder"
     { echo '<rss><channel>'
       for entry in "$@"; do
           version=${entry%%/*} build=""
           [ "$entry" = "$version" ] || build="<sparkle:version>${entry#*/}</sparkle:version>"
           echo "<item>$build<sparkle:shortVersionString>$version</sparkle:shortVersionString></item>"
       done
-      echo '</channel></rss>'; } > "$root/build/dist/Kite-releases/appcast.xml"
+      echo '</channel></rss>'; } > "$folder/appcast.xml"
 }
+feed() { feed_in Kite-releases "$@"; } # the legacy clone's feed
+main_feed() { feed_in feed "$@"; }    # the feed dist.sh downloaded from the releases repo's latest release
 
 # readonly TTY_RUN: runs argv[1:] with stdout and stderr on a pseudo-terminal and stdin from this process (the piped
 # answers), copying everything the terminal shows to stdout; exits with the command's status.
@@ -114,7 +122,7 @@ run() {
     shift
     local tty=()
     [ -n "${TTY:-}" ] && tty=(env TERM="$TTY_TERM" python3 -I -c "$TTY_RUN")
-    printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="$work/dist.conf" KITE_RELEASE_DIST="$work/dist-stub" \
+    printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="${TEST_CONF:-$work/dist.conf}" KITE_RELEASE_DIST="$work/dist-stub" \
         KITE_RELEASE_LS_REMOTE="${LS_STUB:-$work/ls-fail}" \
         ${tty[@]+"${tty[@]}"} "$release" "$@" > "$work/out" 2>&1
     status=$?
@@ -139,6 +147,8 @@ run '\ny\n'
 expect_status 0 "$status" "Enter accepts the suggestion and y publishes"
 check "dist ran with the suggested version" grep -qx 'dist 0.1.1' "$work/calls"
 check "project.yml was committed" test "$(head_subject)" = 'chore(release): Kite 0.1.1 (build 3)'
+check "release.sh adds no second commit after dist.sh's release commit" test "$(commit_count)" -eq 2
+check "the tree is clean after the release" test -z "$(git -C "$root" status --porcelain)"
 out_has 'releases/tag/v0.1.1' && pass "the release URL is printed" || fail "the release URL is printed"
 out_has 'git push' && pass "the push reminder is printed" || fail "the push reminder is printed"
 check "only project.yml is in the commit" test "$(git -C "$root" show --name-only --format= HEAD)" = project.yml
@@ -261,7 +271,7 @@ check "a refused republish runs no dist" no_dist_call
 
 new_repo 0.1.2 3
 LS_STUB="$work/ls-tags" run '0.1.2\nn\n'
-check "republish without a local feed item says dist checks the fetched feed" out_has 'has no item of 0.1.2'
+check "republish without a local feed item says dist checks the fetched feed" out_has 'local feeds have no item of 0.1.2'
 check "republish without a local item still asks" out_has 'Republish v0.1.2 (build unknown) as build 4? [y/N]'
 check "that n runs no dist" no_dist_call
 
@@ -272,6 +282,42 @@ check "--dry-run is passed to dist" grep -qx 'dist 0.1.0 --dry-run' "$work/calls
 check "--dry-run commits nothing" test "$(commit_count)" -eq 1
 check "--dry-run leaves project.yml" git -C "$root" diff --quiet
 out_has '(dry run)' && pass "the summary says dry run" || fail "the summary says dry run"
+
+# The local feed of the releases repo counts too, and its build wins over the legacy feed's for a republish.
+new_repo 0.1.0 2; main_feed 0.2.0
+run '\nn\n'
+check "the local releases feed suggests its next patch" out_has 'Version [0.2.1]:'
+new_repo 0.1.1 4; main_feed 0.1.0/2 0.1.1/5; feed 0.1.0/2 0.1.1/3
+run '0.1.1\ny\ny\n'
+expect_status 1 "$status" "republish reads the build of the releases feed before the legacy feed"
+check "that refusal names build 5" out_has 'released as build 5'
+
+# Bridge release: the legacy repo is set. Its tags count (the releases repo has none yet), the confirmation names it.
+printf '%s\n' KITE_TEAM_ID=AAAAAAAAAA KITE_RELEASES_REPO=example-owner/example-app KITE_RELEASES_BRANCH=main \
+    KITE_LEGACY_RELEASES_REPO=example-owner/example-releases KITE_LEGACY_RELEASES_BRANCH=main > "$work/bridge.conf"
+# shellcheck disable=SC2016  # stub bodies are single-quoted on purpose
+printf '#!/bin/bash\ncase "$1" in *example-releases*) printf "a\\trefs/tags/v0.1.6\\n" ;; esac\nexit 0\n' \
+    > "$work/ls-legacy"
+# shellcheck disable=SC2016  # stub bodies are single-quoted on purpose
+printf '#!/bin/bash\ncase "$1" in *example-releases*) exit 128 ;; esac\nexit 0\n' > "$work/ls-legacy-fail"
+chmod +x "$work/ls-legacy" "$work/ls-legacy-fail"
+new_repo 0.1.6 9
+TEST_CONF="$work/bridge.conf" LS_STUB="$work/ls-legacy" run '\ny\n' --dry-run
+expect_status 0 "$status" "bridge: the dry run succeeds"
+check "bridge: the legacy repo's latest tag counts" \
+    out_has 'Latest release (example-owner/example-app, example-owner/example-releases): 0.1.6'
+check "bridge: the next patch of the legacy release is suggested" out_has 'Version [0.1.7]:'
+check "bridge: the confirmation names the legacy repo" out_has 'Legacy repo:   example-owner/example-releases'
+check "bridge: dist runs with the version" grep -qx 'dist 0.1.7 --dry-run' "$work/calls"
+new_repo 0.1.6 9; feed 0.1.5 0.1.6
+TEST_CONF="$work/bridge.conf" LS_STUB="$work/ls-legacy-fail" run '\nn\n'
+check "bridge: an unreachable legacy repo falls back to the local feeds" \
+    out_has 'could not reach example-owner/example-app or example-owner/example-releases; using the local copy'
+check "bridge: the fallback suggests the next patch" out_has 'Version [0.1.7]:'
+new_repo 0.1.6 9
+LS_STUB="$work/ls-legacy" run '\nn\n'
+check "without the legacy repo only the releases repo is named" out_has 'Latest release (example-owner/example-releases): 0.1.6'
+check "without the legacy repo no legacy line is shown" out_lacks 'Legacy repo:'
 
 # shellcheck disable=SC2329  # predicates are invoked through check()
 out_plain() { ! grep -q $'[\033\a]' "$work/out"; }

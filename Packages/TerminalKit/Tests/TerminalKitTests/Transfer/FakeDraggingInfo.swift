@@ -91,4 +91,10 @@ enum TransferPasteboard {
         }
         pasteboard.writeObjects([item])
     }
+
+    /// Plain text only, as a copy from an editor or a web page puts it.
+    static func write(text: String, to pasteboard: NSPasteboard) {
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+    }
 }

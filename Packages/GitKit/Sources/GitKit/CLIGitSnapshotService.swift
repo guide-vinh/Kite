@@ -7,8 +7,9 @@ import os
 /// `GIT_INDEX_FILE`, and `git write-tree` writes the tree. The folder is removed afterwards on every path.
 ///
 /// Nothing else is written: no ref, commit, stash or `update-ref`, and the user's index and worktree are only read.
-/// The blobs and trees are unreferenced loose objects, which git's normal gc prunes. `git add` applies the
-/// repository's clean filters (e.g. Git LFS), the same as the existing worktree diff does; Kite adds no filter config.
+/// The blobs and trees are unreferenced loose objects, which git's normal gc prunes. `git add` applies only the clean
+/// filters of the user's global and system config (e.g. Git LFS); the repository's own are switched off
+/// (`RepositoryFilterGuard`), so a snapshot never runs a command the folder configures.
 public struct CLIGitSnapshotService: GitSnapshotting {
     static let indexVariable = "GIT_INDEX_FILE"
     static let revParseSubcommand = "rev-parse"
@@ -79,7 +80,8 @@ public struct CLIGitSnapshotService: GitSnapshotting {
         if FileManager.default.fileExists(atPath: userIndex.path) {
             try folder.seed(from: userIndex)
         }
-        let environment = [Self.indexVariable: folder.indexFile.path]
+        let filterOverrides = try await RepositoryFilterGuard(commands: commands).environment(for: root)
+        let environment = filterOverrides.merging([Self.indexVariable: folder.indexFile.path]) { _, index in index }
         try await add(Self.addTrackedArguments, standardInput: nil, in: root, environment: environment)
         let selection = try await addUntracked(in: root, environment: environment)
         let tree = try await writeTree(in: root, environment: environment)

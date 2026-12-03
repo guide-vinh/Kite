@@ -61,11 +61,17 @@ final class CheckContext {
         return identity.isCopy(bundleID: app.bundleIdentifier) && !app.isTerminated
     }
 
-    /// Screenshot of the copy's window (no focus needed) as the current check's next PNG.
+    /// Screenshot of the copy's window as the current check's next PNG, only while the copy is frontmost and the
+    /// window on screen (`CaptureGuard`; a skip is logged and noted, nothing else is captured).
     /// With `windowTitle`, that window of the copy when its title is readable, else the largest.
     func screenshot(windowTitle: String? = nil) async -> ScreenshotResult {
         let url = evidence.nextScreenshotURL(checkID: currentCheckID)
-        return await WindowScreenshotter(pid: pid, tools: tools).capture(to: url, windowTitle: windowTitle)
+        let screenshotter = WindowScreenshotter(pid: pid, identity: identity, tools: tools)
+        let shot = await screenshotter.capture(to: url, windowTitle: windowTitle)
+        if let note = shot.note, note.hasPrefix(CaptureGuard.skippedPrefix) {
+            log(note)
+        }
+        return shot
     }
 
     /// Memory and CPU of the copy (no focus needed).

@@ -36,7 +36,7 @@ struct KiteSessionStartTests {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let failure = PTYError.callFailed(call: "posix_spawn", code: ENOENT)
-        var seams = KiteTerminalSeams()
+        var seams = KiteTerminalSeams.machineIndependent
         seams.launcher = { _, _, master throws(PTYError) in
             master.close()
             throw failure
@@ -66,7 +66,7 @@ struct KiteSessionStartTests {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let gate = KiteSpawnGate()
-        var seams = KiteTerminalSeams()
+        var seams = KiteTerminalSeams.machineIndependent
         seams.launcher = gate.launcher
         let session = try KiteSessionTestSupport.shellSession(in: directory, seams: seams)
         let recorder = KiteExitRecorder()

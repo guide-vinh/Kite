@@ -98,6 +98,10 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             let prefix = Self.copySimplePrefix(of: cells, into: buffer)
             let copied = UnsafeBufferPointer(rebasing: buffer[0 ..< prefix.count])
             guard prefix.count == count else {
+                if let packed = Self.packedCells(cells, scalars: buffer, simplePrefix: prefix, styles: styles) {
+                    data = packed.data
+                    return packed.hasStyleOrLink
+                }
                 return storeCells(
                     cells, of: row, styles: styles, simplePrefix: copied, prefixHasStyleOrLink: prefix.hasStyleOrLink
                 )
@@ -113,9 +117,10 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         }
     }
 
-    /// Stores a line that is not simple: its cells from the first one that is not narrow with one scalar on, after
-    /// the `simplePrefix` scalars of the cells before it. Returns whether any cell has a style or a link, like
-    /// `store`; style runs are looked for only then (G10a: most restored lines have neither).
+    /// Stores a line that is not simple and has a cluster cell (`packedCells` stores the others): its cells from the
+    /// first one that is not narrow with one scalar on, after the `simplePrefix` scalars of the cells before it.
+    /// Returns whether any cell has a style or a link, like `store`; style runs are looked for only then (G10a: most
+    /// restored lines have neither).
     private mutating func storeCells(
         _ cells: UnsafeBufferPointer<TerminalCell>,
         of row: TerminalRow,
@@ -174,11 +179,16 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         var linkIDs = TerminalCell.noLinkID
         var valueBits: UInt32 = 0
         var column = 0
-        while column < limit, case .narrow = cells[column].width, let scalar = cells[column].scalar {
+        while column < limit {
+            // One subscript per cell: each is a call in debug builds.
+            let cell = cells[column]
+            guard case .narrow = cell.width, let scalar = cell.scalar else {
+                break
+            }
             buffer.initializeElement(at: column, to: scalar)
             valueBits |= scalar.value
-            styleIDs |= cells[column].styleID
-            linkIDs |= cells[column].linkID
+            styleIDs |= cell.styleID
+            linkIDs |= cell.linkID
             column += 1
         }
         return (column, styleIDs != TerminalCell.defaultStyleID || linkIDs != TerminalCell.noLinkID, valueBits)
@@ -187,7 +197,7 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     /// One style run per change of style id (interned ids are unique per style), the first at column 0; none when
     /// every cell has the default style. The default run before the first styled cell is added when that cell is
     /// reached, so a line of default cells allocates nothing.
-    private static func styleRuns(
+    static func styleRuns(
         of cells: UnsafeBufferPointer<TerminalCell>,
         styles: TerminalStyleTable
     ) -> ContiguousArray<TerminalStyleRun> {

@@ -60,6 +60,25 @@ struct TerminalScrollbackLineData: Sendable, Equatable {
         widths: ContiguousArray<TerminalCellWidth>,
         runs: ContiguousArray<TerminalStyleRun>
     ) {
+        self = starts.withUnsafeBufferPointer { startBuffer in
+            widths.withUnsafeBufferPointer { widthBuffer in
+                TerminalScrollbackLineData(
+                    scalars: scalars, valueBits: valueBits, starts: startBuffer, widths: widthBuffer, runs: runs
+                )
+            }
+        }
+    }
+
+    /// Packs `scalars` (whose values OR to `valueBits`), the per-cell `starts` and `widths` (empty on a simple
+    /// line; equal counts) and `runs`. The per-cell parts come in buffers, so a caller can build them without
+    /// growing arrays (RESTOREPERF: a restored tab's lines with wide characters).
+    init(
+        scalars: UnsafeBufferPointer<Unicode.Scalar>,
+        valueBits: UInt32,
+        starts: UnsafeBufferPointer<UInt16>,
+        widths: UnsafeBufferPointer<TerminalCellWidth>,
+        runs: ContiguousArray<TerminalStyleRun>
+    ) {
         let width = Self.scalarWidth(for: valueBits)
         let cellCount = min(starts.count, widths.count)
         let isCompact = runs.allSatisfy(TerminalCompactStyleRun.fits)
@@ -76,8 +95,8 @@ struct TerminalScrollbackLineData: Sendable, Equatable {
         bytes = ContiguousArray(unsafeUninitializedCapacity: total) { buffer, initialized in
             var writer = TerminalScrollbackLineWriter(buffer: UnsafeMutableRawBufferPointer(buffer))
             writer.write(scalars, width: width)
-            starts.withUnsafeBufferPointer { writer.write(UnsafeBufferPointer(rebasing: $0[0 ..< cellCount])) }
-            widths.withUnsafeBufferPointer { writer.writeWidths(UnsafeBufferPointer(rebasing: $0[0 ..< cellCount])) }
+            writer.write(UnsafeBufferPointer(rebasing: starts[0 ..< cellCount]))
+            writer.writeWidths(UnsafeBufferPointer(rebasing: widths[0 ..< cellCount]))
             runs.withUnsafeBufferPointer { isCompact ? writer.writeCompact($0) : writer.write($0) }
             initialized = writer.offset
         }

@@ -85,7 +85,7 @@ enum ParserByte {
         value >= c1ScalarFirst && value <= c1ScalarLast
     }
 
-    private static let printableFirst: UInt8 = 0x20
+    static let printableFirst: UInt8 = 0x20
     private static let c1ScalarFirst: UInt32 = 0x80
     private static let c1ScalarLast: UInt32 = 0x9F
 }

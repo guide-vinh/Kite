@@ -10,16 +10,22 @@
 # Exit status: 0 only if that run concluded success (or the cleanup worked); 1 for any other conclusion (empty,
 # cancelled, timed_out, failure, ...), a run that never appears or never completes, or a failed step; 2 on bad usage.
 # gh errors while finding or watching the run are retried up to the limits below and never read as a result.
-# Overridable for tests: KITE_GATE_REMOTE (default origin), KITE_GATE_FIND_TRIES / KITE_GATE_FIND_INTERVAL (finding
-# the run after the push), KITE_GATE_WATCH_TRIES / KITE_GATE_WATCH_INTERVAL (gh run watch / view attempts until the
-# run completes; 30 x 30 s rides out about 15 minutes of gh or network errors).
+# Finding the run waits by wall-clock time, not a try count (brief GATEWAIT): GitHub can take minutes to create the run
+# when the queue is busy or the API is near its rate limit. A rate-limit answer (HTTP 403/429) waits until the reset
+# time from `gh api rate_limit` (capped), or backs off by doubling when that is unreadable. Giving up exits 1 and
+# prints the `gh run list` command that finds the run later.
+# Overridable for tests: KITE_GATE_REMOTE (default origin), KITE_GATE_FIND_TIMEOUT (seconds to wait for the run to
+# appear, default 900) / KITE_GATE_FIND_INTERVAL (seconds between polls, default 20) / KITE_GATE_RATE_WAIT_MAX (longest
+# single rate-limit wait, default 300), KITE_GATE_WATCH_TRIES / KITE_GATE_WATCH_INTERVAL (gh run watch / view attempts
+# until the run completes; 30 x 30 s rides out about 15 minutes of gh or network errors).
 set -uo pipefail
 
 readonly workflow=gate.yml
 readonly artifact=gate-log
 readonly remote=${KITE_GATE_REMOTE:-origin}
-readonly find_tries=${KITE_GATE_FIND_TRIES:-60}
-readonly find_interval=${KITE_GATE_FIND_INTERVAL:-5}
+readonly find_timeout=${KITE_GATE_FIND_TIMEOUT:-900}
+readonly find_interval=${KITE_GATE_FIND_INTERVAL:-20}
+readonly rate_wait_max=${KITE_GATE_RATE_WAIT_MAX:-300}
 readonly watch_tries=${KITE_GATE_WATCH_TRIES:-30}
 readonly watch_interval=${KITE_GATE_WATCH_INTERVAL:-30}
 readonly list_limit=20
@@ -53,24 +59,66 @@ list_runs() { # <branch> <sha>: prints that commit's gate run ids on <branch>, n
         --json databaseId,createdAt --jq 'sort_by(.createdAt) | reverse | .[].databaseId'
 }
 
-find_run() { # <branch> <sha> <ids before the push>: prints the id of the run the push created
-    local branch=$1 sha=$2 before=$3 try ids id
-    for ((try = 1; try <= find_tries; try++)); do
-        if ids=$(list_runs "$branch" "$sha"); then
-            for id in $ids; do
-                # A run that existed before the push (an older, maybe cancelled run of the same commit) is not ours.
-                if ! grep -qxF -- "$id" <<< "$before"; then
-                    echo "$id"
-                    return 0
-                fi
-            done
-        else
-            echo "gate-remote: gh run list failed (try $try of $find_tries), retrying" >&2
+now() { date +%s; }
+
+is_rate_limited() { # <gh stderr file>
+    grep -qiE 'rate limit|HTTP 403|HTTP 429' "$1"
+}
+
+rate_limit_wait() { # <current back-off> <seconds left>: prints how long to wait after a rate-limit answer
+    local backoff=$1 left=$2 reset wait
+    if reset=$(gh api rate_limit --jq '.resources.core.reset' 2> /dev/null) && [[ $reset =~ ^[0-9]+$ ]]; then
+        wait=$((reset - $(now) + 1))
+        [ "$wait" -ge "$backoff" ] || wait=$backoff
+    else
+        wait=$((backoff * 2))
+    fi
+    [ "$wait" -le "$rate_wait_max" ] || wait=$rate_wait_max
+    [ "$wait" -le "$left" ] || wait=$left
+    [ "$wait" -ge 0 ] || wait=0
+    echo "$wait"
+}
+
+new_run_id() { # <ids> <ids before the push>: prints the first id that did not exist before the push
+    local id
+    for id in $1; do
+        # A run that existed before the push (an older, maybe cancelled run of the same commit) is not ours.
+        if ! grep -qxF -- "$id" <<< "$2"; then
+            echo "$id"
+            return 0
         fi
-        sleep "$find_interval"
     done
-    echo "gate-remote: no new $workflow run for $sha on $branch after $find_tries tries" >&2
     return 1
+}
+
+give_up() { # <branch> <sha>
+    echo "gate-remote: no new $workflow run for $2 on $1 after ${find_timeout}s; the push stands, not a pass" >&2
+    echo "gate-remote: find it later with: gh run list --workflow $workflow --branch $1 --commit $2 --event push" >&2
+    return 1
+}
+
+find_run() { # <branch> <sha> <ids before the push>: prints the id of the run the push created
+    local branch=$1 sha=$2 before=$3 deadline polls=0 ids wait backoff=$find_interval err
+    deadline=$(($(now) + find_timeout))
+    err=$(mktemp) || return 1
+    while :; do
+        polls=$((polls + 1))
+        wait=$find_interval
+        if ids=$(list_runs "$branch" "$sha" 2> "$err"); then
+            backoff=$find_interval
+            new_run_id "$ids" "$before" && { rm -f "$err"; return 0; }
+        elif is_rate_limited "$err"; then
+            wait=$(rate_limit_wait "$backoff" $((deadline - $(now))))
+            backoff=$((wait > backoff ? wait : backoff))
+            echo "gate-remote: GitHub API rate limit (poll $polls), waiting ${wait}s" >&2
+        else
+            echo "gate-remote: gh run list failed (poll $polls): $(head -n 1 "$err"), retrying" >&2
+        fi
+        [ $(($(now) + wait)) -lt "$deadline" ] || break
+        sleep "$wait"
+    done
+    rm -f "$err"
+    give_up "$branch" "$sha"
 }
 
 wait_run() { # <id>: waits until the run is completed and prints its conclusion (may be empty)

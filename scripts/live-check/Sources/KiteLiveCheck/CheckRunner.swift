@@ -5,7 +5,8 @@ import LiveCheckCore
 /// waits for the copy rather than giving up at once), the run bounded by the entry's `timeout` with `CheckWatch`
 /// beside it, error mapping (a lock or a focus loss → `interruption`, run again by `CheckResumer`; a socket → the run
 /// stops, exit 4; too many losses / safety / dead copy / signal → abort), then a window screenshot and a network
-/// sample of the copy's process tree (any socket stops the run, brief LC2-p5).
+/// sample of the copy's process tree (any socket stops the run, brief LC2-p5). Each row starts
+/// without remembered terminal tabs (`RowStartCleaner`, brief HARNESS3).
 @MainActor
 struct CheckRunner {
     let registry: CheckRegistry
@@ -81,6 +82,11 @@ struct CheckRunner {
             return refused
         }
         context.log("start: \(definition.title)")
+        do {
+            try await RowStartCleaner(context: context).clean()
+        } catch {
+            return step(definition, .fail(error.localizedDescription), screenshot: nil)
+        }
         let refusalsBefore = context.gate.focusRefusals
         var ending = await outcome(of: check, timeout: definition.timeout)
         if context.gate.focusRefusals > refusalsBefore, ending.outcome.status != "QUEUED", ending.abort == nil {

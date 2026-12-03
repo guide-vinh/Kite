@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1000" fill="#0f172a"/>
+  <text x="800" y="58" text-anchor="middle" font-size="34" font-weight="700" fill="#f8fafc">Kite Hub: one Coordinator hands tasks to each project's Supervisor</text>
+  <text x="800" y="96" text-anchor="middle" font-size="20" fill="#94a3b8">Coordinator (orchestrator) · multi-agent · one Claude Code session per project</text>
+
+  <!-- You -->
+  <rect x="660" y="130" width="280" height="80" rx="16" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <text x="800" y="166" text-anchor="middle" font-size="24" font-weight="700" fill="#f8fafc">You</text>
+  <text x="800" y="194" text-anchor="middle" font-size="17" fill="#94a3b8">say the job once, in one place</text>
+
+  <!-- Coordinator -->
+  <rect x="520" y="270" width="560" height="140" rx="20" fill="#7c2d12" stroke="#fb923c" stroke-width="3"/>
+  <text x="800" y="312" text-anchor="middle" font-size="28" font-weight="700" fill="#fff7ed">Coordinator</text>
+  <text x="800" y="344" text-anchor="middle" font-size="18" fill="#fed7aa">Claude Code in the Hub folder · ⌃⌥⌘A</text>
+  <text x="800" y="374" text-anchor="middle" font-size="18" fill="#fed7aa">hands out tasks · follows up · gathers results and decisions</text>
+  <text x="800" y="398" text-anchor="middle" font-size="15" fill="#fdba74">projects.md (project list) · ledger.md (task log)</text>
+
+  <!-- arrows you <-> coordinator -->
+  <line x1="770" y1="212" x2="770" y2="266" stroke="#3b82f6" stroke-width="3" marker-end="url(#down)"/>
+  <line x1="830" y1="268" x2="830" y2="214" stroke="#16a34a" stroke-width="3" marker-end="url(#up)"/>
+
+  <!-- Supervisors -->
+  <g>
+    <rect x="80" y="540" width="400" height="130" rx="18" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+    <text x="280" y="580" text-anchor="middle" font-size="24" font-weight="700" fill="#eff6ff">Supervisor · project A</text>
+    <text x="280" y="610" text-anchor="middle" font-size="17" fill="#bfdbfe">claude --name project-a</text>
+    <text x="280" y="640" text-anchor="middle" font-size="16" fill="#93c5fd">writes docs/slp/STATUS.md</text>
+  </g>
+  <g>
+    <rect x="600" y="540" width="400" height="130" rx="18" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+    <text x="800" y="580" text-anchor="middle" font-size="24" font-weight="700" fill="#eff6ff">Supervisor · project B</text>
+    <text x="800" y="610" text-anchor="middle" font-size="17" fill="#bfdbfe">claude --name project-b</text>
+    <text x="800" y="640" text-anchor="middle" font-size="16" fill="#93c5fd">writes docs/slp/STATUS.md</text>
+  </g>
+  <g>
+    <rect x="1120" y="540" width="400" height="130" rx="18" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+    <text x="1320" y="580" text-anchor="middle" font-size="24" font-weight="700" fill="#eff6ff">Supervisor · project C</text>
+    <text x="1320" y="610" text-anchor="middle" font-size="17" fill="#bfdbfe">claude --name project-c</text>
+    <text x="1320" y="640" text-anchor="middle" font-size="16" fill="#93c5fd">writes docs/slp/STATUS.md</text>
+  </g>
+
+  <!-- coordinator -> supervisors (blue, task) and back (green, report) -->
+  <path d="M600 412 C 480 470, 330 480, 260 536" fill="none" stroke="#3b82f6" stroke-width="3" marker-end="url(#down)"/>
+  <path d="M320 536 C 380 490, 520 470, 640 414" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#up)"/>
+  <line x1="780" y1="412" x2="780" y2="536" stroke="#3b82f6" stroke-width="3" marker-end="url(#down)"/>
+  <line x1="820" y1="536" x2="820" y2="414" stroke="#16a34a" stroke-width="3" marker-end="url(#up)"/>
+  <path d="M1000 412 C 1120 470, 1270 480, 1340 536" fill="none" stroke="#3b82f6" stroke-width="3" marker-end="url(#down)"/>
+  <path d="M1280 536 C 1220 490, 1080 470, 960 414" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#up)"/>
+
+  <!-- direct line: you <-> any supervisor -->
+  <path d="M660 180 C 200 190, 90 330, 130 536" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#direct)"/>
+  <text x="168" y="436" font-size="17" fill="#cbd5e1">work with any Supervisor</text>
+  <text x="168" y="458" font-size="17" fill="#cbd5e1">directly, any time</text>
+
+  <!-- Leads / Peers under each supervisor -->
+  <g font-size="17" fill="#e2e8f0">
+    <rect x="80" y="730" width="400" height="96" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="280" y="766" text-anchor="middle" font-weight="600">Lead / Peer (subagent)</text>
+    <text x="280" y="796" text-anchor="middle" fill="#94a3b8">own worktree → test → gate → merge</text>
+    <rect x="600" y="730" width="400" height="96" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="800" y="766" text-anchor="middle" font-weight="600">Lead / Peer (subagent)</text>
+    <text x="800" y="796" text-anchor="middle" fill="#94a3b8">own worktree → test → gate → merge</text>
+    <rect x="1120" y="730" width="400" height="96" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="1320" y="766" text-anchor="middle" font-weight="600">Lead / Peer (subagent)</text>
+    <text x="1320" y="796" text-anchor="middle" fill="#94a3b8">own worktree → test → gate → merge</text>
+  </g>
+  <line x1="280" y1="672" x2="280" y2="726" stroke="#64748b" stroke-width="2.5" marker-end="url(#direct)"/>
+  <line x1="800" y1="672" x2="800" y2="726" stroke="#64748b" stroke-width="2.5" marker-end="url(#direct)"/>
+  <line x1="1320" y1="672" x2="1320" y2="726" stroke="#64748b" stroke-width="2.5" marker-end="url(#direct)"/>
+
+  <!-- legend -->
+  <g font-size="18">
+    <line x1="120" y1="900" x2="180" y2="900" stroke="#3b82f6" stroke-width="3" marker-end="url(#down)"/>
+    <text x="192" y="906" fill="#e2e8f0">hand out a task (short brief + done criteria)</text>
+    <line x1="780" y1="900" x2="840" y2="900" stroke="#16a34a" stroke-width="3" marker-end="url(#up)"/>
+    <text x="852" y="906" fill="#e2e8f0">one-line report: done · blocked · needs a decision</text>
+    <text x="800" y="956" text-anchor="middle" fill="#94a3b8" font-size="17">In Kite: Send to Coordinator (⌃⌥⌘H) hands results back · the AI Sessions board (⌃⌥⌘S) shows every session</text>
+  </g>
+</svg>

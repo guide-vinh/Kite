@@ -21,7 +21,9 @@ struct GitCommandInvocationTests {
             "GIT_OBJECT_DIRECTORY": "/elsewhere/objects",
             "GIT_NAMESPACE": "ns",
         ], source: .loginShell)
-        let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess, .success(FakeGit.result(.exited(0)))])
+        let runner = FakeProcessRunner(
+            outcomes: [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [.success(FakeGit.result(.exited(0)))]
+        )
 
         _ = try await FakeGit.service(runner, environment: inherited).status(at: FakeGit.root)
 
@@ -35,12 +37,14 @@ struct GitCommandInvocationTests {
             "GIT_OPTIONAL_LOCKS": "0",
         ]
         let calls = await runner.calls
-        #expect(calls.count == 2)
+        #expect(calls.count == 4)
         #expect(calls.allSatisfy { $0.environment == expected })
     }
 
     @Test func probeAndStatusCalls() async throws {
-        let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess, .success(FakeGit.result(.exited(0)))])
+        let runner = FakeProcessRunner(
+            outcomes: [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [.success(FakeGit.result(.exited(0)))]
+        )
 
         let result = try await FakeGit.service(runner).status(at: FakeGit.subfolder)
 
@@ -55,6 +59,7 @@ struct GitCommandInvocationTests {
                 currentDirectory: FakeGit.subfolder, standardInput: nil,
                 timeout: GitKitTiming.repositoryProbeTimeout
             ),
+        ] + ExpectedGitCall.filterGuard() + [
             FakeProcessRunner.Call(
                 executable: FakeGit.executable,
                 arguments: GitCommandRunner.globalOptions

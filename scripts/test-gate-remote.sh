@@ -5,7 +5,10 @@
 # gate/<task> without --force, watches the run that push created (older runs of the same commit are ignored),
 # retries gh API errors while watching up to the limit, downloads gate-log into the given dir and exits 0 only on the
 # conclusion success; failure, an empty conclusion, cancelled, timed_out, a run that never completes and a run that
-# never appears exit 1; --cleanup deletes gate/<task> and validates the name;
+# never appears exit 1; finding the run waits by wall-clock time (a fake clock: stub `date +%s`, stub `sleep` advances
+# it): a run that appears after more polls than the old 60-try limit is found, rate-limit answers wait for the reset
+# time (capped) or back off, and a run that never appears exits 1 after the timeout with the `gh run list` command to
+# find it; --cleanup deletes gate/<task> and validates the name;
 # SSH_AUTH_SOCK comes from launchctl when unset and is kept when set. The timing-budget guard
 # (scripts/check-timing-budget-tags.sh, CI2) passes on the repository and fails on fake trees that break it.
 # Runs shellcheck on the scripts when it is installed.
@@ -29,14 +32,29 @@ exit "${STUB_GIT_STATUS:-0}"
 EOF
 # gh: `run list` prints the STUB_OLD_RUNS ids (runs of the same commit from before the push) and, once git pushed,
 # the new run 4242 unless STUB_NO_RUN is set; old ids come first so a script taking the first id would watch them.
+# STUB_RUN_AFTER_POLLS: the new run shows from that post-push `run list` on; the first STUB_RATE_LIMIT_POLLS post-push
+# lists answer a rate-limit error; `api rate_limit` prints the fake clock + STUB_RATE_RESET_IN, or fails when unset.
 # `run view` fails STUB_VIEW_FAILS times (an API timeout), then prints "<STUB_STATUS> <STUB_CONCLUSION>".
 cat > "$work/bin/gh" << 'EOF'
 #!/bin/bash
 echo "gh $*" >> "$STUB_LOG"
 case "$1 $2" in
     "run list")
+        polls=0
+        if [ -f "$STUB_STATE/pushed" ]; then
+            polls=$(($(cat "$STUB_STATE/polls" 2> /dev/null || echo 0) + 1))
+            echo "$polls" > "$STUB_STATE/polls"
+        fi
+        if [ "$polls" -ge 1 ] && [ "$polls" -le "${STUB_RATE_LIMIT_POLLS:-0}" ]; then
+            echo "HTTP 403: API rate limit exceeded for user ID 1. (https://api.github.com/repos/x/y/actions/runs)" >&2
+            exit 1
+        fi
         for id in ${STUB_OLD_RUNS:-}; do echo "$id"; done
-        if [ -f "$STUB_STATE/pushed" ] && [ -z "${STUB_NO_RUN:-}" ]; then echo 4242; fi
+        if [ "$polls" -ge "${STUB_RUN_AFTER_POLLS:-1}" ] && [ -z "${STUB_NO_RUN:-}" ]; then echo 4242; fi
+        ;;
+    "api rate_limit")
+        [ -n "${STUB_RATE_RESET_IN:-}" ] || { echo "HTTP 500" >&2; exit 1; }
+        echo $(($(cat "$STUB_STATE/clock") + STUB_RATE_RESET_IN))
         ;;
     "run watch") exit "${STUB_WATCH_STATUS:-0}" ;;
     "run download") while [ "$#" -gt 0 ]; do [ "$1" = --dir ] && touch "$2/gate.log"; shift; done ;;
@@ -55,7 +73,17 @@ cat > "$work/bin/launchctl" << 'EOF'
 #!/bin/bash
 echo /launchd/agent.sock
 EOF
-chmod +x "$work/bin/git" "$work/bin/gh" "$work/bin/launchctl"
+# Fake clock: `date +%s` reads $STUB_STATE/clock, `sleep N` logs N and moves the clock N seconds on.
+cat > "$work/bin/date" << 'EOF'
+#!/bin/bash
+if [ "$*" = +%s ]; then cat "$STUB_STATE/clock"; else exec /bin/date "$@"; fi
+EOF
+cat > "$work/bin/sleep" << 'EOF'
+#!/bin/bash
+echo "$1" >> "$STUB_STATE/sleeps"
+echo $(($(cat "$STUB_STATE/clock") + $1)) > "$STUB_STATE/clock"
+EOF
+chmod +x "$work/bin/git" "$work/bin/gh" "$work/bin/launchctl" "$work/bin/date" "$work/bin/sleep"
 
 failures=0
 pass() { echo "PASS $1"; }
@@ -64,7 +92,8 @@ run() { # <args...>: runs gate-remote.sh with the stubs; status in $status, outp
     : > "$STUB_LOG"
     rm -rf "${STUB_STATE:?}"
     mkdir -p "$STUB_STATE"
-    (cd "$work" && PATH="$work/bin:$PATH" KITE_GATE_FIND_TRIES=2 KITE_GATE_FIND_INTERVAL=0 \
+    echo 1000000 > "$STUB_STATE/clock"
+    (cd "$work" && PATH="$work/bin:$PATH" \
         KITE_GATE_WATCH_TRIES=3 KITE_GATE_WATCH_INTERVAL=0 \
         "$gate_remote" "$@") > "$work/out" 2>&1
     status=$?
@@ -153,6 +182,43 @@ check "never watches the older run" bash -c "! grep -qF 'run watch' '$STUB_LOG'"
 STUB_NO_RUN=1 run ci1-smoke
 expect_status 1 "a run that never appears exits 1"
 check "no watch without a run" bash -c "! grep -qF 'run watch' '$STUB_LOG'"
+
+# GATEWAIT: wall-clock wait for the run (fake clock; defaults 900 s timeout, 20 s polls, 300 s longest rate wait).
+elapsed() { echo $(($(cat "$STUB_STATE/clock") - 1000000)); }
+polls() { cat "$STUB_STATE/polls"; }
+STUB_RUN_AFTER_POLLS=40 run ci1-smoke
+expect_status 0 "a run that appears after 40 polls (800 s) is found with the defaults"
+check "polls every 20 s by default" bash -c "[ \$(sort -u '$STUB_STATE/sleeps' | head -n 1) = 20 ]"
+check "watches that run" calls_have "gh run watch 4242"
+STUB_RUN_AFTER_POLLS=100 KITE_GATE_FIND_INTERVAL=5 run ci1-smoke
+expect_status 0 "a run that appears after 100 polls (beyond the old 60 tries) is found"
+check "it took 100 polls" test "$(polls)" -eq 100
+
+STUB_RATE_LIMIT_POLLS=3 STUB_RATE_RESET_IN=120 run ci1-smoke
+expect_status 0 "rate-limit answers, then success, exits 0"
+check "a rate limit waits until the reset time" grep -qxF 121 "$STUB_STATE/sleeps"
+check "a rate limit is reported" grep -qF "GitHub API rate limit (poll 1), waiting 121s" "$work/out"
+check "the rate limit is not read as a missing run" bash -c "! grep -qF 'no new gate.yml run' '$work/out'"
+STUB_RATE_LIMIT_POLLS=1 STUB_RATE_RESET_IN=5000 run ci1-smoke
+expect_status 0 "a far rate-limit reset, then success, exits 0"
+check "the rate-limit wait is capped" grep -qxF 300 "$STUB_STATE/sleeps"
+STUB_RATE_LIMIT_POLLS=3 run ci1-smoke
+expect_status 0 "rate limits with an unreadable reset time, then success, exits 0"
+check "an unreadable reset time backs off by doubling" \
+    bash -c "[ \"\$(head -n 3 '$STUB_STATE/sleeps' | tr '\n' ' ')\" = '40 80 160 ' ]"
+STUB_RATE_LIMIT_POLLS=1000 STUB_RATE_RESET_IN=120 run ci1-smoke
+expect_status 1 "a rate limit that never lifts exits 1"
+check "a lasting rate limit stops at the timeout" test "$(elapsed)" -le 900
+
+STUB_NO_RUN=1 run ci1-smoke
+check "a missing run is polled for the whole timeout" bash -c "[ $(elapsed) -ge 880 ] && [ $(elapsed) -le 900 ]"
+check "giving up says the run never appeared" grep -qF "no new gate.yml run for" "$work/out"
+check "giving up prints the gh run list command" grep -qF \
+    "gh run list --workflow gate.yml --branch gate/ci1-smoke --commit 0123456789abcdef0123456789abcdef01234567" "$work/out"
+check "giving up is not a pass" bash -c "! grep -qF 'conclusion:' '$work/out'"
+STUB_NO_RUN=1 KITE_GATE_FIND_TIMEOUT=60 run ci1-smoke
+expect_status 1 "KITE_GATE_FIND_TIMEOUT shortens the wait"
+check "the shorter wait stops at 60 s" test "$(elapsed)" -le 60
 
 STUB_GIT_STATUS=1 run ci1-smoke
 expect_status 1 "a failed push exits 1"

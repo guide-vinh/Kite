@@ -6,9 +6,11 @@
 #   scripts/release.sh [--dry-run]
 #       1. Prints the version in project.yml and the latest released version, and suggests the next one.
 #          The latest released version is the highest vX.Y.Z tag of the releases repo (KITE_RELEASES_REPO in
-#          dist.conf), read online and read-only with `git ls-remote --tags --refs` (15 s timeout, no prompt).
+#          dist.conf) and, while it is set, of the legacy repo (KITE_LEGACY_RELEASES_REPO, the bridge release),
+#          read online and read-only with `git ls-remote --tags --refs` (15 s timeout each, no prompt).
 #          If that fails (offline) it prints "could not reach <repo>; using the local copy" and uses the highest
-#          version in the local clone, build/dist/Kite-releases/appcast.xml. No tag and no item means nothing was
+#          version in the local feeds, build/dist/feed/appcast.xml (the last real run's download) and
+#          build/dist/Kite-releases/appcast.xml (the legacy clone). No tag and no item means nothing was
 #          released yet ("none yet"), and the suggestion is project.yml's version (first release). Otherwise the
 #          suggestion is the next patch of the higher of the two (0.1.2 -> 0.1.3). If the latest release is higher
 #          than project.yml, it says project.yml is behind (commit the last release's project.yml).
@@ -17,17 +19,20 @@
 #          not lower than project.yml's) and must not be lower than the latest release. Three bad answers end the
 #          run with status 2.
 #          Republish: a version equal to the latest release is not refused. The build number is still project.yml's
-#          + 1; if the local feed (build/dist/Kite-releases/appcast.xml) has that version's item and its build is not
+#          + 1; if a local feed (build/dist/feed, else build/dist/Kite-releases) has that version's item and its build is not
 #          lower, the run stops. Otherwise it prints "v<v> is already released (build <n>)" and asks
 #          `Republish v<v> (build <n>) as build <m>? [y/N]` (Enter = No; only y or yes goes on). dist.sh then runs
-#          with --republish: the zip of the existing release is replaced (`gh release upload --clobber`, no new
-#          release, no tag change) and so is the feed item of that version, after the same checks on the fetched feed.
-#       3. Refuses a working tree with changes outside docs/design/ (dist.sh writes project.yml at the end).
-#       4. Shows version, build number and releases repo, and asks `Publish Kite <v> to <repo>? [y/N]`
+#          with --republish: the zip and appcast.xml of the existing release are replaced (`gh release upload
+#          --clobber`, no new release, no tag change; the feed item of that version is replaced), after the same
+#          checks on the fetched feed.
+#       3. Refuses a working tree with changes outside docs/design/ (dist.sh commits project.yml).
+#       4. Shows version, build number, releases repo and the legacy repo (if set), and asks `Publish Kite <v> to <repo>? [y/N]`
 #          (`Republish ...` for a republish); only y or yes goes on.
-#       5. Runs `scripts/dist.sh dist <v> [--republish]`, then `git add project.yml` and commits it as
-#          `chore(release): Kite <v> (build <n>)`, or `(build <n>, republish)`. It does not push; the source repo
-#          is yours to push.
+#       5. Runs `scripts/dist.sh dist <v> [--republish]`. A new release: dist.sh itself commits project.yml as
+#          `chore(release): Kite <v> (build <n>)` and pushes only the tag v<v> on that commit (the release's tag
+#          names the commit that carries the version); release.sh commits only if project.yml is still changed.
+#          A republish: release.sh commits project.yml as `(build <n>, republish)` (the tag does not move).
+#          It does not push the branch; the source repo is yours to push.
 #       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
 #   Output: numbered step headers ("==> release [n/total] ..."); every question is a "▶ <hint>" line (with the
@@ -46,7 +51,8 @@ dist_script=${KITE_RELEASE_DIST:-$script_dir/dist.sh}
 readonly APP_NAME=Kite
 readonly PROJECT_FILE=project.yml
 readonly MAX_TRIES=3
-readonly APPCAST="$root/build/dist/$APP_NAME-releases/appcast.xml"
+readonly MAIN_FEED="$root/build/dist/feed/appcast.xml"
+readonly LEGACY_FEED="$root/build/dist/$APP_NAME-releases/appcast.xml"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly LS_REMOTE_TIMEOUT=15
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
@@ -56,11 +62,24 @@ readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 
 die() { style_error "release: $1"; exit "${2:-1}"; }
 
-# The highest shortVersionString in the local appcast, or nothing.
+# The highest shortVersionString in the local feeds, or nothing.
 latest_released() {
-    [ -f "$APPCAST" ] || return 0
-    sed -n 's/.*<sparkle:shortVersionString>\([0-9][0-9.]*\)<\/sparkle:shortVersionString>.*/\1/p' "$APPCAST" \
-        | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1
+    local feed
+    for feed in "$MAIN_FEED" "$LEGACY_FEED"; do
+        [ -f "$feed" ] || continue
+        sed -n 's/.*<sparkle:shortVersionString>\([0-9][0-9.]*\)<\/sparkle:shortVersionString>.*/\1/p' "$feed"
+    done | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1
+}
+
+# online_latest: the highest released version of the releases repo and the legacy repo (if set); false if one of them
+# cannot be reached.
+online_latest() {
+    local main legacy=""
+    main=$(remote_latest "$repo") || return 1
+    if [ -n "$legacy_repo" ]; then
+        legacy=$(remote_latest "$legacy_repo") || return 1
+    fi
+    if [ -z "$main" ] || [ -z "$legacy" ]; then echo "$main$legacy"; else higher "$main" "$legacy"; fi
 }
 
 # remote_latest <repo>: prints the highest released version from the repo's tags, nothing if there is no version
@@ -124,12 +143,15 @@ choose_version() { # <current> <suggested> [<latest release>]: sets $version
 # confirm_republish <version> <build>: the version equals the latest release. Reads the published build from the local
 # feed (refuses a new build that is not greater), then asks; default No. dist.sh checks the fetched feed again.
 confirm_republish() {
-    local published
-    published=$("${DIST_TOOL[@]}" feed-build "$APPCAST" "$1" 2> /dev/null) || published=""
+    local published="" feed
+    for feed in "$MAIN_FEED" "$LEGACY_FEED"; do
+        [ -z "$published" ] && [ -f "$feed" ] || continue
+        published=$("${DIST_TOOL[@]}" feed-build "$feed" "$1" 2> /dev/null) || published=""
+    done
     if [ -n "$published" ]; then
         [ "$2" -gt "$published" ] || die "v$1 is already released as build $published; build $2 ($PROJECT_FILE + 1) is not greater, so Sparkle would not offer it"
     else
-        style_warn "release: the local feed ($APPCAST) has no item of $1; dist.sh checks the build on the fetched feed"
+        style_warn "release: the local feeds have no item of $1; dist.sh checks the build on the fetched feed"
         published="unknown"
     fi
     style_warn "release: v$1 is already released (build $published)"
@@ -141,16 +163,20 @@ confirm_republish() {
 commit_release() { # <version> <repo> <suffix of the build part, e.g. ", republish">
     local build tag="v$1"
     build=$("${BUILD_NUMBER[@]}" current "$root/$PROJECT_FILE") || exit 1
-    git -C "$root" add "$PROJECT_FILE" || die "git add failed"
-    git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build${3:-})" \
-        || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
+    if git -C "$root" diff --quiet HEAD -- "$PROJECT_FILE"; then
+        echo "release: dist.sh committed $PROJECT_FILE and pushed tag $tag on that commit"
+    else
+        git -C "$root" add "$PROJECT_FILE" || die "git add failed"
+        git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build${3:-})" \
+            || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
+    fi
     style_ok "release: released $tag: https://github.com/$2/releases/tag/$tag"
     echo "release: committed $PROJECT_FILE; run git push to publish the source"
 }
 
 main() {
     local current latest suggested dirty
-    dry_flag="" republish_flag="" build="" repo=""
+    dry_flag="" republish_flag="" build="" repo="" legacy_repo=""
     case "${1:-}" in
         "") ;;
         --dry-run)
@@ -162,25 +188,26 @@ main() {
     current=$("${DIST_TOOL[@]}" marketing-version "$root/$PROJECT_FILE") || exit 1
     repo=$(sed -n 's/^KITE_RELEASES_REPO=//p' "$conf" | head -n 1)
     [ -n "$repo" ] || die "no KITE_RELEASES_REPO in $conf"
+    legacy_repo=$(sed -n 's/^KITE_LEGACY_RELEASES_REPO=//p' "$conf" | head -n 1)
     TMPDIR_RELEASE=$(mktemp -d) || die "mktemp failed"
     trap 'rm -rf "$TMPDIR_RELEASE"' EXIT
     style_steps release "$(if [ -n "$dry_flag" ]; then echo 4; else echo 5; fi)"
     style_step "Version"
     echo "Current version (project.yml): $current"
-    if latest=$(remote_latest "$repo"); then
+    if latest=$(online_latest); then
         :
     else
-        style_warn "release: could not reach $repo; using the local copy"
+        style_warn "release: could not reach $repo${legacy_repo:+ or $legacy_repo}; using the local copy"
         latest=$(latest_released)
     fi
     if [ -n "$latest" ]; then
-        echo "Latest release ($repo): $latest"
+        echo "Latest release ($repo${legacy_repo:+, $legacy_repo}): $latest"
         if ! "${DIST_TOOL[@]}" check-version "$current" "$latest" > /dev/null 2>&1; then
             style_warn "release: project.yml ($current) is behind the latest release ($latest); commit the last release's project.yml"
         fi
         suggested=$(next_patch "$(higher "$latest" "$current")")
     else
-        echo "Latest release ($repo): none yet"
+        echo "Latest release ($repo${legacy_repo:+, $legacy_repo}): none yet"
         suggested=$current
     fi
     choose_version "$current" "$suggested" "$latest"
@@ -210,6 +237,7 @@ confirm_publish() { # uses $version, $build, $repo, $dry_flag, $republish_flag
     style_step "Confirm"
     printf 'Version:       %s\nBuild number:  %s\nReleases repo: %s%s\n' "$version" "$build" "$repo" \
         "${dry_flag:+  (dry run)}"
+    [ -z "$legacy_repo" ] || echo "Legacy repo:   $legacy_repo  (bridge release: also published there the old way)"
     [ -z "$republish_flag" ] || echo "Republish:     replaces the zip of release v$version and its feed item"
     ask "Confirm: y $verbs, anything else stops${dry_flag:+ (dry run: nothing is published)}" \
         "$verb $APP_NAME $version to $repo? [y/N] " || die "no answer; nothing published"

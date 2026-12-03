@@ -10,13 +10,18 @@ extension AppEnvironment {
     static func updates(
         bundle: Bundle, isUnderTest: Bool, store: any SettingsStore, logger: Logger
     ) -> UpdatesViewModel {
+        let configuration = UpdateFeedConfiguration(infoDictionary: bundle.infoDictionary ?? [:])
         let checker = updateChecker(
-            configuration: UpdateFeedConfiguration(infoDictionary: bundle.infoDictionary ?? [:]),
+            configuration: configuration,
             isUnderTest: isUnderTest,
             automaticallyChecks: store.value(for: AppSettings.checksForUpdatesAutomatically),
             logger: logger
         ) { automaticallyChecks in
-            SparkleUpdateChecker.started(bundle: bundle, automaticallyChecks: automaticallyChecks, logger: logger)
+            configuration.feeds.flatMap { feeds in
+                SparkleUpdateChecker.started(
+                    bundle: bundle, feeds: feeds, automaticallyChecks: automaticallyChecks, logger: logger
+                )
+            }
         }
         return UpdatesViewModel(store: store, checker: checker)
     }

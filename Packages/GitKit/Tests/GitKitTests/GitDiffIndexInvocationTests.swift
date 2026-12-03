@@ -41,8 +41,8 @@ struct GitDiffIndexInvocationTests {
             FakeGit.probeSuccess, Expected.exit(0, stages),
             FakeGit.probeSuccess, Expected.exit(0, stages),
             FakeGit.probeSuccess, Expected.exit(128),
-            FakeGit.probeSuccess, Expected.exit(0),
-        ])
+            FakeGit.probeSuccess,
+        ] + FakeGit.noFilterOverrides + [Expected.exit(0)])
         let service = FakeGit.diffService(runner)
         let path = GitRepositoryPath("a b")
 
@@ -55,9 +55,10 @@ struct GitDiffIndexInvocationTests {
             == .noChanges)
 
         let calls = await runner.calls
-        #expect(calls.count == 8)
+        #expect(calls.count == 10)
         #expect([calls[1], calls[3], calls[5]] == Array(repeating: Self.unmergedQuery("a b"), count: 3))
-        #expect(calls[7].arguments.contains("--no-index"))
+        #expect(Array(calls[7 ... 8]) == Expected.filterGuard())
+        #expect(calls[9].arguments.contains("--no-index"))
         #expect(!calls.contains { $0.arguments.contains("--cached") })
     }
 
@@ -75,10 +76,12 @@ struct GitDiffIndexInvocationTests {
         let truncated = ProcessResult(
             status: .signaled(15), standardOutput: Data("diff".utf8), standardError: Data(), isOutputTruncated: true
         )
-        let runner = FakeProcessRunner(outcomes: [
-            FakeGit.probeSuccess, Expected.exit(1, patch), FakeGit.probeSuccess, .success(truncated),
-            FakeGit.probeSuccess, Expected.exit(2),
-        ])
+        let guarded = { (outcome: Result<ProcessResult, ProcessError>) in
+            [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [outcome]
+        }
+        let runner = FakeProcessRunner(
+            outcomes: guarded(Expected.exit(1, patch)) + guarded(.success(truncated)) + guarded(Expected.exit(2))
+        )
         let service = FakeGit.diffService(runner)
         let untracked = GitDiffRequest(path: GitRepositoryPath("f"), source: .untracked)
 

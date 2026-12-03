@@ -39,7 +39,9 @@ public enum TerminalPrintedImages {
         )
         var files: [URL] = []
         for path in paths.suffix(TerminalKitLimits.maxPrintedImagePaths) {
-            guard let found = TerminalImagePathResolver.resolve(path, in: resolverFolders), found.fileExists else {
+            guard let found = TerminalImagePathResolver.resolve(path, in: resolverFolders, skipsAutomounts: true),
+                  found.fileExists
+            else {
                 continue
             }
             files.removeAll { $0 == found.fileURL }

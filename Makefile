@@ -43,6 +43,14 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
+# How many Swift Testing tests run at once in `make test` (packages and app): the machine's active CPU count.
+# Unbounded, every test starts at once; a real-shell session test's 60 s time limit then runs while it waits behind
+# the main-actor work of ~1000 other tests, which a slow 3-core CI VM (or this Mac under `taskpolicy -b`) does not
+# finish in time (measured: 187 issues unbounded, 0 at width 4). Override: `make test TEST_PARALLEL_WIDTH=n`.
+# The app test host receives it too (TEST_RUNNER_ prefix, checked in its environment), but the KiteTests target is
+# not parallelizable in the scheme, so app tests already run one at a time (at most 3 in flight with or without it).
+TEST_PARALLEL_WIDTH ?= $(shell sysctl -n hw.activecpu)
+
 .PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
@@ -98,11 +106,12 @@ build: $(PIN_PREREQ)
 test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
-		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
+		SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) $(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
 			swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
 		$(CHECK_WARNINGS) $(LOG_DIR)/test-$$pkg.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
-	$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
+	TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) \
+		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 
 # Slow self-test of the gate mechanism (on demand; not part of `make test`).
@@ -183,7 +192,7 @@ perf-terminal:
 		$(CHECK_WARNINGS) $(LOG_DIR)/perf-terminal-$$suite.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
 	@for suite in $(PERF_TERMINAL_SUITES); do \
-		grep -hE 'KITE-(TERM|RENDER)-PERF' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
+		grep -hE 'KITE-((TERM|RENDER)-PERF|AGENT) ' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
 	done
 
 # Opt-in long-running output soak (not part of `make test`, `make perf-terminal` or the gate; G10): four generated
@@ -261,6 +270,8 @@ perf-launch: build
 # build time (bundle id + BENCH_ID_SUFFIX; Bundle.main, so the logger subsystem and the preferences domain, follow it),
 # in its own derived data so it never replaces the Debug product or a Release build of the original id. Launched in
 # place: no copy, no re-signing. Same zero-warning gate as `make build`. `make clean` removes it (under BUILD_DIR).
+# Built without the hardened runtime: ad-hoc signed with it, dyld's library validation refuses the embedded
+# Sparkle.framework ("different Team IDs") and the bench app dies at launch. The shipped app is Developer ID signed.
 BENCH_ID_SUFFIX    := .bench
 BENCH_DERIVED_DATA := $(BUILD_DIR)/DerivedData-bench
 BENCH_PRODUCT      := $(BENCH_DERIVED_DATA)/Build/Products/Release/Kite.app
@@ -273,7 +284,7 @@ build-bench: verify-pins
 		-destination 'platform=macOS' -derivedDataPath $(BENCH_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-disableAutomaticPackageResolution -skipPackagePluginValidation \
-		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)" KITE_SPARKLE_FEED_URL=
+		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)" KITE_SPARKLE_FEED_URL= ENABLE_HARDENED_RUNTIME=NO
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-bench.log $(ALLOWED_WARNINGS)
 
 # Cold launch to first window of the bench variant (Release): 3 new processes, min/median/max, fails over the 1 s
@@ -343,7 +354,9 @@ test-release-build-scripts:
 # it refuses unless build/heavy.lock/owner equals
 # LOCK_OWNER, holds sleep off with caffeinate, launches the copy by path, sends guarded input to it only, pauses while
 # the screen is locked or another app is frontmost (the check then runs again), stops at once on any internet socket
-# of the copy, writes evidence to build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Exit: 0 no fail,
+# of the copy, writes evidence to build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Screenshots are
+# taken only while the copy is frontmost and its window on screen (else skipped, reason logged), and every row starts
+# without remembered terminal tabs (terminal.openTabs deleted from the copy's domain, read back). Exit: 0 no fail,
 # 1 a check failed, 2 aborted, 3 setup/usage error, 4 the copy used the network.
 LIVE_CHECK_PKG   := scripts/live-check
 LIVE_CHECK_BUILD := swift build -c release --package-path $(LIVE_CHECK_PKG)
@@ -384,7 +397,9 @@ verify-sign: generate verify-pins
 
 # make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release-build`),
 # Developer ID signature, notarization (notarytool keychain profile), staple, Sparkle sign_update, appcast item, then
-# publish to the releases repo (`gh release create`, appcast.xml pushed to its main; the first run creates main).
+# publish to the releases repo, the Kite repo itself: one `gh release create v<x.y.z>` with the zip and the full
+# appcast.xml as assets (the app reads releases/latest/download/appcast.xml); while KITE_LEGACY_RELEASES_REPO is set in
+# dist.conf (the bridge release), also the old way to that repo (zip release, appcast.xml pushed to its main).
 # Refuses a dirty tree and a version not greater than project.yml's; writes the new version and build number into
 # project.yml only after a successful publish (commit it). Output in build/dist/<x.y.z>/.
 # Both targets regenerate the project first, so a key pasted into project.yml reaches the build; a real dist refuses an

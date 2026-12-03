@@ -37,6 +37,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Check macOS version
+        # Kite builds, tests and releases on macOS 27; older runners fail late at TerminalKit font/pixel tests (system
+        # font metrics differ), so refuse them here (ADR 2026-12-02-the-gate-needs-macos-27).
+        shell: bash
+        env:
+          MACOS_MIN_MAJOR: "27"
+        run: |
+          set -uo pipefail
+          version=$(sw_vers -productVersion)
+          major=${version%%.*}
+          echo "runner macOS $version"
+          if ! [[ "$major" =~ ^[0-9]+$ ]] || [ "$major" -lt "$MACOS_MIN_MAJOR" ]; then
+            echo "::error::gate: this runner runs macOS $version; the gate needs macOS $MACOS_MIN_MAJOR or later (the release environment)"
+            exit 1
+          fi
+
       - name: Select Xcode
         # The runner's xcode-select default stays as it is; this picks the newest installed Xcode with major version
         # >= 27 and sets DEVELOPER_DIR for every later step. Never sudo, never xcode-select -s.
