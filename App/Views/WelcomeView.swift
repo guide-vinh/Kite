@@ -9,6 +9,9 @@ import SwiftUI
 /// the top of the brand column.
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
+    /// Only the glass shell shows (TERMS: under the launch's Terms & Conditions sheet, so nothing of the Welcome screen
+    /// shows beside the sheet; LIVE018 saw the app name's first letter at its leading edge).
+    let isContentHidden: Bool
     @State private var isDropTargeted: Bool
     @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
@@ -19,8 +22,9 @@ struct WelcomeView: View {
 
     /// - Parameter showsDropRing: starts with the drop ring shown, as while a folder is dragged over the window
     ///   (renders only; a drag sets it).
-    init(viewModel: ProjectPickerViewModel, showsDropRing: Bool = false) {
+    init(viewModel: ProjectPickerViewModel, isContentHidden: Bool = false, showsDropRing: Bool = false) {
         self.viewModel = viewModel
+        self.isContentHidden = isContentHidden
         _isDropTargeted = State(initialValue: showsDropRing)
     }
 
@@ -35,6 +39,9 @@ struct WelcomeView: View {
             recentsCard
                 .padding([.top, .bottom, .trailing], Layout.panelGutter)
         }
+        .opacity(isContentHidden ? 0 : 1)
+        .accessibilityHidden(isContentHidden)
+        .allowsHitTesting(!isContentHidden)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea() // Under the transparent title bar: the card starts 8 pt below the window's top edge.
         .background {

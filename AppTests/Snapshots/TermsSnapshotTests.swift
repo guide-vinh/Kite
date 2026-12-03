@@ -37,6 +37,7 @@ struct TermsSnapshotTests {
             .environment(\.palette, Self.palette)
             .environment(\.uiScale, variant.size.scale)
             .environment(\.locale, Locale(identifier: variant.language))
+            .environment(\.controlActiveState, .key) // As in the key window of the active app (LIVE018).
             .background(Color(nsColor: .windowBackgroundColor))
         let fitting = NSHostingView(rootView: content).fittingSize
         let window = SnapshotRenderer.window(with: content, appearance: variant.appearance.appearance, size: fitting)
