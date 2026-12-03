@@ -938,6 +938,23 @@
         }
       }
     },
+    "menu.app.terms" : {
+      "comment" : "App menu item after Check for Updates…: shows Kite's Terms & Conditions read-only (TERMS).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms & Conditions…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điều khoản và điều kiện…"
+          }
+        }
+      }
+    },
     "error.coordinator.resourceMissing" : {
       "comment" : "Error when a coordinator template file is missing from the app. %@ is the file name.",
       "localizations" : {

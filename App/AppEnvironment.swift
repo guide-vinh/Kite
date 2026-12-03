@@ -90,6 +90,8 @@ final class AppEnvironment {
     let hubHandoff: HubHandoffViewModel
     /// The projects' own app icons in every avatar (`+ProjectIcons`).
     let projectIcons: ProjectIconStore
+    /// The Terms & Conditions asked at launch and shown from the Kite menu (TERMS, `+Terms`).
+    let terms: TermsViewModel
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -102,6 +104,8 @@ final class AppEnvironment {
         self.settingsErrors = settingsErrors
         let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger, errors: settingsErrors)
         settingsStore = store
+        let terms = Self.terms(store: store, isUnderTest: isUnderTest)
+        self.terms = terms
         let appearance = AppearanceSettingsViewModel(
             store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
         )
@@ -185,12 +189,14 @@ final class AppEnvironment {
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
+        projectWindowRouter.isOpenAllowed = { [weak terms] in terms?.isAccepted ?? true }
         coordinator = Self.coordinatorLauncher(
             store: store, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger
         )
         coordinatorIntro = Self.coordinatorIntro(.init(
-            store: store, launcher: coordinator, chooser: hubChooser, registry: registry, windows: windows
+            store: store, launcher: coordinator, chooser: hubChooser, registry: registry, windows: windows,
+            terms: terms
         ))
         hubHandoff = Self.hubHandoff(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, launcher: coordinator,

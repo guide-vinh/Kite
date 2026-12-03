@@ -41,13 +41,14 @@ extension AppEnvironment {
         var chooser: CoordinatorFolderChooser
         var registry: WorkspaceRegistry
         var windows: ProjectWindowsModel
+        var terms: TermsViewModel
     }
 
     /// The introduction (HUBINTRO) over the launcher, Settings' chooser, the frontmost window's project and the
     /// coordinator tab of any open workspace (the hub's).
     static func coordinatorIntro(_ parts: CoordinatorIntroParts) -> CoordinatorIntroViewModel {
         let (launcher, registry, windows) = (parts.launcher, parts.registry, parts.windows)
-        let chooser = parts.chooser
+        let (chooser, terms) = (parts.chooser, parts.terms)
         return CoordinatorIntroViewModel(.init(
             store: parts.store,
             launch: { [weak launcher] presenter, errors, folder in
@@ -60,7 +61,8 @@ extension AppEnvironment {
             },
             tileState: { [weak registry] in
                 registry?.openWorkspaces.lazy.compactMap(\.terminal.coordinatorTileState).first ?? .none
-            }
+            },
+            isAllowed: { [weak terms] in terms?.isAccepted ?? true }
         ))
     }
 

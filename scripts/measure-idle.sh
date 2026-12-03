@@ -5,7 +5,8 @@
 # Works only on the bench variant (`make build-bench`: bundle id renamed at build time), launched in place (no copy,
 # no re-signing); the user's own Kite and its preferences are never touched. Per run:
 #   1. reset the bench app's preferences and seed `projects.open` (AppSettings.openProjects: JSON-encoded [URL] stored as
-#      Data, see UserDefaultsSettingsStore) with this repository's root, so launch-restore opens it;
+#      Data, see UserDefaultsSettingsStore) with this repository's root, so launch-restore opens it; the Terms &
+#      Conditions are pre-accepted by a launch argument (TERMS_ARGUMENTS), so restore does not wait on their dialog;
 #   2. `log stream` on the bench subsystem, then launch the bench executable WITHOUT KITE_UNDER_TEST (real settings,
 #      project restore), from the repository root like `make perf-launch`;
 #   3. wait for "Opened project window" (App) and "Terminal session started, pid N" (TerminalKit, SwiftTermSession)
@@ -30,6 +31,9 @@ readonly POLLS_PER_SECOND=2
 # Pause between runs so the previous process has fully exited.
 readonly BETWEEN_RUNS_SECONDS=2
 readonly OPEN_PROJECTS_KEY="projects.open"
+# AppSettings.acceptedTermsVersion in the argument domain as JSON data (`1000000`: every terms version up to it counts
+# as accepted), for this launch only.
+readonly TERMS_ARGUMENTS=(-terms.acceptedVersion "<31303030303030>")
 readonly WINDOW_MESSAGE="Opened project window"
 readonly SESSION_MESSAGE="Terminal session started, pid"
 readonly NO_TTY="??"
@@ -108,7 +112,7 @@ launch_with_project() {
         > "$log_file" 2>/dev/null &
     stream_pid=$!
     sleep "$LOG_STREAM_SETTLE_SECONDS"
-    (cd "$repo_root" && exec "$executable" > /dev/null 2>&1) &
+    (cd "$repo_root" && exec "$executable" "${TERMS_ARGUMENTS[@]}" > /dev/null 2>&1) &
     app_pid=$!
     shell_pid=""
     while { [[ -z "$shell_pid" ]] || ! grep -q "$WINDOW_MESSAGE" "$log_file"; } && (( polls < max_polls )); do

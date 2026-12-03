@@ -56,6 +56,9 @@ enum SelfTestPlan {
             expect(ToolArguments.settingData(json: "\"newWindow\"") == "<226e657757696e646f7722>", "hex", &f)
             expect(ToolArguments.newWindowSetting.first == "-projects.openTarget", "key", &f)
         },
+        .init(name: "TERMS launch argument: the terms pre-accepted as JSON data") { f in
+            expect(ToolArguments.termsAccepted == ["-terms.acceptedVersion", "<31303030303030>"], "terms", &f)
+        },
         .init(name: "fixture shells: alias only in S1/S2; neutral names; harmless title loop") { f in
             expect(FixturePlan.zshrc(withAlias: true).contains("alias claude="), "alias", &f)
             expect(!FixturePlan.zshrc(withAlias: false).contains("claude"), "no claude in S3", &f)

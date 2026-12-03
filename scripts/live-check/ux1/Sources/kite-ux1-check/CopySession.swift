@@ -35,7 +35,7 @@ final class CopySession {
         config.activates = true
         config.addsToRecentItems = false
         config.arguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
-                            "-SUEnableAutomaticChecks", "NO"] + extra
+                            "-SUEnableAutomaticChecks", "NO"] + ToolArguments.termsAccepted + extra
         config.environment = ["SHELL": "/bin/zsh", "ZDOTDIR": shellFolder.path]
         guard let app = open(project, copy: copy, config: config),
               app.bundleIdentifier == BundleRename.copyBundleID

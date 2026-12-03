@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Three scenes: the Welcome window (first, so it opens at launch), the project windows, each keyed by its
-/// `ProjectWindowID` (it holds one or more projects, `ProjectWindowsModel`), and the Settings window. The menu commands
-/// are added once, for the whole app; they act on the key window.
+/// Four scenes: the Welcome window (first, so it opens at launch; it asks for the Terms & Conditions first, TERMS), the
+/// project windows, each keyed by its `ProjectWindowID` (it holds one or more projects, `ProjectWindowsModel`), the
+/// read-only terms window and the Settings window. The menu commands are added once, for the whole app; they act on the
+/// key window.
 @main
 struct KiteApp: App {
     @State private var environment = AppEnvironment()
@@ -14,6 +15,7 @@ struct KiteApp: App {
                 .environment(\.projectWindowRouter, environment.projectWindowRouter)
                 .environment(\.coordinatorIntro, environment.coordinatorIntro)
                 .environment(\.projectIcons, environment.projectIcons)
+                .environment(\.terms, environment.terms)
                 .appTheme(environment.appearanceSettings)
                 .keymap(environment.keymapSettings)
                 .task {
@@ -28,6 +30,7 @@ struct KiteApp: App {
         .commands {
             let keymap = environment.keymapSettings.keymap // Observed: a new preset rebuilds the commands.
             UpdateCommands(updates: environment.updates)
+            TermsCommands(terms: environment.terms)
             ProjectCommands(
                 keymap: keymap,
                 viewModel: environment.projectPicker,
@@ -81,6 +84,14 @@ struct KiteApp: App {
         .windowChromeToolbarStyle()
         .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
 
+        // Kite → Terms & Conditions… (TERMS): read-only, opened only from the menu; not listed in the Window menu.
+        Window(Text("terms.title", tableName: "Terms"), id: AppEnvironment.termsWindowID) {
+            TermsWindowContent()
+                .appTheme(environment.appearanceSettings)
+        }
+        .windowResizability(.contentSize)
+        .commandsRemoved()
+
         // The system Settings scene: its menu item and ⌘, come from SwiftUI (listed as fixed in Settings → Keymap,
         // `FixedShortcut`).
         Settings {
@@ -111,6 +122,7 @@ struct KiteApp: App {
             let environment = environment
             appDelegate.openItems = { items in
                 Task {
+                    await environment.terms.waitUntilAccepted() // TERMS: nothing opens before they are accepted.
                     await environment.openSystemItems(items)
                 }
             }

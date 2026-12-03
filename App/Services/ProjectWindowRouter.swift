@@ -18,6 +18,9 @@ final class ProjectWindowRouter {
     /// Opens the project window scene for an id, for opens that come from outside any view (the Dock). Installed by
     /// the windows' views from their `openWindow` action; `nil` until one appeared.
     var windowOpener: (@MainActor (ProjectWindowID) -> Void)?
+    /// Whether a project may open: `false` while the launch's Terms & Conditions are not accepted (TERMS), so no
+    /// project window appears before them. Checked by `placeFromSystem(_:)` and `ProjectWindowPresenter.present(_:)`.
+    var isOpenAllowed: @MainActor () -> Bool = { true }
 
     init(
         windows: ProjectWindowsModel,
@@ -46,6 +49,9 @@ final class ProjectWindowRouter {
 
     /// `place(_:)` for an open that comes from outside a view: a window to open goes to `windowOpener`.
     func placeFromSystem(_ url: URL) {
+        guard isOpenAllowed() else {
+            return
+        }
         if case let .openWindow(id) = place(url) {
             windowOpener?(id)
         }

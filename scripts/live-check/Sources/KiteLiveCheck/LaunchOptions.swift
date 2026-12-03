@@ -8,6 +8,8 @@ struct LaunchOptions: Sendable {
     /// English unless a check asks for another UI language for one launch (43.9).
     var language: UILanguage = .english
     var extraArguments: [String] = []
+    /// Pre-accepts the Terms & Conditions for this launch (TERMS); `false` only for a check of the launch dialog.
+    var acceptsTerms = true
     /// Fixture folders or files the copy opens at launch (`open -a <copy> <url>…`); each must be a fixture.
     var urls: [URL] = []
     var activates = true

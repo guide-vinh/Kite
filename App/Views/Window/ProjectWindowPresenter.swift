@@ -14,9 +14,10 @@ struct ProjectWindowPresenter {
     let dismissWindow: DismissWindowAction
     let router: ProjectWindowRouter?
 
-    /// Shows `project` where the router puts it and dismisses the Welcome window.
+    /// Shows `project` where the router puts it and dismisses the Welcome window; nothing while the router holds opens
+    /// (the launch's Terms & Conditions are not accepted yet).
     func present(_ project: Project) {
-        guard let router else {
+        guard let router, router.isOpenAllowed() else {
             return
         }
         if case let .openWindow(id) = router.place(project.url) {

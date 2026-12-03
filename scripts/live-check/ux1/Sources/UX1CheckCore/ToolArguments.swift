@@ -52,6 +52,10 @@ public enum ToolArguments: Sendable, Equatable {
         "<" + Data(json.utf8).map { String(format: "%02x", $0) }.joined() + ">"
     }
 
+    /// Pre-accepts the Terms & Conditions for the launch (TERMS, `AppSettings.acceptedTermsVersion`): every version up
+    /// to this one counts as accepted, so no launch waits on the dialog.
+    public static let termsAccepted = ["-terms.acceptedVersion", settingData(json: "1000000")]
+
     /// S2's launch arguments: projects open in a new window (`AppSettings.projectOpenTarget`, "projects.openTarget").
     public static let newWindowSetting = ["-projects.openTarget", settingData(json: "\"newWindow\"")]
 }

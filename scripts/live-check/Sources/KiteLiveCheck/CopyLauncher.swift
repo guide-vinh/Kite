@@ -36,7 +36,8 @@ struct CopyLauncher {
         configuration.hides = options.hides
         configuration.addsToRecentItems = false
         configuration.arguments = LaunchArguments.build(
-            appearance: options.appearance, language: options.language, extra: options.extraArguments
+            appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
+            extra: options.extraArguments
         )
         let app = try await open(options.urls, configuration: configuration)
         let pid = app.processIdentifier
