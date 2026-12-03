@@ -128,19 +128,19 @@
       }
     },
     "hubDashboard.error.notRunning" : {
-      "comment" : "Coordinator dashboard (HUBV2): banner when Answer in Coordinator could not type its draft.",
+      "comment" : "Coordinator dashboard (HUBV2): banner when Answer in Coordinator started the Coordinator but Claude Code did not become ready there in time, so its draft was not typed.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code is not running in the Coordinator's tab, so nothing was typed. Start it with Window > Coordinator."
+            "value" : "Claude Code did not start in the Coordinator's tab in time, so nothing was typed. Try again once it runs."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code không chạy trong tab agent tổng nên chưa gõ gì. Mở nó bằng Window > Agent tổng."
+            "value" : "Claude Code chưa chạy kịp trong tab agent tổng nên chưa gõ gì. Thử lại khi nó đã chạy."
           }
         }
       }

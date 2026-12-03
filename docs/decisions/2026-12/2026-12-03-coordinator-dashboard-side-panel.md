@@ -32,7 +32,9 @@
     watch says so in the footer; Refresh tries again.
   - Actions (`HubDashboardAction`, through `HubDashboardActions` wired in `AppEnvironment+HubDashboard`): Answer in
     Coordinator types one localized draft line at the Coordinator's Claude Code prompt (`typeCoordinatorPointer`,
-    never Return; if Claude Code does not run there the hub banner says so, `HubDashboardError`); Jump to Session (the
+    never Return; when Claude Code does not run there it starts the Coordinator first, Window → Coordinator's path, and
+    types the draft once its prompt is ready, `HubHandoffPointerWait`; not ready in time: the hub banner says so,
+    `HubDashboardError`); Jump to Session (the
     board's router); Open Project (picker + window router); Send to Coordinator… (the existing G9 sheet); Start
     Supervisor (`HubSupervisorStarter`: opens the project, then New AI Session once its environment is ready).
   - Rows select on click and then show their actions (no hover reveal, nothing moves under the pointer); a Supervisor
@@ -51,6 +53,7 @@
   hub through the Coordinator's session: needs the transcript, which the privacy rules forbid.
 - **Consequences:** The panel is in the hub's window only; other windows keep ⌃⌥⌘S. A project whose Supervisor was
   started without `--name` (Settings → AI agents → name sessions off) is matched only by its shown name in its folder.
-  Start Supervisor starts the last-used agent with the folder's session name (New AI Session's rule), not a different
-  `session name` from `projects.md`. Visibility is per hub folder, which is per hub window as long as the hub sits in
+  Start Supervisor uses the `session name` of `projects.md` as is when it lists one (also while Settings turns
+  naming off: the Coordinator messages Supervisors by that name) and its optional `agent` column's agent; otherwise
+  New AI Session's folder-name rule and the last-used agent (Supervisor decision 2026-12-03). Visibility is per hub folder, which is per hub window as long as the hub sits in
   one window.

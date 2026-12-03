@@ -66,7 +66,8 @@ struct HubDashboardSnapshot: Sendable, Equatable {
             taskID: ledger?.taskID, taskTitle: ledger.flatMap { HubNoneValue.value($0.taskTitle) },
             branch: live?.branch ?? status?.branch.flatMap(HubNoneValue.value),
             updated: updated, isDirect: status?.isDirectActive ?? false, problem: read?.problem,
-            session: live?.target, decisions: unique(decisions)
+            session: live?.target, decisions: unique(decisions),
+            listedSessionName: entry.listedSessionName, listedAgent: entry.agent
         )
     }
 

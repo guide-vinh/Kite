@@ -81,6 +81,26 @@ struct TerminalSessionNamingTests {
         #expect(await start(.claudeCode, in: viewModel) == "claude --name kite")
     }
 
+    /// HUBV2: Start Supervisor passes `projects.md`'s session name; Claude Code starts under it as is, also while the
+    /// setting is off (the Coordinator messages it by that name). Codex is still never named.
+    @Test func aGivenSessionNameIsUsedAsIs() async {
+        fixture.settings.set(false, for: AppSettings.aiNamesClaudeSessions)
+        let viewModel = await makeViewModel()
+        await viewModel.startAISession(agent: .claudeCode, sessionName: "harbor sup")
+        let line = fixture.session(of: viewModel.selectedTab)?.configuration?.startupCommand
+        #expect(line == "claude --name 'harbor sup'")
+        #expect(viewModel.selectedTab?.claudeSessionName == "harbor sup")
+        await viewModel.startAISession(agent: .codex, sessionName: "harbor sup")
+        #expect(fixture.session(of: viewModel.selectedTab)?.configuration?.startupCommand == "codex")
+    }
+
+    /// A given name that cannot be typed (a backslash) falls back to the folder's rule.
+    @Test func aGivenNameThatCannotBeTypedFallsBackToTheFolderName() async {
+        let viewModel = await makeViewModel()
+        await viewModel.startAISession(agent: .claudeCode, sessionName: "bad\\name")
+        #expect(fixture.session(of: viewModel.selectedTab)?.configuration?.startupCommand == "claude --name kite")
+    }
+
     @Test func theNamingSettingDefaultsToOn() {
         #expect(AppSettings.aiNamesClaudeSessions.defaultValue)
     }

@@ -23,6 +23,10 @@ struct HubSupervisorRow: Sendable, Equatable, Identifiable {
     let session: TerminalNotificationTarget?
     /// The decisions waiting for the user (the ledger's, then STATUS's when it says something else).
     let decisions: [String]
+    /// The session name `projects.md` lists for the project; `nil` when it lists none.
+    var listedSessionName: String?
+    /// The agent `projects.md` lists for the project; `nil` when it lists none.
+    var listedAgent: AIAgentChoice?
 
     var id: String {
         name
@@ -30,5 +34,10 @@ struct HubSupervisorRow: Sendable, Equatable, Identifiable {
 
     var hasDecision: Bool {
         !decisions.isEmpty
+    }
+
+    /// What Start Supervisor starts; `nil` without a folder.
+    var launch: HubSupervisorLaunch? {
+        folder.map { HubSupervisorLaunch(folder: $0, sessionName: listedSessionName, agent: listedAgent) }
     }
 }

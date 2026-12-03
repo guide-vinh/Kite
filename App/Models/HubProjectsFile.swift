@@ -3,7 +3,7 @@ import Foundation
 /// The hub's `projects.md` read (HUBV2): the first table with a `project` column, one `HubProjectEntry` per row that
 /// names a project. Pure (`HubProjectsFileTests`). Rows with every cell empty (the template's placeholders) are
 /// skipped; a row that names no project, or names one a second time, is kept as text in `unreadRows`, so a hand edit is
-/// never dropped silently.
+/// never dropped silently. An optional `agent` column names the agent Start Supervisor starts (`agent(_:)`).
 struct HubProjectsFile: Sendable, Equatable {
     let entries: [HubProjectEntry]
     /// The table rows that are not understood, as written.
@@ -12,6 +12,11 @@ struct HubProjectsFile: Sendable, Equatable {
     static let projectColumn = ["project", "dự án"]
     static let sessionColumn = ["session name", "session", "tên session"]
     static let pathColumn = ["path", "folder", "đường dẫn"]
+    static let agentColumn = ["agent", "tác tử"]
+    /// The `agent` cell's words (case, spaces, `-` and `_` ignored) for each agent.
+    private static let agentWords: [String: AIAgentChoice] = [
+        "claude": .claudeCode, "claudecode": .claudeCode, "codex": .codex, "custom": .custom,
+    ]
     private static let homePrefix = "~"
     private static let pathSeparator = "/"
     private static let codeQuote: Character = "`"
@@ -26,8 +31,9 @@ struct HubProjectsFile: Sendable, Equatable {
         guard let table = HubMarkdownTable.tables(in: text).first(where: { $0.column(projectColumn) != nil }) else {
             return HubProjectsFile(entries: [])
         }
-        let (projectIndex, sessionIndex, pathIndex) = (
-            table.column(projectColumn), table.column(sessionColumn), table.column(pathColumn)
+        let (projectIndex, sessionIndex, pathIndex, agentIndex) = (
+            table.column(projectColumn), table.column(sessionColumn), table.column(pathColumn),
+            table.column(agentColumn)
         )
         var entries: [HubProjectEntry] = []
         var unread: [String] = []
@@ -40,10 +46,18 @@ struct HubProjectsFile: Sendable, Equatable {
             let folder = resolve(unquoted(row.cell(pathIndex)), hub: hub, home: home)
             let session = unquoted(row.cell(sessionIndex))
             entries.append(HubProjectEntry(
-                name: name, sessionName: session.isEmpty ? folder?.lastPathComponent ?? name : session, folder: folder
+                name: name, sessionName: session.isEmpty ? folder?.lastPathComponent ?? name : session, folder: folder,
+                listedSessionName: session.isEmpty ? nil : session, agent: agent(unquoted(row.cell(agentIndex)))
             ))
         }
         return HubProjectsFile(entries: entries, unreadRows: unread)
+    }
+
+    /// The agent an `agent` cell names ("Claude Code", "claude", "codex", "custom"); `nil` for an empty cell or a word
+    /// that names none (Start Supervisor then starts the last-used agent).
+    static func agent(_ cell: String) -> AIAgentChoice? {
+        let word = cell.lowercased().filter { !$0.isWhitespace && $0 != "-" && $0 != "_" }
+        return agentWords[word]
     }
 
     /// A cell without the code quotes around it (`` `~/code/app` ``).

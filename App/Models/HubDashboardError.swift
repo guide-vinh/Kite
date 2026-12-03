@@ -3,7 +3,8 @@ import Foundation
 
 /// What went wrong with a Coordinator dashboard action (HUBV2), shown in the hub window's banner.
 enum HubDashboardError: Error, LocaleMessageError, Equatable {
-    /// Claude Code does not run in the hub's Coordinator tab, so the draft was not typed.
+    /// Claude Code did not become ready in the hub's Coordinator tab in time (after the Coordinator was started), so
+    /// the draft was not typed.
     case coordinatorNotRunning
 
     var errorDescription: String? {

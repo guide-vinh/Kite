@@ -125,27 +125,20 @@ final class HubDashboardViewModel {
 
     // MARK: Actions
 
-    /// Runs `action` for `row`. Answer in Coordinator types a draft in `locale`'s language (the view's) at the hub's
-    /// Coordinator prompt, never Return; when Claude Code does not run there the hub window's banner says so.
+    /// Runs `action` for `row`. Answer in Coordinator: `answer(_:bundle:locale:)`.
     func perform(_ action: HubDashboardAction, on row: HubSupervisorRow, bundle: Bundle, locale: Locale) async {
         selectedRowID = row.id
         let actions = dependencies.actions
         switch action {
         case .answer:
-            guard let hub, let decision = row.decisions.first else {
-                return
-            }
-            let draft = HubDashboardText.answerDraft(project: row.name, decision: decision, bundle: bundle, locale: locale)
-            if await !actions.typeInCoordinator(hub, draft) {
-                actions.report(hub, HubDashboardError.coordinatorNotRunning)
-            }
+            await answer(row, bundle: bundle, locale: locale)
         case .jump:
             if let session = row.session {
                 actions.jump(session)
             }
         case .start:
-            if let folder = row.folder {
-                await actions.startSupervisor(folder)
+            if let launch = row.launch {
+                await actions.startSupervisor(launch)
             }
         case .open:
             if let folder = row.folder {
@@ -155,6 +148,25 @@ final class HubDashboardViewModel {
             if let session = row.session {
                 await actions.send(session)
             }
+        }
+    }
+
+    /// Types a draft about `row`'s first decision in `locale`'s language (the view's) at the hub's Coordinator prompt,
+    /// never Return. When Claude Code does not run there, the Coordinator is started first (Window → Coordinator's
+    /// path) and the draft is typed once its prompt is ready; if it is not ready in time the hub window's banner says
+    /// so.
+    private func answer(_ row: HubSupervisorRow, bundle: Bundle, locale: Locale) async {
+        guard let hub, let decision = row.decisions.first else {
+            return
+        }
+        let actions = dependencies.actions
+        let draft = HubDashboardText.answerDraft(project: row.name, decision: decision, bundle: bundle, locale: locale)
+        if await actions.typeInCoordinator(hub, draft) {
+            return
+        }
+        await actions.startCoordinator(hub)
+        if await !actions.typeWhenCoordinatorReady(hub, draft) {
+            actions.report(hub, HubDashboardError.coordinatorNotRunning)
         }
     }
 
