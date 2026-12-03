@@ -43,8 +43,12 @@ public struct CLIRepositoryCodeInspector: RepositoryCodeInspecting {
             items.append(RepositoryCodeItem(kind: .hooksPath, name: RepositoryCodeConfig.hooksPathKey, value: value))
             hooksFolder = RepositoryHookFiles.folder(forHooksPath: value, root: root, home: home)
         }
-        let hooks = hooksFolder.map(RepositoryHookFiles.executables(in:)) ?? []
-        items += hooks.map { RepositoryCodeItem(kind: .hook, name: $0) }
+        if let hooksFolder {
+            items += RepositoryHookFiles.executables(in: hooksFolder).map { name in
+                let file = hooksFolder.appending(path: name, directoryHint: .notDirectory)
+                return RepositoryCodeItem(kind: .hook, name: name, contentDigest: RepositoryHookFiles.digest(of: file))
+            }
+        }
         if items.count == 1, items.first?.kind == .hooksPath {
             items = [] // A repository-set hooks folder with nothing git would run in it.
         }

@@ -55,4 +55,7 @@ public enum GitKitLimits {
     /// `RepositoryFilterGuard` check reads. Two git processes each; 64 covers projects with many vendored submodules,
     /// and a folder with more is refused rather than run unchecked.
     public static let filterGuardMaxRepositories = 64
+    /// Bytes of one hook file the trust step hashes (`RepositoryHookFiles.digest`); a larger file stands for itself by
+    /// size and modification time instead, so a huge file in a hooks folder is never read whole.
+    public static let hookDigestMaxBytes = 1_048_576
 }

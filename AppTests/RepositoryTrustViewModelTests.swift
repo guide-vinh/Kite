@@ -41,6 +41,27 @@ struct RepositoryTrustViewModelTests {
         #expect(await again.value == .cancelled)
     }
 
+    /// Supervisor review: trust, then the hook's body is edited (same name): the next action asks again.
+    @Test func aHookEditedAfterTrustAsksAgain() async {
+        let model = RepositoryTrustViewModel(store: FakeSettingsStore())
+        func report(_ digest: String) -> RepositoryCodeReport {
+            RepositoryCodeReport(repositoryID: Samples.repositoryID, items: [
+                RepositoryCodeItem(kind: .hook, name: "pre-commit", contentDigest: digest),
+            ])
+        }
+        let first = Samples.request(report("sha256:aaaa"))
+        let trusted = await ask(model, first)
+        model.trust(first)
+        #expect(await trusted.value == .withRepositoryHooks)
+        #expect(await model.decide(Samples.request(report("sha256:aaaa"))) == .withRepositoryHooks)
+
+        let edited = Samples.request(report("sha256:bbbb"))
+        let again = await ask(model, edited)
+        #expect(model.requests == [edited])
+        model.cancel(edited)
+        #expect(await again.value == .cancelled)
+    }
+
     @Test func cancelAndRunWithoutHooksAreNotRemembered() async {
         let store = FakeSettingsStore()
         let model = RepositoryTrustViewModel(store: store)
@@ -123,7 +144,10 @@ struct RepositoryTrustViewModelTests {
         let renamed = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .command, name: "a2", value: "b")])
         let revalued = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .command, name: "a", value: "c")])
         let rekinded = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .hooksPath, name: "a", value: "b")])
-        #expect(Set([base, renamed, revalued, rekinded].map(\.fingerprint)).count == 4)
+        let digested = RepositoryCodeReport(repositoryID: "r", items: [
+            RepositoryCodeItem(kind: .command, name: "a", value: "b", contentDigest: "sha256:00"),
+        ])
+        #expect(Set([base, renamed, revalued, rekinded, digested].map(\.fingerprint)).count == 5)
         #expect(base.fingerprint == RepositoryCodeReport(repositoryID: "other", items: base.items).fingerprint)
     }
 }

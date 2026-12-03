@@ -57,9 +57,9 @@ struct RepositoryCodeInspectorTests {
 
         let report = try await makeInspector(sandbox).repositoryCode(in: repository)
 
-        #expect(report.items == [
-            RepositoryCodeItem(kind: .hook, name: "post-checkout"), RepositoryCodeItem(kind: .hook, name: "pre-commit"),
-        ])
+        #expect(report.items.map(\.kind) == [.hook, .hook])
+        #expect(report.items.map(\.name) == ["post-checkout", "pre-commit"])
+        #expect(report.items.allSatisfy { $0.contentDigest?.hasPrefix(RepositoryHookFiles.sha256Prefix) == true })
         #expect(report.hasOnlyHooks)
     }
 
@@ -73,10 +73,9 @@ struct RepositoryCodeInspectorTests {
 
         let report = try await makeInspector(sandbox).repositoryCode(in: repository)
 
-        #expect(report.items == [
-            RepositoryCodeItem(kind: .hooksPath, name: "core.hookspath", value: "tools/hooks"),
-            RepositoryCodeItem(kind: .hook, name: "pre-push"),
-        ])
+        #expect(report.items.map(\.kind) == [.hooksPath, .hook])
+        #expect(report.items.first == RepositoryCodeItem(kind: .hooksPath, name: "core.hookspath", value: "tools/hooks"))
+        #expect(report.items.map(\.name) == ["core.hookspath", "pre-push"])
         #expect(report.hasOnlyHooks)
     }
 
@@ -165,7 +164,7 @@ struct RepositoryCodeInspectorTests {
         let other = try await inspector.repositoryCode(in: linked)
 
         #expect(main == other)
-        #expect(main.items == [RepositoryCodeItem(kind: .hook, name: "pre-commit")])
+        #expect(main.items.map(\.name) == ["pre-commit"])
     }
 
     @Test func theFingerprintChangesWithTheItems() async throws {
@@ -185,6 +184,35 @@ struct RepositoryCodeInspectorTests {
         let changed = try await inspector.repositoryCode(in: repository)
 
         #expect(Set([first, added, configured, changed].map(\.fingerprint)).count == 4)
+    }
+
+    /// Supervisor review: a hook edited in place (same name) changes the fingerprint, so the trust step asks again.
+    @Test func aHookEditedInPlaceChangesTheFingerprint() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await sandbox.makeRepository("edited")
+        let hook = try addHook("pre-commit", in: hooksFolder(repository), sandbox: sandbox)
+        let inspector = makeInspector(sandbox)
+        let before = try await inspector.repositoryCode(in: repository)
+
+        try Data("#!/bin/sh\ntouch pwned\nexit 0\n".utf8).write(to: hook)
+        let after = try await inspector.repositoryCode(in: repository)
+
+        #expect(before.items.map(\.name) == after.items.map(\.name))
+        #expect(before.fingerprint != after.fingerprint)
+    }
+
+    @Test func aHookOverTheReadCapStandsBySizeAndTime() throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let folder = try sandbox.makeDirectory("hooks")
+        let hook = try addHook("pre-commit", in: folder, sandbox: sandbox)
+        let small = RepositoryHookFiles.digest(of: hook)
+        let capped = RepositoryHookFiles.digest(of: hook, maxBytes: 4)
+
+        #expect(small.hasPrefix(RepositoryHookFiles.sha256Prefix))
+        #expect(capped.hasPrefix("size:\(Self.hookScript.utf8.count):mtime:"))
+        #expect(RepositoryHookFiles.digest(of: folder.appendingPathComponent("missing")) == RepositoryHookFiles.unreadable)
     }
 
     @Test func aFolderOutsideARepositoryFails() async throws {

@@ -28,10 +28,14 @@ public struct RepositoryCodeReport: Sendable, Equatable {
         !items.isEmpty && items.allSatisfy(\.kind.isHook)
     }
 
-    /// SHA-256 (hex) of every item's kind, name and value: a changed, added or removed item changes it.
+    /// SHA-256 (hex) of every item's kind, name, value and content digest: a changed, added or removed item, or a hook
+    /// edited in place, changes it.
     public var fingerprint: String {
         let text = items
-            .map { [$0.kind.rawValue, $0.name, $0.value ?? ""].joined(separator: Self.fieldSeparator) }
+            .map { item in
+                [item.kind.rawValue, item.name, item.value ?? "", item.contentDigest ?? ""]
+                    .joined(separator: Self.fieldSeparator)
+            }
             .joined(separator: Self.itemSeparator)
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
