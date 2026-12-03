@@ -89,6 +89,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.newAISessionInWorktree", // G5: File → New AI Session in New Worktree….
         "settings.keymap.action.showSessionsBoard", "settings.keymap.action.nextSessionNeedingYou", // G3: Window.
         "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
+        "settings.keymap.action.toggleCoordinatorDashboard", // HUBV2: Window → Coordinator Dashboard.
         "settings.general.aiAgents.namesSessions", "settings.general.aiAgents.namesSessions.note",
         "settings.general.aiAgents.coordinatorFolder", "settings.general.aiAgents.coordinatorFolder.none",
         "settings.general.aiAgents.coordinatorFolder.hint",

@@ -68,4 +68,17 @@ struct HubDashboardTextTests {
             #expect(keymap.conflicts().isEmpty)
         }
     }
+
+    @Test func oneWindowMenuItemSitsDirectlyAboveCoordinator() async throws {
+        let items = try await MainMenuProbe.items(key: "d", modifiers: [.control, .option, .command])
+        #expect(items.count == 1, "\(items.map(\.title))")
+        let item = try #require(items.first)
+        #expect(item.title == ShortcutAction.toggleCoordinatorDashboard.title())
+        let menu = try #require(item.menu)
+        let coordinator = try #require(
+            try await MainMenuProbe.items(key: "a", modifiers: [.control, .option, .command]).first
+        )
+        #expect(coordinator.menu === menu)
+        #expect(menu.index(of: item) + 1 == menu.index(of: coordinator))
+    }
 }
