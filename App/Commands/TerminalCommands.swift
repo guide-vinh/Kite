@@ -147,8 +147,8 @@ struct TerminalCommands: Commands {
         .help(Text(verbatim: reason?.text() ?? ""))
     }
 
-    /// G9: the key window's acting tab (`TerminalTabsViewModel.actingTabID`, TERMTAB) to the coordinator; disabled with its reason as the item's help (no hub
-    /// folder: it names Settings → General).
+    /// G9: the key window's acting tab (`TerminalTabsViewModel.actingTabID`, TERMTAB) to the coordinator; disabled with
+    /// its reason as the item's help (no hub folder: it names Settings → General).
     private var sendToCoordinator: some View {
         let target = Self.coordinatorTarget(of: workspace)
         let reason = handoff.unavailableReason(for: target)

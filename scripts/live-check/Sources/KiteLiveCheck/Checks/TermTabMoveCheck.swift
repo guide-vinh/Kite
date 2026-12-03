@@ -63,7 +63,8 @@ struct TermTabMoveCheck: Check {
         verdict.require(end.shows(Limits.termTabLoopLines), "the loop prints its last line", seen: end.summary)
         let after = try await driver.shellPID()
         verdict.require(
-            after == pid, "the shell's PID is unchanged", seen: "before \(pid), after \(after.map(String.init) ?? "none")"
+            after == pid, "the shell's PID is unchanged",
+            seen: "before \(pid), after \(after.map(String.init) ?? "none")"
         )
         let alive = try await driver.descendsFromCopy(pid)
         verdict.require(alive, "the shell still descends from the copy", seen: alive ? "yes" : "not in its tree")

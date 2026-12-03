@@ -5,11 +5,11 @@ import SwiftUI
 /// and on the selected chip) or the unsaved-changes dot, which turns into the close button on hover (as in VS Code and
 /// Xcode). Selected = the raised chip with `Label` text at medium weight; rest = a faint `PanelStroke` outline
 /// (`ChipRestEdge`, as the terminal pills: the close button's room reads as part of the chip, not a gap before the
-/// next one); hover = `HoverFill`; pressed = sunk (`ChipState`). In a window that is not key only the marks dim; every title is `SecondaryLabel` at full opacity
-/// (`TerminalPillTitleLook`). Click activates, double-click keeps a preview tab open, middle-click closes, right-click
-/// opens the tab menu; the tooltip is the project-relative path, only while it says more than the chip or the name is
-/// truncated (`HoverTooltip`, UX1-15). The hover is rechecked when the strip's tabs change under a still pointer
-/// (UX1-08).
+/// next one); hover = `HoverFill`; pressed = sunk (`ChipState`). In a window that is not key only the marks dim; every
+/// title is `SecondaryLabel` at full opacity (`TerminalPillTitleLook`). Click activates, double-click keeps a preview
+/// tab open, middle-click closes, right-click opens the tab menu; the tooltip is the project-relative path, only while
+/// it says more than the chip or the name is truncated (`HoverTooltip`, UX1-15). The hover is rechecked when the
+/// strip's tabs change under a still pointer (UX1-08).
 struct EditorTabButton: View {
     let tab: EditorTab
     let isActive: Bool
