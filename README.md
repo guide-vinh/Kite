@@ -72,8 +72,8 @@ Kite also has a file tree and a light editor, kept for reading and quick fixes. 
 Vietnamese.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-vietnamese-dark.png">
-  <img alt="Kite's Shell settings in Vietnamese" src="docs/images/settings-vietnamese-light.png" width="680">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-shell-dark.png">
+  <img alt="Kite's Shell settings" src="docs/images/settings-shell-light.png" width="680">
 </picture>
 
 ## Download
