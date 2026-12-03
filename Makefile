@@ -51,7 +51,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 # not parallelizable in the scheme, so app tests already run one at a time (at most 3 in flight with or without it).
 TEST_PARALLEL_WIDTH ?= $(shell sysctl -n hw.activecpu)
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks install-gate-hook resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -70,6 +70,11 @@ unicode-width:
 # Conventional Commits check on every commit (scripts/git-hooks/commit-msg).
 hooks:
 	git config core.hooksPath scripts/git-hooks
+
+# Turns on the local gate's pre-push guard (scripts/pre-push-gate.sh, ADR 2026-12-03-the-gate-runs-locally): a push of
+# main needs a passing scripts/gate-local.sh record. Never run automatically; `git config --unset kite.gateHook` undoes.
+install-gate-hook: hooks
+	git config kite.gateHook true
 
 # Explicit dependency update: rewrites the committed lockfile. Review its diff before committing.
 resolve:
@@ -466,6 +471,7 @@ test-render-scripts:
 .PHONY: test-ci-scripts
 test-ci-scripts:
 	scripts/test-gate-remote.sh
+	scripts/test-gate-local.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
 # prints them all, numbered ADRs too, newest first (date, title, path); the index is never committed. The layout check

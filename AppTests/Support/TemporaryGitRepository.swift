@@ -48,7 +48,13 @@ struct TemporaryGitRepository {
             executable: git, arguments: arguments, environment: environment.variables,
             currentDirectory: root, timeout: Self.timeout
         )
-        #expect(result.succeeded, "git \(arguments.first ?? "") failed")
+        #expect(
+            result.succeeded,
+            """
+            git \(arguments.first ?? "") failed (\(git.path), status \(result.status)): \
+            \(String(decoding: result.standardError, as: UTF8.self))
+            """
+        )
     }
 
     /// Runs git in the repository, for a command that may fail (a merge that stops on a conflict).
