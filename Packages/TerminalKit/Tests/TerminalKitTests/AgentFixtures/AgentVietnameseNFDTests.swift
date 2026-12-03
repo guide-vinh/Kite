@@ -81,7 +81,7 @@ struct AgentVietnameseNFDTests {
         }
     }
 
-    @Test(arguments: cases)
+    @Test(.tags(.rendering), .runsRendering, arguments: cases)
     func decomposedInkStaysInsideTheWord(_ render: Case) throws {
         let engine = try Self.make(render.kind, font: render.font, variant: render.variant)
         engine.output(Self.screen)

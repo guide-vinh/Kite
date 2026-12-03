@@ -8,6 +8,7 @@ import Testing
 /// Claude-like terminal sample, for every theme in light and dark (`r6ws-<themeID>-<light|dark>.png`). Real SwiftTerm
 /// views are drawn from their own capture (`terminalViews:`). Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct R6WorkspaceSnapshotTests {
     private static let tabTitles = ["claude — Kite", "zsh — Packages"]
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)

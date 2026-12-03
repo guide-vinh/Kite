@@ -9,6 +9,7 @@ import Testing
 /// renders: Workspace Files (project.yml selected), Workspace Changes (merge, every section, ↑↓), Welcome (one missing
 /// folder) and the terminal panel. Terminals are REAL SwiftTerm views fed `ClaudeCodeSampleOutput`. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct KiteSkySnapshotTests {
     private let root = SnapshotProject.root
     /// File name prefix of this render round (`h-workspace-files-light.png`, …).

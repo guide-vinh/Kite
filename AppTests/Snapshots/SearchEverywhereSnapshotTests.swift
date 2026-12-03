@@ -9,6 +9,7 @@ import Testing
 /// under their headers) and the Actions tab with "find" typed (rows with their shortcuts). The test host has no key
 /// project window, so the project-window actions are disabled (dimmed) here.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SearchEverywhereSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func allTab() async throws {
         try await render("k-se-all") { workspace in

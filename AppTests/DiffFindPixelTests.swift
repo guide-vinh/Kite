@@ -7,7 +7,7 @@ import Testing
 /// Find marks its matches on screen (brief 29B r4 fix 1, F1). Checked in pixels: the bar's count was right while no
 /// match was marked. Text is typed into the real bar as real key events, in unified and split, light and dark.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct DiffFindPixelTests {
     private static let search = "count"
     /// Pixels a match's plate covers at the least; one plate of five characters covers far more.

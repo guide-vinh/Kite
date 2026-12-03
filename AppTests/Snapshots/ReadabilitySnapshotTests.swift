@@ -9,6 +9,7 @@ import Testing
 /// Changes, Welcome, and the terminal with REAL SwiftTerm views fed sample ANSI output (single tab and three tabs),
 /// light and dark.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ReadabilitySnapshotTests {
     private let root = SnapshotProject.root
     private static let terminalPanelSize = NSSize(width: 900, height: 360)

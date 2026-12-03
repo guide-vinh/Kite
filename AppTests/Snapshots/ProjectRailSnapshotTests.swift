@@ -10,6 +10,7 @@ import Testing
 /// another project. Brief 28b adds the expanded rail (`rail-expanded-*`, also High Contrast and the minimum window), a
 /// colour override (`rail-color-override-*`) and the drag insertion line (`rail-dragging-*`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectRailSnapshotTests {
     private func renderWindow(
         _ name: String,

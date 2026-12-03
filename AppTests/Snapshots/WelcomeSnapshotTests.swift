@@ -8,6 +8,7 @@ import Testing
 /// (740 × 460) with five recent projects, one of them missing, as `fgD-welcome-<theme><variant>-<locale>-<light|dark>`:
 /// Kite Sky on glass, Kite Sky with Reduce Transparency, High Contrast; English and Vietnamese. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WelcomeSnapshotTests {
     private struct Variant {
         let theme: ThemeID

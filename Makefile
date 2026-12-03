@@ -119,6 +119,13 @@ test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scr
 		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 
+# The rendering tests alone, on demand (ADR 2026-12-03-rendering-tests-do-not-block-the-gate): every suite with a
+# `.tags(.rendering)` test, built and run once, the timing-budget tests skipped; prints the passed/failed counts. `make
+# test` runs them too; the gate skips them (report only with KITE_GATE_RENDERING_REPORT=1).
+.PHONY: test-rendering
+test-rendering: $(PIN_PREREQ)
+	scripts/run-rendering-tests.sh $(LOG_DIR)/test-rendering.log
+
 # Slow self-test of the gate mechanism (on demand; not part of `make test`).
 test-gates:
 	scripts/test-make-gates.sh
@@ -482,6 +489,7 @@ test-render-scripts:
 test-ci-scripts:
 	scripts/test-gate-remote.sh
 	scripts/test-gate-local.sh
+	scripts/test-check-rendering-tags.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
 # prints them all, numbered ADRs too, newest first (date, title, path); the index is never committed. The layout check

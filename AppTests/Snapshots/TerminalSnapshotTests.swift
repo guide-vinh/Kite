@@ -8,6 +8,7 @@ import Testing
 /// window, light and dark — exited tab, fallback notice, terminal error, no tabs. Fakes only; the exited tab shows
 /// sample output in a real (never started) SwiftTerm view, `project.yml` its YAML in the editor.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalSnapshotTests {
     private var cleanStatus: GitRepositoryStatus {
         GitStatusFactory.status(aheadBehind: GitAheadBehind(ahead: 2, behind: 1), root: SnapshotProject.root)

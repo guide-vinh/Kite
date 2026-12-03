@@ -7,6 +7,7 @@ import Testing
 /// elevation), the shell's glass / flat / High Contrast styles, and the rail column staying visible when the sidebar
 /// column is hidden.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FloatingGlassShellTests {
     private static let insets = NSEdgeInsets(top: 8, left: 2, bottom: 4, right: 6)
     private static let windowSize = NSSize(width: 600, height: 600)

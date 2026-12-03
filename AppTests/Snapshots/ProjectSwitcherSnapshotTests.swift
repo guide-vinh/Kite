@@ -8,6 +8,7 @@ import Testing
 /// window. `switcher-long-*`: a 40-character current project with every glyph and a `~`-path cut in the middle.
 /// `switcher-vi-footer-*`: a recent row selected in Vietnamese, the footer's widest set.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectSwitcherSnapshotTests {
     private typealias State = (
         name: String,

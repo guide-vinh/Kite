@@ -38,7 +38,7 @@ struct RowSelectionChipPixelTests {
         }
     }
 
-    @Test(arguments: ThemeID.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: ThemeID.allCases)
     func unfocusedChipIsOpaqueAndTheIntendedColour(theme: ThemeID) async throws {
         let palette = Palette(theme: theme)
         for appearance in Self.appearances {

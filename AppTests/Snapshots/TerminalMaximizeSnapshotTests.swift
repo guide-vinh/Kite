@@ -13,6 +13,7 @@ import Testing
 /// finding 5: maximized with a bell in the window's other project "maple-web", English, minimum width: since MAX-rail
 /// its rail tile shows the bell badge and the header has no bell button: `max-bell-<size>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalMaximizeSnapshotTests {
     /// The wide window (brief 42 A: "a wide window (e.g. 1600 pt)").
     static let wideWidth: CGFloat = 1600

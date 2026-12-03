@@ -6,7 +6,7 @@ import Testing
 /// `TerminalFirstWindow`: the project rail, the sidebar at its default width, the default terminal font). Before the
 /// fix the minimum window gave 37 columns at Medium (68 with the sidebar hidden) and 50 at Extra Large (94).
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct TerminalMinimumWindowColumnsTests {
     private nonisolated static let cases: [(UITextSize, Bool, Int)] = [
         (.medium, true, 50), (.medium, false, 79), (.extraLarge, true, 70), (.extraLarge, false, 108),

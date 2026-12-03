@@ -12,6 +12,7 @@ import Testing
 ///   printed its banner (window content only). The sparkle on the tab stays unlit: it lights only for `claude`.
 /// Fakes only; the terminal text is fed into real SwiftTerm views that never start (no shell, no tool runs).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WebsiteSnapshotTests {
     private static let size = UITextSize.medium
     private static let rowGap: CGFloat = 12

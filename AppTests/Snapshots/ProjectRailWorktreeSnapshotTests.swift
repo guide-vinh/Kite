@@ -8,6 +8,7 @@ import Testing
 /// grouped under it (`ProjectRailWorktreeFixture`, ai-session-1 current), collapsed and expanded, in Kite Sky Medium
 /// light and Extra Large dark. Files: `rail-worktrees-<collapsed|expanded>-<size>-<appearance>`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectRailWorktreeSnapshotTests {
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
     /// Tall enough for the coordinator tile, the header, four tiles and the footer at Medium (scaled per size).

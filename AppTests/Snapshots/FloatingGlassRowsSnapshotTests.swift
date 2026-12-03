@@ -10,6 +10,7 @@ import Testing
 /// footer buttons) and `fgC-chips-…` (`ChipPlate` in every `ChipState` on the tab band, the terminal panel and the
 /// glass). Kite Sky and High Contrast, light and dark. No pixel assertions (renders only).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FloatingGlassRowsSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky, .highContrast]
     private static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)

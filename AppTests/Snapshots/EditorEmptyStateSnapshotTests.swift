@@ -8,6 +8,7 @@ import Testing
 /// from the default one, and at the minimum under an error banner. Each render comes with a text dump of the panel's
 /// frame and the gaps around its ink.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorEmptyStateSnapshotTests {
     private enum Path: String, CaseIterable {
         case standard

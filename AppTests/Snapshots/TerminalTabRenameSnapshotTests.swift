@@ -11,6 +11,7 @@ import Testing
 /// ("claude — Kite", kept whole). Rows 3 and 4: the renamed strip in a window that is not key, then with the strip
 /// narrowed so every title truncates. Fakes only (no shell is started).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalTabRenameSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let width: CGFloat = 640

@@ -11,7 +11,7 @@ import Testing
 /// Between the viewport's edge and the next control only the label may differ from the header's background, and only
 /// within the slot's label room.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct TerminalTabOverflowLabelInkTests {
     struct Case: CustomTestStringConvertible, Sendable {
         /// The header's width at Medium (scaled with the text size).

@@ -15,6 +15,7 @@ import Testing
 /// The shell is never started; nothing opens. An open `NSMenu` cannot be drawn offscreen, so the context menu is
 /// asserted in `ImagePathClickTests`, not rendered.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalImageViewerSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

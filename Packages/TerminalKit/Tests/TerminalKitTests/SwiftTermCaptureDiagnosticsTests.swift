@@ -10,6 +10,7 @@ import Testing
 /// captured with `cacheDisplay` of the view, `cacheDisplay` of the window's frame view and the layer's
 /// `render(in:)`; the geometry flags are logged to `b1-capture-log.txt`. Writes files, asserts nothing about pixels.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SwiftTermCaptureDiagnosticsTests {
     private static let frame = NSRect(x: 0, y: 0, width: 640, height: 320)
     private static let background = TerminalColor(rgb: 0xF7F8FA)

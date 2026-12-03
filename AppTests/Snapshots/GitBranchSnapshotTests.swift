@@ -7,6 +7,7 @@ import Testing
 /// switch cards (G02–G04), in the real window at 1440 × 900 with a real sidebar. Kite Sky, light and dark, Medium and
 /// Extra Large; Paper and Fern too for the list and the refused card. Files: `<shot>-<theme>-<size>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct GitBranchSnapshotTests {
     /// One state of the button (G01).
     enum ButtonShot: String, CaseIterable, Sendable {

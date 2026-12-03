@@ -9,6 +9,7 @@ import Testing
 /// (`ai-notice`, English and Vietnamese), the Settings → General group, with its error (`ai-general`), and the Keymap
 /// row (`ai-keymap`). Fakes only (no shell is started).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct AISessionSnapshotTests {
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
     nonisolated static let languages = ["en", "vi"]

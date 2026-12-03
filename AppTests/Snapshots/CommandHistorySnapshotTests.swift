@@ -14,6 +14,7 @@ import Testing
 ///   `p2-history-settings-unavailable-…`: the same with the install error under the Shell integration switch (S2).
 /// Fakes only (in-memory settings and history, no shell is started); a fixed clock for the relative times.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct CommandHistorySnapshotTests {
     enum State: String, CaseIterable {
         case list, filtered, empty, integrationOff, recordingOff, error, integrationUnavailable

@@ -11,6 +11,7 @@ import Testing
 /// Case on, the include / exclude globs shown and filled, the selection moved to the second file's second line, at a
 /// typical window size (1400 × 900) and at the minimum window size.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FindInFilesPopupSnapshotTests {
     private static let typicalSize = NSSize(width: 1400, height: 900)
     private static let minimumSize = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)

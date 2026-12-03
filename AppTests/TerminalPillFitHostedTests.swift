@@ -99,7 +99,7 @@ struct TerminalPillFitHostedTests {
 
     /// The minimum window's header with seven pills of mixed widths: the viewport is the model's, the first resting
     /// position shows its whole pills, and the room after them (where the next pill would be cut) draws nothing.
-    @Test func theOverflowingStripShowsOnlyWholePills() async throws {
+    @Test(.tags(.rendering), .runsRendering) func theOverflowingStripShowsOnlyWholePills() async throws {
         let titles = ["a", "build", "release notes for the next version", "b", "make test", "zsh", "server logs"]
         let terminal = await terminal(titles: titles)
         terminal.select(id: terminal.tabs[0].id)

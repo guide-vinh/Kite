@@ -176,8 +176,8 @@ jobs:
         run: |
           set -o pipefail
           # One script for this runner and the local gate (DECISIONS 2026-11-21): blocking `make generate build test`
-          # with the timing-budget tests skipped, then report-only timing-budget tests, lint, verify-pins and
-          # check-warnings, and a summary block at the end of the log.
+          # with the timing-budget and rendering tests skipped, then report-only timing-budget tests, lint,
+          # verify-pins and check-warnings (rendering tests only with KITE_GATE_RENDERING_REPORT=1), and a summary.
           # It runs in a new session, without a controlling terminal, as the app does when opened from Finder. A
           # runner started from a Terminal window owns one: a `zsh -l -i` child in its own process group (Foundation's
           # Process) is then stopped by SIGTTOU/SIGTTIN, and the real-shell tests time out (CI1 report).

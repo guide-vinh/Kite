@@ -8,6 +8,7 @@ import Testing
 /// card, the success toast, the ready commit button with its ⌘↩ cap (VIPOLISH2), the discard card and the branch
 /// popup's rows and create row. Files: `locale-<shot>-<en|vi>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct GitPanelLocaleSnapshotTests {
     enum Shot: String, CaseIterable, Sendable {
         case amendOn = "amend-on", amendConfirm = "amend-confirm", success, ready, discard, branchCreate = "branch-create"

@@ -7,6 +7,7 @@ import Testing
 /// suites leave out. Kite Sky, Medium and Extra Large, light and dark. Files: `content-<shot>-<size>-<light|dark>.png`.
 /// Fakes only; the terminal's text is the fixed Claude-like sample, drawn by real SwiftTerm views that never start.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WorkspaceContentSnapshotTests {
     enum Shot: String, CaseIterable, Sendable {
         /// `Packages/CoreKit` open in the tree, below the root.

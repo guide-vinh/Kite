@@ -9,6 +9,7 @@ import Testing
 /// (running, Claude, exited), with a long title and in the narrowest strip (12 pills at their minimum width,
 /// scrolling). Fake sessions only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalBellSnapshotTests {
     private static let themes: [ThemeID] = [AppSettings.appTheme.defaultValue, .graphite]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

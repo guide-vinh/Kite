@@ -62,7 +62,7 @@ struct TerminalLinkFindSnapshotTests {
         try Self.write(canvas.pngData(), name: "t12-link-hover-\(variant.rawValue)@\(Int(Self.scale))x.png")
     }
 
-    @Test(arguments: KiteSkyTheme.Variant.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: KiteSkyTheme.Variant.allCases)
     func findHighlights(variant: KiteSkyTheme.Variant) async throws {
         let harness = try GridMouseHarness(variant: variant, frame: NSRect(origin: .zero, size: Self.findSize))
         harness.feed(Self.findText)
@@ -90,7 +90,7 @@ struct TerminalLinkFindSnapshotTests {
     /// Round 3: the find bar as the level-3 card in Kite Sky's card colours (`themes.json` ContentBackground,
     /// PanelStroke, ChipShadow, OverlayShadow, SecondaryLabel), written as `fgR3-terminal-find-card-<variant>@2x.png`.
     /// The capture shows the fill and edge; shadows are layer effects it does not draw. The fill is checked.
-    @Test(arguments: KiteSkyTheme.Variant.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: KiteSkyTheme.Variant.allCases)
     func findCard(variant: KiteSkyTheme.Variant) async throws {
         let harness = try GridMouseHarness(variant: variant, frame: NSRect(origin: .zero, size: Self.findSize))
         harness.feed(Self.findText)

@@ -2,11 +2,14 @@
 # The clean gate (the gate is build and test only (PO decision, 2026-11-21); DECISIONS 2026-11-21), the same on this Mac and in
 # .github/workflows/gate.yml, which calls this script.
 #   BLOCKING (decides the exit status): `make generate build test` with the timing-budget tests skipped
-#     (KITE_SKIP_TIMING_BUDGET_TESTS), the per-log warning checks off (CHECK_WARNINGS=true) and the pin checks off
+#     (KITE_SKIP_TIMING_BUDGET_TESTS) and the rendering tests skipped (KITE_SKIP_RENDERING_TESTS; ADR
+#     2026-12-03-rendering-tests-do-not-block-the-gate), the per-log warning checks off (CHECK_WARNINGS=true) and the pin checks off
 #     (PIN_PREREQ=resolve-pins: the resolve still runs). Compiler settings are the project's own.
 #   REPORT (always run afterwards, never change the exit status):
 #     timing-budget   the tagged tests (scripts/check-timing-budget-tags.sh), run once; a failing one is rerun alone
 #                     once, and both results are reported;
+#     rendering       opt-in (KITE_GATE_RENDERING_REPORT=1; otherwise the line says skipped): the suites with rendering
+#                     tests, run once by scripts/run-rendering-tests.sh; passed and failed counts, the failed tests named;
 #     lint            make lint;
 #     verify-pins     make verify-pins;
 #     check-warnings  scripts/check-warnings.sh on the blocking output.
@@ -20,6 +23,7 @@ cd "$root" || exit 1
 logs="$root/build/logs/gate"
 summary_file=${GATE_SUMMARY:-$root/build/gate-summary.txt}
 skip_text='timing budget: skipped where KITE_SKIP_TIMING_BUDGET_TESTS'
+rendering_skip_text='rendering: skipped where KITE_SKIP_RENDERING_TESTS'
 mkdir -p "$logs" "$(dirname "$summary_file")"
 summary=()
 
@@ -27,7 +31,7 @@ record() { # <BLOCKING|REPORT> <name> <exit> <reason>
     summary+=("$(printf 'GATE | %-8s | %-19s | exit %-3s | %s' "$1" "$2" "$3" "$4")")
 }
 
-section() { printf '\n==== gate: %s ====\n' "$1"; }
+section() { printf '\n==== gate: %s (%s) ====\n' "$1" "$(date '+%F %T')"; }
 
 # Prints "<path> <function>" for every test that carries the timing-budget tag.
 tagged_tests() {
@@ -42,15 +46,34 @@ tagged_tests() {
 }
 
 blocking() {
-    section "BLOCKING make generate build test (timing-budget tests skipped)"
+    section "BLOCKING make generate build test (timing-budget and rendering tests skipped)"
+    local start=$SECONDS
     KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
+        KITE_SKIP_RENDERING_TESTS=1 TEST_RUNNER_KITE_SKIP_RENDERING_TESTS=1 \
         scripts/run-logged.sh "$logs/blocking.log" -- \
         make generate build test CHECK_WARNINGS=true PIN_PREREQ=resolve-pins
-    local status=$? skipped reason
+    local status=$? skipped rendering reason
     skipped=$(grep -c "$skip_text" "$logs/blocking.log")
+    rendering=$(grep -c "$rendering_skip_text" "$logs/blocking.log")
     if [ "$status" -eq 0 ]; then reason="passed"; else reason=$(grep -E '^make: \*\*\*' "$logs/blocking.log" | tail -1); fi
-    record BLOCKING "generate build test" "$status" "${reason:-failed}; $skipped timing-budget tests skipped"
+    record BLOCKING "generate build test" "$status" \
+        "${reason:-failed}; $skipped timing-budget tests skipped; $rendering rendering skips; $((SECONDS - start)) s"
     return "$status"
+}
+
+# Report-only and opt-in: runs only when KITE_GATE_RENDERING_REPORT=1 (it took ~820 s, as long as the blocking step's
+# gain); otherwise `make test-rendering` runs the same tests on demand.
+rendering_report() {
+    if [ "${KITE_GATE_RENDERING_REPORT:-0}" != 1 ]; then
+        record REPORT rendering - "skipped (opt-in: KITE_GATE_RENDERING_REPORT=1, or make test-rendering)"
+        return
+    fi
+    section "REPORT rendering tests (never blocking)"
+    local result status
+    result=$(scripts/run-rendering-tests.sh --without-building "$logs/rendering.log" | tail -1)
+    status=$?
+    cat "$logs/rendering.log"
+    record REPORT rendering "$status" "${result#rendering: }"
 }
 
 # Runs the given tests ("<path> <function>" lines on stdin) once into <log>.
@@ -143,6 +166,7 @@ warnings_report() {
 blocking
 gate_status=$?
 timing_report
+rendering_report
 report_make lint lint
 report_make verify-pins verify-pins
 warnings_report

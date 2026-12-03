@@ -32,7 +32,7 @@ struct RecentProjectMissingNameTests {
         }
     }
 
-    @Test(arguments: ContrastScope.all)
+    @Test(.tags(.rendering), .runsRendering, arguments: ContrastScope.all)
     func theNameReachesTheTextTarget(scope: ContrastScope) throws {
         let window = window(scope)
         defer { window.close() }

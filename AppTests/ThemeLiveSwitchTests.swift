@@ -7,6 +7,7 @@ import Testing
 /// The real wiring in a hosted window: switching the theme in the shared settings model re-renders the window's colours
 /// in place, and the terminal's view stays the same object in the same container (nothing is recreated).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ThemeLiveSwitchTests {
     private static let size = NSSize(width: 600, height: 300)
     /// Inside the terminal content's bottom-left padding: the panel's surface, never the terminal view or the tabs.

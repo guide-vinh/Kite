@@ -10,6 +10,7 @@ import Testing
 /// overflowing with the first pill selected (whole pills, the room after them empty, no agent chevron) and with the
 /// last one selected. Fake sessions only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalPillFitSnapshotTests {
     private static let rowGap: CGFloat = 12
     nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]

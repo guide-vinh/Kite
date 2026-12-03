@@ -7,6 +7,7 @@ import Testing
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, see `SnapshotRenderer`): the workspace window, title bar included,
 /// in light and dark — Files with a selected file, Changes, not a repository, loading, error banner. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WorkspaceWindowSnapshotTests {
     private let root = SnapshotProject.root
 

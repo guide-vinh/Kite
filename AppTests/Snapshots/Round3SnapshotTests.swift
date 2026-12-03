@@ -13,6 +13,7 @@ import Testing
 ///   `cacheDisplay` captures it).
 /// Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct Round3SnapshotTests {
     private static let welcomeSize = NSSize(
         width: Layout.welcomeWindowWidth.base,

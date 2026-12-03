@@ -17,6 +17,7 @@ import Testing
 /// runs) also checks that each bar is drawn whole: no ancestor clips its rect (`TerminalFailureMarkGeometry`) and every
 /// pixel row of the bar is red in the captured window.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalFailureMarkSnapshotTests {
     private static let windowSize = NSSize(width: 640, height: 300)
 

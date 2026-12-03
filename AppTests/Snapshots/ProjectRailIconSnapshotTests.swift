@@ -10,6 +10,7 @@ import Testing
 /// without, collapsed and expanded; the popover of an icon tile; the project switcher in the window with icon and
 /// initials rows. Reduced matrix: small or Medium in English and light, Extra Large in Vietnamese and dark.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectRailIconSnapshotTests {
     private static let sizes: [UITextSize] = [.small, .extraLarge]
     private static let languages = ["en", "vi"]

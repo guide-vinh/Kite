@@ -74,7 +74,12 @@ struct SettingsTabBarTests {
 
     /// The rendered selected tab (Appearance, the third), on the flat shell: its darkest-or-lightest pixel (the
     /// label's ink) against its plate reaches 4.5:1. Asserted on the flat path (Transparency off), as Fable asked.
-    @Test(arguments: [ThemeID.kiteSky, .highContrast], [NSAppearance.Name.aqua, .darkAqua])
+    @Test(
+        .tags(.rendering),
+        .runsRendering,
+        arguments: [ThemeID.kiteSky, .highContrast],
+        [NSAppearance.Name.aqua, .darkAqua]
+    )
     func renderedSelectedLabelIsReadable(theme: ThemeID, appearance: NSAppearance.Name) async throws {
         let palette = Palette(theme: theme)
         let bar = SettingsTabBar(selection: .constant(.appearance))

@@ -154,7 +154,7 @@ struct MultiCaretSelectionViewTests {
         #expect(harness.textView.bracketPair == BracketPair(open: 1, close: 3))
     }
 
-    @Test func extraCaretsAndSelectionsAreDrawn() throws {
+    @Test(.tags(.rendering), .runsRendering) func extraCaretsAndSelectionsAreDrawn() throws {
         let harness = EditorHarness(text: Self.text)
         defer { harness.close() }
         harness.textView.setSelectedRange(NSRange(location: 1, length: 0))

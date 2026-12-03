@@ -10,6 +10,7 @@ import Testing
 /// that stored a pre-layout scroll origin and hid ~4 characters of every line under the gutter. The terminal tabs'
 /// views are real views of each engine (TE-MIG-03).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorFirstGlyphVisibilityTests {
     private static let sources = SnapshotProject.root.appending(
         path: "Packages/CoreKit/Sources",

@@ -8,6 +8,7 @@ import Testing
 /// Columns: Claude Code only, Codex only, both (Claude Code wins, as the rail's detection decides). Rows: the
 /// collapsed tile (at rest and current), the expanded row (at rest and current), the hover hint. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectRailAgentMarkSnapshotTests {
     private static let gap: CGFloat = 12
     private static let columnWidth: CGFloat = 230

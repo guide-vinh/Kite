@@ -15,6 +15,7 @@ import Testing
 /// and capturing it from the window server needs ScreenCaptureKit; `TerminalAgentPickerHostedTests` checks its items
 /// as AppKit shows them. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalAgentPickerSnapshotTests {
     private static let sizes: [UITextSize] = [.small, .extraLarge]
     nonisolated static let languages = ["en", "vi"]

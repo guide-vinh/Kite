@@ -8,6 +8,7 @@ import Testing
 /// discard cards, in the real window at 1440 × 900. Light and dark; Kite Sky, Paper, Fern; Medium and Extra Large.
 /// Files: `<shot>-<theme>-<size>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct GitChangesSnapshotTests {
     /// One state of the panel.
     enum Shot: String, CaseIterable, Sendable {

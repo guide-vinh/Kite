@@ -5,6 +5,7 @@ import Testing
 /// RV1-P7 rule 1 in hosted windows (light and dark): a one-line title clipped at the Extra Large pane-title size
 /// (RV1-P6 seed 1b) is found; the same title with room is not.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct LayoutTruncationGapHostedTests {
     nonisolated static let appearances = LayoutAuditHostedTests.appearances
     static let title = "Chưa mở tệp nào"

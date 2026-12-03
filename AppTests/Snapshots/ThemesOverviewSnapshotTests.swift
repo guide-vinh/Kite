@@ -9,6 +9,7 @@ import Testing
 /// and git badges, a terminal with REAL SwiftTerm views fed `ClaudeCodeSampleOutput`) in that theme, captioned with
 /// the theme's English name. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ThemesOverviewSnapshotTests {
     private static let tabTitles = ["claude — Kite", "zsh — Packages"]
     /// A 2× capture drawn at half its pixel size: the window at 100 % of its size in points.

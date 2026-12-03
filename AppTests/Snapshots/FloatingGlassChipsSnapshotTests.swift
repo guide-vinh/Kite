@@ -11,6 +11,7 @@ import Testing
 /// every git state as `fgB-headers-<light|dark>.png`.
 /// Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FloatingGlassChipsSnapshotTests {
     private static let windowSize = NSSize(width: 1440, height: 900)
     private static let headerSize = NSSize(width: 300, height: 760)

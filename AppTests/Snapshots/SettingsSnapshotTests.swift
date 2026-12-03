@@ -9,6 +9,7 @@ import Testing
 /// `fgD-settings-<tab>-<theme><variant>-<locale>-<light|dark>.png`: Kite Sky on glass, Kite Sky with Reduce
 /// Transparency, and High Contrast. Fakes only (in-memory settings, a fixed font list, the engine view model).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SettingsSnapshotTests {
     private struct Variant {
         let theme: ThemeID

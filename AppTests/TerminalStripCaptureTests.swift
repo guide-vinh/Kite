@@ -14,6 +14,7 @@ import Testing
 /// The strip's band (the window above the terminal views' host) must match, pixel for pixel, the same window drawn
 /// with every terminal view hidden, and hold the tab titles (pixels unlike the terminal background).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalStripCaptureTests {
     private static let tabTitles = ["zsh — Kite", "zsh — Packages"]
     private static let panelSize = NSSize(width: Layout.windowDefaultWidth, height: 420)

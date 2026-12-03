@@ -53,7 +53,7 @@ struct TerminalNewOutputSnapshotTests {
         )
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    @Test(.tags(.rendering), .runsRendering, .enabled(if: SnapshotRenderer.isEnabled))
     func newOutputPillOnTheKiteEngine() async throws {
         let output = try #require(try SnapshotRenderer.outputDirectory())
         let directory = FileManager.default.temporaryDirectory.appending(path: "kite-kx05-\(UUID().uuidString)")

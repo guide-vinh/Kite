@@ -10,6 +10,7 @@ import Testing
 /// children), so the hosted check is on the pixels the real view draws: a disabled switch stored on is drawn exactly as
 /// one stored off, unlike an enabled one, and its knob is dimmed (the view, not only the pure style functions).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SettingsSwitchAccessibilityTests {
     private static let size = NSSize(width: 120, height: 60)
 

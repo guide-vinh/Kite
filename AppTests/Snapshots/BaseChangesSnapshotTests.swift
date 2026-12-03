@@ -7,6 +7,7 @@ import Testing
 /// window, with the pull-down titled by the choice, the notice naming the base and its merge base, and the read-only
 /// rows; Kite Sky Medium light and Extra Large dark. Files: `changes-against-main-<theme>-<size>-<appearance>`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct BaseChangesSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

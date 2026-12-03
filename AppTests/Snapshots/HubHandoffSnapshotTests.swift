@@ -9,6 +9,7 @@ import Testing
 /// quotes it), a waiting Claude Code session, four changed files (one renamed) and a note. Files:
 /// `handoff-sheet-<theme>-<size>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct HubHandoffSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

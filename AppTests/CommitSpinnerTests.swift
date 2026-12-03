@@ -5,7 +5,7 @@ import Testing
 /// The spinner on the button reads as white, like the label (brief 29B r3 fix 1, F1). Checked in pixels: the code said
 /// white for the system spinner too, and the render did not.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct CommitSpinnerTests {
     /// A channel this bright on the accent fill is the spinner's white, not the fill or a dim grey.
     private static let white = 0.9

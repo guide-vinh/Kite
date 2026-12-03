@@ -7,6 +7,7 @@ import Testing
 /// planted defect each (and the same layout without it), then a real Kite screen (Settings, Appearance, English,
 /// Medium), whose findings are attached to the test result but not yet asserted.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct LayoutAuditHostedTests {
     nonisolated static let appearances = ["light", "dark"]
     static let windowSize = NSSize(width: 400, height: 240)

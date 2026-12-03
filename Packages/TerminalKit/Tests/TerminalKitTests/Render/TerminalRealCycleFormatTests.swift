@@ -49,7 +49,7 @@ struct TerminalRealCycleFormatTests {
     /// The window's colour space changes. AppKit announces it with `viewDidChangeBackingProperties()` (it does not
     /// for a window that is never shown, so the test makes the call); without the call the next update still sees
     /// the new format. Either way every row is drawn again, into a surface in the new space.
-    @Test(arguments: [true, false])
+    @Test(.tags(.rendering), .runsRendering, arguments: [true, false])
     func windowColorSpaceChangeRedrawsEverythingInTheNewSpace(announced: Bool) throws {
         let host = try Self.filledAndShifted()
         defer { host.close() }
@@ -72,7 +72,7 @@ struct TerminalRealCycleFormatTests {
     /// still calls `draw(_:)`, which the existing snapshot tests cover.) The view draws at its window's own scale:
     /// `bitmapImageRepForCachingDisplay` sizes the bitmap by the window's backing scale, so a view pinned to another
     /// scale (2x on a 1x CI display) would be resampled into it and never equal a full redraw.
-    @Test func cacheDisplayShowsTheUpToDateLayer() throws {
+    @Test(.tags(.rendering), .runsRendering) func cacheDisplayShowsTheUpToDateLayer() throws {
         let host = try Self.filledAndShifted(scale: nil)
         defer { host.close() }
         let view = host.view

@@ -47,7 +47,7 @@ struct FindBarCardTests {
             && abs(lhs.blueComponent - rhs.blueComponent) <= tolerance
     }
 
-    @Test func themedBarPaintsTheCardFill() throws {
+    @Test(.tags(.rendering), .runsRendering) func themedBarPaintsTheCardFill() throws {
         let bar = Self.bar(colors: Self.colors)
         #expect(bar.cardFillColor == TerminalThemeMapping.nsColor(Self.colors.fill))
         #expect(bar.cardStrokeColor == TerminalThemeMapping.nsColor(Self.colors.stroke))

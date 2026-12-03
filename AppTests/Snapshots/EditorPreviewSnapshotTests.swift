@@ -10,6 +10,7 @@ import Testing
 /// is the fixed
 /// `EditorPreviewSnapshotSample`, the image a generated one.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorPreviewSnapshotTests {
     enum Shot: String, CaseIterable, Sendable {
         case markdownWide = "markdown-wide"

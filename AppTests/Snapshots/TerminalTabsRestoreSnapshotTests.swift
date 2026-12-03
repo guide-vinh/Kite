@@ -12,6 +12,7 @@ import Testing
 ///   remembered tabs (two custom names, one automatic title; the third selected), in the key window.
 /// Fakes only (in-memory settings, no shell is started).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalTabsRestoreSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let stripWidth: CGFloat = 640

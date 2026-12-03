@@ -9,6 +9,7 @@ import Testing
 /// pills fit, and is pinned at the header's trailing edge once they scroll.
 /// Fake sessions only (no shell is started).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalTabStripSnapshotTests {
     private static let tabCounts = [1, 3, 12]
     private static let rowGap: CGFloat = 12

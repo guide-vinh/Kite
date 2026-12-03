@@ -14,6 +14,7 @@ import Testing
 ///   (the output row disabled).
 /// Fakes only (in-memory settings, no shell is started).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalScrollbackRestoreSnapshotTests {
     private static let paneHeight: CGFloat = 900
     nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]

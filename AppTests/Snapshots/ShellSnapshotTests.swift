@@ -9,6 +9,7 @@ import Testing
 /// the material without the desktop behind it), the system's Reduce Transparency, and the app's Transparency setting
 /// off (both: the flat `ShellBackground` under the glow).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ShellSnapshotTests {
     /// How the shell is asked to draw: the system flag and the app setting, with the file-name suffix.
     private static let variants: [(system: Bool, setting: Bool, suffix: String)] = [

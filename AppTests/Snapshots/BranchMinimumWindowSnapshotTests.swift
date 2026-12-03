@@ -6,6 +6,7 @@ import Testing
 /// project window at the minimum size. Kite Sky, light and dark, Medium and Extra Large, the sidebar shown; files
 /// `min-<shot>-<size>-<light|dark>.png`, and `min-hidden-…` with the sidebar hidden.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct BranchMinimumWindowSnapshotTests {
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
 

@@ -9,6 +9,7 @@ import Testing
 /// since the offscreen renderer cannot draw AppKit's selection material) and the segmented control at the 190 pt
 /// minimum sidebar width in Vietnamese and English.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ColourSnapshotTests {
     private static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
     private static let panelSize = NSSize(width: 520, height: 230)

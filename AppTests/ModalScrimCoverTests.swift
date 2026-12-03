@@ -45,7 +45,7 @@ struct ModalScrimCoverTests {
 
     // MARK: Hosted (SwiftUI text under a real scrim view)
 
-    @Test(arguments: LayoutAuditHostedTests.appearances)
+    @Test(.tags(.rendering), .runsRendering, arguments: LayoutAuditHostedTests.appearances)
     func faintSwiftUITextUnderAnActiveScrimIsSkippedAndTheRestIsFound(_ appearance: String) async throws {
         let bare = try await faintLabels(scrims: [], appearance)
         let active = try await faintLabels(scrims: [true], appearance)

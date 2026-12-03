@@ -12,6 +12,7 @@ import Testing
 /// Vietnamese, as `s52-panel-<state>-<size>-<locale>-<light|dark>.png`; and the three menu bar icons
 /// (`s51-icons-<light|dark>.png`). Render with `KITE_RENDER_FULL=1` for every combination.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct MenuBarPanelSnapshotTests {
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
     private static let margin: CGFloat = 24

@@ -8,6 +8,7 @@ import Testing
 /// workspace window at the Small and Large sidebar text sizes, Large at the minimum window size in Vietnamese, the
 /// editor and a real terminal view at the minimum (8) and maximum (36) code font size, and Settings > Appearance.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FontSizeSnapshotTests {
     private static let swiftFile = SnapshotProject.root.appending(
         path: "WorkspaceSplitCoordinatorLayoutPersistenceTests.swift", directoryHint: .notDirectory

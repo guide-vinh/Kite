@@ -8,6 +8,7 @@ import Testing
 /// one, a dirty one (dot), the active one (accent line, editor below) and the preview tab (italic) — in Kite Sky
 /// light and dark and in Dusk dark. Fakes only; every file's text is the fixed `EditorSnapshotSample`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorTabsSnapshotTests {
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
     private static let plain = file("AppEnvironment.swift")

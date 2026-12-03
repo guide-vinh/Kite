@@ -8,6 +8,7 @@ import Testing
 /// the editor (highlighting, line numbers, current line), a dirty document with the "changed on disk" banner, and
 /// the binary-file notice over Get Info. Fakes only; the file's text is the fixed `EditorSnapshotSample`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorSnapshotTests {
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
     private static let swiftFile = app.appending(path: "WordCounter.swift", directoryHint: .notDirectory)

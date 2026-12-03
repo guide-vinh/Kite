@@ -21,9 +21,15 @@ struct WorktreeRemovalHostedTests {
         )
     }
 
+    /// The buttons of the alert once it is fully built. The sheet is attached before the SwiftUI alert bridge has
+    /// given its buttons their key equivalents; under load a check right after the attach saw no default button. Every
+    /// dialog here has one default button (Return), so waiting for it settles the alert without deciding which it is.
     private func buttons(of host: WorktreeSheetHost) async -> [NSButton] {
-        _ = await Poll.until { host.window.attachedSheet != nil }
-        return FirstClickProbe.views(of: NSButton.self, under: host.window.attachedSheet?.contentView)
+        func current() -> [NSButton] {
+            FirstClickProbe.views(of: NSButton.self, under: host.window.attachedSheet?.contentView)
+        }
+        _ = await Poll.until { current().contains { isDefault($0) } }
+        return current()
     }
 
     private func isDefault(_ button: NSButton?) -> Bool {

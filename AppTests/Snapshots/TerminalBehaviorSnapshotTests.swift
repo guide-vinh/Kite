@@ -10,6 +10,7 @@ import Testing
 /// tabs open in the current tab's folder, so both states of the controls show. Fakes only. (The ⌘V image switch is in
 /// Settings → General's AI agents group since step 50 X3c: `s50-notify-*`.)
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalBehaviorSnapshotTests {
     /// The host: the Settings width at the size, tall enough for the whole pane at Extra Large.
     private static let paneHeight: CGFloat = 1100

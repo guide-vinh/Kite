@@ -10,6 +10,7 @@ import Testing
 /// editor at the default code size and a large one (the UI text size does not scale the editor, as `e44a-*`). The
 /// editor shows no UI text, so English only. Fakes only, fixed sample text.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorCaretsSnapshotTests {
     private static let editorSize = NSSize(width: 560, height: 200)
     private static let codeSizes: [(name: String, size: Double)] = [

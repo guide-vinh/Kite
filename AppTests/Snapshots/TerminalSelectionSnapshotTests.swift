@@ -9,6 +9,7 @@ import Testing
 /// between its rows, through the view's output path); the selection is still shown. Medium and Extra Large text,
 /// English and Vietnamese, light and dark: `sel-kept-<size>-<en|vi>-<light|dark>.png`. Kite Sky.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalSelectionSnapshotTests {
     private static let spinner = ["⠋", "⠙", "⠹", "⠸"]
     /// Transcript rows the drag covers (0-based screen rows of `ClaudeCodeSampleOutput.sessionText`).

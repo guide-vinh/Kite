@@ -10,6 +10,7 @@ import Testing
 /// window's hint in English light and Vietnamese dark (`coordinator-hint-<en|vi>-<light|dark>.png`). Fakes only; the
 /// hub path is under the home folder, so it shows as `~/Documents/Kite Hub`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct CoordinatorIntroSnapshotTests {
     private struct Variant {
         let size: UITextSize
