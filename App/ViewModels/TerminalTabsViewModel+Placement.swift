@@ -60,10 +60,11 @@ extension TerminalTabsViewModel {
         return tab
     }
 
-    /// Moves editor-area tab `id` back to the panel, at the end of its strip, and selects it there. Returns the moved
-    /// tab; `nil` when `id` is not in the editor area.
+    /// Moves editor-area tab `id` back to the panel, into `slot` of its strip (0…`panelTabs.count`; `nil` or beyond:
+    /// the end; a drop, DRAGTABS), and selects it there. Returns the moved tab; `nil` when `id` is not in the editor
+    /// area.
     @discardableResult
-    func moveToPanel(id: UUID) -> TerminalTab? {
+    func moveToPanel(id: UUID, atSlot slot: Int? = nil) -> TerminalTab? {
         guard let tab = tabs.first(where: { $0.id == id && $0.isInEditorArea }) else {
             return nil
         }
@@ -75,7 +76,9 @@ extension TerminalTabsViewModel {
         if editorAreaActiveTabID == id {
             editorAreaActiveTabID = nil
         }
-        setTabOrder(tabs.filter { $0 !== tab } + [tab])
+        var panel = panelTabs.filter { $0 !== tab }
+        panel.insert(tab, at: min(max(slot ?? panel.count, 0), panel.count))
+        setTabOrder(TabStripDropTarget.filling(tabs, where: { !$0.isInEditorArea }, with: panel))
         setPanelSelection(id)
         tabsDidChange()
         return tab

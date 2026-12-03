@@ -216,6 +216,11 @@ final class EditorTabsViewModel {
         tabs.append(contentsOf: newTabs)
     }
 
+    /// Puts the strip in `order`, the same tabs (`+Reorder`).
+    func setOrder(_ order: [EditorTab]) {
+        tabs = order
+    }
+
     /// Shows `url`'s Get Info (or the project summary for `nil`) with no active tab.
     func showWithoutTab(_ url: URL?) async {
         if activeTabID != nil {

@@ -18,6 +18,8 @@ enum InputGateError: Error, LocalizedError {
     case accessibilityFailed(action: String, code: Int32)
     case eventCreationFailed(String)
     case menuItemNotFound([String])
+    /// A real-pointer drag (`pointerDrag`) found the cursor somewhere it did not put it: someone took the mouse.
+    case pointerTaken(String)
 
     var errorDescription: String? {
         switch self {
@@ -29,6 +31,7 @@ enum InputGateError: Error, LocalizedError {
         case let .accessibilityFailed(action, code): "\(action) failed (AXError \(code))"
         case let .eventCreationFailed(detail): "could not create the event: \(detail)"
         case let .menuItemNotFound(path): "menu item not found: \(path.joined(separator: " > "))"
+        case let .pointerTaken(detail): "the pointer drag stopped: \(detail)"
         }
     }
 }

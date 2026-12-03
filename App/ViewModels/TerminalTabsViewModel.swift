@@ -67,6 +67,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored var onMoveRequest: (@MainActor (UUID) -> Void)?
     /// `select(id:)` of a tab in the editor area (a notification, the Run tool window): the workspace activates it.
     @ObservationIgnored var onRevealEditorAreaTab: (@MainActor (UUID) -> Void)?
+    /// An editor-area terminal's place in the editor strip, written for the restore (DRAGTABS; set by the workspace).
+    @ObservationIgnored var editorStripIndex: @MainActor (UUID) -> Int? = { _ in nil }
     /// The tab that takes the keyboard after a move (`+Placement`); until a terminal gains focus no other tab takes
     /// it on its own, whichever container updates last.
     @ObservationIgnored var focusClaimTabID: UUID?

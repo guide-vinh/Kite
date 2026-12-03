@@ -21,9 +21,9 @@ extension EditorTabsViewModel {
         return activeTab?.terminal?.id == focusedTerminalID
     }
 
-    /// Adds a tab for `terminal` (once): after the active tab and activated with the keyboard in it (`activate`), or at
-    /// the end of the strip (a restore).
-    func insertTerminal(_ terminal: TerminalTab, activate: Bool) async {
+    /// Adds a tab for `terminal` (once): at `slot` when given (a drop, or a restore that remembers where it was),
+    /// else after the active tab when it is activated with the keyboard in it (`activate`), or at the end of the strip.
+    func insertTerminal(_ terminal: TerminalTab, activate: Bool, atSlot slot: Int? = nil) async {
         if let existing = tab(forTerminal: terminal.id) {
             if activate {
                 await selectFromStrip(existing.id)
@@ -33,7 +33,12 @@ extension EditorTabsViewModel {
         let tab = EditorTab(
             url: terminal.workingDirectory ?? project, isPreview: false, editor: makeEditor(), terminal: terminal
         )
-        if activate {
+        if let slot {
+            insert(tab, atSlot: slot)
+            if activate {
+                await selectFromStrip(tab.id)
+            }
+        } else if activate {
             insert(tab)
             await selectFromStrip(tab.id)
         } else {

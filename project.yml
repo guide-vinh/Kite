@@ -103,6 +103,12 @@ targets:
         # signature before it extracts the archive, not only the extracted app. SURequireSignedFeed stays unset while the
         # fallback feed (Kite-releases, archived, unsigned) is configured; dist.sh already signs every new feed.
         SUVerifyUpdateBeforeExtraction: true
+        # DRAGTABS: the private type a dragged editor / terminal tab carries (`TabStripDragItem`), so a strip shows its
+        # drop line only for a Kite tab drag; never text, which a terminal would type.
+        KITETabDragType: $(PRODUCT_BUNDLE_IDENTIFIER).tab-drag
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER).tab-drag
+            UTTypeConformsTo: [public.data]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
