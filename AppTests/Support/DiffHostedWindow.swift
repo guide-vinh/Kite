@@ -147,8 +147,11 @@ struct DiffHostedWindow {
         #expect(await Poll.until { (handle?.findMatchCount ?? 0) > 0 }, "\(text) has matches")
     }
 
-    /// Runs `body` and puts the system's find pasteboard back: the bar writes what is typed there.
+    /// Runs `body` and puts the system's find pasteboard back: the bar writes what is typed there. Holds
+    /// `FindPasteboardMachineLock` meanwhile, so no other Kite test process writes it in between.
     static func keepingFindPasteboard(_ body: () async throws -> Void) async throws {
+        let lock = try await FindPasteboardMachineLock.acquire()
+        defer { FindPasteboardMachineLock.release(lock) }
         let pasteboard = NSPasteboard(name: .find)
         let saved = pasteboard.string(forType: .string)
         defer {
