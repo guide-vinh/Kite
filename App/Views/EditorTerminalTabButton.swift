@@ -52,6 +52,7 @@ struct EditorTerminalTabButton: View {
         .background {
             ZStack {
                 ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace, surface: .band)
+                ChipRestEdge(state: chipState)
                 TerminalBellFlashOverlay(generation: tab.bell.flashGeneration, freezesAtPeak: false)
             }
         }
