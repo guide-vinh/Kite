@@ -20,11 +20,15 @@ struct HubStatusFile: Sendable, Equatable {
     }
 
     /// `- **Key:** value`, `* Key: value`, `Key: value`.
-    private static let linePattern = /^[-*+]?\s*(?:\*\*)?([A-Za-z][A-Za-z \-]{0,40}?)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/
+    private static var linePattern: Regex<(Substring, Substring, Substring)> {
+        /^[-*+]?\s*(?:\*\*)?([A-Za-z][A-Za-z \-]{0,40}?)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/
+    }
     private static let bold = "**"
     private static let doneWords = ["done", "xong", "finished", "ended"]
     /// "2026-12-02" or "2026-12-02 10:20", at the start of `last update:`.
-    private static let datePattern = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/
+    private static var datePattern: Regex<(Substring, Substring, Substring, Substring, Substring?, Substring?)> {
+        /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/
+    }
 
     var stateKind: HubStatusState {
         HubStatusState(state)

@@ -72,9 +72,9 @@ struct HubDashboardViewModelTests {
         #expect(dashboard.preferredWidth == Layout.hubDashboardDefaultWidth)
         dashboard.resize(to: 9000)
         #expect(dashboard.preferredWidth == Layout.hubDashboardMaxWidth)
-        #expect(store.value(for: AppSettings.coordinatorDashboardWidth) == Layout.hubDashboardDefaultWidth)
+        #expect(store.value(for: AppSettings.coordinatorDashboardWidth) == Double(Layout.hubDashboardDefaultWidth))
         dashboard.commitWidth()
-        #expect(store.value(for: AppSettings.coordinatorDashboardWidth) == Layout.hubDashboardMaxWidth)
+        #expect(store.value(for: AppSettings.coordinatorDashboardWidth) == Double(Layout.hubDashboardMaxWidth))
     }
 
     @Test func readsWhileVisibleAndAgainOnAWatchedChange() async {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A row's or a decision card's action buttons (HUBV2), in the sessions board's Review look; on one line when it fits,
-/// else one under another, so no title is cut at a narrow width.
+/// A row's or a decision card's action buttons (HUBV2), in the sessions board's Review look, flowing onto a second line
+/// when they do not fit (`ChatFlowLayout`), so no title is cut at a narrow width.
 struct HubDashboardActionsLine: View {
     let row: HubSupervisorRow
     let actions: [HubDashboardAction]
@@ -10,11 +10,7 @@ struct HubDashboardActionsLine: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let spacing = scale.length(Layout.hubDashboardItemSpacing)
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: spacing) { buttons }
-            VStack(alignment: .leading, spacing: spacing) { buttons }
-        }
+        ChatFlowLayout(spacing: scale.length(Layout.hubDashboardItemSpacing)) { buttons }
     }
 
     private var buttons: some View {

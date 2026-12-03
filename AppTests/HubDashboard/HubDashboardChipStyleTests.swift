@@ -18,10 +18,10 @@ struct HubDashboardChipStyleTests {
                 try AppearanceColorResolver.resolve(KiteTheme.nsColor(asset, theme: theme), in: appearance)
             }
             let panel = try resolve(.contentBackground)
-            let plates: [(String, [NSColor])] = try [
+            let plates: [(String, [RGBA])] = try [
                 ("panel", [panel]),
                 ("selected row", [panel, resolve(.pressedFill)]),
-                ("decision card", [panel, resolve(.sunFill).withAlphaComponent(Layout.hubDashboardDecisionFillOpacity)]),
+                ("decision card", [panel, Self.faded(resolve(.sunFill), by: Layout.hubDashboardDecisionFillOpacity)]),
             ]
             for (plateName, plate) in plates {
                 for state in Self.states {
@@ -35,6 +35,13 @@ struct HubDashboardChipStyleTests {
                 }
             }
         }
+    }
+
+    /// `color` at `opacity` times its alpha (SwiftUI's `.opacity` on the decision card's fill).
+    private static func faded(_ color: RGBA, by opacity: CGFloat) -> RGBA {
+        var faded = color
+        faded.alpha *= Double(opacity)
+        return faded
     }
 
     @Test func liveStatesUseTheSessionsBoardsColours() {

@@ -12,7 +12,9 @@ struct HubLedgerFile: Sendable, Equatable {
     private static let reportColumn = ["last report", "report", "báo cáo"]
     private static let decisionColumn = ["decisions waiting", "decision waiting", "decisions", "chờ anh", "chờ quyết"]
     /// "T-21", "HUB-3", "KX07": an id of letters, a dash and digits at the start of the task cell.
-    private static let taskIDPattern = /^([A-Za-z][A-Za-z0-9]*-\d+)[\s:·—–-]*(.*)$/
+    private static var taskIDPattern: Regex<(Substring, Substring, Substring)> {
+        /^([A-Za-z][A-Za-z0-9]*-\d+)[\s:·—–-]*(.*)$/
+    }
 
     init(entries: [HubLedgerEntry], unreadRows: [String] = []) {
         self.entries = entries
