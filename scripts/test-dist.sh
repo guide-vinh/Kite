@@ -25,6 +25,11 @@
 #     an AppleDouble entry (ditto stub STUB_DITTO_APPLEDOUBLE) stops the run before anything is published; the disk
 #     image Kite-<x.y.z>.dmg (hdiutil stub: records the image folder) is signed, notarized in real runs and published
 #     with the zip (not to the legacy repo);
+#   - RELCHECK: the release checks and the smoke launch (stubs KITE_DIST_RELEASE_CHECKS, KITE_DIST_SMOKE_LAUNCH; the
+#     scripts themselves are tested by scripts/test-release-checks.sh) run after the appcast item and before any
+#     commit, tag or gh release; --notarized only in real runs; a failure of either stops the run with nothing
+#     published; a real run with a latest release downloads its zip into build/dist/previous/ and passes that app as
+#     --previous-app; a configured legacy repo that is archived is refused before its checkout;
 #   - scripts/project-setting.sh: the Release value of a setting (configs: Release: over base), also on project.yml.
 # The releases repo and team in the test config are invented; the test aborts if any stub is not first on PATH.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -186,6 +191,8 @@ exit 0'
     *) exec '$real_xcrun' \"\$@\" ;;
 esac"
     write_xcodebuild_stub
+    stub release-checks '[ -z "${STUB_CHECKS_FAIL:-}" ] || { echo "release-checks: stub failure" >&2; exit 1; }'
+    stub smoke-launch '[ -z "${STUB_SMOKE_FAIL:-}" ] || { echo "smoke-launch: stub failure" >&2; exit 1; }'
     printf '#!/bin/bash\necho "sign_update $*" >> "%s/calls"\necho "sparkle:edSignature=\\"dGVzdC1zaWc=\\" length=\\"1\\""\n' \
         "$work" > "$work/sparkle/sign_update"
     chmod +x "$work/sparkle/sign_update"
@@ -196,6 +203,10 @@ esac"
 # download (one --pattern), edit. Messages follow the real gh where dist.sh reads them.
 write_gh_stub() {
     stub gh "store='$gh_store' app_remote='$app_remote' real_git='$real_git'"'
+if [ "$1 $2" = "repo view" ]; then
+    if [ -e "$store/${3//\//_}/archived" ]; then echo true; else echo false; fi
+    exit 0
+fi
 [ "$1" = release ] || exit 0
 command=$2; shift 2
 tag="" repo="" pattern="" dir="" files=() verify=0
@@ -225,8 +236,13 @@ case "$command" in
         mkdir -p "$base/$tag" && cp "${files[@]}" "$base/$tag/" && echo "$tag" > "$base/latest" ;;
     upload) [ -d "$base/$tag" ] && cp "${files[@]}" "$base/$tag/" ;;
     download)
-        [ -f "$base/$tag/$pattern" ] || { echo "no assets match the file pattern" >&2; exit 1; }
-        mkdir -p "$dir" && cp "$base/$tag/$pattern" "$dir/" ;;
+        matches=()
+        for file in "$base/$tag"/*; do
+            # shellcheck disable=SC2254  # the pattern is a glob on purpose, as gh matches it
+            case "${file##*/}" in $pattern) matches+=("$file") ;; esac
+        done
+        [ ${#matches[@]} -gt 0 ] || { echo "no assets match the file pattern" >&2; exit 1; }
+        mkdir -p "$dir" && cp "${matches[@]}" "$dir/" ;;
     edit) [ -d "$base/$tag" ] ;;
 esac'
 }
@@ -310,6 +326,7 @@ run_dist() { # <expected status> <name> <dist.sh arguments...>; output in $work/
     PATH="$work/stubs:$PATH" KITE_DIST_ROOT="$root" KITE_DIST_CONF="${TEST_CONF:-$work/dist.conf}" \
         KITE_DIST_LOCAL_CONF="${TEST_LOCAL_CONF:-$work/no-local.conf}" KITE_TEAM_ID="${TEST_TEAM_ID:-}" \
         SPARKLE_BIN="${TEST_SPARKLE_BIN:-$work/sparkle}" KITE_LEGACY_RELEASES_REMOTE="${TEST_LEGACY_REMOTE:-$remote}" \
+        KITE_DIST_RELEASE_CHECKS="$work/stubs/release-checks" KITE_DIST_SMOKE_LAUNCH="$work/stubs/smoke-launch" \
         "$dist" "$@" > "$work/out" 2>&1
     status=$?
     expect_status "$expected" "$status" "$name"
@@ -396,10 +413,15 @@ test_dry_run() {
     check "it runs no sign_update" calls_lack '^sign_update'
     check "project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
     check "piped output has no escape codes" out_lacks $'\033'
-    check "the dry run numbers its steps 1..7" out_has '^==> dist \[1/7\] Release build 1.0.0'
-    check "the dry run makes the disk image in step 4/7" out_has '^==> dist \[4/7\] Disk image Kite-1.0.0.dmg (dry run: not notarized)'
-    check "the dry run commits and tags in step 6/7" out_has '^==> dist \[6/7\] Commit project.yml and tag v1.0.0'
-    check "the last dry-run step is 7/7" out_has '^==> dist \[7/7\] Publish v1.0.0 to example-owner/example-app'
+    check "the dry run numbers its steps 1..8" out_has '^==> dist \[1/8\] Release build 1.0.0'
+    check "the dry run makes the disk image in step 4/8" out_has '^==> dist \[4/8\] Disk image Kite-1.0.0.dmg (dry run: not notarized)'
+    check "the dry run runs the release checks in step 6/8" out_has '^==> dist \[6/8\] Release checks'
+    check "the dry run commits and tags in step 7/8" out_has '^==> dist \[7/8\] Commit project.yml and tag v1.0.0'
+    check "the last dry-run step is 8/8" out_has '^==> dist \[8/8\] Publish v1.0.0 to example-owner/example-app'
+    check "the dry run checks the package (not notarized)" \
+        calls_have "^release-checks package $out/Kite-1.0.0-macOS.zip $out/Kite-1.0.0.dmg --item $out/appcast-item.xml --version 1.0.0 --build 3\$"
+    check "the dry run smoke-launches the final zip" calls_have "^smoke-launch $out/Kite-1.0.0-macOS.zip\$"
+    check "the dry run checks after the appcast item is written" test -e "$out/appcast-item.xml"
     check "ditto zips without resource forks, xattrs or quarantine" \
         calls_have '^ditto -c -k --norsrc --noextattr --noqtn --keepParent .*/Kite.app .*/Kite-1.0.0-macOS.zip$'
     check "the zip check passed" out_has "zip check passed for $out/Kite-1.0.0-macOS.zip"
@@ -442,7 +464,7 @@ test_dry_run_bridge() {
     rm -f "$work/calls"
     TEST_CONF="$work/bridge.conf" run_dist 0 "the bridge dry run exits 0" dist 1.0.0 --dry-run
     check "the bridge dry run runs no gh or git" calls_lack '^(gh |git )'
-    check "the bridge dry run has eight steps" out_has '^==> dist \[8/8\] Publish v1.0.0 to the legacy repo example-owner/example-releases'
+    check "the bridge dry run has nine steps" out_has '^==> dist \[9/9\] Publish v1.0.0 to the legacy repo example-owner/example-releases'
     check "the main feed points at the Kite repo's zip" file_has "$out/appcast-item.xml" "url=\"$(main_zip_url 1.0.0)\""
     check "the legacy feed points at the legacy repo's zip" \
         file_has "$out/legacy-appcast-item.xml" "url=\"$(legacy_zip_url 1.0.0)\""
@@ -557,7 +579,14 @@ test_first_real_run() {
     check "it signs the zip for Sparkle" calls_have '^sign_update --account test-account .*/build/dist/1.0.0/Kite-1.0.0-macOS.zip'
     check "it reads the latest release of the Kite repo" calls_have "^gh release view --repo $MAIN_REPO --json tagName"
     check "it says the feed starts from the legacy feed" out_has "has no release yet: the feed starts from the legacy feed"
-    check "the bridge real run has eleven steps" out_has '^==> dist \[11/11\] Publish v1.0.0 to the legacy repo'
+    check "the bridge real run has twelve steps" out_has '^==> dist \[12/12\] Publish v1.0.0 to the legacy repo'
+    check "the first real run checks the package as notarized, with no previous app" \
+        calls_have '^release-checks package .*/Kite-1.0.0-macOS.zip .*/Kite-1.0.0.dmg --item .* --version 1.0.0 --build 3 --notarized$'
+    check "the first real run says there is no previous app" out_has 'no previous app to compare'
+    check "the checks run before the release commit" \
+        test "$(call_line '^release-checks package')" -lt "$(call_line '^git .* commit ')"
+    check "the smoke launch runs before the release commit" \
+        test "$(call_line '^smoke-launch ')" -lt "$(call_line '^git .* commit ')"
     main_feed="$(release_dir "$MAIN_REPO" v1.0.0)/appcast.xml"
     check "the Kite repo release has the zip" test -f "$(release_dir "$MAIN_REPO" v1.0.0)/Kite-1.0.0-macOS.zip"
     check "the Kite repo release has the disk image" test -f "$(release_dir "$MAIN_REPO" v1.0.0)/Kite-1.0.0.dmg"
@@ -616,7 +645,14 @@ test_second_real_run() {
     run_dist 1 "the same version again is refused" dist 1.0.0
     rm -f "$work/calls"
     STUB_SPCTL=accept run_dist 0 "the second real run exits 0" dist 1.1.0
-    check "the second real run has nine steps" out_has '^==> dist \[9/9\] Publish v1.1.0 to example-owner/example-app'
+    check "the second real run has ten steps" out_has '^==> dist \[10/10\] Publish v1.1.0 to example-owner/example-app'
+    check "it downloads the zip of the latest release (the previous app)" \
+        calls_have "^gh release download v1.0.0 --repo $MAIN_REPO --pattern \\*.zip --dir .*/build/dist/previous/download --clobber"
+    check "the previous app is extracted" test -d "$root/build/dist/previous/Kite.app/Contents/MacOS"
+    check "the previous app is 1.0.0" \
+        test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$root/build/dist/previous/Kite.app/Contents/Info.plist")" = 1.0.0
+    check "the package checks compare with the previous app" \
+        calls_have "^release-checks package .* --previous-app $root/build/dist/previous/Kite.app --notarized\$"
     check "it downloads the feed of the latest release" \
         calls_have "^gh release download v1.0.0 --repo $MAIN_REPO --pattern appcast.xml --dir .*/build/dist/feed --clobber"
     feed="$(release_dir "$MAIN_REPO" v1.1.0)/appcast.xml"
@@ -784,7 +820,45 @@ test_republish_real_run() {
 write_stubs
 guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
+# A failed release check or smoke launch stops the run before the commit, the tag and any gh release.
+test_release_checks_stop() {
+    local variable
+    for variable in STUB_CHECKS_FAIL STUB_SMOKE_FAIL; do
+        rm -f "$work/calls"
+        cp "$root/project.yml" "$work/project-before.yml"
+        export "$variable=1"
+        STUB_SPCTL=accept run_dist 1 "$variable stops the real run" dist 1.5.0
+        unset "$variable"
+        check "$variable: the run says nothing was published" out_has 'nothing was published'
+        check "$variable: no commit, tag or push" calls_lack '^git .* (commit|tag|push) '
+        check "$variable: no gh release create or upload" calls_lack '^gh release (create|upload)'
+        check "$variable: project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
+    done
+}
+
+# A configured legacy repo that is archived (Kite-releases after 0.1.7) is refused before its checkout.
+test_archived_legacy_repo() {
+    mkdir -p "$gh_store/${LEGACY_REPO//\//_}"
+    touch "$gh_store/${LEGACY_REPO//\//_}/archived"
+    rm -f "$work/calls"
+    TEST_CONF="$work/bridge.conf" run_dist 1 "a bridge run refuses an archived legacy repo" dist 1.5.0
+    check "the refusal says the legacy repo is archived" out_has "the legacy repo $LEGACY_REPO is archived"
+    check "the refusal says which lines to remove" out_has 'remove KITE_LEGACY_RELEASES_REPO and KITE_LEGACY_RELEASES_BRANCH'
+    check "it asked gh whether the repo is archived" calls_have "^gh repo view $LEGACY_REPO --json isArchived"
+    check "nothing was cloned or built after that refusal" calls_lack '^(git clone|xcodebuild)'
+    rm -f "$gh_store/${LEGACY_REPO//\//_}/archived"
+}
+
+# The repo's own dist.conf: the bridge lines are gone (Kite-releases is archived); the probe's legacy feed stays.
+test_repo_conf_without_legacy() {
+    check "dist.conf no longer sets KITE_LEGACY_RELEASES_REPO" sh -c "! grep -q '^KITE_LEGACY_RELEASES_REPO=' '$script_dir/dist.conf'"
+    check "dist.conf no longer sets KITE_LEGACY_RELEASES_BRANCH" sh -c "! grep -q '^KITE_LEGACY_RELEASES_BRANCH=' '$script_dir/dist.conf'"
+    check "dist.conf names the legacy feed for the probe" grep -q '^KITE_LEGACY_FEED_URL=https://' "$script_dir/dist.conf"
+    check "dist.conf names the legacy feed's version" grep -qE '^KITE_LEGACY_FEED_VERSION=[0-9]+\.[0-9]+\.[0-9]+$' "$script_dir/dist.conf"
+}
+
 test_project_setting
+test_repo_conf_without_legacy
 test_dist_arguments
 test_team_id
 test_feed_url
@@ -797,6 +871,8 @@ test_real_run_guards
 test_first_real_run
 test_second_real_run
 test_latest_release_without_feed
+test_release_checks_stop
+test_archived_legacy_repo
 test_checkout_origin_identity
 test_verify_sign
 test_notarize

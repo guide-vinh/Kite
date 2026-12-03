@@ -30,6 +30,11 @@ Usage:
       items, so a partial feed is fine; exit 1 if the feed has more than one item of that version.
   python3 -I scripts/dist-tool.py republish-check <feed> <x.y.z> <build>
       the checks of appcast-add --replace without writing anything; prints the build of the item it would replace.
+  python3 -I scripts/dist-tool.py feed-latest <feed>
+      prints the item Sparkle offers first, the one with the highest sparkle:version (build), as five tab-separated
+      fields: shortVersionString, build, enclosure url, enclosure length, sparkle:edSignature (used by
+      scripts/feed-probe.sh on the published feed). Refused (exit 1): not one RSS 2.0 channel, no item with a numeric
+      build, two items with the highest build, an enclosure without url, length or signature.
   python3 -I scripts/dist-tool.py same-repo <expected url> <url>...
       exit 0 if one <url> names the same repository as <expected>: the same string or, for GitHub remotes, the same
       owner/repo (case ignored) in any of the forms https://github.com/o/r, git@github.com:o/r and
@@ -236,6 +241,33 @@ def republish_check(feed, version, build):
     return spans[0]
 
 
+def feed_latest(feed):
+    """(version, build, url, length, signature) of the item with the highest numeric sparkle:version."""
+    existing_releases(feed)
+    channel = ElementTree.fromstring(feed).find("channel")
+    best, tied = None, False
+    for item in channel.findall("item"):
+        build = (item.findtext(f"{{{SPARKLE_NS}}}version") or "").strip()
+        if not build.isdigit() or not build.isascii():
+            continue
+        if best is None or int(build) > int(best[1]):
+            best, tied = (item, build), False
+        elif int(build) == int(best[1]):
+            tied = True
+    if best is None:
+        raise DistError("the feed has no item with a numeric sparkle:version")
+    if tied:
+        raise DistError(f"the feed has more than one item of build {best[1]}")
+    item, build = best
+    version = (item.findtext(f"{{{SPARKLE_NS}}}shortVersionString") or "").strip()
+    enclosure = item.find("enclosure")
+    values = [] if enclosure is None else [
+        enclosure.get("url", ""), enclosure.get("length", ""), enclosure.get(f"{{{SPARKLE_NS}}}edSignature", "")]
+    if len(values) != 3 or not all(values) or not values[1].isdigit():
+        raise DistError(f"the item of build {build} has no enclosure with url, length and sparkle:edSignature")
+    return [version, build] + values
+
+
 def replace_item(feed, span, item):
     """Puts <item> (whole indented lines) in place of the lines of the old item."""
     start, end, _ = span
@@ -347,6 +379,8 @@ def run(argv):
         if not rest[2].isdigit() or not rest[2].isascii():
             raise DistError(f"the build number must be a positive integer: {rest[2]!r}")
         print(republish_check(read_text(rest[0]), rest[1], rest[2])[2])
+    elif command == "feed-latest" and len(rest) == 1:
+        print("\t".join(feed_latest(read_text(rest[0]))))
     elif command == "same-repo" and len(rest) >= 2:
         same_repo(rest[0], rest[1:])
     elif command == "appcast-new":

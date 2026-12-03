@@ -15,7 +15,11 @@
 #       staple, validate, spctl, re-zip, zip check (no AppleDouble entries; a plain `unzip` gives an app that passes
 #       codesign --verify --deep --strict, stapler validate and spctl), disk image (Kite-<x.y.z>.dmg: app and an
 #       Applications link, UDZO, Developer ID signed, notarized, stapled, spctl), Sparkle sign_update (of the zip, the
-#       update asset), appcast item, then publish to the releases repo
+#       update asset), appcast item, release checks (scripts/release-checks.sh package: the quarantined zip and disk
+#       image pass syspolicy_check distribution and spctl, every Mach-O needs at most macOS 14, CFBundleVersion ==
+#       sparkle:version, the Team ID and SUPublicEDKey equal the previous release's app; then scripts/smoke-launch.sh:
+#       the app of the final zip runs ~15 s with a throwaway home, shows a window, no crash report or dyld error), then
+#       publish to the releases repo
 #       (KITE_RELEASES_REPO, the Kite repo itself; ADR 2026-12-02): the feed is an asset of every release, so before
 #       the build the appcast.xml of the latest release is downloaded (build/dist/feed/; `gh release view` and
 #       `gh release download`), the new item is added to it. Then the new version and build number are written into
@@ -32,10 +36,16 @@
 #       build/dist/Kite-releases, first run only main is created with an empty appcast.xml, `gh release create` with
 #       the zip (only) there, then its own appcast (enclosure URL in that repo) is committed and pushed to its main.
 #       When the releases repo has no release yet, the new feed starts from the legacy feed (full history).
+#       A real run refuses a configured legacy repo that is archived (`gh repo view --json isArchived`): Kite-releases
+#       is archived at 0.1.7, so its lines are gone from dist.conf (brief RELCHECK item 1).
+#       The previous release's app: a real run downloads the zip asset of the latest release of the releases repo into
+#       build/dist/previous/ and extracts it (the reference of the release checks and of release.sh's feed probe);
+#       a dry run uses what the last real run left there, if anything.
 #       Output in
 #       build/dist/<x.y.z>/ (appcast.xml, and legacy-appcast.xml while the legacy repo is set).
 #       --dry-run: no network at all (no clone, fetch, push, gh, timestamp), no notarization (the zip check runs
-#       without the staple and spctl checks; the disk image is signed without a timestamp), no sign_update; the
+#       without the staple and spctl checks; the disk image is signed without a timestamp; the release checks skip
+#       syspolicy_check and spctl, the smoke launch runs), no sign_update; the
 #       appcast item is marked as not signed, the would-be appcasts are written next to the zip (from the local
 #       build/dist/feed/appcast.xml, else the legacy checkout's feed, else empty), the publish commands are printed
 #       (project.yml write, commit, tag, tag push, gh), project.yml is left unchanged and nothing is committed.
@@ -60,7 +70,8 @@
 # Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_DIST_LOCAL_CONF (the local team id
 # file), SPARKLE_BIN (folder of sign_update,
 # default the SwiftPM artifact under build/SourcePackages), KITE_LEGACY_RELEASES_REMOTE (clone URL of the legacy repo),
-# KITE_RELEASES_REMOTE (the git remote of the source repo the release tag is pushed to, default origin).
+# KITE_RELEASES_REMOTE (the git remote of the source repo the release tag is pushed to, default origin),
+# KITE_DIST_RELEASE_CHECKS and KITE_DIST_SMOKE_LAUNCH (the package check and smoke launch scripts).
 # Output: numbered step headers ("==> dist [n/total] ..."), green success, yellow warnings, red errors on stderr;
 # colors only on a terminal with NO_COLOR unset (scripts/lib/term-style.sh), plain text otherwise.
 # Exit status: 0 on success, 1 on a failed step, 2 on bad arguments.
@@ -80,6 +91,9 @@ readonly BUILT_APP="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
 readonly NOTARIZE_DIR="$BUILD_DIR/notarize"
 readonly VERIFY_DIR="$BUILD_DIR/verify-sign"
 readonly CHECKOUT="$DIST_DIR/$APP_NAME-releases"
+readonly PREVIOUS_DIR="$DIST_DIR/previous"
+readonly RELEASE_CHECKS=${KITE_DIST_RELEASE_CHECKS:-$script_dir/release-checks.sh}
+readonly SMOKE_LAUNCH=${KITE_DIST_SMOKE_LAUNCH:-$script_dir/smoke-launch.sh}
 readonly FEED_DIR="$DIST_DIR/feed"
 readonly FEED_NAME=appcast.xml
 readonly SPARKLE_BIN="${SPARKLE_BIN:-$BUILD_DIR/SourcePackages/artifacts/sparkle/Sparkle/bin}"
@@ -97,6 +111,7 @@ made_files=()
 dry_run=0
 republish=0
 published_build=""
+latest_release=""
 
 die() { style_error "dist: $1"; exit "${2:-1}"; }
 usage() { die "$1 (see the usage at the top of $0)" 2; }
@@ -293,6 +308,7 @@ preflight() {
     [ -z "$tree" ] || die "the working tree is not clean; commit first (a real run commits $PROJECT_FILE)"
     [ -x "$SPARKLE_BIN/sign_update" ] || die "no sign_update in $SPARKLE_BIN (build once, or set SPARKLE_BIN)"
     if [ -n "$legacy_repo" ]; then
+        check_not_archived "$legacy_repo"
         prepare_checkout
         release_state "$legacy_repo"
         [ "$republish" -eq 0 ] || [ "$remote_has_branch" -eq 1 ] \
@@ -301,7 +317,37 @@ preflight() {
     release_state "$releases_repo"
     [ "$republish" -eq 1 ] || check_source_repo
     fetch_feed
+    fetch_previous_app
     [ "$republish" -eq 0 ] || check_republish
+}
+
+# check_not_archived <repo>: an archived repo takes no release and no push; a configured legacy repo must be live.
+check_not_archived() {
+    local archived
+    archived=$(gh repo view "$1" --json isArchived --jq .isArchived 2>&1) || die "gh repo view failed for $1: $archived"
+    [ "$archived" = false ] \
+        || die "the legacy repo $1 is archived (isArchived: $archived); remove KITE_LEGACY_RELEASES_REPO and KITE_LEGACY_RELEASES_BRANCH from $conf"
+}
+
+# Real run: the app of the latest release (its zip asset) into build/dist/previous/, the reference of the release
+# checks (Team ID, SUPublicEDKey) and of release.sh's feed probe. No release yet: nothing (the checks say so).
+fetch_previous_app() {
+    local zips zip
+    { rm -rf "$PREVIOUS_DIR" && mkdir -p "$PREVIOUS_DIR/download"; } || die "cannot create $PREVIOUS_DIR"
+    if [ -z "$latest_release" ]; then
+        style_warn "dist: $releases_repo has no release yet: no previous app to compare the Team ID and SUPublicEDKey with"
+        return 0
+    fi
+    gh release download "$latest_release" --repo "$releases_repo" --pattern '*.zip' --dir "$PREVIOUS_DIR/download" \
+        --clobber || die "cannot download the zip of the latest release $latest_release of $releases_repo"
+    zips=("$PREVIOUS_DIR/download"/*-macOS.zip)
+    [ -f "${zips[0]}" ] || zips=("$PREVIOUS_DIR/download"/*.zip)
+    zip=${zips[0]}
+    [ ${#zips[@]} -eq 1 ] && [ -f "$zip" ] || die "the latest release $latest_release of $releases_repo has no single app zip"
+    ditto -x -k "$zip" "$PREVIOUS_DIR" || die "cannot extract $zip"
+    [ -d "$PREVIOUS_DIR/$APP_NAME.app/Contents/MacOS" ] || die "$zip holds no $APP_NAME.app at its top"
+    made "$PREVIOUS_DIR"
+    echo "dist: the previous release's app ($latest_release) is in ${PREVIOUS_DIR#"$root"/}"
 }
 
 # A new release commits project.yml on KITE_RELEASES_BRANCH and pushes its tag through RELEASES_REMOTE, which must
@@ -336,6 +382,7 @@ fetch_feed() {
     step "Feed of $releases_repo (appcast.xml of its latest release)"
     { rm -rf "$FEED_DIR" && mkdir -p "$FEED_DIR"; } || die "cannot create $FEED_DIR"
     if latest=$(gh release view --repo "$releases_repo" --json tagName --jq .tagName 2>&1); then
+        latest_release=$latest
         gh release download "$latest" --repo "$releases_repo" --pattern "$FEED_NAME" --dir "$FEED_DIR" --clobber \
             || die "cannot download $FEED_NAME of the latest release $latest of $releases_repo; a release without the feed would drop every older item"
         made "$FEED_DIR/$FEED_NAME"
@@ -559,11 +606,11 @@ cmd_dist() {
     done
     [ -n "$version" ] || usage "dist needs a version (x.y.z)"
     load_conf
-    # Dry run: build, signature, zip, disk image, appcast, publish; a real run adds the feed download, notarization
+    # Dry run: build, signature, zip, disk image, appcast, release checks, publish; a real run adds the feed download, notarization
     # (instead of the plain zip) and sign_update; a new release (not a republish) adds the commit-and-tag step; the
     # legacy repo (bridge) adds its publish step and, in a real run, its checkout.
-    steps=6 legacy_steps=1
-    [ "$dry_run" -eq 1 ] || { steps=8; legacy_steps=2; }
+    steps=7 legacy_steps=1
+    [ "$dry_run" -eq 1 ] || { steps=9; legacy_steps=2; }
     [ "$republish" -eq 1 ] || steps=$((steps + 1))
     [ -z "$legacy_repo" ] || steps=$((steps + legacy_steps))
     style_steps dist "$steps"
@@ -574,6 +621,7 @@ cmd_dist() {
     { rm -rf "$out" && mkdir -p "$out"; } || die "cannot create $out"
     build_sign_notarize "$version" "$build" "$BUILD_DIR/logs/dist.log"
     write_appcast
+    release_checks
     plan="$out/publish-plan.txt"
     if [ "$dry_run" -eq 1 ]; then
         printf '# Publish commands of a real run (dry run: none of them was run)\n' > "$plan"
@@ -581,6 +629,17 @@ cmd_dist() {
     fi
     publish
     finish_dist
+}
+
+# The checks of the package before anything is published (brief RELCHECK items 3 and 4); a failure stops the run.
+release_checks() {
+    local extra=()
+    step "Release checks (quarantine path, minimum macOS, versions, previous release, smoke launch)"
+    [ ! -d "$PREVIOUS_DIR/$APP_NAME.app" ] || extra+=(--previous-app "$PREVIOUS_DIR/$APP_NAME.app")
+    [ "$dry_run" -eq 1 ] || extra+=(--notarized)
+    "$RELEASE_CHECKS" package "$zip" "$dmg" --item "$out/appcast-item.xml" --version "$version" --build "$build" \
+        ${extra[@]+"${extra[@]}"} || die "the release checks failed; nothing was published"
+    "$SMOKE_LAUNCH" "$zip" || die "the smoke launch failed; nothing was published"
 }
 
 cmd_notarize() {
