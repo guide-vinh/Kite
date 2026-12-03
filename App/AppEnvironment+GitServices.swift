@@ -9,7 +9,8 @@ extension AppEnvironment {
         runner: FoundationProcessRunner,
         locator: PathExecutableLocator,
         environment: ShellEnvironment,
-        loggerFactory: LoggerFactory
+        loggerFactory: LoggerFactory,
+        trust: any RepositoryTrustPrompting
     ) -> GitServices {
         GitServices(
             status: CLIGitService(
@@ -41,6 +42,12 @@ extension AppEnvironment {
             ),
             worktrees: CLIGitWorktreeService(
                 runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            trust: RepositoryTrustGate(
+                inspector: CLIRepositoryCodeInspector(
+                    runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                ),
+                prompter: trust
             )
         )
     }

@@ -31,12 +31,22 @@ struct GitCommandRunner: Sendable {
     private let locator: any ExecutableLocating
     private let environment: ShellEnvironment
     private let logger: Logger
+    /// Set by `withoutRepositoryHooks()`: even a `runsRepositoryHooks: true` call gets `hooksDisabledOptions`.
+    private var repositoryHooksDisabled = false
 
     init(runner: any ProcessRunner, locator: any ExecutableLocating, environment: ShellEnvironment, logger: Logger) {
         self.runner = runner
         self.locator = locator
         self.environment = environment
         self.logger = logger
+    }
+
+    /// The same runner, but no call runs repository hooks: the user chose "Run Without Repository Hooks" in the trust
+    /// step for a repository whose only own code is hooks.
+    func withoutRepositoryHooks() -> GitCommandRunner {
+        var copy = self
+        copy.repositoryHooksDisabled = true
+        return copy
     }
 
     /// The `GIT_CONFIG_COUNT` entries the user's own environment passes to git (0 when unset or not a number);
@@ -75,7 +85,8 @@ struct GitCommandRunner: Sendable {
             result = try await runner.run(
                 executable: git,
                 arguments: Self.arguments(
-                    subcommand, arguments, literalPathspecs: literalPathspecs, runsRepositoryHooks: runsRepositoryHooks
+                    subcommand, arguments, literalPathspecs: literalPathspecs,
+                    runsRepositoryHooks: runsRepositoryHooks && !repositoryHooksDisabled
                 ),
                 environment: GitEnvironment.variables(from: environment, readOnly: readOnly)
                     .merging(extraEnvironment) { _, extra in extra },

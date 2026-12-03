@@ -40,6 +40,8 @@ final class CommitViewModel: QuickOpenFieldModel {
     @ObservationIgnored private let announcer: any ProjectRailAnnouncing
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private(set) var service: (any GitCommitting)?
+    /// The trust step before a commit (GITTRUST) and the project whose window shows it; `nil`: commits without asking.
+    @ObservationIgnored private var trust: (gate: RepositoryTrustGate, origin: URL)?
     @ObservationIgnored private var commitTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored var amendTask: Task<Void, Never>?
@@ -66,9 +68,11 @@ final class CommitViewModel: QuickOpenFieldModel {
         }
     }
 
-    /// Git became available (the shell environment is ready).
-    func attach(_ service: any GitCommitting) {
+    /// Git became available (the shell environment is ready). `trust`: the trust step and the project whose window
+    /// shows it (GITTRUST).
+    func attach(_ service: any GitCommitting, trust: (gate: RepositoryTrustGate, origin: URL)? = nil) {
         self.service = service
+        self.trust = trust
     }
 
     var presentation: GitStatusPresentation? {
@@ -148,8 +152,8 @@ final class CommitViewModel: QuickOpenFieldModel {
             if let replaced, try await service.lastCommit(in: root)?.oid != replaced.oid {
                 amend.apply(.finish)
                 failure = CommitFailure(title: .amendStale)
-            } else {
-                let result = try await service.commit(message: message, amend: replaced != nil, in: root)
+            } else if let committer = try await trusted(service, root: root) {
+                let result = try await committer.commit(message: message, amend: replaced != nil, in: root)
                 succeeded(result, message: message)
             }
         } catch {
@@ -157,6 +161,12 @@ final class CommitViewModel: QuickOpenFieldModel {
         }
         isCommitting = false
         git.requestRefresh()
+    }
+
+    /// The service the commit runs with after the trust step; `nil` when the user cancelled (nothing runs or shows).
+    private func trusted(_ service: any GitCommitting, root: URL) async throws(GitError) -> (any GitCommitting)? {
+        guard let trust else { return service }
+        return try await trust.gate.authorize(.commit, in: root, origin: trust.origin).service(service)
     }
 
     private func succeeded(_ result: GitCommitResult, message: String) {

@@ -14,6 +14,8 @@ actor FakeGitIndexService: GitIndexManaging {
     }
 
     private(set) var calls: [Call] = []
+    /// Calls made through `withoutRepositoryHooks()` (they are in `calls` too).
+    private(set) var hooklessCalls: [Call] = []
     /// The most calls that ever ran at once.
     private(set) var peakConcurrency = 0
     private var running = 0
@@ -21,6 +23,14 @@ actor FakeGitIndexService: GitIndexManaging {
     private var delay: Duration?
     private var isHolding = false
     private var held: [CheckedContinuation<Void, Never>] = []
+
+    nonisolated func withoutRepositoryHooks() -> any GitIndexManaging {
+        FakeHooklessGitIndexService(base: self)
+    }
+
+    func noteHookless(_ call: Call) {
+        hooklessCalls.append(call)
+    }
 
     func setFailure(_ error: GitError?) {
         failure = error

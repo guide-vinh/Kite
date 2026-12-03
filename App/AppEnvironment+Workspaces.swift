@@ -55,6 +55,7 @@ extension AppEnvironment {
         isUnderTest: Bool,
         runner: FoundationProcessRunner,
         store: any SettingsStore,
+        trust: RepositoryTrustViewModel,
         loggerFactory: LoggerFactory,
         logger: Logger
     ) -> WorkspaceServices {
@@ -75,7 +76,10 @@ extension AppEnvironment {
             ),
             search: searchServices(loggerFactory: loggerFactory),
             makeGitServices: { environment in
-                gitServices(runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory)
+                gitServices(
+                    runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory,
+                    trust: trust
+                )
             },
             aiToolLocator: LoginShellAIToolLocator(
                 executableLocator: locator, runner: runner, logger: loggerFactory.logger(for: .processKit)

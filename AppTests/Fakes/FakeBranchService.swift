@@ -5,6 +5,11 @@ import os
 /// A `GitBranchManaging` that records its calls, in order, and answers from what a test set. With `holdsCommands` a
 /// switch, stash or create waits until `release()` or its task is cancelled, as a slow git does.
 final class FakeBranchService: GitBranchManaging {
+    /// The same fake: its tests do not tell hooks apart.
+    func withoutRepositoryHooks() -> any GitBranchManaging {
+        self
+    }
+
     enum Call: Sendable, Equatable {
         case branches
         case switchBranch(String)

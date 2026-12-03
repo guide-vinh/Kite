@@ -26,6 +26,16 @@ enum WorktreeRemovalStep: Sendable, Equatable {
         return check.canRemoveWithoutForce ? .confirm(check) : .refused(check)
     }
 
+    /// Whether a button of this dialog (or of the one it leads to) can remove the worktree: the trust step (GITTRUST)
+    /// is asked only then.
+    var canLeadToRemoval: Bool {
+        switch self {
+        case .refusedMain, .refusedLocked: false
+        case .confirm, .confirmLoss: true
+        case let .refused(check): check.canRemoveDiscardingChanges
+        }
+    }
+
     var check: GitWorktreeRemovalCheck {
         switch self {
         case let .refusedMain(check), let .refusedLocked(check), let .confirm(check), let .refused(check),

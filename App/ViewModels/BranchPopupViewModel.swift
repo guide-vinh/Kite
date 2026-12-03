@@ -51,6 +51,8 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let progressDelay: Duration
     @ObservationIgnored var service: (any GitBranchManaging)?
+    /// The trust step before a switch, stash or create (GITTRUST); `nil`: they run without asking.
+    @ObservationIgnored var trust: RepositoryTrustGate?
     @ObservationIgnored var operationTask: Task<Void, Never>?
     @ObservationIgnored var progressTask: Task<Void, Never>?
     /// Counts the switches: a command stopped by Cancel must not touch the flow of the next one.
@@ -101,9 +103,10 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
         service != nil && context != nil
     }
 
-    /// Git became available (the shell environment is ready).
-    func attach(_ service: any GitBranchManaging) {
+    /// Git became available (the shell environment is ready). `trust`: the trust step (GITTRUST).
+    func attach(_ service: any GitBranchManaging, trust: RepositoryTrustGate? = nil) {
         self.service = service
+        self.trust = trust
     }
 
     /// The button, ⌃⇧` and Git > Branches…: opens the popup, or closes it.

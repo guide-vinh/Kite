@@ -26,6 +26,8 @@ final class WorktreeSessionLauncher {
         /// A worktree was added to the repository of these projects: their facts are read again.
         var worktreesChanged: @MainActor ([URL]) -> Void
         var logger: Logger
+        /// The trust step before the worktree is added (GITTRUST), asked before the name sheet; `nil` (tests): none.
+        var trust: @MainActor () async -> RepositoryTrustGate? = { nil }
     }
 
     /// The name sheet, shown in the window of `prompt.project`; `nil` when none is open.
@@ -69,9 +71,26 @@ final class WorktreeSessionLauncher {
             errors?.report(GitError.worktreeInSubmodule)
             return
         }
+        guard let chosen = await trusted(service, project: project, errors: errors) else {
+            return // Cancelled in the trust step, or its check failed (shown): no sheet, nothing runs.
+        }
         self.presenter = presenter
         self.errors = errors
-        prompt = makePrompt(project: project, context: context, service: service)
+        prompt = makePrompt(project: project, context: context, service: chosen)
+    }
+
+    /// The service the add runs with after the trust step; `nil` when cancelled or the check failed (reported).
+    private func trusted(
+        _ service: any GitWorktreeManaging, project: URL, errors: WorkspaceErrorReporter?
+    ) async -> (any GitWorktreeManaging)? {
+        guard let trust = await dependencies.trust() else { return service }
+        do throws(GitError) {
+            return try await trust.authorize(.addWorktree, in: project, origin: project).service(service)
+        } catch {
+            dependencies.logger.error("Repository code check failed before adding a worktree")
+            errors?.report(error)
+            return nil
+        }
     }
 
     /// Esc and Cancel: closes the sheet; nothing is made. Ignored while git works.

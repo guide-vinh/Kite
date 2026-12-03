@@ -268,10 +268,10 @@ final class WorkspaceViewModel {
         }
         guard let gitServices = await resolveGitServices() else { return }
         git.attach(gitServices.status) // Ignored when already attached.
-        branchPopup.attach(gitServices.branches)
+        branchPopup.attach(gitServices.branches, trust: gitServices.trust)
         changes.attach(gitServices)
         editorTabs.diffService = gitServices.diff
-        commit.attach(gitServices.commit)
+        commit.attach(gitServices.commit, trust: gitServices.trust.map { ($0, project.url) })
         sessionChanges.attach(gitServices.snapshot)
         baseChanges.attach(snapshot: gitServices.snapshot, worktrees: gitServices.worktrees)
     }

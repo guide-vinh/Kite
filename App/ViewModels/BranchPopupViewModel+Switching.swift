@@ -37,14 +37,14 @@ extension BranchPopupViewModel {
         let command = flow.apply(event)
         switch command {
         case let .run(target):
-            run { service, root throws(GitError) in
+            run(target.action == .create ? .createBranch : .switchBranch) { service, root throws(GitError) in
                 switch target.action {
                 case .existing: try await service.switchBranch(to: target.name, in: root)
                 case .create: try await service.createBranch(named: target.name, switchToIt: true, in: root)
                 }
             }
         case let .stashAndSwitch(target):
-            run { service, root throws(GitError) in
+            run(.stashAndSwitch) { service, root throws(GitError) in
                 _ = try await service.stashAndSwitch(to: target.name, in: root)
             }
         case .cancelRunning:
@@ -57,17 +57,25 @@ extension BranchPopupViewModel {
         }
     }
 
+    /// Runs `work` after the trust step (GITTRUST) for `action`; a Cancel there closes the popup and runs nothing.
     private func run(
+        _ action: RepositoryTrustAction,
         _ work: @escaping @Sendable (any GitBranchManaging, URL) async throws(GitError) -> Void
     ) {
         guard let service else { return }
+        let trust = trust
         operationID += 1
         let id = operationID
         startProgressTimer(for: id)
         let root = projectRoot
         operationTask = Task { [weak self] in
             do throws(GitError) {
-                try await work(service, root)
+                let decision = try await trust?.authorize(action, in: root, origin: root) ?? .withRepositoryHooks
+                guard let chosen = decision.service(service) else {
+                    self?.trustCancelled(operation: id)
+                    return
+                }
+                try await work(chosen, root)
                 self?.finish(.succeeded, operation: id)
             } catch {
                 self?.finish(.failed(error), operation: id)
@@ -103,6 +111,13 @@ extension BranchPopupViewModel {
             logger.error("Switching branches failed") // Never the error: `.switchFailed` carries git's output.
         }
         apply(event)
+    }
+
+    /// Cancel in the trust step: nothing ran; the popup closes as after Cancel while git runs.
+    private func trustCancelled(operation id: Int) {
+        guard id == operationID, flow.phase.isRunning else { return }
+        progressTask?.cancel()
+        apply(.cancel)
     }
 
     /// Waits until the running git command has ended (tests).

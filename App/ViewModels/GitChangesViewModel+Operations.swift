@@ -39,8 +39,9 @@ extension GitChangesViewModel {
         guard let services else { return }
         // The question about unsaved edits comes first: the status must be the last thing read before the move.
         let operation = await afterAskingAboutUnsavedFiles(requested)
+        guard let index = await trustedIndex(for: operation, services: services) else { return }
         if let shown = git.shownStatus, let moved = GitOptimisticMove.status(after: operation, in: shown) {
-            await runOptimistically(operation, shown: shown, moved: moved, services: services)
+            await runOptimistically(operation, shown: shown, moved: moved, services: services, index: index)
             return
         }
         do throws(GitError) {
@@ -51,7 +52,7 @@ extension GitChangesViewModel {
                 errors.report(GitChangesFailure.trashSkipped(files: plan.skippedTrash))
             }
             for step in plan.steps {
-                guard await execute(step, index: services.index, root: status.root) else { return }
+                guard await execute(step, index: index, root: status.root) else { return }
             }
         } catch {
             report(error, during: operation.failureStep)
@@ -66,14 +67,15 @@ extension GitChangesViewModel {
         _ operation: GitChangesOperation,
         shown: GitRepositoryStatus,
         moved: GitRepositoryStatus,
-        services: GitServices
+        services: GitServices,
+        index: any GitIndexManaging
     ) async {
         let selectedBefore = selectionMemo
         git.showOptimisticStatus(moved)
         beginOptimisticHold(of: operation)
         var failure: (error: GitError, step: BranchGitStep)?
         for step in GitChangesPlan(operation, status: shown).steps where failure == nil {
-            _ = await execute(step, index: services.index, root: shown.root) { failure = ($0, $1) }
+            _ = await execute(step, index: index, root: shown.root) { failure = ($0, $1) }
         }
         let held = endOptimisticHold() // Before the rollback, whose status may move the selection.
         git.endOptimisticStatus(restoring: failure == nil ? nil : shown)
@@ -83,6 +85,21 @@ extension GitChangesViewModel {
         openDeferredDiff(of: held.hold)
         guard let failure else { return }
         await reportUnlessChanged(failure.error, during: failure.step, of: operation, status: services.status)
+    }
+
+    /// GITTRUST: the index service the operation runs with, after the trust step (`RepositoryTrustGate`): the
+    /// standard one, or its copy that runs no repository hook. `nil` when the user cancelled (nothing runs, nothing is
+    /// reported) or the inspection failed (reported). Asked before the row moves, so a Cancel leaves the list as it is.
+    private func trustedIndex(
+        for operation: GitChangesOperation, services: GitServices
+    ) async -> (any GitIndexManaging)? {
+        guard let trust = services.trust, let action = operation.trustAction else { return services.index }
+        do throws(GitError) {
+            return try await trust.authorize(action, in: projectRoot, origin: projectRoot).service(services.index)
+        } catch {
+            report(error, during: operation.failureStep)
+            return nil
+        }
     }
 
     /// The optimistic plan used the list on screen, not a status read just before (review B-m1). One read now: when
@@ -191,6 +208,15 @@ extension GitChangesViewModel {
 }
 
 private extension GitChangesOperation {
+    /// What the trust step names; `nil` for a discard of untracked files alone (they go to the Trash; no git runs).
+    var trustAction: RepositoryTrustAction? {
+        switch self {
+        case .stage, .stageAll, .markResolved: .stage
+        case .unstage, .unstageAll: .unstage
+        case let .discard(tracked, _): tracked.isEmpty ? nil : .discard
+        }
+    }
+
     /// What a failed status read stopped.
     var failureStep: BranchGitStep {
         switch self {

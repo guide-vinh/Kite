@@ -2,6 +2,10 @@ import Foundation
 
 /// Creates commits. `repository` is the repository root or any folder inside it.
 public protocol GitCommitting: Sendable {
+    /// The same service, but its commit runs no repository hook (`core.hooksPath` pointing at nothing): the trust
+    /// step's "Run Without Repository Hooks".
+    func withoutRepositoryHooks() -> any GitCommitting
+
     /// `git commit -F -` (message on stdin); runs the user's hooks and honours their config. Never `--no-verify`.
     /// - Throws: `.emptyCommitMessage`, `.noCommits` (amend on an unborn branch), `.nothingToCommit`,
     ///   `.commitFailed(output:)` (e.g. a hook rejected the commit) or a general git error.
