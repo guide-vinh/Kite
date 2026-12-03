@@ -4,9 +4,8 @@ import SwiftUI
 /// project's own app icon when its folder has one and Settings > General shows them (`ProjectIconStore`, read from the
 /// environment for `projectURL`). Always the whole rounded square: badges sit over its corners with their own ring
 /// (`ProjectRailBadgesView`, ADR 2026-12-02 rail-badges-without-cut-outs), never cut into it. The icon fills the same
-/// rounded square, clipped to it, on a neutral plate (a transparent icon shows the plate, never the glass), so the
-/// avatar keeps
-/// its size and shape and nothing moves when the icon arrives after the initials. Decorative for accessibility: the
+/// rounded square, clipped to it (an icon with transparency sits inset on a neutral plate and shows the plate, never
+/// the glass), so the avatar keeps its size and shape and nothing moves when the icon arrives after the initials. Decorative for accessibility: the
 /// tile or popover around it carries the name.
 struct ProjectRailAvatarView: View {
     let initials: String
@@ -64,26 +63,39 @@ struct ProjectRailAvatarView: View {
             }
     }
 
-    /// The icon on the plate: filling the avatar when opaque, inset by `Layout.projectIconTransparentInset` when it
-    /// has transparency (`ProjectIconFit`), clipped to the avatar's shape either way.
+    /// The project's icon in the avatar's shape (`ProjectIconFit`). One clip, one anti-aliased edge (RAILCORNER):
+    /// - `.fill` (an opaque app icon): the icon alone, no plate under it, drawn `Layout.projectIconFillOverscan` larger
+    ///   than the avatar, so its own edge and corners (transparent or exported on white) lie outside the clip. A plate
+    ///   under it, clipped to the same shape, showed through the clip's partly covered edge pixels as a light fringe
+    ///   at the corners, and through the icon's own rounded corners.
+    /// - `.inset` (an icon with transparency): inset by `Layout.projectIconTransparentInset` on the white plate, with
+    ///   the plate's hairline.
+    @ViewBuilder
     private func iconFace(_ icon: CGImage, fit: ProjectIconFit, in shape: RoundedRectangle) -> some View {
-        let inset = fit == .inset ? size * Layout.projectIconTransparentInset : 0
-        return shape
-            .fill(palette.projectIconPlate)
-            .overlay {
-                Image(decorative: icon, scale: 1)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(contentMode: .fit)
-                    .padding(inset)
-                    .frame(width: size, height: size)
-                    .clipShape(shape)
-            }
-            .overlay {
-                if fit == .inset {
-                    plateHairline(in: shape)
+        switch fit {
+        case .fill:
+            let side = size * (1 + Layout.projectIconFillOverscan)
+            Image(decorative: icon, scale: 1)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fill)
+                .frame(width: side, height: side)
+                .frame(width: size, height: size)
+                .clipShape(shape)
+        case .inset:
+            shape
+                .fill(palette.projectIconPlate)
+                .overlay {
+                    Image(decorative: icon, scale: 1)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .padding(size * Layout.projectIconTransparentInset)
+                        .frame(width: size, height: size)
+                        .clipShape(shape)
                 }
-            }
+                .overlay { plateHairline(in: shape) }
+        }
     }
 
     /// The inset icon's plate edge (ADR 2026-11-30 icon-plate-hairline): a `separator` hairline inside the avatar's
