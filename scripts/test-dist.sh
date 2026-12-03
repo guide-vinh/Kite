@@ -20,6 +20,11 @@
 #     feed's, (dry run) without the local feed, and (bridge) when the legacy feed lacks the version; the dry run only
 #     plans `gh release upload --clobber` of the zip and feed; the real run replaces both assets of the existing
 #     release (never `release create`, no git) with the one item replaced (new build, signature, length);
+#   - the release zip (Kite-<x.y.z>-macOS.zip, not GitHub's "Source code" name): ditto without resource forks,
+#     xattrs or quarantine, then checked (zipinfo, plain unzip, codesign; real runs also staple and spctl); a zip with
+#     an AppleDouble entry (ditto stub STUB_DITTO_APPLEDOUBLE) stops the run before anything is published; the disk
+#     image Kite-<x.y.z>.dmg (hdiutil stub: records the image folder) is signed, notarized in real runs and published
+#     with the zip (not to the legacy repo);
 #   - scripts/project-setting.sh: the Release value of a setting (configs: Release: over base), also on project.yml.
 # The releases repo and team in the test config are invented; the test aborts if any stub is not first on PATH.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -163,6 +168,10 @@ stub() { # <name> <body>
 write_stubs() {
     mkdir -p "$work/stubs" "$work/sparkle"
     stub git "exec '$real_git' \"\$@\""
+    stub ditto "'$(command -v ditto)' \"\$@\" || exit 1
+[ -n \"\${STUB_DITTO_APPLEDOUBLE:-}\" ] && [ \"\$1 \$2\" = '-c -k' ] || exit 0
+extra=\$(mktemp -d '$work/appledouble.XXXXXX') && touch \"\$extra/._Kite.app\" && cd \"\$extra\" && zip -q \"\${@: -1}\" ._Kite.app"
+    write_hdiutil_stub
     stub security "echo '  1) 1111111111111111111111111111111111111111 \"Developer ID Application: Example Studio (AAAAAAAAAA)\"'"
     stub spctl 'if [ "${STUB_SPCTL:-reject}" = accept ]; then echo accepted; exit 0; fi; echo rejected; exit 3'
     stub codesign 'case "$1" in
@@ -222,6 +231,22 @@ case "$command" in
 esac'
 }
 
+# The hdiutil stub: create writes the image folder's layout into the "image"; attach makes the mount point hold an
+# app (the image's), detach moves it away so the mount point can be removed.
+write_hdiutil_stub() {
+    stub hdiutil "work='$work'"'
+case "$1" in
+    create)
+        while [ $# -gt 1 ]; do [ "$1" = -srcfolder ] && src=$2; shift; done
+        { cd "$src" && find . | sort && echo "Applications -> $(readlink Applications)"; } > "$1" ;;
+    attach)
+        while [ $# -gt 1 ]; do [ "$1" = -mountpoint ] && mount=$2; shift; done
+        mkdir -p "$mount/Kite.app/Contents/MacOS" ;;
+    detach) mv "${@: -1}/Kite.app" "$(mktemp -d "$work/detached.XXXXXX")/" ;;
+    *) exit 64 ;;
+esac'
+}
+
 # The xcodebuild stub writes an unsigned fake Kite.app (a copy of /bin/sleep) with the version and build number it is
 # given and the feed URL of the test config (STUB_FEED_URL overrides it), where a real Release build would put it;
 # STUB_BUILD_WARNING adds a warning line to its output.
@@ -254,7 +279,7 @@ echo "** BUILD SUCCEEDED **"'
 # Aborts unless every stub is what PATH finds first, so no real gh, git push or notarytool can ever run here.
 guard_stubs() {
     local name
-    for name in git security spctl codesign gh xcrun xcodebuild; do
+    for name in git security spctl codesign gh xcrun xcodebuild ditto hdiutil; do
         [ "$(PATH="$work/stubs:$PATH" command -v "$name")" = "$work/stubs/$name" ] \
             || { echo "test-dist: the $name stub is not first on PATH; aborting" >&2; exit 1; }
     done
@@ -317,8 +342,8 @@ test_dist_arguments() {
 
 readonly MAIN_REPO=example-owner/example-app LEGACY_REPO=example-owner/example-releases
 readonly MAIN_FEED_URL=https://github.com/example-owner/example-app/releases/latest/download/appcast.xml
-main_zip_url() { echo "https://github.com/$MAIN_REPO/releases/download/v$1/Kite-$1.zip"; }
-legacy_zip_url() { echo "https://github.com/$LEGACY_REPO/releases/download/v$1/Kite-$1.zip"; }
+main_zip_url() { echo "https://github.com/$MAIN_REPO/releases/download/v$1/Kite-$1-macOS.zip"; }
+legacy_zip_url() { echo "https://github.com/$LEGACY_REPO/releases/download/v$1/Kite-$1-macOS.zip"; }
 # The fake GitHub of the gh stub: one folder per release, its assets inside; "latest" names the latest tag.
 release_dir() { echo "$gh_store/${1//\//_}/$2"; }
 latest_tag() { cat "$gh_store/${1//\//_}/latest" 2> /dev/null; }
@@ -371,15 +396,24 @@ test_dry_run() {
     check "it runs no sign_update" calls_lack '^sign_update'
     check "project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
     check "piped output has no escape codes" out_lacks $'\033'
-    check "the dry run numbers its steps 1..6" out_has '^==> dist \[1/6\] Release build 1.0.0'
-    check "the dry run commits and tags in step 5/6" out_has '^==> dist \[5/6\] Commit project.yml and tag v1.0.0'
-    check "the last dry-run step is 6/6" out_has '^==> dist \[6/6\] Publish v1.0.0 to example-owner/example-app'
-    for file in Kite.app Kite-1.0.0.zip appcast.xml appcast-item.xml publish-plan.txt; do
+    check "the dry run numbers its steps 1..7" out_has '^==> dist \[1/7\] Release build 1.0.0'
+    check "the dry run makes the disk image in step 4/7" out_has '^==> dist \[4/7\] Disk image Kite-1.0.0.dmg (dry run: not notarized)'
+    check "the dry run commits and tags in step 6/7" out_has '^==> dist \[6/7\] Commit project.yml and tag v1.0.0'
+    check "the last dry-run step is 7/7" out_has '^==> dist \[7/7\] Publish v1.0.0 to example-owner/example-app'
+    check "ditto zips without resource forks, xattrs or quarantine" \
+        calls_have '^ditto -c -k --norsrc --noextattr --noqtn --keepParent .*/Kite.app .*/Kite-1.0.0-macOS.zip$'
+    check "the zip check passed" out_has "zip check passed for $out/Kite-1.0.0-macOS.zip"
+    check "the zip holds no AppleDouble entry" sh -c "! zipinfo -1 '$out/Kite-1.0.0-macOS.zip' | grep -qE '\._|__MACOSX'"
+    check "the image is named with the version" calls_have '^hdiutil create -volname Kite 1.0.0 .* -format UDZO '
+    check "the image holds the app" grep -qx './Kite.app/Contents/MacOS/Kite' "$out/Kite-1.0.0.dmg"
+    check "the image holds the Applications link" grep -qx 'Applications -> /Applications' "$out/Kite-1.0.0.dmg"
+    check "the image is signed without a timestamp" calls_have '^codesign --force --sign 1{40} --timestamp=none .*/Kite-1.0.0.dmg$'
+    for file in Kite.app Kite-1.0.0-macOS.zip Kite-1.0.0.dmg appcast.xml appcast-item.xml publish-plan.txt; do
         check "the dry run made $file" test -e "$out/$file"
         check "the file list names $file" out_has "build/dist/1.0.0/$file"
     done
     check "no legacy feed without the legacy repo" test ! -e "$out/legacy-appcast.xml"
-    check "the zip holds Kite.app" sh -c "unzip -l '$out/Kite-1.0.0.zip' | grep -q ' Kite.app/Contents/Info.plist$'"
+    check "the zip holds Kite.app" sh -c "unzip -l '$out/Kite-1.0.0-macOS.zip' | grep -q ' Kite.app/Contents/Info.plist$'"
     check "the item is marked as not signed" file_has "$out/appcast-item.xml" 'NOT-SIGNED-DRY-RUN'
     check "the item takes the app's minimum system" file_has "$out/appcast-item.xml" '<sparkle:minimumSystemVersion>14.0<'
     check "the download URL is the release asset of the Kite repo" \
@@ -387,7 +421,7 @@ test_dry_run() {
     check "the feed's link is the latest-release asset URL" file_has "$out/appcast.xml" "<link>$MAIN_FEED_URL</link>"
     check "the would-be feed has the one item" items_are "$out/appcast.xml" "1.0.0/3"
     check "the plan creates the release with the zip and the feed as assets" \
-        plan_has "$out" "gh release create v1.0.0 $out/Kite-1.0.0.zip $out/appcast.xml --repo $MAIN_REPO --verify-tag"
+        plan_has "$out" "gh release create v1.0.0 $out/Kite-1.0.0-macOS.zip $out/Kite-1.0.0.dmg $out/appcast.xml --repo $MAIN_REPO --verify-tag"
     check "the plan marks the release as the latest" plan_has "$out" "--latest"
     check "the plan commits only project.yml" plan_has "$out" "git -C $root commit --quiet -m chore\(release\):\ Kite\ 1.0.0\ \(build\ 3\) -- project.yml"
     check "the plan tags the release commit" plan_has "$out" "git -C $root tag -a v1.0.0"
@@ -408,7 +442,7 @@ test_dry_run_bridge() {
     rm -f "$work/calls"
     TEST_CONF="$work/bridge.conf" run_dist 0 "the bridge dry run exits 0" dist 1.0.0 --dry-run
     check "the bridge dry run runs no gh or git" calls_lack '^(gh |git )'
-    check "the bridge dry run has seven steps" out_has '^==> dist \[7/7\] Publish v1.0.0 to the legacy repo example-owner/example-releases'
+    check "the bridge dry run has eight steps" out_has '^==> dist \[8/8\] Publish v1.0.0 to the legacy repo example-owner/example-releases'
     check "the main feed points at the Kite repo's zip" file_has "$out/appcast-item.xml" "url=\"$(main_zip_url 1.0.0)\""
     check "the legacy feed points at the legacy repo's zip" \
         file_has "$out/legacy-appcast-item.xml" "url=\"$(legacy_zip_url 1.0.0)\""
@@ -418,13 +452,26 @@ test_dry_run_bridge() {
     check "the plan clones the legacy repo" plan_has "$out" "git clone --quiet $remote"
     check "the plan creates the legacy main on its first run" plan_has "$out" "push --quiet -u origin main"
     check "the plan creates the legacy release with the zip" \
-        plan_has "$out" "gh release create v1.0.0 $out/Kite-1.0.0.zip --repo $LEGACY_REPO --target main"
+        plan_has "$out" "gh release create v1.0.0 $out/Kite-1.0.0-macOS.zip --repo $LEGACY_REPO --target main"
     check "the plan copies the legacy feed into the checkout" plan_has "$out" "cp $out/legacy-appcast.xml"
     check "the plan pushes the legacy feed" plan_has "$out" "push --quiet origin main"
     main=$(plan_line "$out" "--repo $MAIN_REPO")
     legacy=$(plan_line "$out" "--repo $LEGACY_REPO")
     check "the Kite repo release comes before the legacy release" test "$main" -gt 0 -a "$main" -lt "$legacy"
     check "the bridge plan tags before both releases" test "$(plan_line "$out" "refs/tags/v1.0.0")" -lt "$main"
+}
+
+# A zip with an AppleDouble entry (as 0.1.7's had) stops the run after the zip: no image, appcast or publish plan.
+test_appledouble_zip_refused() {
+    local out="$root/build/dist/1.0.0"
+    rm -f "$work/calls"
+    STUB_DITTO_APPLEDOUBLE=1 run_dist 1 "a zip with an AppleDouble entry fails the run" dist 1.0.0 --dry-run
+    check "the refusal names the AppleDouble entry" out_has "AppleDouble entries"
+    check "the run says the zip must not be released" out_has "the zip failed its check"
+    check "no disk image, appcast or plan after the failed zip check" \
+        test ! -e "$out/Kite-1.0.0.dmg" -a ! -e "$out/appcast.xml" -a ! -e "$out/publish-plan.txt"
+    check "nothing is published after the failed zip check" calls_lack '^(gh |hdiutil )'
+    rm -rf "$out"
 }
 
 test_dry_run_current_version() {
@@ -507,12 +554,22 @@ test_first_real_run() {
     STUB_SPCTL=accept TEST_CONF="$work/bridge.conf" run_dist 0 "the first (bridge) real run exits 0" dist 1.0.0
     check "it signs with the secure timestamp" calls_have '^codesign --force --sign 1{40} --options runtime --timestamp( |$)'
     check "it notarizes with the keychain profile" calls_have '^xcrun notarytool submit .* --keychain-profile test-profile'
-    check "it signs the zip for Sparkle" calls_have '^sign_update --account test-account .*/build/dist/1.0.0/Kite-1.0.0.zip'
+    check "it signs the zip for Sparkle" calls_have '^sign_update --account test-account .*/build/dist/1.0.0/Kite-1.0.0-macOS.zip'
     check "it reads the latest release of the Kite repo" calls_have "^gh release view --repo $MAIN_REPO --json tagName"
     check "it says the feed starts from the legacy feed" out_has "has no release yet: the feed starts from the legacy feed"
-    check "the bridge real run has ten steps" out_has '^==> dist \[10/10\] Publish v1.0.0 to the legacy repo'
+    check "the bridge real run has eleven steps" out_has '^==> dist \[11/11\] Publish v1.0.0 to the legacy repo'
     main_feed="$(release_dir "$MAIN_REPO" v1.0.0)/appcast.xml"
-    check "the Kite repo release has the zip" test -f "$(release_dir "$MAIN_REPO" v1.0.0)/Kite-1.0.0.zip"
+    check "the Kite repo release has the zip" test -f "$(release_dir "$MAIN_REPO" v1.0.0)/Kite-1.0.0-macOS.zip"
+    check "the Kite repo release has the disk image" test -f "$(release_dir "$MAIN_REPO" v1.0.0)/Kite-1.0.0.dmg"
+    check "the real run checks the notarized zip (staple and spctl of the unzipped app)" \
+        out_has "zip check passed for .*/Kite-1.0.0-macOS.zip (.*is stapled and passes spctl)"
+    check "the image is signed with the secure timestamp" calls_have '^codesign --force --sign 1{40} --timestamp .*/Kite-1.0.0.dmg$'
+    check "the image is notarized with the keychain profile" \
+        calls_have '^xcrun notarytool submit .*/Kite-1.0.0.dmg --keychain-profile test-profile'
+    check "the image is stapled" calls_have '^xcrun stapler staple .*/Kite-1.0.0.dmg$'
+    check "the image is notarized before the release is created" \
+        test "$(call_line 'notarytool submit .*Kite-1.0.0.dmg')" -lt "$(call_line '^gh release create')"
+    check "the legacy release has no disk image" test ! -e "$(release_dir "$LEGACY_REPO" v1.0.0)/Kite-1.0.0.dmg"
     check "the Kite repo release has the feed with the signed 1.0.0 item" items_are "$main_feed" "1.0.0/3"
     check "that feed carries sign_update's signature" file_has "$main_feed" 'edSignature="dGVzdC1zaWc="'
     check "that feed's enclosure is the Kite repo's zip" file_has "$main_feed" "url=\"$(main_zip_url 1.0.0)\""
@@ -528,7 +585,7 @@ test_first_real_run() {
     check "the Kite repo release comes before the legacy publish" test "$create" -gt 0 -a "$create" -lt "$start"
     check "the legacy main is created before the legacy release" test "$start" -gt 0 -a "$start" -lt "$legacy_create"
     check "the legacy feed item is pushed after the legacy release" test "$legacy_create" -gt 0 -a "$legacy_create" -lt "$push"
-    check "the legacy release has the zip" test -f "$(release_dir "$LEGACY_REPO" v1.0.0)/Kite-1.0.0.zip"
+    check "the legacy release has the zip" test -f "$(release_dir "$LEGACY_REPO" v1.0.0)/Kite-1.0.0-macOS.zip"
     check "the legacy origin has main with the feed" remote_feed
     check "the pushed legacy feed has the signed 1.0.0 item" items_are "$work/remote-feed.xml" "1.0.0/3"
     check "the pushed legacy item points at the legacy zip" file_has "$work/remote-feed.xml" "url=\"$(legacy_zip_url 1.0.0)\""
@@ -559,7 +616,7 @@ test_second_real_run() {
     run_dist 1 "the same version again is refused" dist 1.0.0
     rm -f "$work/calls"
     STUB_SPCTL=accept run_dist 0 "the second real run exits 0" dist 1.1.0
-    check "the second real run has eight steps" out_has '^==> dist \[8/8\] Publish v1.1.0 to example-owner/example-app'
+    check "the second real run has nine steps" out_has '^==> dist \[9/9\] Publish v1.1.0 to example-owner/example-app'
     check "it downloads the feed of the latest release" \
         calls_have "^gh release download v1.0.0 --repo $MAIN_REPO --pattern appcast.xml --dir .*/build/dist/feed --clobber"
     feed="$(release_dir "$MAIN_REPO" v1.1.0)/appcast.xml"
@@ -631,8 +688,10 @@ test_notarize() {
     check "it builds the current version with the next build number" \
         calls_have '^xcodebuild .*MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=5'
     check "it made Kite.app" test -e "$out/Kite.app"
-    check "it made the zip" test -e "$out/Kite-1.1.0.zip"
-    check "it prints the notarize command" out_has "notarize $out/Kite.app $out/Kite-1.1.0.zip --keychain-profile test-profile"
+    check "it made the zip" test -e "$out/Kite-1.1.0-macOS.zip"
+    check "it made the disk image" test -e "$out/Kite-1.1.0.dmg"
+    check "it prints the image notarize command" out_has "notarize-dmg $out/Kite-1.1.0.dmg --keychain-profile test-profile"
+    check "it prints the notarize command" out_has "notarize $out/Kite.app $out/Kite-1.1.0-macOS.zip --keychain-profile test-profile"
     check "it prints the staple command" out_has "xcrun stapler staple $out/Kite.app"
     check "it runs no notarytool or stapler" calls_lack '^xcrun (notarytool|stapler)'
     check "it runs no gh, git or sign_update" calls_lack '^(gh |git |sign_update)'
@@ -644,7 +703,9 @@ test_notarize() {
         calls_have '^xcrun notarytool submit .* --keychain-profile test-profile'
     check "it staples" calls_have '^xcrun stapler staple '
     check "it validates the staple" calls_have '^xcrun stapler validate '
-    check "it made the final zip" test -e "$out/Kite-1.1.0.zip"
+    check "it made the final zip" test -e "$out/Kite-1.1.0-macOS.zip"
+    check "it notarizes the disk image" calls_have '^xcrun notarytool submit .*/Kite-1.1.0.dmg '
+    check "it staples the disk image" calls_have '^xcrun stapler staple .*/Kite-1.1.0.dmg$' 
     check "it runs no gh, git or sign_update (real run)" calls_lack '^(gh |git |sign_update)'
     check "project.yml is unchanged by the real run" cmp -s "$work/project-before.yml" "$root/project.yml"
 }
@@ -692,7 +753,7 @@ test_republish_dry_run() {
     check "the republish dry run runs no gh or git" calls_lack '^(gh |git )'
     check "the would-be feed replaces the 1.1.0 item" items_are "$out/appcast.xml" "1.0.0/3 1.1.0/5"
     check "the plan uploads the zip and the feed to the existing release with --clobber" plan_has "$out" \
-        "gh release upload v1.1.0 $out/Kite-1.1.0.zip $out/appcast.xml --repo $MAIN_REPO --clobber"
+        "gh release upload v1.1.0 $out/Kite-1.1.0-macOS.zip $out/Kite-1.1.0.dmg $out/appcast.xml --repo $MAIN_REPO --clobber"
     check "the plan creates no release" plan_lacks "$out" "release create"
     check "the plan pushes nothing" sh -c "! grep -q '^  git ' '$out/publish-plan.txt'"
     check "the republish dry run leaves project.yml" cmp -s "$work/project-before.yml" "$root/project.yml"
@@ -704,7 +765,7 @@ test_republish_real_run() {
     rm -f "$work/calls"
     STUB_SPCTL=accept run_dist 0 "the republish real run exits 0" dist 1.1.0 --republish
     check "gh uploads the zip and the feed to the existing release with --clobber" \
-        calls_have "^gh release upload v1\.1\.0 .*/build/dist/1\.1\.0/Kite-1\.1\.0\.zip .*/build/dist/1\.1\.0/appcast\.xml --repo $MAIN_REPO --clobber$"
+        calls_have "^gh release upload v1\.1\.0 .*/build/dist/1\.1\.0/Kite-1\.1\.0-macOS\.zip .*/build/dist/1\.1\.0/Kite-1\.1\.0\.dmg .*/build/dist/1\.1\.0/appcast\.xml --repo $MAIN_REPO --clobber$"
     check "gh never creates a release" calls_lack '^gh release create'
     check "no git command runs but the tree check (no tag, no push)" only_status_git
     upload=$(call_line '^gh release upload ')
@@ -713,7 +774,7 @@ test_republish_real_run() {
     check "the release's feed has exactly one 1.1.0 item, now build 5" items_are "$feed" "1.0.0/3 1.1.0/5"
     check "the new item carries sign_update's signature" file_has "$feed" 'edSignature="dGVzdC1zaWc="'
     check "the new item's length is the new zip's size" \
-        zip_length_matches "$feed" "$(release_dir "$MAIN_REPO" v1.1.0)/Kite-1.1.0.zip"
+        zip_length_matches "$feed" "$(release_dir "$MAIN_REPO" v1.1.0)/Kite-1.1.0-macOS.zip"
     check "the release notes name the new build" calls_have '^gh release edit v1\.1\.0 .*--notes Kite 1\.1\.0 \(build 5\)'
     check "project.yml keeps 1.1.0" file_has "$root/project.yml" 'MARKETING_VERSION: "1.1.0"'
     check "project.yml has build 5" file_has "$root/project.yml" 'CURRENT_PROJECT_VERSION: "5"'
@@ -729,6 +790,7 @@ test_team_id
 test_feed_url
 test_dry_run
 test_dry_run_bridge
+test_appledouble_zip_refused
 test_dry_run_current_version
 test_dry_run_with_checkout
 test_real_run_guards

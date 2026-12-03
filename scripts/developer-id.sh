@@ -22,6 +22,23 @@
 #   scripts/developer-id.sh notarize <App.app> <out.zip> --keychain-profile <name>
 #       Submits a zip of the app and waits (NOTARY_TIMEOUT, default 30m); prints Apple's log when not accepted.
 #       Then staples, validates, assesses with spctl and writes the stapled app to <out.zip>.
+#   scripts/developer-id.sh zip <App.app> <out.zip>
+#       The release zip: `ditto -c -k --norsrc --noextattr --noqtn --keepParent`, so it holds no AppleDouble `._*`
+#       entries (extended attributes such as com.apple.provenance). Archive Utility merges those back, but a plain
+#       `unzip` writes them as files inside the app and breaks its signature (ADR 2026-12-03). The staple ticket is a
+#       file (Contents/CodeResources), so it is kept.
+#   scripts/developer-id.sh check-zip <file.zip> [--notarized]
+#       Fails if the zip has a `._*` or `__MACOSX` entry, then unzips it with plain `unzip` into a temporary folder and
+#       runs codesign --verify --deep --strict on the one app in it; with --notarized also stapler validate and
+#       spctl --assess (both must pass).
+#   scripts/developer-id.sh dmg <App.app> <out.dmg> (--team-id <TEAM> | --identity <sha1|->) [--keychain <file>]
+#       [--no-timestamp] [--volname <name>]
+#       The first-download disk image: a folder with a copy of the app and an Applications symlink, `hdiutil create`
+#       HFS+ UDZO (volume name: --volname, default the app's name), then the image itself signed with the identity
+#       (secure timestamp unless --no-timestamp) and verified.
+#   scripts/developer-id.sh notarize-dmg <file.dmg> --keychain-profile <name>
+#       Submits the signed image and waits, staples it, validates the staple, assesses it with spctl (open, primary
+#       signature), then attaches it read-only (no Finder window) and assesses the app inside with spctl (execute).
 # Exit status: 0 on success, 1 on a failed step, 2 on bad arguments.
 set -u
 
@@ -29,6 +46,16 @@ readonly CERT_KIND="Developer ID Application"
 readonly NOTARY_TIMEOUT="${NOTARY_TIMEOUT:-30m}"
 # Folders of a macOS bundle that may hold nested code (signed before the bundle that contains them).
 readonly NESTED_CODE_DIRS="Frameworks PlugIns Helpers XPCServices Library/LoginItems Library/SystemExtensions"
+# The release zip carries no resource forks, extended attributes or quarantine: no AppleDouble `._*` entries.
+readonly DITTO_ZIP=(ditto -c -k --norsrc --noextattr --noqtn --keepParent)
+# Entries a plain unzip would write into the app as files (AppleDouble), breaking its signature.
+readonly APPLEDOUBLE_ENTRY='(^|/)\._|(^|/)__MACOSX(/|$)'
+# The drag target of the disk image: the system Applications folder (a symlink inside the image, never read here).
+readonly APPLICATIONS_LINK_TARGET=/Applications
+
+# Temporary folders of this run, removed on exit (a function's local variable is gone by then).
+temp_dirs=()
+trap 'rm -rf ${temp_dirs[@]+"${temp_dirs[@]}"}' EXIT
 
 die() { echo "developer-id: $1" >&2; exit "${2:-1}"; }
 usage() { die "$1 (see the usage at the top of $0)" 2; }
@@ -62,7 +89,7 @@ parse_identity() { # <team id>; find-identity output on stdin
 # Shared option parser: sets team_id, identity, keychain, timestamp, profile, want_developer_id, want_notarized and
 # positional (the remaining arguments, space-free paths are not assumed: kept in the positional array).
 parse_options() {
-    team_id="" identity="" keychain="" timestamp=1 profile="" want_developer_id=0 want_notarized=0
+    team_id="" identity="" keychain="" timestamp=1 profile="" want_developer_id=0 want_notarized=0 volname=""
     positional=()
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -71,6 +98,7 @@ parse_options() {
             --keychain) [ $# -ge 2 ] && [ -n "$2" ] || usage "--keychain needs a value"; keychain=$2; shift 2 ;;
             --keychain-profile) [ $# -ge 2 ] && [ -n "$2" ] || usage "--keychain-profile needs a value"; profile=$2; shift 2 ;;
             --no-timestamp) timestamp=0; shift ;;
+            --volname) [ $# -ge 2 ] && [ -n "$2" ] || usage "--volname needs a value"; volname=$2; shift 2 ;;
             --developer-id) want_developer_id=1; shift ;;
             --notarized) want_notarized=1; shift ;;
             -*) usage "unknown option $1" ;;
@@ -126,10 +154,15 @@ nested_code() {
     done | awk '{ print gsub("/", "/") "\t" $0 }' | sort -rn -k1,1 | cut -f2-
 }
 
+# Prints the keychain and timestamp arguments of codesign, one per line.
+signing_args() {
+    [ -n "$keychain" ] && printf '%s\n' --keychain "$keychain"
+    if [ "$timestamp" -eq 1 ]; then echo --timestamp; else echo --timestamp=none; fi
+}
+
 sign_one() { # <path> nested|app
-    local args=(--force --sign "$identity" --options runtime)
-    [ -n "$keychain" ] && args+=(--keychain "$keychain")
-    if [ "$timestamp" -eq 1 ]; then args+=(--timestamp); else args+=(--timestamp=none); fi
+    local args=(--force --sign "$identity" --options runtime) arg
+    while IFS= read -r arg; do args+=("$arg"); done < <(signing_args)
     # Nested items keep their own entitlements (Sparkle's XPC services); the app is signed with none.
     [ "$2" = nested ] && args+=(--preserve-metadata=entitlements)
     codesign "${args[@]}" "$1" || die "codesign failed for $1"
@@ -189,7 +222,7 @@ cmd_check() {
 
 plist_value() { printf '%s' "$1" | plutil -extract "$2" raw -o - - 2>/dev/null; }
 
-submit() { # <zip>
+submit() { # <zip or dmg>
     local result status id
     result=$(xcrun notarytool submit "$1" "${auth[@]}" --wait --timeout "$NOTARY_TIMEOUT" --output-format plist) \
         || echo "developer-id: notarytool submit exited non-zero" >&2
@@ -211,15 +244,129 @@ cmd_notarize() {
     auth=(--keychain-profile "$profile")
     mkdir -p "$(dirname "$out")" || die "cannot create the folder of $out"
     work=$(mktemp -d) || die "mktemp failed"
-    trap 'rm -rf "$work"' EXIT
-    ditto -c -k --keepParent "$app" "$work/submit.zip" || die "ditto could not zip $app"
+    temp_dirs+=("$work")
+    zip_app "$app" "$work/submit.zip"
     submit "$work/submit.zip"
     xcrun stapler staple "$app" || die "stapler staple failed for $app"
     xcrun stapler validate "$app" || die "stapler validate failed for $app"
     spctl --assess --type execute --verbose=4 "$app" || die "spctl rejects the stapled $app"
     rm -f "$out"
-    ditto -c -k --keepParent "$app" "$out" || die "ditto could not write $out"
+    zip_app "$app" "$out"
     echo "developer-id: notarized $out"
+}
+
+zip_app() { # <App.app> <out.zip>
+    "${DITTO_ZIP[@]}" "$1" "$2" || die "ditto could not zip $1 into $2"
+}
+
+cmd_zip() {
+    parse_options "$@"
+    [ ${#positional[@]} -eq 2 ] || usage "zip takes an app and an output zip"
+    check_app "${positional[0]}"
+    case "${positional[1]}" in *.zip) ;; *) usage "the output must end in .zip" ;; esac
+    rm -f "${positional[1]}"
+    zip_app "${positional[0]}" "${positional[1]}"
+    echo "developer-id: zipped ${positional[1]}"
+}
+
+# Fails if the zip holds an AppleDouble entry (printed, first five).
+check_zip_entries() { # <zip>
+    local listing bad
+    listing=$(zipinfo -1 "$1") || die "zipinfo cannot read $1"
+    bad=$(printf '%s\n' "$listing" | grep -E "$APPLEDOUBLE_ENTRY")
+    [ -z "$bad" ] && return 0
+    die "$1 holds AppleDouble entries; a plain unzip writes them into the app and breaks its signature:"$'\n'"$(printf '%s\n' "$bad" | head -n 5)"
+}
+
+cmd_check_zip() {
+    parse_options "$@"
+    [ ${#positional[@]} -eq 1 ] || usage "check-zip takes one zip"
+    local zip=${positional[0]} dir apps
+    [ -f "$zip" ] || die "no zip at $zip"
+    check_zip_entries "$zip"
+    dir=$(mktemp -d) || die "mktemp failed"
+    temp_dirs+=("$dir")
+    unzip -q "$zip" -d "$dir" || die "unzip could not extract $zip"
+    apps=("$dir"/*.app)
+    [ ${#apps[@]} -eq 1 ] && [ -d "${apps[0]}/Contents/MacOS" ] || die "$zip does not hold exactly one app at its top"
+    codesign --verify --deep --strict --verbose=2 "${apps[0]}" \
+        || die "the app unzipped from $zip fails codesign --verify --deep --strict"
+    if [ "$want_notarized" -eq 1 ]; then
+        xcrun stapler validate "${apps[0]}" || die "the app unzipped from $zip has no valid staple"
+        spctl --assess --type execute --verbose=4 "${apps[0]}" || die "spctl rejects the app unzipped from $zip"
+    fi
+    local notarized=""
+    [ "$want_notarized" -eq 0 ] || notarized=", is stapled and passes spctl"
+    echo "developer-id: zip check passed for $zip (no AppleDouble entries; the plainly unzipped app verifies$notarized)"
+}
+
+# Copies the app and an Applications symlink into a folder and makes a compressed (UDZO) image of it.
+make_dmg() { # <App.app> <out.dmg> <work folder>
+    local name stage
+    name=$(basename "$1" .app)
+    stage="$3/$name"
+    [ -n "$volname" ] || volname=$name
+    mkdir -p "$stage" || die "cannot create $stage"
+    ditto "$1" "$stage/$(basename "$1")" || die "ditto could not copy $1 into the image folder"
+    ln -s "$APPLICATIONS_LINK_TARGET" "$stage/Applications" || die "cannot create the Applications link"
+    rm -f "$2"
+    hdiutil create -volname "$volname" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$2" \
+        || die "hdiutil could not create $2"
+}
+
+cmd_dmg() {
+    parse_options "$@"
+    [ ${#positional[@]} -eq 2 ] || usage "dmg takes an app and an output image"
+    local app=${positional[0]} out=${positional[1]} work args=() arg
+    check_app "$app"
+    case "$out" in *.dmg) ;; *) usage "the output must end in .dmg" ;; esac
+    if [ -n "$identity" ] && [ -n "$team_id" ]; then usage "pass --team-id or --identity, not both"; fi
+    [ -n "$identity" ] || identity=$(resolve_identity) || exit $?
+    mkdir -p "$(dirname "$out")" || die "cannot create the folder of $out"
+    work=$(mktemp -d) || die "mktemp failed"
+    temp_dirs+=("$work")
+    make_dmg "$app" "$out" "$work"
+    args=(--force --sign "$identity")
+    while IFS= read -r arg; do args+=("$arg"); done < <(signing_args)
+    codesign "${args[@]}" "$out" || die "codesign failed for $out"
+    codesign --verify --strict --verbose=2 "$out" || die "codesign --verify failed for $out"
+    echo "developer-id: signed image $out"
+}
+
+cmd_notarize_dmg() {
+    parse_options "$@"
+    [ ${#positional[@]} -eq 1 ] || usage "notarize-dmg takes one image"
+    local dmg=${positional[0]} auth
+    case "$dmg" in *.dmg) ;; *) usage "notarize-dmg takes a .dmg" ;; esac
+    [ -f "$dmg" ] || die "no image at $dmg"
+    [ -n "$profile" ] || usage "notarize-dmg needs --keychain-profile <name> (xcrun notarytool store-credentials)"
+    auth=(--keychain-profile "$profile")
+    submit "$dmg"
+    xcrun stapler staple "$dmg" || die "stapler staple failed for $dmg"
+    xcrun stapler validate "$dmg" || die "stapler validate failed for $dmg"
+    spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg" \
+        || die "spctl rejects the stapled $dmg"
+    check_mounted_app "$dmg"
+    echo "developer-id: notarized $dmg"
+}
+
+# Attaches the image read-only at a temporary mount point and assesses each app at its top with spctl (execute).
+check_mounted_app() { # <dmg>
+    local mount apps status
+    mount=$(mktemp -d) || die "mktemp failed"
+    hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$1" > /dev/null \
+        || { rmdir "$mount"; die "hdiutil could not attach $1"; }
+    apps=("$mount"/*.app)
+    if [ -d "${apps[0]}/Contents/MacOS" ]; then
+        spctl --assess --type execute --verbose=4 "${apps[0]}"
+        status=$?
+    else
+        echo "developer-id: no app at the top of $1" >&2
+        status=1
+    fi
+    hdiutil detach -quiet "$mount" || echo "developer-id: hdiutil detach $mount failed; eject it by hand" >&2
+    rmdir "$mount" 2> /dev/null
+    [ "$status" -eq 0 ] || die "spctl rejects the app inside $1"
 }
 
 main() {
@@ -238,6 +385,10 @@ main() {
         sign) cmd_sign "$@" ;;
         check) cmd_check "$@" ;;
         notarize) cmd_notarize "$@" ;;
+        zip) cmd_zip "$@" ;;
+        check-zip) cmd_check_zip "$@" ;;
+        dmg) cmd_dmg "$@" ;;
+        notarize-dmg) cmd_notarize_dmg "$@" ;;
         *) usage "unknown command $command" ;;
     esac
 }
