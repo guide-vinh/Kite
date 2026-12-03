@@ -15,6 +15,9 @@ struct CopyLauncher {
     let console: Console
     /// `--engine`: forced into the copy's domain before every launch; `nil` = not forced.
     var engine: TerminalEngine?
+    /// Background mode (LIVEFREE): every launch adds `CopyHook.launchArgument`, so the copy's Debug build opens its
+    /// command channel.
+    var liveCheckHook = false
 
     func launch(appearance: Appearance, extraArguments: [String] = []) async throws -> pid_t {
         try await launch(LaunchOptions(appearance: appearance, extraArguments: extraArguments))
@@ -37,7 +40,7 @@ struct CopyLauncher {
         configuration.addsToRecentItems = false
         configuration.arguments = LaunchArguments.build(
             appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
-            extra: options.extraArguments
+            extra: options.extraArguments + (liveCheckHook ? [CopyHook.launchArgument] : [])
         )
         let app = try await open(options.urls, configuration: configuration)
         let pid = app.processIdentifier

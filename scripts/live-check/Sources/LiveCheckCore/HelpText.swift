@@ -23,7 +23,7 @@ public enum HelpText {
           LaunchServices registration and the copy itself.
       kite-live-check run --app <Kite.app> --lock-owner <owner> [--checks A,B,...|terminal] [--evidence <dir>]
                           [--round <name>] [--appearance light|dark] [--engine kite|swiftterm]
-                          [--mode focus-safe|classic] [--root <main checkout>]
+                          [--mode focus-safe|classic|background] [--root <main checkout>]
           The live run. Refuses unless <root>/build/heavy.lock/owner equals <owner>. Launches the copy by path,
           runs the checks with guarded input, writes results.md, results.txt, a log, one PNG per check and the
           checks' AX readouts (<id>-ax.txt) to <evidence> (default <root>/build/evidence/<round>/<yyyyMMdd-HHmm>/;
@@ -41,6 +41,13 @@ public enum HelpText {
           when input is refused part way (the copy is then relaunched fresh). After the first pass the queue is
           polled every 5 s for at most 20 min (lock pauses excluded): whenever a person brings the copy to the
           front, the next queued check runs. A locked screen pauses every check. QUEUED lines exit 2.
+          --mode background (LIVEFREE): the person keeps working. Nothing is activated and no event goes through the
+          window server: Accessibility actions on the copy's own elements (never AXRaise) run while another app is
+          frontmost, and keys and typing go to the copy's Debug-only command channel (launched with
+          -KiteLiveCheckHook; Release builds have none) as events made inside the copy. A step that needs the
+          pointer or a frontmost copy is refused and the check is NOT RUN "needs idle: …". Screenshots are taken by
+          window id while covered (noted: the terminal grid may be blank then). The run logs every time the copy
+          came to the front right after one of its steps ("FOCUS TAKEN", should be 0); "focus takes" counts them.
           --mode classic (LC1/LC2): before each implemented check, a copy that is not frontmost is activated once
           (at most 2 times per run);
           if it still is not frontmost, the run waits for it (poll 5 s, at most 10 min, nothing else activated),

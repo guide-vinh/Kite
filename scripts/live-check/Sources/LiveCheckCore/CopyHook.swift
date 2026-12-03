@@ -1,0 +1,56 @@
+import Foundation
+
+/// LIVEFREE: the copy's Debug-only command channel (`LiveCheckHook` in the app). The harness launches the copy with
+/// `launchArgument` in `--mode background`; the app listens only then, and only when its bundle id is the copy's.
+/// A command is a distributed notification named `<copy bundle id>.liveCheck.command` carrying the copy's PID (any
+/// other process ignores it); the app answers `<copy bundle id>.liveCheck.reply` with the same id. Nothing leaves the
+/// Mac: distributed notifications are local. These names and fields must match the app's `LiveCheckHookNames`,
+/// `LiveCheckHookCommand` and `LiveCheckHookReply` (`CopyHookTests` pins them).
+public enum CopyHook {
+    public static let launchArgument = "-KiteLiveCheckHook"
+
+    public static func commandName(bundleID: String) -> String {
+        "\(bundleID).liveCheck.command"
+    }
+
+    public static func replyName(bundleID: String) -> String {
+        "\(bundleID).liveCheck.reply"
+    }
+
+    /// `userInfo` keys (property-list values only).
+    public enum Field {
+        public static let id = "id"
+        public static let pid = "pid"
+        public static let kind = "kind"
+        public static let keyCode = "keyCode"
+        public static let modifierFlags = "modifierFlags"
+        public static let characters = "characters"
+        public static let charactersIgnoringModifiers = "charactersIgnoringModifiers"
+        public static let done = "done"
+        public static let detail = "detail"
+    }
+
+    /// A key stroke as the app's `NSEvent`: nil when `KeyCharacters` has no characters for the key.
+    public static func keyCommand(_ stroke: KeyStroke, id: String, pid: Int32) -> [String: Any]? {
+        guard let characters = KeyCharacters.characters(for: stroke) else { return nil }
+        return [
+            Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "key",
+            Field.keyCode: NSNumber(value: stroke.key.rawValue),
+            Field.modifierFlags: NSNumber(value: HookModifierFlags.raw(stroke.modifiers)),
+            Field.characters: characters.withModifiers, Field.charactersIgnoringModifiers: characters.ignoring,
+        ]
+    }
+
+    /// Text typed into the copy's target window, one key event pair per character.
+    public static func textCommand(_ text: String, id: String, pid: Int32) -> [String: Any] {
+        [Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "text", Field.characters: text]
+    }
+
+    /// The reply to command `id`: `nil` for another command's reply or a malformed one.
+    public static func reply(_ userInfo: [AnyHashable: Any]?, id: String) -> HookReply? {
+        guard let userInfo, userInfo[Field.id] as? String == id,
+              let done = (userInfo[Field.done] as? NSNumber)?.intValue
+        else { return nil }
+        return HookReply(isDone: done == 1, detail: userInfo[Field.detail] as? String ?? "")
+    }
+}

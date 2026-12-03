@@ -7,24 +7,28 @@ public struct TerminalSurfaceView<Chrome: View>: View {
     private let surface: TerminalSurface
     private let isSelected: Bool
     private let mayTakeFocus: @MainActor () -> Bool
+    private let isPlacedHere: @MainActor () -> Bool
     private let onFocusChange: (Bool) -> Void
     private let chrome: (TerminalSurfaceContent) -> Chrome
 
     /// - Parameters:
     ///   - isSelected: whether the terminal is the one in view; it takes the keyboard when shown.
     ///   - mayTakeFocus: asked before the terminal takes the keyboard on its own.
+    ///   - isPlacedHere: whether the tab is still in this view's place, read at each update (`TerminalHostView`).
     ///   - onFocusChange: called whenever the terminal view gains or loses first responder.
     ///   - chrome: draws the content: the terminal, or the error in its place, and the exit state.
     public init(
         surface: TerminalSurface,
         isSelected: Bool,
         mayTakeFocus: @escaping @MainActor () -> Bool,
+        isPlacedHere: @escaping @MainActor () -> Bool = { true },
         onFocusChange: @escaping (Bool) -> Void,
         @ViewBuilder chrome: @escaping (TerminalSurfaceContent) -> Chrome
     ) {
         self.surface = surface
         self.isSelected = isSelected
         self.mayTakeFocus = mayTakeFocus
+        self.isPlacedHere = isPlacedHere
         self.onFocusChange = onFocusChange
         self.chrome = chrome
     }
@@ -34,7 +38,7 @@ public struct TerminalSurfaceView<Chrome: View>: View {
         chrome(TerminalSurfaceContent(
             terminal: TerminalHostView(
                 hostedView: surface.hostedView, isSelected: isSelected, mayTakeFocus: mayTakeFocus,
-                onFocusChange: onFocusChange
+                isPlacedHere: isPlacedHere, onFocusChange: onFocusChange
             ),
             error: surface.error,
             exitStatus: surface.exitStatus

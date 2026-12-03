@@ -88,11 +88,16 @@ struct LiveRun {
     private func loop(evidence: EvidenceStore) async throws -> RunSummary {
         var options = LaunchOptions(appearance: command.appearance)
         options.activates = command.mode.activatesCopy
-        console.line("mode: \(command.mode.rawValue)"
-            + (command.mode == .focusSafe ? " (nothing is activated; checks that need input wait for focus)" : ""))
-        let pid = try await CopyLauncher(paths: paths, tools: tools, console: console, engine: command.engine)
-            .launch(options)
+        console.line("mode: \(command.mode.rawValue)" + Self.modeNote(command.mode))
+        let background = command.mode == .background
+        let pid = try await CopyLauncher(
+            paths: paths, tools: tools, console: console, engine: command.engine, liveCheckHook: background
+        ).launch(options)
         let gate = InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode)
+        let stealWatch = background ? FocusStealWatch(identity: paths.identity, console: console) : nil
+        gate.stealWatch = stealWatch
+        stealWatch?.start()
+        defer { stealWatch?.stop() }
         let context = CheckContext(
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
             appearance: command.appearance, forcedEngine: command.engine
@@ -130,8 +135,22 @@ struct LiveRun {
                 break
             }
         }
-        summary.focusTakes = regainer.focusTakes
+        summary.focusTakes = stealWatch.map { $0.steals.count } ?? regainer.focusTakes
+        if let stealWatch {
+            console.line("background mode: focus taken by the harness \(stealWatch.steals.count) time(s)"
+                + (stealWatch.steals.isEmpty ? "" : " (\(stealWatch.steals.joined(separator: ", ")))")
+                + "; brought forward by the person \(stealWatch.byThePerson) time(s)")
+        }
         return summary
+    }
+
+    private static func modeNote(_ mode: RunMode) -> String {
+        switch mode {
+        case .focusSafe: " (nothing is activated; checks that need input wait for focus)"
+        case .background: " (nothing is activated; AX actions and the copy's command channel only; steps that need "
+            + "the pointer or a frontmost copy are NOT RUN \"needs idle\")"
+        case .classic: ""
+        }
     }
 
     /// Records the step (and, after a lock pause past its limit, the remaining checks as NOT RUN with its reason);

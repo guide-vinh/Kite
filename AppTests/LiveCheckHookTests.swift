@@ -1,0 +1,68 @@
+#if DEBUG
+import AppKit
+import Foundation
+@testable import Kite
+import Testing
+
+/// LIVEFREE: the live-check hook starts only in the harness's copy with its argument, reads only well-formed
+/// commands, and maps a ⌘ stroke to its keymap action the way the menu would.
+@MainActor
+struct LiveCheckHookTests {
+    @Test func startsOnlyInTheCopyWithTheArgument() {
+        let argument = LiveCheckHookPolicy.launchArgument
+        #expect(LiveCheckHookPolicy.isEnabled(bundleID: "com.kite.app.agentcheck", arguments: ["x", argument]))
+        #expect(!LiveCheckHookPolicy.isEnabled(bundleID: "com.kite.app", arguments: ["x", argument]))
+        #expect(!LiveCheckHookPolicy.isEnabled(bundleID: "com.kite.app.agentcheck", arguments: ["x"]))
+    }
+
+    @Test func notificationNamesAreScopedToTheBundleID() {
+        let names = LiveCheckHookNames(bundleID: "com.kite.app.agentcheck")
+        #expect(names.command.rawValue == "com.kite.app.agentcheck.liveCheck.command")
+        #expect(names.reply.rawValue == "com.kite.app.agentcheck.liveCheck.reply")
+    }
+
+    @Test func readsAKeyCommandAndRefusesAMalformedOne() throws {
+        let info: [AnyHashable: Any] = [
+            "id": "a", "pid": NSNumber(value: 12), "kind": "key", "keyCode": NSNumber(value: 17),
+            "modifierFlags": NSNumber(value: NSEvent.ModifierFlags([.control, .command]).rawValue),
+            "characters": "\u{14}", "charactersIgnoringModifiers": "t",
+        ]
+        let command = try #require(LiveCheckHookCommand(userInfo: info))
+        #expect(command.kind == .key && command.pid == 12 && command.keyCode == 17)
+        #expect(command.charactersIgnoringModifiers == "t")
+        #expect(LiveCheckHookCommand(userInfo: ["id": "a", "kind": "key"]) == nil)
+        #expect(LiveCheckHookCommand(userInfo: ["id": "a", "pid": NSNumber(value: 1), "kind": "drag",
+                                                "characters": ""]) == nil)
+        #expect(LiveCheckHookCommand(userInfo: nil) == nil)
+    }
+
+    @Test func replyCarriesItsID() {
+        let info = LiveCheckHookReply(isDone: true, detail: "ok").userInfo(id: "z")
+        #expect(info["id"] as? String == "z")
+        #expect(info["done"] as? Int == 1)
+        #expect(info["detail"] as? String == "ok")
+    }
+
+    @Test func strokesMapToTheirKeymapActions() {
+        for preset in KeymapPreset.allCases {
+            let keymap = ShortcutRegistry.keymap(for: preset)
+            let actions = LiveCheckKeyActions(keymap: { keymap }, workspaces: { [] })
+            for action in [ShortcutAction.moveTerminalTab, .scrollbackTop, .newTerminalTab] {
+                guard let shortcut = keymap.shortcut(for: action) else { continue }
+                #expect(
+                    actions.action(key: String(shortcut.key), flags: shortcut.modifierFlags) == action,
+                    "\(preset) \(action)"
+                )
+            }
+        }
+    }
+
+    @Test func noProjectWindowIsNotDone() {
+        let keymap = ShortcutRegistry.keymap(for: .jetBrains)
+        let actions = LiveCheckKeyActions(keymap: { keymap }, workspaces: { [] })
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        #expect(!actions.perform(.moveTerminalTab, in: window).isDone)
+    }
+}
+#endif

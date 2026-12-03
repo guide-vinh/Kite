@@ -98,6 +98,10 @@ final class AppEnvironment {
     let projectIcons: ProjectIconStore
     /// The Terms & Conditions asked at launch and shown from the Kite menu (TERMS, `+Terms`).
     let terms: TermsViewModel
+    #if DEBUG
+    /// The live-check harness's command channel, only in its renamed copy's Debug build (LIVEFREE, `LiveCheckHook`).
+    private(set) var liveCheckHook: LiveCheckHook?
+    #endif
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -246,6 +250,9 @@ final class AppEnvironment {
             source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
         )
         self.projectSwitcher = projectSwitcher
+        #if DEBUG
+        liveCheckHook = Self.liveCheckHook(bundle: bundle, keymap: keymapSettings, registry: registry, logger: logger)
+        #endif
         coordinator.didCloseProject = { url in
             switcher.unregister(url)
             projectSwitcher.projectClosed(url)
