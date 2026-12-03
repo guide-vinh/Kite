@@ -5,9 +5,9 @@ import Observation
 /// Kite's Terms & Conditions (TERMS). At launch, while the accepted version (`AppSettings.acceptedTermsVersion`) is
 /// lower than `TermsVersion.current`, the Welcome window shows the terms (`TermsLaunchDialog`) and everything that
 /// would put something else on screen waits or is held: launch restore and folders from the Dock wait in
-/// `waitUntilAccepted()`, project opens are held and opened after Accept, the coordinator's introduction checks `isAccepted`. Accept stores the
-/// current version (so a bump asks once more); Quit Kite quits without storing anything. Kite → Terms & Conditions…
-/// shows the same text read-only (`TermsWindowContent`).
+/// `waitUntilAccepted()`, project opens are held and opened after Accept, the coordinator's introduction checks
+/// `isAccepted`. Accept stores the current version (so a bump asks once more); Quit Kite quits without storing
+/// anything. Kite → Terms & Conditions… shows the same text read-only (`TermsWindowContent`).
 @MainActor
 @Observable
 final class TermsViewModel {

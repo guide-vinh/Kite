@@ -13,7 +13,7 @@ import Testing
 /// and the main area all keep their minimums.
 @MainActor
 struct ProjectRailToggleLayoutTests {
-    nonisolated private static let tolerance: CGFloat = 1
+    private nonisolated static let tolerance: CGFloat = 1
 
     /// The window's vertical split view (sidebar | main area; the rail column is before it).
     private func columnSplit(in window: NSWindow) -> NSSplitView? {
@@ -139,7 +139,7 @@ struct ProjectRailToggleLayoutTests {
     }
 
     /// How far `dividerMovesAreStored` moves the divider.
-    nonisolated private static let dividerMove: CGFloat = 20
+    private nonisolated static let dividerMove: CGFloat = 20
 
     /// A window at the collapsed minimum whose hosting controller reports the content's minimum size to the window
     /// (as the app's project windows do), unlike `HostingWindowFactory`'s fixed-size windows.

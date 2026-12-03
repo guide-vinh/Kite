@@ -5,11 +5,11 @@ import SwiftUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `termtab-*`) of TERMTAB: the project window with a diff tab and a
-/// terminal (a real SwiftTerm view with invented output, `TerminalPlacementSnapshotScreen`) moved into the editor area's
-/// strip (the terminal active, the panel keeping the other two), and Chat beside
-/// an editor-area terminal (`EditorAreaTerminalsView` with the CHATVIEW sample). Two variants each: light English and
-/// dark Vietnamese (run with `-testLanguage vi` for the `String(localized:)` texts). An open `NSMenu` cannot be drawn
-/// offscreen, so the chips' context menus are not rendered (their items are in the live check).
+/// terminal (a real SwiftTerm view with invented output, `TerminalPlacementSnapshotScreen`) moved into the editor
+/// area's strip (the terminal active, the panel keeping the other two), and Chat beside an editor-area terminal
+/// (`EditorAreaTerminalsView` with the CHATVIEW sample). Two variants each: light English and dark Vietnamese (run
+/// with `-testLanguage vi` for the `String(localized:)` texts). An open `NSMenu` cannot be drawn offscreen, so the
+/// chips' context menus are not rendered (their items are in the live check).
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TerminalTabPlacementSnapshotTests {
