@@ -1,0 +1,9 @@
+#!/bin/sh
+# The local gate's pre-push guard (ADR 2026-12-03-the-gate-runs-locally), active only after `make install-gate-hook`
+# (git config kite.gateHook true); otherwise every push passes. Installed with the other hooks by `make hooks`.
+
+if [ "$(git config --bool kite.gateHook 2> /dev/null)" = true ]; then
+    exec "$(git rev-parse --show-toplevel)/scripts/pre-push-gate.sh"
+fi
+cat > /dev/null
+exit 0

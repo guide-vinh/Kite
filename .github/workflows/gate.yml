@@ -1,14 +1,11 @@
-# Clean gate on a GitHub-hosted macOS runner, image label xcode-27 (ADR 2026-12-02-the-gate-runs-on-github-hosted-macos;
-# briefs CI1, CI2, HOSTEDGATE). No self-hosted runner: the repo goes public, and a public repo must not aim code at a
-# private machine.
-# Agents push gate/<task> branches (scripts/gate-remote.sh) and read the result with gh; never main, never force.
+# OPTIONAL, NOT THE GATE (ADR 2026-12-03-the-gate-runs-locally): the blocking gate is scripts/gate-local.sh on the
+# dev Mac, and a push of main needs its passing record (scripts/pre-push-gate.sh). This workflow stays for a manual
+# run on a GitHub-hosted macOS runner, image label xcode-27 (ADR 2026-12-02-the-gate-runs-on-github-hosted-macos;
+# briefs CI1, CI2, HOSTEDGATE): workflow_dispatch only, no push trigger. scripts/gate-remote.sh stays for that use.
 # No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full commit SHAs.
 name: gate
 
 on:
-  push:
-    branches:
-      - "gate/**"
   workflow_dispatch:
     inputs:
       ref:

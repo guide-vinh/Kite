@@ -1,0 +1,180 @@
+#!/bin/bash
+# Self-test of scripts/gate-local.sh, scripts/pre-push-gate.sh and scripts/git-hooks/pre-push (`make test-ci-scripts`,
+# part of `make test`). Uses a throwaway git repository in a temp dir (global and system git config off) and a stub
+# gate; no build, no network. gate-local: bad usage and a ref that is not a commit exit 2 without a record; a passing
+# gate runs in a detached worktree of that commit, in its own session, holding a heavy slot, writes the log and the
+# record ("exit: 0", the summary), then removes the worktree and its DerivedData and releases the slot; a failing gate
+# exits with its status and records it; a given log dir is used; with both slots taken it waits, then takes the one
+# freed; a leftover worktree of the same commit is replaced; SSH_AUTH_SOCK comes from launchctl when unset.
+# pre-push-gate: a push to main passes only with a passing record of that sha; a failing record, a record of another
+# sha, or none refuses it; other refs and deletions pass; one bad line among several refuses. The hook wrapper passes
+# everything until kite.gateHook is true. Runs shellcheck on the scripts when it is installed.
+# Exit status: 0 if every case passes, 1 otherwise.
+set -u
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-gate-local: mktemp failed" >&2; exit 1; }
+trap 'rm -rf "${work:?}"' EXIT
+failures=0
+pass() { echo "PASS $1"; }
+fail() { echo "FAIL $1${2:+ ($2)}"; failures=$((failures + 1)); }
+check() { # <name> <condition command...>
+    local name=$1
+    shift
+    if "$@"; then pass "$name"; else fail "$name"; fi
+}
+expect_status() { # <expected> <name>
+    if [ "$status" -eq "$1" ]; then pass "$2"; else fail "$2" "exit $status, expected $1"; fi
+}
+
+export HOME="$work/home" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE
+mkdir -p "$HOME" "$work/bin"
+cat > "$work/bin/launchctl" << 'EOF'
+#!/bin/bash
+echo /launchd/agent.sock
+EOF
+chmod +x "$work/bin/launchctl"
+export PATH="$work/bin:$PATH"
+
+repo="$work/repo"
+build="$work/build"
+mkdir -p "$repo/scripts/git-hooks"
+cp "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$repo/scripts/"
+cp "$script_dir/git-hooks/pre-push" "$repo/scripts/git-hooks/"
+# The stub gate: records where and how it ran, writes a summary and exits STUB_GATE_STATUS.
+cat > "$repo/scripts/gate.sh" << 'EOF'
+#!/bin/bash
+pwd -P > "$STUB_OUT/cwd"
+git rev-parse HEAD > "$STUB_OUT/head"
+python3 -I -c 'import os; p = os.getppid(); print(os.getsid(p) == p)' > "$STUB_OUT/session-leader"
+cat "$KITE_GATE_BUILD_DIR"/heavy.lock*/owner > "$STUB_OUT/slots" 2> /dev/null
+echo "$SSH_AUTH_SOCK" > "$STUB_OUT/agent"
+mkdir -p "$(scripts/derived-data-path.sh)"
+echo "stub gate output"
+echo "GATE | BLOCKING | generate build test | exit ${STUB_GATE_STATUS:-0} | stub" > "$GATE_SUMMARY"
+exit "${STUB_GATE_STATUS:-0}"
+EOF
+cat > "$repo/scripts/derived-data-path.sh" << 'EOF'
+#!/bin/bash
+root=$(cd "${1:-$(dirname "${BASH_SOURCE[0]}")/..}" && pwd -P)
+printf '%s/dd/%s\n' "$HOME" "$(basename "$root")"
+EOF
+chmod +x "$repo/scripts/"*.sh "$repo/scripts/git-hooks/pre-push"
+git -C "$repo" init --quiet
+git -C "$repo" add scripts
+git -C "$repo" -c user.name=Test -c user.email=test@example.invalid commit --quiet -m one
+sha=$(git -C "$repo" rev-parse HEAD)
+export KITE_GATE_BUILD_DIR="$build" KITE_GATE_LOCK_INTERVAL=1 STUB_OUT="$work/out"
+mkdir -p "$STUB_OUT"
+
+gate() { # <args...>: runs gate-local.sh in the repo; status in $status, output in $work/stdout
+    (cd "$repo" && scripts/gate-local.sh "$@") > "$work/stdout" 2>&1 < /dev/null
+    status=$?
+}
+record="$build/gate-results/$sha.txt"
+
+gate
+expect_status 2 "no arguments exits 2"
+gate a b c
+expect_status 2 "three arguments exits 2"
+gate no-such-ref
+expect_status 2 "a ref that is not a commit exits 2"
+check "no record without a gate" test ! -e "$build/gate-results/$sha.txt"
+
+unset SSH_AUTH_SOCK
+gate HEAD
+expect_status 0 "a passing gate exits 0"
+check "runs in the commit's worktree" grep -qxF "$build/gate-local/$sha" "$STUB_OUT/cwd"
+check "the worktree is at the commit" grep -qxF "$sha" "$STUB_OUT/head"
+check "runs in its own session" grep -qxF True "$STUB_OUT/session-leader"
+check "holds a heavy slot while it runs" grep -qF "gate-local ${sha:0:12} pid" "$STUB_OUT/slots"
+check "SSH_AUTH_SOCK from launchctl when unset" grep -qxF /launchd/agent.sock "$STUB_OUT/agent"
+check "the record names the sha" grep -qxF "sha: $sha" "$record"
+check "the record has exit 0" grep -qxF "exit: 0" "$record"
+check "the record has the ref" grep -qxF "ref: HEAD" "$record"
+check "the record has the summary" grep -qF "GATE | BLOCKING | generate build test | exit 0" "$record"
+check "the log is kept" grep -qxF "stub gate output" "$build/gate-results/$sha/gate.log"
+check "the worktree is removed" test ! -e "$build/gate-local/$sha"
+check "git forgets the worktree" bash -c "! git -C '$repo' worktree list | grep -qF gate-local"
+check "its DerivedData is removed" test ! -e "$HOME/dd/$sha"
+check "the slot is released" test ! -e "$build/heavy.lock"
+
+STUB_GATE_STATUS=3 gate "$sha" "$work/logs"
+expect_status 3 "a failing gate exits with its status"
+check "the record has the failing exit" grep -qxF "exit: 3" "$record"
+check "a given log dir is used" grep -qxF "stub gate output" "$work/logs/gate.log"
+check "the record points at that log" grep -qxF "log: $work/logs/gate.log" "$record"
+check "cleaned up after a failure" test ! -e "$build/gate-local/$sha" -a ! -e "$build/heavy.lock"
+
+mkdir -p "$build/heavy.lock" "$build/heavy.lock.2"
+echo other > "$build/heavy.lock/owner"
+echo other > "$build/heavy.lock.2/owner"
+(sleep 2 && rm -rf "$build/heavy.lock.2") &
+gate HEAD
+wait
+expect_status 0 "waits for a heavy slot"
+check "says it waits" grep -qF "both heavy slots are taken" "$work/stdout"
+check "took the freed slot" grep -qF "took $build/heavy.lock.2" "$work/stdout"
+check "leaves the other owner's slot" grep -qxF other "$build/heavy.lock/owner"
+rm -rf "$build/heavy.lock"
+
+git -C "$repo" worktree add --detach --quiet "$build/gate-local/$sha" "$sha"
+gate HEAD
+expect_status 0 "replaces a leftover worktree of the same commit"
+check "no worktree left after it" test ! -e "$build/gate-local/$sha"
+
+# pre-push-gate.sh: stdin lines "<local ref> <local sha> <remote ref> <remote sha>".
+zero=0000000000000000000000000000000000000000
+other=1111111111111111111111111111111111111111
+guard() { # <stdin text>: runs the guard; status in $status
+    (cd "$repo" && printf '%s\n' "$1" | scripts/pre-push-gate.sh) > "$work/stdout" 2>&1
+    status=$?
+}
+printf 'sha: %s\nexit: 0\n' "$sha" > "$record"
+guard "refs/heads/main $sha refs/heads/main $other"
+expect_status 0 "main with a passing record is pushed"
+guard "refs/heads/main $other refs/heads/main $sha"
+expect_status 1 "main without a record is refused"
+check "says how to gate" grep -qF "scripts/gate-local.sh $other" "$work/stdout"
+check "names the bypass" grep -qF "git push --no-verify" "$work/stdout"
+printf 'sha: %s\nexit: 1\n' "$sha" > "$record"
+guard "refs/heads/main $sha refs/heads/main $other"
+expect_status 1 "main with a failing record is refused"
+printf 'sha: %s\nexit: 0\n' "$other" > "$record"
+guard "refs/heads/main $sha refs/heads/main $other"
+expect_status 1 "a record of another sha is refused"
+guard "HEAD $other refs/heads/gate/task $zero"
+expect_status 0 "gate/* passes without a record"
+guard "refs/heads/feature $other refs/heads/feature $zero"
+expect_status 0 "other branches pass"
+guard "(delete) $zero refs/heads/main $sha"
+expect_status 0 "a deletion passes"
+printf 'sha: %s\nexit: 0\n' "$sha" > "$record"
+guard "refs/heads/x $other refs/heads/gate/x $zero
+refs/heads/main $other refs/heads/main $sha"
+expect_status 1 "one refused line among several refuses the push"
+
+hook() { # <stdin text>: runs the installed hook wrapper; status in $status
+    (cd "$repo" && printf '%s\n' "$1" | scripts/git-hooks/pre-push origin url) > "$work/stdout" 2>&1
+    status=$?
+}
+hook "refs/heads/main $other refs/heads/main $sha"
+expect_status 0 "the hook passes everything until install-gate-hook"
+git -C "$repo" config kite.gateHook true
+hook "refs/heads/main $other refs/heads/main $sha"
+expect_status 1 "the installed hook refuses an ungated main"
+hook "refs/heads/main $sha refs/heads/main $other"
+expect_status 0 "the installed hook passes a gated main"
+
+if command -v shellcheck > /dev/null 2>&1; then
+    if shellcheck "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$script_dir/git-hooks/pre-push" \
+        "$script_dir/test-gate-local.sh"; then
+        pass "shellcheck"
+    else
+        fail "shellcheck"
+    fi
+fi
+
+if [ "$failures" -eq 0 ]; then echo "test-gate-local: all cases passed"; else echo "test-gate-local: $failures failed"; fi
+[ "$failures" -eq 0 ]
