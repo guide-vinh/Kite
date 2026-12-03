@@ -30,6 +30,11 @@ struct EditorTerminalTabButton: View {
         ChipState.resolve(isSelected: isActive, isHovered: isHovered, isPressed: isPressed)
     }
 
+    /// The full title when it is cut short, else nothing.
+    private var tooltip: String {
+        HoverTooltip.text(tab.title, shown: tab.displayTitle, isTruncated: isTitleTruncated) ?? ""
+    }
+
     var body: some View {
         HStack(spacing: scale.length(Layout.editorTabChipInnerGap)) {
             Image(systemName: SymbolName.editorTerminalTab)
@@ -58,7 +63,10 @@ struct EditorTerminalTabButton: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
         .onTapGesture(perform: actions.select)
-        .simultaneousGesture(TapGesture(count: 2).onEnded(actions.beginRename), including: isRenaming ? .subviews : .all)
+        .simultaneousGesture(
+            TapGesture(count: 2).onEnded(actions.beginRename),
+            including: isRenaming ? .subviews : .all
+        )
         .chipPressTracking($isPressed)
         .rechecksHover($isHovered)
         .overlay {
@@ -70,7 +78,7 @@ struct EditorTerminalTabButton: View {
             }
         }
         .contextMenu { contextMenu }
-        .help(Text(verbatim: HoverTooltip.text(tab.title, shown: tab.displayTitle, isTruncated: isTitleTruncated) ?? ""))
+        .help(Text(verbatim: tooltip))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, actions.select)

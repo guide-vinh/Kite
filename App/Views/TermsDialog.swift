@@ -102,7 +102,6 @@ struct TermsDialog: View {
         .accessibilityIdentifier(AccessibilityID.text)
     }
 
-    @ViewBuilder
     private var buttons: some View {
         HStack {
             Spacer()

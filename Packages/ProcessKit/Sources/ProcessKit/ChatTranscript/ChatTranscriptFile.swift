@@ -3,7 +3,9 @@ import Darwin
 import Foundation
 
 /// A transcript opened read-only with POSIX calls: its identity (inode) and size from the same descriptor, and
-/// positioned reads. Closed by `close()`; never written.
+/// positioned reads. Closed by `close()`; never written. A transcript that is a symbolic link is not followed
+/// (`O_NOFOLLOW`, read as `unreadable`): the locator checked the file inside its config folder, and a link put there
+/// since could lead anywhere.
 struct ChatTranscriptFile: ~Copyable {
     let url: URL
     let inode: UInt64
@@ -12,7 +14,7 @@ struct ChatTranscriptFile: ~Copyable {
 
     init(_ url: URL) throws(ChatTranscriptError) {
         self.url = url
-        let descriptor = Darwin.open(url.path(percentEncoded: false), O_RDONLY | O_CLOEXEC)
+        let descriptor = Darwin.open(url.path(percentEncoded: false), O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
         guard descriptor >= 0 else {
             throw Self.error(errno, url)
         }

@@ -2,7 +2,8 @@ import Foundation
 
 /// One remembered terminal tab (`TerminalTabsRecord`): the name the user gave it, the folder its shell was in, when its
 /// output was saved (FR-TERM-25) the id of that file, the Claude Code session name Kite started in it (step 52), and
-/// the AI session that ran in it (G4), and whether it was in the editor area (TERMTAB). Never a command or a title: a restored tab is a fresh shell (FR-TERM-18).
+/// the AI session that ran in it (G4), and whether it was in the editor area (TERMTAB). Never a command or a title: a
+/// restored tab is a fresh shell (FR-TERM-18).
 struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// `TerminalTab.customName` (Rename Tab, FR-TERM-17); `nil`: the automatic title.
     let customName: String?

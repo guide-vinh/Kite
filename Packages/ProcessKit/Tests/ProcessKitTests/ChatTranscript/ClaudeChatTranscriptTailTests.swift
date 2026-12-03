@@ -112,6 +112,19 @@ struct ClaudeChatTranscriptTailTests {
         #expect(await log.events == [.failed(.notFound(path: file.path(percentEncoded: false)))])
     }
 
+    /// A transcript that is a symbolic link is not followed, even to a readable file: the reader fails, readably.
+    @Test func aTranscriptThatIsALinkIsNotFollowed() async throws {
+        let folder = try TemporaryDirectory()
+        defer { folder.remove() }
+        let elsewhere = folder.url.appending(path: "elsewhere.txt")
+        try L.file([L.user("u1", parent: nil, content: "Not a transcript")]).write(to: elsewhere)
+        let file = folder.url.appending(path: "session.jsonl")
+        try FileManager.default.createSymbolicLink(at: file, withDestinationURL: elsewhere)
+        let log = await Self.open(Self.reader(), file)
+        #expect(await log.waitForEnd())
+        #expect(await log.events == [.failed(.unreadable(path: file.path(percentEncoded: false)))])
+    }
+
     @Test func aBigFileLoadsItsTailFirstThenUpToTheCapFromALineStart() async throws {
         let folder = try TemporaryDirectory()
         defer { folder.remove() }

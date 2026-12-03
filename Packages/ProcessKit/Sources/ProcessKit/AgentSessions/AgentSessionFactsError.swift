@@ -14,6 +14,8 @@ enum AgentSessionFactsError: Error, Sendable, Equatable {
     case startTimeMismatch
     /// No Codex rollout, or more than one, matches the tab (D3).
     case noSingleMatch
+    /// The file, with every symbolic link resolved, lies outside its config folder: never followed there.
+    case outsideConfigFolder
 
     /// The case name, for the log.
     var logLabel: String {
@@ -24,6 +26,7 @@ enum AgentSessionFactsError: Error, Sendable, Equatable {
         case .malformed: "malformed"
         case .startTimeMismatch: "startTimeMismatch"
         case .noSingleMatch: "noSingleMatch"
+        case .outsideConfigFolder: "outsideConfigFolder"
         }
     }
 }

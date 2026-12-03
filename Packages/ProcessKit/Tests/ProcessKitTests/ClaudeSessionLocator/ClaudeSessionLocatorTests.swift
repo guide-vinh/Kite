@@ -113,6 +113,44 @@ struct ClaudeSessionLocatorTests {
         #expect(!log.events.isEmpty && log.events.allSatisfy { $0 == .failed(.claudeTranscript, .missing) })
     }
 
+    /// A link out of the config folder is never followed: neither a transcript that is one nor a project folder that
+    /// is one. A config folder that is itself a link (kept with the user's dotfiles) still works.
+    @Test func aTranscriptLinkedOutOfTheConfigFolderIsNotUsed() async throws {
+        let sandbox = try AgentSessionSandbox()
+        defer { sandbox.root.remove() }
+        try Self.installPid("pid-busy.json", in: sandbox.claude)
+        let outside = try Self.installTranscript(in: sandbox.root.makeDirectory("outside"))
+        let projects = sandbox.claude.appending(path: "projects/-Volumes-Work-sample-app", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: projects, withIntermediateDirectories: true)
+        let manager = FileManager.default
+        let link = projects.appending(path: "\(AgentSessionSandbox.sessionID).jsonl")
+        try manager.createSymbolicLink(at: link, withDestinationURL: outside)
+        #expect(await sandbox.locator().locate(AgentSessionSandbox.claudeProcess())
+            == .transcriptMissing(Self.match(sandbox.claude)))
+        try manager.removeItem(at: projects)
+        try manager.createSymbolicLink(at: projects, withDestinationURL: outside.deletingLastPathComponent())
+        let folderLog = RecordingFactsLog()
+        #expect(await sandbox.locator(log: folderLog).locate(AgentSessionSandbox.claudeProcess())
+            == .transcriptMissing(Self.match(sandbox.claude)))
+        #expect(folderLog.events == [.failed(.claudeTranscript, .outsideConfigFolder)])
+    }
+
+    @Test func aConfigFolderThatIsALinkStillFindsItsTranscript() async throws {
+        let sandbox = try AgentSessionSandbox()
+        defer { sandbox.root.remove() }
+        let real = try sandbox.root.makeDirectory("dotfiles-claude")
+        try Self.installPid("pid-busy.json", in: real)
+        try Self.installTranscript(in: real)
+        let linked = sandbox.root.url.appending(path: "linked-claude", directoryHint: .isDirectory)
+        try FileManager.default.createSymbolicLink(at: linked, withDestinationURL: real)
+        let location = await sandbox.locator(processFolder: linked).locate(AgentSessionSandbox.claudeProcess())
+        guard case let .located(match, _) = location else {
+            Issue.record("expected located, got \(location)")
+            return
+        }
+        #expect(match.configFolder == linked)
+    }
+
     @Test func aNewSessionIDInTheSameProcessIsSeen() async throws {
         let sandbox = try AgentSessionSandbox()
         defer { sandbox.root.remove() }

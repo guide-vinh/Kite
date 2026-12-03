@@ -39,7 +39,11 @@ final class TerminalPlacementSnapshotScreen {
             theme: KiteTheme.terminalTheme(for: theme, appearance: #require(NSAppearance(named: appearance))),
             projectRoot: folder
         )
-        session = SwiftTermSession(configuration: configuration, logger: Self.logger, locale: Locale(identifier: "en_US"))
+        session = SwiftTermSession(
+            configuration: configuration,
+            logger: Self.logger,
+            locale: Locale(identifier: "en_US")
+        )
         view = session.terminalView
     }
 

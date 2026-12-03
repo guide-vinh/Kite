@@ -19,6 +19,13 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
                        `Type.function(` declared outside App/Views/ whose every overload defaults
                        `bundle: Bundle = .main` must pass `bundle:` (the view's `LocalizedBundle.bundle(for: locale)`).
                        A deliberate process-language read sits right under a `// process-language: <reason>` line.
+  ChatContentLog       HYGIENE (privacy ADR 2026-12-02 chat view reads one session's content; CLAUDE.md §6): Chat code
+                       never logs message content. In the Chat sources (App/ Swift files in a `Chat` folder or named
+                       `*Chat*`, and Packages/ProcessKit/Sources/ProcessKit/ChatTranscript/), a `logger.`/`log.` call
+                       (debug, info, notice, error, fault, warning, trace, critical, log) interpolates only counts,
+                       durations and log labels: an interpolated expression ending in `.count` or `.logLabel` passes;
+                       any other one naming content (text, content, message, prompt, markdown, title, summary, input,
+                       output, result, line, item, data, string, path, url, name, error, description, body) fails.
 Each guard also fails when it read too little to mean anything (the "must really read" checks).
 
 Usage: python3 -I scripts/check-app-sources.py [<repository root>]   (default: the checkout this script is in)
@@ -44,6 +51,15 @@ TYPE_DECLARATION = re.compile(
     r"^\s*(?:(?:private|fileprivate|public|internal|final)\s+)*(?:enum|struct|class|extension)\s+(\w+)", re.M
 )
 STATIC_FUNCTION = re.compile(r"\bstatic\s+func\s+(\w+)\s*\(")
+CHAT_PACKAGE_SOURCES = os.path.join("Packages", "ProcessKit", "Sources", "ProcessKit", "ChatTranscript")
+MIN_CHAT_SOURCES = 50
+MIN_CHAT_LOG_CALLS = 5
+LOG_CALL = re.compile(r"\b(?:logger|log)\s*\.\s*(?:debug|info|notice|error|fault|warning|trace|critical|log)\s*\(")
+LOG_SAFE_ENDING = re.compile(r"\.(?:count|logLabel)$")
+CONTENT_WORDS = {
+    "text", "content", "message", "prompt", "markdown", "title", "summary", "input", "output", "result", "line",
+    "item", "data", "string", "path", "url", "name", "error", "description", "body",
+}
 VIETNAMESE = "vi"
 ENGLISH = "en"
 TRANSLATED = "translated"
@@ -227,6 +243,50 @@ def view_locale_guard(root, sources):
     return issues
 
 
+def chat_sources(root, sources):
+    """The Chat view's Swift sources: App/ files in a `Chat` folder or named `*Chat*`, and the transcript reader."""
+    app = [p for p in sources if f"{os.sep}Chat{os.sep}" in p or "Chat" in os.path.basename(p)]
+    return app + files_under(os.path.join(root, CHAT_PACKAGE_SOURCES), ".swift")
+
+
+def interpolations(call):
+    """The expressions interpolated (`\\(...)`) in one call's text, each without its format/privacy arguments."""
+    found = []
+    for match in re.finditer(r"\\\(", call):
+        expression = call[match.end():call_end(call, match.end()) - 1]
+        found.append(re.split(r",\s*(?:privacy|format|align)\s*:", expression)[0].strip())
+    return found
+
+
+def names_content(expression):
+    """Whether an interpolated expression may carry message content: one of its words is a content word."""
+    if LOG_SAFE_ENDING.search(expression):
+        return False
+    words = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", expression)
+    return any(word.lower() in CONTENT_WORDS for word in words)
+
+
+def chat_log_guard(root, sources):
+    name = "ChatContentLog"
+    chat = chat_sources(root, sources)
+    issues = []
+    if len(chat) <= MIN_CHAT_SOURCES:
+        issues.append(f"{name}: the guard must really read the Chat sources ({len(chat)} files)")
+    calls = 0
+    for path in chat:
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        for match in LOG_CALL.finditer(text):
+            calls += 1
+            line = text.count("\n", 0, match.start()) + 1
+            for expression in interpolations(text[match.end():call_end(text, match.end())]):
+                if names_content(expression):
+                    issues.append(f"{name}: {os.path.relpath(path, root)}:{line} logs {expression}")
+    if calls < MIN_CHAT_LOG_CALLS:
+        issues.append(f"{name}: the guard must really read the Chat log calls ({calls} found)")
+    return issues
+
+
 def main(arguments):
     default_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     root = os.path.abspath(arguments[0] if arguments else default_root)
@@ -240,6 +300,7 @@ def main(arguments):
     issues += wording_guard(root)
     issues += completeness_guard(root)
     issues += view_locale_guard(root, sources)
+    issues += chat_log_guard(root, sources)
     for issue in issues:
         print(issue)
     if issues:

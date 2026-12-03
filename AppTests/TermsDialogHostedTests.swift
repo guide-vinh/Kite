@@ -45,7 +45,8 @@ struct TermsDialogHostedTests {
         _ = await host.probe.button(TermsText.quit(), in: sheet)
         try await host.probe.press(Self.escape, in: sheet)
         #expect(await Poll.until { host.quits.count == 1 }, "Esc quits")
-        #expect(host.store.value(for: AppSettings.acceptedTermsVersion) == AppSettings.acceptedTermsVersion.defaultValue)
+        let accepted = AppSettings.acceptedTermsVersion
+        #expect(host.store.value(for: accepted) == accepted.defaultValue)
         #expect(host.terms.needsAcceptance, "the terms still need accepting")
         host.window.close()
     }
