@@ -10,7 +10,9 @@
 - **Decision:** `FindPasteboardMachineLock` (an `flock` on `kite-tests-find-pasteboard.lock` in the user's temporary
   folder from `confstr(_CS_DARWIN_USER_TEMP_DIR)`, released by the system if the holder dies) is taken by
   `FindPasteboardTrait` (EditorKit tests) and by `DiffHostedWindow.keepingFindPasteboard` (app tests; a twin file in
-  AppTests/Support). A holder over 180 s fails the waiting test instead of hanging it.
+  AppTests/Support). A holder over 180 s fails the waiting test instead of hanging it. Measured after: alone 10/10;
+  with another process writing the pasteboard while holding the same lock, 10/10 in the second set of 10 (the first
+  set had one `newTextIsSearchedAgainInBothColumns` failure on its first run, not explained).
 - **Alternatives considered:** Retrying the search or loosening the expected count: rejected (hides a real failure).
   Writing the string back before each new search: narrows the window, does not close it.
 - **Consequences:** Find tests of two concurrent runs now take turns. A person typing into any app's find field during
