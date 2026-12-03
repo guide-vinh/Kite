@@ -3986,6 +3986,330 @@
           }
         }
       }
+    },
+    "git.trust.cancel" : {
+      "comment" : "Trust sheet button: nothing runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "git.trust.hooksOnly" : {
+      "comment" : "Under the list of the trust sheet when only hooks are listed. Quotes the button git.trust.withoutHooks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Run Without Repository Hooks” runs this action once without any of them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Chạy không dùng hook của repository” chạy thao tác này một lần mà không chạy hook nào."
+          }
+        }
+      }
+    },
+    "git.trust.item.hook" : {
+      "comment" : "One line of the trust sheet list. %@ is the hook file name, e.g. pre-commit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hook: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hook: %@"
+          }
+        }
+      }
+    },
+    "git.trust.message" : {
+      "comment" : "Body of the trust sheet, above the list of hooks and config keys.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git will run the code below. It comes with this repository, not from Kite or your own Git settings. Continue only if you trust where this repository came from."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git sẽ chạy đoạn mã bên dưới. Mã này đi kèm repository, không phải của Kite hay cài đặt Git của bạn. Chỉ tiếp tục nếu bạn tin nguồn gốc của repository này."
+          }
+        }
+      }
+    },
+    "git.trust.more" : {
+      "comment" : "After the trust sheet's list: how many more items are not shown. %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "và %lld mục khác"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.trust.remember" : {
+      "comment" : "Under the list of the trust sheet. Quotes the Trust and Continue button (git.trust.trust).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite remembers “Trust and Continue” for this repository until this list changes."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite nhớ lựa chọn “Tin cậy và tiếp tục” cho repository này cho đến khi danh sách này thay đổi."
+          }
+        }
+      }
+    },
+    "git.trust.title.addWorktree" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on worktree creation"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi tạo worktree"
+          }
+        }
+      }
+    },
+    "git.trust.title.commit" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on commit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi commit"
+          }
+        }
+      }
+    },
+    "git.trust.title.createBranch" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on branch creation"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi tạo nhánh"
+          }
+        }
+      }
+    },
+    "git.trust.title.discard" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on discard"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi huỷ thay đổi"
+          }
+        }
+      }
+    },
+    "git.trust.title.removeWorktree" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on worktree removal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi xoá worktree"
+          }
+        }
+      }
+    },
+    "git.trust.title.stage" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on stage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi stage"
+          }
+        }
+      }
+    },
+    "git.trust.title.stashAndSwitch" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on stash and switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi stash và chuyển nhánh"
+          }
+        }
+      }
+    },
+    "git.trust.title.switchBranch" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on branch switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi chuyển nhánh"
+          }
+        }
+      }
+    },
+    "git.trust.title.unstage" : {
+      "comment" : "Title of the trust sheet shown before a git action the user started, when the repository has code of its own (hooks, signing programs, drivers) that git would run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository runs its own code on unstage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository này chạy mã của riêng nó khi unstage"
+          }
+        }
+      }
+    },
+    "git.trust.trust" : {
+      "comment" : "Default button of the trust sheet: remembers the repository and runs the action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trust and Continue"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin cậy và tiếp tục"
+          }
+        }
+      }
+    },
+    "git.trust.withoutHooks" : {
+      "comment" : "Trust sheet button, shown only when the repository runs hooks alone: runs the action once with no hooks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Without Repository Hooks"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy không dùng hook của repository"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

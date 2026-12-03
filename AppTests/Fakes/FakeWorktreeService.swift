@@ -5,6 +5,11 @@ import GitKit
 /// `GitWorktreeManaging` with scripted answers (G5): validation through the real pure rules, recorded adds and
 /// removals. `addGate`, when set, holds an add until it is opened (progress tests).
 actor FakeWorktreeService: GitWorktreeManaging {
+    /// The same fake: its tests do not tell hooks apart.
+    nonisolated func withoutRepositoryHooks() -> any GitWorktreeManaging {
+        self
+    }
+
     var context: Result<GitWorktreeContext, GitError>
     var addResult: Result<GitWorktree, GitError>?
     var check: Result<GitWorktreeRemovalCheck, GitError>?

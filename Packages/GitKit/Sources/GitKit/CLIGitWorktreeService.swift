@@ -16,7 +16,7 @@ public struct CLIGitWorktreeService: GitWorktreeManaging {
     static let statusSubcommand = "status"
     static let statusArguments = ["--porcelain=v2", "-z", "--untracked-files=all"]
 
-    let commands: GitCommandRunner
+    var commands: GitCommandRunner
     let logger: Logger
 
     public init(
@@ -35,6 +35,12 @@ public struct CLIGitWorktreeService: GitWorktreeManaging {
 
     var refs: GitRefQueries {
         GitRefQueries(commands: commands)
+    }
+
+    public func withoutRepositoryHooks() -> any GitWorktreeManaging {
+        var copy = self
+        copy.commands = commands.withoutRepositoryHooks()
+        return copy
     }
 
     public func context(for repository: URL) async throws(GitError) -> GitWorktreeContext {

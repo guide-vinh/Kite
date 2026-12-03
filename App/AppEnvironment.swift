@@ -92,6 +92,8 @@ final class AppEnvironment {
     let fileOpener: FileOpenRouter
     /// New AI Session in New Worktree… and Remove Worktree… (G5, `+Worktrees`).
     let worktrees: WorktreeActions
+    /// The trust step before user-started git actions in a repository with code of its own (GITTRUST).
+    let repositoryTrust: RepositoryTrustViewModel
     /// Send to Coordinator… (G9, `+HubHandoff`).
     let hubHandoff: HubHandoffViewModel
     /// The projects' own app icons in every avatar (`+ProjectIcons`).
@@ -129,9 +131,11 @@ final class AppEnvironment {
             )
         )
         shellEnvironmentLoader = loader
+        let trust = RepositoryTrustViewModel(store: store)
+        repositoryTrust = trust
         var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
-            runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
+            runner: runner, store: store, trust: trust, loggerFactory: loggerFactory, logger: logger
         )
         services.commandHistory = Self.commandHistoryStore(
             bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger

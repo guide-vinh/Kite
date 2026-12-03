@@ -20,9 +20,10 @@ extension AppEnvironment {
 
     static func worktreeActions(_ wiring: WorktreeWiring) -> WorktreeActions {
         let service = worktreeService(loader: wiring.loader, services: wiring.services)
+        let trust = repositoryTrustGate(loader: wiring.loader, services: wiring.services)
         let facts = ProjectWorktreeFacts(service: service, logger: wiring.logger)
-        let launcher = worktreeLauncher(wiring, service: service, facts: facts)
-        let removal = worktreeRemoval(wiring, service: service, facts: facts)
+        let launcher = worktreeLauncher(wiring, service: service, trust: trust, facts: facts)
+        let removal = worktreeRemoval(wiring, service: service, trust: trust, facts: facts)
         let registry = wiring.registry
         let previous = registry.onWorkspaceCreated
         registry.onWorkspaceCreated = { [weak launcher, weak facts] url in
@@ -48,9 +49,23 @@ extension AppEnvironment {
         }
     }
 
+    /// The trust step (GITTRUST) of the same git wiring, once the login-shell environment is ready.
+    private static func repositoryTrustGate(
+        loader: ShellEnvironmentLoader, services: WorkspaceServices
+    ) -> @MainActor () async -> RepositoryTrustGate? {
+        {
+            await loader.load()
+            guard case let .ready(environment) = loader.state else {
+                return nil // `load()` returns only once the state is `.ready`.
+            }
+            return services.makeGitServices(environment).trust
+        }
+    }
+
     private static func worktreeLauncher(
         _ wiring: WorktreeWiring,
         service: @escaping @MainActor () async -> (any GitWorktreeManaging)?,
+        trust: @escaping @MainActor () async -> RepositoryTrustGate?,
         facts: ProjectWorktreeFacts
     ) -> WorktreeSessionLauncher {
         let (registry, router) = (wiring.registry, wiring.router)
@@ -70,13 +85,15 @@ extension AppEnvironment {
             },
             showNotice: { [weak registry] url, notice in registry?.existingWorkspace(for: url)?.errors.report(notice) },
             worktreesChanged: { [weak facts] urls in Task { await facts?.refresh(urls) } },
-            logger: wiring.logger
+            logger: wiring.logger,
+            trust: trust
         ))
     }
 
     private static func worktreeRemoval(
         _ wiring: WorktreeWiring,
         service: @escaping @MainActor () async -> (any GitWorktreeManaging)?,
+        trust: @escaping @MainActor () async -> RepositoryTrustGate?,
         facts: ProjectWorktreeFacts
     ) -> WorktreeRemovalViewModel {
         let (registry, picker) = (wiring.registry, wiring.picker)
@@ -110,7 +127,8 @@ extension AppEnvironment {
                 let open = main.map { openProjects(at: $0, in: registry) } ?? []
                 Task { await facts?.refresh(open) }
             },
-            logger: wiring.logger
+            logger: wiring.logger,
+            trust: trust
         ))
     }
 
