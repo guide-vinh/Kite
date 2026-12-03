@@ -34,6 +34,11 @@ extension Layout {
     /// A project icon with transparency (`ProjectIconFit.inset`) keeps this share of the avatar's side free on each
     /// side, on the white plate (4 pt of the rail's 32 pt avatar), so the corners do not cut it.
     static let projectIconTransparentInset: CGFloat = 0.125
+    /// An icon that fills the avatar (`ProjectIconFit.fill`) is drawn this share larger than the avatar, centred
+    /// (5 % of its side past each edge), so its own edge, rounded corners and any opaque white corners it was exported
+    /// with fall outside the avatar's clip and only the clip's edge is anti-aliased (RAILCORNER: no light fringe at
+    /// the corners). Sized for the roundest icon that still fills (corner radius about 0.3 of its side).
+    static let projectIconFillOverscan: CGFloat = 0.1
     /// Width of the hairline around that plate (ADR 2026-11-30 icon-plate-hairline), drawn inside the avatar's shape at
     /// its corner radius (`Layout.Radius.avatar` in the rail, the caller's `cornerRadius` elsewhere).
     static let projectIconPlateHairlineWidth: CGFloat = hairlineWidth
