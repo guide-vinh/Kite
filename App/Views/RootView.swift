@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The Welcome window's root: the Welcome screen (its banner shows the picker's open failures) under the welcome
-/// title bar. At launch it reopens the project windows of the previous run (`ProjectWindowsModel.restoreIfNeeded()`,
-/// then every window without a view yet) and, when at least one opened, dismisses itself (`ProjectWindowPresenter`).
+/// title bar. At launch it first shows the Terms & Conditions until they are accepted (TERMS, `TermsLaunchDialog`), then
+/// reopens the project windows of the previous run (`ProjectWindowsModel.restoreIfNeeded()`, then every window without a
+/// view yet) and, when at least one opened, dismisses itself (`ProjectWindowPresenter`).
 /// Project windows have their own root, `ProjectWindowView`.
 struct RootView: View {
     let viewModel: ProjectPickerViewModel
@@ -10,6 +11,7 @@ struct RootView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.projectWindowRouter) private var router
+    @Environment(\.terms) private var terms
 
     var body: some View {
         WelcomeView(viewModel: viewModel)
@@ -19,6 +21,11 @@ struct RootView: View {
                 height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.welcomeWindowHeight))
             )
             .windowChrome(.welcome, title: viewModel.windowTitle)
+            .background {
+                if let terms {
+                    TermsLaunchDialog(terms: terms)
+                }
+            }
             .task {
                 guard let router else {
                     return // A render: nothing to restore.
@@ -29,6 +36,10 @@ struct RootView: View {
                     router: router
                 )
                 presenter.installWindowOpener()
+                await terms?.waitUntilAccepted()
+                guard !Task.isCancelled else {
+                    return
+                }
                 await router.windows.restoreIfNeeded()
                 presenter.open(router.windows.windowsWithoutView)
             }

@@ -188,6 +188,9 @@ enum AppSettings {
     /// Whether the coordinator was started from its introduction once (HUBINTRO): until then Window → Coordinator, its
     /// shortcut and the rail's tile show what it is and what Start does first (`CoordinatorIntroViewModel`).
     static let coordinatorIntroduced = SettingsKey<Bool>(name: "coordinator.hasIntroduced", defaultValue: false)
+    /// The Terms & Conditions version the user accepted (TERMS); 0 (the default): none yet. Lower than
+    /// `TermsVersion.current` shows the terms dialog at launch before any project window (`TermsViewModel`).
+    static let acceptedTermsVersion = SettingsKey<Int>(name: "terms.acceptedVersion", defaultValue: 0)
     /// Whether the hub window's "Try: …" hint was dismissed (HUBINTRO): then it is never shown again.
     static let coordinatorHubHintDismissed = SettingsKey<Bool>(
         name: "coordinator.hubHintDismissed", defaultValue: false

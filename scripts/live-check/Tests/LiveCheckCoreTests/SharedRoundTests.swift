@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import LiveCheckCore
 import Testing
 
@@ -6,20 +7,36 @@ import Testing
 struct SharedRoundTests {
     @Test func everyLaunchAsksForEnglishFirst() {
         let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        #expect(LaunchArguments.build(appearance: .light) == english)
-        #expect(LaunchArguments.build(appearance: .dark) == english + ["-AppleInterfaceStyle", "Dark"])
+        let terms = TermsPreAcceptance.arguments
+        #expect(LaunchArguments.build(appearance: .light) == english + terms)
+        #expect(LaunchArguments.build(appearance: .dark) == english + ["-AppleInterfaceStyle", "Dark"] + terms)
         #expect(LaunchArguments.build(appearance: .dark, extra: ["-x", "1"])
-            == english + ["-AppleInterfaceStyle", "Dark", "-x", "1"])
+            == english + ["-AppleInterfaceStyle", "Dark"] + terms + ["-x", "1"])
     }
 
     /// Brief LC1-p7: Vietnamese replaces the English pair for one launch; English stays the default.
     @Test func aLaunchMayAskForVietnameseInsteadOfEnglish() {
         let vietnamese = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN"]
-        #expect(LaunchArguments.build(appearance: .light, language: .vietnamese) == vietnamese)
+        let terms = TermsPreAcceptance.arguments
+        #expect(LaunchArguments.build(appearance: .light, language: .vietnamese) == vietnamese + terms)
         #expect(LaunchArguments.build(appearance: .dark, language: .vietnamese, extra: ["-x", "1"])
-            == vietnamese + ["-AppleInterfaceStyle", "Dark", "-x", "1"])
-        #expect(LaunchArguments.build(appearance: .light, language: .english) == LaunchArguments.englishUI)
+            == vietnamese + ["-AppleInterfaceStyle", "Dark"] + terms + ["-x", "1"])
+        #expect(LaunchArguments.build(appearance: .light, language: .english) == LaunchArguments.englishUI + terms)
         #expect(!LaunchArguments.build(appearance: .light, language: .vietnamese).contains("(en)"))
+    }
+
+    /// TERMS: every launch pre-accepts the Terms & Conditions in the argument domain (JSON data, as the app's settings
+    /// store reads it), unless a check of the launch dialog leaves it out.
+    @Test func everyLaunchPreAcceptsTheTermsUnlessAsked() throws {
+        let terms = TermsPreAcceptance.arguments
+        #expect(terms.first == "-terms.acceptedVersion")
+        let literal = try #require(terms.last)
+        #expect(literal.hasPrefix("<") && literal.hasSuffix(">"))
+        let hex = Array(literal.dropFirst().dropLast())
+        let bytes = stride(from: 0, to: hex.count, by: 2).compactMap { UInt8(String(hex[$0 ..< $0 + 2]), radix: 16) }
+        let value = try JSONDecoder().decode(Int.self, from: Data(bytes))
+        #expect(value == TermsPreAcceptance.acceptedVersion)
+        #expect(!LaunchArguments.build(appearance: .light, acceptsTerms: false).contains("-terms.acceptedVersion"))
     }
 
     @Test func projectWindowTitleAcceptsAnOpenFile() {

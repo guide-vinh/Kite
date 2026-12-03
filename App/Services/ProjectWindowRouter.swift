@@ -18,6 +18,12 @@ final class ProjectWindowRouter {
     /// Opens the project window scene for an id, for opens that come from outside any view (the Dock). Installed by
     /// the windows' views from their `openWindow` action; `nil` until one appeared.
     var windowOpener: (@MainActor (ProjectWindowID) -> Void)?
+    /// Whether a project may open: `false` while the launch's Terms & Conditions are not accepted (TERMS), so no
+    /// project window appears before them. While it is, `placeFromSystem(_:)` and `ProjectWindowPresenter.present(_:)`
+    /// hold the project (`heldOpens`) until `releaseHeldOpens()` (Accept) or `discardHeldOpens()` (Quit Kite).
+    var isOpenAllowed: @MainActor () -> Bool = { true }
+    /// The projects opened while `isOpenAllowed` was `false`, in order, once each.
+    private(set) var heldOpens: [URL] = []
 
     init(
         windows: ProjectWindowsModel,
@@ -46,9 +52,32 @@ final class ProjectWindowRouter {
 
     /// `place(_:)` for an open that comes from outside a view: a window to open goes to `windowOpener`.
     func placeFromSystem(_ url: URL) {
+        guard isOpenAllowed() else {
+            hold(url)
+            return
+        }
         if case let .openWindow(id) = place(url) {
             windowOpener?(id)
         }
+    }
+
+    /// Keeps `url` for after the terms are accepted (once, in order).
+    func hold(_ url: URL) {
+        if !heldOpens.contains(url) {
+            heldOpens.append(url)
+        }
+    }
+
+    /// Opens every held project (Accept), through `placeFromSystem(_:)`.
+    func releaseHeldOpens() {
+        let held = heldOpens
+        heldOpens = []
+        held.forEach(placeFromSystem)
+    }
+
+    /// Forgets the held projects (Quit Kite).
+    func discardHeldOpens() {
+        heldOpens = []
     }
 
     private func front(_ id: ProjectWindowID) -> ProjectWindowPlacement {

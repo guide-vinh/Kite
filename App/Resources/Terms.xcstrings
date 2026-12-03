@@ -1,0 +1,210 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "terms.accept" : {
+      "comment" : "Launch dialog: Accept button (Return); stores the acceptance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chấp nhận"
+          }
+        }
+      }
+    },
+    "terms.close" : {
+      "comment" : "Kite > Terms & Conditions… window: Close button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "terms.intro.launch" : {
+      "comment" : "Launch dialog: line under the title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please read and accept these terms to use Kite."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vui lòng đọc và chấp nhận các điều khoản này để dùng Kite."
+          }
+        }
+      }
+    },
+    "terms.intro.readOnly" : {
+      "comment" : "Kite > Terms & Conditions… window: line under the title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The terms you accepted to use Kite."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các điều khoản bạn đã chấp nhận để dùng Kite."
+          }
+        }
+      }
+    },
+    "terms.item.changes" : {
+      "comment" : "Term 6: later changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These terms may change in a later version; Kite will ask you to accept them again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các điều khoản này có thể thay đổi ở phiên bản sau; khi đó Kite sẽ đề nghị bạn chấp nhận lại."
+          }
+        }
+      }
+    },
+    "terms.item.liability" : {
+      "comment" : "Term 5: limitation of liability.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To the extent permitted by law, the authors are not liable for any loss or damage arising from using Kite."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong phạm vi pháp luật cho phép, các tác giả không chịu trách nhiệm về bất kỳ mất mát hay thiệt hại nào phát sinh từ việc dùng Kite."
+          }
+        }
+      }
+    },
+    "terms.item.license" : {
+      "comment" : "Term 1: licence and warranty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite is free, open-source software under the MIT License, provided “as is”, without warranty of any kind."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite là phần mềm miễn phí, mã nguồn mở theo Giấy phép MIT, được cung cấp “nguyên trạng” (“as is”), không kèm bất kỳ bảo đảm nào."
+          }
+        }
+      }
+    },
+    "terms.item.privacy" : {
+      "comment" : "Term 4: no data collection; the only network access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite does not collect usage data. Its only network access is the update check and update download."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không thu thập dữ liệu sử dụng. Truy cập mạng duy nhất của Kite là kiểm tra bản cập nhật và tải bản cập nhật."
+          }
+        }
+      }
+    },
+    "terms.item.responsibility" : {
+      "comment" : "Term 2: the user's responsibility for what runs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite runs commands and AI coding agents (such as Claude Code and Codex) in your own shell, with your user’s permissions. You are responsible for what you and those agents run, and for reviewing changes before you commit or push them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite chạy lệnh và các agent lập trình AI (như Claude Code và Codex) trong shell của bạn, với quyền của tài khoản người dùng của bạn. Bạn chịu trách nhiệm về những gì bạn và các agent đó chạy, và về việc xem lại các thay đổi trước khi commit hoặc push."
+          }
+        }
+      }
+    },
+    "terms.item.thirdParty" : {
+      "comment" : "Term 3: third-party tools.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Third-party tools you use with Kite (Claude Code, Codex, git, your shell) have their own terms and pricing; Kite is not affiliated with their makers."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các công cụ bên thứ ba bạn dùng cùng Kite (Claude Code, Codex, git, shell của bạn) có điều khoản và giá riêng; Kite không liên kết với các bên làm ra chúng."
+          }
+        }
+      }
+    },
+    "terms.quit" : {
+      "comment" : "Launch dialog: Quit Kite button (Esc); quits without accepting.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Kite"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoát Kite"
+          }
+        }
+      }
+    },
+    "terms.title" : {
+      "comment" : "Dialog and window title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms & Conditions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điều khoản và điều kiện"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -26,6 +26,9 @@ final class CoordinatorIntroViewModel {
         var currentProject: @MainActor () -> URL?
         /// The coordinator tab's state (the hub's workspace, `TerminalTabsViewModel.coordinatorTileState`).
         var tileState: @MainActor () -> CoordinatorTileState
+        /// Whether a trigger may do anything: `false` while the launch's Terms & Conditions are not accepted (TERMS),
+        /// so neither the introduction nor the coordinator appears before them.
+        var isAllowed: @MainActor () -> Bool = { true }
     }
 
     /// The introduction on screen; `nil` while none is.
@@ -51,11 +54,14 @@ final class CoordinatorIntroViewModel {
 
     /// The tile, the menu item or its key. `project`: the triggering window's project (`nil`: outside a project
     /// window: the frontmost one's, else the Welcome window). Returns where the introduction shows; `nil` when it
-    /// launched instead (or one is already shown).
+    /// launched instead (or one is already shown, or the terms are not accepted yet).
     @discardableResult
     func trigger(
         presenter: (any ProjectPresenting)?, errors: WorkspaceErrorReporter?, from project: URL?
     ) async -> CoordinatorIntroRequest.Window? {
+        guard dependencies.isAllowed() else {
+            return nil
+        }
         guard !isIntroduced else {
             _ = await dependencies.launch(presenter, errors, nil)
             return nil
