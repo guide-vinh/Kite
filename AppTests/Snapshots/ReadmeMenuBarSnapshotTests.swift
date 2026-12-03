@@ -9,6 +9,7 @@ import Testing
 /// drawn with the icon the app would show for those sessions, in a menu bar on a desktop (`ReadmeMenuBarScene`). The
 /// window is borderless, so the capture has no title bar.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ReadmeMenuBarSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func menuBar() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())

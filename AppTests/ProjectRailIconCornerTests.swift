@@ -39,7 +39,7 @@ struct ProjectRailIconCornerTests {
         }
     }
 
-    @Test(arguments: ProjectIconCornerFixture.Kind.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: ProjectIconCornerFixture.Kind.allCases)
     func cornersShowNoLightFringe(kind: ProjectIconCornerFixture.Kind) async throws {
         let icons = await ProjectIconCornerFixture.store()
         for background in Self.backgrounds {

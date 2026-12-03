@@ -11,6 +11,7 @@ import Testing
 /// images, expanded tool calls (Edit diff, input, result, "Show All"), thinking, compaction and notes, the "New
 /// messages" pill, and the empty and error states. Files: `chat-<scene>-<size>-<language>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ChatSnapshotTests {
     enum Scene: String, CaseIterable, Sendable {
         case conversation, expanded, notes, pill

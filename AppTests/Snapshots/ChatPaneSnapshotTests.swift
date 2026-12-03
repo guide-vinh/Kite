@@ -12,6 +12,7 @@ import Testing
 /// a shell tab, B in a window too narrow for both, and B's not-found and file-removed states. Files:
 /// `chatpane-<scene>-<size>-<language>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ChatPaneSnapshotTests {
     enum Scene: String, CaseIterable, Sendable {
         case beside, maximized, inPlace = "in-place", closed, closedInPlace = "closed-in-place", disabled, narrow

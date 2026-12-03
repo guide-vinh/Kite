@@ -4,8 +4,9 @@
 # test judged on rendered pixels can neither block the gate nor drop out of its report.
 #   1. Every test file that uses a pixel helper (a capture: cacheDisplay, a bitmap rep, SnapshotRenderer.render or
 #      .capture, PixelProbe, PixelDiff, CapturePixels, the contrast sampler, the layout audit, the terminal captures,
-#      live terminal columns) carries `.tags(.rendering)` on its suite or on its rendering tests, or is listed in
-#      scripts/rendering-exempt.txt (reviewed: uses the helper but its verdict reads no rendered pixel).
+#      live terminal columns, a SwiftUI ImageRenderer image) carries `.tags(.rendering)` on its suite or on its
+#      rendering tests, or is listed in scripts/rendering-exempt.txt (reviewed: uses the helper but its verdict reads
+#      no rendered pixel).
 #   2. Every `.tags(.rendering)` comes with `.runsRendering` (the shared KITE_SKIP_RENDERING_TESTS switch), and the
 #      other way round.
 #   3. Every exemption names an existing file that still uses a pixel helper and is not tagged.
@@ -21,7 +22,7 @@ helpers+='|\bPixelProbe\b|\bPixelDiff\b|\bCapturePixels\b|\bColorHistogram\b|\bT
 helpers+='|\bCoveredTextProbe\b|TerminalViewCapture\.(captureAlone|overlay)|TerminalGridCapture\.(drawDirectly|overlay)'
 helpers+='|\bSettingsCapture\b|\bProjectSwitcherRender\b|\bTerminalFailureMarkGeometry\b|\.inkGaps\(|\.rowRuns\('
 helpers+='|renderSelectedRow|settledTerminalColumns|await [A-Za-z]+\.render\(|await (self\.)?(searchEverywhere|findInFiles)\('
-helpers+='|\bAgentInk\b|ScrollerTestSupport\.(cacheDisplay|inkPixels|rgb)\('
+helpers+='|\bAgentInk\b|ScrollerTestSupport\.(cacheDisplay|inkPixels|rgb)\(|ImageRenderer\(|\bRenderedPixels\b'
 tag='.tags(.rendering)'
 condition='.runsRendering'
 
