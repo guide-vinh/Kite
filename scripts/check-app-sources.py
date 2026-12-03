@@ -9,6 +9,11 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
                        Swift source names `deleteUntrackedFilesDestructively` or `"clean"` (`git clean`).
   VietnameseWording    ADR 2026-11-27 vi-uses-thu-muc-not-folder: no Vietnamese value of a String Catalog under App/
                        or Packages/ (outside .build/) says "folder", in any case, plural and device variations included.
+  CatalogCompleteness  RELCHECK item 7: every key of every String Catalog under App/ or Packages/ (outside .build/)
+                       is complete in English and Vietnamese: a "vi" localization exists, and every string unit of
+                       "vi" and of "en" (when present; else the key is the English text) is "translated" with a
+                       non-empty value, plural and device variations and substitutions included. Keys marked
+                       shouldTranslate: false and stale keys (no longer in the code) are skipped.
   ViewLocale           VIRAIL (after ERRLOC/VIGIT): a view words its text in its SwiftUI locale, not the process's
                        language. Under App/Views/, a `String(localized:)` call must pass `bundle:`, and a call to a
                        `Type.function(` declared outside App/Views/ whose every overload defaults
@@ -40,6 +45,9 @@ TYPE_DECLARATION = re.compile(
 )
 STATIC_FUNCTION = re.compile(r"\bstatic\s+func\s+(\w+)\s*\(")
 VIETNAMESE = "vi"
+ENGLISH = "en"
+TRANSLATED = "translated"
+STALE = "stale"
 
 
 def files_under(root, extension):
@@ -88,11 +96,64 @@ def vietnamese_values(catalog):
     return pairs
 
 
-def wording_guard(root):
-    name = "VietnameseWording"
+def catalogs_under(root):
     catalogs = []
     for folder in ("App", "Packages"):
         catalogs += [p for p in files_under(os.path.join(root, folder), ".xcstrings") if "/.build/" not in p]
+    return catalogs
+
+
+def string_units(node):
+    """Every stringUnit dict under a localization node (variations and substitutions included)."""
+    if not isinstance(node, dict):
+        return []
+    units = [node["stringUnit"]] if isinstance(node.get("stringUnit"), dict) else []
+    for key, child in node.items():
+        if key != "stringUnit":
+            units += string_units(child)
+    return units
+
+
+def localization_problem(localizations, language):
+    """Why <language> of one key is incomplete, or None."""
+    if language not in localizations:
+        return f"no {language}"
+    units = string_units(localizations[language])
+    if not units:
+        return f"{language} has no string unit"
+    for unit in units:
+        if unit.get("state") != TRANSLATED:
+            return f"{language} is {unit.get('state') or 'without a state'}"
+        if not isinstance(unit.get("value"), str) or not unit["value"].strip():
+            return f"{language} is empty"
+    return None
+
+
+def completeness_guard(root):
+    name = "CatalogCompleteness"
+    catalogs = catalogs_under(root)
+    issues = []
+    if len(catalogs) <= MIN_CATALOGS:
+        issues.append(f"{name}: the guard must really read the catalogs ({len(catalogs)} files)")
+    for catalog in catalogs:
+        with open(catalog, encoding="utf-8") as handle:
+            strings = json.load(handle).get("strings", {})
+        for key, entry in strings.items():
+            entry = entry if isinstance(entry, dict) else {}
+            if entry.get("shouldTranslate") is False or entry.get("extractionState") == STALE:
+                continue
+            localizations = entry.get("localizations", {})
+            problem = localization_problem(localizations, VIETNAMESE)
+            if problem is None and ENGLISH in localizations:
+                problem = localization_problem(localizations, ENGLISH)
+            if problem:
+                issues.append(f"{name}: {os.path.basename(catalog)} {key}: {problem}")
+    return issues
+
+
+def wording_guard(root):
+    name = "VietnameseWording"
+    catalogs = catalogs_under(root)
     issues = []
     if len(catalogs) <= MIN_CATALOGS:
         issues.append(f"{name}: the guard must really read the catalogs ({len(catalogs)} files)")
@@ -177,6 +238,7 @@ def main(arguments):
     issues = source_guard("CursorStackGuard", sources, CURSOR_FORBIDDEN)
     issues += source_guard("GitChangesGuard", sources, GIT_FORBIDDEN)
     issues += wording_guard(root)
+    issues += completeness_guard(root)
     issues += view_locale_guard(root, sources)
     for issue in issues:
         print(issue)

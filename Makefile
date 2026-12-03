@@ -401,10 +401,15 @@ verify-sign: generate verify-pins
 	scripts/dist.sh verify-sign
 
 # make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release-build`),
-# Developer ID signature, notarization (notarytool keychain profile), staple, Sparkle sign_update, appcast item, then
-# publish to the releases repo, the Kite repo itself: one `gh release create v<x.y.z>` with the zip and the full
-# appcast.xml as assets (the app reads releases/latest/download/appcast.xml); while KITE_LEGACY_RELEASES_REPO is set in
-# dist.conf (the bridge release), also the old way to that repo (zip release, appcast.xml pushed to its main).
+# Developer ID signature, notarization (notarytool keychain profile), staple, zip check (no AppleDouble entries; a
+# plain unzip gives an app that verifies), signed and notarized disk image, Sparkle sign_update, appcast item, then
+# publish to the releases repo, the Kite repo itself: one `gh release create v<x.y.z>` with Kite-<x.y.z>-macOS.zip,
+# Kite-<x.y.z>.dmg and the full appcast.xml as assets (the app reads releases/latest/download/appcast.xml); while KITE_LEGACY_RELEASES_REPO is set in
+# dist.conf (the bridge release; removed after 0.1.7, an archived legacy repo is refused), also the old way to that repo.
+# Before anything is published: scripts/release-checks.sh (quarantined zip and DMG through syspolicy_check and spctl,
+# minos <= 14.0 on every Mach-O, CFBundleVersion == sparkle:version, Team ID and SUPublicEDKey of the previous
+# release's app) and scripts/smoke-launch.sh (the app of the final zip opened ~15 s with a throwaway home; its window
+# shows in front meanwhile).
 # Refuses a dirty tree and a version not greater than project.yml's; writes the new version and build number into
 # project.yml only after a successful publish (commit it). Output in build/dist/<x.y.z>/.
 # Both targets regenerate the project first, so a key pasted into project.yml reaches the build; a real dist refuses an
@@ -418,25 +423,30 @@ dist: generate verify-pins
 
 # make notarize [DRY_RUN=1]: a notarized local build without publishing. Release build of project.yml's current version
 # with the next build number (same gates as `make dist`), Developer ID signature, notarization, staple, validate, spctl,
-# zip; no sign_update, appcast, gh or git push, project.yml unchanged. Output in build/notarize/<version>/.
+# zip and its check, notarized disk image; no sign_update, appcast, gh or git push, project.yml unchanged. Output in build/notarize/<version>/.
 # DRY_RUN=1: no network; prints the notarize and staple commands instead of running them.
 notarize: generate verify-pins
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "notarize: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/dist.sh notarize $$flag
 
 # make release [DRY_RUN=1]: the interactive release (scripts/release.sh): asks for the version (suggests the next patch),
-# checks the tree, confirms, runs scripts/dist.sh dist, then commits project.yml. Does not push the source repo.
+# checks the tree and the gate binding (a passing scripts/gate-local.sh record of HEAD, scripts/gate-record.sh; a dry
+# run only warns), confirms, runs scripts/dist.sh dist, probes the published feed (scripts/feed-probe.sh: feed, enclosure,
+# EdDSA signature against the previous app's key, zip check, legacy feed), then commits project.yml. Does not push the
+# source repo.
 release: generate verify-pins
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "release: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/release.sh $$flag
 
-# Fast self-test of scripts/developer-id.sh, scripts/dist-tool.py and scripts/dist.sh on temporary folders with stubs
-# (no build, no network, no keychain); part of `make test`.
+# Fast self-test of scripts/developer-id.sh, scripts/dist-tool.py, scripts/dist.sh, scripts/release.sh and the RELCHECK
+# scripts (release-checks, smoke-launch, feed-probe, gate-record, ed25519-verify) on temporary folders with stubs (no
+# build, no network, no keychain, no window); part of `make test`.
 test-dist-scripts:
 	scripts/test-developer-id.sh
 	scripts/test-dist-tool.sh
 	scripts/test-dist.sh
 	scripts/test-release.sh
+	scripts/test-release-checks.sh
 
 # Render tools (brief RV1-P2): developer tools, no build of the app.
 .PHONY: render-suites render-diff test-render-scripts

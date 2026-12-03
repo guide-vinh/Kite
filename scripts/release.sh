@@ -25,7 +25,10 @@
 #          with --republish: the zip and appcast.xml of the existing release are replaced (`gh release upload
 #          --clobber`, no new release, no tag change; the feed item of that version is replaced), after the same
 #          checks on the fetched feed.
-#       3. Refuses a working tree with changes outside docs/design/ (dist.sh commits project.yml).
+#       3. Refuses a working tree with changes outside docs/design/ (dist.sh commits project.yml). Then the gate
+#          binding (brief RELCHECK item 2): HEAD needs a passing local gate record (scripts/gate-local.sh), found by
+#          scripts/gate-record.sh: the record of HEAD, or of an ancestor when only project.yml's version and build
+#          lines changed since (the release commit of dist.sh). A real run without one stops here; a dry run warns.
 #       4. Shows version, build number, releases repo and the legacy repo (if set), and asks `Publish Kite <v> to <repo>? [y/N]`
 #          (`Republish ...` for a republish); only y or yes goes on.
 #       5. Runs `scripts/dist.sh dist <v> [--republish]`. A new release: dist.sh itself commits project.yml as
@@ -33,13 +36,21 @@
 #          names the commit that carries the version); release.sh commits only if project.yml is still changed.
 #          A republish: release.sh commits project.yml as `(build <n>, republish)` (the tag does not move).
 #          It does not push the branch; the source repo is yours to push.
-#       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
+#       6. Real run only: the post-publish feed probe (scripts/feed-probe.sh): the SUFeedURL of the built app
+#          (build/dist/<v>/Kite.app) answers 200 and offers <v> and the new build, its enclosure downloads with the
+#          feed's length, its sparkle:edSignature verifies with the SUPublicEDKey of the previous published app
+#          (build/dist/previous/Kite.app, which dist.sh downloaded; the new app's key only for a first release), the
+#          download passes the zip check, and KITE_LEGACY_FEED_URL in dist.conf (if set) still offers
+#          KITE_LEGACY_FEED_VERSION with an enclosure that answers 200. A failed probe still commits project.yml (the
+#          release is out), then ends with status 1.
+#       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit, no feed probe.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
 #   Output: numbered step headers ("==> release [n/total] ..."); every question is a "▶ <hint>" line (with the
 #   suggested default) and the bell; green success with the release URL, yellow warnings, red errors on stderr.
 #   Colors only on a terminal with NO_COLOR unset (scripts/lib/term-style.sh), plain text otherwise.
 # Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_RELEASE_DIST (the dist script),
-# KITE_RELEASE_LS_REMOTE (a script run as `<script> <repo url>` instead of git ls-remote; tests never use the network).
+# KITE_RELEASE_LS_REMOTE (a script run as `<script> <repo url>` instead of git ls-remote; tests never use the network),
+# KITE_RELEASE_PROBE (the feed probe script), KITE_GATE_BUILD_DIR (the folder of gate-results/, for gate-record.sh).
 # Exit status: 0 on success, 1 on a refusal or a failed step, 2 on bad arguments or three bad versions.
 set -u
 
@@ -47,6 +58,7 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=${KITE_DIST_ROOT:-$(dirname "$script_dir")}
 conf=${KITE_DIST_CONF:-$script_dir/dist.conf}
 dist_script=${KITE_RELEASE_DIST:-$script_dir/dist.sh}
+probe_script=${KITE_RELEASE_PROBE:-$script_dir/feed-probe.sh}
 
 readonly APP_NAME=Kite
 readonly PROJECT_FILE=project.yml
@@ -56,6 +68,7 @@ readonly LEGACY_FEED="$root/build/dist/$APP_NAME-releases/appcast.xml"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly LS_REMOTE_TIMEOUT=15
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
+readonly DIST_OUT="$root/build/dist"
 
 # shellcheck source-path=SCRIPTDIR source=lib/term-style.sh
 . "$script_dir/lib/term-style.sh"
@@ -191,7 +204,7 @@ main() {
     legacy_repo=$(sed -n 's/^KITE_LEGACY_RELEASES_REPO=//p' "$conf" | head -n 1)
     TMPDIR_RELEASE=$(mktemp -d) || die "mktemp failed"
     trap 'rm -rf "$TMPDIR_RELEASE"' EXIT
-    style_steps release "$(if [ -n "$dry_flag" ]; then echo 4; else echo 5; fi)"
+    style_steps release "$(if [ -n "$dry_flag" ]; then echo 4; else echo 6; fi)"
     style_step "Version"
     echo "Current version (project.yml): $current"
     if latest=$(online_latest); then
@@ -220,6 +233,7 @@ main() {
     dirty=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
     [ -z "$dirty" ] || die "the working tree has changes outside docs/design/ (scripts/dirty-paths.sh); commit them first:
 $dirty"
+    check_gate
     confirm_publish
     style_step "Build, sign and publish (scripts/dist.sh dist $version${dry_flag:+ $dry_flag}${republish_flag:+ $republish_flag})"
     "$dist_script" dist "$version" $dry_flag $republish_flag || die "dist failed; nothing was committed"
@@ -227,8 +241,51 @@ $dirty"
         style_ok "release: dry run: nothing published, nothing committed"
         return 0
     fi
+    style_step "Feed probe (what installed copies read)"
+    probe_status=0
+    probe_feed "$version" || probe_status=1
     style_step "Commit $PROJECT_FILE"
     commit_release "$version" "$repo" "${republish_flag:+, republish}"
+    [ "$probe_status" -eq 0 ] || die "v$version is published, but the feed probe failed (above); check the release and its feed now"
+}
+
+# The gate binding: HEAD must be covered by a passing local gate record (a dry run only warns).
+check_gate() {
+    local record
+    if record=$("$script_dir/gate-record.sh" "$root" HEAD 2>&1); then
+        echo "Gate record:   $record"
+    elif [ -n "$dry_flag" ]; then
+        style_warn "release: dry run without a passing gate record (a real run stops here):
+$record"
+    else
+        die "HEAD has no passing local gate record; nothing was built or published:
+$record"
+    fi
+}
+
+# PlistBuddy prints "File Doesn't Exist" on stdout (status 0) for a missing file, so the file is checked first.
+plist_value() { [ -f "$1/Contents/Info.plist" ] && /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist" 2> /dev/null; }
+conf_value() { sed -n "s/^$1=//p" "$conf" | head -n 1; }
+
+# probe_feed <version>: scripts/feed-probe.sh with the built app's feed and build and the previous app's key.
+probe_feed() {
+    local app="$DIST_OUT/$1/$APP_NAME.app" previous="$DIST_OUT/previous/$APP_NAME.app" feed_url build key legacy_url
+    local legacy=()
+    feed_url=$(plist_value "$app" SUFeedURL)
+    build=$(plist_value "$app" CFBundleVersion)
+    key=$(plist_value "$previous" SUPublicEDKey)
+    if [ -z "$key" ]; then
+        style_warn "release: no previous published app in ${previous#"$root"/}: the signature is checked with the new app's own key"
+        key=$(plist_value "$app" SUPublicEDKey)
+    fi
+    if [ -z "$feed_url" ] || [ -z "$build" ] || [ -z "$key" ]; then
+        style_error "release: cannot read SUFeedURL, CFBundleVersion and SUPublicEDKey of $app"
+        return 1
+    fi
+    legacy_url=$(conf_value KITE_LEGACY_FEED_URL)
+    [ -z "$legacy_url" ] || legacy=(--legacy-feed-url "$legacy_url" --legacy-version "$(conf_value KITE_LEGACY_FEED_VERSION)")
+    "$probe_script" --feed-url "$feed_url" --version "$1" --build "$build" --public-key "$key" \
+        ${legacy[@]+"${legacy[@]}"}
 }
 
 confirm_publish() { # uses $version, $build, $repo, $dry_flag, $republish_flag

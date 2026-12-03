@@ -78,15 +78,18 @@ Vietnamese.
 
 ## Download
 
-Get **Kite-x.y.z.zip** from the [latest release](https://github.com/guide-vinh/Kite/releases/latest).
+Get **Kite-x.y.z.dmg** from the [latest release](https://github.com/guide-vinh/Kite/releases/latest), or
+**Kite-x.y.z-macOS.zip** (not the Source code archives).
 
 Requirements: macOS 14 Sonoma or later.
 
 ## Install
 
-1. Unzip the download.
-2. Drag **Kite.app** into your **Applications** folder.
-3. Open Kite. The app is signed with a Developer ID and notarized by Apple, so it opens without a security warning.
+1. Open **Kite-x.y.z.dmg** and drag **Kite** onto the **Applications** folder next to it.
+2. Open Kite. The app is signed with a Developer ID and notarized by Apple, so it opens without a security warning.
+
+With the zip instead: double-click **Kite-x.y.z-macOS.zip** to unzip it, then drag **Kite.app** into your
+**Applications** folder.
 
 ## Updates
 

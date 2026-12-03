@@ -11,6 +11,12 @@
 # Republish (the version equals the latest release): it asks (default No; n and Enter run nothing), y runs dist with
 # --republish and commits "(build <n>, republish)", the dry run passes both flags, a build not greater than the local
 # feed's is refused, a lower version than the latest release is refused.
+# Gate binding (RELCHECK item 2): a real run needs a passing record of HEAD (KITE_GATE_BUILD_DIR in the temp folder),
+# or of its parent when the commit since only changes project.yml's version and build lines; no record, a failing
+# record, another changed file or another project.yml line stop it before dist; a dry run only warns.
+# Feed probe (RELCHECK item 5; stub KITE_RELEASE_PROBE): after a real dist it gets the built app's feed URL and build,
+# the previous app's SUPublicEDKey (the new app's when there is none) and dist.conf's legacy feed; a failed probe
+# still commits project.yml and ends with status 1; a dry run never probes.
 # Output: numbered steps and marked prompts; piped output has no escape codes or bell; on a pseudo-terminal it is
 # colored and rings the bell, except with NO_COLOR.
 # The temp folder is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -23,6 +29,7 @@ work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-release: mktemp failed" >&2;
 trap 'rm -rf "$work"' EXIT
 root="$work/root"
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
+export KITE_GATE_BUILD_DIR="$work/gate"
 printf '[user]\n\tname = Test\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
 # Hermetic styling (CLAUDE.md §8): the caller's NO_COLOR and TERM must not decide the color cases. Only the NO_COLOR
 # case sets NO_COLOR; pseudo-terminal runs get a color-capable TERM (CI2: the runner has TERM unset or dumb).
@@ -43,6 +50,8 @@ expect_status() { # <expected> <actual> <name>
 out_has() { grep -qF -- "$1" "$work/out"; }
 out_lacks() { ! out_has "$1"; }
 dist_calls() { cat "$work/calls" 2> /dev/null; }
+# shellcheck disable=SC2329  # invoked through check()
+probe_calls_have() { grep -qF -- "$1" "$work/probe-calls" 2> /dev/null; }
 no_dist_call() { [ ! -s "$work/calls" ]; }
 head_subject() { git -C "$root" log -1 --format=%s; }
 commit_count() { git -C "$root" rev-list --count HEAD; }
@@ -59,12 +68,34 @@ echo "\$*" >> "$work/calls"
 [ "\${1:-}" = dist ] || exit 2
 [ "\${3:-}" = --dry-run ] && exit 0
 build=\$(python3 -I "$script_dir/build-number.py" next "$root/project.yml") || exit 1
+app_plist() { # <app folder> <build> <key>: the Info.plist values the feed probe reads
+    mkdir -p "\$1/Contents" && printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict>' \
+        '<key>SUFeedURL</key><string>https://example.invalid/latest/appcast.xml</string>' \
+        "<key>CFBundleVersion</key><string>\$2</string>" "<key>SUPublicEDKey</key><string>\$3</string>" \
+        '</dict></plist>' > "\$1/Contents/Info.plist"
+}
+app_plist "$root/build/dist/\$2/Kite.app" "\$build" new-key
+[ -n "\${STUB_NO_PREVIOUS:-}" ] || app_plist "$root/build/dist/previous/Kite.app" 1 previous-key
 python3 -I "$script_dir/build-number.py" write "$root/project.yml" "\$build" || exit 1
 python3 -I "$script_dir/dist-tool.py" write-marketing-version "$root/project.yml" "\$2" || exit 1
 [ "\${3:-}" = --republish ] && exit 0
 git -C "$root" commit --quiet -m "chore(release): Kite \$2 (build \$build)" -- project.yml
 EOF
 chmod +x "$work/dist-stub"
+
+# The feed probe stub logs its arguments; STUB_PROBE_FAIL makes it fail.
+# shellcheck disable=SC2016  # the stub body is single-quoted on purpose
+printf '#!/bin/bash\necho "$*" >> "%s/probe-calls"\n[ -z "${STUB_PROBE_FAIL:-}" ]\n' "$work" > "$work/probe-stub"
+chmod +x "$work/probe-stub"
+probe_calls() { cat "$work/probe-calls" 2> /dev/null; }
+
+# gate_record <ref> [<exit>]: a gate-local.sh record of that commit (passing unless an exit status is given).
+gate_record() {
+    local sha
+    sha=$(git -C "$root" rev-parse "$1") || return 1
+    mkdir -p "$KITE_GATE_BUILD_DIR/gate-results"
+    printf 'sha: %s\nref: %s\nexit: %s\n' "$sha" "$1" "${2:-0}" > "$KITE_GATE_BUILD_DIR/gate-results/$sha.txt"
+}
 
 # ls-remote stubs: no tags (reachable repo), tags, failure.
 printf '#!/bin/bash\nexit 0\n' > "$work/ls-none"
@@ -81,6 +112,8 @@ new_repo() {
     echo design > "$root/docs/design/a.pen"
     echo build/ > "$root/.gitignore"
     git -C "$root" init --quiet && git -C "$root" add project.yml docs .gitignore && git -C "$root" commit --quiet -m init
+    rm -rf "$KITE_GATE_BUILD_DIR" "$work/probe-calls"
+    [ -n "${NO_GATE:-}" ] || gate_record HEAD
 }
 
 # feed_in <folder> <version>[/<build>]...: a local appcast in build/dist/<folder> listing these versions (and builds).
@@ -123,7 +156,7 @@ run() {
     local tty=()
     [ -n "${TTY:-}" ] && tty=(env TERM="$TTY_TERM" python3 -I -c "$TTY_RUN")
     printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="${TEST_CONF:-$work/dist.conf}" KITE_RELEASE_DIST="$work/dist-stub" \
-        KITE_RELEASE_LS_REMOTE="${LS_STUB:-$work/ls-fail}" \
+        KITE_RELEASE_LS_REMOTE="${LS_STUB:-$work/ls-fail}" KITE_RELEASE_PROBE="$work/probe-stub" \
         ${tty[@]+"${tty[@]}"} "$release" "$@" > "$work/out" 2>&1
     status=$?
 }
@@ -331,10 +364,11 @@ out_rings() { grep -q $'\a' "$work/out"; }
 new_repo 0.1.0 2
 run '\ny\n'
 check "piped output has no escape codes or bell" out_plain
-check "steps are numbered" out_has '==> release [1/5] Version'
+check "steps are numbered" out_has '==> release [1/6] Version'
 check "the version prompt is marked with its default" out_has '▶ Enter the new version (Enter = 0.1.0)'
 check "the confirmation prompt is marked" out_has '▶ Confirm: y publishes'
-check "the last step is the commit" out_has '==> release [5/5] Commit project.yml'
+check "the feed probe comes after the publish" out_has '==> release [5/6] Feed probe'
+check "the last step is the commit" out_has '==> release [6/6] Commit project.yml'
 
 new_repo 0.1.0 2
 TTY=1 run '\ny\n'
@@ -351,6 +385,75 @@ expect_status 1 "$status" "NO_COLOR keeps the exit status of N"
 new_repo 0.1.0 2
 run '\ny\n' --dry-run
 check "a dry run has four steps" out_has '==> release [4/4] Build, sign and publish'
+
+# Gate binding (RELCHECK item 2).
+NO_GATE=1 new_repo 0.1.0 2
+run '\ny\n'
+expect_status 1 "$status" "gate: a real run without a gate record stops"
+check "gate: without a record no dist runs" no_dist_call
+check "gate: the refusal says how to gate HEAD" out_has 'run scripts/gate-local.sh'
+check "gate: the refusal says nothing was published" out_has 'HEAD has no passing local gate record; nothing was built or published'
+
+NO_GATE=1 new_repo 0.1.0 2; gate_record HEAD 1
+run '\ny\n'
+expect_status 1 "$status" "gate: a failing record stops the release"
+check "gate: the failing record is named" out_has 'not a passing record (exit: 1)'
+check "gate: a failing record runs no dist" no_dist_call
+
+NO_GATE=1 new_repo 0.1.0 2; gate_record HEAD
+sed -i '' 's/CURRENT_PROJECT_VERSION: "2"/CURRENT_PROJECT_VERSION: "5"/; s/MARKETING_VERSION: "0.1.0"/MARKETING_VERSION: "0.1.1"/' "$root/project.yml"
+git -C "$root" commit --quiet -am "chore(release): Kite 0.1.1 (build 5)"
+run '\ny\n'
+expect_status 0 "$status" "gate: the parent's record covers a commit of project.yml's version and build only"
+check "gate: that release runs dist" grep -qx 'dist 0.1.1' "$work/calls"
+check "gate: it says only release bookkeeping changed" out_has 'only release bookkeeping'
+
+NO_GATE=1 new_repo 0.1.0 2; gate_record HEAD
+printf '    settings:\n      OTHER: "1"\n' >> "$root/project.yml" && git -C "$root" commit --quiet -am "other setting"
+run '\ny\n'
+expect_status 1 "$status" "gate: another project.yml change since the record stops"
+check "gate: that refusal names project.yml" out_has 'project.yml changed beyond MARKETING_VERSION and CURRENT_PROJECT_VERSION'
+check "gate: that refusal runs no dist" no_dist_call
+
+NO_GATE=1 new_repo 0.1.0 2; gate_record HEAD
+echo code > "$root/code.swift" && git -C "$root" add code.swift && git -C "$root" commit --quiet -m code
+run '\ny\n'
+expect_status 1 "$status" "gate: another file changed since the record stops"
+check "gate: that refusal names the file" out_has 'code.swift'
+
+NO_GATE=1 new_repo 0.1.0 2
+run '\ny\n' --dry-run
+expect_status 0 "$status" "gate: a dry run without a record goes on"
+check "gate: the dry run warns" out_has 'dry run without a passing gate record'
+check "gate: the dry run still runs dist" grep -qx 'dist 0.1.0 --dry-run' "$work/calls"
+
+# Feed probe (RELCHECK item 5).
+new_repo 0.1.0 2
+run '\ny\n'
+check "probe: a real release probes the feed once" test "$(probe_calls | wc -l | tr -d ' ')" -eq 1
+check "probe: it gets the built app's feed, the version and build and the previous app's key" \
+    test "$(probe_calls)" = '--feed-url https://example.invalid/latest/appcast.xml --version 0.1.0 --build 3 --public-key previous-key'
+
+printf 'KITE_LEGACY_FEED_URL=https://example.invalid/legacy.xml\nKITE_LEGACY_FEED_VERSION=0.1.7\n' | cat "$work/dist.conf" - > "$work/legacy-feed.conf"
+new_repo 0.1.0 2
+TEST_CONF="$work/legacy-feed.conf" run '\ny\n'
+check "probe: dist.conf's legacy feed is probed too" \
+    probe_calls_have '--legacy-feed-url https://example.invalid/legacy.xml --legacy-version 0.1.7'
+
+new_repo 0.1.0 2
+STUB_NO_PREVIOUS=1 run '\ny\n'
+check "probe: without a previous app the new app's key is used" probe_calls_have '--public-key new-key'
+check "probe: and that is warned about" out_has 'no previous published app'
+
+new_repo 0.1.0 2
+STUB_PROBE_FAIL=1 run '\ny\n'
+expect_status 1 "$status" "probe: a failed probe ends with status 1"
+check "probe: project.yml is still committed" test "$(head_subject)" = 'chore(release): Kite 0.1.0 (build 3)'
+check "probe: the failure says the release is out" out_has 'is published, but the feed probe failed'
+
+new_repo 0.1.0 2
+run '\ny\n' --dry-run
+check "probe: a dry run never probes" test -z "$(probe_calls)"
 
 new_repo 0.1.0 2
 run '' --bogus

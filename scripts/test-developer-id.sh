@@ -8,7 +8,14 @@
 #     signed inside-out, symlinks left alone, nested entitlements kept, the app's get-task-allow dropped, and check
 #     refusing a nested item that still has get-task-allow;
 #   - the notarize flow against stub `xcrun`, `spctl` and `security` commands put first on PATH, so nothing is ever
-#     submitted to Apple: accepted and rejected submissions with a keychain profile, no profile refused.
+#     submitted to Apple: accepted and rejected submissions with a keychain profile, no profile refused; the zips it
+#     writes hold no AppleDouble entries;
+#   - zip and check-zip on the signed fake app (real ditto, unzip and codesign): an extended attribute on a file of the
+#     app gives no `._` entry with `zip` but does with a plain `ditto -c -k --keepParent` (the 0.1.7 incident), which
+#     check-zip refuses; a zip whose unzipped app has an unsealed file fails codesign; --notarized needs spctl;
+#   - dmg and notarize-dmg against a stub `hdiutil` (create records the image folder's layout in the "image"; attach
+#     makes a mount point with an app): app copy and Applications symlink, HFS+ UDZO, volume name, the image signed and
+#     verified (real codesign, ad hoc); notarization of the image and spctl of the app inside the attached image.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
 
 # shellcheck disable=SC2329  # the predicates below are invoked indirectly, through check()
@@ -121,7 +128,21 @@ PLIST
     *) echo "unexpected xcrun \$*" >&2; exit 64 ;;
 esac
 EOF
-    chmod +x "$work/stubs/security" "$work/stubs/spctl" "$work/stubs/xcrun"
+    cat > "$work/stubs/hdiutil" <<EOF
+#!/bin/bash
+echo "hdiutil \$*" >> "$work/calls"
+case "\$1" in
+    create)
+        while [ \$# -gt 1 ]; do [ "\$1" = -srcfolder ] && src=\$2; shift; done
+        { cd "\$src" && find . | sort && echo "Applications -> \$(readlink Applications)"; } > "\$1" ;;
+    attach)
+        while [ \$# -gt 1 ]; do [ "\$1" = -mountpoint ] && mount=\$2; shift; done
+        mkdir -p "\$mount/Kite.app/Contents/MacOS" ;;
+    detach) mv "\${@: -1}/Kite.app" "\$(mktemp -d "$work/detached.XXXXXX")/" ;;
+    *) exit 64 ;;
+esac
+EOF
+    chmod +x "$work/stubs/security" "$work/stubs/spctl" "$work/stubs/xcrun" "$work/stubs/hdiutil"
 }
 calls_have() { grep -q -- "$1" "$work/calls" 2>/dev/null; }
 
@@ -288,7 +309,70 @@ test_notarize() {
     check "the output zip holds Kite.app" sh -c "unzip -l '$out' | grep -q ' Kite.app/Contents/Info.plist$'"
     check "the output is reported" out_has "notarized $out"
 
+    check "the notarized zip holds no AppleDouble entries" no_appledouble "$out"
+
     STUB_SPCTL=reject run 1 "a stapled app that spctl rejects fails" notarize "$app" "$out" --keychain-profile p
+}
+
+no_appledouble() { ! zipinfo -1 "$1" | grep -qE '(^|/)\._|__MACOSX'; }
+zip_has_appledouble() { zipinfo -1 "$1" | grep -q '\._'; }
+
+# The 0.1.7 incident: an extended attribute on a file of the signed app. `zip` leaves it out; the old plain ditto
+# zip stores it as an AppleDouble entry, which check-zip refuses.
+test_zip_check() {
+    local app="$work/app/Kite.app" zip="$work/zips/Kite-test-macOS.zip" old="$work/zips/old.zip"
+    mkdir -p "$work/zips" "$work/extra/Kite.app/Contents/Resources"
+    xattr -w com.example.provenance test-value "$app/Contents/Info.plist"
+    run 2 "zip without an output is refused" zip "$app"
+    run 2 "zip to a non-zip output is refused" zip "$app" "$work/zips/Kite.tar"
+    run 0 "zip exits 0" zip "$app" "$zip"
+    check "the zip has no AppleDouble entry for the extended attribute" no_appledouble "$zip"
+    run 0 "check-zip passes the zip (plain unzip, codesign --verify --deep --strict)" check-zip "$zip"
+    check "check-zip says it passed" out_has "zip check passed for $zip"
+    rm -f "$work/calls"
+    STUB_SPCTL=accept run 0 "check-zip --notarized passes when the staple and spctl pass" check-zip "$zip" --notarized
+    check "check-zip --notarized validates the staple of the unzipped app" calls_have "stapler validate .*/Kite.app"
+    check "check-zip --notarized assesses the unzipped app" calls_have "spctl --assess --type execute"
+    run 1 "check-zip --notarized fails when spctl rejects" check-zip "$zip" --notarized
+    ditto -c -k --keepParent "$app" "$old"
+    check "a plain ditto zip stores the attribute as an AppleDouble entry" zip_has_appledouble "$old"
+    run 1 "check-zip refuses AppleDouble entries" check-zip "$old"
+    check "the refusal names the AppleDouble entry" out_has "AppleDouble entries"
+    cp "$zip" "$work/zips/unsealed.zip"
+    echo extra > "$work/extra/Kite.app/Contents/Resources/extra.txt"
+    (cd "$work/extra" && zip -q "$work/zips/unsealed.zip" Kite.app/Contents/Resources/extra.txt)
+    run 1 "check-zip refuses a zip whose unzipped app fails codesign" check-zip "$work/zips/unsealed.zip"
+    check "that refusal names codesign" out_has "fails codesign --verify --deep --strict"
+    run 1 "check-zip refuses a missing zip" check-zip "$work/zips/none.zip"
+    run 2 "check-zip without a zip is refused" check-zip
+    xattr -d com.example.provenance "$app/Contents/Info.plist"
+}
+
+test_dmg() {
+    local app="$work/app/Kite.app" dmg="$work/dmg/Kite-test.dmg"
+    run 2 "dmg to a non-dmg output is refused" dmg "$app" "$work/dmg/Kite.zip" --identity -
+    run 2 "dmg with both --team-id and --identity is refused" dmg "$app" "$dmg" --identity - --team-id AAAAAAAAAA
+    rm -f "$work/calls"
+    run 0 "dmg (ad hoc, no timestamp) exits 0" dmg "$app" "$dmg" --identity - --no-timestamp --volname "Kite 1.2.3"
+    check "hdiutil makes an HFS+ UDZO image with the volume name" \
+        calls_have "hdiutil create -volname Kite 1.2.3 -srcfolder .*/Kite -fs HFS+ -format UDZO -ov $dmg"
+    check "the image holds the app" grep -qx './Kite.app/Contents/MacOS/Kite' "$dmg"
+    check "the image holds the Applications link" grep -qx 'Applications -> /Applications' "$dmg"
+    check "the image is signed and verifies" codesign --verify --strict "$dmg"
+    run 2 "notarize-dmg without a profile is refused" notarize-dmg "$dmg"
+    run 2 "notarize-dmg of a non-dmg is refused" notarize-dmg "$work/zips/Kite-test-macOS.zip" --keychain-profile p
+    rm -f "$work/calls"
+    STUB_STATUS=Invalid run 1 "a rejected image submission fails" notarize-dmg "$dmg" --keychain-profile test-profile
+    check "nothing is stapled after the image is rejected" test "$(grep -c stapler "$work/calls")" -eq 0
+    rm -f "$work/calls"
+    STUB_SPCTL=accept run 0 "notarize-dmg exits 0" notarize-dmg "$dmg" --keychain-profile test-profile
+    check "the image is submitted with the profile" calls_have "notarytool submit $dmg --keychain-profile test-profile --wait"
+    check "the image is stapled and validated" calls_have "stapler validate $dmg"
+    check "the image is assessed as a primary signature" calls_have "spctl --assess --type open --context context:primary-signature"
+    check "the image is attached read-only without a Finder window" calls_have "hdiutil attach -readonly -nobrowse"
+    check "the app inside the attached image is assessed" calls_have "spctl --assess --type execute .*/Kite.app"
+    check "the image is detached" calls_have "hdiutil detach"
+    STUB_SPCTL=reject run 1 "a stapled image that spctl rejects fails" notarize-dmg "$dmg" --keychain-profile p
 }
 
 run 2 "no command is refused"
@@ -300,6 +384,8 @@ test_sign_and_check
 test_nested_framework
 test_nested_get_task_allow
 test_notarize
+test_zip_check
+test_dmg
 
 if [ "$failures" -eq 0 ]; then
     echo "test-developer-id: all cases passed"

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Self-test of scripts/check-app-sources.py (ADR 2026-11-30 test-host-outside-documents): the real tree passes; a copy
-# of App/ and the Packages/ catalogs passes; each sabotaged copy fails with its guard's message; too small a tree fails
+# of App/ and the Packages/ catalogs passes; each sabotaged copy fails with its guard's message (String Catalog
+# completeness in English and Vietnamese too, RELCHECK item 7); too small a tree fails
 # the "must really read" checks; a missing folder exits 2. Part of `make test`.
 
 set -u
@@ -94,12 +95,50 @@ with open(path, "w", encoding="utf-8") as handle:
 EOF
 expect "vietnamese folder" "$dir" 1 "VietnameseWording: $(basename "$catalog") sabotage key: Mở Folder"
 
+# String Catalog completeness (RELCHECK item 7): a key without Vietnamese, a Vietnamese value still to review, an
+# empty plural variation, an English unit marked new and a localization without units fail; a key not to translate,
+# a stale key and a key that is its own English text pass.
+sabotage_catalog() { # <name> <expected text or "ok"> <entry JSON>
+    local dir="$work/$1" catalog
+    copy_tree "$dir"
+    catalog=$(find "$dir/App" -name '*.xcstrings' | LC_ALL=C sort | head -1)
+    python3 -I -c '
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as handle:
+    data = json.load(handle)
+data["strings"]["sabotage key"] = json.loads(sys.argv[2])
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(data, handle, ensure_ascii=False)
+' "$catalog" "$3"
+    if [ "$2" = ok ]; then
+        expect "$1" "$dir" 0 "check-app-sources: ok"
+    else
+        expect "$1" "$dir" 1 "CatalogCompleteness: $(basename "$catalog") sabotage key: $2"
+    fi
+}
+sabotage_catalog catalog-no-vi "no vi" '{"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Open"}}}}'
+sabotage_catalog catalog-vi-review "vi is needs_review" \
+    '{"localizations": {"vi": {"stringUnit": {"state": "needs_review", "value": "Mở"}}}}'
+sabotage_catalog catalog-vi-empty-plural "vi is empty" '{"localizations": {"vi": {"variations": {"plural": {
+    "one": {"stringUnit": {"state": "translated", "value": "Một"}},
+    "other": {"stringUnit": {"state": "translated", "value": " "}}}}}}}'
+sabotage_catalog catalog-en-new "en is new" '{"localizations": {
+    "en": {"stringUnit": {"state": "new", "value": "Open"}},
+    "vi": {"stringUnit": {"state": "translated", "value": "Mở"}}}}'
+sabotage_catalog catalog-no-units "vi has no string unit" '{"localizations": {"vi": {}}}'
+sabotage_catalog catalog-do-not-translate ok '{"shouldTranslate": false}'
+sabotage_catalog catalog-stale ok '{"extractionState": "stale"}'
+sabotage_catalog catalog-key-is-english ok \
+    '{"localizations": {"vi": {"stringUnit": {"state": "translated", "value": "Mở"}}}}'
+
 # Too little to read: a nearly empty App/ and no catalogs.
 mkdir -p "$work/small/App" "$work/small/Packages"
 printf 'let a = 1\n' > "$work/small/App/A.swift"
 expect "few sources (cursor)" "$work/small" 1 "CursorStackGuard: the guard must really read the sources"
 expect "few sources (git)" "$work/small" 1 "GitChangesGuard: the guard must really read the sources"
 expect "no catalogs" "$work/small" 1 "VietnameseWording: the guard must really read the catalogs"
+expect "no catalogs (completeness)" "$work/small" 1 "CatalogCompleteness: the guard must really read the catalogs"
 expect "no values" "$work/small" 1 "VietnameseWording: the guard must really read Vietnamese values"
 expect "no localized functions" "$work/small" 1 "ViewLocale: the guard must really read the localized functions"
 

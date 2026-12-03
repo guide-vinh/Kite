@@ -5,6 +5,8 @@
 #     </channel>, the same version twice and a lower build refused, the dry-run marker, argument checks;
 #   - a republish: --replace swaps the item of the latest version in place (other items byte for byte), refuses a
 #     missing or older version and a build not greater than the feed's; feed-build and republish-check;
+#   - feed-latest: the item of the highest build (not the last one), its five fields; ties, no numeric build, a
+#     missing signature and a feed that is not RSS are refused;
 #   - same-repo: GitHub https, scp-style and ssh:// forms of one repo match (case, .git and a trailing slash
 #     ignored); another owner, repo or host is refused; other URLs match only verbatim.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -209,7 +211,36 @@ test_same_repo() {
     tool 2 "same-repo without a URL to compare is refused" same-repo "$https"
 }
 
+latest_feed() { # <out> <item>...: a feed with these items (each "version build url length signature")
+    local out=$1 entry v b u l g
+    shift
+    { echo '<?xml version="1.0"?>'
+      echo '<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>'
+      for entry in "$@"; do
+          read -r v b u l g <<< "$entry"
+          echo "<item><sparkle:version>$b</sparkle:version><sparkle:shortVersionString>$v</sparkle:shortVersionString><enclosure url=\"$u\" length=\"$l\" sparkle:edSignature=\"$g\"/></item>"
+      done
+      echo '</channel></rss>'; } > "$out"
+}
+
+test_feed_latest() {
+    latest_feed "$work/latest.xml" "1.2.0 12 https://example.invalid/b.zip 20 c2lnMg==" "1.1.0 11 https://example.invalid/a.zip 10 c2lnMQ=="
+    tool 0 "feed-latest reads a feed" feed-latest "$work/latest.xml"
+    check "feed-latest picks the highest build, not the last item" \
+        test "$(cat "$work/out")" = "$(printf '1.2.0\t12\thttps://example.invalid/b.zip\t20\tc2lnMg==')"
+    latest_feed "$work/tie.xml" "1.2.0 12 https://example.invalid/b.zip 20 c2ln" "1.2.1 12 https://example.invalid/c.zip 20 c2ln"
+    tool 1 "feed-latest refuses two items of the highest build" feed-latest "$work/tie.xml"
+    latest_feed "$work/nobuild.xml" "1.2.0 x https://example.invalid/b.zip 20 c2ln"
+    tool 1 "feed-latest refuses a feed without a numeric build" feed-latest "$work/nobuild.xml"
+    latest_feed "$work/nosig.xml" "1.2.0 12 https://example.invalid/b.zip 20 "
+    tool 1 "feed-latest refuses an item without a signature" feed-latest "$work/nosig.xml"
+    echo '<html>not a feed</html>' > "$work/html.xml"
+    tool 1 "feed-latest refuses a page that is not a feed" feed-latest "$work/html.xml"
+    tool 2 "feed-latest without a feed is a usage error" feed-latest
+}
+
 test_versions
+test_feed_latest
 test_appcast
 test_replace
 test_latest_tag
