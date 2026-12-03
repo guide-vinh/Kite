@@ -5,7 +5,8 @@ import SwiftUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `termtab-*`) of TERMTAB: the project window with a diff tab and a
-/// terminal moved into the editor area's strip (the terminal active, the panel keeping the other two), and Chat beside
+/// terminal (a real SwiftTerm view with invented output, `TerminalPlacementSnapshotScreen`) moved into the editor area's
+/// strip (the terminal active, the panel keeping the other two), and Chat beside
 /// an editor-area terminal (`EditorAreaTerminalsView` with the CHATVIEW sample). Two variants each: light English and
 /// dark Vietnamese (run with `-testLanguage vi` for the `String(localized:)` texts). An open `NSMenu` cannot be drawn
 /// offscreen, so the chips' context menus are not rendered (their items are in the live check).
@@ -22,7 +23,10 @@ struct TerminalTabPlacementSnapshotTests {
             options.sidebarTab = .changes
             options.status = .success(GitChangesSample.all)
             options.localeIdentifier = variant.language
-            options.sessions = SnapshotSessions.threeTabs()
+            let screen = try TerminalPlacementSnapshotScreen(theme: .kiteSky, appearance: variant.name)
+            var sessions = SnapshotSessions.threeTabs()
+            sessions[1] = screen.fakeSession(title: SnapshotSessions.threeTabTitles[1])
+            options.sessions = sessions
             let window = try #require(await BranchSnapshotWindow(options))
             let workspace = window.workspace
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
@@ -35,8 +39,10 @@ struct TerminalTabPlacementSnapshotTests {
             #expect(workspace.editorTabs.activeTab?.terminal === moved)
             #expect(workspace.terminal.panelTabs.count == 2)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
+            screen.feed()
             try await SnapshotRenderer.render(
-                window.window, name: "termtab-strip-\(variant.language)", appearance: variant.appearance, in: directory
+                window.window, name: "termtab-strip-\(variant.language)", appearance: variant.appearance, in: directory,
+                terminalViews: [screen.view]
             )
             await window.close()
         }
@@ -47,7 +53,8 @@ struct TerminalTabPlacementSnapshotTests {
         let project = try ChatSnapshotSample.makeProject()
         defer { try? FileManager.default.removeItem(at: project) } // test cleanup; failure is harmless
         for variant in Self.variants {
-            let sample = try await ChatPaneSnapshotSample(scene: .beside, project: project)
+            let screen = try TerminalPlacementSnapshotScreen(theme: .kiteSky, appearance: variant.name)
+            let sample = try await ChatPaneSnapshotSample(scene: .beside, project: project, firstView: screen.view)
             let tab = sample.terminal.tabs[0]
             sample.terminal.moveToEditorArea(id: tab.id)
             sample.terminal.editorAreaActivated(tab.id)
@@ -62,8 +69,10 @@ struct TerminalTabPlacementSnapshotTests {
             )
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             await sample.settle()
+            screen.feed()
             try await SnapshotRenderer.render(
-                window, name: "termtab-chat-\(variant.language)", appearance: variant.appearance, in: directory
+                window, name: "termtab-chat-\(variant.language)", appearance: variant.appearance, in: directory,
+                terminalViews: [screen.view]
             )
             window.close()
             sample.close()

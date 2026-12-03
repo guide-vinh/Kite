@@ -19,11 +19,16 @@ final class ChatPaneSnapshotSample {
     private let scene: ChatPaneSnapshotTests.Scene
     private let fixture = TerminalTestFixture()
 
-    init(scene: ChatPaneSnapshotTests.Scene, project: URL) async throws {
+    /// - Parameter firstView: the first tab's session view (TERMTAB's render shows terminal output); a blank one
+    ///   without it.
+    init(scene: ChatPaneSnapshotTests.Scene, project: URL, firstView: NSView? = nil) async throws {
         self.scene = scene
         items = ChatSnapshotItems(project: project)
         try items.prepare(reader)
-        let sessions = ["Lumen · claude", "zsh", "Hub · claude"].map { FakeTerminalSession(title: $0) }
+        let sessions = ["Lumen · claude", "zsh", "Hub · claude"].enumerated().map { index, title in
+            index == 0 ? firstView.map { FakeTerminalSession(title: title, view: $0) } ?? FakeTerminalSession(title: title)
+                : FakeTerminalSession(title: title)
+        }
         fixture.sessionProvider.queued = sessions
         await fixture.loader.load()
         let terminal = fixture.makeViewModel()
