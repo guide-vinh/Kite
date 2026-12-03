@@ -58,7 +58,8 @@ struct KiteApp: App {
             GitCommands(keymap: keymap, worktrees: environment.worktrees)
             ProjectRailCommands(
                 keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
-                router: environment.projectWindowRouter, coordinator: environment.coordinatorIntro
+                router: environment.projectWindowRouter, coordinator: environment.coordinatorIntro,
+                dashboard: environment.hubDashboard
             )
             SessionsBoardCommands(keymap: keymap, board: environment.sessionsBoard)
         }
@@ -74,6 +75,7 @@ struct KiteApp: App {
             .environment(\.worktreeActions, environment.worktrees)
             .environment(\.hubHandoff, environment.hubHandoff)
             .environment(\.sessionsBoard, environment.sessionsBoard)
+            .environment(\.hubDashboard, environment.hubDashboard)
             .environment(\.projectIcons, environment.projectIcons)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)

@@ -41,8 +41,10 @@ struct WorkspaceView<Banner: View>: View {
 
     var body: some View {
         ProjectRailSidebar(workspace: viewModel) {
-            splitView
-                .padding(.leading, sidebarHiddenLayout?.panelShift ?? 0)
+            HubDashboardHost(project: viewModel.project.url) { // HUBV2: the hub's window only.
+                splitView
+                    .padding(.leading, sidebarHiddenLayout?.panelShift ?? 0)
+            }
         }
         .background {
             ShellGlassBackground() // The one shell under the rail, the sidebar and the panels' gutters.

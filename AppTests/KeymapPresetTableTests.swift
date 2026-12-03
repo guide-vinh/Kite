@@ -90,6 +90,7 @@ struct KeymapPresetTableTests {
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
+            (.toggleCoordinatorDashboard, Shortcut(key: "d", modifiers: [.control, .option, .command])), // HUBV2.
             (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
             (.showSessionsBoard, Shortcut(key: "s", modifiers: [.control, .option, .command])), // G3.
             (.nextSessionNeedingYou, Shortcut(key: "n", modifiers: [.control, .option, .command])), // G3.
@@ -188,6 +189,7 @@ struct KeymapPresetTableTests {
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
+            (.toggleCoordinatorDashboard, Shortcut(key: "d", modifiers: [.control, .option, .command])), // HUBV2.
             (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
             (.showSessionsBoard, Shortcut(key: "s", modifiers: [.control, .option, .command])), // G3.
             (.nextSessionNeedingYou, Shortcut(key: "n", modifiers: [.control, .option, .command])), // G3.
