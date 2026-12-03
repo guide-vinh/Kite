@@ -95,6 +95,7 @@ struct KeymapPresetTableTests {
             (.nextSessionNeedingYou, Shortcut(key: "n", modifiers: [.control, .option, .command])), // G3.
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.resumeAISession, Shortcut(key: "t", modifiers: [.control, .option, .command])), // G4.
+            (.resumeAllAISessions, Shortcut(key: "t", modifiers: [.control, .option, .shift, .command])), // AUTORESUME.
             (.sendToCoordinator, Shortcut(key: "h", modifiers: [.control, .option, .command])), // G9.
             (.newAISessionInWorktree, Shortcut(key: "t", modifiers: [.control, .shift, .command])), // G5.
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
@@ -127,6 +128,7 @@ struct KeymapPresetTableTests {
             (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.resumeAISession, Shortcut(key: "t", modifiers: [.control, .option, .command])), // G4.
+            (.resumeAllAISessions, Shortcut(key: "t", modifiers: [.control, .option, .shift, .command])), // AUTORESUME.
             (.sendToCoordinator, Shortcut(key: "h", modifiers: [.control, .option, .command])), // G9.
             (.newAISessionInWorktree, Shortcut(key: "t", modifiers: [.control, .shift, .command])), // G5.
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),

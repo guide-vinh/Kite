@@ -36,7 +36,8 @@ struct SendToCoordinatorShortcutTests {
             .first)
         let menu = try #require(item.menu)
         #expect(menu === resume.menu)
-        #expect(menu.index(of: item) == menu.index(of: resume) + 1)
+        // Resume All AI Sessions (AUTORESUME) sits between Resume AI Session… and Send to Coordinator….
+        #expect(menu.index(of: item) == menu.index(of: resume) + 2)
     }
 
     /// No project window, so no tab: the item is disabled, and its help says why.

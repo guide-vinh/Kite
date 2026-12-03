@@ -181,9 +181,10 @@ final class AppEnvironment {
                 bundle: bundle,
                 isUnderTest: isUnderTest,
                 logger: logger
-            ), openProjects: openProjects
+            ), openProjects: openProjects, updateResumes: Self.updateRelaunchResumes(store: store, bundle: bundle)
         )
         openProjects.registry = registry
+        Self.recordUpdateResumes(on: updates, registry: registry, store: store, bundle: bundle)
         workspaces = registry
         linkRouter.lookup = registry
         terminationGuard = TerminationGuard(

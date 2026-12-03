@@ -101,6 +101,10 @@ enum ShortcutRegistry {
     /// the ⌃⌥⌘ family of the agent keys (⌃⌥⌘A, ⌃⌥⌘R, ⌃⌥⌘S, ⌃⌥⌘N). No other binding of either preset uses it and it is
     /// not reserved; a menu item, so it reaches the menu also from a terminal, which declines every key equivalent.
     static let resumeAISession = Shortcut(key: "t", modifiers: [.control, .option, .command])
+    /// ⌃⌥⇧⌘T, File > Resume All AI Sessions (AUTORESUME), the same in every preset: Resume AI Session…'s key with ⇧
+    /// for "all". No other binding of either preset uses it and it is not reserved; a menu item, so it reaches the
+    /// menu also from a terminal.
+    static let resumeAllAISessions = Shortcut(key: "t", modifiers: [.control, .option, .shift, .command])
     /// ⌃⌥⌘H, File > Send to Coordinator… (G9), the same in every preset: H for hub, in the ⌃⌥⌘ family of the agent keys
     /// (⌃⌥⌘A coordinator, ⌃⌥⌘T resume). ⌘H and ⌥⌘H (Hide, Hide Others) are reserved; ⌃⌥⌘H is not, and no other
     /// binding of either preset uses it. A menu item, so it reaches the menu also from a terminal.

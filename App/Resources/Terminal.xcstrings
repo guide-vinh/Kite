@@ -2633,6 +2633,24 @@
         }
       }
     },
+    "terminal.menu.resumeAllAISessions" : {
+      "comment" : "File menu item (AUTORESUME, ⌃⌥⇧⌘T): resumes the AI session of every terminal tab that offers Resume, tab after tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume All AI Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục tất cả phiên AI"
+          }
+        }
+      }
+    },
     "terminal.menu.newAISessionInWorktree" : {
       "comment" : "File menu item (G5, ⌃⇧⌘T): a new branch with its own worktree in the sibling folder, opened as a project with an AI tab running there.",
       "extractionState" : "manual",
