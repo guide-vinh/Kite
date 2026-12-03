@@ -49,7 +49,8 @@ struct TerminalTabPlacementRestoreTests {
         #expect(second.selectedTabID == second.tabs[1].id)
         #expect(added.map(\.names) == [["upper one", "upper two"]])
         #expect(added.map(\.entry) == [.restored(active: nil)], "no editor-area terminal was active")
-        #expect(second.tabs.allSatisfy(\.isRunning))
+        // swiftformat:disable:next preferKeyPath - a key path in `#expect` does not compile (the macro sees `rethrows`).
+        #expect(second.tabs.allSatisfy { $0.isRunning })
     }
 
     @Test func aSelectedIndexOnAnEditorAreaTabSelectsThePanelsFirstTab() async {
