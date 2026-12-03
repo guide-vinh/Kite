@@ -17,7 +17,7 @@ struct TerminalTabPlacementRestoreTests {
     }
 
     private func openPanel(
-        onAdded: (@MainActor ([TerminalTab], Bool) -> Void)? = nil
+        onAdded: (@MainActor ([TerminalTab], EditorAreaTerminalEntry) -> Void)? = nil
     ) async -> TerminalTabsViewModel {
         await fixture.loader.load()
         let viewModel = fixture.makeViewModel(memory: fixture.memory())
@@ -42,13 +42,13 @@ struct TerminalTabPlacementRestoreTests {
         #expect(stored?.selectedIndex == 1)
         first.terminateAll()
 
-        var added: [(names: [String?], activate: Bool)] = []
-        let second = await openPanel { tabs, activate in added.append((tabs.map(\.customName), activate)) }
+        var added: [(names: [String?], entry: EditorAreaTerminalEntry)] = []
+        let second = await openPanel { tabs, entry in added.append((tabs.map(\.customName), entry)) }
         #expect(second.tabs.map(\.isInEditorArea) == [true, false, true])
         #expect(second.editorAreaTabs.map(\.customName) == ["upper one", "upper two"])
         #expect(second.selectedTabID == second.tabs[1].id)
         #expect(added.map(\.names) == [["upper one", "upper two"]])
-        #expect(added.map(\.activate) == [false], "restored tabs do not take the editor area")
+        #expect(added.map(\.entry) == [.restored(active: nil)], "no editor-area terminal was active")
         #expect(second.tabs.allSatisfy { $0.isRunning })
     }
 
@@ -79,6 +79,32 @@ struct TerminalTabPlacementRestoreTests {
         #expect(viewModel.editorAreaTabs.count == 1)
     }
 
+    @Test func theEditorAreasActiveTerminalIsWrittenAndRestoredAsActive() async throws {
+        let first = await openPanel()
+        first.newTab()
+        let ids = first.tabs.map(\.id)
+        first.moveToEditorArea(id: ids[0])
+        first.moveToEditorArea(id: ids[1])
+        first.newTab() // The panel keeps a tab.
+        first.editorAreaActivated(ids[1])
+        #expect(stored?.tabs.map(\.isEditorAreaActive) == [nil, true, nil])
+        first.editorAreaActivated(nil) // A file tab became active.
+        #expect(stored?.tabs.map(\.isEditorAreaActive) == [nil, nil, nil])
+        first.editorAreaActivated(ids[1])
+        first.terminateAll()
+
+        var entries: [EditorAreaTerminalEntry] = []
+        var addedIDs: [[UUID]] = []
+        let second = await openPanel { tabs, entry in
+            entries.append(entry)
+            addedIDs.append(tabs.map(\.id))
+        }
+        let upper = second.editorAreaTabs
+        #expect(upper.count == 2)
+        #expect(addedIDs == [upper.map(\.id)])
+        #expect(entries == [.restored(active: upper[1].id)], "the second editor-area terminal was active")
+    }
+
     @Test func theKeyIsOptionalAndNeverWrittenForThePanel() throws {
         let panel = TerminalTabRecord(customName: nil, folder: nil)
         let panelJSON = try String(decoding: JSONEncoder().encode(panel), as: UTF8.self)
@@ -90,6 +116,10 @@ struct TerminalTabPlacementRestoreTests {
         let roundTrip = try JSONDecoder().decode(TerminalTabRecord.self, from: JSONEncoder().encode(upper))
         #expect(roundTrip == upper)
         #expect(roundTrip.isInEditorArea == true)
+        let active = TerminalTabRecord(customName: nil, folder: nil, isInEditorArea: true, isEditorAreaActive: true)
+        #expect(try JSONDecoder().decode(TerminalTabRecord.self, from: JSONEncoder().encode(active)) == active)
+        #expect(TerminalTabRecord(customName: nil, folder: nil, isEditorAreaActive: true).isEditorAreaActive == nil)
+        #expect(!panelJSON.contains("isEditorAreaActive"))
         #expect(TerminalTabsRecord.currentVersion == 4, "no version bump: older builds still restore the tabs")
     }
 }

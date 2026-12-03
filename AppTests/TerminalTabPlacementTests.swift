@@ -24,8 +24,8 @@ struct TerminalTabPlacementTests {
         let tab = try #require(viewModel.tabs.first)
         let session = try #require(tab.session)
         let view = try #require(tab.hostedView)
-        var added: [(ids: [UUID], activate: Bool)] = []
-        viewModel.onEditorAreaTabsAdded = { tabs, activate in added.append((tabs.map(\.id), activate)) }
+        var added: [(ids: [UUID], entry: EditorAreaTerminalEntry)] = []
+        viewModel.onEditorAreaTabsAdded = { tabs, entry in added.append((tabs.map(\.id), entry)) }
 
         #expect(viewModel.moveToEditorArea(id: tab.id) === tab)
         #expect(tab.isInEditorArea)
@@ -116,8 +116,8 @@ struct TerminalTabPlacementTests {
     @Test func newTerminalInEditorAreaOpensThereAndLeavesThePanelAlone() async throws {
         let viewModel = await panel(tabs: 1)
         let selected = viewModel.selectedTabID
-        var added: [(ids: [UUID], activate: Bool)] = []
-        viewModel.onEditorAreaTabsAdded = { tabs, activate in added.append((tabs.map(\.id), activate)) }
+        var added: [(ids: [UUID], entry: EditorAreaTerminalEntry)] = []
+        viewModel.onEditorAreaTabsAdded = { tabs, entry in added.append((tabs.map(\.id), entry)) }
 
         viewModel.newTabInEditorArea()
         let upper = try #require(viewModel.tabs.last)
@@ -125,7 +125,7 @@ struct TerminalTabPlacementTests {
         #expect(upper.isRunning)
         #expect(viewModel.selectedTabID == selected)
         #expect(added.map(\.ids) == [[upper.id]])
-        #expect(added.map(\.activate) == [true])
+        #expect(added.map(\.entry) == [.opened])
     }
 
     @Test func anEditorAreaTabIsInViewOnlyWhileActiveThereWhateverThePanelDoes() async throws {

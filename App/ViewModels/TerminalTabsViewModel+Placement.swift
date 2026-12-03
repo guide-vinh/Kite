@@ -89,6 +89,7 @@ extension TerminalTabsViewModel {
         }
         editorAreaActiveTabID = terminalID
         updateViewedTab()
+        persistTabs() // Which terminal the editor area shows comes back on relaunch (LIVE018).
     }
 
     /// Whether tab `id` may take the keyboard on its own as it is shown: not while a card is open, and, right after a

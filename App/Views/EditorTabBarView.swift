@@ -8,7 +8,8 @@ import SwiftUI
 /// their widths (`TabStripWidthFreeze`, UX1-08): a close moves the next chip into the closed one's slot, its "×" under
 /// the still pointer, and nothing re-flows until the pointer leaves. The selected chip's raised plate moves to the new
 /// tab over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The Info button (Get Info popover)
-/// sits at the trailing end while the active tab shows a text file.
+/// sits at the trailing end while the active tab shows a text file; the Chat control (`ChatToggleControl`) while it
+/// is a terminal.
 ///
 /// Empty band space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
 /// chips and a `WindowDragStrip` fills the rest of the band up to the Info button; dragging it moves the window and a
@@ -48,6 +49,11 @@ struct EditorTabBarView: View {
                 }
                 .padding(.leading, scale.length(Layout.editorTabBandLeadingInset))
                 .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+            if let chat = viewModel.chat, let terminal = tabs.activeTab?.terminal {
+                // TERMTAB (LIVE018): the active top-strip terminal's own Chat control, as the panel's strip has.
+                ChatToggleControl(chat: chat, tabID: terminal.id)
+                    .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
             if showsInfoButton {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
