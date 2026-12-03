@@ -21,6 +21,9 @@ extension WorkspaceViewModel {
             closed?(id)
             Task { await editorTabs?.removeTerminal(id) }
         }
+        terminal.editorStripIndex = { [weak editorTabs] id in
+            editorTabs?.tabs.firstIndex { $0.terminal?.id == id }
+        }
         editorTabs.onActiveTabChange = { [weak terminal] tab in
             terminal?.editorAreaActivated(tab?.terminal?.id)
         }
@@ -31,26 +34,28 @@ extension WorkspaceViewModel {
         }
     }
 
-    /// Move to Editor Area (the pill's menu, ⌃⌘T): the panel tab becomes the editor strip's active tab, with the
-    /// keyboard. A maximized terminal restores the layout first, so the editor area is on screen. Returns the task
-    /// (tests await it); `nil` when `id` is not a panel tab.
+    /// Move to Editor Area (the pill's menu, ⌃⌘T, a drop into the editor strip at `slot`, DRAGTABS): the panel tab
+    /// becomes the editor strip's active tab, with the keyboard; after the active tab, or at `slot` when given. A
+    /// maximized terminal restores the layout first, so the editor area is on screen. Returns the task (tests await
+    /// it); `nil` when `id` is not a panel tab.
     @discardableResult
-    func moveTerminalToEditorArea(_ id: UUID) -> Task<Void, Never>? {
+    func moveTerminalToEditorArea(_ id: UUID, atSlot slot: Int? = nil) -> Task<Void, Never>? {
         guard let tab = terminal.moveToEditorArea(id: id) else {
             return nil
         }
         toolWindows.restoreLayout(restoringFocus: false)
-        return Task { [editorTabs] in
-            await editorTabs.insertTerminal(tab, activate: true)
+        return Task { [editorTabs, terminal] in
+            await editorTabs.insertTerminal(tab, activate: true, atSlot: slot)
+            terminal.setEditorAreaOrder(editorTabs.terminalOrder) // The restore brings them back in strip order.
         }
     }
 
-    /// Move to Terminal Panel (the editor tab's menu, ⌃⌘T): the tab goes back to the end of the panel's strip,
-    /// selected there with the keyboard; the Terminal tool window is shown. Returns the task (tests await it); `nil`
-    /// when `id` is not in the editor area.
+    /// Move to Terminal Panel (the editor tab's menu, ⌃⌘T, a drop into the panel's strip at `slot`, DRAGTABS): the tab
+    /// goes back to the panel's strip, at its end or at `slot`, selected there with the keyboard; the Terminal tool
+    /// window is shown. Returns the task (tests await it); `nil` when `id` is not in the editor area.
     @discardableResult
-    func moveTerminalToPanel(_ id: UUID) -> Task<Void, Never>? {
-        guard terminal.moveToPanel(id: id) != nil else {
+    func moveTerminalToPanel(_ id: UUID, atSlot slot: Int? = nil) -> Task<Void, Never>? {
+        guard terminal.moveToPanel(id: id, atSlot: slot) != nil else {
             return nil
         }
         toolWindows.show(.terminal)
@@ -117,19 +122,21 @@ extension WorkspaceViewModel {
     /// remembered files, and the remembered active terminal is shown (else the first one when no tab is active), so a
     /// terminal chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
     private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
-        guard case let .restored(activeID) = entry else {
+        guard case let .restored(activeID, stripIndexes) = entry else {
             toolWindows.restoreLayout(restoringFocus: false)
-            Task { [editorTabs] in
+            Task { [editorTabs, terminal] in
                 for tab in tabs {
                     await editorTabs.insertTerminal(tab, activate: tab === tabs.last)
                 }
+                terminal.setEditorAreaOrder(editorTabs.terminalOrder)
             }
             return
         }
         Task { [editorTabs] in
             await editorTabs.restore()
-            for tab in tabs {
-                await editorTabs.insertTerminal(tab, activate: false)
+            // DRAGTABS: each back at its place among the files, in rising order, so every earlier place stays true.
+            for tab in Self.restoreOrder(tabs, stripIndexes: stripIndexes) {
+                await editorTabs.insertTerminal(tab, activate: false, atSlot: stripIndexes[tab.id])
             }
             let remembered = activeID.flatMap { id in tabs.first { $0.id == id } }
             let shown = remembered ?? (editorTabs.activeTab == nil ? tabs.first : nil)
@@ -137,5 +144,17 @@ extension WorkspaceViewModel {
                 await editorTabs.activate(stripTab.id)
             }
         }
+    }
+
+    /// The restored terminals in the order they go into the strip: those with a remembered place by rising place
+    /// (equal places, and those without one, keep their order), then those without.
+    static func restoreOrder(_ tabs: [TerminalTab], stripIndexes: [UUID: Int]) -> [TerminalTab] {
+        tabs.enumerated()
+            .sorted { lhs, rhs in
+                let left = stripIndexes[lhs.element.id] ?? Int.max
+                let right = stripIndexes[rhs.element.id] ?? Int.max
+                return left == right ? lhs.offset < rhs.offset : left < right
+            }
+            .map(\.element)
     }
 }

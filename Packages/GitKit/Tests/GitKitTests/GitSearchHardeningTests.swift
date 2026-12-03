@@ -9,7 +9,7 @@ import Testing
 /// Opening or searching a folder must never run a command the folder's own git config names: `core.fsmonitor`
 /// (hook), `core.pager`/`pager.grep` (pager), `diff.external` and a `textconv` driver (filters).
 struct GitSearchHardeningTests {
-    private static let override = ["-c", "core.fsmonitor=false"]
+    private static let override = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"]
 
     @Test func searchCommandsStartWithTheOverrideAndNeverAskForTextconv() async throws {
         let runner = FakeProcessRunner(outcomes: [
@@ -29,7 +29,7 @@ struct GitSearchHardeningTests {
         _ = try await lsFiles.entries(under: FakeGit.root, root: FakeGit.root, options: FileIndexOptions())
 
         let calls = await runner.calls
-        #expect(calls.map { Array($0.arguments.prefix(3)) } == [
+        #expect(calls.map { Array($0.arguments.prefix(5)) } == [
             Self.override + ["grep"], Self.override + ["ls-files"],
         ])
         #expect(calls.allSatisfy { !$0.arguments.contains("--textconv") })

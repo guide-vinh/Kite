@@ -106,6 +106,8 @@ struct UpdatesWiringTests {
         #expect(info[UpdateFeedConfiguration.InfoKey.publicEDKey] as? String == "")
         #expect(info[UpdateFeedConfiguration.InfoKey.fallbackFeedURL] as? String == "")
         #expect(info["SUEnableAutomaticChecks"] as? Bool == false)
+        #expect(info["SUVerifyUpdateBeforeExtraction"] as? Bool == true, "the archive is verified before extraction")
+        #expect(info["SURequireSignedFeed"] == nil, "not while the unsigned fallback feed is configured (ADR)")
         #expect(!UpdateFeedConfiguration(infoDictionary: info).isComplete)
         let environment = AppEnvironment(
             processEnvironment: [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]

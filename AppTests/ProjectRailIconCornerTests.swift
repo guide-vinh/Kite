@@ -51,8 +51,9 @@ struct ProjectRailIconCornerTests {
                     ), "\(label): no render")
                     let pixels = try #require(RenderedPixels(image), "\(label): unreadable")
                     try checkCorners(pixels, pixelScale: pixelScale, label: label)
-                    try writeEvidence(image, name: "railcorner-\(kind.rawValue)-\(background.name)-"
-                        + "\(isCurrent ? "current" : "other")-\(Int(pixelScale))x")
+                    let state = isCurrent ? "current" : "other"
+                    let name = "railcorner-\(kind.rawValue)-\(background.name)-\(state)-\(Int(pixelScale))x"
+                    try writeEvidence(image, name: name)
                 }
             }
         }
@@ -98,8 +99,10 @@ struct ProjectRailIconCornerTests {
         let right = Int((originX + side).rounded(.up)), bottom = Int((originY + side).rounded(.up))
         var worst: (excess: Double, x: Int, y: Int, pixel: [Double]) = (0, 0, 0, [])
         for (xs, ys) in [
-            (left ..< left + corner, top ..< top + corner), (right - corner ..< right, top ..< top + corner),
-            (left ..< left + corner, bottom - corner ..< bottom), (right - corner ..< right, bottom - corner ..< bottom),
+            (left ..< left + corner, top ..< top + corner),
+            (right - corner ..< right, top ..< top + corner),
+            (left ..< left + corner, bottom - corner ..< bottom),
+            (right - corner ..< right, bottom - corner ..< bottom),
         ] {
             for y in ys {
                 for x in xs {
@@ -122,10 +125,10 @@ struct ProjectRailIconCornerTests {
     /// The lightest value of each channel in the band `backdropBand` points wide just outside `avatar` (pixels):
     /// what is behind the avatar, the rail or the current tile's plate with its inner edge, before any icon pixel.
     private func lightestAround(_ avatar: CGRect, in pixels: RenderedPixels, pixelScale: CGFloat) throws -> [Double] {
-        let outer = avatar.insetBy(dx: -Self.backdropBand.upperBound * pixelScale, dy: -Self.backdropBand.upperBound
-            * pixelScale)
-        let inner = avatar.insetBy(dx: -Self.backdropBand.lowerBound * pixelScale, dy: -Self.backdropBand.lowerBound
-            * pixelScale)
+        let outerBand = Self.backdropBand.upperBound * pixelScale
+        let innerBand = Self.backdropBand.lowerBound * pixelScale
+        let outer = avatar.insetBy(dx: -outerBand, dy: -outerBand)
+        let inner = avatar.insetBy(dx: -innerBand, dy: -innerBand)
         var lightest = [0.0, 0.0, 0.0]
         for y in Int(outer.minY) ..< Int(outer.maxY) {
             for x in Int(outer.minX) ..< Int(outer.maxX)

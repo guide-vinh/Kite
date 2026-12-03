@@ -58,7 +58,7 @@ public struct CLIGitCommitService: GitCommitting {
             Self.commitSubcommand,
             arguments: Self.messageFromStandardInputArguments + (amend ? [Self.amendOption] : []),
             in: location.root, standardInput: Data(message.utf8), timeout: GitKitTiming.commitTimeout,
-            readOnly: false
+            readOnly: false, runsRepositoryHooks: true
         )
         guard result.succeeded else {
             throw .commitFailed(output: Self.output(of: result))

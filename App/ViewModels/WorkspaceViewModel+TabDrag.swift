@@ -1,0 +1,57 @@
+import Foundation
+
+/// Dragging tabs between and within the strips (DRAGTABS, ADR 2026-12-03-terminal-tabs-drag-between-strips). A drop
+/// between the strips takes the same path as ⌃⌘T (`moveTerminalToEditorArea` / `moveTerminalToPanel`), at the slot it
+/// was let go, so the session, its process, view, scrollback, title, badges and Chat go with the tab; a drop in the
+/// same strip only reorders it. A file or diff tab moves only within the editor strip. Both strips' orders are written
+/// for the restore.
+extension WorkspaceViewModel {
+    /// A drag of `item` started (a strip's `.onDrag`).
+    func beginTabDrag(_ item: TabStripDragState.Item) {
+        switch item {
+        case .panelTerminal:
+            tabDrag.begin(item, isTerminal: true)
+        case let .editorTab(id):
+            tabDrag.begin(item, isTerminal: editorTabs.tab(withID: id)?.terminal != nil)
+        }
+    }
+
+    /// Drops `item` (the tab dragged when the drop happened) into `slot` of `strip` when `payload` names it; nothing
+    /// for a foreign drop or a file or diff tab over the panel. Ends the drag. Returns the move's task (tests await it);
+    /// `nil` when nothing moves asynchronously.
+    @discardableResult
+    func dropDraggedTab(
+        _ item: TabStripDragState.Item?, on strip: TabStripDragState.Strip, atSlot slot: Int, payload: String?
+    ) -> Task<Void, Never>? {
+        tabDrag.end()
+        guard let item = TabStripDragState.dropped(item, payload: payload) else {
+            services.logger.info("Tab drag: dropped item is not the dragged tab; ignored")
+            return nil
+        }
+        return drop(item, on: strip, atSlot: slot)
+    }
+
+    /// Moves `item` into `slot` of `strip` (`dropDraggedTab`, and tests without a drag).
+    @discardableResult
+    func drop(_ item: TabStripDragState.Item, on strip: TabStripDragState.Strip, atSlot slot: Int)
+        -> Task<Void, Never>?
+    {
+        switch (item, strip) {
+        case let (.panelTerminal(id), .panel):
+            terminal.movePanelTab(id: id, toSlot: slot)
+            return nil
+        case let (.panelTerminal(id), .editor):
+            return moveTerminalToEditorArea(id, atSlot: slot)
+        case let (.editorTab(id), .editor):
+            if editorTabs.moveTab(id, toSlot: slot) {
+                terminal.setEditorAreaOrder(editorTabs.terminalOrder)
+            }
+            return nil
+        case let (.editorTab(id), .panel):
+            guard let terminalID = editorTabs.tab(withID: id)?.terminal?.id else {
+                return nil // A file or diff tab never goes into the terminal panel.
+            }
+            return moveTerminalToPanel(terminalID, atSlot: slot)
+        }
+    }
+}

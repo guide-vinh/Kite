@@ -1,6 +1,6 @@
 #!/bin/bash
 # Self-test of scripts/check-app-sources.py (ADR 2026-11-30 test-host-outside-documents): the real tree passes; a copy
-# of App/ and the Packages/ catalogs passes; each sabotaged copy fails with its guard's message (String Catalog
+# of App/, the chat transcript reader and the Packages/ catalogs passes; each sabotaged copy fails with its guard's message (String Catalog
 # completeness in English and Vietnamese too, RELCHECK item 7); too small a tree fails
 # the "must really read" checks; a missing folder exits 2. Part of `make test`.
 
@@ -15,10 +15,13 @@ failures=0
 
 fail() { echo "FAIL $1"; failures=$((failures + 1)); }
 
-# A fresh copy of App/ and of every catalog under Packages/ (outside .build/) at <dir>.
+chat_package=Packages/ProcessKit/Sources/ProcessKit/ChatTranscript
+
+# A fresh copy of App/, of the chat transcript reader and of every catalog under Packages/ (outside .build/) at <dir>.
 copy_tree() { # <dir>
-    mkdir -p "$1/Packages"
+    mkdir -p "$1/Packages" "$1/$(dirname "$chat_package")"
     cp -Rc "$root/App" "$1/App" 2> /dev/null || cp -R "$root/App" "$1/App"
+    cp -R "$root/$chat_package" "$1/$chat_package"
     (cd "$root" && find Packages -name '*.xcstrings' -not -path '*/.build/*' -print0) \
         | while IFS= read -r -d '' catalog; do
             mkdir -p "$1/$(dirname "$catalog")"
@@ -78,6 +81,29 @@ sabotage_view view-bundled 0 'let a = String(' '    localized: "k", table: "T",'
     'let b = SearchText.findInFilesRow(query: q, bundle: bundle, locale: locale)'
 sabotage_view view-exempt 0 '// process-language: an NSAlert worded by the system' \
     'let a = String(localized: "k", table: "T")'
+
+# Chat code that logs message content (HYGIENE): a prompt, an item's text or an error interpolated into a log call in
+# an App Chat source or in the transcript reader fails; counts, durations and log labels pass.
+sabotage_chat_log() { # <name> <file under the copy> <expected text or "ok"> <lines...>
+    local name="$1" file="$2" text="$3" dir="$work/$1"
+    shift 3
+    copy_tree "$dir"
+    mkdir -p "$(dirname "$dir/$file")"
+    printf '%s\n' "$@" > "$dir/$file"
+    if [ "$text" = ok ]; then
+        expect "$name" "$dir" 0 "check-app-sources: ok"
+    else
+        expect "$name" "$dir" 1 "ChatContentLog: $file:$text"
+    fi
+}
+sabotage_chat_log chat-log-prompt App/ViewModels/Chat/ZZChatSabotage.swift "2 logs prompt" 'func f() {' \
+    '    logger.debug("Chat: \(prompt, privacy: .public)")' '}'
+sabotage_chat_log chat-log-item-text App/Views/ZZChatSabotageView.swift "2 logs item.text" 'func f() {' \
+    '    services.logger.info(' '        "Chat: \(item.text)"' '    )' '}'
+sabotage_chat_log chat-log-reader "$chat_package/ZZSabotage.swift" "1 logs error" \
+    'func f() { logger.error("Chat transcript: \(error)") }'
+sabotage_chat_log chat-log-counts App/ViewModels/Chat/ZZChatSabotage.swift ok \
+    'func f() { logger.debug("Chat: \(items.count) items, \(error.logLabel, privacy: .public), \(elapsed) ms") }'
 
 # A Vietnamese value that says "Folder" in an App catalog.
 dir="$work/wording"
@@ -141,6 +167,8 @@ expect "no catalogs" "$work/small" 1 "VietnameseWording: the guard must really r
 expect "no catalogs (completeness)" "$work/small" 1 "CatalogCompleteness: the guard must really read the catalogs"
 expect "no values" "$work/small" 1 "VietnameseWording: the guard must really read Vietnamese values"
 expect "no localized functions" "$work/small" 1 "ViewLocale: the guard must really read the localized functions"
+expect "no chat sources" "$work/small" 1 "ChatContentLog: the guard must really read the Chat sources"
+expect "no chat log calls" "$work/small" 1 "ChatContentLog: the guard must really read the Chat log calls"
 
 # Catalogs under .build/ are not read.
 dir="$work/build-catalog"

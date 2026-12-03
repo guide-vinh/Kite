@@ -26,8 +26,10 @@ final class ChatPaneSnapshotSample {
         items = ChatSnapshotItems(project: project)
         try items.prepare(reader)
         let sessions = ["Lumen · claude", "zsh", "Hub · claude"].enumerated().map { index, title in
-            index == 0 ? firstView.map { FakeTerminalSession(title: title, view: $0) } ?? FakeTerminalSession(title: title)
-                : FakeTerminalSession(title: title)
+            guard index == 0, let firstView else {
+                return FakeTerminalSession(title: title)
+            }
+            return FakeTerminalSession(title: title, view: firstView)
         }
         fixture.sessionProvider.queued = sessions
         await fixture.loader.load()

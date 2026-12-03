@@ -23,6 +23,8 @@ enum InputGateError: Error, LocalizedError {
     case needsIdle(String)
     /// Background mode: the copy's command channel did not answer in time.
     case hookNoReply(Duration)
+    /// A real-pointer drag (`pointerDrag`) found the cursor somewhere it did not put it: someone took the mouse.
+    case pointerTaken(String)
 
     var errorDescription: String? {
         switch self {
@@ -37,6 +39,7 @@ enum InputGateError: Error, LocalizedError {
         case let .needsIdle(reason): reason
         case let .hookNoReply(wait): "the copy's command channel did not answer within \(wait) (a Debug build "
             + "launched with \(CopyHook.launchArgument) is needed)"
+        case let .pointerTaken(detail): "the pointer drag stopped: \(detail)"
         }
     }
 }

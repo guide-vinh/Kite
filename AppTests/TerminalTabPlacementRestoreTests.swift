@@ -26,7 +26,7 @@ struct TerminalTabPlacementRestoreTests {
         return viewModel
     }
 
-    @Test func placementIsWrittenAndComesBackInOrder() async throws {
+    @Test func placementIsWrittenAndComesBackInOrder() async {
         let first = await openPanel()
         first.newTab()
         first.newTab()
@@ -49,10 +49,11 @@ struct TerminalTabPlacementRestoreTests {
         #expect(second.selectedTabID == second.tabs[1].id)
         #expect(added.map(\.names) == [["upper one", "upper two"]])
         #expect(added.map(\.entry) == [.restored(active: nil)], "no editor-area terminal was active")
+        // swiftformat:disable:next preferKeyPath - a key path in `#expect` does not compile (the macro sees `rethrows`).
         #expect(second.tabs.allSatisfy { $0.isRunning })
     }
 
-    @Test func aSelectedIndexOnAnEditorAreaTabSelectsThePanelsFirstTab() async throws {
+    @Test func aSelectedIndexOnAnEditorAreaTabSelectsThePanelsFirstTab() async {
         let record = TerminalTabsRecord(
             project: fixture.projectRoot,
             tabs: [
@@ -66,7 +67,7 @@ struct TerminalTabPlacementRestoreTests {
         #expect(viewModel.selectedTab?.customName == "lower")
     }
 
-    @Test func onlyEditorAreaTabsRestoreToAnEmptyPanel() async throws {
+    @Test func onlyEditorAreaTabsRestoreToAnEmptyPanel() async {
         let record = TerminalTabsRecord(
             project: fixture.projectRoot,
             tabs: [TerminalTabRecord(customName: "upper", folder: nil, isInEditorArea: true)],
@@ -79,7 +80,7 @@ struct TerminalTabPlacementRestoreTests {
         #expect(viewModel.editorAreaTabs.count == 1)
     }
 
-    @Test func theEditorAreasActiveTerminalIsWrittenAndRestoredAsActive() async throws {
+    @Test func theEditorAreasActiveTerminalIsWrittenAndRestoredAsActive() async {
         let first = await openPanel()
         first.newTab()
         let ids = first.tabs.map(\.id)

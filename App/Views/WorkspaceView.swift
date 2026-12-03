@@ -124,7 +124,8 @@ struct WorkspaceView<Banner: View>: View {
             ),
             headerLeadingInset: isMaximized ? topRowInset : 0,
             imageViewer: viewModel.imageViewer,
-            chat: viewModel.chat
+            chat: viewModel.chat,
+            drag: TabStripDragHandler(workspace: viewModel)
         )
         // Where the Command History card sits (UX2-06).
         .background(WindowFrameProbe { [history = viewModel.commandHistory] in history.panelFrameProvider = $0 })

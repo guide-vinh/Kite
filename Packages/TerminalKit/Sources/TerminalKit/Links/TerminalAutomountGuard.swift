@@ -10,7 +10,7 @@ import Foundation
 /// plus the map points `auto_master` ships with (`/net` for `-hosts`, `/Network` holding `/Network/Servers` for
 /// `-fstab`), which exist only once automountd has mounted them. Symlinks are followed by reading them (never by
 /// looking up their targets), so a link into an automounted folder is caught too.
-enum TerminalAutomountGuard {
+public enum TerminalAutomountGuard {
     /// `auto_master`'s standard map points (see `man auto_master`), checked even when nothing is mounted there.
     static let standardRoots = ["/net", "/Network"]
     static let autofsType = "autofs"
@@ -21,14 +21,14 @@ enum TerminalAutomountGuard {
     static let maxSymlinkHops = 32
 
     /// The automount roots now: the standard map points plus every mounted autofs file system.
-    static func roots() -> [String] {
+    public static func roots() -> [String] {
         standardRoots + mountedAutofsRoots()
     }
 
     /// `path` with every symlink resolved, when neither it nor any link target along the way lies in one of `roots`
     /// (`nil` otherwise, or for a symlink loop). Only `readlink` touches the file system, and only for names outside
     /// `roots`. A missing component simply stays as written.
-    static func localPath(_ path: String, roots: [String]) -> String? {
+    public static func localPath(_ path: String, roots: [String]) -> String? {
         guard path.hasPrefix(separator) else { return nil }
         var pending = components(path)
         var resolved: [String] = []
@@ -61,12 +61,21 @@ enum TerminalAutomountGuard {
         return joined(resolved)
     }
 
-    /// Whether `path` is one of `roots` or below one (whole components; `/network` is not `/net`).
+    /// Whether `path` is one of `roots` or below one (whole components; `/network` is not `/net`). Compared as the
+    /// file system names them: APFS and HFS+ volumes are case- and normalization-insensitive by default, so `/NET/h`
+    /// and a decomposed spelling reach the same automount trigger (`comparable(_:)`).
     static func isInside(_ path: String, roots: [String]) -> Bool {
-        roots.contains { root in
-            let trimmed = root.hasSuffix(separator) ? String(root.dropLast()) : root
+        let path = comparable(path)
+        return roots.contains { root in
+            let folded = comparable(root)
+            let trimmed = folded.hasSuffix(separator) ? String(folded.dropLast()) : folded
             return path == trimmed || path.hasPrefix(trimmed + separator)
         }
+    }
+
+    /// `name` precomposed (NFC) and case-folded, so names the file system treats as one compare equal.
+    static func comparable(_ name: String) -> String {
+        name.precomposedStringWithCanonicalMapping.folding(options: .caseInsensitive, locale: nil)
     }
 
     private static func components(_ path: String) -> [String] {

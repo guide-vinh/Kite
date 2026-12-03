@@ -20,7 +20,7 @@ final class InputGate {
     private(set) var pid: pid_t
     let identity: CopyIdentity
     private let frontmost: FrontmostAppReader
-    private let console: Console
+    let console: Console
     private(set) var focusGuard: FocusGuard
     /// Focus-safe mode: a copy that is not frontmost refuses the event with `.needsFocus` (no loss counted).
     let mode: RunMode
@@ -29,7 +29,7 @@ final class InputGate {
     private(set) var focusRefusals = 0
     /// Background mode: told about every step, so a copy that comes to the front right after one is caught.
     var stealWatch: FocusStealWatch?
-    private lazy var hook = CopyHookClient(bundleID: identity.bundleID)
+    lazy var hook = CopyHookClient(bundleID: identity.bundleID)
 
     init(pid: pid_t, identity: CopyIdentity, console: Console, mode: RunMode = .classic) {
         self.mode = mode
@@ -213,7 +213,7 @@ final class InputGate {
         event.postToPid(pid)
     }
 
-    private func checkFocus() throws {
+    func checkFocus() throws {
         guard SessionReader.current().isUsable else {
             console.line("input refused: \(SessionLockState.lockedReason)")
             throw InputGateError.screenLocked
@@ -240,41 +240,16 @@ final class InputGate {
         }
     }
 
-    // MARK: Background mode (LIVEFREE)
-
-    /// In background mode: refuses a step without a route (`.needsIdle`) and notes the step for `stealWatch`.
-    private func checkBackground(_ step: BackgroundInput.Step, name: String) throws {
-        guard mode == .background else { return }
-        if let reason = BackgroundInput.needsIdleReason(step) {
-            console.line("input refused: \(reason)")
-            throw InputGateError.needsIdle(reason)
-        }
-        stealWatch?.noteStep(name)
+    /// The real-pointer drag's events (`InputGate+PointerDrag`), kept here with every other input API call.
+    func postPointer(_ type: CGEventType, at point: CGPoint) throws {
+        guard let event = CGEvent(
+            mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
+        ) else { throw InputGateError.eventCreationFailed("pointer drag") }
+        event.post(tap: .cghidEventTap)
     }
 
-    private func sendThroughHook(_ stroke: KeyStroke) async throws {
-        try checkFocus()
-        let id = UUID().uuidString
-        guard let command = CopyHook.keyCommand(stroke, id: id, pid: pid) else {
-            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): no characters known for \(stroke)")
-        }
-        try checkBackground(.key, name: "key \(stroke)")
-        try await requireDone(hook.send(command, id: id), what: "\(stroke)")
-    }
-
-    private func typeThroughHook(_ text: String) async throws {
-        try checkFocus()
-        let id = UUID().uuidString
-        try checkBackground(.text, name: "typing")
-        try await requireDone(hook.send(CopyHook.textCommand(text, id: id, pid: pid), id: id), what: "typing")
-    }
-
-    /// A command the copy did not do has no background route: with the copy active the real key would have been used.
-    private func requireDone(_ reply: HookReply, what: String) throws {
-        console.line("hook \(what): \(reply.detail)")
-        guard reply.isDone else {
-            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): \(what): \(reply.detail)")
-        }
+    func warpCursor(_ point: CGPoint) {
+        CGWarpMouseCursorPosition(point)
     }
 
     private func requireCopy(_ element: AXElement) throws {

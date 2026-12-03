@@ -21,17 +21,20 @@ enum ExpectedGitCall {
         )
     }
 
-    /// A git call in the repository root. `arguments` start with the subcommand.
+    /// A git call in the repository root. `arguments` start with the subcommand. `runsHooks`: a command the user
+    /// starts, which keeps the repository's hooks (no `core.hooksPath` override).
     static func call(
         _ arguments: [String],
         timeout: Duration,
         write: Bool = false,
         literal: Bool = false,
+        runsHooks: Bool = false,
         standardInput: Data? = nil
     ) -> FakeProcessRunner.Call {
-        FakeProcessRunner.Call(
+        let options = runsHooks ? GitCommandRunner.fsmonitorOptions : GitCommandRunner.globalOptions
+        return FakeProcessRunner.Call(
             executable: FakeGit.executable,
-            arguments: GitCommandRunner.globalOptions + (literal ? ["--literal-pathspecs"] : []) + arguments,
+            arguments: options + (literal ? ["--literal-pathspecs"] : []) + arguments,
             environment: write ? writeEnvironment : readEnvironment,
             currentDirectory: rootDirectory, standardInput: standardInput, timeout: timeout
         )

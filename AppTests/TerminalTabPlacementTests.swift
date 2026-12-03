@@ -88,7 +88,7 @@ struct TerminalTabPlacementTests {
         #expect(viewModel.selectedTabID == selected)
     }
 
-    @Test func closingAnEditorAreaTabKeepsThePanelSelection() async throws {
+    @Test func closingAnEditorAreaTabKeepsThePanelSelection() async {
         let viewModel = await panel(tabs: 3)
         let ids = viewModel.tabs.map(\.id)
         viewModel.moveToEditorArea(id: ids[0])

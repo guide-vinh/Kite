@@ -14,6 +14,9 @@ import SwiftUI
 /// Empty band space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
 /// chips and a `WindowDragStrip` fills the rest of the band up to the Info button; dragging it moves the window and a
 /// double-click runs the system's title-bar double-click action (zoom by default). Chips keep their own clicks.
+///
+/// Chips drag (DRAGTABS, `TabStripChipDrag`): any tab reorders within the strip, a terminal chip drops into the
+/// terminal panel's strip, and a terminal pill from the panel drops in here; the insertion line shows the slot.
 struct EditorTabBarView: View {
     let viewModel: WorkspaceViewModel
     /// The band's height (`Layout.editorTabBandHeight`).
@@ -33,6 +36,11 @@ struct EditorTabBarView: View {
 
     private var tabs: EditorTabsViewModel {
         viewModel.editorTabs
+    }
+
+    /// Tab drags (DRAGTABS): any chip reorders in the strip, a terminal pill from the panel drops in.
+    private var dragHandler: TabStripDragHandler {
+        TabStripDragHandler(workspace: viewModel)
     }
 
     var body: some View {
@@ -60,6 +68,12 @@ struct EditorTabBarView: View {
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
         }
+        .tabStripDropZone(
+            .editor, handler: dragHandler, order: tabs.tabs.map(\.id),
+            spacing: scale.length(Layout.editorTabChipSpacing),
+            leadingX: leadingInset + scale.length(Layout.editorTabBandLeadingInset),
+            lineHeight: scale.length(Layout.editorTabChipHeight)
+        )
         .frame(height: height)
         .background(alignment: .bottom) {
             palette.separator.frame(height: Layout.hairlineWidth)
@@ -128,6 +142,10 @@ struct EditorTabBarView: View {
             ForEach(Array(tabs.tabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 button(for: tab)
+                    .tabStripChip(
+                        .editor, id: tab.id, item: .editorTab(tab.id), handler: dragHandler,
+                        isEnabled: tab.terminal.map { viewModel.terminal.renamingTabID != $0.id } ?? true
+                    )
                     .chipWidth(minimum: kept ?? minimum, maximum: kept ?? maxWidth) // One modifier: state is kept.
                     .onGeometryChange(for: CGFloat.self) { proxy in
                         proxy.size.width

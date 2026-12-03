@@ -7,12 +7,13 @@ import Testing
 /// Expanding / collapsing the rail in a live (hosted) project window (brief 28b fix rounds 1 and 2).
 ///
 /// F3: the rail is its own shell column before the split view (`ProjectRailSidebar`), so the split view's sidebar
-/// column keeps its stored width in both modes, the stored width is unchanged, and a divider move afterwards is stored.
+/// column keeps its stored width in both modes (where the window has the room for it and the terminal's width, UX2-01),
+/// the stored width is unchanged, and a divider move afterwards is stored.
 /// F1: expanding in a window at the minimum size widens the window to the expanded minimum, and the rail, the sidebar
 /// and the main area all keep their minimums.
 @MainActor
 struct ProjectRailToggleLayoutTests {
-    private static let tolerance: CGFloat = 1
+    private nonisolated static let tolerance: CGFloat = 1
 
     /// The window's vertical split view (sidebar | main area; the rail column is before it).
     private func columnSplit(in window: NSWindow) -> NSSplitView? {
@@ -42,35 +43,80 @@ struct ProjectRailToggleLayoutTests {
         }
     }
 
-    @Test func toggleKeepsTheStoredSidebarWidth() async throws {
+    /// Waits until the rail toggle has settled (RMSIDEBAR): the split view spans the window after `railColumn` and the
+    /// sidebar is the stored width as `SidebarWidthRule` lays it out there, both held for `settleTime`. The animated
+    /// toggle passes through the final widths only in passing, so a single match could be mid-animation.
+    private func waitForSettledColumn(
+        stored: Double, railColumn: Double, in window: NSWindow
+    ) async -> Bool {
+        var settledSince: ContinuousClock.Instant?
+        return await Poll.until {
+            guard let expected = settledColumnWidth(stored: stored, railColumn: railColumn, in: window) else {
+                settledSince = nil
+                return false
+            }
+            let now = ContinuousClock.now
+            let since = settledSince ?? now
+            settledSince = since
+            return abs((sidebarColumnWidth(in: window) ?? 0) - expected) <= Self.tolerance
+                && now - since >= Self.settleTime
+        }
+    }
+
+    /// The sidebar column width `stored` lays out at, once the split view spans the window after `railColumn`; nil
+    /// while it does not.
+    private func settledColumnWidth(stored: Double, railColumn: Double, in window: NSWindow) -> CGFloat? {
+        guard let split = columnSplit(in: window),
+              abs(split.bounds.width - (window.contentLayoutRect.width - CGFloat(railColumn))) <= Self.tolerance
+        else {
+            return nil
+        }
+        let rule = SidebarWidthRule(
+            minimum: CGFloat(Layout.sidebarMinWidth),
+            maximum: CGFloat(Layout.sidebarMaxWidth),
+            mainPreferred: CGFloat(Layout.mainAreaTerminalWidth)
+        )
+        return rule.width(stored: CGFloat(stored), available: split.bounds.width - split.dividerThickness)
+    }
+
+    /// How long a toggle's final layout must hold before it counts as settled.
+    private static let settleTime: Duration = .milliseconds(150)
+    /// The app's default window width: with the rail expanded the sidebar gives way to keep the terminal's width.
+    nonisolated static let standardWidth = Layout.windowDefaultWidth
+    /// A window with room for the expanded rail, the stored sidebar width and the terminal's width.
+    nonisolated static let roomyWidth = Layout.projectRailExpandedWidth.base
+        + CGFloat(Layout.sidebarDefaultWidth + Layout.mainAreaTerminalWidth) + dividerMove + tolerance
+
+    /// Expanding and collapsing the rail never changes the stored width, and lays the sidebar out at it (given way
+    /// to the terminal's width only where the window lacks the room, UX2-01), whether the toggle is animated or
+    /// instant (Reduce Motion, injected so the machine's setting does not matter, CLAUDE.md §8; RMSIDEBAR).
+    @Test(arguments: [false, true], [
+        ProjectRailToggleLayoutTests.standardWidth, ProjectRailToggleLayoutTests.roomyWidth,
+    ])
+    func toggleKeepsTheStoredSidebarWidth(reduceMotion: Bool, windowWidth: CGFloat) async throws {
         let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
         let workspace = try #require(await project.open())
         let rail = ProjectRailFixture()
-        let content = ProjectWindowContent(viewModel: workspace).environment(\.projectRail, rail.rail)
-        let window = SnapshotRenderer.window(with: content, appearance: .aqua)
-        let sidebar = CGFloat(Layout.sidebarDefaultWidth)
-        let collapsedColumn = sidebar
-        #expect(
-            await waitForColumn(collapsedColumn, in: window),
-            "collapsed: \(String(describing: sidebarColumnWidth(in: window)))"
-        )
-        rail.rail.setExpanded(true)
-        let expandedColumn = sidebar
-        #expect(
-            await waitForColumn(expandedColumn, in: window),
-            "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
-        )
-        await workspace.layout.flushPendingSave()
-        #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
-        #expect(project.fixture.store.value(for: AppSettings.sidebarWidth) == Layout.sidebarDefaultWidth)
-        rail.rail.setExpanded(false)
-        #expect(
-            await waitForColumn(collapsedColumn, in: window),
-            "collapsed again: \(String(describing: sidebarColumnWidth(in: window)))"
-        )
-        await workspace.layout.flushPendingSave()
-        #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
-        #expect(project.fixture.store.value(for: AppSettings.sidebarWidth) == Layout.sidebarDefaultWidth)
+        let content = ProjectWindowContent(viewModel: workspace)
+            .environment(\.projectRail, rail.rail)
+            .environment(\._accessibilityReduceMotion, reduceMotion)
+        let size = NSSize(width: windowWidth, height: SnapshotRenderer.windowSize.height)
+        let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: size)
+        let stored = Layout.sidebarDefaultWidth
+        for expanded in [false, true, false] {
+            rail.rail.setExpanded(expanded)
+            let railColumn = rail.rail.columnWidth(at: .medium)
+            #expect(
+                await waitForSettledColumn(stored: stored, railColumn: railColumn, in: window),
+                "expanded \(expanded): \(String(describing: sidebarColumnWidth(in: window)))"
+            )
+            if windowWidth == Self.roomyWidth || !expanded {
+                #expect(abs((sidebarColumnWidth(in: window) ?? 0) - CGFloat(stored)) <= Self.tolerance)
+            }
+            await workspace.layout.flushPendingSave()
+            #expect(abs(workspace.layout.sidebarWidth - stored) <= Self.tolerance)
+            #expect(project.fixture.store.value(for: AppSettings.sidebarWidth) == stored)
+        }
         #expect(await dividerMovesAreStored(in: window, workspace: workspace))
         rail.stop()
         await project.close()
@@ -93,7 +139,7 @@ struct ProjectRailToggleLayoutTests {
     }
 
     /// How far `dividerMovesAreStored` moves the divider.
-    private static let dividerMove: CGFloat = 20
+    private nonisolated static let dividerMove: CGFloat = 20
 
     /// A window at the collapsed minimum whose hosting controller reports the content's minimum size to the window
     /// (as the app's project windows do), unlike `HostingWindowFactory`'s fixed-size windows.

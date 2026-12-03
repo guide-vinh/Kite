@@ -23,9 +23,12 @@ final class TerminalPlacementSnapshotScreen {
 
     private static let logger = Logger(subsystem: "kite.tests", category: "TerminalPlacementSnapshotScreen")
     private let session: SwiftTermSession
+    private let text: String
     let view: KiteTerminalView
 
-    init(theme: ThemeID, appearance: NSAppearance.Name) throws {
+    /// - Parameter text: the output `feed()` shows (the README's Chat render feeds an agent transcript).
+    init(theme: ThemeID, appearance: NSAppearance.Name, text: String = TerminalPlacementSnapshotScreen.text) throws {
+        self.text = text
         let folder = URL(filePath: "/work/lumen", directoryHint: .isDirectory)
         let configuration = try TerminalConfiguration(
             workingDirectory: folder,
@@ -36,7 +39,11 @@ final class TerminalPlacementSnapshotScreen {
             theme: KiteTheme.terminalTheme(for: theme, appearance: #require(NSAppearance(named: appearance))),
             projectRoot: folder
         )
-        session = SwiftTermSession(configuration: configuration, logger: Self.logger, locale: Locale(identifier: "en_US"))
+        session = SwiftTermSession(
+            configuration: configuration,
+            logger: Self.logger,
+            locale: Locale(identifier: "en_US")
+        )
         view = session.terminalView
     }
 
@@ -47,6 +54,6 @@ final class TerminalPlacementSnapshotScreen {
 
     /// Shows the output (once the view has its size in the window).
     func feed() {
-        view.feed(text: Self.text)
+        view.feed(text: text)
     }
 }

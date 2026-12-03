@@ -5,8 +5,8 @@ import SwiftUI
 /// environment for `projectURL`). Always the whole rounded square: badges sit over its corners with their own ring
 /// (`ProjectRailBadgesView`, ADR 2026-12-02 rail-badges-without-cut-outs), never cut into it. The icon fills the same
 /// rounded square, clipped to it (an icon with transparency sits inset on a neutral plate and shows the plate, never
-/// the glass), so the avatar keeps its size and shape and nothing moves when the icon arrives after the initials. Decorative for accessibility: the
-/// tile or popover around it carries the name.
+/// the glass), so the avatar keeps its size and shape and nothing moves when the icon arrives after the initials.
+/// Decorative for accessibility: the tile or popover around it carries the name.
 struct ProjectRailAvatarView: View {
     let initials: String
     let avatar: ProjectAvatarColor

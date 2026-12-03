@@ -16,7 +16,8 @@ struct TermsDialogPixelTests {
     private static let saturation = 0.3
     /// The share of a button's pixels that must be tinted for an accent fill (its title and rounded corners aside).
     private static let filledShare = 0.4
-    /// The most a plain button may have: its title takes the app's tint (the accent), its fill does not (measured: 15%).
+    /// The most a plain button may have: its title takes the app's tint (the accent), its fill does not
+    /// (measured: 15%).
     private static let plainShare = 0.25
     /// Points left out at each button's edge: a keyboard focus ring may sit there.
     private static let edgeInset: CGFloat = 4
@@ -24,7 +25,10 @@ struct TermsDialogPixelTests {
 
     private func tintedShare(of button: NSObject, in window: NSWindow) throws -> Double {
         let content = try #require(window.contentView)
-        let frame = content.convert(window.convertFromScreen(AccessibilityNodeInfo(node: button).screenFrame), from: nil)
+        let frame = content.convert(
+            window.convertFromScreen(AccessibilityNodeInfo(node: button).screenFrame),
+            from: nil
+        )
         let top = (content.isFlipped ? frame : NSRect(
             x: frame.minX, y: content.bounds.height - frame.maxY, width: frame.width, height: frame.height
         )).insetBy(dx: Self.edgeInset, dy: Self.edgeInset)

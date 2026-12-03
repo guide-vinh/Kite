@@ -20,7 +20,7 @@ struct GitCommitInvocationTests {
             Expected.probe,
             Expected.call(["diff", "--cached", "--quiet"], timeout: GitKitTiming.diffTimeout),
             Expected.call(
-                ["commit", "-F", "-"], timeout: GitKitTiming.commitTimeout, write: true,
+                ["commit", "-F", "-"], timeout: GitKitTiming.commitTimeout, write: true, runsHooks: true,
                 standardInput: Data(message.utf8)
             ),
             Expected.verify("HEAD"),
@@ -38,7 +38,7 @@ struct GitCommitInvocationTests {
         _ = try await FakeGit.commitService(runner).commit(message: "m", amend: true, in: FakeGit.root)
 
         let calls = await runner.calls
-        #expect(calls.map(\.arguments).map { Array($0.dropFirst(GitCommandRunner.globalOptions.count)) } == [
+        #expect(calls.map(\.arguments).map { Array($0.drop { $0.hasPrefix("-c") || $0.hasPrefix("core.") }) } == [
             Expected.probeArguments, ["rev-parse", "--verify", "--quiet", "HEAD"], ["commit", "-F", "-", "--amend"],
             ["rev-parse", "--verify", "--quiet", "HEAD"],
         ])
