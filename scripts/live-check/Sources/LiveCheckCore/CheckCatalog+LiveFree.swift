@@ -20,5 +20,17 @@ extension CheckCatalog {
         """, manualParts: [
             "the rail's look in the PNG (corners, badges, spacing): judged by a person or a render review",
         ]),
+        CheckDefinition(id: "HUB.dash", title: "Coordinator dashboard: rows, Answer in Coordinator, hide", expected: """
+        The fixture hub (projects.md and ledger.md listing alder, birch and cedar, each with docs/slp/STATUS.md) is \
+        the copy's coordinator folder, its dashboard starts hidden and its one restored tab is tagged as the \
+        coordinator's; in that tab the claude stub is put first on PATH and `command -v claude` must name the stub. \
+        ⌃⌥⌘D (command channel) shows the dashboard: "Waiting for you" with alder's decision card and one Answer in \
+        Coordinator, "Supervisors", every project named. Answer in Coordinator (AXPress), with Claude Code not running \
+        there, starts the coordinator (its line runs the stub) and types the draft once it runs: the stub's echo \
+        shows "About alder's decision" and the question, and no Return. The stub quits by its cue; ⌃⌥⌘D hides the \
+        dashboard.
+        """, manualParts: [
+            "the panel's look in the PNGs (card, chips, spacing): judged by a person or a render review",
+        ]),
     ]
 }

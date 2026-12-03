@@ -47,7 +47,7 @@ struct LiveCheckHookTests {
         for preset in KeymapPreset.allCases {
             let keymap = ShortcutRegistry.keymap(for: preset)
             let actions = LiveCheckKeyActions(keymap: { keymap }, workspaces: { [] })
-            for action in [ShortcutAction.moveTerminalTab, .scrollbackTop, .newTerminalTab] {
+            for action in [ShortcutAction.moveTerminalTab, .scrollbackTop, .newTerminalTab, .toggleCoordinatorDashboard] {
                 guard let shortcut = keymap.shortcut(for: action) else { continue }
                 #expect(
                     actions.action(key: String(shortcut.key), flags: shortcut.modifierFlags) == action,

@@ -96,6 +96,8 @@ final class AppEnvironment {
     let repositoryTrust: RepositoryTrustViewModel
     /// Send to Coordinator… (G9, `+HubHandoff`).
     let hubHandoff: HubHandoffViewModel
+    /// The Coordinator dashboard beside the hub window's terminal (HUBV2, `+HubDashboard`).
+    let hubDashboard: HubDashboardViewModel
     /// The projects' own app icons in every avatar (`+ProjectIcons`).
     let projectIcons: ProjectIconStore
     /// The Terms & Conditions asked at launch and shown from the Kite menu (TERMS, `+Terms`).
@@ -245,6 +247,11 @@ final class AppEnvironment {
         projectRail = rail
         let board = Self.sessionsBoard(registry: registry, windows: windows, switcher: switcher, rail: rail)
         sessionsBoard = board
+        hubDashboard = Self.hubDashboard(.init(
+            store: store, registry: registry, windows: windows, switcher: switcher, picker: picker,
+            router: projectWindowRouter, board: board, handoff: hubHandoff, launcher: self.coordinator,
+            generalSettings: generalSettings, watcher: services.watcher, logger: logger
+        ))
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
             factsReader: agentSessions.facts,
@@ -255,7 +262,9 @@ final class AppEnvironment {
         )
         self.projectSwitcher = projectSwitcher
         #if DEBUG
-        liveCheckHook = Self.liveCheckHook(bundle: bundle, keymap: keymapSettings, registry: registry, logger: logger)
+        liveCheckHook = Self.liveCheckHook(
+            bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, logger: logger
+        )
         #endif
         coordinator.didCloseProject = { url in
             switcher.unregister(url)

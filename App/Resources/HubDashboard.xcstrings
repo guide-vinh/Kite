@@ -1,0 +1,744 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "hubDashboard.action.answer" : {
+      "comment" : "Coordinator dashboard (HUBV2): types a draft about the decision at the Coordinator's prompt, never sends it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer in Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời qua agent tổng"
+          }
+        }
+      }
+    },
+    "hubDashboard.action.jump" : {
+      "comment" : "Coordinator dashboard (HUBV2): brings the Supervisor's terminal tab forward.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tới phiên"
+          }
+        }
+      }
+    },
+    "hubDashboard.action.open" : {
+      "comment" : "Coordinator dashboard (HUBV2): the project's window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở project"
+          }
+        }
+      }
+    },
+    "hubDashboard.action.send" : {
+      "comment" : "Coordinator dashboard (HUBV2): the existing Send to Coordinator… sheet for the Supervisor's tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Coordinator…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi cho agent tổng…"
+          }
+        }
+      }
+    },
+    "hubDashboard.action.start" : {
+      "comment" : "Coordinator dashboard (HUBV2): New AI Session in the project (opened first when it is not).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Supervisor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Supervisor"
+          }
+        }
+      }
+    },
+    "hubDashboard.answerDraft" : {
+      "comment" : "Coordinator dashboard (HUBV2): the draft typed at the Coordinator's prompt (never sent). %1$@: project, %2$@: the decision as written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@'s decision “%2$@”: "
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Về quyết định của %1$@ “%2$@”: "
+          }
+        }
+      }
+    },
+    "hubDashboard.empty" : {
+      "comment" : "Coordinator dashboard (HUBV2): empty state.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No projects in projects.md yet. Ask the Coordinator to add one."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "projects.md chưa có project nào. Nhờ agent tổng thêm."
+          }
+        }
+      }
+    },
+    "hubDashboard.error.notRunning" : {
+      "comment" : "Coordinator dashboard (HUBV2): banner when Answer in Coordinator started the Coordinator but Claude Code did not become ready there in time, so its draft was not typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code did not start in the Coordinator's tab in time, so nothing was typed. Try again once it runs."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code chưa chạy kịp trong tab agent tổng nên chưa gõ gì. Thử lại khi nó đã chạy."
+          }
+        }
+      }
+    },
+    "hubDashboard.footer.ago" : {
+      "comment" : "Coordinator dashboard (HUBV2): footer. %@: a short age (\"3 min\", \"2 h\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "read %@ ago"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đọc %@ trước"
+          }
+        }
+      }
+    },
+    "hubDashboard.footer.justNow" : {
+      "comment" : "Coordinator dashboard (HUBV2): footer: the files were read under a minute ago.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "read just now"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vừa đọc"
+          }
+        }
+      }
+    },
+    "hubDashboard.footer.notWatching" : {
+      "comment" : "Coordinator dashboard (HUBV2): footer: a folder could not be watched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes are not followed. Use Refresh."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không theo dõi thay đổi được. Bấm Làm mới."
+          }
+        }
+      }
+    },
+    "hubDashboard.footer.reading" : {
+      "comment" : "Coordinator dashboard (HUBV2): footer: the files are being read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reading…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đang đọc…"
+          }
+        }
+      }
+    },
+    "hubDashboard.hide" : {
+      "comment" : "Coordinator dashboard (HUBV2): header button: hides the panel (Window > Coordinator Dashboard shows it).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn"
+          }
+        }
+      }
+    },
+    "hubDashboard.problem.folderMissing" : {
+      "comment" : "Coordinator dashboard (HUBV2): one-line reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project's path does not exist"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn của project không tồn tại"
+          }
+        }
+      }
+    },
+    "hubDashboard.problem.missing" : {
+      "comment" : "Coordinator dashboard (HUBV2): one-line reason. %@: a file name (STATUS.md, projects.md, ledger.md).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is missing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu %@"
+          }
+        }
+      }
+    },
+    "hubDashboard.problem.noPath" : {
+      "comment" : "Coordinator dashboard (HUBV2): one-line reason: the project's path cell is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No path in projects.md"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "projects.md chưa có đường dẫn"
+          }
+        }
+      }
+    },
+    "hubDashboard.problem.tooLarge" : {
+      "comment" : "Coordinator dashboard (HUBV2): one-line reason. %@: a file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is too large to read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ quá lớn, không đọc"
+          }
+        }
+      }
+    },
+    "hubDashboard.problem.unreadable" : {
+      "comment" : "Coordinator dashboard (HUBV2): one-line reason. %@: a file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ could not be read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được %@"
+          }
+        }
+      }
+    },
+    "hubDashboard.refresh" : {
+      "comment" : "Coordinator dashboard (HUBV2): footer button: reads the files again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm mới"
+          }
+        }
+      }
+    },
+    "hubDashboard.resize" : {
+      "comment" : "Coordinator dashboard (HUBV2): accessibility label of the panel's resize edge.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard width"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Độ rộng bảng điều phối"
+          }
+        }
+      }
+    },
+    "hubDashboard.row.direct" : {
+      "comment" : "Coordinator dashboard (HUBV2): STATUS.md says the user works with this Supervisor directly.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're working here directly"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đang làm trực tiếp ở đây"
+          }
+        }
+      }
+    },
+    "hubDashboard.section.decisions" : {
+      "comment" : "Coordinator dashboard (HUBV2): section of the decisions waiting for the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chờ bạn quyết"
+          }
+        }
+      }
+    },
+    "hubDashboard.section.other" : {
+      "comment" : "Coordinator dashboard (HUBV2): section of file lines that were not understood, shown as text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other lines"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng khác"
+          }
+        }
+      }
+    },
+    "hubDashboard.section.supervisors" : {
+      "comment" : "Coordinator dashboard (HUBV2): section of the project Supervisors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supervisors"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supervisor các project"
+          }
+        }
+      }
+    },
+    "hubDashboard.showOver" : {
+      "comment" : "Coordinator dashboard (HUBV2): the narrow window's strip button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the dashboard over the terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện bảng điều phối đè lên terminal"
+          }
+        }
+      }
+    },
+    "hubDashboard.state.blocked" : {
+      "comment" : "Coordinator dashboard (HUBV2): state chip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bị chặn"
+          }
+        }
+      }
+    },
+    "hubDashboard.state.idle" : {
+      "comment" : "Coordinator dashboard (HUBV2): state chip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nghỉ"
+          }
+        }
+      }
+    },
+    "hubDashboard.state.needsYou" : {
+      "comment" : "Coordinator dashboard (HUBV2): state chip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ bạn"
+          }
+        }
+      }
+    },
+    "hubDashboard.state.notOpen" : {
+      "comment" : "Coordinator dashboard (HUBV2): state chip: no session runs the Supervisor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa mở"
+          }
+        }
+      }
+    },
+    "hubDashboard.state.working" : {
+      "comment" : "Coordinator dashboard (HUBV2): state chip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xử lý"
+          }
+        }
+      }
+    },
+    "hubDashboard.summary.blocked" : {
+      "comment" : "Coordinator dashboard (HUBV2): summary line part. %lld: blocked Supervisors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld blocked"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld blocked"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bị chặn"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hubDashboard.summary.idle" : {
+      "comment" : "Coordinator dashboard (HUBV2): summary line part. %lld: idle Supervisors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld idle"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld idle"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld đang nghỉ"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hubDashboard.summary.needsYou" : {
+      "comment" : "Coordinator dashboard (HUBV2): summary line part. %lld: Supervisors waiting for the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld needs you"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld need you"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chờ bạn"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hubDashboard.summary.notOpen" : {
+      "comment" : "Coordinator dashboard (HUBV2): summary line part. %lld: Supervisors without a session.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld not open"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld not open"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chưa mở"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hubDashboard.summary.working" : {
+      "comment" : "Coordinator dashboard (HUBV2): summary line part. %lld: Supervisors working.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld working"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld working"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld đang xử lý"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hubDashboard.title" : {
+      "comment" : "Coordinator dashboard (HUBV2): the panel's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bảng điều phối"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

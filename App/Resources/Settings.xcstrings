@@ -3655,6 +3655,24 @@
         }
       }
     },
+    "settings.keymap.action.toggleCoordinatorDashboard" : {
+      "comment" : "Settings → Keymap and the Window menu: shows or hides the Coordinator dashboard beside the hub window's terminal (HUBV2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator Dashboard"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bảng điều phối"
+          }
+        }
+      }
+    },
     "settings.keymap.action.reviewSessionChanges" : {
       "comment" : "Keymap action name: Git > Review Session Changes (G2).",
       "localizations" : {

@@ -190,6 +190,10 @@ enum ShortcutRegistry {
     /// uses it, it is not reserved, and macOS has no default shortcut on it. A menu item: the terminal declines every
     /// key equivalent, so it reaches the menu also from a terminal (`CoordinatorShortcutTests`).
     static let openCoordinator = Shortcut(key: "a", modifiers: [.control, .option, .command])
+    /// ⌃⌥⌘D, Window > Coordinator Dashboard (HUBV2), the same in every preset: D for dashboard, beside the coordinator's
+    /// ⌃⌥⌘A. No other binding of either preset uses it (⌘D is Duplicate Line), it is not reserved and macOS has no
+    /// default shortcut on it; a menu item, so it reaches the menu also from a terminal, which declines key equivalents.
+    static let toggleCoordinatorDashboard = Shortcut(key: "d", modifiers: [.control, .option, .command])
     /// ⌃⌥⌘R, Git > Review Session Changes (G2, FR-GIT-25), the same in every preset: R for review, next to the
     /// coordinator's ⌃⌥⌘A. No other binding of either preset uses it and it is not reserved; a menu item, so it reaches
     /// the menu also from a terminal, which declines every key equivalent.

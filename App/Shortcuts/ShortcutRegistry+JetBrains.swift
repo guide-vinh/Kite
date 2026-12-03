@@ -99,6 +99,8 @@ extension ShortcutRegistry {
         case .reviewSessionChanges: reviewSessionChanges
         // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
         case .openCoordinator: openCoordinator
+        // ⌃⌥⌘D, Window > Coordinator Dashboard (`ProjectRailCommands`, HUBV2), the same in both presets.
+        case .toggleCoordinatorDashboard: toggleCoordinatorDashboard
         // ⌃⌥⌘S / ⌃⌥⌘N, Window > AI Sessions / Next Session That Needs You (G3), the same in both presets.
         case .showSessionsBoard: showSessionsBoard
         case .nextSessionNeedingYou: nextSessionNeedingYou

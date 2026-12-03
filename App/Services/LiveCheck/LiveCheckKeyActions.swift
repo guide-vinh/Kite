@@ -11,6 +11,9 @@ import CoreKit
 struct LiveCheckKeyActions {
     let keymap: @MainActor () -> Keymap
     let workspaces: @MainActor () -> [WorkspaceViewModel]
+    /// Window → Coordinator Dashboard for the project: shows or hides the panel when the project is the hub (the menu
+    /// item's call); `false` when it is not (the item is disabled there).
+    var toggleDashboard: @MainActor (URL) -> Bool = { _ in false }
 
     /// The keymap action bound to `key` with `flags` (`key` as AppKit reports it without modifiers).
     func action(key: String, flags: NSEvent.ModifierFlags) -> ShortcutAction? {
@@ -36,6 +39,10 @@ struct LiveCheckKeyActions {
             workspace.toggleTerminalPlacement(id)
         case .newTerminalTab:
             workspace.terminal.newTab()
+        case .toggleCoordinatorDashboard:
+            guard toggleDashboard(workspace.project.url) else {
+                return LiveCheckHookReply(isDone: false, detail: "toggleCoordinatorDashboard: not the hub's window")
+            }
         case .scrollbackTop, .scrollbackBottom, .scrollbackPageUp, .scrollbackPageDown:
             // Like the menu item: a view already there (or no focused terminal) does not move, and that is no error.
             let moved = Self.scrollbackMove(action).map { workspace.terminal.moveFocusedViewport($0) } ?? false

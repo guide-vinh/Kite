@@ -191,6 +191,13 @@ enum AppSettings {
     /// The Terms & Conditions version the user accepted (TERMS); 0 (the default): none yet. Lower than
     /// `TermsVersion.current` shows the terms dialog at launch before any project window (`TermsViewModel`).
     static let acceptedTermsVersion = SettingsKey<Int>(name: "terms.acceptedVersion", defaultValue: 0)
+    /// The hub folders (canonical, as `Project.url`) whose window hides the Coordinator dashboard (HUBV2): added on
+    /// hide, removed on show; shown by default.
+    static let coordinatorDashboardHiddenHubs = SettingsKey<[URL]>(name: "coordinator.dashboardHidden", defaultValue: [])
+    /// The Coordinator dashboard's width after the user dragged it (HUBV2).
+    static let coordinatorDashboardWidth = SettingsKey<Double>(
+        name: "coordinator.dashboardWidth", defaultValue: Layout.hubDashboardDefaultWidth
+    )
     /// Whether the hub window's "Try: …" hint was dismissed (HUBINTRO): then it is never shown again.
     static let coordinatorHubHintDismissed = SettingsKey<Bool>(
         name: "coordinator.hubHintDismissed", defaultValue: false

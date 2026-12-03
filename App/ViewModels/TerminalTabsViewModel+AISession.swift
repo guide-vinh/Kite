@@ -35,23 +35,25 @@ extension TerminalTabsViewModel {
     }
 
     /// The menu item, the button and the shortcut: the last-used agent (`agent == nil`), or `agent`.
-    func newAISession(agent: AIAgentChoice? = nil) {
+    func newAISession(agent: AIAgentChoice? = nil, sessionName: String? = nil) {
         Task {
-            await startAISession(agent: agent)
+            await startAISession(agent: agent, sessionName: sessionName)
         }
     }
 
     /// Does nothing while new tabs cannot be opened. While git runs, the trigger waits for it, as ⌘T does (UX1-18,
     /// review B-m4). Returns once the tool check has answered (tests await it); the tab is open before the check
-    /// starts. `agent`: the one to start; `nil` reads the last-used agent from Settings now.
-    func startAISession(agent: AIAgentChoice? = nil) async {
+    /// starts. `agent`: the one to start; `nil` reads the last-used agent from Settings now. `sessionName`: Claude
+    /// Code's session name as given (the Coordinator dashboard's Start Supervisor, from `projects.md`), used as is
+    /// whatever Settings says about naming; `nil`, or a name that cannot be typed, names it by the folder's rule.
+    func startAISession(agent: AIAgentChoice? = nil, sessionName requested: String? = nil) async {
         guard canStartAISession else {
             return
         }
         aiSessionNotice = nil
         let selection = AIAgentSelection(store: aiSession.settings)
         let chosen = agent ?? selection.sparkleAgent
-        let name = sessionName(for: chosen)
+        let name = sessionName(for: chosen, requested: requested)
         let value = name.map { ClaudeLaunchLine.line(name: $0) } ?? selection.settingsValue(for: chosen)
         let command: AISessionCommand
         do throws(AISessionCommandError) {
@@ -61,7 +63,9 @@ extension TerminalTabsViewModel {
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }
-        await runAISession(command, sessionName: name) { [weak self] in self?.newAISession(agent: agent) }
+        await runAISession(command, sessionName: name) { [weak self] in
+            self?.newAISession(agent: agent, sessionName: requested)
+        }
     }
 
     func dismissAISessionNotice() {
@@ -128,7 +132,11 @@ extension TerminalTabsViewModel {
     /// while a live tab of this workspace has it. `nil` for Codex and Custom (even a Custom `claude`), while Settings →
     /// General turns naming off, or when the folder's name leaves nothing that can be typed (`ShellWord`): the line is
     /// then the plain command. The coordinator's name is always taken, so a project folder named like it is numbered.
-    private func sessionName(for agent: AIAgentChoice) -> String? {
+    /// A `requested` name that can be typed is Claude Code's name as is (the Coordinator messages it by that name).
+    private func sessionName(for agent: AIAgentChoice, requested: String?) -> String? {
+        if agent == .claudeCode, let requested, ShellWord.quoted(requested) != nil {
+            return requested
+        }
         guard agent == .claudeCode, aiSession.settings.value(for: AppSettings.aiNamesClaudeSessions),
               let base = ClaudeSessionName.base(project: projectRoot, among: aiSession.openProjects()),
               ShellWord.quoted(base) != nil

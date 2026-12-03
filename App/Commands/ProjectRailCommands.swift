@@ -7,7 +7,8 @@ import SwiftUI
 /// Project… (⌃⌘P) opens the project quick switcher in the key project window, or closes it; above that, Coordinator
 /// (⌃⌥⌘A, step 52) opens the coordinator hub's project and its tab (`CoordinatorLauncher`), also from the Welcome
 /// window; the first time it shows the coordinator's introduction instead (HUBINTRO, `CoordinatorIntroViewModel`), in
-/// the key project window, else the Welcome window (opened for it).
+/// the key project window, else the Welcome window (opened for it). Above it, Coordinator Dashboard (⌃⌥⌘D, HUBV2) shows
+/// or hides the dashboard beside the terminal of the hub's window; enabled only there.
 ///
 /// View menu: "Expand Project Rail" / "Collapse Project Rail" (title follows the state; no keyboard shortcut, spec §4),
 /// disabled outside a project window.
@@ -21,6 +22,8 @@ struct ProjectRailCommands: Commands {
     /// Where the switcher's recent projects open (`ProjectWindowRouter`).
     let router: ProjectWindowRouter
     let coordinator: CoordinatorIntroViewModel
+    /// Window → Coordinator Dashboard (HUBV2): shows or hides the panel in the hub's window.
+    let dashboard: HubDashboardViewModel
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
@@ -36,6 +39,15 @@ struct ProjectRailCommands: Commands {
         }
         CommandGroup(after: .windowArrangement) {
             Divider()
+            Button {
+                if let project = workspace?.project.url {
+                    dashboard.toggle(in: project)
+                }
+            } label: {
+                Text(verbatim: ShortcutAction.toggleCoordinatorDashboard.title())
+            }
+            .keyboardShortcut(keymap.shortcut(for: .toggleCoordinatorDashboard))
+            .disabled(!(workspace.map { dashboard.isHub($0.project.url) } ?? false))
             Button {
                 let (errors, presenter, project) = (workspace?.errors, presenter, workspace?.project.url)
                 Task {
