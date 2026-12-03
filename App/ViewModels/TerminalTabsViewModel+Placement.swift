@@ -19,13 +19,21 @@ extension TerminalTabsViewModel {
         tabs.filter(\.isInEditorArea)
     }
 
-    /// The tab the Terminal menu's per-tab items act on (Toggle Chat): the editor area's active terminal while it was
-    /// the last terminal with the keyboard or the panel has no tab, else the panel's selected tab.
+    /// The terminal that commands acting on "the current terminal" use (Toggle Chat, ⌃⌘T, Command History's insert,
+    /// Send to Coordinator…, Resume AI Session…, Rename Terminal Tab…, Review Session Changes, ⌘T's current folder, the
+    /// sessions board's current row): the terminal the user focused last, the editor area's active one or the panel's
+    /// selected one. A top-strip terminal acts only while it is the editor area's active tab; else the panel's selected
+    /// tab does.
     var actingTabID: UUID? {
         if let id = editorAreaActiveTabID, id == lastFocusedTabID || selectedTabID == nil {
             return id
         }
         return selectedTabID
+    }
+
+    /// The tab of `actingTabID`.
+    var actingTab: TerminalTab? {
+        actingTabID.flatMap { id in tabs.first { $0.id == id } }
     }
 
     /// Moves panel tab `id` to the editor area; the panel selects its neighbour (or shows its empty state). Returns

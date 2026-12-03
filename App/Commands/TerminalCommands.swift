@@ -105,6 +105,14 @@ struct TerminalCommands: Commands {
         terminal?.canStartAISession ?? false
     }
 
+    /// Send to Coordinator…'s tab: the window's acting tab (`TerminalTabsViewModel.actingTabID`: the terminal focused
+    /// last, in the panel or the editor area); `nil` without a workspace or a tab.
+    static func coordinatorTarget(of workspace: WorkspaceViewModel?) -> TerminalNotificationTarget? {
+        workspace.flatMap { workspace in
+            workspace.terminal.actingTabID.map { TerminalNotificationTarget(project: workspace.project.url, tab: $0) }
+        }
+    }
+
     /// TERMTAB (⌃⌘T): the acting tab (`TerminalTabsViewModel.actingTabID`) to the editor area, or back to the panel
     /// when it is there; disabled without a tab.
     private var moveTerminalTab: some View {
@@ -139,12 +147,10 @@ struct TerminalCommands: Commands {
         .help(Text(verbatim: reason?.text() ?? ""))
     }
 
-    /// G9: the key window's selected tab to the coordinator; disabled with its reason as the item's help (no hub
+    /// G9: the key window's acting tab (`TerminalTabsViewModel.actingTabID`, TERMTAB) to the coordinator; disabled with its reason as the item's help (no hub
     /// folder: it names Settings → General).
     private var sendToCoordinator: some View {
-        let target = workspace.flatMap { workspace in
-            workspace.terminal.selectedTabID.map { TerminalNotificationTarget(project: workspace.project.url, tab: $0) }
-        }
+        let target = Self.coordinatorTarget(of: workspace)
         let reason = handoff.unavailableReason(for: target)
         return Button {
             guard let target else { return }

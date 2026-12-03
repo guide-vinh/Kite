@@ -12,8 +12,8 @@ extension WorkspaceViewModel {
 
     /// Wires the Run segment to the tool windows and the editor (called once from `init`).
     func connectRun() {
-        run.showTerminal = { [weak self] in
-            self?.toolWindows.showAndFocus(.terminal) // The run's tab takes the keyboard, as ⌘T's does.
+        run.showTerminal = { [weak self] id in
+            self?.focusTerminal(id) // The run's tab takes the keyboard, as ⌘T's does, in the panel or the editor area.
         }
         run.openLocation = { [weak self] url, line, column in
             self?.open(url: url, line: line, column: column)

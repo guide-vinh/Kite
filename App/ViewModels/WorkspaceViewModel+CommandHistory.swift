@@ -19,29 +19,33 @@ extension WorkspaceViewModel {
     }
 
     /// File > Command History… and its key: closes the other cards (nothing while git runs), shows the terminal panel
-    /// when hidden (a maximized terminal stays maximized) and opens the card.
+    /// when hidden (a maximized terminal stays maximized) unless the acting tab is in the editor area, and opens the
+    /// card.
     func showCommandHistory() {
         guard !branchPopup.isRunning else { return }
         dismissProjectSwitcher?()
         dismissPopupCards()
-        toolWindows.show(.terminal)
+        if terminal.actingTab?.isInEditorArea != true {
+            toolWindows.show(.terminal)
+        }
         commandHistory.present()
     }
 
-    /// Return in the card: `text` goes to the active tab's prompt (a new tab first when there is none), never run,
-    /// and that tab takes the keyboard.
+    /// Return in the card: `text` goes to the acting tab's prompt (`TerminalTabsViewModel.actingTab`: the terminal
+    /// focused last, in the panel or the editor area; a new tab first when there is none), never run, and that tab
+    /// takes the keyboard.
     func insertFromHistory(_ text: String) {
         if terminal.tabs.isEmpty {
             guard terminal.openTab(workingDirectory: nil) else { return } // The environment is still loading.
         }
-        terminal.selectedTab?.session?.insert(text: text)
-        toolWindows.showAndFocus(.terminal)
+        terminal.actingTab?.session?.insert(text: text)
+        focusActingTerminal()
     }
 
     /// Wires the card and the recorder to the terminal (called once from `init`).
     func connectCommandHistory() {
         commandHistory.activeStatus = { [weak self] in
-            self?.terminal.selectedTab?.session?.shellIntegrationStatus
+            self?.terminal.actingTab?.session?.shellIntegrationStatus
         }
         commandHistory.installError = { [weak self] in
             self?.environmentLoader.shellIntegrationError

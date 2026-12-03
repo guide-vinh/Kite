@@ -85,6 +85,31 @@ extension WorkspaceViewModel {
         }
     }
 
+    /// Selects terminal `id` and gives it the keyboard: an editor-area tab is activated in the editor area
+    /// (`showTerminalInEditorArea(_:)`), a panel tab is selected with the Terminal tool window shown and focused.
+    func focusTerminal(_ id: UUID) {
+        guard let tab = terminal.tabs.first(where: { $0.id == id }) else {
+            return
+        }
+        guard tab.isInEditorArea else {
+            terminal.select(id: id)
+            toolWindows.showAndFocus(.terminal)
+            return
+        }
+        showTerminalInEditorArea(id) // Its strip tab is activated with the keyboard.
+    }
+
+    /// Gives the keyboard to the acting terminal (`TerminalTabsViewModel.actingTab`): an editor-area one in the editor
+    /// area (the layout restored, so it is on screen), else the panel's selected tab (the Terminal tool window shown).
+    func focusActingTerminal() {
+        guard let tab = terminal.actingTab, tab.isInEditorArea else {
+            toolWindows.showAndFocus(.terminal)
+            return
+        }
+        toolWindows.restoreLayout(restoringFocus: false)
+        editorTabs.requestTerminalFocus()
+    }
+
     // MARK: Private
 
     /// Adds `tabs` to the editor strip in order; with `activate`, the last one becomes active with the keyboard.

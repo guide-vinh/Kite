@@ -20,12 +20,13 @@ extension AppEnvironment {
         return SessionsBoardViewModel(source: registry, routing: routing, startDetection: { rail.startPolling() })
     }
 
-    /// The selected terminal tab of the front project window's active project (`ProjectWindowsModel.frontProject`).
+    /// The acting terminal tab (`TerminalTabsViewModel.actingTabID`: the one focused last, in the panel or the editor
+    /// area) of the front project window's active project (`ProjectWindowsModel.frontProject`).
     static func selectedTerminalTab(
         windows: ProjectWindowsModel, registry: WorkspaceRegistry
     ) -> TerminalNotificationTarget? {
         guard let project = windows.frontProject,
-              let tab = registry.existingWorkspace(for: project)?.terminal.selectedTabID
+              let tab = registry.existingWorkspace(for: project)?.terminal.actingTabID
         else {
             return nil
         }

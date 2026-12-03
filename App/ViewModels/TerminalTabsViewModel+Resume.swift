@@ -39,18 +39,19 @@ extension TerminalTabsViewModel {
         persistTabs()
     }
 
-    /// Whether Resume AI Session… is enabled: the selected tab's shell runs and no agent runs or starts there.
+    /// Whether Resume AI Session… is enabled: the acting tab's shell runs (`actingTab`: the terminal focused last, in
+    /// the panel or the editor area) and no agent runs or starts there.
     var canResumeAISession: Bool {
-        guard let tab = selectedTab else {
+        guard let tab = actingTab else {
             return false
         }
         return tab.isRunning && agentKind(ofTab: tab.id) == nil && !tab.isAwaitingAgent
     }
 
-    /// Resume AI Session…: the agent's session picker in the selected tab, for the agent its offer names, else the
+    /// Resume AI Session…: the agent's session picker in the acting tab, for the agent its offer names, else the
     /// last-used agent (Custom: Claude Code, Kite's default command).
     func resumeAISession() async {
-        guard canResumeAISession, let tab = selectedTab else {
+        guard canResumeAISession, let tab = actingTab else {
             return
         }
         let lastUsed = AIAgentSelection(store: aiSession.settings).sparkleAgent
