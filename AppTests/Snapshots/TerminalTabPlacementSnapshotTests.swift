@@ -11,6 +11,7 @@ import Testing
 /// dark Vietnamese (run with `-testLanguage vi` for the `String(localized:)` texts). An open `NSMenu` cannot be drawn
 /// offscreen, so the chips' context menus are not rendered (their items are in the live check).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalTabPlacementSnapshotTests {
     private static let variants: [(appearance: String, name: NSAppearance.Name, language: String)] = [
         ("light", .aqua, "en"), ("dark", .darkAqua, "vi"),
