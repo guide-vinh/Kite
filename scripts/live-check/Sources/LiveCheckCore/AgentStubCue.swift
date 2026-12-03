@@ -11,6 +11,9 @@ public enum AgentStubCue: String, CaseIterable, Sendable {
     case wait
     /// The stub prints its exit line and ends with status 0.
     case quit
+    /// From now on the stub prints every key it reads, and `AgentStubScript.returnMark` for a Return (HUB.dash: a
+    /// draft typed at the prompt shows, and whether a Return came with it).
+    case echo
 
     /// The cue file's whole text for `sequence`.
     public func fileText(sequence: Int) -> String {

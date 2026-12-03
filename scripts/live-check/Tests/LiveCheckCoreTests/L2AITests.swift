@@ -56,6 +56,8 @@ struct L2AITests {
         #expect(claude.contains("idle) title \"✳ $name\""))
         #expect(claude.contains("wait) title \"✳ $name\"; printf '%s\\n' '\(AgentStubScript.waitLine)'; printf '\\a'"))
         #expect(claude.contains("quit) finish ;;"))
+        #expect(claude.contains("echo) echoing=1 ;;"))
+        #expect(claude.contains("printf '\\n%s\\n' '\(AgentStubScript.returnMark)'; else printf '%s' \"$key\""))
         let codex = AgentStubScript.text(kind: .codex, layout: layout, limitSeconds: 600)
         #expect(codex.contains("busy) title \"⠋ $name\"") && codex.contains("idle) title \"$name\""))
         #expect(V1ClaudeScreen.classify(AgentStubKind.claude.banner.joined(separator: "\n")) == .interface)
@@ -64,7 +66,7 @@ struct L2AITests {
 
     @Test func cueFileHoldsSequenceAndCue() {
         #expect(AgentStubCue.wait.fileText(sequence: 7) == "7 wait\n")
-        #expect(AgentStubCue.allCases.map(\.rawValue) == ["busy", "idle", "wait", "quit"])
+        #expect(AgentStubCue.allCases.map(\.rawValue) == ["busy", "idle", "wait", "quit", "echo"])
         #expect(AgentStubKind.claude.title(name: "beta", busy: false) == "✳ beta")
         #expect(AgentStubKind.codex.title(name: "gamma", busy: false) == "gamma")
     }

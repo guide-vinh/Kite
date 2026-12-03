@@ -262,7 +262,9 @@ final class AppEnvironment {
         )
         self.projectSwitcher = projectSwitcher
         #if DEBUG
-        liveCheckHook = Self.liveCheckHook(bundle: bundle, keymap: keymapSettings, registry: registry, logger: logger)
+        liveCheckHook = Self.liveCheckHook(
+            bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, logger: logger
+        )
         #endif
         coordinator.didCloseProject = { url in
             switcher.unregister(url)
