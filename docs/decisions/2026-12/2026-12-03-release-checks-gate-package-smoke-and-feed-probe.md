@@ -47,8 +47,10 @@
   - Changing `pre-push-gate.sh` the same way (so pushing main after a release commit needs no new gate run): left for
     the Supervisor; the push guard is a separate policy (ADR 2026-12-03-the-gate-runs-locally).
 - **Consequences:** a release takes about 15 s more (smoke) plus the probe's downloads; the smoke launch puts a Kite
-  window in front for those seconds. Chat view robustness fixtures and the rail corner pixel assertion are not part of
-  this change: those branches (chatview, railcorner) are not merged yet; railcorner's corner pixel tests are app tests,
-  so once merged they run in the gate that a release now requires. The package checks ran for real on the notarized
+  window in front for those seconds. Pixel- and render-dependent checks (render diffs, the rail
+  corner pixel assertion, Chat view layout assertions) are deliberately not part of the release flow (PO decision
+  2026-12-03: a pixel-exact UI run is slow and not comparable across machines; rendering tests become report-only in
+  gate.sh separately). The Chat view robustness fixtures (non-render) stay wanted but are not part of this change:
+  the chatview branch is not merged yet. The package checks ran for real on the notarized
   0.1.7 zip and DMG and the smoke launch on a renamed, ad hoc signed copy of 0.1.7; the feed probe has not run against
   the network yet: its first real run is the next `make release`.
