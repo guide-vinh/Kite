@@ -88,30 +88,36 @@ extension TerminalTabsViewModel {
         persistTabs()
     }
 
-    // MARK: Private
-
-    private func typeResumeLine(_ line: String, in tab: TerminalTab) async {
+    /// Types a resume `line` in `tab` (`typeAgentLine`); the tab's offer goes once it is typed. A busy shell shows the
+    /// notice only with `reportsBusy` (the update resume tries again instead, `+UpdateResume`). An invalid line shows
+    /// its notice and counts as not found: nothing to try again.
+    @discardableResult
+    func typeResumeLine(_ line: String, in tab: TerminalTab, reportsBusy: Bool = true) async -> AgentLineOutcome {
         let command: AISessionCommand
         do throws(AISessionCommandError) {
             command = try AISessionCommand(settingsValue: line)
         } catch {
             showAISessionNotice(.invalidCommand(error))
-            return
+            return .toolNotFound
         }
-        switch await typeAgentLine(command, in: tab, takesBaseline: true) {
+        let outcome = await typeAgentLine(command, in: tab, takesBaseline: true)
+        switch outcome {
         case .typed:
             if tab.resumeOffer != nil {
                 tab.resumeOffer = nil
                 persistTabs()
             }
         case .busy:
-            if !tab.isAwaitingAgent {
+            if reportsBusy, !tab.isAwaitingAgent {
                 showAISessionNotice(.shellBusy) // Something else runs there; a resume on its way says nothing.
             }
         case .toolNotFound, .unavailable:
             break // Not found: `typeAgentLine` showed the notice. Unavailable: the tab or its shell is gone.
         }
+        return outcome
     }
+
+    // MARK: Private
 
     private static func agentKind(for choice: AIAgentChoice) -> TerminalAgentKind {
         switch choice {

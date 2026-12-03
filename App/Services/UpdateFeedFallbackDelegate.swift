@@ -6,11 +6,13 @@ import Sparkle
 /// `UpdateFeedFallback` (`feedURLString(for:)`), tells it when an appcast loaded, and when a check ends with the feed
 /// not loading, starts the same kind of check again with the other feed. `FeedFallbackUserDriver` asks it before
 /// Sparkle's error alert, so a user-initiated check whose fallback then loads shows no error. Only Sparkle fetches
-/// feeds.
+/// feeds. It also passes on Sparkle's relaunch into an installed update (`willRelaunch`, AUTORESUME).
 @MainActor
 final class UpdateFeedFallbackDelegate: NSObject, SPUUpdaterDelegate {
     private var fallback: UpdateFeedFallback
     private let logger: Logger
+    /// Called right before Sparkle quits Kite to relaunch it into the installed update (AUTORESUME).
+    var willRelaunch: (@MainActor () -> Void)?
 
     init(fallback: UpdateFeedFallback, logger: Logger) {
         self.fallback = fallback
@@ -28,6 +30,12 @@ final class UpdateFeedFallbackDelegate: NSObject, SPUUpdaterDelegate {
 
     func feedURLString(for _: SPUUpdater) -> String? {
         fallback.feedURL.absoluteString
+    }
+
+    /// Sparkle calls it on the main thread once the update is installed and right before it relaunches the app.
+    func updaterWillRelaunchApplication(_: SPUUpdater) {
+        logger.info("Relaunching into the installed update")
+        willRelaunch?()
     }
 
     func updater(_: SPUUpdater, didFinishLoading _: SUAppcast) {

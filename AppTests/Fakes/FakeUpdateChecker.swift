@@ -8,6 +8,7 @@ final class FakeUpdateChecker: UpdateChecking {
     private(set) var automaticWrites: [Bool] = []
     private(set) var canCheckForUpdates: Bool
     var canCheckForUpdatesDidChange: (@MainActor (Bool) -> Void)?
+    var willRelaunchForUpdate: (@MainActor () -> Void)?
 
     private var automatic: Bool
 
@@ -26,6 +27,11 @@ final class FakeUpdateChecker: UpdateChecking {
 
     func checkForUpdates() {
         checkCount += 1
+    }
+
+    /// Announces the relaunch into an installed update, as Sparkle does right before it quits the app.
+    func simulateRelaunchForUpdate() {
+        willRelaunchForUpdate?()
     }
 
     /// Changes `canCheckForUpdates` and notifies, as Sparkle does when a check starts or ends.

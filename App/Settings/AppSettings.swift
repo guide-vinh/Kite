@@ -185,6 +185,16 @@ enum AppSettings {
     /// The coordinator hub's folder (Window → Coordinator, step 52), as a file path; empty (the default): not chosen
     /// yet, so the next launch asks for it (Settings → General → AI agents shows, chooses and clears it).
     static let aiCoordinatorFolder = SettingsKey<String>(name: "terminal.aiCoordinatorFolder", defaultValue: "")
+    /// Whether the AI sessions that ran when Kite relaunched into an update start again in their restored tabs
+    /// (AUTORESUME, Settings → General → AI agents; on by default). Off: those tabs only offer Resume (G4).
+    static let resumesAgentsAfterUpdate = SettingsKey<Bool>(
+        name: "terminal.resumesAgentsAfterUpdate", defaultValue: true
+    )
+    /// The one-shot "relaunched after an update" marker (`UpdateRelaunchMarker`): written by the update relaunch,
+    /// removed by the next launch (`UpdateRelaunchResumes`). `nil`: none.
+    static let updateRelaunchMarker = SettingsKey<UpdateRelaunchMarker?>(
+        name: "updates.relaunchMarker", defaultValue: nil
+    )
     /// Whether the coordinator was started from its introduction once (HUBINTRO): until then Window → Coordinator, its
     /// shortcut and the rail's tile show what it is and what Start does first (`CoordinatorIntroViewModel`).
     static let coordinatorIntroduced = SettingsKey<Bool>(name: "coordinator.hasIntroduced", defaultValue: false)

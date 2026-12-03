@@ -14,6 +14,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// File > Resume AI Session… (`TerminalCommands`, G4, FR-TERM-95): types the agent's session picker
     /// (`claude --resume`, `codex resume`) in the selected tab once its shell is idle (`TerminalTabsViewModel+Resume`).
     case resumeAISession
+    /// File > Resume All AI Sessions (`TerminalCommands`, AUTORESUME): types every Resume offer's line in the key
+    /// window's terminal, tab after tab (`TerminalTabsViewModel+UpdateResume`).
+    case resumeAllAISessions
     /// File > Send to Coordinator… (`TerminalCommands`, G9): the selected agent tab's facts as a handoff file in the
     /// hub, and a pointer line typed (not sent) at the coordinator's prompt (`HubHandoffViewModel`).
     case sendToCoordinator

@@ -7,7 +7,8 @@ import TerminalUI
 /// written to `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected, and when the project
 /// closes or the app quits; when the project opens again they come back, each with a **fresh** login shell in its
 /// folder. No command is run again (an AI-session tab comes back as a plain shell, still tagged with its session name:
-/// Coordinator types its line there again, `+Coordinator`; a tab that ran an agent offers Resume, `+Resume`, G4); the
+/// Coordinator types its line there again, `+Coordinator`; a tab that ran an agent offers Resume, `+Resume`, G4, and
+/// after an update relaunch resumes on its own, `+UpdateResume`); the
 /// output the tab had comes back above the new prompt when Restore terminal output is on (`+Scrollback`, FR-TERM-25).
 ///
 /// The folder is the shell's own (libproc, both engines), read off the main actor with
@@ -41,6 +42,7 @@ extension TerminalTabsViewModel {
                 remembered.tabs, selectedIndex: remembered.selectedIndex, editorAreaActive: remembered.editorAreaActive,
                 stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records)
             )
+            startUpdateResumes(restored: remembered.tabs) // AUTORESUME: after an update relaunch only.
         } else {
             openTab(workingDirectory: nil)
         }

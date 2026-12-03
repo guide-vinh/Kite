@@ -14,6 +14,10 @@ public protocol UpdateChecking: AnyObject {
     /// Called on the main actor with the new value each time `canCheckForUpdates` changes.
     var canCheckForUpdatesDidChange: (@MainActor (Bool) -> Void)? { get set }
 
+    /// Called on the main actor right before the updater quits the app to relaunch it into an installed update, while
+    /// everything still runs (the app records what to bring back, AUTORESUME).
+    var willRelaunchForUpdate: (@MainActor () -> Void)? { get set }
+
     /// Starts a check the user asked for; the updater shows its own progress and result.
     func checkForUpdates()
 }

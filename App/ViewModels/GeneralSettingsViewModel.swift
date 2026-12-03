@@ -113,6 +113,12 @@ final class GeneralSettingsViewModel {
         didSet { store.set(namesClaudeSessions, for: AppSettings.aiNamesClaudeSessions) }
     }
 
+    /// Whether the AI sessions that ran at an update relaunch start again in their tabs
+    /// (`terminal.resumesAgentsAfterUpdate`, AUTORESUME).
+    var resumesAgentsAfterUpdate: Bool {
+        didSet { store.set(resumesAgentsAfterUpdate, for: AppSettings.resumesAgentsAfterUpdate) }
+    }
+
     /// The coordinator's hub folder as stored (`terminal.aiCoordinatorFolder`); empty: not chosen. Changed only by
     /// `+Coordinator` (Choose…, Clear) and `refresh()` (the first launch stores it).
     var coordinatorFolderPath: String
@@ -139,6 +145,7 @@ final class GeneralSettingsViewModel {
         self.store = store
         self.coordinatorFolderPicker = coordinatorFolderPicker
         namesClaudeSessions = store.value(for: AppSettings.aiNamesClaudeSessions)
+        resumesAgentsAfterUpdate = store.value(for: AppSettings.resumesAgentsAfterUpdate)
         coordinatorFolderPath = store.value(for: AppSettings.aiCoordinatorFolder)
         self.installError = installError
         shellIntegrationError = installError()

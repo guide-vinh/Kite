@@ -3,9 +3,9 @@ import SwiftUI
 
 /// Terminal menu items: New Terminal Tab (⌘T), New Terminal in Editor Area and Move Terminal Tab to Editor Area / to
 /// Panel (⌃⌘T, TERMTAB), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
-/// Resume AI Session… (⌃⌥⌘T, G4), Send to Coordinator… (⌃⌥⌘H, G9), Rename Terminal
-/// Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and
-/// the single ⌘W item.
+/// Resume AI Session… (⌃⌥⌘T, G4), Resume All AI Sessions (⌃⌥⇧⌘T, AUTORESUME), Send to Coordinator… (⌃⌥⌘H, G9),
+/// Rename Terminal Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first;
+/// FR-TERM-21), and the single ⌘W item.
 ///
 /// Shortcut conflicts with system items (documented here and in `docs/slp/reports/07c-terminal-ui.md`):
 /// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete, so the
@@ -60,6 +60,13 @@ struct TerminalCommands: Commands {
             }
             .keyboardShortcut(keymap.shortcut(for: .resumeAISession))
             .disabled(!(terminal?.canResumeAISession ?? false))
+            Button {
+                Task { await terminal?.resumeAll() }
+            } label: {
+                Text("terminal.menu.resumeAllAISessions", tableName: "Terminal")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .resumeAllAISessions))
+            .disabled(!(terminal?.canResumeAll ?? false))
             sendToCoordinator
             Button {
                 workspace?.newTerminalInEditorArea()

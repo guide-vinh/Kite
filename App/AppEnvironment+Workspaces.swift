@@ -23,7 +23,8 @@ extension AppEnvironment {
         attention: TerminalAttentionCenter,
         secureInput: TerminalSecureInputCoordinator,
         scrollback: (any TerminalScrollbackStoring)?,
-        openProjects: OpenProjectsLookup
+        openProjects: OpenProjectsLookup,
+        updateResumes: UpdateRelaunchResumes? = nil
     ) -> WorkspaceRegistry {
         WorkspaceRegistry(store: store, logger: logger) { project in
             WorkspaceViewModel(
@@ -38,7 +39,7 @@ extension AppEnvironment {
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer,
                         openProjects: { openProjects.urls }
                     ),
-                    memory: .live(store: store, scrollback: scrollback),
+                    memory: .live(store: store, scrollback: scrollback, updateResumes: updateResumes),
                     newTabPlacement: .live(store: store),
                     shellIntegration: {
                         store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil

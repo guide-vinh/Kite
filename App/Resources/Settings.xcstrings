@@ -3758,6 +3758,40 @@
         }
       }
     },
+    "settings.general.aiAgents.resumesAfterUpdate" : {
+      "comment" : "Settings > General > AI agents: switch (AUTORESUME) that starts the AI sessions again in their tabs after Kite relaunches into an update.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume agent sessions after an update"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục phiên agent sau khi cập nhật"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.resumesAfterUpdate.note" : {
+      "comment" : "Hint under the resume-after-update switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs that ran Claude Code or Codex when Kite relaunched into an update resume their session on their own. Off: they only offer Resume."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các tab đang chạy Claude Code hoặc Codex khi Kite khởi động lại để cập nhật sẽ tự tiếp tục phiên. Tắt: chỉ hiện nút Tiếp tục."
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.menuBar" : {
       "comment" : "Settings > General > AI agents: switch that shows the AI sessions icon in the macOS menu bar.",
       "localizations" : {
@@ -3942,6 +3976,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiếp tục phiên AI"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.resumeAllAISessions" : {
+      "comment" : "Settings → Keymap: name of the resumeAllAISessions action in the shortcut table (AUTORESUME).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume All AI Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục tất cả phiên AI"
           }
         }
       }

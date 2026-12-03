@@ -3,11 +3,11 @@ import SwiftUI
 /// Settings > General, AI agents group (one group since step 52; the AI Session group merged into it): the default
 /// agent New AI Session starts (step 50 A2) and the Custom command (only while Custom is the default), the
 /// coordinator's hub folder (`CoordinatorFolderSettingsRow`), whether Claude Code sessions are named after the project
-/// (step 52), then the ⌘V pastes images into AI agents switch (step 50 A8) and the background notification
-/// rows (`TerminalNotificationSettingsRows`, step 50 W4) and the menu bar switch (`MenuBarSessionsSettingsRow`, step
-/// 51), then the Chat view's layout and Claude Code folder (`ChatSettingsRows`, CHATVIEW). The paste, notification,
-/// menu bar and Chat rows' view models come from the environment (set by the Settings scene); without them those rows
-/// are not shown.
+/// (step 52) and whether agent sessions resume after an update (AUTORESUME), then the ⌘V pastes images into AI agents
+/// switch (step 50 A8) and the background notification rows (`TerminalNotificationSettingsRows`, step 50 W4) and the
+/// menu bar switch (`MenuBarSessionsSettingsRow`, step 51), then the Chat view's layout and Claude Code folder
+/// (`ChatSettingsRows`, CHATVIEW). The paste, notification, menu bar and Chat rows' view models come from the
+/// environment (set by the Settings scene); without them those rows are not shown.
 struct AIAgentsSettingsSection: View {
     @Bindable var viewModel: GeneralSettingsViewModel
     @Environment(TerminalBehaviorSettingsViewModel.self) private var behavior: TerminalBehaviorSettingsViewModel?
@@ -33,6 +33,12 @@ struct AIAgentsSettingsSection: View {
                 isOn: $viewModel.namesClaudeSessions,
                 title: Text("settings.general.aiAgents.namesSessions", tableName: "Settings"),
                 hint: Text("settings.general.aiAgents.namesSessions.note", tableName: "Settings")
+            )
+            SettingsRowDivider()
+            SettingsSwitchRow(
+                isOn: $viewModel.resumesAgentsAfterUpdate,
+                title: Text("settings.general.aiAgents.resumesAfterUpdate", tableName: "Settings"),
+                hint: Text("settings.general.aiAgents.resumesAfterUpdate.note", tableName: "Settings")
             )
             if let behavior {
                 SettingsRowDivider()

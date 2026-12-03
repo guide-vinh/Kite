@@ -85,12 +85,14 @@ struct SettingsLocalizationTests {
         "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General (one group, step 52).
         "settings.keymap.action.reviewSessionChanges", // G2: Git → Review Session Changes.
         "settings.keymap.action.resumeAISession", // G4: File → Resume AI Session….
+        "settings.keymap.action.resumeAllAISessions", // AUTORESUME: File → Resume All AI Sessions.
         "settings.keymap.action.sendToCoordinator", // G9: File → Send to Coordinator….
         "settings.keymap.action.newAISessionInWorktree", // G5: File → New AI Session in New Worktree….
         "settings.keymap.action.showSessionsBoard", "settings.keymap.action.nextSessionNeedingYou", // G3: Window.
         "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
         "settings.keymap.action.toggleCoordinatorDashboard", // HUBV2: Window → Coordinator Dashboard.
         "settings.general.aiAgents.namesSessions", "settings.general.aiAgents.namesSessions.note",
+        "settings.general.aiAgents.resumesAfterUpdate", "settings.general.aiAgents.resumesAfterUpdate.note",
         "settings.general.aiAgents.coordinatorFolder", "settings.general.aiAgents.coordinatorFolder.none",
         "settings.general.aiAgents.coordinatorFolder.hint",
         "settings.general.aiAgents.coordinatorFolder.clear", "settings.general.aiAgents.coordinatorFolder.clear.help",

@@ -29,6 +29,9 @@ final class UpdatesViewModel {
         isAvailable
     }
 
+    /// Called right before the updater relaunches Kite into an installed update (AUTORESUME; the composition root
+    /// records the AI sessions to start again, `AppEnvironment+UpdateResume`).
+    @ObservationIgnored var willRelaunchForUpdate: (@MainActor () -> Void)?
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let checker: (any UpdateChecking)?
 
@@ -40,6 +43,9 @@ final class UpdatesViewModel {
         applySetting()
         checker?.canCheckForUpdatesDidChange = { [weak self] value in
             self?.canCheckForUpdates = value
+        }
+        checker?.willRelaunchForUpdate = { [weak self] in
+            self?.willRelaunchForUpdate?()
         }
     }
 
