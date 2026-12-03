@@ -129,6 +129,59 @@ enum ReadmeSnapshotSample {
     ])
     static let viewerFiles = ["notes-light.png", "notes-dark.png", "notes-empty.png"]
 
+    /// The Chat shot's terminal: the Claude Code session in the invented project Lumen that Chat shows beside it
+    /// (`ChatSnapshotItems`, the clipped gauge).
+    static let chatTerminalText = lines([
+        "\(bold)> The gauge on the dashboard clips at the top.\(reset)",
+        "\(bold)  Screenshot attached [Image #1]\(reset)",
+        "",
+        bullet + "The arc's stroke is centred on the frame edge,",
+        "  so half the line falls outside. I'll inset it.",
+        "",
+        bullet + "\(bold)Read\(reset)(Sources/Widgets/GaugeView.swift)",
+        "  \(dim)⎿  Read 92 lines\(reset)",
+        "",
+        bullet + "\(bold)Update\(reset)(Sources/Widgets/GaugeView.swift)",
+        "  \(dim)⎿  Updated with 2 additions and 1 removal\(reset)",
+        "",
+        bullet + "\(bold)Bash\(reset)(swift test --filter GaugeTests)",
+        "  \(dim)⎿  Test run with 14 tests passed\(reset)",
+        "",
+        bullet + "\(bold)Read\(reset)(renders/gauge-after.png)",
+        "  \(dim)⎿  Read image (38KB)\(reset)",
+        "",
+        bullet + "Fixed. The arc now sits inside the frame at",
+        "  every size.",
+        "",
+        bullet + "\(bold)Bash\(reset)(make lint)",
+        "  \(dim)⎿  Running…\(reset)",
+    ])
+
+    /// The editor-area shot's tab titles: the hero's, the moved third tab's short enough for the editor strip.
+    static let editorTabTitles = ["Add note search", "Port the sync client", "Search tests"]
+
+    /// The terminal moved into the editor area (Search tests): the agent wrote the tests and ran them.
+    static let editorTerminalText = lines([
+        "\(bold)> write tests for NoteStore.search\(reset)",
+        "",
+        bullet + "\(bold)Read\(reset)(Sources/NoteStore.swift)",
+        "  \(dim)⎿  Read 28 lines\(reset)",
+        "",
+        bullet + "\(bold)Write\(reset)(Tests/NoteSearchTests.swift)",
+        "  \(dim)⎿  Wrote 56 lines to Tests/NoteSearchTests.swift\(reset)",
+        "",
+        bullet + "\(bold)Bash\(reset)(swift test --filter NoteSearchTests)",
+        "  \(dim)⎿  ✔ Test matchesTitleAndBody() passed\(reset)",
+        "     \(dim)✔ Test newestFirst() passed\(reset)",
+        "     \(dim)✔ Test removedNoteIsNotFound() passed\(reset)",
+        "     \(dim)✔ Test run with 6 tests passed after 0.12 seconds.\(reset)",
+        "",
+        bullet + "6 tests cover search: title and body matches, the",
+        "  newest-first order, and notes removed from the store.",
+        "",
+        "\(accent)>\(reset) ",
+    ])
+
     private static func lines(_ lines: [String]) -> String {
         lines.joined(separator: "\r\n")
     }

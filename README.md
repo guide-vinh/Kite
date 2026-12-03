@@ -24,6 +24,23 @@ all you want to see.
   <img alt="The terminal maximized: an agent asks before it runs a command; the other tabs show a Codex session that needs you and a Claude Code session at work" src="docs/images/agents-terminal-light.png">
 </picture>
 
+**Read a session as a chat.** **Toggle Chat** (⌃⌘C) shows a Claude Code tab's conversation beside its terminal:
+your prompts, the agent's answers with code blocks, each tool call, and the images in the conversation, inline.
+Chat follows the session as it works; you keep typing in the terminal.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
+  <img alt="A Claude Code session with its Chat beside the terminal: the tool calls, the image the agent read and a code block" src="docs/images/chat-light.png">
+</picture>
+
+**Terminals in the editor area.** **Move Terminal Tab to Editor Area** (⌃⌘T) puts a terminal tab in the editor's
+tab strip, next to the diff you are reviewing; ⌃⌘T again moves it back to the panel.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-terminal-dark.png">
+  <img alt="An agent's terminal as a tab in the editor area beside a diff tab, showing its test run, with two more agent tabs in the panel below" src="docs/images/editor-terminal-light.png">
+</picture>
+
 **Every session on one board.** **AI Sessions** (⌃⌥⌘S) lists the agent tabs of all open projects: working, needs
 you, idle or error, the model, how much of the context window is used, and the branch. Press ↩ to jump to a
 session, ⌘↩ to review its changes. **Next Session That Needs You** (⌃⌥⌘N) takes you straight to the next one waiting.
