@@ -8,6 +8,7 @@ import Testing
 /// dialog (Quit Kite, Accept) and as Kite → Terms & Conditions…'s read-only window (Close), in Medium English light and
 /// Extra Large Vietnamese dark (`terms-<launch|readonly>-<size>-<en|vi>-<light|dark>.png`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TermsSnapshotTests {
     private struct Variant {
         let size: UITextSize
