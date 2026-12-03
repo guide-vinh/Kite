@@ -1,5 +1,5 @@
 #!/bin/bash
-# Remote clean gate (briefs CI1, CI2): runs .github/workflows/gate.yml on the self-hosted runner for HEAD.
+# Remote clean gate (briefs CI1, CI2): runs .github/workflows/gate.yml on a GitHub-hosted runner for HEAD.
 #   scripts/gate-remote.sh <task> [<log-dir>]   push HEAD to origin gate/<task> (no force), find the gate run that
 #                                               push created (a run of that branch and commit that did not exist
 #                                               before the push), wait until it completes, download its gate-log

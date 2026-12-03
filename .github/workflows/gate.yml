@@ -1,12 +1,11 @@
-# Clean gate on the PO's self-hosted macOS runner (briefs CI1, CI2; DECISIONS 2026-11-20, 2026-11-21).
-# Agents push gate/<task> branches (scripts/gate-remote.sh) and read the result with gh; never main, never force.
+# OPTIONAL, NOT THE GATE (ADR 2026-12-03-the-gate-runs-locally): the blocking gate is scripts/gate-local.sh on the
+# dev Mac, and a push of main needs its passing record (scripts/pre-push-gate.sh). This workflow stays for a manual
+# run on a GitHub-hosted macOS runner, image label xcode-27 (ADR 2026-12-02-the-gate-runs-on-github-hosted-macos;
+# briefs CI1, CI2, HOSTEDGATE): workflow_dispatch only, no push trigger. scripts/gate-remote.sh stays for that use.
 # No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full commit SHAs.
 name: gate
 
 on:
-  push:
-    branches:
-      - "gate/**"
   workflow_dispatch:
     inputs:
       ref:
@@ -18,7 +17,7 @@ permissions:
   contents: read
 
 # One group per gated ref (ADR 2026-11-30-gate-runs-queue-per-branch): runs of different gate/* branches queue on the
-# single self-hosted runner instead of replacing each other; a newer pending run of the SAME ref still replaces that
+# hosted runners instead of replacing each other; a newer pending run of the SAME ref still replaces that
 # ref's older pending run (GitHub keeps one pending run per group). A running gate is never cancelled.
 concurrency:
   group: gate-${{ inputs.ref || github.ref }}
@@ -26,7 +25,9 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: [self-hosted, macOS, ARM64]
+    # GitHub's Xcode 27 arm64 image (actions/runner-images images/macos/xcode-27-arm64-Readme.md): macOS 27, Xcode
+    # 27.0, 27.1 (image default) and 27.2. A versioned image label, never macos-latest.
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - name: Check out
@@ -54,8 +55,9 @@ jobs:
           fi
 
       - name: Select Xcode
-        # The runner's xcode-select default stays as it is; this picks the newest installed Xcode with major version
-        # >= 27 and sets DEVELOPER_DIR for every later step. Never sudo, never xcode-select -s.
+        # The image's xcode-select default (27.1) stays as it is; this picks the newest installed Xcode with major
+        # version >= 27 (27.2 on the xcode-27 image) and sets DEVELOPER_DIR for every later step. Never sudo, never
+        # xcode-select -s.
         shell: bash
         env:
           XCODE_MIN_MAJOR: "27"
@@ -93,8 +95,9 @@ jobs:
           DEVELOPER_DIR="$developer_dir" xcodebuild -version
 
       - name: Bootstrap
-        # Installs only what is missing on the runner; never sudo, never upgrades an installed tool. A second run
-        # installs nothing.
+        # Installs only what is missing on the image (xcodegen is not on it; swiftformat and, when needed, the Metal
+        # Toolchain are); never sudo, never upgrades an installed tool. Homebrew installs from the image's own tap
+        # snapshot (no auto-update).
         shell: bash
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
