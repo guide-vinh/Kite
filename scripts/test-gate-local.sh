@@ -7,7 +7,8 @@
 # exits with its status and records it; a given log dir is used; with both slots taken it waits, then takes the one
 # freed; a leftover worktree of the same commit is replaced; SSH_AUTH_SOCK comes from launchctl when unset.
 # pre-push-gate: a push to main passes only with a passing record of that sha; a failing record, a record of another
-# sha, or none refuses it; other refs and deletions pass; one bad line among several refuses. The hook wrapper passes
+# sha, or none refuses it; other refs and deletions pass; one bad line among several refuses. A release commit that
+# changes only project.yml's version and build lines passes on its parent's record; any other change since refuses. The hook wrapper passes
 # everything until kite.gateHook is true. Runs shellcheck on the scripts when it is installed.
 # Exit status: 0 if every case passes, 1 otherwise.
 set -u
@@ -40,7 +41,7 @@ export PATH="$work/bin:$PATH"
 repo="$work/repo"
 build="$work/build"
 mkdir -p "$repo/scripts/git-hooks"
-cp "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$repo/scripts/"
+cp "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$script_dir/gate-record.sh" "$repo/scripts/"
 cp "$script_dir/git-hooks/pre-push" "$repo/scripts/git-hooks/"
 # The stub gate: records where and how it ran, writes a summary and exits STUB_GATE_STATUS.
 cat > "$repo/scripts/gate.sh" << 'EOF'
@@ -154,6 +155,32 @@ printf 'sha: %s\nexit: 0\n' "$sha" > "$record"
 guard "refs/heads/x $other refs/heads/gate/x $zero
 refs/heads/main $other refs/heads/main $sha"
 expect_status 1 "one refused line among several refuses the push"
+
+# The release-commit rule (scripts/gate-record.sh): the parent's record covers a version/build-only project.yml commit.
+commit_repo() { # <message>
+    git -C "$repo" -c user.name=Test -c user.email=test@example.invalid commit --quiet -am "$1"
+}
+git -C "$repo" checkout --quiet -b release "$sha"
+printf 'settings:\n  MARKETING_VERSION: "0.1.0"\n  CURRENT_PROJECT_VERSION: "2"\n  OTHER: "a"\n' > "$repo/project.yml"
+git -C "$repo" add project.yml && commit_repo "project"
+base=$(git -C "$repo" rev-parse HEAD)
+printf 'sha: %s\nexit: 0\n' "$base" > "$build/gate-results/$base.txt"
+sed -i '' 's/"0.1.0"/"0.1.1"/; s/"2"/"3"/' "$repo/project.yml" && commit_repo "chore(release): Kite 0.1.1 (build 3)"
+release=$(git -C "$repo" rev-parse HEAD)
+guard "refs/heads/main $release refs/heads/main $other"
+expect_status 0 "a version/build-only release commit passes on its parent's record"
+check "it says only release bookkeeping changed" grep -qF "only release bookkeeping" "$work/stdout"
+sed -i '' 's/OTHER: "a"/OTHER: "b"/' "$repo/project.yml" && commit_repo "other setting"
+changed=$(git -C "$repo" rev-parse HEAD)
+guard "refs/heads/main $changed refs/heads/main $other"
+expect_status 1 "another project.yml change since the record is refused"
+check "that refusal names project.yml" grep -qF "project.yml changed beyond" "$work/stdout"
+git -C "$repo" reset --quiet --hard "$release"
+echo code > "$repo/code.swift" && git -C "$repo" add code.swift && commit_repo "code"
+code=$(git -C "$repo" rev-parse HEAD)
+guard "refs/heads/main $code refs/heads/main $other"
+expect_status 1 "a code change after the gated commit is refused"
+git -C "$repo" checkout --quiet --detach "$sha"
 
 hook() { # <stdin text>: runs the installed hook wrapper; status in $status
     (cd "$repo" && printf '%s\n' "$1" | scripts/git-hooks/pre-push origin url) > "$work/stdout" 2>&1
