@@ -55,6 +55,7 @@ extension ShortcutAction {
         case .copyClean: "settings.keymap.action.copyClean"
         case .openLastTerminalImage: "settings.keymap.action.openLastTerminalImage"
         case .toggleChat: "settings.keymap.action.toggleChat"
+        case .moveTerminalTab: "settings.keymap.action.moveTerminalTab"
         case .codeFontBigger: "settings.keymap.action.codeFontBigger"
         case .codeFontBiggerAlternate: "settings.keymap.action.codeFontBiggerAlternate"
         case .codeFontSmaller: "settings.keymap.action.codeFontSmaller"

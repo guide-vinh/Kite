@@ -55,7 +55,7 @@ struct TerminalTabBarView: View {
             let available = proxy.size.width - 2 * scale.length(Layout.terminalHeaderLeadingInset) - leadingInset
                 - chatControlRoom
             let targets = naturalWidths()
-            let naturals = viewModel.tabs.map { pillWidths.applied[$0.id] ?? targets[$0.id] ?? 0 }
+            let naturals = viewModel.panelTabs.map { pillWidths.applied[$0.id] ?? targets[$0.id] ?? 0 }
             let strip = stripModel(available: available, naturalWidths: naturals)
             tabArea(
                 strip,
@@ -109,7 +109,7 @@ struct TerminalTabBarView: View {
         .onHover { inside in
             withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) { // A release re-flows smoothly, once.
                 if inside {
-                    widthFreeze.pointerEntered(order: viewModel.tabs.map(\.id))
+                    widthFreeze.pointerEntered(order: viewModel.panelTabs.map(\.id))
                 } else {
                     widthFreeze.pointerExited()
                 }
@@ -120,7 +120,7 @@ struct TerminalTabBarView: View {
     /// The kept widths of the inline pills, or `nil` (each pill its own width; the scrolling pills are never kept).
     private func frozenWidths(room: CGFloat) -> [CGFloat?]? {
         widthFreeze.widths(
-            count: viewModel.tabs.count,
+            count: viewModel.panelTabs.count,
             room: room,
             spacing: scale.length(Layout.terminalPillSpacing),
             minimumWidth: scale.length(Layout.terminalTabMinWidth)
@@ -173,7 +173,7 @@ struct TerminalTabBarView: View {
     /// An overflow button for pills hidden at the current resting position (none while that side shows them all).
     @ViewBuilder private func overflowMenu(_ button: TerminalTabOverflowButton?) -> some View {
         if let button {
-            TerminalTabOverflowMenu(button: button, tabs: viewModel.tabs) { id in
+            TerminalTabOverflowMenu(button: button, tabs: viewModel.panelTabs) { id in
                 viewModel.select(id: id)
             }
         }
@@ -187,10 +187,10 @@ struct TerminalTabBarView: View {
         let current = shownFirstIndex(in: strip)
         let selected = index(of: viewModel.selectedTabID) ?? current
         let target = strip.firstIndex(revealing: selected, from: current)
-        guard target != current, viewModel.tabs.indices.contains(target) else {
+        guard target != current, viewModel.panelTabs.indices.contains(target) else {
             return
         }
-        let id = viewModel.tabs[target].id
+        let id = viewModel.panelTabs[target].id
         var transaction = Transaction()
         transaction.disablesAnimations = true // Also when the selection itself was made inside an animation.
         withTransaction(transaction) {
@@ -211,7 +211,7 @@ struct TerminalTabBarView: View {
     }
 
     private func index(of id: UUID?) -> Int? {
-        id.flatMap { id in viewModel.tabs.firstIndex { $0.id == id } }
+        id.flatMap { id in viewModel.panelTabs.firstIndex { $0.id == id } }
     }
 
     /// Send to Coordinator… for `tab`'s context menu (G9), with its reason while disabled.
@@ -226,7 +226,7 @@ struct TerminalTabBarView: View {
     /// width of each slot (`nil`: its own width).
     private func tabRow(widths: [CGFloat], frozen: [CGFloat?]?) -> some View {
         HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
-            ForEach(Array(viewModel.tabs.enumerated()), id: \.element.id) { slot, tab in
+            ForEach(Array(viewModel.panelTabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 let width = kept ?? (slot < widths.count ? widths[slot] : 0)
                 TerminalTabButton(
@@ -248,6 +248,8 @@ struct TerminalTabBarView: View {
                     viewModel.commitRename(id: tab.id, name: name)
                 } onCancelRename: {
                     viewModel.cancelRename(id: tab.id)
+                } onMoveToEditorArea: {
+                    viewModel.onMoveRequest?(tab.id)
                 }
                 .chipWidth(minimum: width, maximum: width) // One modifier: the pill keeps state.
                 .takesFirstClick() // UX1-12.
@@ -259,7 +261,7 @@ struct TerminalTabBarView: View {
                 .id(tab.id)
             }
         }
-        .environment(\.hoverRecheckToken, HoverRecheckToken(viewModel.tabs.map(\.id)))
+        .environment(\.hoverRecheckToken, HoverRecheckToken(viewModel.panelTabs.map(\.id)))
         .frame(height: scale.length(Layout.terminalHeaderHeight))
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
     }
@@ -282,7 +284,7 @@ struct TerminalTabBarView: View {
     /// Each tab's pill at its natural width (title, marks, close button), measured in this pass.
     private func naturalWidths() -> [UUID: CGFloat] {
         let measure = TerminalPillMeasure(scale: scale, titlePointSize: typography.pillTitlePointSize)
-        return Dictionary(uniqueKeysWithValues: viewModel.tabs.map { tab in
+        return Dictionary(uniqueKeysWithValues: viewModel.panelTabs.map { tab in
             let mark = TerminalPillMark.resolve(
                 hasExited: tab.hasExited, isRunning: tab.isRunning, agent: viewModel.agentKind(ofTab: tab.id)
             )

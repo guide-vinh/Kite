@@ -80,7 +80,7 @@ struct TerminalPanelView: View {
     @ViewBuilder private var content: some View {
         if viewModel.isLoading {
             TerminalLoadingView()
-        } else if viewModel.tabs.isEmpty {
+        } else if viewModel.panelTabs.isEmpty {
             // The empty terminal keeps its header with "+" (spec §2 empty states).
             TerminalTabBarView(
                 viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat
@@ -106,7 +106,7 @@ struct TerminalPanelView: View {
     /// Every tab's content; only the selected one is visible.
     private var tabsContent: some View {
         ZStack {
-            ForEach(viewModel.tabs) { tab in
+            ForEach(viewModel.panelTabs) { tab in
                 let isSelected = tab.id == viewModel.selectedTabID
                 withChat(tab: tab, isSelected: isSelected) {
                     tabContent(tab, isSelected: isSelected)
@@ -131,7 +131,7 @@ struct TerminalPanelView: View {
 
     private func tabContent(_ tab: TerminalTab, isSelected: Bool) -> some View {
         TerminalTabContentView(
-            tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
+            tab: tab, isSelected: isSelected, mayTakeFocus: { viewModel.mayTakeFocus(tabID: tab.id) },
             onRestart: { viewModel.restart(id: tab.id) },
             onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
             resumeOffer: viewModel.resumeOffer(ofTab: tab.id),

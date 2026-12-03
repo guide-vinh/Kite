@@ -1,0 +1,106 @@
+import Foundation
+
+/// Terminals in the editor area (TERMTAB, ADR 2026-12-03): the workspace keeps the terminal panel's placement
+/// (`TerminalTabsViewModel+Placement`) and the editor strip (`EditorTabsViewModel+Terminals`) in step. A move changes
+/// only where the tab is shown: the session, its process and its view stay (the view changes container).
+extension WorkspaceViewModel {
+    /// Wires the terminal panel and the editor strip together (called once from `init`, after `connectChat()`, whose
+    /// tab-closed callback runs first).
+    func connectTerminalTabs() {
+        terminal.onEditorAreaTabsAdded = { [weak self] tabs, activate in
+            self?.addToEditorStrip(tabs, activate: activate)
+        }
+        terminal.onMoveRequest = { [weak self] id in
+            self?.toggleTerminalPlacement(id)
+        }
+        terminal.onRevealEditorAreaTab = { [weak self] id in
+            self?.showTerminalInEditorArea(id)
+        }
+        let closed = terminal.onTabClosed
+        terminal.onTabClosed = { [weak editorTabs] id in
+            closed?(id)
+            Task { await editorTabs?.removeTerminal(id) }
+        }
+        editorTabs.onActiveTabChange = { [weak terminal] tab in
+            terminal?.editorAreaActivated(tab?.terminal?.id)
+        }
+        editorTabs.onCloseTerminal = { [weak terminal] id in
+            guard let terminal else { return false }
+            await terminal.requestCloseTab(id: id).value
+            return !terminal.tabs.contains { $0.id == id }
+        }
+    }
+
+    /// Move to Editor Area (the pill's menu, ⌃⌘T): the panel tab becomes the editor strip's active tab, with the
+    /// keyboard. A maximized terminal restores the layout first, so the editor area is on screen. Returns the task
+    /// (tests await it); `nil` when `id` is not a panel tab.
+    @discardableResult
+    func moveTerminalToEditorArea(_ id: UUID) -> Task<Void, Never>? {
+        guard let tab = terminal.moveToEditorArea(id: id) else {
+            return nil
+        }
+        toolWindows.restoreLayout(restoringFocus: false)
+        return Task { [editorTabs] in
+            await editorTabs.insertTerminal(tab, activate: true)
+        }
+    }
+
+    /// Move to Terminal Panel (the editor tab's menu, ⌃⌘T): the tab goes back to the end of the panel's strip,
+    /// selected there with the keyboard; the Terminal tool window is shown. Returns the task (tests await it); `nil`
+    /// when `id` is not in the editor area.
+    @discardableResult
+    func moveTerminalToPanel(_ id: UUID) -> Task<Void, Never>? {
+        guard terminal.moveToPanel(id: id) != nil else {
+            return nil
+        }
+        toolWindows.show(.terminal)
+        return Task { [editorTabs] in
+            await editorTabs.removeTerminal(id)
+        }
+    }
+
+    /// ⌃⌘T: the tab to the editor area, or back to the panel when it is there.
+    @discardableResult
+    func toggleTerminalPlacement(_ id: UUID) -> Task<Void, Never>? {
+        guard let tab = terminal.tabs.first(where: { $0.id == id }) else {
+            return nil
+        }
+        return tab.isInEditorArea ? moveTerminalToPanel(id) : moveTerminalToEditorArea(id)
+    }
+
+    /// File → New Terminal in Editor Area.
+    func newTerminalInEditorArea() {
+        toolWindows.restoreLayout(restoringFocus: false)
+        terminal.newTabInEditorArea()
+    }
+
+    /// A notification, the Run tool window or a rename asked for an editor-area terminal: its tab is activated.
+    func showTerminalInEditorArea(_ id: UUID) {
+        guard let tab = editorTabs.tab(forTerminal: id) else {
+            return
+        }
+        toolWindows.restoreLayout(restoringFocus: false)
+        Task { [editorTabs] in
+            await editorTabs.selectFromStrip(tab.id)
+        }
+    }
+
+    // MARK: Private
+
+    /// Adds `tabs` to the editor strip in order; with `activate`, the last one becomes active with the keyboard.
+    /// Restored terminals (no `activate`) wait for the editor's own restore, which restores nothing into a strip that
+    /// already has tabs: they follow the remembered files.
+    private func addToEditorStrip(_ tabs: [TerminalTab], activate: Bool) {
+        if activate {
+            toolWindows.restoreLayout(restoringFocus: false)
+        }
+        Task { [editorTabs] in
+            if !activate {
+                await editorTabs.restore()
+            }
+            for tab in tabs {
+                await editorTabs.insertTerminal(tab, activate: activate && tab === tabs.last)
+            }
+        }
+    }
+}

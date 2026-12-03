@@ -6,7 +6,7 @@ import Foundation
 /// closing, quitting) are asked about ONCE with the files listed: Save All saves each in strip order and stops at the
 /// first failure (shown in the banner). Clean tabs never ask. For Close Others / Close Tabs to the Right the clean
 /// tabs are closed before the question, so Cancel keeps only the dirty ones (the clean ones are already gone, as in
-/// VS Code).
+/// VS Code). Close Others and Close Tabs to the Right leave terminal tabs open (`+Terminals`).
 extension EditorTabsViewModel {
     /// The outcome of asking about tabs with unsaved changes.
     enum UnsavedResolution: Equatable {
@@ -23,6 +23,9 @@ extension EditorTabsViewModel {
     func close(_ id: UUID) async -> Bool {
         guard let tab = tab(withID: id) else {
             return false
+        }
+        if let terminal = tab.terminal {
+            return await onCloseTerminal?(terminal.id) ?? false // Its tab goes when the terminal closes.
         }
         if tab.isDirty {
             guard await resolveUnsaved([tab], reason: .closeTab) == .proceed else {
@@ -52,7 +55,7 @@ extension EditorTabsViewModel {
 
     /// Close Others: every tab except `id`.
     func closeOthers(_ id: UUID) async {
-        await closeGroup(tabs.filter { $0.id != id })
+        await closeGroup(tabs.filter { $0.id != id && $0.terminal == nil })
     }
 
     /// Close Tabs to the Right: every tab after `id`.
@@ -60,7 +63,7 @@ extension EditorTabsViewModel {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else {
             return
         }
-        await closeGroup(Array(tabs[(index + 1)...]))
+        await closeGroup(tabs[(index + 1)...].filter { $0.terminal == nil })
     }
 
     /// The dirty tabs with their edit counts (`EditorBuffer.changeCount`). It changes when a tab becomes dirty or a

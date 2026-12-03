@@ -30,7 +30,8 @@ extension WorkspaceViewModel {
     /// Wires the tool windows to the editor and the terminal (called once from `init`).
     func connectToolWindows() {
         toolWindows.isTerminalFocused = { [weak self] in
-            self?.terminal.isTerminalFocused ?? false
+            // The Terminal tool window's own tabs only: a terminal of the editor area belongs to the editor (TERMTAB).
+            self?.terminal.focusedTab.map { !$0.isInEditorArea } ?? false
         }
         toolWindows.focusEditor = { [weak self] in
             guard let editorTabs = self?.editorTabs, editorTabs.activeTab != nil else {

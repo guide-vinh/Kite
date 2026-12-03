@@ -19,9 +19,14 @@ import TerminalUI
 final class TerminalTabsViewModel {
     /// Tabs in display order.
     private(set) var tabs: [TerminalTab] = []
+    /// The panel's selected tab: always one of `panelTabs` (a tab in the editor area is never selected here).
     private(set) var selectedTabID: UUID?
     /// The tab whose terminal view (or a descendant) is the window's first responder.
     private(set) var focusedTabID: UUID?
+    /// The terminal that last had the keyboard, in the panel or the editor area (`+Placement`'s `actingTabID`).
+    private(set) var lastFocusedTabID: UUID?
+    /// The editor area's active tab when it is a terminal (`+Placement`'s `editorAreaActivated`); `nil` otherwise.
+    var editorAreaActiveTabID: UUID?
     /// The tab whose pill shows the rename field (`+Rename`); `nil` when none.
     var renamingTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
@@ -55,6 +60,16 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after a tab was removed (`closeTab`, `terminateAll`): its Chat closes with it (CHATVIEW privacy ADR).
     @ObservationIgnored var onTabClosed: (@MainActor (UUID) -> Void)?
+    /// Tabs that joined the editor area (opened or restored there, `+Placement`): the workspace adds them to the editor
+    /// strip, activating the last one when `activate` is `true`.
+    @ObservationIgnored var onEditorAreaTabsAdded: (@MainActor (_ tabs: [TerminalTab], _ activate: Bool) -> Void)?
+    /// A tab's Move to Editor Area / Move to Terminal Panel (its context menu): the workspace moves it (`+Placement`).
+    @ObservationIgnored var onMoveRequest: (@MainActor (UUID) -> Void)?
+    /// `select(id:)` of a tab in the editor area (a notification, the Run tool window): the workspace activates it.
+    @ObservationIgnored var onRevealEditorAreaTab: (@MainActor (UUID) -> Void)?
+    /// The tab that takes the keyboard after a move (`+Placement`); until a terminal gains focus no other tab takes
+    /// it on its own, whichever container updates last.
+    @ObservationIgnored var focusClaimTabID: UUID?
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
     /// Asked before the user opens a tab (`newTab`): the workspace closes its cards; `false` (no tab) while git runs.
@@ -67,8 +82,9 @@ final class TerminalTabsViewModel {
     /// Whether the Terminal tool window is shown, and the project window is on screen (`+Bell`).
     @ObservationIgnored var isPanelShown = true
     @ObservationIgnored var isWindowOnScreen = true
-    /// The tab that was in view at the last `updateViewedTab()` (`+Bell`).
-    @ObservationIgnored var viewedTabID: UUID?
+    /// The tabs that were in view at the last `updateViewedTab()` (`+Bell`): the panel's selected one and the editor
+    /// area's active terminal.
+    @ObservationIgnored var viewedTabIDs: Set<UUID> = []
     /// The system's Reduce Motion and the time for the bell (`+Bell`); replaced in tests.
     @ObservationIgnored var bellReduceMotion: @MainActor () -> Bool = {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -154,34 +170,45 @@ final class TerminalTabsViewModel {
 
     /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
     /// - Parameter startupCommand: the line typed at the new shell's first prompt, New AI Session's only.
+    /// - Parameter inEditorArea: the tab opens in the editor area's strip (`+Placement`), not in the panel.
     @discardableResult
-    func openTab(workingDirectory: URL?, startupCommand: String? = nil) -> Bool {
+    func openTab(workingDirectory: URL?, startupCommand: String? = nil, inEditorArea: Bool = false) -> Bool {
         guard let environment, !isClosed else {
             return false
         }
         let tab = makeTab(workingDirectory: workingDirectory)
+        tab.isInEditorArea = inEditorArea
         tabs.append(tab)
-        selectedTabID = tab.id
+        if !inEditorArea {
+            selectedTabID = tab.id
+        }
         updateViewedTab()
         launch(in: tab, environment: environment, startupCommand: startupCommand)
         tabsDidChange()
+        if inEditorArea {
+            onEditorAreaTabsAdded?([tab], true)
+        }
         return true
     }
 
-    /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
-    /// shell in each, as `openTab` does (`+Restore`). Nothing while the environment is loading or after close.
-    func openRestoredTabs(_ restored: [TerminalTab], selectedIndex: Int) {
-        guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
-            return
-        }
-        tabs += restored
-        selectedTabID = restored[selectedIndex].id
+    /// Sets the panel's selection (`+Placement`, `+Restore`): `nil` or one of `panelTabs`.
+    func setPanelSelection(_ id: UUID?) {
+        selectedTabID = id
         updateViewedTab()
-        restored.forEach { launch(in: $0, environment: environment) }
+    }
+
+    /// Sets the tab order (`+Restore` appends, `+Placement` moves a tab to the panel's end).
+    func setTabOrder(_ order: [TerminalTab]) {
+        tabs = order
     }
 
     func select(id: UUID) {
-        guard tabs.contains(where: { $0.id == id }) else {
+        guard let tab = tabs.first(where: { $0.id == id }) else {
+            return
+        }
+        focusClaimTabID = nil
+        guard !tab.isInEditorArea else {
+            onRevealEditorAreaTab?(id)
             return
         }
         let isSwitch = selectedTabID != id
@@ -199,6 +226,7 @@ final class TerminalTabsViewModel {
         }
         tabs[index].surface.terminate()
         forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
+        let panelIndex = panelTabs.firstIndex { $0.id == id }
         tabs.remove(at: index)
         agentHooks.attention?.tabClosed(id)
         onTabClosed?(id)
@@ -206,19 +234,14 @@ final class TerminalTabsViewModel {
             focusedTabID = nil
         }
         if selectedTabID == id {
-            selectedTabID = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)].id
+            selectedTabID = panelTabs.isEmpty ? nil : panelTabs[min(panelIndex ?? 0, panelTabs.count - 1)].id
+        }
+        if editorAreaActiveTabID == id {
+            editorAreaActiveTabID = nil
         }
         updateViewedTab()
         tabsDidChange()
         checkSecretPromptNow()
-    }
-
-    /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
-    func closeSelectedTab() {
-        guard let selectedTabID else {
-            return
-        }
-        closeTab(id: selectedTabID)
     }
 
     /// Starts a new session with the same configuration in the same tab (same id and position). Always a plain
@@ -241,6 +264,8 @@ final class TerminalTabsViewModel {
         let previous = focusedTabID
         if isFocused {
             focusedTabID = tabID
+            lastFocusedTabID = tabID
+            focusClaimTabID = nil
         } else if focusedTabID == tabID {
             focusedTabID = nil
         }

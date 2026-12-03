@@ -25,27 +25,37 @@ extension TerminalTabsViewModel {
         updateViewedTab()
     }
 
-    /// How much of tab `id` the user can see right now.
+    /// How much of tab `id` the user can see right now. A tab in the editor area (TERMTAB) is in view while it is
+    /// that area's active tab; its strip is always shown, so otherwise its chip is.
     func bellVisibility(of id: UUID) -> TerminalBellVisibility {
-        guard isPanelShown, isWindowOnScreen else {
+        guard isWindowOnScreen else {
+            return .hidden
+        }
+        if tabs.first(where: { $0.id == id })?.isInEditorArea == true {
+            return id == editorAreaActiveTabID ? .inView : .stripVisible
+        }
+        guard isPanelShown else {
             return .hidden
         }
         return id == selectedTabID ? .inView : .stripVisible
     }
 
-    /// Recomputes the tab in view; a tab that comes into view loses its mark. Every way in goes through here: click and
-    /// shortcut (`select`), the tab beside a closed one (`closeTab`), the panel shown again and the window back on
+    /// Recomputes the tabs in view (the panel's selected one, the editor area's active terminal); a tab that comes into
+    /// view loses its mark. Every way in goes through here: click and shortcut (`select`), the tab beside a closed one
+    /// (`closeTab`), a move or an editor tab switch (`+Placement`), the panel shown again and the window back on
     /// screen (the setters above).
     func updateViewedTab() {
-        let viewed = isPanelShown && isWindowOnScreen ? selectedTabID : nil
-        guard viewed != viewedTabID else {
+        let candidates = [selectedTabID, editorAreaActiveTabID].compactMap(\.self)
+        let viewed = Set(candidates.filter { bellVisibility(of: $0) == .inView })
+        let newcomers = viewed.subtracting(viewedTabIDs)
+        viewedTabIDs = viewed
+        guard !newcomers.isEmpty else {
             return
         }
-        viewedTabID = viewed
-        if let viewed {
-            tabs.first { $0.id == viewed }?.clearBellMark()
-            noteViewedTabSeen() // Seen only while Kite is active (`+AgentState`).
+        for id in newcomers {
+            tabs.first { $0.id == id }?.clearBellMark()
         }
+        noteViewedTabSeen() // Seen only while Kite is active (`+AgentState`).
     }
 
     /// Routes `session`'s bell and input to `tab`; ignored once the tab shows another session (a restart).

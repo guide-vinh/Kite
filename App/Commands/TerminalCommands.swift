@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
+/// Terminal menu items: New Terminal Tab (⌘T), New Terminal in Editor Area and Move Terminal Tab to Editor Area / to
+/// Panel (⌃⌘T, TERMTAB), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
 /// Resume AI Session… (⌃⌥⌘T, G4), Send to Coordinator… (⌃⌥⌘H, G9), Rename Terminal
 /// Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and
 /// the single ⌘W item.
@@ -61,6 +62,13 @@ struct TerminalCommands: Commands {
             .disabled(!(terminal?.canResumeAISession ?? false))
             sendToCoordinator
             Button {
+                workspace?.newTerminalInEditorArea()
+            } label: {
+                Text("terminal.menu.newTabInEditorArea", tableName: "Terminal")
+            }
+            .disabled(!(workspace?.terminal.canCreateTab ?? false))
+            moveTerminalTab
+            Button {
                 terminal?.beginRenameSelectedTab()
             } label: {
                 Text("terminal.menu.renameTab", tableName: "Terminal")
@@ -95,6 +103,24 @@ struct TerminalCommands: Commands {
     /// 41 B3), so ⇧⌘T does nothing during the check, as with any disabled item.
     static func isNewAISessionEnabled(_ terminal: TerminalTabsViewModel?) -> Bool {
         terminal?.canStartAISession ?? false
+    }
+
+    /// TERMTAB (⌃⌘T): the acting tab (`TerminalTabsViewModel.actingTabID`) to the editor area, or back to the panel
+    /// when it is there; disabled without a tab.
+    private var moveTerminalTab: some View {
+        let tab = workspace?.terminal.actingTabID.flatMap { id in workspace?.terminal.tabs.first { $0.id == id } }
+        return Button {
+            guard let workspace, let tab else { return }
+            workspace.toggleTerminalPlacement(tab.id)
+        } label: {
+            if tab?.isInEditorArea == true {
+                Text("terminal.menu.moveTabToPanel", tableName: "Terminal")
+            } else {
+                Text("terminal.menu.moveTabToEditorArea", tableName: "Terminal")
+            }
+        }
+        .keyboardShortcut(keymap.shortcut(for: .moveTerminalTab))
+        .disabled(tab == nil)
     }
 
     /// G5: disabled with its reason as the item's help (as Review Session Changes): no project, not a repository, a

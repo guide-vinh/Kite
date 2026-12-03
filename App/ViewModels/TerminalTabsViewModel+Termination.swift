@@ -49,13 +49,22 @@ extension TerminalTabsViewModel {
         }
     }
 
-    /// ⌘W while the terminal has focus; `nil` when no tab is selected.
+    /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
+    func closeSelectedTab() {
+        guard let selectedTabID else {
+            return
+        }
+        closeTab(id: selectedTabID)
+    }
+
+    /// ⌘W while a terminal has focus: the focused tab (the panel's or the editor area's), else the panel's selected
+    /// one; `nil` when there is neither.
     @discardableResult
     func requestCloseSelectedTab() -> Task<Void, Never>? {
-        guard let selectedTabID else {
+        guard let id = focusedTab?.id ?? selectedTabID else {
             return nil
         }
-        return requestCloseTab(id: selectedTabID)
+        return requestCloseTab(id: id)
     }
 
     /// Probes the tabs (all, or those in `ids`) and, when any is busy, asks Terminate / Cancel in this window.

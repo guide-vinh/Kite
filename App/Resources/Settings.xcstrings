@@ -3964,6 +3964,24 @@
         }
       }
     },
+    "settings.keymap.action.moveTerminalTab" : {
+      "comment" : "Settings → Keymap: name of the File > Move Terminal Tab to Editor Area / to Panel action (TERMTAB).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Terminal Tab to Editor Area or Panel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển tab Terminal lên vùng soạn thảo hoặc về khung Terminal"
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.chatView" : {
       "comment" : "Settings → General → AI agents: title of the row choosing where Chat shows.",
       "extractionState" : "manual",

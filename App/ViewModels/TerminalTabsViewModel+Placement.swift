@@ -1,0 +1,104 @@
+import Foundation
+
+/// Terminals in the editor area (TERMTAB, ADR 2026-12-03): a tab lives in the panel or in the editor area's strip
+/// (`TerminalTab.isInEditorArea`). Moving it keeps the tab itself, so its session, process, view, scrollback, title,
+/// bell, agent state and Chat go with it; only the container that hosts its view changes (`TerminalHostContainerView`
+/// adopts the session's view). `tabs` keeps every terminal (the bell, agents, the menu bar, close and quit questions
+/// and the restore see them all); the panel shows `panelTabs`, and its selection is always one of them.
+///
+/// The workspace keeps the editor strip in step (`WorkspaceViewModel+TerminalTabs`): it adds a tab that joined the
+/// editor area, removes one that left or closed, and reports which terminal is the editor area's active tab.
+extension TerminalTabsViewModel {
+    /// The panel's tabs, in display order.
+    var panelTabs: [TerminalTab] {
+        tabs.filter { !$0.isInEditorArea }
+    }
+
+    /// The editor area's terminals, in the order they were opened or moved there.
+    var editorAreaTabs: [TerminalTab] {
+        tabs.filter(\.isInEditorArea)
+    }
+
+    /// The tab the Terminal menu's per-tab items act on (Toggle Chat): the editor area's active terminal while it was
+    /// the last terminal with the keyboard or the panel has no tab, else the panel's selected tab.
+    var actingTabID: UUID? {
+        if let id = editorAreaActiveTabID, id == lastFocusedTabID || selectedTabID == nil {
+            return id
+        }
+        return selectedTabID
+    }
+
+    /// Moves panel tab `id` to the editor area; the panel selects its neighbour (or shows its empty state). Returns
+    /// the moved tab; `nil` when `id` is not a panel tab.
+    @discardableResult
+    func moveToEditorArea(id: UUID) -> TerminalTab? {
+        let panel = panelTabs
+        guard let index = panel.firstIndex(where: { $0.id == id }) else {
+            return nil
+        }
+        let tab = panel[index]
+        if renamingTabID == id {
+            renamingTabID = nil
+        }
+        focusClaimTabID = id
+        tab.isInEditorArea = true
+        if selectedTabID == id {
+            let rest = panelTabs
+            setPanelSelection(rest.isEmpty ? nil : rest[min(index, rest.count - 1)].id)
+        } else {
+            updateViewedTab()
+        }
+        tabsDidChange()
+        return tab
+    }
+
+    /// Moves editor-area tab `id` back to the panel, at the end of its strip, and selects it there. Returns the moved
+    /// tab; `nil` when `id` is not in the editor area.
+    @discardableResult
+    func moveToPanel(id: UUID) -> TerminalTab? {
+        guard let tab = tabs.first(where: { $0.id == id && $0.isInEditorArea }) else {
+            return nil
+        }
+        if renamingTabID == id {
+            renamingTabID = nil
+        }
+        focusClaimTabID = id
+        tab.isInEditorArea = false
+        if editorAreaActiveTabID == id {
+            editorAreaActiveTabID = nil
+        }
+        setTabOrder(tabs.filter { $0 !== tab } + [tab])
+        setPanelSelection(id)
+        tabsDidChange()
+        return tab
+    }
+
+    /// The editor area's active tab changed: `id` is its terminal, `nil` for a file or diff tab, or no tab.
+    func editorAreaActivated(_ id: UUID?) {
+        let terminalID = id.flatMap { id in tabs.contains { $0.id == id && $0.isInEditorArea } ? id : nil }
+        guard terminalID != editorAreaActiveTabID else {
+            return
+        }
+        editorAreaActiveTabID = terminalID
+        updateViewedTab()
+    }
+
+    /// Whether tab `id` may take the keyboard on its own as it is shown: not while a card is open, and, right after a
+    /// move, only the moved tab (`focusClaimTabID`), so the panel's next selection never takes it from the moved one.
+    func mayTakeFocus(tabID id: UUID) -> Bool {
+        (focusClaimTabID == nil || focusClaimTabID == id) && mayTakeFocusOnShow()
+    }
+
+    /// File → New Terminal in Editor Area: a tab in the project root, opened and shown in the editor area. Refused room
+    /// (git runs) hands the retry to `deferUserTab`, as ⌘T does.
+    func newTabInEditorArea() {
+        guard canCreateTab else {
+            return
+        }
+        guard makeRoomForUserTab() else {
+            deferUserTab { [weak self] in self?.newTabInEditorArea() }
+            return
+        }
+        openTab(workingDirectory: nil, inEditorArea: true)
+    }
+}

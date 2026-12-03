@@ -12,7 +12,8 @@ extension WorkspaceViewModel {
             guard let self else { return nil }
             return WorkspaceFocusOwner.current(
                 commitField: commit.isFieldFocused,
-                editor: editorTabs.isEditorFocused,
+                editor: editorTabs.isEditorFocused
+                    || editorTabs.isTerminalFocused(focusedTerminalID: terminal.focusedTabID), // TERMTAB.
                 toolWindow: toolWindows.focusedToolWindow
             )
         }

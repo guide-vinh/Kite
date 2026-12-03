@@ -95,14 +95,14 @@ struct TerminalBlockCommands: Commands {
         .help(availability.reasonWithoutFocus() ?? "")
     }
 
-    /// CHATVIEW: Toggle Chat (⌃⌘C), the key window's selected tab's Chat; a `.global` key, so it acts with the
+    /// CHATVIEW: Toggle Chat (⌃⌘C), the key window's acting tab's Chat (TERMTAB: a focused editor-area terminal); a `.global` key, so it acts with the
     /// terminal, the editor or Chat itself focused. Disabled on a tab without Claude Code (the hint says why) and in a
     /// window without Chat.
     private var toggleChatItem: some View {
         let chat = workspace?.chat
-        let availability = chat?.selectedAvailability ?? .noTab
+        let availability = chat?.actingAvailability ?? .noTab
         return Button {
-            chat?.toggleSelected()
+            chat?.toggleActing()
         } label: {
             Text("chat.menu.toggle", tableName: "Chat")
         }

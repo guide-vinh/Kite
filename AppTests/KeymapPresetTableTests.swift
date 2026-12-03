@@ -105,6 +105,7 @@ struct KeymapPresetTableTests {
             (.copyClean, Shortcut(key: "c", modifiers: [.option, .command])),
             (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
             (.toggleChat, Shortcut(key: "c", modifiers: [.control, .command])), // CHATVIEW.
+            (.moveTerminalTab, Shortcut(key: "t", modifiers: [.control, .command])), // TERMTAB.
             (.jumpToPreviousAgentTurn, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .command])),
             (.jumpToNextAgentTurn, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .command])),
         ] + Self.scrollbackShortcuts
@@ -161,6 +162,7 @@ struct KeymapPresetTableTests {
             (.copyClean, Shortcut(key: "c", modifiers: [.option, .command])),
             (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
             (.toggleChat, Shortcut(key: "c", modifiers: [.control, .command])), // CHATVIEW.
+            (.moveTerminalTab, Shortcut(key: "t", modifiers: [.control, .command])), // TERMTAB.
             (.jumpToPreviousAgentTurn, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .command])),
             (.jumpToNextAgentTurn, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .command])),
             (.codeFontBigger, Shortcut(key: "=", modifiers: [.control, .shift])),

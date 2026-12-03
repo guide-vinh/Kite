@@ -3,7 +3,7 @@ import Foundation
 import TerminalUI
 
 /// Restore terminal tabs per project (FR-TERM-18): the tabs (strip order, custom names, the folder each shell was in,
-/// the Claude Code session name Kite started in each (step 52), the selected tab) are written to
+/// the Claude Code session name Kite started in each (step 52), the panel or the editor area, the selected tab) are written to
 /// `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected, and when the project closes or the
 /// app quits; when the project opens again they come back, each with a **fresh** login shell in its folder. No command
 /// is run again (an AI-session tab comes back as a plain shell, still tagged with its session name: Coordinator types
@@ -36,6 +36,22 @@ extension TerminalTabsViewModel {
             openRestoredTabs(remembered.tabs, selectedIndex: remembered.selectedIndex)
         } else {
             openTab(workingDirectory: nil)
+        }
+    }
+
+    /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
+    /// shell in each, as `openTab` does (`+Restore`). Nothing while the environment is loading or after close.
+    func openRestoredTabs(_ restored: [TerminalTab], selectedIndex: Int) {
+        guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
+            return
+        }
+        setTabOrder(tabs + restored)
+        let selected = restored[selectedIndex]
+        setPanelSelection(selected.isInEditorArea ? panelTabs.first?.id : selected.id)
+        restored.forEach { launch(in: $0, environment: environment) }
+        let upper = restored.filter(\.isInEditorArea)
+        if !upper.isEmpty {
+            onEditorAreaTabsAdded?(upper, false)
         }
     }
 
@@ -97,7 +113,8 @@ extension TerminalTabsViewModel {
             folder: tab.lastKnownFolder ?? tab.workingDirectory,
             scrollbackID: tab.scrollbackID,
             claudeSessionName: tab.claudeSessionName,
-            agent: tab.runningAgent ?? tab.resumeOffer // G4: an offer not taken yet is offered again next time.
+            agent: tab.runningAgent ?? tab.resumeOffer, // G4: an offer not taken yet is offered again next time.
+            isInEditorArea: tab.isInEditorArea
         )
     }
 
@@ -143,6 +160,7 @@ extension TerminalTabsViewModel {
             tab.rename(to: entry.customName ?? "")
             tab.claudeSessionName = entry.claudeSessionName
             tab.resumeOffer = entry.agent // G4: offered, never started (`+Resume`).
+            tab.isInEditorArea = entry.isInEditorArea == true // TERMTAB: back where it was.
             restored.append(tab)
         }
         guard !restored.isEmpty else {

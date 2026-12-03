@@ -10,6 +10,9 @@ import Observation
 /// A diff tab (ADR 0039) has `diff` set: its `editor` never opens a document, so it stays in the state every path
 /// already handles for a tab not loaded yet (not dirty, no document; events and disk checks do nothing). It is not the
 /// tab of its file (`isShowing` is `false`), does not follow renames and is not remembered.
+///
+/// A terminal tab (TERMTAB) has `terminal` set, the same way: its `editor` never opens a document, it is no file's tab,
+/// and the editor's record does not remember it (the terminal's own record does, `TerminalTabsViewModel+Restore`).
 @MainActor
 @Observable
 final class EditorTab: Identifiable {
@@ -21,6 +24,8 @@ final class EditorTab: Identifiable {
     let editor: EditorViewModel
     /// The diff this tab shows; `nil` for a file tab.
     let diff: DiffTabViewModel?
+    /// The terminal this tab shows (TERMTAB); `nil` for a file or diff tab.
+    let terminal: TerminalTab?
     /// Whether Get Info applies to the tab's file (the result of loading it); `nil` until loaded.
     private(set) var showsInfo: Bool?
     /// The tab's Markdown preview while View > Markdown Preview is on for it (`EditorTabsViewModel+MarkdownPreview`).
@@ -37,12 +42,14 @@ final class EditorTab: Identifiable {
         isPreview: Bool,
         editor: EditorViewModel,
         showsInfo: Bool? = nil,
-        diff: DiffTabViewModel? = nil
+        diff: DiffTabViewModel? = nil,
+        terminal: TerminalTab? = nil
     ) {
         self.url = url
         self.isPreview = isPreview
         self.editor = editor
         self.diff = diff
+        self.terminal = terminal
         self.showsInfo = showsInfo
         if let showsInfo {
             loadTask = Task { showsInfo }
@@ -50,9 +57,14 @@ final class EditorTab: Identifiable {
         trackEdits()
     }
 
-    /// The file name shown in the tab and the window title.
+    /// The file name shown in the tab and the window title; a terminal tab's title (`TerminalTab.displayTitle`).
     var fileName: String {
-        url.lastPathComponent
+        terminal?.displayTitle ?? url.lastPathComponent
+    }
+
+    /// Whether the tab shows a file (not a diff, not a terminal): remembered, listed in Recent Files, follows renames.
+    var isFile: Bool {
+        diff == nil && terminal == nil
     }
 
     /// Whether the tab's file has unsaved changes.
@@ -67,7 +79,7 @@ final class EditorTab: Identifiable {
 
     /// Whether `url` names this tab's file (standardized, so `a/./b` and `a/b` match).
     func isShowing(_ other: URL) -> Bool {
-        diff == nil && url.standardizedFileURL == other.standardizedFileURL
+        isFile && url.standardizedFileURL == other.standardizedFileURL
     }
 
     /// Makes the tab permanent. Returns whether it was a preview tab.
@@ -89,6 +101,10 @@ final class EditorTab: Identifiable {
             showsInfo = exists // A diff tab's Get Info applies while its file exists (a deleted file has none).
             return exists
         }
+        if terminal != nil {
+            showsInfo = false // No Get Info: the terminal is not a file.
+            return false
+        }
         if let loadTask {
             return await loadTask.value
         }
@@ -103,13 +119,13 @@ final class EditorTab: Identifiable {
 
     /// Whether the file was loaded (or its load started).
     var isLoaded: Bool {
-        loadTask != nil || diff != nil
+        loadTask != nil || diff != nil || terminal != nil
     }
 
     /// `old` (the tab's file or a folder above it) was renamed to `new`: the tab and its document follow (buffer,
     /// undo and unsaved changes kept). Returns whether the tab moved.
     func moved(from old: URL, to new: URL) -> Bool {
-        guard diff == nil, let movedURL = MovedURL.rebased(url, from: old, to: new) else {
+        guard isFile, let movedURL = MovedURL.rebased(url, from: old, to: new) else {
             return false
         }
         url = movedURL
@@ -119,7 +135,7 @@ final class EditorTab: Identifiable {
 
     /// Whether the tab's file is `item` or lies inside it.
     func isAtOrInside(_ item: URL) -> Bool {
-        diff == nil && MovedURL.rebased(url, from: item, to: item) != nil
+        isFile && MovedURL.rebased(url, from: item, to: item) != nil
     }
 
     // MARK: Private

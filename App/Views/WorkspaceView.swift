@@ -147,7 +147,7 @@ struct WorkspaceView<Banner: View>: View {
     @ViewBuilder private var pathBar: some View {
         if let tab = viewModel.editorTabs.activeTab, let diff = tab.diff {
             DiffHeaderView(viewModel: viewModel, tab: tab, diff: diff) // Holds the diff's controls: always shown.
-        } else if showsPathBar, let tab = viewModel.editorTabs.activeTab {
+        } else if showsPathBar, let tab = viewModel.editorTabs.activeTab, tab.isFile { // A terminal tab has no path.
             EditorBreadcrumbView(segments: Breadcrumb.segments(
                 for: tab.url, projectRoot: viewModel.project.url, projectName: viewModel.projectName
             ))

@@ -48,20 +48,22 @@ extension TerminalTabsViewModel {
         tabs.count(where: { $0.agentState == .needsAttention })
     }
 
-    /// Kite became active: the tab in view is seen now.
+    /// Kite became active: the tabs in view are seen now.
     func appDidBecomeActive() {
         noteViewedTabSeen()
     }
 
-    /// The tab in view is seen, if Kite is active: it no longer needs the user, and its notification goes.
+    /// The tabs in view are seen, if Kite is active: they no longer need the user, and their notifications go.
     func noteViewedTabSeen() {
-        guard agentHooks.isAppActive, let viewedTabID, let tab = tabs.first(where: { $0.id == viewedTabID }) else {
+        guard agentHooks.isAppActive else {
             return
         }
-        agentHooks.attention?.tabSeen(viewedTabID)
-        guard tab.agentTracker.needsAttention else { return }
-        tab.updateAgent(now: agentHooks.clock()) { $0.clearAttention() }
-        agentHooks.attention?.refreshBadge()
+        for tab in tabs where viewedTabIDs.contains(tab.id) {
+            agentHooks.attention?.tabSeen(tab.id)
+            guard tab.agentTracker.needsAttention else { continue }
+            tab.updateAgent(now: agentHooks.clock()) { $0.clearAttention() }
+            agentHooks.attention?.refreshBadge()
+        }
     }
 
     func isSeen(_ tab: TerminalTab) -> Bool {
