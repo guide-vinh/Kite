@@ -134,6 +134,7 @@ struct TerminalPanelView: View {
     private func tabContent(_ tab: TerminalTab, isSelected: Bool) -> some View {
         TerminalTabContentView(
             tab: tab, isSelected: isSelected, mayTakeFocus: { viewModel.mayTakeFocus(tabID: tab.id) },
+            isPlacedHere: { !tab.isInEditorArea },
             onRestart: { viewModel.restart(id: tab.id) },
             onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) },
             resumeOffer: viewModel.resumeOffer(ofTab: tab.id),
