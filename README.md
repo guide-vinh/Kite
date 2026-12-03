@@ -50,7 +50,7 @@ ones that need you first. Click one to go to its tab.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-bar-dark.png">
-  <img alt="The menu bar panel: five agent sessions in two projects, with New AI Session and Open Kite below" src="docs/images/menu-bar-light.png" width="408">
+  <img alt="Kite in the menu bar: five agent sessions in two projects, with New AI Session and Open Kite below" src="docs/images/menu-bar-light.png" width="420">
 </picture>
 
 **More for agent work:**
