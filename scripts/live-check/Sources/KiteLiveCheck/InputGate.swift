@@ -10,18 +10,26 @@ import LiveCheckCore
 /// (HARNESS2): the copy's own open-panel service instance (`OpenPanelServiceLocator`), which serves the open panel's
 /// file browser and Go to sheet, may get key events and Accessibility actions too. No other file may call
 /// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
+///
+/// Background mode (LIVEFREE, `RunMode.background`): no frontmost check (the person uses the Mac); Accessibility
+/// actions and values still only on the copy's elements, keys and typing through the copy's command channel
+/// (`CopyHookClient`, never a window-server event), and every step `BackgroundInput` has no route for throws
+/// `.needsIdle`. Each step is noted to `stealWatch`, which counts a copy that comes to the front right after one.
 @MainActor
 final class InputGate {
     private(set) var pid: pid_t
     let identity: CopyIdentity
     private let frontmost: FrontmostAppReader
-    private let console: Console
+    let console: Console
     private(set) var focusGuard: FocusGuard
     /// Focus-safe mode: a copy that is not frontmost refuses the event with `.needsFocus` (no loss counted).
     let mode: RunMode
     /// Focus-safe mode: events refused because the copy was not frontmost, over the run. `CheckRunner` turns a check
     /// with a refusal into QUEUED even when its own code caught the error, since its verdict lacks those steps.
     private(set) var focusRefusals = 0
+    /// Background mode: told about every step, so a copy that comes to the front right after one is caught.
+    var stealWatch: FocusStealWatch?
+    lazy var hook = CopyHookClient(bundleID: identity.bundleID)
 
     init(pid: pid_t, identity: CopyIdentity, console: Console, mode: RunMode = .classic) {
         self.mode = mode
@@ -64,11 +72,18 @@ final class InputGate {
         guard let item = AXSearch.menuItem(path: path, in: .application(pid: pid)) else {
             throw InputGateError.menuItemNotFound(path)
         }
+        if mode == .background, item.isEnabled == false {
+            // SwiftUI's items act on the key window's focused values; an inactive app has none (LIVEFREE).
+            let reason = BackgroundInput.disabledMenuItemReason(path)
+            console.line("input refused: \(reason)")
+            throw InputGateError.needsIdle(reason)
+        }
         try press(item)
     }
 
     func perform(_ action: String, on element: AXElement) throws {
         try requireCopy(element)
+        try checkBackground(.accessibilityAction(action), name: action)
         try checkFocus()
         let result = AXUIElementPerformAction(element.raw, action as CFString)
         guard result == .success
@@ -82,6 +97,7 @@ final class InputGate {
 
     func setAttribute(_ name: String, to value: CFTypeRef, on element: AXElement) throws {
         try requireCopy(element)
+        try checkBackground(.accessibilityValue(name), name: "set \(name)")
         try checkFocus()
         let result = AXUIElementSetAttributeValue(element.raw, name as CFString, value)
         guard result == .success else { throw InputGateError.accessibilityFailed(action: name, code: result.rawValue) }
@@ -100,6 +116,9 @@ final class InputGate {
     // MARK: Key events (posted to the copy's PID)
 
     func send(_ stroke: KeyStroke) async throws {
+        if mode == .background {
+            return try await sendThroughHook(stroke)
+        }
         for keyDown in [true, false] {
             guard let event = CGEvent(keyboardEventSource: nil, virtualKey: stroke.key.rawValue, keyDown: keyDown)
             else { throw InputGateError.eventCreationFailed("\(stroke)") }
@@ -110,6 +129,9 @@ final class InputGate {
 
     /// Types a Unicode string, one key event pair per UTF-16 unit, with `Timing.keyEventGap` between them.
     func type(_ text: String) async throws {
+        if mode == .background {
+            return try await typeThroughHook(text)
+        }
         for unit in text.utf16 {
             for keyDown in [true, false] {
                 guard let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: keyDown) else {
@@ -126,6 +148,7 @@ final class InputGate {
     /// HARNESS2: a key stroke posted to the copy's own open-panel service instance (checked again here, so no other
     /// process gets it), with the same focus check before each event.
     func sendToPanelService(_ stroke: KeyStroke, servicePID: pid_t) async throws {
+        try checkBackground(.panelServiceKey, name: "\(stroke) to the open panel")
         guard OpenPanelServiceLocator.isCopysService(servicePID, copy: pid) else {
             throw InputGateError.elementNotInCopy("pid \(servicePID) is not the copy's open-panel service")
         }
@@ -143,6 +166,7 @@ final class InputGate {
     /// A click at a point in global screen coordinates (top-left origin). Use only when no Accessibility action does
     /// the job, and say so in the check's result.
     func click(at point: CGPoint, modifiers: KeyModifiers = [], clickCount: Int = 1) async throws {
+        try checkBackground(.pointer("click"), name: "click")
         for type in [CGEventType.leftMouseDown, .leftMouseUp] {
             guard let event = CGEvent(
                 mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
@@ -158,6 +182,7 @@ final class InputGate {
     /// mid-drag stops it); the real cursor is not moved. Use only when no Accessibility action does the job, and say
     /// so in the check's result.
     func drag(from start: CGPoint, to end: CGPoint, steps: Int) async throws {
+        try checkBackground(.pointer("drag"), name: "drag")
         for step in DragPath.events(from: start, to: end, steps: steps) {
             let type: CGEventType = switch step.phase {
             case .down: .leftMouseDown
@@ -173,6 +198,7 @@ final class InputGate {
     }
 
     func scroll(lines: Int32, at point: CGPoint) throws {
+        try checkBackground(.pointer("scroll"), name: "scroll")
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0
         ) else { throw InputGateError.eventCreationFailed("scroll") }
@@ -187,10 +213,13 @@ final class InputGate {
         event.postToPid(pid)
     }
 
-    private func checkFocus() throws {
+    func checkFocus() throws {
         guard SessionReader.current().isUsable else {
             console.line("input refused: \(SessionLockState.lockedReason)")
             throw InputGateError.screenLocked
+        }
+        if mode == .background {
+            return
         }
         let front = frontmost.frontmostBundleID
         if mode == .focusSafe, front != identity.bundleID {
@@ -211,6 +240,18 @@ final class InputGate {
         }
     }
 
+    /// The real-pointer drag's events (`InputGate+PointerDrag`), kept here with every other input API call.
+    func postPointer(_ type: CGEventType, at point: CGPoint) throws {
+        guard let event = CGEvent(
+            mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
+        ) else { throw InputGateError.eventCreationFailed("pointer drag") }
+        event.post(tap: .cghidEventTap)
+    }
+
+    func warpCursor(_ point: CGPoint) {
+        CGWarpMouseCursorPosition(point)
+    }
+
     private func requireCopy(_ element: AXElement) throws {
         guard let owner = element.pid,
               owner == pid || OpenPanelServiceLocator.isCopysService(owner, copy: pid)
@@ -218,81 +259,5 @@ final class InputGate {
             throw InputGateError
                 .elementNotInCopy("element pid \(element.pid.map(String.init) ?? "unknown"), copy \(pid)")
         }
-    }
-}
-
-/// A drag with the real pointer (DRAGTABS `DT.move`): an AppKit drag-and-drop session follows the HID pointer, so a
-/// PID-posted drag (`drag(from:to:steps:)`) cannot start one. Allowed only by `PointerDragPolicy`: the Mac idle
-/// `Timing.pointerDragMinimumIdle` and the copy's windows under both ends. Every event passes the focus guard first;
-/// the drag stops (mouse-up where the cursor is) as soon as the cursor is not where the drag put it, and the cursor
-/// is put back where it was at the end.
-extension InputGate {
-    /// Why a pointer drag between `start` and `end` (global top-left coordinates) may not run now, or `nil`.
-    func pointerDragRefusal(from start: CGPoint, to end: CGPoint) -> String? {
-        PointerDragPolicy.refusal(
-            idleSeconds: Self.idleSeconds(), startOwner: Self.windowOwner(at: start),
-            endOwner: Self.windowOwner(at: end), copy: pid
-        )
-    }
-
-    /// Drags with the real pointer from `start` to `end` in `steps` moves (global top-left coordinates). Call only
-    /// after `pointerDragRefusal` returned `nil`.
-    func pointerDrag(from start: CGPoint, to end: CGPoint, steps: Int) async throws {
-        let home = CGEvent(source: nil)?.location
-        defer {
-            if let home {
-                CGWarpMouseCursorPosition(home)
-            }
-        }
-        var last = start
-        for step in DragPath.events(from: start, to: end, steps: steps) {
-            try checkFocus()
-            if step.phase != .down, let now = CGEvent(source: nil)?.location,
-               PointerDragPolicy.wasTaken(expected: last, actual: now) {
-                try postPointer(.leftMouseUp, at: now)
-                throw InputGateError.pointerTaken("the cursor moved to \(now) away from \(last)")
-            }
-            let type: CGEventType = switch step.phase {
-            case .down: .leftMouseDown
-            case .dragged: .leftMouseDragged
-            case .up: .leftMouseUp
-            }
-            if step.phase == .up {
-                try await Waiter.pause(Timing.pointerDragHold)
-            }
-            try postPointer(type, at: step.point)
-            last = step.point
-            try await Waiter.pause(step.phase == .down ? Timing.pointerDragHold : Timing.pointerDragEventGap)
-        }
-    }
-
-    private func postPointer(_ type: CGEventType, at point: CGPoint) throws {
-        guard let event = CGEvent(
-            mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
-        ) else { throw InputGateError.eventCreationFailed("pointer drag") }
-        event.post(tap: .cghidEventTap)
-    }
-
-    /// Seconds since the last input event of the session (keyboard, mouse, trackpad).
-    private static func idleSeconds() -> Double {
-        guard let anyInput = CGEventType(rawValue: ~0) else { return 0 }
-        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
-    }
-
-    /// The PID owning the frontmost normal window under `point` (global top-left coordinates), if any.
-    private static func windowOwner(at point: CGPoint) -> Int32? {
-        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-        guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
-            return nil
-        }
-        for window in windows {
-            guard (window[kCGWindowLayer as String] as? Int) == 0,
-                  let bounds = window[kCGWindowBounds as String] as? [String: CGFloat],
-                  let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary),
-                  frame.contains(point)
-            else { continue }
-            return window[kCGWindowOwnerPID as String] as? Int32
-        }
-        return nil
     }
 }

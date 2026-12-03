@@ -47,6 +47,7 @@ struct EditorAreaTerminalsView: View {
     private func content(_ tab: TerminalTab, isActive: Bool) -> some View {
         TerminalTabContentView(
             tab: tab, isSelected: isActive, mayTakeFocus: { terminal.mayTakeFocus(tabID: tab.id) },
+            isPlacedHere: { tab.isInEditorArea },
             onRestart: { terminal.restart(id: tab.id) },
             onFocusChange: { isFocused in terminal.updateFocus(tabID: tab.id, isFocused: isFocused) },
             resumeOffer: terminal.resumeOffer(ofTab: tab.id),

@@ -23,6 +23,8 @@ LOG_DIR        := $(BUILD_DIR)/logs
 CHECK_WARNINGS := scripts/check-warnings.sh
 # The terminal recorder must be absent from the normal app and present in `build-termrec` (brief T16 A5).
 CHECK_RECORDER_SYMBOLS := scripts/check-recorder-symbols.sh
+# The live-check hook (LIVEFREE, App/Services/LiveCheck) is Debug-only: present in `make build`, absent in Release.
+CHECK_LIVECHECK_HOOKS  := scripts/check-livecheck-hooks.sh
 ALLOWED_WARNINGS := scripts/allowed-warnings.txt
 # Runs a command, tees its output to a log and exits with the command's status (make 3.81 ignores
 # .SHELLFLAGS, so a plain `cmd | tee log` recipe would always succeed).
@@ -107,6 +109,7 @@ build: $(PIN_PREREQ)
 	$(RUN_LOGGED) $(LOG_DIR)/build.log -- $(XCODEBUILD) build
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
+	$(CHECK_LIVECHECK_HOOKS) $(APP_PRODUCT) present
 
 test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources
 	@for pkg in $(PACKAGES); do \
@@ -339,6 +342,7 @@ release-build: verify-pins
 		build CURRENT_PROJECT_VERSION="$$build" || exit 1; \
 	$(CHECK_WARNINGS) $(LOG_DIR)/release-build.log $(ALLOWED_WARNINGS) || exit 1; \
 	$(CHECK_RECORDER_SYMBOLS) $(RELEASE_BUILT) absent || exit 1; \
+	$(CHECK_LIVECHECK_HOOKS) $(RELEASE_BUILT) absent || exit 1; \
 	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$build" || exit 1
 
 # Copies build/release/Kite.app (from `make release-build`; this target never builds and never changes project.yml)
@@ -513,6 +517,7 @@ test-error-locale:
 .PHONY: test-app-sources
 test-app-sources:
 	scripts/test-check-app-sources.sh
+	scripts/test-check-livecheck-hooks.sh
 
 # TEMB second guard: the TerminalEmbedDemo target depends on the TerminalUI product only (sabotaged copies must fail).
 # Part of `make test`.

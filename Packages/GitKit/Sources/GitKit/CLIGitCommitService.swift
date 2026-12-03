@@ -30,7 +30,7 @@ public struct CLIGitCommitService: GitCommitting {
     /// `git config --get-regexp` found no key.
     static let configMissingExitCode: Int32 = 1
 
-    private let commands: GitCommandRunner
+    private var commands: GitCommandRunner
 
     public init(
         runner: any ProcessRunner,
@@ -42,6 +42,12 @@ public struct CLIGitCommitService: GitCommitting {
             runner: runner, locator: locator, environment: environment,
             logger: loggerFactory.logger(for: .gitKit)
         )
+    }
+
+    public func withoutRepositoryHooks() -> any GitCommitting {
+        var copy = self
+        copy.commands = commands.withoutRepositoryHooks()
+        return copy
     }
 
     public func commit(message: String, amend: Bool, in repository: URL) async throws(GitError) -> GitCommitResult {

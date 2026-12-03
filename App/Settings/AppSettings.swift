@@ -277,4 +277,7 @@ enum AppSettings {
     /// Where a tab's Chat shows (Settings → General → AI agents, CHATVIEW): beside the terminal (the default) or in
     /// place of it. Read by every window at once.
     static let chatLayout = SettingsKey<ChatLayout>(name: "chat.layout", defaultValue: .besideTerminal)
+    /// Repositories the user trusted in the trust step (`RepositoryTrustViewModel`): git common folder → fingerprint of
+    /// the code it runs (`RepositoryCodeReport.fingerprint`). A changed list asks again.
+    static let trustedRepositories = SettingsKey<[String: String]>(name: "git.trustedRepositories", defaultValue: [:])
 }

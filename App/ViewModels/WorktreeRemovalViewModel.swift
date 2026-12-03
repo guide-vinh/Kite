@@ -24,6 +24,8 @@ final class WorktreeRemovalViewModel {
         /// The repository's worktrees changed: the facts of the removed folder and the main project are read again.
         var worktreesChanged: @MainActor (_ removed: URL, _ mainWorktree: URL?) -> Void
         var logger: Logger
+        /// The trust step before a removal (GITTRUST), asked before the confirmation; `nil` (tests): none.
+        var trust: @MainActor () async -> RepositoryTrustGate? = { nil }
     }
 
     /// The dialog shown now; `nil` when none.
@@ -33,6 +35,8 @@ final class WorktreeRemovalViewModel {
 
     @ObservationIgnored private let dependencies: Dependencies
     @ObservationIgnored private var mainWorktree: URL?
+    /// The service the confirmed removal runs with, chosen in the trust step.
+    @ObservationIgnored private var removalService: (any GitWorktreeManaging)?
     /// The prompt the latest `cancel()` closed (an alert's dismissal may cancel just before its button's action).
     @ObservationIgnored private var lastCancelled: UUID?
 
@@ -55,8 +59,18 @@ final class WorktreeRemovalViewModel {
         }
         do throws(GitError) {
             let check = try await service.removalCheck(of: worktree)
+            let step = WorktreeRemovalStep.first(for: check)
+            removalService = service
+            if step.canLeadToRemoval {
+                let trust = await dependencies.trust()
+                let decision = try await trust?.authorize(.removeWorktree, in: worktree, origin: origin)
+                guard let chosen = (decision ?? .withRepositoryHooks).service(service) else {
+                    return // Cancelled in the trust step: no dialog, nothing is removed.
+                }
+                removalService = chosen
+            }
             lastCancelled = nil
-            prompt = WorktreeRemovalPrompt(worktree: worktree, origin: origin, step: .first(for: check))
+            prompt = WorktreeRemovalPrompt(worktree: worktree, origin: origin, step: step)
         } catch {
             dependencies.logger.error("Worktree removal check failed")
             report(error, to: errors)
@@ -119,7 +133,7 @@ final class WorktreeRemovalViewModel {
             dependencies.report(.projectNotClosed(path: worktree.path(percentEncoded: false)), mainWorktree)
             return
         }
-        guard let service = await dependencies.service() else {
+        guard let service = removalService else {
             dependencies.report(.git(.gitNotFound), mainWorktree)
             return
         }

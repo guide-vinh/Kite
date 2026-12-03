@@ -48,7 +48,8 @@ struct FreshStarter {
 
     private func relaunch(activates: Bool, usesReactivation: Bool, after id: String, label: String) async throws {
         guard context.gate.mode.activatesCopy else {
-            console.line("fresh relaunch after \(id) (\(label)); focus-safe: launched without activating")
+            let mode = context.gate.mode.rawValue
+            console.line("fresh relaunch after \(id) (\(label)); \(mode): launched without activating")
             try await CopyCleaner(paths: context.paths, tools: context.tools, console: console).cleanStaleState()
             try await context.relaunch(activates: false)
             return

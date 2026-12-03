@@ -24,6 +24,8 @@ struct WorkspaceFixture {
     /// Linked worktrees and "Against <base>" (G5-C); not a repository unless scripted, no base.
     let worktrees = FakeWorktreeService(context: .failure(.notARepository))
     let ignore = FakeIgnoreChecker()
+    /// The trust step (GITTRUST) of the git services; `nil`: user actions run without asking.
+    var trust: RepositoryTrustGate?
     let provider = FakeShellEnvironmentProvider()
     let store = FakeSettingsStore()
     let sessionProvider = FakeTerminalSessionProvider()
@@ -82,7 +84,7 @@ struct WorkspaceFixture {
         let gitServices = GitServices(
             status: git, ignore: ignore, contentSearch: gitSearcher, fileEnumerator: gitEnumerator,
             branches: branches, diff: diff, index: index, commit: commit, snapshot: snapshots,
-            worktrees: worktrees
+            worktrees: worktrees, trust: trust
         )
         return WorkspaceServices(
             lister: lister,

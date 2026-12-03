@@ -106,6 +106,9 @@ enum Layout {
     static let nameSheetWidth: ScalableLength = 360
     /// Width of New AI Session in New Worktree…'s name sheet (G5): the name sheet's, plus room for the folder path.
     static let worktreeSheetWidth: ScalableLength = 440
+    /// Width of the trust sheet shown before a git action in a repository with code of its own (GITTRUST): room for
+    /// a config key and a short command on one line.
+    static let repositoryTrustSheetWidth: ScalableLength = 480
 
     // MARK: File details
 

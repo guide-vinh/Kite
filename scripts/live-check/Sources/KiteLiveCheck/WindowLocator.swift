@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import LiveCheckCore
 
 /// Finds the copy's windows in `CGWindowListCopyWindowInfo`, filtered by the copy's PID (read-only).
 enum WindowLocator {
@@ -29,6 +30,23 @@ enum WindowLocator {
             as? [[String: Any]] else { return nil }
         let front = info.first { ($0[kCGWindowLayer as String] as? Int) == 0 }
         return (front?[kCGWindowOwnerPID as String] as? Int).map { pid_t($0) }
+    }
+
+    /// LIVEFREE: the share of `window` that no on-screen normal window in front of it covers (`WindowCoverage`).
+    static func visibleShare(of window: CopyWindow) -> Double {
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] else { return 0 }
+        var above: [CGRect] = []
+        for entry in info where (entry[kCGWindowLayer as String] as? Int) == 0 {
+            if (entry[kCGWindowNumber as String] as? Int) == Int(window.id) {
+                return WindowCoverage.visibleShare(of: window.bounds, under: above)
+            }
+            if let boundsInfo = entry[kCGWindowBounds as String] as? NSDictionary,
+               let bounds = CGRect(dictionaryRepresentation: boundsInfo) {
+                above.append(bounds)
+            }
+        }
+        return 0
     }
 
     private static func list(_ options: CGWindowListOption, pid: pid_t) -> [CopyWindow] {

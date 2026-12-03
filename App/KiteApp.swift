@@ -73,6 +73,7 @@ struct KiteApp: App {
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
             .environment(\.coordinatorIntro, environment.coordinatorIntro)
             .environment(\.worktreeActions, environment.worktrees)
+            .environment(\.repositoryTrust, environment.repositoryTrust)
             .environment(\.hubHandoff, environment.hubHandoff)
             .environment(\.sessionsBoard, environment.sessionsBoard)
             .environment(\.hubDashboard, environment.hubDashboard)

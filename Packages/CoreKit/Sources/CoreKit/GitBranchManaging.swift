@@ -2,6 +2,10 @@ import Foundation
 
 /// Lists, switches and creates local branches. `repository` is the repository root or any folder inside it.
 public protocol GitBranchManaging: Sendable {
+    /// The same service, but its switch, stash and create run no repository hook (the trust step's "Run Without
+    /// Repository Hooks").
+    func withoutRepositoryHooks() -> any GitBranchManaging
+
     /// Local branches (`refs/heads/`), most recent committer date first. An unborn current branch is not listed
     /// (HEAD state comes from `GitService.status(at:)`).
     func branches(in repository: URL) async throws(GitError) -> [GitBranch]

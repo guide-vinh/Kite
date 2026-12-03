@@ -15,6 +15,8 @@ actor FakeGitCommitService: GitCommitting {
     )
 
     private(set) var calls: [Call] = []
+    /// Commits made through `withoutRepositoryHooks()` (they are in `calls` too).
+    private(set) var hooklessCalls = 0
     private(set) var lastCommitCalls = 0
     private(set) var identityCalls = 0
     private var failure: GitError?
@@ -23,6 +25,14 @@ actor FakeGitCommitService: GitCommitting {
     private var identity: Result<Bool, GitError> = .success(true)
     private var isHeld = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    nonisolated func withoutRepositoryHooks() -> any GitCommitting {
+        FakeHooklessGitCommitService(base: self)
+    }
+
+    func noteHookless() {
+        hooklessCalls += 1
+    }
 
     func setFailure(_ error: GitError?) {
         failure = error

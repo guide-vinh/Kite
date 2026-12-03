@@ -10,6 +10,8 @@ struct WindowScreenshotter {
     let pid: pid_t
     let identity: CopyIdentity
     let tools: ToolBox
+    /// Background mode (LIVEFREE): captured while another app is frontmost, with a note when fully covered.
+    var isBackground = false
 
     func capture(to url: URL, windowTitle: String? = nil) async -> ScreenshotResult {
         guard let window = WindowLocator.window(pid: pid, title: windowTitle) else {
@@ -18,7 +20,8 @@ struct WindowScreenshotter {
         let decision = CaptureGuard.decide(
             frontmostBundleID: FrontmostAppReader(identity: identity).frontmostBundleID,
             copyBundleID: identity.bundleID,
-            windowIsOnScreen: window.isOnScreen
+            windowIsOnScreen: window.isOnScreen,
+            isBackground: isBackground
         )
         if case let .skip(reason) = decision {
             return ScreenshotResult(url: nil, note: reason)
@@ -32,9 +35,16 @@ struct WindowScreenshotter {
         do {
             let image = try PNGCodec.read(url)
             let blank = PixelUniformity.isBlankOrUniform(image)
-            return ScreenshotResult(url: url, note: blank ? ScreenshotResult.blankNote : nil)
+            let notes = [blank ? ScreenshotResult.blankNote : nil, isBackground ? coveredNote(window) : nil]
+            let note = notes.compactMap(\.self).joined(separator: "; ")
+            return ScreenshotResult(url: url, note: note.isEmpty ? nil : note)
         } catch {
             return ScreenshotResult(url: url, note: "screenshot unreadable: \(error.localizedDescription)")
         }
+    }
+
+    /// Background mode: the note when no part of `window` showed (`WindowCoverage`).
+    private func coveredNote(_ window: CopyWindow) -> String? {
+        WindowCoverage.coveredNote(visibleShare: WindowLocator.visibleShare(of: window))
     }
 }

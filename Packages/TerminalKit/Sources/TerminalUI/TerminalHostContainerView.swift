@@ -19,7 +19,7 @@ public final class TerminalHostContainerView: NSView {
 
     /// Shows `view` (swapping out a previous one) and applies the tab's visibility.
     func update(hostedView view: NSView?, isSelected: Bool) {
-        let viewChanged = host(view)
+        let viewChanged = host(view, isSelected: isSelected)
         if !isSelected {
             releaseFocus()
         }
@@ -46,10 +46,13 @@ public final class TerminalHostContainerView: NSView {
     }
 
     /// Returns `true` when the hosted view changed.
-    private func host(_ view: NSView?) -> Bool {
+    private func host(_ view: NSView?, isSelected: Bool) -> Bool {
         guard hostedView !== view else {
-            if let view, view.superview !== self {
-                adopt(view) // Taken by another container meanwhile and shown here again: brought back.
+            // Taken by another container meanwhile and shown here again: brought back. Only when this container shows
+            // it: a hidden one's late update (the editor area's container while its tab moves back to the panel)
+            // would take it from the container that shows it now and leave that one blank (LIVEFREE).
+            if let view, isSelected, view.superview !== self {
+                adopt(view)
             }
             return false
         }

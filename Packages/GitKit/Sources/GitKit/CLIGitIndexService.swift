@@ -19,7 +19,7 @@ public struct CLIGitIndexService: GitIndexManaging {
     /// Never `-x` (ignored files), `-d` (directories) or `-ff` (nested repositories).
     static let cleanArguments = ["-f", "-q", "--"]
 
-    private let commands: GitCommandRunner
+    private var commands: GitCommandRunner
     private let cleanMaxPaths: Int
     private let cleanMaxBytes: Int
 
@@ -50,6 +50,12 @@ public struct CLIGitIndexService: GitIndexManaging {
         )
         self.cleanMaxPaths = cleanMaxPaths
         self.cleanMaxBytes = cleanMaxBytes
+    }
+
+    public func withoutRepositoryHooks() -> any GitIndexManaging {
+        var copy = self
+        copy.commands = commands.withoutRepositoryHooks()
+        return copy
     }
 
     public func stage(_ paths: [GitRepositoryPath], in repository: URL) async throws(GitError) {

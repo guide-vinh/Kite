@@ -70,7 +70,8 @@ final class CheckContext {
     /// With `windowTitle`, that window of the copy when its title is readable, else the largest.
     func screenshot(windowTitle: String? = nil) async -> ScreenshotResult {
         let url = evidence.nextScreenshotURL(checkID: currentCheckID)
-        let screenshotter = WindowScreenshotter(pid: pid, identity: identity, tools: tools)
+        var screenshotter = WindowScreenshotter(pid: pid, identity: identity, tools: tools)
+        screenshotter.isBackground = gate.mode == .background
         let shot = await screenshotter.capture(to: url, windowTitle: windowTitle)
         if let note = shot.note, note.hasPrefix(CaptureGuard.skippedPrefix) {
             log(note)
@@ -91,7 +92,10 @@ final class CheckContext {
     // MARK: Relaunch hook (R, V1.restore, appearance changes)
 
     private var launcher: CopyLauncher {
-        CopyLauncher(paths: paths, tools: tools, console: console, engine: forcedEngine)
+        CopyLauncher(
+            paths: paths, tools: tools, console: console, engine: forcedEngine,
+            liveCheckHook: gate.mode == .background
+        )
     }
 
     /// Quits the copy normally (`terminate()`, so it saves its state), waits, and force-quits only if it does not
@@ -100,6 +104,7 @@ final class CheckContext {
         let terminator = CopyTerminator(identity: identity, console: console, label: "[\(currentCheckID)] quit")
         // Focus-safe mode: a normal quit only while the copy is frontmost (its quit question would activate it).
         let quit = gate.mode == .focusSafe ? terminator.quitForCleanup : terminator.quit
+        gate.stealWatch?.noteStep("quit")
         guard try await quit(pid) else {
             throw HarnessError.quitFailed("pid \(pid) is still running")
         }
@@ -112,13 +117,15 @@ final class CheckContext {
     /// used everywhere: this context, the `InputGate`, the PID file, the conflict check and screenshots. The copy is
     /// activated by this launch (part of the check that asks for it) unless `activates` is false (the runner's fresh
     /// relaunch when no re-activation is left); the guard still checks before every event. The UI is English unless
-    /// `language` asks otherwise for this launch only (a later relaunch without it is English again).
+    /// `language` asks otherwise for this launch only (a later relaunch without it is English again). `acceptsTerms`
+    /// false leaves the Terms pre-acceptance out of this launch (LF.terms).
     func relaunch(
         appearance: Appearance? = nil,
         extraArguments: [String] = [],
         opening urls: [URL] = [],
         activates: Bool = true,
-        language: UILanguage = .english
+        language: UILanguage = .english,
+        acceptsTerms: Bool = true
     ) async throws {
         if copyIsAlive {
             log("relaunch: the copy is still running; quitting it first")
@@ -128,6 +135,7 @@ final class CheckContext {
         var options = LaunchOptions(appearance: chosen, extraArguments: extraArguments, urls: urls)
         options.activates = activates && gate.mode.activatesCopy
         options.language = language
+        options.acceptsTerms = acceptsTerms
         let newPID = try await launcher.launch(options)
         log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue), \(language.rawValue))")
         pid = newPID

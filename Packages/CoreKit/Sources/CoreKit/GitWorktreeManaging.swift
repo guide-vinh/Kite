@@ -4,6 +4,10 @@ import Foundation
 /// itself be a linked worktree; `worktree` is a worktree's top folder (a linked or the main one).
 /// Nothing here fetches or touches the network. Branches are never deleted.
 public protocol GitWorktreeManaging: Sendable {
+    /// The same service, but its add and remove run no repository hook (the trust step's "Run Without Repository
+    /// Hooks").
+    func withoutRepositoryHooks() -> any GitWorktreeManaging
+
     /// - Throws: `.notARepository` or a general git error.
     func context(for repository: URL) async throws(GitError) -> GitWorktreeContext
 

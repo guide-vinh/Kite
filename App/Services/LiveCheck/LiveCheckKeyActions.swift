@@ -1,0 +1,53 @@
+#if DEBUG
+import AppKit
+import CoreKit
+
+/// LIVEFREE: what the live-check hook does with a ⌘ key stroke while the copy is not the active app. SwiftUI's menu
+/// items act on the key window's focused values, and an inactive app has no key window, so the menu takes the key
+/// but its items do nothing. The stroke is then looked up in the current keymap (so a key the keymap does not bind to
+/// the action is not done), and the few actions the background checks use run the same view-model call as their menu
+/// item, on the target window's workspace. Any other action is "not done" and the check needs the app active.
+@MainActor
+struct LiveCheckKeyActions {
+    let keymap: @MainActor () -> Keymap
+    let workspaces: @MainActor () -> [WorkspaceViewModel]
+
+    /// The keymap action bound to `key` with `flags` (`key` as AppKit reports it without modifiers).
+    func action(key: String, flags: NSEvent.ModifierFlags) -> ShortcutAction? {
+        guard let character = key.lowercased().first else {
+            return nil
+        }
+        let modifiers = Set(ShortcutModifier.allCases.filter { flags.contains($0.modifierFlag) })
+        let shortcut = Shortcut(key: character, modifiers: modifiers)
+        return keymap().bindings.first { $0.shortcut == shortcut }?.action
+    }
+
+    /// Runs `action` on the workspace shown in `window`; the reply says which route ran.
+    func perform(_ action: ShortcutAction, in window: NSWindow) -> LiveCheckHookReply {
+        let identity = ObjectIdentifier(window)
+        guard let workspace = workspaces().first(where: { $0.hostsWindow?(identity) == true }) else {
+            return LiveCheckHookReply(isDone: false, detail: "no project shown in the target window")
+        }
+        switch action {
+        case .moveTerminalTab:
+            guard let id = workspace.terminal.actingTabID else {
+                return LiveCheckHookReply(isDone: false, detail: "moveTerminalTab: no acting terminal")
+            }
+            workspace.toggleTerminalPlacement(id)
+        case .newTerminalTab:
+            workspace.terminal.newTab()
+        case .scrollbackTop, .scrollbackBottom, .scrollbackPageUp, .scrollbackPageDown:
+            // Like the menu item: a view already there (or no focused terminal) does not move, and that is no error.
+            let moved = Self.scrollbackMove(action).map { workspace.terminal.moveFocusedViewport($0) } ?? false
+            return LiveCheckHookReply(isDone: true, detail: "background route: \(action), moved: \(moved)")
+        default:
+            return LiveCheckHookReply(isDone: false, detail: "\(action): no background route (needs the app active)")
+        }
+        return LiveCheckHookReply(isDone: true, detail: "background route: \(action)")
+    }
+
+    private static func scrollbackMove(_ action: ShortcutAction) -> TerminalScrollbackMove? {
+        TerminalScrollbackMove.allCases.first { $0.shortcutAction == action }
+    }
+}
+#endif

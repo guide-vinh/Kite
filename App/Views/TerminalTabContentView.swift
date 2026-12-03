@@ -9,6 +9,9 @@ struct TerminalTabContentView: View {
     let isSelected: Bool
     /// Whether the tab may take the keyboard when it is shown on its own (`TerminalHostView`).
     let mayTakeFocus: @MainActor () -> Bool
+    /// Whether the tab is still in this pane (the editor area or the panel), read at each update of its terminal's
+    /// container: a late update of a pane the tab has left must not show it there (BLANKTERM).
+    let isPlacedHere: @MainActor () -> Bool
     let onRestart: () -> Void
     let onFocusChange: (Bool) -> Void
     /// The Resume offer to show (`TerminalTabsViewModel.resumeOffer(ofTab:)`); `nil`: none.
@@ -19,7 +22,8 @@ struct TerminalTabContentView: View {
 
     var body: some View {
         TerminalSurfaceView(
-            surface: tab.surface, isSelected: isSelected, mayTakeFocus: mayTakeFocus, onFocusChange: onFocusChange
+            surface: tab.surface, isSelected: isSelected, mayTakeFocus: mayTakeFocus, isPlacedHere: isPlacedHere,
+            onFocusChange: onFocusChange
         ) { content in
             if let message = content.errorMessage(locale: locale) {
                 TerminalErrorView(message: message, onRetry: onRestart)

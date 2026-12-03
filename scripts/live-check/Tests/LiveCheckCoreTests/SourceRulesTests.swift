@@ -78,4 +78,18 @@ struct SourceRulesTests {
             #expect(file.text.components(separatedBy: "\n").count <= 300, "\(file.name) is over 300 lines")
         }
     }
+
+    /// LIVEFREE: only `CopyHookClient` posts to the copy's command channel, and only `InputGate` makes one.
+    @Test func onlyTheHookClientPostsCommandsAndOnlyTheGateUsesIt() throws {
+        for file in try Self.swiftFiles() {
+            for line in Self.code(file.text) {
+                if line.contains("postNotificationName") {
+                    #expect(file.name == "KiteLiveCheck/CopyHookClient.swift", "\(file.name): \(line)")
+                }
+                if line.contains("CopyHookClient(") {
+                    #expect(file.name == "KiteLiveCheck/InputGate.swift", "\(file.name): \(line)")
+                }
+            }
+        }
+    }
 }

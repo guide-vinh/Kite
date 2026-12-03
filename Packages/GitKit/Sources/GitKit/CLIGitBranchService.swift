@@ -27,7 +27,7 @@ public struct CLIGitBranchService: GitBranchManaging {
         "kite: switch to \(name)"
     }
 
-    private let commands: GitCommandRunner
+    private var commands: GitCommandRunner
 
     public init(
         runner: any ProcessRunner,
@@ -43,6 +43,12 @@ public struct CLIGitBranchService: GitBranchManaging {
 
     private var refs: GitRefQueries {
         GitRefQueries(commands: commands)
+    }
+
+    public func withoutRepositoryHooks() -> any GitBranchManaging {
+        var copy = self
+        copy.commands = commands.withoutRepositoryHooks()
+        return copy
     }
 
     public func branches(in repository: URL) async throws(GitError) -> [GitBranch] {
