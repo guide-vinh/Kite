@@ -189,7 +189,7 @@ final class AppEnvironment {
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
-        projectWindowRouter.isOpenAllowed = { [weak terms] in terms?.isAccepted ?? true }
+        Self.holdOpens(of: projectWindowRouter, until: terms)
         coordinator = Self.coordinatorLauncher(
             store: store, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger

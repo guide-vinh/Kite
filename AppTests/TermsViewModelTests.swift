@@ -7,8 +7,8 @@ import Testing
 
 /// TERMS: the Terms & Conditions asked at launch. The version compare, Accept storing the current version (a bump asks
 /// once more), Quit Kite quitting without storing, the test seam (not required under tests; pre-accepted through the
-/// settings the live-check harness passes as launch arguments), and the gates: launch restore waits, project opens and
-/// the coordinator's introduction are held until the terms are accepted.
+/// settings the live-check harness passes as launch arguments), and the gates: launch restore waits, project opens are
+/// queued until Accept (forgotten on Quit Kite), the coordinator's introduction is held.
 @MainActor
 struct TermsViewModelTests {
     private final class QuitRecorder {
@@ -116,22 +116,57 @@ struct TermsViewModelTests {
         #expect(terms.needsAcceptance)
     }
 
-    @Test func projectOpensAreHeldUntilAccepted() throws {
+    private struct HeldOpens {
+        let terms: TermsViewModel
+        let windows: ProjectWindowsModel
+        let router: ProjectWindowRouter
+        let quit: QuitRecorder
+    }
+
+    private func heldOpens(_ opened: @escaping @MainActor (ProjectWindowID) -> Void) -> HeldOpens {
         let store = FakeSettingsStore()
-        let terms = makeTerms(store: store)
+        let quit = QuitRecorder()
+        let terms = makeTerms(store: store, quit: quit)
         let windows = ProjectWindowsModel(store: store, logger: WorkspaceFixture.logger, loadRestorable: { [] })
         let router = ProjectWindowRouter(windows: windows, settings: store) { _ in }
-        router.isOpenAllowed = { terms.isAccepted }
+        AppEnvironment.holdOpens(of: router, until: terms)
+        router.windowOpener = opened
+        return HeldOpens(terms: terms, windows: windows, router: router, quit: quit)
+    }
+
+    /// Supervisor review: a folder opened while the terms show (menu, Finder, Dock, `open -a`) is queued, not dropped,
+    /// and opens after Accept, in order, once.
+    @Test func projectOpensAreQueuedAndOpenAfterAccept() {
         var opened: [ProjectWindowID] = []
-        router.windowOpener = { opened.append($0) }
-        let project = URL(filePath: "/tmp/terms-project", directoryHint: .isDirectory)
-        router.placeFromSystem(project)
-        #expect(windows.window(containing: project) == nil)
+        let held = heldOpens { opened.append($0) }
+        let first = URL(filePath: "/tmp/terms-first", directoryHint: .isDirectory)
+        let second = URL(filePath: "/tmp/terms-second", directoryHint: .isDirectory)
+        held.router.placeFromSystem(first)
+        held.router.hold(second) // As `ProjectWindowPresenter.present(_:)` does (File → Open Folder…, Open Recent).
+        held.router.placeFromSystem(first)
+        #expect(held.router.heldOpens == [first, second])
+        #expect(held.windows.window(containing: first) == nil)
         #expect(opened.isEmpty)
-        terms.accept()
-        router.placeFromSystem(project)
-        #expect(windows.window(containing: project) != nil)
-        #expect(opened.count == 1)
+        held.terms.accept()
+        #expect(held.router.heldOpens.isEmpty)
+        #expect(held.windows.window(containing: first) != nil)
+        #expect(held.windows.window(containing: second) != nil)
+        #expect(!opened.isEmpty)
+        held.router.placeFromSystem(URL(filePath: "/tmp/terms-third", directoryHint: .isDirectory))
+        #expect(held.router.heldOpens.isEmpty, "after Accept nothing is held")
+    }
+
+    @Test func quitKiteForgetsTheQueuedOpens() {
+        var opened: [ProjectWindowID] = []
+        let held = heldOpens { opened.append($0) }
+        let project = URL(filePath: "/tmp/terms-project", directoryHint: .isDirectory)
+        held.router.placeFromSystem(project)
+        #expect(held.router.heldOpens == [project])
+        held.terms.quit()
+        #expect(held.quit.count == 1)
+        #expect(held.router.heldOpens.isEmpty)
+        #expect(held.windows.window(containing: project) == nil)
+        #expect(opened.isEmpty)
     }
 
     @Test func theCoordinatorIntroductionWaitsForTheTerms() async {

@@ -13,8 +13,8 @@
   sheet that cannot be dismissed (`TermsLaunchDialog`): the full text in a scrolling box, Quit Kite (Esc, quits and
   stores nothing) and Accept (Return, enabled at once, no checkbox, no forced scroll; stores the current version).
   Until then nothing else appears: `RootView` waits (`waitUntilAccepted()`) before the launch restore, folders and
-  files from the Dock or `open -a` wait the same way, `ProjectWindowRouter.isOpenAllowed` holds every project open
-  (`placeFromSystem`, `ProjectWindowPresenter.present`), and `CoordinatorIntroViewModel` ignores triggers
+  files from the Dock or `open -a` wait the same way, `ProjectWindowRouter.isOpenAllowed` queues every project open
+  (`placeFromSystem`, `ProjectWindowPresenter.present`; `heldOpens`, opened after Accept, forgotten on Quit Kite), and `CoordinatorIntroViewModel` ignores triggers
   (`isAllowed`). Bumping `TermsVersion.current` asks every user once more; existing installs updating to 0.1.8 see it
   once. Kite → Terms & Conditions… (`TermsCommands`, after Check for Updates…, no shortcut, disabled while the launch
   dialog shows) opens the same text read-only in a `Window` scene with Close (`TermsWindowContent`), not restored at
@@ -27,7 +27,7 @@
   rest. A checkbox or a forced scroll before Accept: not needed (brief). A "View on GitHub" link: no network.
   A defaults write in the harness: the harness never writes the copy's defaults for this; a launch argument is per
   launch.
-- **Consequences:** Every user sees the dialog once at the first launch of 0.1.8. While it shows, a menu command that
-  opens a project (File → Open Folder…, Open Recent) does nothing; Settings (⌘,) still opens. Any new path that opens
+- **Consequences:** Every user sees the dialog once at the first launch of 0.1.8. A folder opened while it shows (menu,
+  Finder, Dock, `open -a`) opens after Accept (Supervisor review); Settings (⌘,) still opens. Any new path that opens
   a window at launch must go through the router or wait in `TermsViewModel.waitUntilAccepted()`. Changing the text in
   substance means bumping `TermsVersion.current` and updating both the catalog and `TERMS.md`.

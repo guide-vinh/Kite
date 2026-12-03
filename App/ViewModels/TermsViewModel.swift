@@ -5,7 +5,7 @@ import Observation
 /// Kite's Terms & Conditions (TERMS). At launch, while the accepted version (`AppSettings.acceptedTermsVersion`) is
 /// lower than `TermsVersion.current`, the Welcome window shows the terms (`TermsLaunchDialog`) and everything that
 /// would put something else on screen waits or is held: launch restore and folders from the Dock wait in
-/// `waitUntilAccepted()`, project opens and the coordinator's introduction check `isAccepted`. Accept stores the
+/// `waitUntilAccepted()`, project opens are held and opened after Accept, the coordinator's introduction checks `isAccepted`. Accept stores the
 /// current version (so a bump asks once more); Quit Kite quits without storing anything. Kite → Terms & Conditions…
 /// shows the same text read-only (`TermsWindowContent`).
 @MainActor
@@ -22,6 +22,11 @@ final class TermsViewModel {
         /// Quits the app (`NSApp.terminate`; a recorder in tests).
         var quit: @MainActor () -> Void
     }
+
+    /// Runs after Accept (the router opens the projects it held); set by the composition root.
+    @ObservationIgnored var onAccept: (@MainActor () -> Void)?
+    /// Runs before Quit Kite quits (the router forgets the projects it held); set by the composition root.
+    @ObservationIgnored var onQuit: (@MainActor () -> Void)?
 
     /// Whether the terms must still be accepted: the launch dialog is shown while this is `true`.
     private(set) var needsAcceptance: Bool
@@ -52,10 +57,12 @@ final class TermsViewModel {
         for waiter in waiting {
             waiter.resume()
         }
+        onAccept?()
     }
 
     /// Quit Kite (or Esc): quits; nothing is stored, so the next launch asks again.
     func quit() {
+        onQuit?()
         dependencies.quit()
     }
 
