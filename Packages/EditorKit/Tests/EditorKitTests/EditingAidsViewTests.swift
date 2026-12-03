@@ -47,7 +47,7 @@ struct EditingAidsViewTests {
         #expect(marks.map(\.isTab) == [false, true, false, false])
     }
 
-    @Test func showingWhitespaceDrawsMarksWithoutChangingTheText() throws {
+    @Test(.tags(.rendering), .runsRendering) func showingWhitespaceDrawsMarksWithoutChangingTheText() throws {
         let text = "a  b\t\tc"
         let harness = EditorHarness(text: text)
         defer { harness.close() }

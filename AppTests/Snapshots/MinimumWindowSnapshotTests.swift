@@ -10,6 +10,7 @@ import Testing
 /// tabs showing sample output: the tab strip and the banner must be in the window. (The binary notice over Get Info at
 /// this size is checked by `MinimumWindowLayoutTests`.)
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct MinimumWindowSnapshotTests {
     private static let size = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
 

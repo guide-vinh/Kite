@@ -11,6 +11,7 @@ import Testing
 /// - `text`: each `AgentTextFixture` sample in a box whose right border sits where the agent puts it (the padding
 ///   assumes `agentWidth`), so a width mismatch shows as a border out of line.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct AgentRenderTests {
     enum Screen: String, CaseIterable, Sendable {
         case claude

@@ -13,6 +13,7 @@ import Testing
 ///   row whose file is not in the project (dimmed); `noIntegration`: a run without shell integration (Read Output).
 /// Fakes only (no shell starts); the problems' files are real files in a temporary project named "maple".
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 final class RunPanelSnapshotTests {
     enum State: String, CaseIterable {
         case tasks, empty, failure, running, problems, noIntegration

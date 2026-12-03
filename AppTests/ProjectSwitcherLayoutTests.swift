@@ -36,7 +36,7 @@ struct ProjectSwitcherLayoutTests {
     /// In the real window at the minimum size, with more rows than fit: the field stays inside, and the card keeps the
     /// family's side margin (the footer: renders `switcher-min-*` and `PopupGeometryTests`; it has no AppKit view to
     /// read a frame from).
-    @Test(arguments: [UITextSize.medium, .extraLarge])
+    @Test(.tags(.rendering), .runsRendering, arguments: [UITextSize.medium, .extraLarge])
     func theFieldStaysInsideTheMinimumWindow(size: UITextSize) async throws {
         let scale = size.scale
         let rendered = try await ProjectSwitcherRender.window(

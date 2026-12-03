@@ -89,7 +89,7 @@ struct TerminalTabStripFirstLayoutTests {
         return Hosted(terminal: terminal, window: window, scroller: scroller)
     }
 
-    @Test(arguments: cases, Position.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: cases, Position.allCases)
     func theSelectedPillShowsOnTheFirstLayout(_ test: Case, position: Position) async throws {
         let model = strip(test)
         try #require(model.tabsOverflow)
@@ -117,7 +117,7 @@ struct TerminalTabStripFirstLayoutTests {
 
     /// After the first layout, a selection still scrolls the strip to show the newly selected pill, and the strip then
     /// draws exactly as one first shown with that pill selected (the same position, fades and overflow buttons).
-    @Test(arguments: cases)
+    @Test(.tags(.rendering), .runsRendering, arguments: cases)
     func aLaterSelectionStillScrollsToThePill(_ test: Case) async throws {
         let model = strip(test)
         let hosted = try await hosted(test, selected: 0)

@@ -8,6 +8,7 @@ import Testing
 /// a view list (a stack, as `ProjectWindowViewHostingTests`) and bare. Each state writes a PNG and a layout dump
 /// (`WindowLayoutDump`), so two runs on two versions of the view compare by `diff` and by pixels (brief 31, F11).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectWindowLayoutEvidenceTests {
     private enum Host: String, CaseIterable {
         case list
@@ -86,8 +87,8 @@ struct ProjectWindowLayoutEvidenceTests {
         hosted.window.close()
     }
 
-    private func host<Content: View>(
-        _ content: Content, size: NSSize, appearance: NSAppearance.Name
+    private func host(
+        _ content: some View, size: NSSize, appearance: NSAppearance.Name
     ) -> HostedWindow {
         let window = SnapshotRenderer.window(with: content, appearance: appearance, size: size)
         return HostedWindow(window: window) {

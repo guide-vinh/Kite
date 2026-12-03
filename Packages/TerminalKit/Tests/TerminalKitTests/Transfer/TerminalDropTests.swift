@@ -106,7 +106,7 @@ struct TerminalDropTests {
 
     /// Step 50 X4b: the highlight lies in the content padding around the terminal, in its superview, and paints
     /// nothing over the terminal's frame (its cells); it moves with the view into another superview.
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: TransferEngineHarness.Engine.allCases)
     func highlightIsDrawnAroundTheTerminalNeverOverItsCells(engine: TransferEngineHarness.Engine) throws {
         let harness = try TransferEngineHarness(engine)
         let container = NSView(frame: harness.view.frame.insetBy(dx: -16, dy: -12))

@@ -9,6 +9,7 @@ import Testing
 /// knows: the running dot); Codex selected; Codex working (the ring around its glyph) next to a working Claude Code.
 /// Fake sessions only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalPillAgentMarkSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let header: CGFloat = 560

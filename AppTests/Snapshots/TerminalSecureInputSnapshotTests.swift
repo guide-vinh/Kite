@@ -11,6 +11,7 @@ import Testing
 /// `secure-input-shell-<language>-<appearance>.png`. The reduced matrix renders the normal variant (light, Medium,
 /// English) and the worst (dark, Extra Large, Vietnamese). Fake sessions and a fake secure input only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalSecureInputSnapshotTests {
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
     private static let languages = ["en", "vi"]

@@ -6,6 +6,7 @@ import Testing
 /// Go to File (the Files tab) and Recent Files in the real project window at the minimum window size, Medium and
 /// Extra Large, each with more rows than fit (step 31 fix round 1, F1 and F2).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct PopupMinimumWindowSnapshotTests {
     /// One appearance per test, so the size is the only variant axis: both sizes are kept in the reduced matrix.
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]

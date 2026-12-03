@@ -10,6 +10,7 @@ import Testing
 /// terminal dot, an initials tile with the agent mark and two dots, a dark transparent glyph, plain initials. Collapsed
 /// at Medium dark (the PO's setup) and Small light; expanded at Medium dark.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ProjectRailBadgeRingSnapshotTests {
     private static let baseHeight: CGFloat = 460
     private static let collapsedCells: [(UITextSize, NSAppearance.Name, String)] = [

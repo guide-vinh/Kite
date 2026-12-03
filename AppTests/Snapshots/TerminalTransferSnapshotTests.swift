@@ -16,6 +16,7 @@ import Testing
 /// text into layer surfaces a window capture cannot read, so its image is the terminal alone: its own `draw(_:)` with
 /// the highlight or hint drawn over it at their frames (as `TerminalCursorSnapshotTests` does for the grid).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalTransferSnapshotTests {
     private static let windowSize = NSSize(width: 640, height: 300)
     private static let screen = "% ls\r\nnotes.md  screenshots  src\r\n% claude --version\r\n2.1.3\r\n% "

@@ -9,6 +9,7 @@ import Testing
 /// be drawn offscreen, so the context menu itself is not rendered. The confirmation is drawn as an `NSAlert` with the
 /// dialog's exact texts (SwiftUI's `confirmationDialog` on macOS is presented as such an alert sheet).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FileActionsSnapshotTests {
     private static let sheetSize = NSSize(width: Layout.nameSheetWidth.base, height: 190)
 

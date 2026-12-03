@@ -64,7 +64,7 @@ struct SettingsWindowTitlebarTests {
     /// ST2 item 2: once the window was shown again, SwiftUI had turned `titlebarAppearsTransparent` back off and the
     /// title bar drew its own background, a lighter band above the tabs in light mode. The band must show the shell as
     /// the tab row under it does, in light and dark (read in a fixed sRGB window, as `SettingsControlKeyboardTests`).
-    @Test func titleBarShowsTheShellLikeTheTabRow() async throws {
+    @Test(.tags(.rendering), .runsRendering) func titleBarShowsTheShellLikeTheTabRow() async throws {
         try await Self.openSettingsWindow().close() // The second showing reuses the window.
         let window = try await Self.openSettingsWindow()
         let colorSpace = window.colorSpace
@@ -91,7 +91,7 @@ struct SettingsWindowTitlebarTests {
 
     /// Render evidence: the real window, title bar and traffic lights included, as
     /// `settings-real-window-<light|dark>.png`.
-    @Test(.enabled(if: SnapshotRenderer.isRendering))
+    @Test(.tags(.rendering), .runsRendering, .enabled(if: SnapshotRenderer.isRendering))
     func realWindowRender() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let window = try await Self.openSettingsWindow()

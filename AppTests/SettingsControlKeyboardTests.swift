@@ -99,7 +99,7 @@ struct SettingsControlKeyboardTests {
 
     /// The ring: drawn in `AccentColor` around the focused switch, gone without the focus. The pixels that change when
     /// the switch takes the focus are the ring's, close to the accent colour; losing the focus restores the render.
-    @Test func focusRingFollowsTheFocus() async throws {
+    @Test(.tags(.rendering), .runsRendering) func focusRingFollowsTheFocus() async throws {
         #expect(SettingsControlStyle.focusRing == .accentColor)
         #expect(Layout.settingsFocusRingWidth == 2)
         let focus = FocusBox()
@@ -133,7 +133,7 @@ struct SettingsControlKeyboardTests {
     /// plus the gap and the ring on every side, and every one lies inside the capsule they span: the round-3 ring,
     /// stroked as SwiftUI's capsule primitive, came out of the capture with flat bars at its ends, outside that capsule
     /// (`SettingsFocusRingShape`).
-    @Test func switchRingIsAWholeCapsuleOutsideTheTrack() async throws {
+    @Test(.tags(.rendering), .runsRendering) func switchRingIsAWholeCapsuleOutsideTheTrack() async throws {
         let accent = try UIContrastBackdrops.asset(.accentColor, ContrastScope(theme: .kiteSky, appearance: .aqua))
         let before = try await Self.settingsCapture(focusing: .respectGitignore)
         let after = try await Self.settingsCapture(focusing: .showHiddenFiles)

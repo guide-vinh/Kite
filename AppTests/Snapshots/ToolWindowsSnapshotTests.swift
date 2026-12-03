@@ -7,6 +7,7 @@ import Testing
 /// every tool window hidden, the editor using the whole window (`k-toolwindows-hidden`), and the sidebar's two
 /// segments without Search (`k-sidebar-no-search`). Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ToolWindowsSnapshotTests {
     private static let files = ["AppEnvironment.swift", "WorkspaceViewModel.swift", "WordCounter.swift", "Sample.swift"]
         .map { SnapshotProject.root.appending(path: $0, directoryHint: .notDirectory) }

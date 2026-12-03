@@ -9,6 +9,7 @@ import Testing
 /// and allowed; on and denied, with the hint and the System Settings button) at Small and Extra Large, English and
 /// Vietnamese, light and dark, as `s50-notify-<state>-<size>-<locale>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalNotificationSettingsSnapshotTests {
     private static let paneHeight: CGFloat = 1250
     nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]

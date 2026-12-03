@@ -8,6 +8,7 @@ import Testing
 /// file open, every terminal tab closed, the Changes tab of a folder that is not a git repository, as
 /// `fgC-empty-<theme>-<light|dark>.png`; on the flat shell (`-flat`) and on glass. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct FloatingGlassEmptySnapshotTests {
     private static let windowSize = NSSize(width: 1440, height: 900)
     /// The renders: the theme and whether the shell uses glass.

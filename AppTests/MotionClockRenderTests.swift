@@ -26,7 +26,7 @@ struct MotionClockRenderTests {
         }
     }
 
-    @Test(arguments: Subject.allCases)
+    @Test(.tags(.rendering), .runsRendering, arguments: Subject.allCases)
     func aPinnedClockDrawsTheSameFrameTwice(_ subject: Subject) async throws {
         let (first, second) = try await twoCaptures(of: view(subject).environment(\.motionClock, Self.pinned))
         #expect(!first.isEmpty)
@@ -34,7 +34,7 @@ struct MotionClockRenderTests {
     }
 
     /// The branch button while a switch takes long, on the wall clock: its `ProgressView` gives the same pixels twice.
-    @Test func theSwitchSpinnerStandsStill() async throws {
+    @Test(.tags(.rendering), .runsRendering) func theSwitchSpinnerStandsStill() async throws {
         let status = GitStatusFactory.status(head: .branch(name: "main", oid: "1a2b3c4d5e6f"))
         let line = try #require(SidebarBranchLine(state: .ready(GitStatusPresentation(status: status))))
         let (first, second) = try await twoCaptures(of: BranchButtonContent(line: line, isSwitching: true))

@@ -8,6 +8,7 @@ import Testing
 /// Claude Code sample, and Vietnamese stacked diacritics on adjacent rows (clipping / overdraw check, glyph fallback
 /// for `✻` and `⎿`). Terminals are REAL SwiftTerm views (never started). Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalPolishSnapshotTests {
     private static let tabTitles = ["claude — Kite", "zsh — Packages"]
     private static let panelSize = NSSize(width: Layout.windowDefaultWidth, height: 420)

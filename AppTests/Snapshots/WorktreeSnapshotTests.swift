@@ -13,6 +13,7 @@ import Testing
 /// `worktree-sheet-<theme>-<size>-<valid|invalid>-<appearance>`
 /// and `worktree-loss-alert-<appearance>`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WorktreeSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

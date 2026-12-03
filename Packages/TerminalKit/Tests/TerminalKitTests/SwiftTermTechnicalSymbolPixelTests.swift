@@ -12,6 +12,7 @@ import Testing
 /// the cascade through `NSFontManager.convert` for a named font. With the monospaced system font SwiftTerm drops the
 /// cascade for bold and italic (pinned in `TerminalFontCascadeTests`), so only its regular face is checked here.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SwiftTermTechnicalSymbolPixelTests {
     nonisolated static let namedFontName = "Menlo-Regular"
     nonisolated static let faceSGRs = ["0", "1", "3", "1;3"]

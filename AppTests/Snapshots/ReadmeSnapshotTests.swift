@@ -17,6 +17,7 @@ import Testing
 /// - `viewer`: the image viewer pane over a terminal that printed three image paths, on the second image.
 /// Fakes and unstarted terminal views only; every agent text is invented (`ReadmeSnapshotSample`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct ReadmeSnapshotTests {
     private typealias Sample = ReadmeSnapshotSample
 

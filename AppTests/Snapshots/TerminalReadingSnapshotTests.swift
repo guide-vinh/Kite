@@ -8,6 +8,7 @@ import Testing
 /// zoomed two steps by View > Bigger with the terminal focused while the editor keeps its size; light and dark, Medium
 /// and Extra Large text, English and Vietnamese: `read-<tallest|zoomed>-<size>-<en|vi>-<light|dark>.png`. Kite Sky.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalReadingSnapshotTests {
     static let windowWidth: CGFloat = 1200
     static let tallHeight: CGFloat = 1100

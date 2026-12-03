@@ -9,7 +9,7 @@ import Testing
 /// Coordinator's hairline and glyph and the footer's have equal left and right margins (within 1 pt), and the badges
 /// stay inside the rail, out of the gaps between the tiles. Measured on a capture, at every text size, light and dark.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct ProjectRailCentringTests {
     /// Room on the right of the rail, so ink past the rail's edge would show.
     private static let spare: CGFloat = 40

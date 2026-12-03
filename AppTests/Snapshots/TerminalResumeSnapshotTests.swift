@@ -7,6 +7,7 @@ import Testing
 /// in the real window at 1440 × 900. The reduced matrix makes Kite Sky Medium light and Extra Large dark (a targeted
 /// render: `TerminalResumeSnapshotTests/offer()`). Files: `resume-offer-<theme>-<size>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalResumeSnapshotTests {
     private static let themes: [ThemeID] = [.kiteSky]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

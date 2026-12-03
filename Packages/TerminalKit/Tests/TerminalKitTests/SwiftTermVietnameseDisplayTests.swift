@@ -51,7 +51,7 @@ struct SwiftTermVietnameseDisplayTests {
     }
 
     /// The same pixels whatever the form, so a decomposed letter draws like the precomposed one.
-    @Test(arguments: forms.dropFirst())
+    @Test(.tags(.rendering), .runsRendering, arguments: forms.dropFirst())
     func decomposedDrawsLikePrecomposed(form: String) throws {
         let reference = try Self.pixels(of: "\u{1EC7}")
         #expect(try Self.pixels(of: form) == reference)

@@ -9,6 +9,7 @@ import Testing
 /// `KITE_SNAPSHOT_DIR=<dir>` the at-rest PNGs are written as `ts-<swiftterm|grid>-rest-<light|dark>@2x.png` (and
 /// the control as `ts-…-shown-…`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalScrollerSnapshotTests {
     private static func background(_ variant: KiteSkyTheme.Variant) throws -> TerminalRGB {
         try TerminalRenderColors(theme: KiteSkyTheme.theme(variant)).palette.background

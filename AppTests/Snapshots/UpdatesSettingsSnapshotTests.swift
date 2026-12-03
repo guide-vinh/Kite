@@ -12,6 +12,7 @@ import Testing
 ///   updates are off in this build.
 /// Fakes only (in-memory settings, `FakeUpdateChecker`): nothing touches the network.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct UpdatesSettingsSnapshotTests {
     private static let paneHeight: CGFloat = 1000
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]

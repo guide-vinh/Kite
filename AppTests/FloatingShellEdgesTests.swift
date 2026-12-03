@@ -46,7 +46,7 @@ struct FloatingShellEdgesTests {
 
     /// Floating Glass piece C (spec §2 empty states): with no tab open the editor keeps its tab band, so the top row is
     /// the band (`TabStripBackground`), not the glass and not the panel surface under it.
-    @Test func withoutTabsTheTopRowIsTheTabBand() async throws {
+    @Test(.tags(.rendering), .runsRendering) func withoutTabsTheTopRowIsTheTabBand() async throws {
         let harness = try await TopRowHarness.make(opensFile: false)
         let window = harness.window
         let geometry = try #require(TitlebarGeometry(window: window))

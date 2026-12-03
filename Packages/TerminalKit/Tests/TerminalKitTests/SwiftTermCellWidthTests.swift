@@ -11,6 +11,7 @@ import Testing
 /// width measured against the wrong scale shows. Windows report a fixed scale (`FixedScaleWindow`), so no test
 /// depends on the host's displays.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SwiftTermCellWidthTests {
     private static let fontSize: Double = 12.5
     private nonisolated static let scales: [CGFloat] = [1, 2]

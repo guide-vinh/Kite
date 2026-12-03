@@ -6,6 +6,7 @@ import Testing
 /// check must still find: a lazy list scrolled in a short window, a SwiftUI-hosted `NSTextField`, a callout label, a
 /// close button inside its pill, and a faint label under a scrim, under an empty view and under nothing.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct LayoutFalseAlarmHostedTests {
     nonisolated static let appearances = LayoutAuditHostedTests.appearances
     static let rowCount = 40

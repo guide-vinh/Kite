@@ -8,6 +8,7 @@ import Testing
 /// Overflow pins the stack to the panel's top (`EmptyStateWindow.inkGaps`), so a blank row on both sides means nothing
 /// is cut, not even what lies wholly below the panel's edge.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorEmptyStateFitTests {
     private nonisolated static let sizes: [UITextSize] = [.small, .medium, .large, .extraLarge]
 

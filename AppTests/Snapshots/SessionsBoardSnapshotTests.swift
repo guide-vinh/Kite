@@ -13,6 +13,7 @@ import Testing
 /// Every working row has a known percentage: a turning ring (unknown percentage) never lets a popup's frames settle
 /// (`SnapshotRenderer.stableFrame`). Fakes only (no shell starts).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 final class SessionsBoardSnapshotTests {
     enum State: String, Sendable {
         case list, empty

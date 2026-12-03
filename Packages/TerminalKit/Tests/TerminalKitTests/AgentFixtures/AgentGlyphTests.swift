@@ -8,7 +8,7 @@ import Testing
 /// blank cells and one blank row apart, through each engine's real view at 2×. Measured defects on today's code are
 /// known issues (`AgentKnownIssues.glyphs`), each listed in the report.
 @MainActor
-@Suite(.mainActorHeavy)
+@Suite(.tags(.rendering), .runsRendering, .mainActorHeavy)
 struct AgentGlyphTests {
     enum FontChoice: String, CaseIterable, Sendable {
         case system

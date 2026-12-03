@@ -17,7 +17,7 @@ struct TerminalFindBarThemeTests {
         try #require(NSAppearance(named: scope.appearance))
     }
 
-    @Test(arguments: ContrastScope.all)
+    @Test(.tags(.rendering), .runsRendering, arguments: ContrastScope.all)
     func paletteCarriesTheCardColours(scope: ContrastScope) throws {
         let theme = try KiteTheme.terminalTheme(for: scope.theme, appearance: Self.appearance(scope))
         let card = try #require(theme.findBar)

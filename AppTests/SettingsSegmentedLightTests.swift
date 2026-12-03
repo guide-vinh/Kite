@@ -7,6 +7,7 @@ import Testing
 /// is `TabStripBackground` with a 1 pt `Separator` edge, and the selected item is the editor tab's raised chip
 /// (`ChipFill` with its `ChipHighlight` edge; the shadow is not captured by `cacheDisplay`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SettingsSegmentedLightTests {
     private static let size = NSSize(width: 360, height: 60)
     private static let palette = Palette(theme: .kiteSky)

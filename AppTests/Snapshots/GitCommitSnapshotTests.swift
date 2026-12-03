@@ -7,6 +7,7 @@ import Testing
 /// Light and dark; Kite Sky, Paper, Fern; Medium and Extra Large; the sidebar at its default and its minimum width.
 /// Files: `<shot>-<theme>-<size>[-narrow]-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct GitCommitSnapshotTests {
     /// One state of the area.
     enum Shot: String, CaseIterable, Sendable {

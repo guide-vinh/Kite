@@ -81,7 +81,12 @@ struct SidebarDividerTests {
         #expect(clear, "\(label): \(line) at x \(edge) vs shell \(shell)")
     }
 
-    @Test(arguments: [ThemeID.kiteSky, .highContrast], [NSAppearance.Name.aqua, .darkAqua])
+    @Test(
+        .tags(.rendering),
+        .runsRendering,
+        arguments: [ThemeID.kiteSky, .highContrast],
+        [NSAppearance.Name.aqua, .darkAqua]
+    )
     func noSeamAtTheRailOrTheSidebarsTrailingEdgeOnTheFlatShell(
         theme: ThemeID, appearance: NSAppearance.Name
     ) async throws {

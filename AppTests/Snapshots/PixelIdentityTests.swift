@@ -8,6 +8,7 @@ import Testing
 /// `TEST_RUNNER_KITE_PIXEL_REPORT=<file>` to xcodebuild. A differing file also gets a mask
 /// (`<report without extension>/masks/<name>`: the differing pixels in red). Without the variables the test is skipped.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct PixelIdentityTests {
     private nonisolated static let baseVariable = "KITE_PIXEL_BASE"
     private static let otherVariable = "KITE_PIXEL_OTHER"

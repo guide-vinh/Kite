@@ -16,6 +16,7 @@ import Testing
 /// Kite Sky. Fakes only; terminals are real views that never start (no shell). SwiftTerm is captured with its caret
 /// (`TerminalViewCapture`), Kite's view through its own `draw(_:)` (`TerminalGridCapture`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalCursorSnapshotTests {
     enum Engine: String, CaseIterable, Sendable {
         case swiftTerm = "swiftterm"

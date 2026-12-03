@@ -9,6 +9,7 @@ import Testing
 /// highlighted) and Find in Files with "View" and Match Case on (the popup since step 25 round C2: grouped results, a
 /// per-file cap notice and the "Showing first 8 results" notice).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct SearchSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func quickOpenWithResults() async throws {
         try await render("s-quickopen") { workspace in

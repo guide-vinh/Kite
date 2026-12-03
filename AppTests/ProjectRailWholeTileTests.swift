@@ -9,7 +9,7 @@ import Testing
 /// outside the plate at a corner with a badge as at the mirrored corner without one). Measured on a capture at every
 /// text size, light and dark; the badges' place inside the rail and out of the gaps is `ProjectRailCentringTests`.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct ProjectRailWholeTileTests {
     /// The badge mix's tiles with badges: the current tile, maple-web and SwiftTerm (agent mark and two dots), dotfiles
     /// (one dot). No icon store: every avatar shows its initials on its plain fill.

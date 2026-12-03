@@ -8,7 +8,7 @@ import Testing
 /// Kite code and no material; then the Kite tree again with the row's selection `NSVisualEffectView`s hidden. Writes
 /// the selected row's view hierarchy to `f-selection-probe.txt`.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct SelectionSnapshotTests {
     private static let listSize = NSSize(width: 260, height: 200)
 

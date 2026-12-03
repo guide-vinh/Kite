@@ -11,6 +11,7 @@ import Testing
 /// sets it: `.appTheme(_:)` over a settings model whose store holds the size. English. Fakes, except Search
 /// Everywhere and Find in Files, which search a real temporary project (as their own snapshot suites do).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TextSizeSnapshotTests {
     enum Surface: String, CaseIterable, Sendable {
         /// The project window with the rail collapsed, two editor tabs and two terminal tabs.

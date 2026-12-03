@@ -8,6 +8,7 @@ import Testing
 /// watcher failure banner with its `~`-less sample path (the sample project is outside the home folder), no trailing
 /// slash, and Retry before ×, in English and Vietnamese, over `project.yml` open in the editor.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WatchFailureBannerSnapshotTests {
     nonisolated static let languages = ["en", "vi"]
 

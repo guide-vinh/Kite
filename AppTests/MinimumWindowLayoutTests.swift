@@ -13,6 +13,7 @@ import Testing
 /// SwiftUI, so the banners are found in the rendered pixels of the main column: under the tab strip the path bar, then
 /// a run of rows at least a bar high (the error banner, then its hairline), then another (the tab banner).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct MinimumWindowLayoutTests {
     enum TabBanner: CaseIterable {
         case binaryNotice

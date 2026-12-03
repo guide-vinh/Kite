@@ -11,7 +11,7 @@ import Testing
 /// at launch, after expand → collapse and after a live text-size change, at every text size: each equals the height
 /// in the same rail hosted directly in a window, where the tile's scale always arrived.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct ProjectRailInitialsScaleTests {
     /// How far an initials' ink height may differ from the reference, in pixels (anti-aliasing).
     private static let tolerancePixels = 1

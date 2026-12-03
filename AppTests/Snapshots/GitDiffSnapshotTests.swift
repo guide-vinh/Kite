@@ -8,6 +8,7 @@ import Testing
 /// Medium and Extra Large; all six themes for the unified diff, Kite Sky, Paper and Fern for the rest. Files:
 /// `<shot>-<theme>-<size>-<light|dark>.png`.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct GitDiffSnapshotTests {
     enum Shot: String, CaseIterable, Sendable {
         case split, splitConflict = "split-conflict", longLine = "long-line", longLineSplit = "long-line-split"

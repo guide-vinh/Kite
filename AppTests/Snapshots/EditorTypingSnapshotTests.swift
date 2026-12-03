@@ -10,6 +10,7 @@ import Testing
 /// dark; the editor at the default code size and a large one (the UI text size does not scale the editor), the
 /// Settings tab at Medium and Extra Large in English and Vietnamese. Fakes only, fixed sample text.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct EditorTypingSnapshotTests {
     private static let editorSize = NSSize(width: 560, height: 220)
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]

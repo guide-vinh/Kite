@@ -104,7 +104,7 @@ struct TabChipTests {
         #expect(try await width(of: name, maximum: 40) == Layout.editorTabMinWidth.base)
     }
 
-    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
+    @Test(.tags(.rendering), .runsRendering, arguments: [NSAppearance.Name.aqua, .darkAqua])
     func onlyTheActiveEditorChipIsRaised(appearance: NSAppearance.Name) async throws {
         let fixture = await makeTabs(["a.swift", "b.swift"])
         let tabs = fixture.tabs.tabs
@@ -131,7 +131,7 @@ struct TabChipTests {
         #expect(PixelProbe.matches(second, band), "\(String(describing: second)) vs band \(band)")
     }
 
-    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
+    @Test(.tags(.rendering), .runsRendering, arguments: [NSAppearance.Name.aqua, .darkAqua])
     func onlyTheSelectedPillIsRaised(appearance: NSAppearance.Name) async throws {
         let terminal = TerminalTestFixture()
         terminal.sessionProvider.queued = [FakeTerminalSession(title: "zsh"), FakeTerminalSession(title: "claude")]

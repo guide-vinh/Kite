@@ -13,6 +13,7 @@ import Testing
 /// only. Light and dark: `s50-agentlink-<kite|swiftterm>-<light|dark>.png`. The shell is never started; nothing opens.
 /// The Kite engine's image is its own `draw(_:)` (as in `TerminalTransferSnapshotTests`).
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalAgentLinkSnapshotTests {
     private static let windowSize = NSSize(width: 640, height: 300)
     private static let screen = "> fix the parser\r\n\r\n⏺ Update(src/Parser.swift)\r\n"

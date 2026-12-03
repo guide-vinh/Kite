@@ -1,0 +1,6 @@
+# Test files that use a pixel helper but whose verdict reads no rendered pixel of a window or view
+# (scripts/check-rendering-tags.sh; ADR 2026-12-03-rendering-tests-do-not-block-the-gate). One path per line, then the
+# reason. A test judged on rendered pixels gets `.tags(.rendering), .runsRendering` instead.
+AppTests/LayoutAuditSupportTests.swift synthetic input: the contrast sampler reads a bitmap the test fills itself
+AppTests/LayoutFalseAlarmTests.swift synthetic input: elements and a bitmap the test builds itself, no capture
+Packages/EditorKit/Tests/EditorKitTests/DiffLinesControllerTests.swift cacheDisplay only forces a draw; asserts row counts and the pasteboard

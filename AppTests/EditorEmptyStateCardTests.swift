@@ -7,7 +7,7 @@ import Testing
 /// from the panel's own pixels in the real window (the cards and the scrim are drawn outside that panel). The panel
 /// stays, and the content returns in the same place when the card closes.
 @MainActor
-@Suite(.serialized)
+@Suite(.tags(.rendering), .runsRendering, .serialized)
 struct EditorEmptyStateCardTests {
     enum Card: CaseIterable, Sendable {
         case discard, amend

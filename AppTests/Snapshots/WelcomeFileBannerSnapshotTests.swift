@@ -10,6 +10,7 @@ import Testing
 /// The reduced matrix keeps English, Medium, light and Vietnamese, Extra Large, dark. The file is `notes.txt` in the
 /// home folder, shown abbreviated (`~/notes.txt`), so no user path is in the image. Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct WelcomeFileBannerSnapshotTests {
     nonisolated static let languages = ["en", "vi"]
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]

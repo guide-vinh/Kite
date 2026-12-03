@@ -13,6 +13,7 @@ import Testing
 /// matrix; the terminal font follows the size's text scale (`UIScale.textSize`), as a larger text setting would pick
 /// a larger terminal font. Always (no PNG): the cue covers exactly the turn's row, across the view.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct TerminalAgentTurnCueSnapshotTests {
     private static let windowSize = NSSize(width: 640, height: 300)
     private static let sizes: [UITextSize] = [.medium, .extraLarge]

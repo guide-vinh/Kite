@@ -10,6 +10,7 @@ import Testing
 /// and one project window holding three projects in its rail, the second one active
 /// (`open-in-window-three-projects-<appearance>`). Fakes only.
 @MainActor
+@Suite(.tags(.rendering), .runsRendering)
 struct OpenInWindowSnapshotTests {
     private nonisolated static let sizes: [(name: String, size: UITextSize)] = [
         ("medium", .medium), ("extra-large", .extraLarge),

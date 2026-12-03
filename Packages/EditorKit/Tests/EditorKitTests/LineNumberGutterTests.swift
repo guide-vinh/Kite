@@ -14,7 +14,7 @@ struct LineNumberGutterTests {
 
     /// Regression: the gutter filled its whole dirty rect, which (views do not clip to bounds on macOS 14+) painted
     /// the background over the text whenever the scroll view drew as a whole.
-    @Test func gutterDoesNotPaintOverTheText() throws {
+    @Test(.tags(.rendering), .runsRendering) func gutterDoesNotPaintOverTheText() throws {
         let harness = EditorHarness(text: "WWWWWWWWWWWWWWWWWWWW\nWWWWWWWWWWWWWWWWWWWW")
         defer { harness.close() }
         harness.highlight()
