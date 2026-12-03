@@ -65,7 +65,7 @@ public struct CLIGitBranchService: GitBranchManaging {
         let stashBefore = try await refs.objectName(of: GitRefQueries.stashRef, in: root)
         let result = try await commands.run(
             Self.stashSubcommand, arguments: Self.stashArguments + [Self.stashMessage(switchingTo: name)],
-            in: root, timeout: GitKitTiming.stashTimeout, readOnly: false
+            in: root, timeout: GitKitTiming.stashTimeout, readOnly: false, runsRepositoryHooks: true
         )
         guard result.succeeded else { throw GitFailureClassifier.error(for: result) }
         let didStash = try await refs.objectName(of: GitRefQueries.stashRef, in: root) != stashBefore
@@ -93,7 +93,7 @@ public struct CLIGitBranchService: GitBranchManaging {
         }
         let result = try await commands.run(
             arguments[0], arguments: Array(arguments.dropFirst()), in: root,
-            timeout: GitKitTiming.switchTimeout, readOnly: false
+            timeout: GitKitTiming.switchTimeout, readOnly: false, runsRepositoryHooks: true
         )
         guard result.succeeded else {
             throw switchToIt ? GitFailureClassifier.switchError(for: result) : GitFailureClassifier.error(for: result)
@@ -122,7 +122,7 @@ public struct CLIGitBranchService: GitBranchManaging {
     private func switchExisting(to name: String, in root: URL) async throws(GitError) {
         let result = try await commands.run(
             Self.switchSubcommand, arguments: [Self.noGuessOption, name], in: root,
-            timeout: GitKitTiming.switchTimeout, readOnly: false
+            timeout: GitKitTiming.switchTimeout, readOnly: false, runsRepositoryHooks: true
         )
         guard !result.succeeded else { return }
         let headUnborn = try await refs.isHeadUnborn(in: root)

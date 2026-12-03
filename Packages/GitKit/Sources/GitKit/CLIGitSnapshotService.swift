@@ -9,7 +9,8 @@ import os
 /// Nothing else is written: no ref, commit, stash or `update-ref`, and the user's index and worktree are only read.
 /// The blobs and trees are unreferenced loose objects, which git's normal gc prunes. `git add` applies only the clean
 /// filters of the user's global and system config (e.g. Git LFS); the repository's own are switched off
-/// (`RepositoryFilterGuard`), so a snapshot never runs a command the folder configures.
+/// (`RepositoryFilterGuard`), and no repository hook runs (`GitCommandRunner.hooksDisabledOptions`; `git add` would
+/// otherwise run `post-index-change`), so a snapshot never runs a command the folder configures.
 public struct CLIGitSnapshotService: GitSnapshotting {
     static let indexVariable = "GIT_INDEX_FILE"
     static let revParseSubcommand = "rev-parse"

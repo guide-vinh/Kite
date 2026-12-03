@@ -25,6 +25,9 @@
 #     an AppleDouble entry (ditto stub STUB_DITTO_APPLEDOUBLE) stops the run before anything is published; the disk
 #     image Kite-<x.y.z>.dmg (hdiutil stub: records the image folder) is signed, notarized in real runs and published
 #     with the zip (not to the legacy repo);
+#   - SECFIX 2: a real run signs each feed with sign_update (the stub signs for real with an RFC 8032 test key) and
+#     checks the signature against project.yml's KITE_SPARKLE_PUBLIC_KEY; a feed signed with another key stops the run
+#     before anything is published; a feed built on a signed one carries exactly one, new signature;
 #   - RELCHECK: the release checks and the smoke launch (stubs KITE_DIST_RELEASE_CHECKS, KITE_DIST_SMOKE_LAUNCH; the
 #     scripts themselves are tested by scripts/test-release-checks.sh) run after the appcast item and before any
 #     commit, tag or gh release; --notarized only in real runs; a failure of either stops the run with nothing
@@ -54,6 +57,11 @@ export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
 printf '[user]\n\tname = Test\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
 # The fake root's origin is the releases repo's GitHub URL, rewritten to the local bare repo (as url.insteadOf would).
 printf '[url "%s"]\n\tinsteadOf = https://github.com/example-owner/example-app.git\n' "$app_remote" >> "$GIT_CONFIG_GLOBAL"
+
+# The feed signing key of the sign_update stub: RFC 8032 test vector 1 (secret, and its public key in base64, as
+# project.yml holds SUPublicEDKey). The stub signs a feed for real, so dist.sh's check against the key is exercised.
+readonly TEST_FEED_SECRET=9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60
+readonly TEST_FEED_PUBLIC_KEY=11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=
 
 failures=0
 pass() { echo "PASS $1"; }
@@ -101,7 +109,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test
         MARKETING_VERSION: "$2"
         CURRENT_PROJECT_VERSION: "$3"
-        KITE_SPARKLE_PUBLIC_KEY: "${4-dGVzdC1wdWJsaWMta2V5}"
+        KITE_SPARKLE_PUBLIC_KEY: "${4-$TEST_FEED_PUBLIC_KEY}"
 EOF
 }
 
@@ -193,9 +201,38 @@ esac"
     write_xcodebuild_stub
     stub release-checks '[ -z "${STUB_CHECKS_FAIL:-}" ] || { echo "release-checks: stub failure" >&2; exit 1; }'
     stub smoke-launch '[ -z "${STUB_SMOKE_FAIL:-}" ] || { echo "smoke-launch: stub failure" >&2; exit 1; }'
-    printf '#!/bin/bash\necho "sign_update $*" >> "%s/calls"\necho "sparkle:edSignature=\\"dGVzdC1zaWc=\\" length=\\"1\\""\n' \
-        "$work" > "$work/sparkle/sign_update"
+    write_feed_signer
+    # sign_update: a zip gets a fixed signature line; a feed (.xml) gets a real signature block appended (with
+    # STUB_FEED_SIGNATURE=wrong: one made with another key).
+    printf '#!/bin/bash\necho "sign_update $*" >> "%s/calls"\ncase "${*: -1}" in\n    *.xml) exec python3 -I -B "%s" "%s" "${*: -1}" ;;\nesac\necho "sparkle:edSignature=\\"dGVzdC1zaWc=\\" length=\\"1\\""\n' \
+        "$work" "$work/sparkle/sign-feed.py" "$script_dir/ed25519-verify.py" > "$work/sparkle/sign_update"
     chmod +x "$work/sparkle/sign_update"
+}
+
+# sign-feed.py <ed25519-verify.py> <feed>: appends sign_update's signature block (RFC 8032 5.1.6 on the verifier's
+# own curve arithmetic) over the whole file, with TEST_FEED_SECRET (another secret when STUB_FEED_SIGNATURE=wrong).
+write_feed_signer() {
+    cat > "$work/sparkle/sign-feed.py" <<EOF
+import base64, hashlib, importlib.util, os, sys
+spec = importlib.util.spec_from_file_location("verifier", sys.argv[1])
+v = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(v)
+secret = "$TEST_FEED_SECRET" if os.environ.get("STUB_FEED_SIGNATURE") != "wrong" else "11" * 32
+def compress(point):
+    z = v.inverse(point[2])
+    x, y = point[0] * z % v.FIELD, point[1] * z % v.FIELD
+    return (y | ((x & 1) << 255)).to_bytes(32, "little")
+digest = hashlib.sha512(bytes.fromhex(secret)).digest()
+a = int.from_bytes(digest[:32], "little") & ((1 << 254) - 8) | (1 << 254)
+public = compress(v.point_multiply(a, v.BASE))
+message = open(sys.argv[2], "rb").read()
+r = int.from_bytes(hashlib.sha512(digest[32:] + message).digest(), "little") % v.ORDER
+encoded_r = compress(v.point_multiply(r, v.BASE))
+k = int.from_bytes(hashlib.sha512(encoded_r + public + message).digest(), "little") % v.ORDER
+signature = base64.b64encode(encoded_r + ((r + k * a) % v.ORDER).to_bytes(32, "little")).decode()
+with open(sys.argv[2], "ab") as feed:
+    feed.write(f"<!-- sparkle-signatures:\\nedSignature: {signature}\\nlength: {len(message)}\\n-->\\n".encode())
+EOF
 }
 
 # The gh stub is a fake GitHub in $gh_store/<owner_repo>/<tag>/ (the assets) with <owner_repo>/latest naming the
@@ -566,6 +603,13 @@ test_real_run_guards() {
     rm -rf "$gh_store" "$root/build/dist/Kite-releases" "$root/build/dist/feed"
 }
 
+# feed_signed <feed>: one sparkle-signatures block at the end that verifies with the project's public key.
+feed_signed() {
+    local signature
+    signature=$("${dist_tool[@]}" feed-signature "$1" "$work/signed-part") \
+        && python3 -I "$script_dir/ed25519-verify.py" "$TEST_FEED_PUBLIC_KEY" "$signature" "$work/signed-part" > /dev/null
+}
+
 remote_feed() { "$real_git" --git-dir "$remote" show main:appcast.xml > "$work/remote-feed.xml" 2>/dev/null; }
 remote_commits() { "$real_git" --git-dir "$remote" rev-list --count main; }
 
@@ -601,6 +645,9 @@ test_first_real_run() {
     check "the legacy release has no disk image" test ! -e "$(release_dir "$LEGACY_REPO" v1.0.0)/Kite-1.0.0.dmg"
     check "the Kite repo release has the feed with the signed 1.0.0 item" items_are "$main_feed" "1.0.0/3"
     check "that feed carries sign_update's signature" file_has "$main_feed" 'edSignature="dGVzdC1zaWc="'
+    check "it signs the feed with the Kite account" calls_have '^sign_update --account test-account .*/build/dist/1.0.0/appcast.xml$'
+    check "the published feed is signed with the project's key (SURequireSignedFeed ready)" feed_signed "$main_feed"
+    check "it says the feed signature was checked" out_has "appcast.xml is signed (sparkle-signatures, verified"
     check "that feed's enclosure is the Kite repo's zip" file_has "$main_feed" "url=\"$(main_zip_url 1.0.0)\""
     check "the Kite repo release is the latest" test "$(latest_tag "$MAIN_REPO")" = v1.0.0
     check "the Kite repo release is marked latest" calls_have "^gh release create v1.0.0 .* --repo $MAIN_REPO --verify-tag .*--latest"
@@ -617,6 +664,7 @@ test_first_real_run() {
     check "the legacy release has the zip" test -f "$(release_dir "$LEGACY_REPO" v1.0.0)/Kite-1.0.0-macOS.zip"
     check "the legacy origin has main with the feed" remote_feed
     check "the pushed legacy feed has the signed 1.0.0 item" items_are "$work/remote-feed.xml" "1.0.0/3"
+    check "the pushed legacy feed is signed too" feed_signed "$work/remote-feed.xml"
     check "the pushed legacy item points at the legacy zip" file_has "$work/remote-feed.xml" "url=\"$(legacy_zip_url 1.0.0)\""
     check "the legacy main has the empty feed and the item commits" test "$(remote_commits)" -eq 2
     check "project.yml has the new version" file_has "$root/project.yml" 'MARKETING_VERSION: "1.0.0"'
@@ -658,6 +706,7 @@ test_second_real_run() {
     feed="$(release_dir "$MAIN_REPO" v1.1.0)/appcast.xml"
     check "the new release's feed has both items in order" items_are "$feed" "1.0.0/3 1.1.0/4"
     check "the new item points at the Kite repo's zip" file_has "$feed" "url=\"$(main_zip_url 1.1.0)\""
+    check "the new feed (from a signed one) is signed again, with one signature" feed_signed "$feed"
     check "the new release is the latest" test "$(latest_tag "$MAIN_REPO")" = v1.1.0
     check "nothing names the legacy repo" calls_lack "$LEGACY_REPO"
     check "the only push is the tag" sh -c "! grep -E '^git .* push ' '$work/calls' | grep -qv ' push --quiet origin refs/tags/v1.1.0$'"
@@ -836,6 +885,17 @@ test_release_checks_stop() {
     done
 }
 
+# A feed signed with a key other than the project's SUPublicEDKey stops the run before anything is published.
+test_wrong_feed_key_stops() {
+    rm -f "$work/calls"
+    cp "$root/project.yml" "$work/project-before.yml"
+    STUB_FEED_SIGNATURE=wrong STUB_SPCTL=accept run_dist 1 "a feed signed with another key stops the real run" dist 1.5.0
+    check "the refusal names the public key" out_has "does not verify with KITE_SPARKLE_PUBLIC_KEY"
+    check "a wrong feed key: no commit, tag or push" calls_lack '^git .* (commit|tag|push) '
+    check "a wrong feed key: no gh release create or upload" calls_lack '^gh release (create|upload)'
+    check "a wrong feed key: project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
+}
+
 # A configured legacy repo that is archived (Kite-releases after 0.1.7) is refused before its checkout.
 test_archived_legacy_repo() {
     mkdir -p "$gh_store/${LEGACY_REPO//\//_}"
@@ -872,6 +932,7 @@ test_first_real_run
 test_second_real_run
 test_latest_release_without_feed
 test_release_checks_stop
+test_wrong_feed_key_stops
 test_archived_legacy_repo
 test_checkout_origin_identity
 test_verify_sign

@@ -13,10 +13,12 @@ struct GitWorktreeInvocationTests {
         _ arguments: [String],
         timeout: Duration,
         write: Bool = false,
+        runsHooks: Bool = false,
         in folder: URL = ExpectedGitCall.rootDirectory
     ) -> FakeProcessRunner.Call {
-        FakeProcessRunner.Call(
-            executable: FakeGit.executable, arguments: GitCommandRunner.globalOptions + arguments,
+        let options = runsHooks ? GitCommandRunner.fsmonitorOptions : GitCommandRunner.globalOptions
+        return FakeProcessRunner.Call(
+            executable: FakeGit.executable, arguments: options + arguments,
             environment: write ? Expected.writeEnvironment : Expected.readEnvironment,
             currentDirectory: folder, standardInput: nil, timeout: timeout
         )
@@ -98,7 +100,8 @@ struct GitWorktreeInvocationTests {
             Self.call(
                 ["worktree", "add", "-b", "feature/x", target, "HEAD"],
                 timeout: GitKitTiming.worktreeAddTimeout,
-                write: true
+                write: true,
+                runsHooks: true
             ),
             Self.call(
                 ["config", "branch.feature/x.kiteBase", "main"],

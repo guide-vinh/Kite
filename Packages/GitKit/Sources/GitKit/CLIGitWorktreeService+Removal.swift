@@ -32,7 +32,8 @@ public extension CLIGitWorktreeService {
         let force = consent == .discardingChanges ? [Self.forceOption] : []
         let result = try await commands.run(
             GitWorktreeQueries.worktreeSubcommand, arguments: [Self.removeArgument] + force + [record.path.path],
-            in: worktrees[0].path, timeout: GitKitTiming.worktreeRemoveTimeout, readOnly: false
+            in: worktrees[0].path, timeout: GitKitTiming.worktreeRemoveTimeout, readOnly: false,
+            runsRepositoryHooks: true
         )
         guard result.succeeded else { throw Self.failure(result) { .worktreeRemoveFailed(output: $0) } }
         logger.notice("worktree removed")

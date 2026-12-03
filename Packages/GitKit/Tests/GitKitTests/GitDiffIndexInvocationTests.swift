@@ -104,7 +104,8 @@ struct GitDiffIndexInvocationTests {
 
         #expect(await runner.calls.last == Expected.call(
             ["add", "--pathspec-from-file=-", "--pathspec-file-nul"], timeout: GitKitTiming.indexUpdateTimeout,
-            write: true, literal: true, standardInput: Data([0x61, 0x20, 0x62, 0, 0x6C, 0xFF, 0x0A, 0x2A, 0])
+            write: true, literal: true, runsHooks: true,
+            standardInput: Data([0x61, 0x20, 0x62, 0, 0x6C, 0xFF, 0x0A, 0x2A, 0])
         ))
     }
 
@@ -124,10 +125,12 @@ struct GitDiffIndexInvocationTests {
         #expect(calls[1] == Expected.verify("HEAD"))
         #expect(calls[2] == Expected.call(
             ["restore", "--staged"] + pathspecs, timeout: GitKitTiming.indexUpdateTimeout, write: true, literal: true,
+            runsHooks: true,
             standardInput: stdin
         ))
         #expect(calls[5] == Expected.call(
             ["reset", "-q"] + pathspecs, timeout: GitKitTiming.indexUpdateTimeout, write: true, literal: true,
+            runsHooks: true,
             standardInput: stdin
         ))
     }
@@ -148,16 +151,17 @@ struct GitDiffIndexInvocationTests {
         try await service.discardWorktreeChangesDestructively([GitRepositoryPath("x")], in: FakeGit.root)
 
         let calls = await runner.calls
-        #expect(calls[1] == Expected.call(["add", "-A"], timeout: timeout, write: true, literal: true))
+        #expect(calls[1] == Expected.call(["add", "-A"], timeout: timeout, write: true, literal: true, runsHooks: true))
         #expect(calls[4] == Expected.call(
-            ["restore", "--staged", "--", "."], timeout: timeout, write: true, literal: true
+            ["restore", "--staged", "--", "."], timeout: timeout, write: true, literal: true, runsHooks: true
         ))
         #expect(calls[7] == Expected.call(
-            ["rm", "--cached", "-r", "-q", "--ignore-unmatch", "--", "."], timeout: timeout, write: true, literal: true
+            ["rm", "--cached", "-r", "-q", "--ignore-unmatch", "--", "."], timeout: timeout, write: true, literal: true,
+            runsHooks: true
         ))
         #expect(calls[9] == Expected.call(
             ["restore", "--worktree", "--pathspec-from-file=-", "--pathspec-file-nul"], timeout: timeout, write: true,
-            literal: true, standardInput: Data([0x78, 0])
+            literal: true, runsHooks: true, standardInput: Data([0x78, 0])
         ))
     }
 

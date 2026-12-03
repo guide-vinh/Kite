@@ -15,7 +15,8 @@
 #       staple, validate, spctl, re-zip, zip check (no AppleDouble entries; a plain `unzip` gives an app that passes
 #       codesign --verify --deep --strict, stapler validate and spctl), disk image (Kite-<x.y.z>.dmg: app and an
 #       Applications link, UDZO, Developer ID signed, notarized, stapled, spctl), Sparkle sign_update (of the zip, the
-#       update asset), appcast item, release checks (scripts/release-checks.sh package: the quarantined zip and disk
+#       update asset), appcast item, sign_update of the feed (embedded signature, checked against the project's public
+#       key), release checks (scripts/release-checks.sh package: the quarantined zip and disk
 #       image pass syspolicy_check distribution and spctl, every Mach-O needs at most macOS 14, CFBundleVersion ==
 #       sparkle:version, the Team ID and SUPublicEDKey equal the previous release's app; then scripts/smoke-launch.sh:
 #       the app of the final zip runs ~15 s with a throwaway home, shows a window, no crash report or dyld error), then
@@ -99,6 +100,7 @@ readonly FEED_NAME=appcast.xml
 readonly SPARKLE_BIN="${SPARKLE_BIN:-$BUILD_DIR/SourcePackages/artifacts/sparkle/Sparkle/bin}"
 readonly DEVELOPER_ID="$script_dir/developer-id.sh"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
+readonly ED25519_VERIFY=(python3 -I "$script_dir/ed25519-verify.py")
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 readonly TEAM_ID_PLACEHOLDER=YOURTEAMID
 readonly REPO_PATTERN='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'
@@ -430,6 +432,19 @@ sparkle_signature() {
     echo "$signature"
 }
 
+# Real run: sign_update embeds the feed's EdDSA signature (Sparkle signed feeds; ADR 2026-12-03
+# sparkle-signed-feed-and-verified-archives), then the signature is checked against project.yml's
+# KITE_SPARKLE_PUBLIC_KEY before anything is published, so a feed signed with another key never ships.
+sign_feed() { # <feed>
+    local signature part="$1.signed-part"
+    "$SPARKLE_BIN/sign_update" --account "$sparkle_account" "$1" > /dev/null || die "sign_update failed for $1"
+    signature=$("${DIST_TOOL[@]}" feed-signature "$1" "$part") || die "sign_update left no valid signature in $1"
+    "${ED25519_VERIFY[@]}" "$(project_value KITE_SPARKLE_PUBLIC_KEY)" "$signature" "$part" > /dev/null \
+        || die "the feed signature of $1 does not verify with KITE_SPARKLE_PUBLIC_KEY"
+    rm -f "$part"
+    echo "dist: $1 is signed (sparkle-signatures, verified with KITE_SPARKLE_PUBLIC_KEY)"
+}
+
 # add_item <base feed or empty> <out feed> <item out> <feed link> <zip URL>: the appcast with this release's item.
 add_item() {
     local feed_args=() replace_args=()
@@ -461,11 +476,13 @@ write_appcast() {
     fi
     step "Appcast item $version (build $build${published_build:+, replaces the item of build $published_build})"
     add_item "$(main_base_feed)" "$out/$FEED_NAME" "$out/appcast-item.xml" "$feed_url" "$(zip_url "$releases_repo")"
+    [ "$dry_run" -eq 1 ] || sign_feed "$out/$FEED_NAME"
     cat "$out/appcast-item.xml"
     [ -n "$legacy_repo" ] || return 0
     [ -f "$CHECKOUT/$FEED_NAME" ] && legacy_base="$CHECKOUT/$FEED_NAME"
     add_item "$legacy_base" "$out/legacy-$FEED_NAME" "$out/legacy-appcast-item.xml" "$legacy_feed_url" \
         "$(zip_url "$legacy_repo")"
+    [ "$dry_run" -eq 1 ] || sign_feed "$out/legacy-$FEED_NAME"
     echo "dist: legacy feed item ($legacy_repo, bridge release): enclosure $(zip_url "$legacy_repo")"
 }
 

@@ -7,6 +7,9 @@
 #     missing or older version and a build not greater than the feed's; feed-build and republish-check;
 #   - feed-latest: the item of the highest build (not the last one), its five fields; ties, no numeric build, a
 #     missing signature and a feed that is not RSS are refused;
+#   - feed-signature (SECFIX 2): the signature and signed bytes of a feed sign_update signed (warning comment and
+#     block at the end); no block, two blocks, text after it, a wrong length and a missing field are refused;
+#     appcast-add starting from a signed feed drops the old warning and signature;
 #   - same-repo: GitHub https, scp-style and ssh:// forms of one repo match (case, .git and a trailing slash
 #     ignored); another owner, repo or host is refused; other URLs match only verbatim.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -223,6 +226,41 @@ latest_feed() { # <out> <item>...: a feed with these items (each "version build 
       echo '</channel></rss>'; } > "$out"
 }
 
+# sign_like_sparkle <in> <out> [length]: <in> with sign_update's warning after the XML declaration and its signature
+# block appended (the signature is a fixed value; the length is the signed bytes', or [length]).
+readonly SIGN_LIKE_SPARKLE='import sys
+data = open(sys.argv[1], "rb").read()
+decl_end = data.index(b"?>") + 2
+data = data[:decl_end] + b"<!-- sparkle-sign-warning:\nIMPORTANT: signed.\n-->" + data[decl_end:]
+length = sys.argv[3] if len(sys.argv) > 3 else str(len(data))
+open(sys.argv[2], "wb").write(data + b"<!-- sparkle-signatures:\nedSignature: c2lnbmVk\nlength: " + length.encode() + b"\n-->\n")'
+sign_like_sparkle() { python3 -I -c "$SIGN_LIKE_SPARKLE" "$@"; }
+
+test_feed_signature() {
+    sign_like_sparkle "$work/two.xml" "$work/signed.xml"
+    tool 0 "feed-signature reads a signed feed" feed-signature "$work/signed.xml" "$work/part"
+    check "it prints the edSignature" test "$(cat "$work/out")" = c2lnbmVk
+    check "the signed part is the file up to the block" py 'import sys
+data = open(sys.argv[1], "rb").read()
+sys.exit(0 if open(sys.argv[2], "rb").read() == data[:data.index(b"<!-- sparkle-signatures:")] else 1)' \
+        "$work/signed.xml" "$work/part"
+    check "the signed part ends with </rss>" sh -c "tail -c 7 '$work/part' | grep -q '</rss>'"
+    sign_like_sparkle "$work/two.xml" "$work/badlength.xml" 12
+    tool 1 "a length that is not the signed bytes is refused" feed-signature "$work/badlength.xml" "$work/part"
+    tool 1 "an unsigned feed is refused" feed-signature "$work/two.xml" "$work/part"
+    sign_like_sparkle "$work/signed.xml" "$work/twice.xml"
+    tool 1 "two signature blocks are refused" feed-signature "$work/twice.xml" "$work/part"
+    { cat "$work/signed.xml"; echo "<!-- after -->"; } > "$work/after.xml"
+    tool 1 "text after the block is refused" feed-signature "$work/after.xml" "$work/part"
+    sed 's/^edSignature: .*$/edSig: x/' "$work/signed.xml" > "$work/nofield.xml"
+    tool 1 "a block without edSignature is refused" feed-signature "$work/nofield.xml" "$work/part"
+    tool 2 "feed-signature without an output path is a usage error" feed-signature "$work/signed.xml"
+    add 0 "appcast-add starts from a signed feed" 1.2.0 6 resigned.xml --signature c2ln --feed "$work/signed.xml"
+    check "the old signature block is dropped" sh -c "! grep -q 'sparkle-signatures' '$work/resigned.xml'"
+    check "the old signing warning is dropped" sh -c "! grep -q 'sparkle-sign-warning' '$work/resigned.xml'"
+    check "the feed keeps its items and adds the new one" items_are "$work/resigned.xml" "1.0.0/3 1.1.0/4 1.2.0/6"
+}
+
 test_feed_latest() {
     latest_feed "$work/latest.xml" "1.2.0 12 https://example.invalid/b.zip 20 c2lnMg==" "1.1.0 11 https://example.invalid/a.zip 10 c2lnMQ=="
     tool 0 "feed-latest reads a feed" feed-latest "$work/latest.xml"
@@ -243,6 +281,7 @@ test_versions
 test_feed_latest
 test_appcast
 test_replace
+test_feed_signature
 test_latest_tag
 test_same_repo
 

@@ -74,7 +74,8 @@ public struct CLIGitWorktreeService: GitWorktreeManaging {
         let result = try await commands.run(
             GitWorktreeQueries.worktreeSubcommand,
             arguments: Self.addArguments + [branch, target.path, Self.startPoint], in: repository,
-            timeout: GitKitTiming.worktreeAddTimeout, readOnly: false
+            timeout: GitKitTiming.worktreeAddTimeout, readOnly: false,
+            runsRepositoryHooks: true
         )
         guard result.succeeded else { throw Self.failure(result) { .worktreeAddFailed(output: $0) } }
         logger.notice("worktree added")

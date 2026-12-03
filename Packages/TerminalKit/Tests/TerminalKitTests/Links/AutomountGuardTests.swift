@@ -48,7 +48,24 @@ final class AutomountGuardTests {
         #expect(TerminalAutomountGuard.isInside(path, roots: TerminalAutomountGuard.standardRoots))
     }
 
-    @Test(arguments: ["/network/x", "/netx", "/Users/net", "/"])
+    /// APFS is case- and normalization-insensitive: these reach the same automount triggers (SECFIX 2, F3).
+    @Test(arguments: ["/NET/host", "/Net", "/network/x", "/NETWORK/Servers/x"])
+    func otherSpellingsOfARootAreInside(path: String) {
+        #expect(TerminalAutomountGuard.isInside(path, roots: TerminalAutomountGuard.standardRoots))
+    }
+
+    @Test func aDecomposedSpellingOfARootIsInside() {
+        let roots = ["/Volumes/Caf\u{00E9}"]
+        #expect(TerminalAutomountGuard.isInside("/volumes/cafe\u{0301}/x", roots: roots))
+        #expect(TerminalAutomountGuard.isInside("/Volumes/CAF\u{00C9}", roots: roots))
+        #expect(!TerminalAutomountGuard.isInside("/Volumes/Cafe/x", roots: roots))
+    }
+
+    @Test func anUpperCasePathUnderARootHasNoLocalPath() {
+        #expect(TerminalAutomountGuard.localPath("/NET/kite-test-host-\(UUID())/a.swift", roots: ["/net"]) == nil)
+    }
+
+    @Test(arguments: ["/networks/x", "/netx", "/NETX/y", "/Users/net", "/"])
     func otherPathsAreNotInside(path: String) {
         #expect(!TerminalAutomountGuard.isInside(path, roots: TerminalAutomountGuard.standardRoots))
     }

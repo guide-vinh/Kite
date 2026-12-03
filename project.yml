@@ -99,6 +99,10 @@ targets:
         # Kite's own key (ADR 2026-12-03 update-feed-fallback): the feed loaded when SUFeedURL does not load. Empty: none.
         KITEFallbackFeedURL: $(KITE_SPARKLE_FALLBACK_FEED_URL)
         SUEnableAutomaticChecks: false
+        # SECFIX 2 (ADR 2026-12-03 sparkle-signed-feed-and-verified-archives): Sparkle checks the update archive's EdDSA
+        # signature before it extracts the archive, not only the extracted app. SURequireSignedFeed stays unset while the
+        # fallback feed (Kite-releases, archived, unsigned) is configured; dist.sh already signs every new feed.
+        SUVerifyUpdateBeforeExtraction: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
