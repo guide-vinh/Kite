@@ -71,7 +71,7 @@ struct TermTabMoveCheck: Check {
         try await driver.l2.press(.top)
         let top = try await driver.l2.waitForView(Self.prefix) { $0.isAtTop(first: 1) }
         verdict.require(top.isAtTop(first: 1), "⌘Home shows the loop's line 1 (scrollback intact)", seen: top.summary)
-        _ = await driver.context.screenshot()
         try await driver.l2.press(.bottom)
+        await driver.terminal.captureProjectWindow()
     }
 }

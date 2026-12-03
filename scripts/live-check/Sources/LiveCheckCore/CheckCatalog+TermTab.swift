@@ -19,7 +19,7 @@ extension CheckCatalog {
         CheckDefinition(id: "TT.restore", title: "Relaunch restores each terminal to its place", expected: """
         in-sync, two terminal tabs; the first moved to the editor area with ⌃⌘T (one editor terminal tab, one panel \
         pill). Quit (Terminate answered if asked) and relaunch: again one terminal tab in the editor area's strip and \
-        one pill in the panel.
+        one pill in the panel, and the editor area shows that terminal (not its empty state "No file open").
         """),
     ]
 }

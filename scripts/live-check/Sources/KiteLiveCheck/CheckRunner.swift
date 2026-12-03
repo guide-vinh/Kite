@@ -77,6 +77,7 @@ struct CheckRunner {
         }
         context.currentCheckID = definition.id
         context.failureScreenshot = nil
+        context.resultScreenshot = nil
         // Focus-safe mode never activates anything: `FocusSafeLoop` decided before the start (brief LC4).
         if context.gate.mode == .classic, let refused = await regainFocus(definition) {
             return refused
@@ -108,9 +109,13 @@ struct CheckRunner {
         return result
     }
 
-    /// The check's own failure shot of its project window (taken before its cleanup), else one taken now.
+    /// The check's own failure shot of its project window (taken before its cleanup), else its own result shot of that
+    /// window, else one taken now.
     private func afterCheckScreenshot(_ outcome: CheckOutcome) async -> ScreenshotResult {
         if outcome.isFailure, let shot = context.failureScreenshot {
+            return shot
+        }
+        if let shot = context.resultScreenshot {
             return shot
         }
         return await context.screenshot()
