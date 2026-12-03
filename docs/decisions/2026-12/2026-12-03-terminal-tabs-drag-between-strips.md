@@ -8,11 +8,15 @@
   the order kept for the restore.
 - **Decision:**
   - SwiftUI system drags: a chip is a drag source (`TabStripChipDrag`, `.onDrag`), a strip a drop target
-    (`TabStripDropZone` + `TabStripDropDelegate`); the drag carries `TabStripDragItem` (plain data, `.ownProcess`) —
-    not text, so a terminal or editor under the pointer never types it. Esc and a drop outside are AppKit's own cancel.
+    (`TabStripDropZone` + `TabStripDropDelegate`); the drag carries `TabStripDragItem` under Kite's own exported type
+    (`KITETabDragType` = `$(PRODUCT_BUNDLE_IDENTIFIER).tab-drag` in Info.plist, conforming to `public.data`,
+    `.ownProcess`) — not text, so a terminal or editor under the pointer never types it, and a strip shows its line
+    only for a Kite tab drag. Esc and a drop outside are AppKit's own cancel.
   - One `TabStripDragState` per window (`WorkspaceViewModel.tabDrag`): the dragged tab, the insertion line's target
-    and the chips' frames per strip. A drop acts only when its payload names the dragged tab (`.onDrag` has no end).
-    A file or diff tab may drop only in the editor strip.
+    and the chips' frames per strip. `.onDrag` has no end callback, so from `begin` the state polls the mouse button
+    (`NSEvent.pressedMouseButtons`, `Timing.tabDragEndPoll`) and ends the drag (state and line cleared) once it is up;
+    a drop captures the dragged tab synchronously in `performDrop` and acts only when its payload names it. A file or
+    diff tab may drop only in the editor strip.
   - `WorkspaceViewModel+TabDrag.drop`: panel→editor is `moveTerminalToEditorArea(_:atSlot:)`, editor→panel is
     `moveTerminalToPanel(_:atSlot:)` (the ⌃⌘T path with a slot), same-strip drops reorder
     (`TerminalTabsViewModel.movePanelTab`, `EditorTabsViewModel.moveTab`). Pure geometry in `TabStripDropTarget`.
@@ -24,7 +28,10 @@
     slide 180 ms after a drop, both without animation under Reduce Motion (`Motion+TabDrag`).
 - **Alternatives considered:** A `DragGesture` with an in-window ghost (own Esc handling and preview, no cross-pane
   drop between the separately hosted main and bottom panes); text payload like the rail (a drop on a terminal types
-  it); a custom exported UTType (needs an Info.plist declaration for little gain).
-- **Consequences:** A drag that ends outside leaves `dragged` set until the next drag; a stale state can show the line
-  for foreign data but never moves anything. Dropping on a terminal's body (not its strip) does nothing. An older
-  build ignores `editorStripIndex` and puts the terminals after the files.
+  it); `public.data` as the type (any file dragged in after a cancelled tab drag showed the line); an `NSEvent`
+  monitor for mouse-up (not known to see the up inside AppKit's drag session; the button state always tells).
+- **Consequences:** Dropping on a terminal's body (not its strip) does nothing. An older build ignores
+  `editorStripIndex` and puts the terminals after the files. The live check `DT.move` drags with the real pointer (an
+  AppKit drag session follows the HID pointer, so a PID-posted drag cannot start one): `InputGate.pointerDrag`, only
+  while the Mac has been idle 20 s and the copy's windows are under both ends (`PointerDragPolicy`), stopping when the
+  cursor moves on its own, the cursor put back afterwards; otherwise NOT RUN.

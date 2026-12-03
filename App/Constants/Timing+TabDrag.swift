@@ -6,4 +6,7 @@ extension Timing {
     static let tabDropLineMove: TimeInterval = 0.08
     /// Chips sliding into their new order after a drop, as the rail's tiles do (none with Reduce Motion).
     static let tabDropReorder: TimeInterval = 0.18
+    /// How often a tab drag checks whether the mouse button is up (`.onDrag` has no end callback), so a drag that
+    /// ended outside the strips leaves no state behind.
+    static let tabDragEndPoll: Duration = .milliseconds(100)
 }

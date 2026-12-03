@@ -22,7 +22,9 @@ struct WorkspaceTabDragTests {
             loader: loader, sessionProvider: fixture.sessionProvider,
             appearance: AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier()),
             projectRoot: Self.project, logger: WorkspaceFixture.logger, aiSession: .inert(settings: fixture.store),
-            memory: TerminalTabsMemory(store: fixture.store, folderExists: { _ in true }, folderReadTimeout: .seconds(1))
+            memory: TerminalTabsMemory(
+                store: fixture.store, folderExists: { _ in true }, folderReadTimeout: .seconds(1)
+            )
         )
         let workspace = fixture.makeWorkspace(project: Self.project, loader: loader, terminal: terminal)
         await workspace.environmentLoader.load()
@@ -52,9 +54,11 @@ struct WorkspaceTabDragTests {
         let session = try #require(tab.session)
         let view = tab.hostedView
 
-        workspace.beginTabDrag(.panelTerminal(tab.id))
-        let payload = TabStripDragState.payload(of: .panelTerminal(tab.id))
-        await workspace.dropDraggedTab(on: .editor, atSlot: 1, payload: payload)?.value
+        let item = TabStripDragState.Item.panelTerminal(tab.id)
+        workspace.beginTabDrag(item)
+        await workspace.dropDraggedTab(
+            item, on: .editor, atSlot: 1, payload: TabStripDragState.payload(of: item)
+        )?.value
         #expect(strip(workspace) == ["README.md", tab.displayTitle, "notes.txt"])
         #expect(workspace.editorTabs.activeTab?.terminal === tab, "shown with the keyboard, as ⌃⌘T does")
         #expect(tab.isInEditorArea)
@@ -75,7 +79,7 @@ struct WorkspaceTabDragTests {
         workspace.beginTabDrag(.editorTab(chip.id))
         #expect(workspace.tabDrag.accepts(.panel))
         await workspace.dropDraggedTab(
-            on: .panel, atSlot: 0, payload: TabStripDragState.payload(of: .editorTab(chip.id))
+            .editorTab(chip.id), on: .panel, atSlot: 0, payload: TabStripDragState.payload(of: .editorTab(chip.id))
         )?.value
         #expect(workspace.terminal.panelTabs.map(\.id) == [ids[2], ids[0], ids[1]])
         #expect(workspace.terminal.selectedTabID == ids[2])
@@ -98,9 +102,12 @@ struct WorkspaceTabDragTests {
         #expect(strip(workspace) == ["README.md", "notes.txt"])
 
         workspace.beginTabDrag(.editorTab(readme.id))
-        workspace.dropDraggedTab(on: .editor, atSlot: 2, payload: TabStripDragState.payload(of: .editorTab(readme.id)))
+        workspace.dropDraggedTab(
+            .editorTab(readme.id), on: .editor, atSlot: 2, payload: TabStripDragState.payload(of: .editorTab(readme.id))
+        )
         #expect(strip(workspace) == ["notes.txt", "README.md"])
-        let record = EditorTabsRecord.record(for: Self.project, in: fixture.store.value(for: AppSettings.editorOpenTabs))
+        let stored = fixture.store.value(for: AppSettings.editorOpenTabs)
+        let record = EditorTabsRecord.record(for: Self.project, in: stored)
         #expect(record?.tabs.map(\.url) == [Self.notes, Self.readme], "the files' order is written")
     }
 
@@ -110,10 +117,12 @@ struct WorkspaceTabDragTests {
         defer { workspace.close() }
         let ids = workspace.terminal.tabs.map(\.id)
         workspace.beginTabDrag(.panelTerminal(ids[0]))
-        #expect(workspace.dropDraggedTab(on: .editor, atSlot: 0, payload: "/etc/hosts") == nil)
+        #expect(workspace.dropDraggedTab(.panelTerminal(ids[0]), on: .editor, atSlot: 0, payload: "/etc/hosts") == nil)
         #expect(workspace.editorTabs.tabs.isEmpty)
+        #expect(!workspace.tabDrag.accepts(.editor), "the drop ended the drag")
         workspace.beginTabDrag(.panelTerminal(ids[0]))
-        workspace.dropDraggedTab(on: .panel, atSlot: 2, payload: TabStripDragState.payload(of: .panelTerminal(ids[0])))
+        let item = TabStripDragState.Item.panelTerminal(ids[0])
+        workspace.dropDraggedTab(item, on: .panel, atSlot: 2, payload: TabStripDragState.payload(of: item))
         #expect(workspace.terminal.panelTabs.map(\.id) == [ids[1], ids[0]])
     }
 

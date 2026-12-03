@@ -43,9 +43,9 @@ struct TerminalTabBarView: View {
     /// The pills' widths, kept while the pointer is in the header.
     @State private var widthFreeze = TabStripWidthFreeze<UUID>()
     /// The pills' natural widths as laid out: each changes at most once per interval.
-    @State private var pillWidths = TerminalPillWidthThrottle<UUID>()
-    @Environment(\.sidebarTypography) private var typography
-    @Environment(\.uiScale) private var scale
+    @State var pillWidths = TerminalPillWidthThrottle<UUID>()
+    @Environment(\.sidebarTypography) var typography
+    @Environment(\.uiScale) var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
     /// Send to Coordinator… in each pill's context menu (G9); `nil` leaves it out.
@@ -82,12 +82,7 @@ struct TerminalTabBarView: View {
                 updatePillWidths { $0.flush(now: .now) }
             }
         }
-        .tabStripDropZone(
-            .panel, handler: drag, order: viewModel.panelTabs.map(\.id),
-            spacing: scale.length(Layout.terminalPillSpacing),
-            leadingX: leadingInset + scale.length(Layout.terminalHeaderLeadingInset),
-            lineHeight: scale.length(Layout.terminalPillHeight)
-        )
+        .modifier(dropZone) // DRAGTABS (`+TabDrag`).
         .frame(height: scale.length(Layout.terminalHeaderHeight))
     }
 
@@ -259,10 +254,7 @@ struct TerminalTabBarView: View {
                 } onMoveToEditorArea: {
                     viewModel.onMoveRequest?(tab.id)
                 }
-                .tabStripChip(
-                    .panel, id: tab.id, item: .panelTerminal(tab.id), handler: drag,
-                    isEnabled: viewModel.renamingTabID != tab.id
-                )
+                .modifier(pillDrag(tab))
                 .chipWidth(minimum: width, maximum: width) // One modifier: the pill keeps state.
                 .takesFirstClick() // UX1-12.
                 .onGeometryChange(for: CGFloat.self) { proxy in
@@ -276,59 +268,5 @@ struct TerminalTabBarView: View {
         .environment(\.hoverRecheckToken, HoverRecheckToken(viewModel.panelTabs.map(\.id)))
         .frame(height: scale.length(Layout.terminalHeaderHeight))
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
-    }
-
-    /// The strip's geometry for pills of `naturalWidths` in `available` (the header minus its insets).
-    private func stripModel(available: CGFloat, naturalWidths: [CGFloat]) -> TerminalTabStripOverflow {
-        TerminalTabStripOverflow(
-            available: available,
-            naturalWidths: naturalWidths,
-            floor: scale.length(Layout.terminalTabInlineMinWidth),
-            minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
-            maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
-            buttonsWidth: buttonsWidth(compact: false),
-            compactButtonsWidth: buttonsWidth(compact: true),
-            overflowButtonWidth: scale.length(Layout.terminalHeaderOverflowButtonWidth),
-            spacing: scale.length(Layout.terminalPillSpacing)
-        )
-    }
-
-    /// Each tab's pill at its natural width (title, marks, close button), measured in this pass.
-    private func naturalWidths() -> [UUID: CGFloat] {
-        let measure = TerminalPillMeasure(scale: scale, titlePointSize: typography.pillTitlePointSize)
-        return Dictionary(uniqueKeysWithValues: viewModel.panelTabs.map { tab in
-            let mark = TerminalPillMark.resolve(
-                hasExited: tab.hasExited, isRunning: tab.isRunning, agent: viewModel.agentKind(ofTab: tab.id)
-            )
-            return (tab.id, measure.naturalWidth(
-                of: tab, mark: mark, showsSecureInput: viewModel.showsSecureInput(tabID: tab.id)
-            ))
-        })
-    }
-
-    /// Changes the laid-out pill widths without animation (a width change never slides the strip).
-    private func updatePillWidths(_ change: (inout TerminalPillWidthThrottle<UUID>) -> Void) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            change(&pillWidths)
-        }
-    }
-
-    /// The room the Chat control keeps at the trailing end (B's button or A's segments, with the gap before it).
-    private var chatControlRoom: CGFloat {
-        guard let chat else {
-            return 0
-        }
-        let room = chat.layout == .besideTerminal ? Layout.chatToggleButtonRoom : Layout.chatSegmentedControlRoom
-        return scale.length(room)
-    }
-
-    /// The room the buttons after the pills take: with the agent chevron (inline pills) or without it (`compact`,
-    /// scrolling pills), and the maximized header's bell button when it shows.
-    private func buttonsWidth(compact: Bool) -> CGFloat {
-        let bell = maximize?.bellJump == nil ? 0 : scale.length(Layout.terminalHeaderBellButtonWidth)
-        let buttons = compact ? Layout.terminalHeaderCompactButtonsWidth : Layout.terminalHeaderButtonsWidth
-        return scale.length(buttons) + bell
     }
 }

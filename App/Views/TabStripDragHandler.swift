@@ -6,15 +6,15 @@ import Foundation
 struct TabStripDragHandler {
     let state: TabStripDragState
     let begin: @MainActor (TabStripDragState.Item) -> Void
-    /// Drops the dragged tab into a slot of a strip when the payload names it.
-    let drop: @MainActor (TabStripDragState.Strip, Int, String?) -> Void
+    /// Drops the tab dragged at the drop into a slot of a strip when the payload names it.
+    let drop: @MainActor (TabStripDragState.Item?, TabStripDragState.Strip, Int, String?) -> Void
 
     @MainActor
     init(workspace: WorkspaceViewModel) {
         state = workspace.tabDrag
         begin = { [weak workspace] item in workspace?.beginTabDrag(item) }
-        drop = { [weak workspace] strip, slot, payload in
-            workspace?.dropDraggedTab(on: strip, atSlot: slot, payload: payload)
+        drop = { [weak workspace] item, strip, slot, payload in
+            workspace?.dropDraggedTab(item, on: strip, atSlot: slot, payload: payload)
         }
     }
 }

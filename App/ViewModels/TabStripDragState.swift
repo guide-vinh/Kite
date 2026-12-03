@@ -3,10 +3,13 @@ import Foundation
 import Observation
 
 /// A tab drag in one project window (DRAGTABS, ADR 2026-12-03-terminal-tabs-drag-between-strips): which tab is being
-/// dragged and the strip slot it would drop into (the insertion line). A terminal drags within the panel's strip and
-/// the editor strip and between them; a file or diff tab only within the editor strip. `.onDrag` has no end callback,
-/// so `dragged` may outlive a drag that ended elsewhere: a drop acts only when its payload names the dragged tab
-/// (`payload(of:)`), and the next drag replaces it.
+/// dragged, the strip slot it would drop into (the insertion line) and the chips' frames. A terminal drags within the
+/// panel's strip and the editor strip and between them; a file or diff tab only within the editor strip.
+///
+/// `.onDrag` has no end callback: from `begin` the state watches the mouse button (`isPointerDown`, every
+/// `pollInterval`) and ends the drag once it is up, so a drag that ended outside (or was cancelled with Esc) leaves no
+/// state behind and other data dragged over a strip later shows no line. A drop captures the dragged tab when it
+/// happens (`TabStripDropDelegate`), so this end never races it.
 @MainActor
 @Observable
 final class TabStripDragState {
@@ -32,7 +35,7 @@ final class TabStripDragState {
         let slot: Int
     }
 
-    /// The tab being dragged, from `begin(_:)` until a drop (or the next drag).
+    /// The tab being dragged, from `begin(_:isTerminal:)` until the mouse button is up.
     @ObservationIgnored private(set) var dragged: Item?
     /// Whether the dragged tab may drop into the panel (a terminal), set with it.
     @ObservationIgnored private(set) var draggedIsTerminal = false
@@ -40,22 +43,39 @@ final class TabStripDragState {
     var target: Target?
     /// Each strip's chips' frames in that strip's coordinate space (`TabStripChipDrag` reports them), for the drop.
     @ObservationIgnored private var chipFrames: [Strip: [UUID: CGRect]] = [:]
+    @ObservationIgnored private let isPointerDown: @MainActor () -> Bool
+    @ObservationIgnored private let pollInterval: Duration
+    @ObservationIgnored private var endWatch: Task<Void, Never>?
 
-    /// Notes chip `id`'s frame in `strip` (`nil`: the chip left the strip).
-    func setChipFrame(_ frame: CGRect?, of id: UUID, in strip: Strip) {
-        chipFrames[strip, default: [:]][id] = frame
+    /// `isPointerDown`: whether the mouse button that started the drag is still down (the app passes
+    /// `NSEvent.pressedMouseButtons`; tests a fake).
+    init(isPointerDown: @escaping @MainActor () -> Bool, pollInterval: Duration = Timing.tabDragEndPoll) {
+        self.isPointerDown = isPointerDown
+        self.pollInterval = pollInterval
     }
 
-    /// The frames of the chips `order` names, in that order (a chip not laid out yet is left out).
-    func chipFrames(_ order: [UUID], in strip: Strip) -> [CGRect] {
-        let frames = chipFrames[strip] ?? [:]
-        return order.compactMap { frames[$0] }
-    }
-
-    /// A drag of `item` started; `isTerminal`: it shows a terminal (only those may drop into the panel).
+    /// A drag of `item` started; `isTerminal`: it shows a terminal (only those may drop into the panel). The drag ends
+    /// when the mouse button is up.
     func begin(_ item: Item, isTerminal: Bool) {
         dragged = item
         draggedIsTerminal = isTerminal
+        target = nil
+        endWatch?.cancel()
+        endWatch = Task { [weak self, pollInterval] in
+            while let self, self.isPointerDown() {
+                // `try?`: the sleep throws only when cancelled (a newer drag), checked next.
+                try? await Task.sleep(for: pollInterval)
+                guard !Task.isCancelled else { return }
+            }
+            self?.end()
+        }
+    }
+
+    /// Ends the drag: no dragged tab, no line.
+    func end() {
+        endWatch?.cancel()
+        endWatch = nil
+        dragged = nil
         target = nil
     }
 
@@ -67,16 +87,15 @@ final class TabStripDragState {
         return strip == .editor || draggedIsTerminal
     }
 
-    /// The dragged tab when `payload` names it (the drop's own item), ending the drag; `nil` for a foreign drop.
-    func takeDragged(payload: String?) -> Item? {
-        defer {
-            dragged = nil
-            target = nil
-        }
-        guard let dragged, payload == Self.payload(of: dragged) else {
-            return nil
-        }
-        return dragged
+    /// Notes chip `id`'s frame in `strip`.
+    func setChipFrame(_ frame: CGRect, of id: UUID, in strip: Strip) {
+        chipFrames[strip, default: [:]][id] = frame
+    }
+
+    /// The frames of the chips `order` names, in that order (a chip not laid out yet is left out).
+    func chipFrames(_ order: [UUID], in strip: Strip) -> [CGRect] {
+        let frames = chipFrames[strip] ?? [:]
+        return order.compactMap { frames[$0] }
     }
 
     /// The text a drag of `item` carries (`TabStripDragItem`).
@@ -85,5 +104,13 @@ final class TabStripDragState {
         case let .panelTerminal(id): "panel-terminal:\(id.uuidString)"
         case let .editorTab(id): "editor-tab:\(id.uuidString)"
         }
+    }
+
+    /// `item` when the dropped `payload` names it (the drop is that drag's own item); `nil` for a foreign drop.
+    nonisolated static func dropped(_ item: Item?, payload: String?) -> Item? {
+        guard let item, payload == Self.payload(of: item) else {
+            return nil
+        }
+        return item
     }
 }

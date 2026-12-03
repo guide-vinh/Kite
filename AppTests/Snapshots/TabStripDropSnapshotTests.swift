@@ -8,7 +8,8 @@ import Testing
 /// with a diff tab and a terminal in the editor strip and two pills in the panel, while a panel pill hovers the editor
 /// strip between the diff tab and the terminal (`dragtabs-editor-*`), and while the editor strip's terminal hovers the
 /// panel's strip before its first pill (`dragtabs-panel-*`). A live drag cannot be drawn offscreen (no drag image, no
-/// pointer), so the drag state is set as the drop delegate sets it. Two variants: light English and dark Vietnamese.
+/// pointer), so the insertion line's target is set as the drop delegate sets it. Two variants: light English and
+/// dark Vietnamese.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TabStripDropSnapshotTests {
@@ -33,9 +34,7 @@ struct TabStripDropSnapshotTests {
             await workspace.editorTabs.openDiff(key, url: url, repository: SnapshotProject.root, mode: .permanent)
             let upper = workspace.terminal.tabs[1]
             await workspace.moveTerminalToEditorArea(upper.id)?.value
-            let pill = try #require(workspace.terminal.panelTabs.last)
 
-            workspace.beginTabDrag(.panelTerminal(pill.id))
             workspace.tabDrag.target = .init(strip: .editor, slot: 1)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             #expect(workspace.tabDrag.chipFrames(workspace.editorTabs.tabs.map(\.id), in: .editor).count == 2)
@@ -44,8 +43,6 @@ struct TabStripDropSnapshotTests {
                 in: directory
             )
 
-            let chip = try #require(workspace.editorTabs.tab(forTerminal: upper.id))
-            workspace.beginTabDrag(.editorTab(chip.id))
             workspace.tabDrag.target = .init(strip: .panel, slot: 0)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             #expect(workspace.tabDrag.chipFrames(workspace.terminal.panelTabs.map(\.id), in: .panel).count == 2)

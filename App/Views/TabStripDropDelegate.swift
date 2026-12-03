@@ -13,15 +13,17 @@ struct TabStripDropDelegate: DropDelegate {
     let reduceMotion: Bool
 
     func validateDrop(info: DropInfo) -> Bool {
-        handler.state.accepts(strip) && info.hasItemsConforming(to: [TabStripDragItem.type])
+        takes(info)
     }
 
     func dropEntered(info: DropInfo) {
-        showLine(at: info.location)
+        if takes(info) {
+            showLine(at: info.location)
+        }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        guard handler.state.accepts(strip) else {
+        guard takes(info) else {
             return DropProposal(operation: .forbidden)
         }
         showLine(at: info.location)
@@ -36,10 +38,9 @@ struct TabStripDropDelegate: DropDelegate {
 
     func performDrop(info: DropInfo) -> Bool {
         let slot = slot(at: info.location)
+        let item = handler.state.dragged // Captured now: the drag ends when the mouse button is up.
         handler.state.target = nil
-        guard handler.state.accepts(strip),
-              let provider = info.itemProviders(for: [TabStripDragItem.type]).first
-        else {
+        guard takes(info), let provider = info.itemProviders(for: [TabStripDragItem.type]).first else {
             return false
         }
         let handler = handler
@@ -50,11 +51,16 @@ struct TabStripDropDelegate: DropDelegate {
             let payload = data.flatMap { String(bytes: $0, encoding: .utf8) }
             Task { @MainActor in
                 withAnimation(animation) {
-                    handler.drop(strip, slot, payload)
+                    handler.drop(item, strip, slot, payload)
                 }
             }
         }
         return true
+    }
+
+    /// A Kite tab drag in flight that this strip takes; never other data (no line for it).
+    private func takes(_ info: DropInfo) -> Bool {
+        handler.state.accepts(strip) && info.hasItemsConforming(to: [TabStripDragItem.type])
     }
 
     private func slot(at location: CGPoint) -> Int {

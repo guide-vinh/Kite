@@ -99,6 +99,12 @@ targets:
         # Kite's own key (ADR 2026-12-03 update-feed-fallback): the feed loaded when SUFeedURL does not load. Empty: none.
         KITEFallbackFeedURL: $(KITE_SPARKLE_FALLBACK_FEED_URL)
         SUEnableAutomaticChecks: false
+        # DRAGTABS: the private type a dragged editor / terminal tab carries (`TabStripDragItem`), so a strip shows its
+        # drop line only for a Kite tab drag; never text, which a terminal would type.
+        KITETabDragType: $(PRODUCT_BUNDLE_IDENTIFIER).tab-drag
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER).tab-drag
+            UTTypeConformsTo: [public.data]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
