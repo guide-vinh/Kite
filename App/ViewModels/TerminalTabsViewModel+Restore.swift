@@ -16,6 +16,10 @@ import TerminalUI
 /// renders) never reads or writes the setting; with Settings → General → Restore terminal tabs off, nothing is
 /// restored and the project's record is removed.
 extension TerminalTabsViewModel {
+    typealias RememberedTerminalTabs = (
+        tabs: [TerminalTab], records: [TerminalTabRecord], selectedIndex: Int, editorAreaActive: TerminalTab?
+    )
+
     /// The first tabs once the environment is ready: the remembered ones if any (at most
     /// `Limits.maxRestoredTerminalTabs`, a missing folder falls back to the project root), else one tab in the root. A
     /// tab the user opened while the folders were checked wins (nothing is restored then). The saved output is read
@@ -33,15 +37,18 @@ extension TerminalTabsViewModel {
         }
         if let remembered {
             await readSavedScrollback(into: remembered.tabs, from: remembered.records)
-            openRestoredTabs(remembered.tabs, selectedIndex: remembered.selectedIndex)
+            openRestoredTabs(
+                remembered.tabs, selectedIndex: remembered.selectedIndex, editorAreaActive: remembered.editorAreaActive
+            )
         } else {
             openTab(workingDirectory: nil)
         }
     }
 
     /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
-    /// shell in each, as `openTab` does (`+Restore`). Nothing while the environment is loading or after close.
-    func openRestoredTabs(_ restored: [TerminalTab], selectedIndex: Int) {
+    /// shell in each, as `openTab` does (`+Restore`); the editor area's ones go to its strip, `editorAreaActive` shown
+    /// there. Nothing while the environment is loading or after close.
+    func openRestoredTabs(_ restored: [TerminalTab], selectedIndex: Int, editorAreaActive: TerminalTab? = nil) {
         guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
             return
         }
@@ -51,7 +58,7 @@ extension TerminalTabsViewModel {
         restored.forEach { launch(in: $0, environment: environment) }
         let upper = restored.filter(\.isInEditorArea)
         if !upper.isEmpty {
-            onEditorAreaTabsAdded?(upper, false)
+            onEditorAreaTabsAdded?(upper, .restored(active: editorAreaActive?.id))
         }
     }
 
@@ -93,7 +100,7 @@ extension TerminalTabsViewModel {
         let isEnabled = memory.store.value(for: AppSettings.restoresTerminalTabs)
         let record = TerminalTabsRecord(
             project: projectRoot,
-            tabs: isEnabled ? tabs.map(Self.record(of:)) : [],
+            tabs: isEnabled ? tabs.map { Self.record(of: $0, isEditorAreaActive: $0.id == editorAreaActiveTabID) } : [],
             selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
         )
         let stored = memory.store.value(for: AppSettings.terminalOpenTabs)
@@ -107,14 +114,15 @@ extension TerminalTabsViewModel {
 
     // MARK: Private
 
-    private static func record(of tab: TerminalTab) -> TerminalTabRecord {
+    private static func record(of tab: TerminalTab, isEditorAreaActive: Bool) -> TerminalTabRecord {
         TerminalTabRecord(
             customName: tab.customName,
             folder: tab.lastKnownFolder ?? tab.workingDirectory,
             scrollbackID: tab.scrollbackID,
             claudeSessionName: tab.claudeSessionName,
             agent: tab.runningAgent ?? tab.resumeOffer, // G4: an offer not taken yet is offered again next time.
-            isInEditorArea: tab.isInEditorArea
+            isInEditorArea: tab.isInEditorArea,
+            isEditorAreaActive: isEditorAreaActive
         )
     }
 
@@ -138,8 +146,9 @@ extension TerminalTabsViewModel {
     }
 
     /// The project's remembered tabs, named and in their folders (not started, no output read yet), their records,
-    /// and which one to select; `nil` when restoring is off or nothing usable is remembered.
-    private func rememberedTabs() async -> (tabs: [TerminalTab], records: [TerminalTabRecord], selectedIndex: Int)? {
+    /// which one to select and which one was the editor area's active tab; `nil` when restoring is off or nothing
+    /// usable is remembered.
+    private func rememberedTabs() async -> RememberedTerminalTabs? {
         guard let memory, memory.store.value(for: AppSettings.restoresTerminalTabs),
               let record = TerminalTabsRecord.record(
                   for: projectRoot, in: memory.store.value(for: AppSettings.terminalOpenTabs)
@@ -167,7 +176,8 @@ extension TerminalTabsViewModel {
             return nil
         }
         let selected = record.selectedIndex.flatMap { restored.indices.contains($0) ? $0 : nil } ?? 0
-        return (restored, entries, selected)
+        let active = zip(restored, entries).first { $0.1.isEditorAreaActive == true && $0.0.isInEditorArea }?.0
+        return (restored, entries, selected, active)
     }
 
     /// `folder` if it is still a folder; `nil` (the project root) otherwise, logged without the path.

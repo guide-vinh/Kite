@@ -103,7 +103,7 @@ struct TerminalTabBarView: View {
             TerminalHeaderButtons(viewModel: viewModel, maximize: maximize, showsAgentChevron: !strip.tabsOverflow)
             Spacer(minLength: 0)
             if let chat {
-                ChatToggleControl(chat: chat)
+                ChatToggleControl(chat: chat, tabID: viewModel.selectedTabID)
             }
         }
         .onHover { inside in

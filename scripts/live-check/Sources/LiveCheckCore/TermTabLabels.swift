@@ -8,4 +8,6 @@ public enum TermTabLabels {
     public static let loopPrefix = "TTB-"
     /// The prefix of the line that carries the shell's PID (`TermTabReading.pidCommand`).
     public static let pidPrefix = "TTPID-"
+    /// The editor area's empty state title (`editor.empty.title`): shown only while no editor tab is active.
+    public static let editorEmptyTitle = "No file open"
 }

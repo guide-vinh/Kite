@@ -53,6 +53,19 @@ struct TermTabDriver {
         }
     }
 
+    /// Waits until the editor area shows no empty state ("No file open"): with only terminal tabs in its strip, it
+    /// then shows the active terminal. Called once the strip holds its tabs; a draw settle first, so an empty state
+    /// that is about to be drawn is not missed.
+    func waitForEditorAreaContent(timeout: Duration = Timing.termTabMoveWait) async throws -> Bool {
+        try await Waiter.pause(EditorTiming.drawSettle)
+        return try await Waiter.until(timeout: timeout) {
+            guard let window = workspace.frontWindow else { return false }
+            let title = TermTabLabels.editorEmptyTitle
+            return AXSearch.first(AXQuery(value: title), under: window) == nil
+                && AXSearch.first(AXQuery(label: title), under: window) == nil
+        }
+    }
+
     /// ⌃⌘T with the keyboard in the shown terminal (the acting one): Move Terminal Tab to Editor Area / to Panel.
     func pressMove() async throws {
         try await workspace.focusTerminal()

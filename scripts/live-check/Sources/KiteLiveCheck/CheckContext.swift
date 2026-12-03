@@ -23,6 +23,10 @@ final class CheckContext {
     /// runner reports it instead of a shot taken after the check, which would show the Welcome window (AXSLOT N.png).
     /// The runner clears it before each check.
     var failureScreenshot: ScreenshotResult?
+    /// A check's own shot of its project window, raised first, taken before its cleanup closed it
+    /// (`TerminalDriver.captureProjectWindow`): the runner reports it for a pass too, instead of a shot taken after
+    /// the check, which would show the Welcome window (LIVE018). The runner clears it before each check.
+    var resultScreenshot: ScreenshotResult?
 
     init(
         pid: pid_t,

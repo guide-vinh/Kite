@@ -1,0 +1,99 @@
+import CoreKit
+import Foundation
+@testable import Kite
+import Testing
+
+/// LIVE018 (a): a terminal restored into the editor area is shown there after a relaunch, not "No file open" beside its
+/// chip: the editor area's active terminal comes back active, a restored terminal is shown when no tab is active, and
+/// a remembered file that was active stays active. Two workspaces over one settings store stand for quit + relaunch.
+@MainActor
+struct WorkspaceTerminalTabsRestoreTests {
+    private static let project = URL(filePath: "/projects/alpha", directoryHint: .isDirectory)
+    private static let readme = project.appending(path: "README.md")
+
+    /// A workspace whose terminal remembers its tabs in `fixture.store` (every folder exists), its first tabs open.
+    private func launch(_ fixture: WorkspaceFixture, tabs count: Int = 2) async -> WorkspaceViewModel {
+        let loader = ShellEnvironmentLoader(provider: fixture.provider)
+        let terminal = TerminalTabsViewModel(
+            loader: loader, sessionProvider: fixture.sessionProvider,
+            appearance: AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier()),
+            projectRoot: Self.project, logger: WorkspaceFixture.logger, aiSession: .inert(settings: fixture.store),
+            memory: TerminalTabsMemory(
+                store: fixture.store,
+                folderExists: { _ in true },
+                folderReadTimeout: .seconds(1)
+            )
+        )
+        let workspace = fixture.makeWorkspace(project: Self.project, loader: loader, terminal: terminal)
+        await workspace.environmentLoader.load()
+        await workspace.terminal.activate()
+        while workspace.terminal.tabs.count < count {
+            workspace.terminal.newTab()
+        }
+        return workspace
+    }
+
+    @Test func aRestoredTopStripTerminalIsShownInTheEditorArea() async throws {
+        let fixture = WorkspaceFixture()
+        let first = await launch(fixture)
+        let moved = try #require(first.terminal.tabs.first)
+        first.terminal.beginRename(id: moved.id)
+        first.terminal.commitRename(id: moved.id, name: "upper")
+        await first.moveTerminalToEditorArea(moved.id)?.value
+        first.close()
+
+        let second = await launch(fixture, tabs: 0)
+        defer { second.close() }
+        #expect(await Poll.until { second.editorTabs.activeTab?.terminal != nil })
+        let shown = try #require(second.editorTabs.activeTab?.terminal)
+        #expect(shown.customName == "upper")
+        #expect(shown.isInEditorArea)
+        #expect(second.terminal.editorAreaActiveTabID == shown.id, "the editor area shows this terminal")
+        #expect(second.terminal.panelTabs.count == 1)
+    }
+
+    @Test func aRestoredTerminalIsShownWhenNoTabWasActive() async {
+        let fixture = WorkspaceFixture()
+        let record = TerminalTabsRecord(
+            project: Self.project,
+            tabs: [TerminalTabRecord(customName: "upper", folder: nil, isInEditorArea: true)], // No active flag.
+            selectedIndex: 0
+        )
+        fixture.store.set([record], for: AppSettings.terminalOpenTabs)
+        let workspace = await launch(fixture, tabs: 0)
+        defer { workspace.close() }
+        #expect(await Poll.until { workspace.editorTabs.activeTab?.terminal?.customName == "upper" })
+    }
+
+    @Test func aRememberedActiveFileStaysActiveOverAnInactiveTerminal() async throws {
+        let fixture = WorkspaceFixture()
+        fixture.textFiles.setText("hello\n", at: Self.readme, fingerprint: FakeTextFileService.fingerprint(1))
+        let first = await launch(fixture)
+        let moved = try #require(first.terminal.tabs.first)
+        await first.moveTerminalToEditorArea(moved.id)?.value
+        await first.editorTabs.open(Self.readme, mode: .permanent) // The file is active at quit.
+        #expect(first.terminal.editorAreaActiveTabID == nil)
+        first.close()
+
+        let second = await launch(fixture, tabs: 0)
+        defer { second.close() }
+        #expect(await Poll.until { second.editorTabs.tabs.contains { $0.terminal != nil } })
+        #expect(await Poll.until { second.editorTabs.activeTab?.url == Self.readme })
+        #expect(second.editorTabs.activeTab?.terminal == nil)
+    }
+
+    @Test func theActiveTerminalWinsOverTheRememberedFile() async throws {
+        let fixture = WorkspaceFixture()
+        fixture.textFiles.setText("hello\n", at: Self.readme, fingerprint: FakeTextFileService.fingerprint(1))
+        let first = await launch(fixture)
+        await first.editorTabs.open(Self.readme, mode: .permanent)
+        let moved = try #require(first.terminal.tabs.first)
+        await first.moveTerminalToEditorArea(moved.id)?.value // The terminal is active at quit.
+        first.close()
+
+        let second = await launch(fixture, tabs: 0)
+        defer { second.close() }
+        #expect(await Poll.until { second.editorTabs.activeTab?.terminal != nil })
+        #expect(second.editorTabs.tabs.contains { $0.url == Self.readme }, "the file tab is restored too")
+    }
+}

@@ -23,10 +23,14 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// `true` when the tab was in the editor area (TERMTAB, 0.1.8); `nil` (never written `false`): the panel. Added
     /// within version 4: an older build ignores the key and restores the tab to the panel.
     let isInEditorArea: Bool?
+    /// `true` when the tab was the editor area's active tab (LIVE018 fix), so the restore shows it again; `nil` (never
+    /// written `false`): not active. Added within version 4 like `isInEditorArea`.
+    let isEditorAreaActive: Bool?
 
     init(
         customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
-        agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false
+        agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false,
+        isEditorAreaActive: Bool = false
     ) {
         self.customName = customName
         self.folder = folder
@@ -35,6 +39,7 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
         agentKind = agent?.kind.rawValue
         agentSessionID = agent?.sessionID
         self.isInEditorArea = isInEditorArea ? true : nil
+        self.isEditorAreaActive = isInEditorArea && isEditorAreaActive ? true : nil
     }
 
     /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.

@@ -7,8 +7,8 @@ extension WorkspaceViewModel {
     /// Wires the terminal panel and the editor strip together (called once from `init`, after `connectChat()`, whose
     /// tab-closed callback runs first).
     func connectTerminalTabs() {
-        terminal.onEditorAreaTabsAdded = { [weak self] tabs, activate in
-            self?.addToEditorStrip(tabs, activate: activate)
+        terminal.onEditorAreaTabsAdded = { [weak self] tabs, entry in
+            self?.addToEditorStrip(tabs, entry: entry)
         }
         terminal.onMoveRequest = { [weak self] id in
             self?.toggleTerminalPlacement(id)
@@ -112,19 +112,29 @@ extension WorkspaceViewModel {
 
     // MARK: Private
 
-    /// Adds `tabs` to the editor strip in order; with `activate`, the last one becomes active with the keyboard.
-    /// Restored terminals (no `activate`) wait for the editor's own restore, which restores nothing into a strip that
-    /// already has tabs: they follow the remembered files.
-    private func addToEditorStrip(_ tabs: [TerminalTab], activate: Bool) {
-        if activate {
+    /// Adds `tabs` to the editor strip in order. Opened ones: the last becomes active with the keyboard. Restored ones
+    /// wait for the editor's own restore (which restores nothing into a strip that already has tabs), follow the
+    /// remembered files, and the remembered active terminal is shown (else the first one when no tab is active), so a
+    /// terminal chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
+    private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
+        guard case let .restored(activeID) = entry else {
             toolWindows.restoreLayout(restoringFocus: false)
+            Task { [editorTabs] in
+                for tab in tabs {
+                    await editorTabs.insertTerminal(tab, activate: tab === tabs.last)
+                }
+            }
+            return
         }
         Task { [editorTabs] in
-            if !activate {
-                await editorTabs.restore()
-            }
+            await editorTabs.restore()
             for tab in tabs {
-                await editorTabs.insertTerminal(tab, activate: activate && tab === tabs.last)
+                await editorTabs.insertTerminal(tab, activate: false)
+            }
+            let remembered = activeID.flatMap { id in tabs.first { $0.id == id } }
+            let shown = remembered ?? (editorTabs.activeTab == nil ? tabs.first : nil)
+            if let shown, let stripTab = editorTabs.tab(forTerminal: shown.id) {
+                await editorTabs.activate(stripTab.id)
             }
         }
     }

@@ -143,6 +143,24 @@ struct TerminalDriver {
             + (shot.url?.lastPathComponent ?? shot.note ?? "none"))
     }
 
+    /// The check's result shot (`CheckContext.resultScreenshot`): the copy's front project window is raised (AXRaise on
+    /// the copy's own window, through the input gate) and captured by its title, before the cleanup closes it.
+    func captureProjectWindow() async {
+        let window = workspace.frontWindow
+        if let window {
+            do {
+                try context.gate.perform(kAXRaiseAction, on: window)
+            } catch {
+                context.log("raise the project window: \(error.localizedDescription)")
+            }
+        }
+        let title = window?.title
+        let shot = await context.screenshot(windowTitle: title)
+        context.resultScreenshot = shot
+        context.log("result screenshot of \(title.map { "\"\($0)\"" } ?? "the largest window"): "
+            + (shot.url?.lastPathComponent ?? shot.note ?? "none"))
+    }
+
     /// Runs `body`, logging (not throwing) its error: for cleanup steps.
     func logging(_ what: String, _ body: () async throws -> Void) async {
         do {

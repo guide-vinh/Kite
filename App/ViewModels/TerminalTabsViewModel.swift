@@ -61,8 +61,8 @@ final class TerminalTabsViewModel {
     /// Called after a tab was removed (`closeTab`, `terminateAll`): its Chat closes with it (CHATVIEW privacy ADR).
     @ObservationIgnored var onTabClosed: (@MainActor (UUID) -> Void)?
     /// Tabs that joined the editor area (opened or restored there, `+Placement`): the workspace adds them to the editor
-    /// strip, activating the last one when `activate` is `true`.
-    @ObservationIgnored var onEditorAreaTabsAdded: (@MainActor (_ tabs: [TerminalTab], _ activate: Bool) -> Void)?
+    /// strip, as `entry` says (`EditorAreaTerminalEntry`).
+    @ObservationIgnored var onEditorAreaTabsAdded: (@MainActor ([TerminalTab], EditorAreaTerminalEntry) -> Void)?
     /// A tab's Move to Editor Area / Move to Terminal Panel (its context menu): the workspace moves it (`+Placement`).
     @ObservationIgnored var onMoveRequest: (@MainActor (UUID) -> Void)?
     /// `select(id:)` of a tab in the editor area (a notification, the Run tool window): the workspace activates it.
@@ -186,7 +186,7 @@ final class TerminalTabsViewModel {
         launch(in: tab, environment: environment, startupCommand: startupCommand)
         tabsDidChange()
         if inEditorArea {
-            onEditorAreaTabsAdded?([tab], true)
+            onEditorAreaTabsAdded?([tab], .opened)
         }
         return true
     }

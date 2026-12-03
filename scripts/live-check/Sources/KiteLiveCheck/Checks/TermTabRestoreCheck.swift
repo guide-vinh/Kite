@@ -2,7 +2,8 @@ import Foundation
 import LiveCheckCore
 
 /// TT.restore (TERMTAB): in-sync, two tabs, the first moved to the editor area with ⌃⌘T. Quit and relaunch: one
-/// terminal tab in the editor area's strip and one pill in the panel again.
+/// terminal tab in the editor area's strip and one pill in the panel again, and the editor area shows that terminal
+/// (its empty state "No file open" is gone, LIVE018).
 struct TermTabRestoreCheck: Check {
     let id = "TT.restore"
 
@@ -30,7 +31,12 @@ struct TermTabRestoreCheck: Check {
                 restored, "after the relaunch: one terminal in the editor area, one in the panel",
                 seen: driver.placement()
             )
-            _ = await context.screenshot()
+            let shown = try await driver.waitForEditorAreaContent()
+            verdict.require(
+                shown, "the editor area shows the restored terminal (not \"\(TermTabLabels.editorEmptyTitle)\")",
+                seen: shown ? "the terminal" : "\"\(TermTabLabels.editorEmptyTitle)\""
+            )
+            await driver.terminal.captureProjectWindow()
         })
     }
 }
