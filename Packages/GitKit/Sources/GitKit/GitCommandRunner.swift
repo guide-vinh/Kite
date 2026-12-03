@@ -6,9 +6,18 @@ import os
 /// Logs only the subcommand name and the exit status — never paths, arguments, environment or output.
 struct GitCommandRunner: Sendable {
     static let executableName = "git"
-    /// Global options placed before every subcommand. `core.fsmonitor` set in a repository's own config names a
-    /// command that `git status` runs as a hook; opening a folder must never run a command the folder configures.
-    static let globalOptions = ["-c", "core.fsmonitor=false"]
+    /// Placed before every subcommand. `core.fsmonitor` set in a repository's own config names a command that
+    /// `git status` runs as a hook; opening a folder must never run a command the folder configures.
+    static let fsmonitorOptions = ["-c", "core.fsmonitor=false"]
+    /// The null device: git looks for each hook as `<hooksPath>/<hook name>`, which can never exist under it.
+    static let disabledHooksPath = "/dev/null"
+    /// Placed before every command Kite runs on its own: `core.hooksPath` pointing at nothing, so no hook in
+    /// `.git/hooks` or under a repository-set `core.hooksPath` runs (e.g. `post-index-change` on the snapshot's
+    /// `git add`, `reference-transaction`). `-c` also reaches the git processes started in submodules
+    /// (`GIT_CONFIG_PARAMETERS`).
+    static let hooksDisabledOptions = ["-c", "core.hooksPath=" + disabledHooksPath]
+    /// The options of a command Kite runs on its own (the default).
+    static let globalOptions = fsmonitorOptions + hooksDisabledOptions
     /// Global option for commands that take pathspecs: every pathspec is a literal path, so `*`, `?`, `[` and a
     /// leading `:` in a file name never match other files.
     static let literalPathspecsOption = "--literal-pathspecs"
@@ -41,7 +50,9 @@ struct GitCommandRunner: Sendable {
     /// `ProcessRunner.run(...outputLimit:)`. `readOnly: false` marks a command that writes (no `GIT_OPTIONAL_LOCKS=0`,
     /// see `GitEnvironment`); `literalPathspecs` adds `literalPathspecsOption` before the subcommand.
     /// `extraEnvironment` is merged on top of `GitEnvironment.variables` (e.g. `GIT_INDEX_FILE` for a snapshot's
-    /// private index).
+    /// private index). `runsRepositoryHooks: true` is only for a command the user starts explicitly (commit, stage,
+    /// discard, switch, stash, worktree add/remove), which runs the repository's hooks as git in a terminal would;
+    /// every other command gets `hooksDisabledOptions`.
     /// - Throws: `.gitNotFound` (the runner is not called) or `.processFailed`.
     func run(
         _ subcommand: String,
@@ -52,6 +63,7 @@ struct GitCommandRunner: Sendable {
         outputLimit: Int? = nil,
         readOnly: Bool = true,
         literalPathspecs: Bool = false,
+        runsRepositoryHooks: Bool = false,
         extraEnvironment: [String: String] = [:]
     ) async throws(GitError) -> ProcessResult {
         guard let git = locator.locate(Self.executableName, in: environment) else {
@@ -62,7 +74,9 @@ struct GitCommandRunner: Sendable {
         do {
             result = try await runner.run(
                 executable: git,
-                arguments: Self.arguments(subcommand, arguments, literalPathspecs: literalPathspecs),
+                arguments: Self.arguments(
+                    subcommand, arguments, literalPathspecs: literalPathspecs, runsRepositoryHooks: runsRepositoryHooks
+                ),
                 environment: GitEnvironment.variables(from: environment, readOnly: readOnly)
                     .merging(extraEnvironment) { _, extra in extra },
                 currentDirectory: directory,
@@ -79,11 +93,17 @@ struct GitCommandRunner: Sendable {
         return result
     }
 
-    /// `<globalOptions> [<precomposeOptions>] [--literal-pathspecs] <subcommand> <arguments...>`; the precompose
-    /// options only when an argument has a non-ASCII scalar.
-    static func arguments(_ subcommand: String, _ arguments: [String], literalPathspecs: Bool) -> [String] {
+    /// `<globalOptions> [<precomposeOptions>] [--literal-pathspecs] <subcommand> <arguments...>` (`fsmonitorOptions`
+    /// in place of `globalOptions` when `runsRepositoryHooks`); the precompose options only when an argument has a
+    /// non-ASCII scalar.
+    static func arguments(
+        _ subcommand: String,
+        _ arguments: [String],
+        literalPathspecs: Bool,
+        runsRepositoryHooks: Bool = false
+    ) -> [String] {
         let precompose = arguments.contains { !$0.unicodeScalars.allSatisfy(\.isASCII) } ? precomposeOptions : []
-        return globalOptions + precompose + (literalPathspecs ? [literalPathspecsOption] : []) + [subcommand]
-            + arguments
+        let options = runsRepositoryHooks ? fsmonitorOptions : globalOptions
+        return options + precompose + (literalPathspecs ? [literalPathspecsOption] : []) + [subcommand] + arguments
     }
 }

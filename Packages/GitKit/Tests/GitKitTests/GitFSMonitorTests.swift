@@ -7,7 +7,7 @@ import Testing
 /// A repository's `core.fsmonitor` names a command git runs as a hook during `status`. Opening a folder must never
 /// run a command the folder itself configures, so every git call overrides it with `-c core.fsmonitor=false`.
 struct GitFSMonitorTests {
-    private static let override = ["-c", "core.fsmonitor=false"]
+    private static let override = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"]
 
     @Test func everyGitCallStartsWithTheOverride() async throws {
         let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess] + FakeGit.noFilterOverrides + [

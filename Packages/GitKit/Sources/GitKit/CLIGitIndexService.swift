@@ -123,7 +123,8 @@ public struct CLIGitIndexService: GitIndexManaging {
     ) async throws(GitError) {
         let result = try await commands.run(
             subcommand, arguments: arguments, in: root, standardInput: paths.map(GitPathspecs.standardInput),
-            timeout: GitKitTiming.indexUpdateTimeout, readOnly: false, literalPathspecs: true
+            timeout: GitKitTiming.indexUpdateTimeout, readOnly: false, literalPathspecs: true,
+            runsRepositoryHooks: true
         )
         guard result.succeeded else { throw GitFailureClassifier.error(for: result) }
     }

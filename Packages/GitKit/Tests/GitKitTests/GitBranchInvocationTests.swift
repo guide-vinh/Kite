@@ -31,7 +31,9 @@ struct GitBranchInvocationTests {
         #expect(await runner.calls == [
             Expected.probe,
             Expected.verify("refs/heads/feature^{commit}"),
-            Expected.call(["switch", "--no-guess", "feature"], timeout: GitKitTiming.switchTimeout, write: true),
+            Expected.call(
+                ["switch", "--no-guess", "feature"], timeout: GitKitTiming.switchTimeout, write: true, runsHooks: true
+            ),
         ])
     }
 
@@ -106,10 +108,12 @@ struct GitBranchInvocationTests {
             Expected.verify("refs/stash"),
             Expected.call(
                 ["stash", "push", "--include-untracked", "-m", "kite: switch to feature"],
-                timeout: GitKitTiming.stashTimeout, write: true
+                timeout: GitKitTiming.stashTimeout, write: true, runsHooks: true
             ),
             Expected.verify("refs/stash"),
-            Expected.call(["switch", "--no-guess", "feature"], timeout: GitKitTiming.switchTimeout, write: true),
+            Expected.call(
+                ["switch", "--no-guess", "feature"], timeout: GitKitTiming.switchTimeout, write: true, runsHooks: true
+            ),
         ])
     }
 
@@ -125,7 +129,7 @@ struct GitBranchInvocationTests {
             Expected.call(["check-ref-format", "--branch", "new"], timeout: GitKitTiming.refQueryTimeout),
             Expected.verify("refs/heads/new^{commit}"),
             Expected.verify("HEAD"),
-            Expected.call(["branch", "new"], timeout: GitKitTiming.switchTimeout, write: true),
+            Expected.call(["branch", "new"], timeout: GitKitTiming.switchTimeout, write: true, runsHooks: true),
         ])
     }
 
@@ -137,7 +141,7 @@ struct GitBranchInvocationTests {
         try await FakeGit.branchService(runner).createBranch(named: "new", switchToIt: true, in: FakeGit.root)
 
         #expect(await runner.calls.last == Expected.call(
-            ["switch", "-c", "new"], timeout: GitKitTiming.switchTimeout, write: true
+            ["switch", "-c", "new"], timeout: GitKitTiming.switchTimeout, write: true, runsHooks: true
         ))
     }
 
@@ -174,8 +178,10 @@ struct GitBranchInvocationTests {
 
     @Test func nonASCIIArgumentAddsPrecomposeOption() {
         #expect(GitCommandRunner.arguments("switch", ["t\u{00ED}nh"], literalPathspecs: false)
-            == ["-c", "core.fsmonitor=false", "-c", "core.precomposeunicode=true", "switch", "t\u{00ED}nh"])
+            == ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.precomposeunicode=true",
+                "switch", "t\u{00ED}nh"])
         #expect(GitCommandRunner.arguments("diff", ["--", "a b"], literalPathspecs: true)
-            == ["-c", "core.fsmonitor=false", "--literal-pathspecs", "diff", "--", "a b"])
+            == ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs", "diff", "--",
+                "a b"])
     }
 }

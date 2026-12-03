@@ -57,7 +57,7 @@ struct GitWorktreeRemovalInvocationTests {
     private static func removeCall(force: Bool) -> FakeProcessRunner.Call {
         Calls.call(
             ["worktree", "remove"] + (force ? ["--force"] : []) + [linked.path],
-            timeout: GitKitTiming.worktreeRemoveTimeout, write: true
+            timeout: GitKitTiming.worktreeRemoveTimeout, write: true, runsHooks: true
         )
     }
 
@@ -120,7 +120,7 @@ struct GitWorktreeRemovalInvocationTests {
             Expected.verify("HEAD"),
             Calls.call(
                 ["worktree", "add", "-b", "feature/x", target, "HEAD"], timeout: GitKitTiming.worktreeAddTimeout,
-                write: true
+                write: true, runsHooks: true
             ),
             Calls.call(
                 ["config", "branch.feature/x.kiteBase", "main"], timeout: GitKitTiming.configTimeout, write: true
