@@ -35,6 +35,13 @@ Usage:
       fields: shortVersionString, build, enclosure url, enclosure length, sparkle:edSignature (used by
       scripts/feed-probe.sh on the published feed). Refused (exit 1): not one RSS 2.0 channel, no item with a numeric
       build, two items with the highest build, an enclosure without url, length or signature.
+  python3 -I scripts/dist-tool.py feed-signature <feed> <signed part out>
+      the EdDSA signature Sparkle's `sign_update <feed>` embedded at the end of a signed feed (the
+      `<!-- sparkle-signatures: ... -->` block, SURequireSignedFeed): prints the edSignature and writes the bytes it
+      signs (the file up to that block, whose length the block states) to <signed part out>, for
+      scripts/ed25519-verify.py. Refused (exit 1): no block, more than one, text after it, or a length that is not
+      the size of the bytes before it. appcast-add drops such a block (and sign_update's warning comment) from the
+      --feed it starts from: the feed it writes is unsigned until sign_update signs it again.
   python3 -I scripts/dist-tool.py same-repo <expected url> <url>...
       exit 0 if one <url> names the same repository as <expected>: the same string or, for GitHub remotes, the same
       owner/repo (case ignored) in any of the forms https://github.com/o/r, git@github.com:o/r and
@@ -63,6 +70,11 @@ ITEM_INDENT = "        "
 ITEM_SPAN = re.compile(r"<item>.*?</item>", re.S)
 ITEM_VERSION = re.compile(r"<sparkle:shortVersionString>\s*([^<]*?)\s*</sparkle:shortVersionString>")
 ITEM_BUILD = re.compile(r"<sparkle:version>\s*([^<]*?)\s*</sparkle:version>")
+# What sign_update embeds in a signed feed: a warning comment after the XML declaration and the signature block at the
+# end ("<!-- sparkle-signatures:\nedSignature: <base64>\nlength: <bytes>\n-->").
+SIGN_WARNING = re.compile(r"<!-- sparkle-sign-warning:.*?-->\n?", re.S)
+SIGNATURE_BLOCK = re.compile(rb"<!-- sparkle-signatures:\n(?P<fields>.*?)-->\n?", re.S)
+SIGNATURE_FIELD = re.compile(rb"^(edSignature|length): (\S+)$")
 GITHUB_REMOTE = re.compile(
     r"^(?:https?://(?:[^@/]+@)?github\.com/|ssh://(?:[^@/]+@)?github\.com(?::[0-9]+)?/|[^@/:]+@github\.com:)"
     r"(?P<owner>[A-Za-z0-9-]+)/(?P<repo>[A-Za-z0-9._-]+?)(?:\.git)?/?$",
@@ -288,13 +300,41 @@ def replace_into(feed, args, item):
     return result
 
 
+def unsigned_feed(feed):
+    """<feed> without sign_update's warning comment and signature block (the new feed is signed again)."""
+    feed = SIGN_WARNING.sub("", feed)
+    return SIGNATURE_BLOCK.sub(b"", feed.encode("utf-8")).decode("utf-8")
+
+
+def feed_signature(data):
+    """(signature, signed bytes) of a feed sign_update signed: one signature block, at the end."""
+    blocks = list(SIGNATURE_BLOCK.finditer(data))
+    if len(blocks) != 1:
+        raise DistError(f"the feed has {len(blocks)} sparkle-signatures blocks; a signed feed has exactly one")
+    block = blocks[0]
+    if data[block.end():].strip():
+        raise DistError("the feed has text after its sparkle-signatures block")
+    fields = {}
+    for line in block.group("fields").splitlines():
+        match = SIGNATURE_FIELD.match(line.strip())
+        if not match or match.group(1) in fields:
+            raise DistError("the sparkle-signatures block is not one edSignature and one length line")
+        fields[match.group(1)] = match.group(2)
+    length = fields.get(b"length", b"")
+    if set(fields) != {b"edSignature", b"length"} or not length.isdigit():
+        raise DistError("the sparkle-signatures block needs an edSignature and a length")
+    if int(length) != block.start():
+        raise DistError(f"the signed length {int(length)} is not the {block.start()} bytes before the signature")
+    return fields[b"edSignature"].decode("ascii"), data[:block.start()]
+
+
 def appcast_add(args):
     if not args.build.isdigit() or not args.build.isascii() or int(args.build) < 1:
         raise DistError(f"the build number must be a positive integer: {args.build!r}")
     if not args.length.isdigit() or not args.length.isascii():
         raise DistError(f"the length must be a number of bytes: {args.length!r}")
     if args.feed and os.path.exists(args.feed):
-        feed = read_text(args.feed)
+        feed = unsigned_feed(read_text(args.feed))
     else:
         feed = empty_feed(args.title, args.link)
     item = appcast_item(args)
@@ -381,6 +421,12 @@ def run(argv):
         print(republish_check(read_text(rest[0]), rest[1], rest[2])[2])
     elif command == "feed-latest" and len(rest) == 1:
         print("\t".join(feed_latest(read_text(rest[0]))))
+    elif command == "feed-signature" and len(rest) == 2:
+        with open(rest[0], "rb") as handle:
+            signature, signed = feed_signature(handle.read())
+        with open(rest[1], "wb") as handle:
+            handle.write(signed)
+        print(signature)
     elif command == "same-repo" and len(rest) >= 2:
         same_repo(rest[0], rest[1:])
     elif command == "appcast-new":
