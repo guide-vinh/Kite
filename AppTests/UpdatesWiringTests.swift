@@ -12,6 +12,7 @@ import Testing
 struct UpdatesWiringTests {
     private nonisolated static let feed = "https://updates.example.test/appcast.xml"
     private nonisolated static let key = "dGVzdC1wdWJsaWMta2V5"
+    private nonisolated static let fallback = "https://mirror.example.test/appcast.xml"
     private let logger = LoggerFactory(subsystem: "kite.tests").logger(for: .app)
 
     private static func info(feed: Any?, key: Any?) -> [String: Any] {
@@ -34,6 +35,41 @@ struct UpdatesWiringTests {
     ] as [(String?, String?)])
     func aMissingOrUnusableValueIsIncomplete(feed: String?, key: String?) {
         #expect(!UpdateFeedConfiguration(infoDictionary: Self.info(feed: feed, key: key)).isComplete)
+    }
+
+    @Test func aValidFallbackFeedIsReadAndJoinsTheFeeds() throws {
+        var info = Self.info(feed: Self.feed, key: Self.key)
+        info[UpdateFeedConfiguration.InfoKey.fallbackFeedURL] = " \(Self.fallback)\n"
+        let configuration = UpdateFeedConfiguration(infoDictionary: info)
+        #expect(configuration.fallbackFeedURL == URL(string: Self.fallback))
+        #expect(configuration.isComplete)
+        let feeds = try #require(configuration.feeds)
+        #expect(feeds.primary == URL(string: Self.feed))
+        #expect(feeds.fallback == URL(string: Self.fallback))
+    }
+
+    @Test(arguments: [
+        nil,
+        "",
+        " ",
+        "http://mirror.example.test/appcast.xml",
+        "file:///tmp/appcast.xml",
+        "not a url",
+        feed,
+    ] as [String?])
+    func anUnusableOrSameFallbackIsNone(fallback: String?) {
+        var info = Self.info(feed: Self.feed, key: Self.key)
+        info[UpdateFeedConfiguration.InfoKey.fallbackFeedURL] = fallback
+        let configuration = UpdateFeedConfiguration(infoDictionary: info)
+        #expect(configuration.fallbackFeedURL == nil)
+        #expect(configuration.isComplete, "the fallback is never required")
+        #expect(configuration.feeds?.fallback == nil)
+    }
+
+    @Test func noFeedMeansNoFeedsEvenWithAFallback() {
+        var info = Self.info(feed: nil, key: Self.key)
+        info[UpdateFeedConfiguration.InfoKey.fallbackFeedURL] = Self.fallback
+        #expect(UpdateFeedConfiguration(infoDictionary: info).feeds == nil)
     }
 
     @Test func aNonStringValueIsEmpty() {
@@ -68,6 +104,7 @@ struct UpdatesWiringTests {
         let info = try #require(Bundle.main.infoDictionary)
         #expect(info[UpdateFeedConfiguration.InfoKey.feedURL] as? String == "")
         #expect(info[UpdateFeedConfiguration.InfoKey.publicEDKey] as? String == "")
+        #expect(info[UpdateFeedConfiguration.InfoKey.fallbackFeedURL] as? String == "")
         #expect(info["SUEnableAutomaticChecks"] as? Bool == false)
         #expect(!UpdateFeedConfiguration(infoDictionary: info).isComplete)
         let environment = AppEnvironment(

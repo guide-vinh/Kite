@@ -96,6 +96,8 @@ targets:
         # first-launch permission prompt.
         SUFeedURL: $(KITE_SPARKLE_FEED_URL)
         SUPublicEDKey: $(KITE_SPARKLE_PUBLIC_KEY)
+        # Kite's own key (ADR 2026-12-03 update-feed-fallback): the feed loaded when SUFeedURL does not load. Empty: none.
+        KITEFallbackFeedURL: $(KITE_SPARKLE_FALLBACK_FEED_URL)
         SUEnableAutomaticChecks: false
     settings:
       base:
@@ -115,10 +117,14 @@ targets:
         # the private key stays in the user's keychain). Empty in Debug: no updater there (UpdatesWiringTests).
         KITE_SPARKLE_FEED_URL: ""
         KITE_SPARKLE_PUBLIC_KEY: ""
+        KITE_SPARKLE_FALLBACK_FEED_URL: ""
       configs:
         Release:
           # The appcast.xml asset of the Kite repo's latest release (scripts/dist.sh; ADR 2026-12-02).
           KITE_SPARKLE_FEED_URL: https://github.com/guide-vinh/Kite/releases/latest/download/appcast.xml
+          # The bridge release's appcast (scripts/dist.sh publishes it too), loaded while the feed above does not load,
+          # for example while the Kite repo is private (ADR 2026-12-03 update-feed-fallback).
+          KITE_SPARKLE_FALLBACK_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
           KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
 
   KiteTests:

@@ -5,30 +5,40 @@ import Sparkle
 
 /// The real updater: Sparkle's `SPUUpdater` with its standard user interface (the update alert, progress and release
 /// notes are Sparkle's own windows). Created only by `AppEnvironment` (`AppEnvironment+Updates`), and only when the
-/// build has a feed and a public key; never under tests. Sparkle reads `SUFeedURL` / `SUPublicEDKey` from the bundle's
-/// Info.plist itself.
+/// build has a feed and a public key; never under tests. Sparkle reads `SUPublicEDKey` from the bundle's Info.plist
+/// itself; the feed it loads comes from `UpdateFeedFallbackDelegate` (the `SUFeedURL` feed, or the fallback feed when
+/// that one does not load; ADR 2026-12-03 update-feed-fallback).
 @MainActor
 final class SparkleUpdateChecker: UpdateChecking {
     var canCheckForUpdatesDidChange: (@MainActor (Bool) -> Void)?
 
     private let updater: SPUUpdater
     /// Kept alive with the updater: it shows Sparkle's windows.
-    private let userDriver: SPUStandardUserDriver
+    private let userDriver: FeedFallbackUserDriver
+    /// Kept alive with the updater, which holds its delegate weakly.
+    private let feedDelegate: UpdateFeedFallbackDelegate
     private var observation: NSKeyValueObservation?
 
-    private init(updater: SPUUpdater, userDriver: SPUStandardUserDriver) {
+    private init(updater: SPUUpdater, userDriver: FeedFallbackUserDriver, feedDelegate: UpdateFeedFallbackDelegate) {
         self.updater = updater
         self.userDriver = userDriver
+        self.feedDelegate = feedDelegate
     }
 
     /// Starts Sparkle for `bundle` with Kite's setting already applied (written before `start()`, so Sparkle's first
     /// schedule follows it and Sparkle never asks for permission itself). Returns nil, logged, when Sparkle refuses to
     /// start (for example an invalid feed or key); the menu item then stays disabled.
     static func started(
-        bundle: Bundle, automaticallyChecks: Bool, logger: Logger
+        bundle: Bundle, feeds: UpdateFeedFallback, automaticallyChecks: Bool, logger: Logger
     ) -> SparkleUpdateChecker? {
-        let driver = SPUStandardUserDriver(hostBundle: bundle, delegate: nil)
-        let updater = SPUUpdater(hostBundle: bundle, applicationBundle: bundle, userDriver: driver, delegate: nil)
+        let feedDelegate = UpdateFeedFallbackDelegate(fallback: feeds, logger: logger)
+        let driver = FeedFallbackUserDriver(standard: SPUStandardUserDriver(hostBundle: bundle, delegate: nil)) {
+            [weak feedDelegate] error in
+            feedDelegate?.shouldHideError(error) ?? false
+        }
+        let updater = SPUUpdater(
+            hostBundle: bundle, applicationBundle: bundle, userDriver: driver, delegate: feedDelegate
+        )
         updater.automaticallyChecksForUpdates = automaticallyChecks
         do {
             try updater.start()
@@ -36,7 +46,7 @@ final class SparkleUpdateChecker: UpdateChecking {
             logger.error("Updater did not start: \(error.localizedDescription, privacy: .public)")
             return nil
         }
-        let checker = SparkleUpdateChecker(updater: updater, userDriver: driver)
+        let checker = SparkleUpdateChecker(updater: updater, userDriver: driver, feedDelegate: feedDelegate)
         checker.observeCanCheck()
         return checker
     }
