@@ -164,7 +164,7 @@ struct ReadmeSnapshotTests {
         sessions[2].simulateAgentSignal(.progress(.set(percent: 40)))
     }
 
-    private static func openDiff(in window: WebsiteSnapshotWindow) async throws {
+    static func openDiff(in window: WebsiteSnapshotWindow) async throws {
         let fixture = window.fixture
         await fixture.diff.setResult(.success(.diff(GitFileDiff(change: .modified, hunks: Sample.hunks))))
         await fixture.diff.setSizes(GitDiffSizes(old: 1000, new: 1000))
@@ -180,7 +180,7 @@ struct ReadmeSnapshotTests {
     }
 
     /// The terminal's background in `appearance` (see `SnapshotRenderer.render(backdrop:)`).
-    private static func backdrop(_ appearance: NSAppearance.Name) -> CGColor {
+    static func backdrop(_ appearance: NSAppearance.Name) -> CGColor {
         var color = KiteTheme.nsColor(.terminalBackground, theme: .kiteSky).cgColor
         (NSAppearance(named: appearance) ?? NSAppearance.currentDrawing()).performAsCurrentDrawingAppearance {
             color = KiteTheme.nsColor(.terminalBackground, theme: .kiteSky).cgColor
