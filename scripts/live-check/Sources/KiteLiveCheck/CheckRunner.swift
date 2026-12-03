@@ -183,6 +183,8 @@ struct CheckRunner {
             Ending(outcome: .notRun(reason), interruption: .focusLost(reason))
         case let InputGateError.needsFocus(reason):
             Ending(outcome: .queued(reason))
+        case let InputGateError.needsIdle(reason):
+            Ending(outcome: .notRun(reason))
         case let InputGateError.runAborted(reason):
             Ending(outcome: .fail(reason), abort: reason)
         case let error as HarnessError where error.isAbort:

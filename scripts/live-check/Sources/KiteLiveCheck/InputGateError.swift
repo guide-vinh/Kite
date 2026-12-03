@@ -18,6 +18,11 @@ enum InputGateError: Error, LocalizedError {
     case accessibilityFailed(action: String, code: Int32)
     case eventCreationFailed(String)
     case menuItemNotFound([String])
+    /// Background mode (LIVEFREE): the step has no route while the person uses the Mac (`BackgroundInput`); the
+    /// check is NOT RUN with this reason.
+    case needsIdle(String)
+    /// Background mode: the copy's command channel did not answer in time.
+    case hookNoReply(Duration)
 
     var errorDescription: String? {
         switch self {
@@ -29,6 +34,9 @@ enum InputGateError: Error, LocalizedError {
         case let .accessibilityFailed(action, code): "\(action) failed (AXError \(code))"
         case let .eventCreationFailed(detail): "could not create the event: \(detail)"
         case let .menuItemNotFound(path): "menu item not found: \(path.joined(separator: " > "))"
+        case let .needsIdle(reason): reason
+        case let .hookNoReply(wait): "the copy's command channel did not answer within \(wait) (a Debug build "
+            + "launched with \(CopyHook.launchArgument) is needed)"
         }
     }
 }

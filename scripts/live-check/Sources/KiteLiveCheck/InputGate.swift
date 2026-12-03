@@ -10,6 +10,11 @@ import LiveCheckCore
 /// (HARNESS2): the copy's own open-panel service instance (`OpenPanelServiceLocator`), which serves the open panel's
 /// file browser and Go to sheet, may get key events and Accessibility actions too. No other file may call
 /// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
+///
+/// Background mode (LIVEFREE, `RunMode.background`): no frontmost check (the person uses the Mac); Accessibility
+/// actions and values still only on the copy's elements, keys and typing through the copy's command channel
+/// (`CopyHookClient`, never a window-server event), and every step `BackgroundInput` has no route for throws
+/// `.needsIdle`. Each step is noted to `stealWatch`, which counts a copy that comes to the front right after one.
 @MainActor
 final class InputGate {
     private(set) var pid: pid_t
@@ -22,6 +27,9 @@ final class InputGate {
     /// Focus-safe mode: events refused because the copy was not frontmost, over the run. `CheckRunner` turns a check
     /// with a refusal into QUEUED even when its own code caught the error, since its verdict lacks those steps.
     private(set) var focusRefusals = 0
+    /// Background mode: told about every step, so a copy that comes to the front right after one is caught.
+    var stealWatch: FocusStealWatch?
+    private lazy var hook = CopyHookClient(bundleID: identity.bundleID)
 
     init(pid: pid_t, identity: CopyIdentity, console: Console, mode: RunMode = .classic) {
         self.mode = mode
@@ -64,11 +72,18 @@ final class InputGate {
         guard let item = AXSearch.menuItem(path: path, in: .application(pid: pid)) else {
             throw InputGateError.menuItemNotFound(path)
         }
+        if mode == .background, item.isEnabled == false {
+            // SwiftUI's items act on the key window's focused values; an inactive app has none (LIVEFREE).
+            let reason = BackgroundInput.disabledMenuItemReason(path)
+            console.line("input refused: \(reason)")
+            throw InputGateError.needsIdle(reason)
+        }
         try press(item)
     }
 
     func perform(_ action: String, on element: AXElement) throws {
         try requireCopy(element)
+        try checkBackground(.accessibilityAction(action), name: action)
         try checkFocus()
         let result = AXUIElementPerformAction(element.raw, action as CFString)
         guard result == .success
@@ -82,6 +97,7 @@ final class InputGate {
 
     func setAttribute(_ name: String, to value: CFTypeRef, on element: AXElement) throws {
         try requireCopy(element)
+        try checkBackground(.accessibilityValue(name), name: "set \(name)")
         try checkFocus()
         let result = AXUIElementSetAttributeValue(element.raw, name as CFString, value)
         guard result == .success else { throw InputGateError.accessibilityFailed(action: name, code: result.rawValue) }
@@ -100,6 +116,9 @@ final class InputGate {
     // MARK: Key events (posted to the copy's PID)
 
     func send(_ stroke: KeyStroke) async throws {
+        if mode == .background {
+            return try await sendThroughHook(stroke)
+        }
         for keyDown in [true, false] {
             guard let event = CGEvent(keyboardEventSource: nil, virtualKey: stroke.key.rawValue, keyDown: keyDown)
             else { throw InputGateError.eventCreationFailed("\(stroke)") }
@@ -110,6 +129,9 @@ final class InputGate {
 
     /// Types a Unicode string, one key event pair per UTF-16 unit, with `Timing.keyEventGap` between them.
     func type(_ text: String) async throws {
+        if mode == .background {
+            return try await typeThroughHook(text)
+        }
         for unit in text.utf16 {
             for keyDown in [true, false] {
                 guard let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: keyDown) else {
@@ -126,6 +148,7 @@ final class InputGate {
     /// HARNESS2: a key stroke posted to the copy's own open-panel service instance (checked again here, so no other
     /// process gets it), with the same focus check before each event.
     func sendToPanelService(_ stroke: KeyStroke, servicePID: pid_t) async throws {
+        try checkBackground(.panelServiceKey, name: "\(stroke) to the open panel")
         guard OpenPanelServiceLocator.isCopysService(servicePID, copy: pid) else {
             throw InputGateError.elementNotInCopy("pid \(servicePID) is not the copy's open-panel service")
         }
@@ -143,6 +166,7 @@ final class InputGate {
     /// A click at a point in global screen coordinates (top-left origin). Use only when no Accessibility action does
     /// the job, and say so in the check's result.
     func click(at point: CGPoint, modifiers: KeyModifiers = [], clickCount: Int = 1) async throws {
+        try checkBackground(.pointer("click"), name: "click")
         for type in [CGEventType.leftMouseDown, .leftMouseUp] {
             guard let event = CGEvent(
                 mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
@@ -158,6 +182,7 @@ final class InputGate {
     /// mid-drag stops it); the real cursor is not moved. Use only when no Accessibility action does the job, and say
     /// so in the check's result.
     func drag(from start: CGPoint, to end: CGPoint, steps: Int) async throws {
+        try checkBackground(.pointer("drag"), name: "drag")
         for step in DragPath.events(from: start, to: end, steps: steps) {
             let type: CGEventType = switch step.phase {
             case .down: .leftMouseDown
@@ -173,6 +198,7 @@ final class InputGate {
     }
 
     func scroll(lines: Int32, at point: CGPoint) throws {
+        try checkBackground(.pointer("scroll"), name: "scroll")
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0
         ) else { throw InputGateError.eventCreationFailed("scroll") }
@@ -192,6 +218,9 @@ final class InputGate {
             console.line("input refused: \(SessionLockState.lockedReason)")
             throw InputGateError.screenLocked
         }
+        if mode == .background {
+            return
+        }
         let front = frontmost.frontmostBundleID
         if mode == .focusSafe, front != identity.bundleID {
             let reason = FocusQueuePolicy.queuedReason(frontmostBundleID: front)
@@ -208,6 +237,43 @@ final class InputGate {
         case let .abortRun(reason):
             console.line("input refused, run stops: \(reason)")
             throw InputGateError.runAborted(reason)
+        }
+    }
+
+    // MARK: Background mode (LIVEFREE)
+
+    /// In background mode: refuses a step without a route (`.needsIdle`) and notes the step for `stealWatch`.
+    private func checkBackground(_ step: BackgroundInput.Step, name: String) throws {
+        guard mode == .background else { return }
+        if let reason = BackgroundInput.needsIdleReason(step) {
+            console.line("input refused: \(reason)")
+            throw InputGateError.needsIdle(reason)
+        }
+        stealWatch?.noteStep(name)
+    }
+
+    private func sendThroughHook(_ stroke: KeyStroke) async throws {
+        try checkFocus()
+        let id = UUID().uuidString
+        guard let command = CopyHook.keyCommand(stroke, id: id, pid: pid) else {
+            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): no characters known for \(stroke)")
+        }
+        try checkBackground(.key, name: "key \(stroke)")
+        try await requireDone(hook.send(command, id: id), what: "\(stroke)")
+    }
+
+    private func typeThroughHook(_ text: String) async throws {
+        try checkFocus()
+        let id = UUID().uuidString
+        try checkBackground(.text, name: "typing")
+        try await requireDone(hook.send(CopyHook.textCommand(text, id: id, pid: pid), id: id), what: "typing")
+    }
+
+    /// A command the copy did not do has no background route: with the copy active the real key would have been used.
+    private func requireDone(_ reply: HookReply, what: String) throws {
+        console.line("hook \(what): \(reply.detail)")
+        guard reply.isDone else {
+            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): \(what): \(reply.detail)")
         }
     }
 

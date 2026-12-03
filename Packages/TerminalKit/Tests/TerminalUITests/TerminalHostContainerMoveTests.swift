@@ -46,4 +46,17 @@ struct TerminalHostContainerMoveTests {
         panel.update(hostedView: session, isSelected: true)
         #expect(session.superview === panel)
     }
+
+    /// LIVEFREE: moving back to the panel, the editor area's container may get one more update while it is hidden; it
+    /// must not take the view back from the panel, which would show no terminal until its next update.
+    @Test func aHiddenContainersLateUpdateLeavesTheViewWhereItIsShown() {
+        let (window, panel, editorArea) = twoContainers()
+        defer { window.close() }
+        let session = NSView()
+        panel.update(hostedView: session, isSelected: true)
+        editorArea.update(hostedView: session, isSelected: true)
+        panel.update(hostedView: session, isSelected: true)
+        editorArea.update(hostedView: session, isSelected: false)
+        #expect(session.superview === panel)
+    }
 }

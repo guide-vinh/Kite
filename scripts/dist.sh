@@ -188,8 +188,9 @@ build_release() {
     made "$DERIVED_DATA"
     "$script_dir/check-warnings.sh" "$3" "$script_dir/allowed-warnings.txt" || die "the Release build has warnings"
     "$script_dir/check-recorder-symbols.sh" "$BUILT_APP" absent || die "the recorder gate failed"
+    "$script_dir/check-livecheck-hooks.sh" "$BUILT_APP" absent || die "the live-check hook gate failed"
     check_feed_url
-    style_ok "dist: Release build $1 (build $2) passed the warning and recorder gates"
+    style_ok "dist: Release build $1 (build $2) passed the warning, recorder and live-check hook gates"
 }
 
 # copy_and_sign <folder> <version> <build number> [--no-timestamp]: copy (verified by finish-release.sh), then the

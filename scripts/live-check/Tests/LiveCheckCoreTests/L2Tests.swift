@@ -15,7 +15,8 @@ struct L2CatalogTests {
     let catalog = CheckCatalog()
 
     @Test func theLC2TerminalChecksComeLastBeforeTermTab() {
-        #expect(Array(catalog.ids.dropLast(TermTabTests.ids.count).suffix(Self.ids.count)) == Self.ids)
+        let later = TermTabTests.ids.count + LiveFreeTests.ids.count
+        #expect(Array(catalog.ids.dropLast(later).suffix(Self.ids.count)) == Self.ids)
         for id in Self.ids {
             let check = catalog.check(id: id)
             #expect(check?.requirement == .automated, "\(id)")

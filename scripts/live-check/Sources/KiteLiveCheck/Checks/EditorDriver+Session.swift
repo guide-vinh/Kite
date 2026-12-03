@@ -48,8 +48,8 @@ extension EditorDriver {
         switch error {
         case let gate as InputGateError:
             switch gate {
-            case .focusLost, .screenLocked, .runAborted, .needsFocus: false
-            case .elementNotInCopy, .accessibilityFailed, .eventCreationFailed, .menuItemNotFound: true
+            case .focusLost, .screenLocked, .runAborted, .needsFocus, .needsIdle: false
+            case .elementNotInCopy, .accessibilityFailed, .eventCreationFailed, .menuItemNotFound, .hookNoReply: true
             }
         case is EditorCheckError: true
         default: false
