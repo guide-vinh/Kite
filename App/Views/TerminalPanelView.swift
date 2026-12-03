@@ -23,6 +23,8 @@ struct TerminalPanelView: View {
     var imageViewer: TerminalImageViewerViewModel?
     /// Each tab's Chat (CHATVIEW): its pane or its place in the tab's area, and the tab bar's control; `nil`: none.
     var chat: TerminalChatViewModel?
+    /// The header's pill drags (DRAGTABS); `nil`: none (a panel shown on its own).
+    var drag: TabStripDragHandler?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -83,7 +85,7 @@ struct TerminalPanelView: View {
         } else if viewModel.panelTabs.isEmpty {
             // The empty terminal keeps its header with "+" (spec §2 empty states).
             TerminalTabBarView(
-                viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat
+                viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat, drag: drag
             )
             TerminalEmptyStateView(canCreateTab: viewModel.canCreateTab) {
                 viewModel.newTab()
@@ -91,7 +93,7 @@ struct TerminalPanelView: View {
         } else {
             // No divider: the header's pills sit on the terminal surface.
             TerminalTabBarView(
-                viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat
+                viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset, chat: chat, drag: drag
             )
             if let imageViewer {
                 TerminalImageViewerPane(viewer: imageViewer) {

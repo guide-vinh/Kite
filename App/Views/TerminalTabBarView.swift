@@ -20,8 +20,8 @@ import SwiftUI
 /// is then whole, UX2-02 review), and never where the selected pill sits; the selected pill
 /// is scrolled into view clear of the fades where possible, already in the strip's first layout pass. The
 /// selected pill's raised plate moves to the new pill
-/// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The branch is not here: it is in the
-/// sidebar header.
+/// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. Pills drag (DRAGTABS,
+/// `TabStripChipDrag`).
 struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
     /// Snapshots only: draws a bell flash at its peak (a render cannot show the motion).
@@ -33,6 +33,8 @@ struct TerminalTabBarView: View {
     var leadingInset: CGFloat = 0
     /// The Chat control at the strip's trailing end (CHATVIEW, `ChatToggleControl`); `nil`: none.
     var chat: TerminalChatViewModel?
+    /// Pill drags within the strip and to and from the editor strip (DRAGTABS); `nil`: none.
+    var drag: TabStripDragHandler?
 
     @Namespace private var chipNamespace
     /// The overflowing strip's content offset (how far its pills are scrolled), read from the pills' row; `nil` until
@@ -80,6 +82,12 @@ struct TerminalTabBarView: View {
                 updatePillWidths { $0.flush(now: .now) }
             }
         }
+        .tabStripDropZone(
+            .panel, handler: drag, order: viewModel.panelTabs.map(\.id),
+            spacing: scale.length(Layout.terminalPillSpacing),
+            leadingX: leadingInset + scale.length(Layout.terminalHeaderLeadingInset),
+            lineHeight: scale.length(Layout.terminalPillHeight)
+        )
         .frame(height: scale.length(Layout.terminalHeaderHeight))
     }
 
@@ -251,6 +259,10 @@ struct TerminalTabBarView: View {
                 } onMoveToEditorArea: {
                     viewModel.onMoveRequest?(tab.id)
                 }
+                .tabStripChip(
+                    .panel, id: tab.id, item: .panelTerminal(tab.id), handler: drag,
+                    isEnabled: viewModel.renamingTabID != tab.id
+                )
                 .chipWidth(minimum: width, maximum: width) // One modifier: the pill keeps state.
                 .takesFirstClick() // UX1-12.
                 .onGeometryChange(for: CGFloat.self) { proxy in

@@ -1,0 +1,73 @@
+import SwiftUI
+
+/// Drops on a tab strip (DRAGTABS): only a tab drag of this window that `strip` takes (`TabStripDragState.accepts`: a
+/// terminal anywhere, a file or diff tab only in the editor strip). While it hovers, the slot under the pointer (from
+/// the chips' frames, `TabStripDropTarget`) shows the insertion line; leaving the strip, Esc or a drop elsewhere takes
+/// the line away and moves nothing. A drop loads the payload off the main actor and hands it to the workspace, which
+/// moves the tab only when the payload names the dragged tab.
+struct TabStripDropDelegate: DropDelegate {
+    let strip: TabStripDragState.Strip
+    let handler: TabStripDragHandler
+    /// The strip's chip ids, in strip order.
+    let order: [UUID]
+    let reduceMotion: Bool
+
+    func validateDrop(info: DropInfo) -> Bool {
+        handler.state.accepts(strip) && info.hasItemsConforming(to: [TabStripDragItem.type])
+    }
+
+    func dropEntered(info: DropInfo) {
+        showLine(at: info.location)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        guard handler.state.accepts(strip) else {
+            return DropProposal(operation: .forbidden)
+        }
+        showLine(at: info.location)
+        return DropProposal(operation: .move)
+    }
+
+    func dropExited(info _: DropInfo) {
+        if handler.state.target?.strip == strip {
+            handler.state.target = nil
+        }
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        let slot = slot(at: info.location)
+        handler.state.target = nil
+        guard handler.state.accepts(strip),
+              let provider = info.itemProviders(for: [TabStripDragItem.type]).first
+        else {
+            return false
+        }
+        let handler = handler
+        let strip = strip
+        let animation = Motion.tabDrop(reduceMotion: reduceMotion)
+        _ = provider.loadDataRepresentation(forTypeIdentifier: TabStripDragItem.type.identifier) { data, _ in
+            // A load error leaves `data` nil: the workspace then treats the drop as foreign and ignores it.
+            let payload = data.flatMap { String(bytes: $0, encoding: .utf8) }
+            Task { @MainActor in
+                withAnimation(animation) {
+                    handler.drop(strip, slot, payload)
+                }
+            }
+        }
+        return true
+    }
+
+    private func slot(at location: CGPoint) -> Int {
+        TabStripDropTarget.slot(forX: location.x, chipFrames: handler.state.chipFrames(order, in: strip))
+    }
+
+    private func showLine(at location: CGPoint) {
+        let target = TabStripDragState.Target(strip: strip, slot: slot(at: location))
+        guard handler.state.target != target else {
+            return
+        }
+        withAnimation(Motion.tabDropLine(reduceMotion: reduceMotion)) {
+            handler.state.target = target
+        }
+    }
+}

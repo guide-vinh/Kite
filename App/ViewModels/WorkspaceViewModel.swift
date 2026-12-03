@@ -59,6 +59,8 @@ final class WorkspaceViewModel {
     let focusMemory = WorkspaceFocusMemory()
     /// How the latest close questions ended, for a caller that waits (G5's Remove Worktree…).
     let closeAnswer = WorkspaceCloseAnswer()
+    /// A tab dragged in or between the editor strip and the terminal panel's strip (`+TabDrag`, DRAGTABS).
+    let tabDrag = TabStripDragState()
     /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
     let commandHistory: CommandHistoryViewModel
     /// The Run segment: the project's tasks and the problems of the latest run (step 47).

@@ -26,11 +26,15 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// `true` when the tab was the editor area's active tab (LIVE018 fix), so the restore shows it again; `nil` (never
     /// written `false`): not active. Added within version 4 like `isInEditorArea`.
     let isEditorAreaActive: Bool?
+    /// The tab's place in the editor strip, among its files and diffs (DRAGTABS), so the restore puts it back between
+    /// the same files; `nil` (never written for a panel tab): after the files. Added within version 4 like
+    /// `isInEditorArea`.
+    let editorStripIndex: Int?
 
     init(
         customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
         agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false,
-        isEditorAreaActive: Bool = false
+        isEditorAreaActive: Bool = false, editorStripIndex: Int? = nil
     ) {
         self.customName = customName
         self.folder = folder
@@ -40,6 +44,7 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
         agentSessionID = agent?.sessionID
         self.isInEditorArea = isInEditorArea ? true : nil
         self.isEditorAreaActive = isInEditorArea && isEditorAreaActive ? true : nil
+        self.editorStripIndex = isInEditorArea ? editorStripIndex : nil
     }
 
     /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.

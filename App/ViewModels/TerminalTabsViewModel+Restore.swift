@@ -38,7 +38,8 @@ extension TerminalTabsViewModel {
         if let remembered {
             await readSavedScrollback(into: remembered.tabs, from: remembered.records)
             openRestoredTabs(
-                remembered.tabs, selectedIndex: remembered.selectedIndex, editorAreaActive: remembered.editorAreaActive
+                remembered.tabs, selectedIndex: remembered.selectedIndex, editorAreaActive: remembered.editorAreaActive,
+                stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records)
             )
         } else {
             openTab(workingDirectory: nil)
@@ -47,8 +48,12 @@ extension TerminalTabsViewModel {
 
     /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
     /// shell in each, as `openTab` does (`+Restore`); the editor area's ones go to its strip, `editorAreaActive` shown
-    /// there. Nothing while the environment is loading or after close.
-    func openRestoredTabs(_ restored: [TerminalTab], selectedIndex: Int, editorAreaActive: TerminalTab? = nil) {
+    /// there, each at its remembered place among the files (`stripIndexes`). Nothing while the environment is loading
+    /// or after close.
+    func openRestoredTabs(
+        _ restored: [TerminalTab], selectedIndex: Int, editorAreaActive: TerminalTab? = nil,
+        stripIndexes: [UUID: Int] = [:]
+    ) {
         guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
             return
         }
@@ -58,7 +63,7 @@ extension TerminalTabsViewModel {
         restored.forEach { launch(in: $0, environment: environment) }
         let upper = restored.filter(\.isInEditorArea)
         if !upper.isEmpty {
-            onEditorAreaTabsAdded?(upper, .restored(active: editorAreaActive?.id))
+            onEditorAreaTabsAdded?(upper, .restored(active: editorAreaActive?.id, stripIndexes: stripIndexes))
         }
     }
 
@@ -100,7 +105,12 @@ extension TerminalTabsViewModel {
         let isEnabled = memory.store.value(for: AppSettings.restoresTerminalTabs)
         let record = TerminalTabsRecord(
             project: projectRoot,
-            tabs: isEnabled ? tabs.map { Self.record(of: $0, isEditorAreaActive: $0.id == editorAreaActiveTabID) } : [],
+            tabs: isEnabled ? tabs.map { tab in
+                Self.record(
+                    of: tab, isEditorAreaActive: tab.id == editorAreaActiveTabID,
+                    editorStripIndex: editorStripIndex(tab.id)
+                )
+            } : [],
             selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
         )
         let stored = memory.store.value(for: AppSettings.terminalOpenTabs)
@@ -114,7 +124,9 @@ extension TerminalTabsViewModel {
 
     // MARK: Private
 
-    private static func record(of tab: TerminalTab, isEditorAreaActive: Bool) -> TerminalTabRecord {
+    private static func record(
+        of tab: TerminalTab, isEditorAreaActive: Bool, editorStripIndex: Int?
+    ) -> TerminalTabRecord {
         TerminalTabRecord(
             customName: tab.customName,
             folder: tab.lastKnownFolder ?? tab.workingDirectory,
@@ -122,8 +134,19 @@ extension TerminalTabsViewModel {
             claudeSessionName: tab.claudeSessionName,
             agent: tab.runningAgent ?? tab.resumeOffer, // G4: an offer not taken yet is offered again next time.
             isInEditorArea: tab.isInEditorArea,
-            isEditorAreaActive: isEditorAreaActive
+            isEditorAreaActive: isEditorAreaActive,
+            editorStripIndex: editorStripIndex
         )
+    }
+
+    /// Each restored editor-area terminal's remembered place in the editor strip (DRAGTABS).
+    private static func stripIndexes(of tabs: [TerminalTab], records: [TerminalTabRecord]) -> [UUID: Int] {
+        Dictionary(uniqueKeysWithValues: zip(tabs, records).compactMap { tab, record in
+            guard tab.isInEditorArea, let index = record.editorStripIndex else {
+                return nil
+            }
+            return (tab.id, index)
+        })
     }
 
     /// Reads every running shell's folder at once; an answer replaces the tab's last known folder, a failure or a
