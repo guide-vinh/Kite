@@ -12,9 +12,13 @@ import Testing
 /// Known issue: the closed `NSWindow` object stays alive. AppKit keeps a window after it was on screen (a window with
 /// only an `NSView` behaves the same, `anAppKitOnlyWindowShownThenClosedIsAlsoKept`; one closed before it was ever on
 /// screen is released, `aHostedWindowClosedAtOnceIsReleased`), and the kept shell would hold its content controller,
-/// and so its graph. The test harness drops that controller after the close (`ClosedWindowContentRelease`, AGEXHAUST),
-/// so the root hosting view and its graph are released; the shell's own retention stays under `withKnownIssue`. The
-/// `diagnostic…` tests drop the controller in the test too: they show that no Kite object keeps the graph.
+/// and so its graph. The `ProjectWindowView` window is never ordered on screen here (measured, HYGIENE: not visible,
+/// not occluded-visible, 6 of 6 still alive 6 s after the close), yet it is kept too, by a holder not identified; and
+/// now and then it is released within the wait ("Known issue was not recorded", faults run 2). Its known issue is
+/// therefore intermittent: a release is the outcome wanted, never a failure. The test harness drops that controller
+/// after the close (`ClosedWindowContentRelease`, AGEXHAUST), so the root hosting view and its graph are released; the
+/// shell's own retention stays under `withKnownIssue`. The `diagnostic…` tests drop the controller in the test too:
+/// they show that no Kite object keeps the graph.
 @MainActor
 @Suite(.serialized)
 struct ProjectWindowReleaseTests {
@@ -44,7 +48,10 @@ struct ProjectWindowReleaseTests {
             #expect(await released(workspace), "a project's workspace")
         }
         #expect(await released(opened.root), "the window's root hosting view, once the harness drops the controller")
-        await withKnownIssue("AppKit keeps a closed test window that was on screen (an AppKit-only one too)") {
+        await withKnownIssue(
+            "AppKit keeps a closed test window, sometimes released in time (an AppKit-only one is kept too)",
+            isIntermittent: true
+        ) {
             #expect(await released(opened.window, within: Self.knownIssueTimeout), "the window")
         }
     }
