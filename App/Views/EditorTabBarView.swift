@@ -27,6 +27,8 @@ struct EditorTabBarView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    @Environment(\.hubHandoff) private var hubHandoff
+    @Environment(\.locale) private var locale
 
     private var tabs: EditorTabsViewModel {
         viewModel.editorTabs
@@ -134,7 +136,41 @@ struct EditorTabBarView: View {
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: tabs.activeTabID)
     }
 
-    private func button(for tab: EditorTab) -> some View {
+    @ViewBuilder private func button(for tab: EditorTab) -> some View {
+        if let terminal = tab.terminal {
+            terminalButton(for: tab, terminal: terminal)
+        } else {
+            fileButton(for: tab)
+        }
+    }
+
+    /// TERMTAB: a terminal's chip, its actions those of the terminal panel's pill.
+    private func terminalButton(for tab: EditorTab, terminal: TerminalTab) -> some View {
+        let panel = viewModel.terminal
+        let id = terminal.id
+        return EditorTerminalTabButton(
+            tab: terminal,
+            isActive: tab.id == tabs.activeTabID,
+            agent: panel.agentKind(ofTab: id),
+            isRenaming: panel.renamingTabID == id,
+            showsSecureInput: panel.showsSecureInput(tabID: id),
+            sendToCoordinator: hubHandoff?.menuEntry(
+                for: TerminalNotificationTarget(project: panel.projectRoot, tab: id),
+                bundle: LocalizedBundle.bundle(for: locale), locale: locale
+            ),
+            chipNamespace: chipNamespace,
+            actions: EditorTerminalTabActions(
+                select: { Task { await tabs.selectFromStrip(tab.id) } },
+                close: { panel.requestCloseTab(id: id) },
+                beginRename: { panel.beginRename(id: id) },
+                commitRename: { panel.commitRename(id: id, name: $0) },
+                cancelRename: { panel.cancelRename(id: id) },
+                moveToPanel: { viewModel.moveTerminalToPanel(id) }
+            )
+        )
+    }
+
+    private func fileButton(for tab: EditorTab) -> some View {
         let id = tab.id
         return EditorTabButton(
             tab: tab,

@@ -2,6 +2,8 @@
 enum SymbolName {
     /// Empty state of the bottom panel (terminal).
     static let terminal = "terminal"
+    /// The glyph of a terminal tab in the editor area's strip (TERMTAB), before its state mark.
+    static let editorTerminalTab = "terminal"
     /// Icon of the error banner.
     static let error = "exclamationmark.triangle.fill"
     /// Icon of the dismiss button.

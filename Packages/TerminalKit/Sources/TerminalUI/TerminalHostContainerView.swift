@@ -48,18 +48,30 @@ public final class TerminalHostContainerView: NSView {
     /// Returns `true` when the hosted view changed.
     private func host(_ view: NSView?) -> Bool {
         guard hostedView !== view else {
+            if let view, view.superview !== self {
+                adopt(view) // Taken by another container meanwhile and shown here again: brought back.
+            }
             return false
         }
-        hostedView?.removeFromSuperview()
+        // The view may have moved to another container since (a terminal moved between the panel and the editor
+        // area): only a view this container still holds is taken out, never one shown elsewhere now.
+        if let previous = hostedView, previous.superview === self {
+            previous.removeFromSuperview()
+        }
         hostedView = view
         if let view {
-            view.frame = bounds
-            view.autoresizingMask = [.width, .height]
-            addSubview(view)
-            // The failed-command marks (brief 49 P4) are drawn in the content padding left of the terminal view.
-            clipsToBounds = false
+            adopt(view)
         }
         return true
+    }
+
+    /// Makes `view` this container's subview at its size (AppKit takes it out of any other superview first).
+    private func adopt(_ view: NSView) {
+        view.frame = bounds
+        view.autoresizingMask = [.width, .height]
+        addSubview(view)
+        // The failed-command marks (brief 49 P4) are drawn in the content padding left of the terminal view.
+        clipsToBounds = false
     }
 
     /// Makes the hosted view first responder now, or as soon as this container is in a window. Not while the

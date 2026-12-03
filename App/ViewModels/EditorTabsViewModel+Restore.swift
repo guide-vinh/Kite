@@ -43,8 +43,8 @@ extension EditorTabsViewModel {
     /// Writes the file tabs (strip order, preview flags, soft wrap choices, active tab) for this project. Diff tabs are
     /// not remembered (ADR 0039); with one active, the file tab used last is remembered as active.
     func persist() {
-        let fileTabs = tabs.filter { $0.diff == nil }
-        let active = activeTab?.diff == nil ? activeTabID : activationOrder.first { id in
+        let fileTabs = tabs.filter(\.isFile)
+        let active = (activeTab.map(\.isFile) ?? true) ? activeTabID : activationOrder.first { id in
             fileTabs.contains { $0.id == id }
         }
         let record = EditorTabsRecord(

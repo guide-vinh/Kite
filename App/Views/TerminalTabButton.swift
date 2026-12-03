@@ -38,6 +38,8 @@ struct TerminalTabButton: View {
     var onBeginRename: () -> Void = {}
     var onCommitRename: (String) -> Void = { _ in }
     var onCancelRename: () -> Void = {}
+    /// The context menu's Move to Editor Area (TERMTAB); `nil`: not offered (renders of the pill alone).
+    var onMoveToEditorArea: (() -> Void)?
 
     @State private var isHovered = false
     @State private var isPressed = false
@@ -93,6 +95,11 @@ struct TerminalTabButton: View {
         Button(action: onBeginRename) {
             Text("terminal.tab.rename", tableName: "Terminal")
         }
+        if let onMoveToEditorArea {
+            Button(action: onMoveToEditorArea) {
+                Text("terminal.menu.moveToEditorArea", tableName: "Terminal")
+            }
+        }
         Button(action: onClose) {
             Text("terminal.menu.closeTab", tableName: "Terminal")
         }
@@ -108,7 +115,7 @@ struct TerminalTabButton: View {
     private var title: some View {
         let look = TerminalPillTitleLook.resolve(isSelected: isSelected, controlActiveState: controlActiveState)
         return HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
-            mark
+            TerminalTabStateMark(tab: tab, agent: agent)
                 .dimmedWhenInactive(.tab(isSelected: isSelected))
             if isRenaming {
                 TerminalTabRenameField(
@@ -123,9 +130,7 @@ struct TerminalTabButton: View {
                     .readsTruncation(ideal: Text(verbatim: tab.displayTitle), into: $isTitleTruncated)
                     .accessibilityLabel(Text(verbatim: TerminalTabAccessibilityTitle.text(for: tab)))
             }
-            secureInputMark
-                .dimmedWhenInactive(.tab(isSelected: isSelected))
-            bellMark
+            TerminalTabAttentionMarks(tab: tab, showsSecureInput: showsSecureInput)
                 .dimmedWhenInactive(.tab(isSelected: isSelected))
         }
         .font(typography.pillTitle(selected: isSelected))
@@ -139,84 +144,11 @@ struct TerminalTabButton: View {
         HoverTooltip.text(tab.title, shown: tab.displayTitle, isTruncated: isTitleTruncated && !isRenaming) ?? ""
     }
 
-    /// The state mark, with the "working" ring around it while the tab's program works (step 50 A3; an overlay, so
-    /// the pill keeps its width).
-    @ViewBuilder private var mark: some View {
-        let pillMark = TerminalPillMark.resolve(
-            hasExited: tab.hasExited, isRunning: tab.isRunning, agent: agent
-        )
-        let working = TerminalPillAgentMarks.working(state: tab.agentState, mark: pillMark)
-        let bundle = LocalizedBundle.bundle(for: locale)
-        if let label = TerminalPillAgentMarks.markLabel(
-            mark: pillMark, working: working, bundle: bundle, locale: locale
-        ) {
-            stateMark(pillMark)
-                .overlay {
-                    if let working {
-                        TerminalPillWorkingRing(
-                            progress: working.progress,
-                            size: pillMark == .running
-                                ? Layout.terminalPillWorkingDotRingSize : Layout.terminalPillWorkingRingSize
-                        )
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: label))
-        }
-    }
-
-    @ViewBuilder private func stateMark(_ pillMark: TerminalPillMark) -> some View {
-        switch pillMark {
-        case .exited:
-            Image(systemName: SymbolName.exited)
-        case let .agent(agent):
-            Image(systemName: agent.markSymbol)
-                .uiFont(Typography.terminalPillClaude)
-                .foregroundStyle(palette.agentMark(agent))
-                .frame(width: TerminalPillMeasure.agentMarkWidth(agent, scale: scale))
-        case .running:
-            Circle()
-                .fill(palette.runningIndicator)
-                .frame(
-                    width: scale.length(Layout.terminalPillDotSize),
-                    height: scale.length(Layout.terminalPillDotSize)
-                )
-        case .none:
-            EmptyView()
-        }
-    }
-
     /// The faint outline of a pill at rest, so an inactive tab shows its extent (UX2-02); none in the other states.
     @ViewBuilder private var restEdge: some View {
         if let edge = TerminalPillRestEdge.edge(for: chipState) {
             RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous)
                 .strokeBorder(palette.asset(edge), lineWidth: Layout.chipEdgeWidth)
-        }
-    }
-
-    /// The lock while secure input is on at this tab's password prompt (FR-TERM-88): after the title, before the bell,
-    /// in the title's colour; its own tooltip says why.
-    @ViewBuilder private var secureInputMark: some View {
-        if showsSecureInput {
-            Image(systemName: SymbolName.terminalSecureInput)
-                .uiFont(Typography.terminalPillClaude)
-                .accessibilityLabel(Text("terminal.tab.secureInput", tableName: "Terminal"))
-                .help(Text("terminal.tab.secureInput.help", tableName: "Terminal"))
-        }
-    }
-
-    /// After the title, so it never competes with the state mark in front of it (Q10). It is also the "needs you" mark
-    /// (step 50 A3): the same `bell.fill` in `AccentText`, so one symbol means "this tab wants you"; VoiceOver says
-    /// which.
-    @ViewBuilder private var bellMark: some View {
-        if let label = TerminalPillAgentMarks.attentionLabel(
-            bellMarked: tab.bell.isMarked, state: tab.agentState,
-            bundle: LocalizedBundle.bundle(for: locale), locale: locale
-        ) {
-            Image(systemName: SymbolName.terminalBell)
-                .uiFont(Typography.terminalPillClaude)
-                .foregroundStyle(palette.accentText)
-                .accessibilityLabel(Text(verbatim: label))
         }
     }
 

@@ -17,10 +17,22 @@ struct WorkspaceMainView: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        if let tab = viewModel.editorTabs.activeTab {
-            tabContent(tab)
-        } else {
-            details(showsSummary: true)
+        ZStack {
+            if let tab = viewModel.editorTabs.activeTab {
+                if tab.terminal == nil {
+                    tabContent(tab)
+                }
+            } else {
+                details(showsSummary: true)
+            }
+            // TERMTAB: every editor-area terminal stays here while it is in the area (only the active one visible), so
+            // its view is never re-hosted on a tab switch.
+            EditorAreaTerminalsView(
+                terminal: viewModel.terminal,
+                chat: viewModel.chat,
+                activeTerminalID: viewModel.editorTabs.activeTab?.terminal?.id,
+                focusRequest: viewModel.editorTabs.terminalFocusRequest
+            )
         }
     }
 

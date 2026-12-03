@@ -50,7 +50,7 @@ final class SessionChangesViewModel {
     /// The session shown, or `nil`: no filter, and the command is disabled (`unavailableReason`).
     var target: SessionChangesTarget? {
         SessionTargetChoice.target(
-            tabs: choiceTabs, selectedTabID: terminal.selectedTabID, repositoryRoot: repositoryRoot
+            tabs: choiceTabs, selectedTabID: terminal.actingTabID, repositoryRoot: repositoryRoot
         )
     }
 

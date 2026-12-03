@@ -27,8 +27,9 @@ final class RunPanelViewModel {
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let debounce: Duration
     @ObservationIgnored let integrationGrace: Duration
-    /// Shows and focuses the terminal panel after a run started (the workspace's tool windows).
-    @ObservationIgnored var showTerminal: @MainActor () -> Void = {}
+    /// Gives the run's tab (by id) the keyboard after a run started: the panel shown and focused, or, for a tab in the
+    /// editor area (TERMTAB), that tab activated there (`WorkspaceViewModel.focusTerminal(_:)`).
+    @ObservationIgnored var showTerminal: @MainActor (UUID) -> Void = { _ in }
     /// Opens a file at a 1-based line and column (`WorkspaceViewModel.open(url:line:column:)`).
     @ObservationIgnored var openLocation: @MainActor (URL, Int, Int) -> Void = { _, _, _ in }
     /// The runs whose end is still awaited, by run id (each holds its session's callbacks).

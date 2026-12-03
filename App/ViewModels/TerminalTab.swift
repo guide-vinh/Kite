@@ -28,6 +28,10 @@ final class TerminalTab: Identifiable {
         surface.hostedView
     }
 
+    /// Whether the tab is shown in the editor area's tab strip instead of the terminal panel (TERMTAB); set only by
+    /// `TerminalTabsViewModel+Placement`. The session, its view and every state below go with the tab either way.
+    var isInEditorArea = false
+
     /// Why the tab has no running shell; shown in place of the terminal.
     var error: TerminalPanelError? {
         surface.error

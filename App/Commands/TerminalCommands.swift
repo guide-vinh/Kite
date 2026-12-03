@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
+/// Terminal menu items: New Terminal Tab (⌘T), New Terminal in Editor Area and Move Terminal Tab to Editor Area / to
+/// Panel (⌃⌘T, TERMTAB), New AI Session (⇧⌘T), New AI Session in New Worktree… (⌃⇧⌘T, G5),
 /// Resume AI Session… (⌃⌥⌘T, G4), Send to Coordinator… (⌃⌥⌘H, G9), Rename Terminal
 /// Tab… (no shortcut, FR-TERM-17), Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and
 /// the single ⌘W item.
@@ -61,6 +62,13 @@ struct TerminalCommands: Commands {
             .disabled(!(terminal?.canResumeAISession ?? false))
             sendToCoordinator
             Button {
+                workspace?.newTerminalInEditorArea()
+            } label: {
+                Text("terminal.menu.newTabInEditorArea", tableName: "Terminal")
+            }
+            .disabled(!(workspace?.terminal.canCreateTab ?? false))
+            moveTerminalTab
+            Button {
                 terminal?.beginRenameSelectedTab()
             } label: {
                 Text("terminal.menu.renameTab", tableName: "Terminal")
@@ -97,6 +105,32 @@ struct TerminalCommands: Commands {
         terminal?.canStartAISession ?? false
     }
 
+    /// Send to Coordinator…'s tab: the window's acting tab (`TerminalTabsViewModel.actingTabID`: the terminal focused
+    /// last, in the panel or the editor area); `nil` without a workspace or a tab.
+    static func coordinatorTarget(of workspace: WorkspaceViewModel?) -> TerminalNotificationTarget? {
+        workspace.flatMap { workspace in
+            workspace.terminal.actingTabID.map { TerminalNotificationTarget(project: workspace.project.url, tab: $0) }
+        }
+    }
+
+    /// TERMTAB (⌃⌘T): the acting tab (`TerminalTabsViewModel.actingTabID`) to the editor area, or back to the panel
+    /// when it is there; disabled without a tab.
+    private var moveTerminalTab: some View {
+        let tab = workspace?.terminal.actingTabID.flatMap { id in workspace?.terminal.tabs.first { $0.id == id } }
+        return Button {
+            guard let workspace, let tab else { return }
+            workspace.toggleTerminalPlacement(tab.id)
+        } label: {
+            if tab?.isInEditorArea == true {
+                Text("terminal.menu.moveTabToPanel", tableName: "Terminal")
+            } else {
+                Text("terminal.menu.moveTabToEditorArea", tableName: "Terminal")
+            }
+        }
+        .keyboardShortcut(keymap.shortcut(for: .moveTerminalTab))
+        .disabled(tab == nil)
+    }
+
     /// G5: disabled with its reason as the item's help (as Review Session Changes): no project, not a repository, a
     /// submodule, or no tab can open.
     private var newAISessionInWorktree: some View {
@@ -113,12 +147,10 @@ struct TerminalCommands: Commands {
         .help(Text(verbatim: reason?.text() ?? ""))
     }
 
-    /// G9: the key window's selected tab to the coordinator; disabled with its reason as the item's help (no hub
-    /// folder: it names Settings → General).
+    /// G9: the key window's acting tab (`TerminalTabsViewModel.actingTabID`, TERMTAB) to the coordinator; disabled with
+    /// its reason as the item's help (no hub folder: it names Settings → General).
     private var sendToCoordinator: some View {
-        let target = workspace.flatMap { workspace in
-            workspace.terminal.selectedTabID.map { TerminalNotificationTarget(project: workspace.project.url, tab: $0) }
-        }
+        let target = Self.coordinatorTarget(of: workspace)
         let reason = handoff.unavailableReason(for: target)
         return Button {
             guard let target else { return }

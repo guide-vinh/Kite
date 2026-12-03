@@ -97,6 +97,24 @@ struct RunPanelRunTests {
         #expect(fixture.run.latestRun?.state == .failed(exitStatus: 3))
     }
 
+    /// TERMTAB: a run tab moved to the editor area is typed into there and takes the keyboard there; the panel stays.
+    @Test func runAgainInATopStripRunTabFocusesItInTheEditorArea() async throws {
+        let fixture = await Fixture()
+        let session = fixture.nextSession()
+        fixture.run.run(Fixture.build)
+        let tab = try #require(fixture.workspace.terminal.selectedTab)
+        await fixture.workspace.moveTerminalToEditorArea(tab.id)?.value
+        session.simulateShellCommand(Fixture.command("make build", exitStatus: 0))
+        session.foregroundActivityResult = .idle
+        let panelFocus = fixture.workspace.toolWindows.focusRequest(for: .terminal)
+        let topFocus = fixture.workspace.editorTabs.terminalFocusRequest
+        await fixture.run.runAgain()
+        #expect(session.typedLines == ["make build"])
+        #expect(fixture.workspace.toolWindows.focusRequest(for: .terminal) == panelFocus, "the panel does not take it")
+        #expect(await Poll.until { fixture.workspace.editorTabs.terminalFocusRequest > topFocus })
+        #expect(fixture.workspace.editorTabs.activeTab?.terminal === tab)
+    }
+
     @Test func runAgainOpensANewTabWhileTheRunTabIsBusy() async {
         let fixture = await Fixture()
         let session = fixture.nextSession()

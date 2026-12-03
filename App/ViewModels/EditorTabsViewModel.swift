@@ -36,6 +36,9 @@ final class EditorTabsViewModel {
                 noteActivation(of: activeTabID)
             }
             tabs.forEach { $0.diff?.isActive = $0.id == activeTabID }
+            if activeTabID != oldValue {
+                onActiveTabChange?(activeTab)
+            }
         }
     }
 
@@ -50,6 +53,12 @@ final class EditorTabsViewModel {
     /// focus callback); `nil` once it reported losing it.
     var focusedEditorTabID: UUID?
 
+    /// Grows with each request that the active terminal tab take the keyboard (`+Terminals`); the main area answers.
+    var terminalFocusRequest = 0
+    /// The active tab changed (set by `WorkspaceViewModel`: the terminal panel learns which terminal is shown).
+    @ObservationIgnored var onActiveTabChange: (@MainActor (EditorTab?) -> Void)?
+    /// Asks to close a terminal tab's terminal like the panel does (asks first when busy); returns whether it closed.
+    @ObservationIgnored var onCloseTerminal: (@MainActor (UUID) async -> Bool)?
     /// Moves the workspace selection to an activated tab's file (set by `WorkspaceViewModel`; it does not reopen).
     @ObservationIgnored var onActivate: (@MainActor (URL) -> Void)?
     /// A diff tab was activated: the Changes list selects its row (set by `WorkspaceViewModel`).
@@ -109,7 +118,7 @@ final class EditorTabsViewModel {
 
     /// The active file tab's editor (Save, find, the header); `nil` on a diff tab.
     var activeEditor: EditorViewModel? {
-        activeTab.flatMap { $0.diff == nil ? $0.editor : nil }
+        activeTab.flatMap { $0.isFile ? $0.editor : nil }
     }
 
     /// Whether any tab has unsaved changes (the window's edited dot, close and quit questions).
@@ -165,7 +174,9 @@ final class EditorTabsViewModel {
             activeTabID = id
             persist()
         }
-        onActivate?(tab.url)
+        if tab.terminal == nil {
+            onActivate?(tab.url) // A terminal is no file: the tree keeps its selection.
+        }
         if let diff = tab.diff {
             onActivateDiff?(diff.key)
         }
@@ -178,22 +189,6 @@ final class EditorTabsViewModel {
             return
         }
         await detail.show(showsInfo ? tab.url : nil)
-    }
-
-    /// Keep Open (tab menu) or a double click on the tab: the preview tab becomes permanent.
-    func keepOpen(_ id: UUID) {
-        if tab(withID: id)?.pin() == true {
-            persist()
-        }
-    }
-
-    /// The selection was cleared (e.g. its file was trashed): the tabs stay; without an active tab the project
-    /// summary is shown.
-    func selectionCleared() async {
-        guard activeTab == nil else {
-            return
-        }
-        await detail.show(nil)
     }
 
     // MARK: Internal (shared with the extensions)

@@ -117,6 +117,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// place (Settings); only on a tab running Claude Code, or to close an open Chat. `.global`: it acts from the
     /// terminal, the editor and with Chat shown in place of the terminal.
     case toggleChat
+    /// File > Move Terminal Tab to Editor Area / to Panel (`TerminalCommands`, TERMTAB): the acting terminal tab
+    /// (`TerminalTabsViewModel.actingTabID`) moves between the panel and the editor area, keeping its session.
+    /// `.global`: the terminal declines every key equivalent, so it reaches the menu.
+    case moveTerminalTab
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

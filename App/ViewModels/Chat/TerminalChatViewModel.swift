@@ -72,6 +72,12 @@ final class TerminalChatViewModel {
         availability(ofTab: terminal.selectedTabID)
     }
 
+    /// The toggle of the tab the menu acts on (⌃⌘C, View > Toggle Chat): a terminal in the editor area while it is the
+    /// acting one (`TerminalTabsViewModel.actingTabID`, TERMTAB), else the panel's selected tab.
+    var actingAvailability: ChatToggleAvailability {
+        availability(ofTab: terminal.actingTabID)
+    }
+
     /// Whether the selected tab's Chat is open.
     var isSelectedOpen: Bool {
         terminal.selectedTabID.map(isOpen) ?? false
@@ -79,9 +85,16 @@ final class TerminalChatViewModel {
 
     // MARK: Actions
 
-    /// ⌃⌘C and the menu item: the selected tab's Chat on or off.
+    /// The panel header's control: the selected tab's Chat on or off.
     func toggleSelected() {
         if let id = terminal.selectedTabID {
+            toggle(id)
+        }
+    }
+
+    /// ⌃⌘C and the menu item: the acting tab's Chat on or off (`actingAvailability`).
+    func toggleActing() {
+        if let id = terminal.actingTabID {
             toggle(id)
         }
     }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Window > Show Previous Tab (⇧⌘[) and Show Next Tab (⇧⌘]) for the key project window's editor tabs, as in Safari
-/// and Xcode. Enabled only while that window's editor has keyboard focus and another tab exists
+/// and Xcode. Enabled only while that window's editor (or a terminal tab of its strip) has keyboard focus and another
+/// tab exists
 /// (`EditorTabSwitchRouter`), so the keys reach the terminal everywhere else. ⌃Tab / ⌃⇧Tab are the same commands,
 /// handled by the focused editor (`EditorTabKeyCommands`).
 struct EditorTabCommands: Commands {
@@ -23,10 +24,14 @@ struct EditorTabCommands: Commands {
     }
 
     private var isEnabled: Bool {
-        guard let tabs = workspace?.editorTabs else {
+        guard let workspace else {
             return false
         }
-        return EditorTabSwitchRouter.isEnabled(editorFocused: tabs.isEditorFocused, tabCount: tabs.tabs.count)
+        let tabs = workspace.editorTabs
+        // TERMTAB: a terminal tab of the strip with the keyboard counts as the strip's editor.
+        let stripFocused = tabs.isEditorFocused
+            || tabs.isTerminalFocused(focusedTerminalID: workspace.terminal.focusedTabID)
+        return EditorTabSwitchRouter.isEnabled(editorFocused: stripFocused, tabCount: tabs.tabs.count)
     }
 
     private func item(

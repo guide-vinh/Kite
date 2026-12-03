@@ -4,10 +4,14 @@ import Foundation
 /// Tab…" shows an inline field in the pill (`renamingTabID`). Return or a click elsewhere commits, Escape cancels; an
 /// empty name clears the custom name. The name lives on `TerminalTab.customName`.
 extension TerminalTabsViewModel {
-    /// File → Rename Terminal Tab… is enabled while a tab is selected, its pill is on screen (the Terminal tool window
-    /// is shown) and no field is open.
+    /// File → Rename Terminal Tab… is enabled while there is an acting tab (`actingTab`: the terminal focused last, in
+    /// the panel or the editor area), its chip is on screen (an editor-area tab is the active one there; a panel tab
+    /// needs the Terminal tool window shown) and no field is open.
     var canRenameSelectedTab: Bool {
-        selectedTab != nil && isPanelShown && renamingTabID == nil
+        guard let tab = actingTab, renamingTabID == nil else {
+            return false
+        }
+        return tab.isInEditorArea || isPanelShown
     }
 
     /// Selects the tab and shows its rename field (another open field is dropped without committing).
@@ -20,8 +24,8 @@ extension TerminalTabsViewModel {
     }
 
     func beginRenameSelectedTab() {
-        if canRenameSelectedTab, let selectedTabID {
-            beginRename(id: selectedTabID)
+        if canRenameSelectedTab, let id = actingTabID {
+            beginRename(id: id)
         }
     }
 

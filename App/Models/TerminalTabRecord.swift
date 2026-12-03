@@ -2,7 +2,7 @@ import Foundation
 
 /// One remembered terminal tab (`TerminalTabsRecord`): the name the user gave it, the folder its shell was in, when its
 /// output was saved (FR-TERM-25) the id of that file, the Claude Code session name Kite started in it (step 52), and
-/// the AI session that ran in it (G4). Never a command or a title: a restored tab is a fresh shell (FR-TERM-18).
+/// the AI session that ran in it (G4), and whether it was in the editor area (TERMTAB). Never a command or a title: a restored tab is a fresh shell (FR-TERM-18).
 struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// `TerminalTab.customName` (Rename Tab, FR-TERM-17); `nil`: the automatic title.
     let customName: String?
@@ -20,10 +20,13 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// That agent's session id as its tool's files named it (`AgentSessionFacts.sessionID`), since record version 4;
     /// `nil`: unknown. Checked again before it is typed (`AgentResumeLine`).
     let agentSessionID: String?
+    /// `true` when the tab was in the editor area (TERMTAB, 0.1.8); `nil` (never written `false`): the panel. Added
+    /// within version 4: an older build ignores the key and restores the tab to the panel.
+    let isInEditorArea: Bool?
 
     init(
         customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
-        agent: TerminalAgentResume? = nil
+        agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false
     ) {
         self.customName = customName
         self.folder = folder
@@ -31,6 +34,7 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
         self.claudeSessionName = claudeSessionName
         agentKind = agent?.kind.rawValue
         agentSessionID = agent?.sessionID
+        self.isInEditorArea = isInEditorArea ? true : nil
     }
 
     /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.

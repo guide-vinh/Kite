@@ -1528,6 +1528,96 @@
         }
       }
     },
+    "terminal.menu.moveToEditorArea" : {
+      "comment" : "Context menu of a terminal tab in the panel: shows the terminal as a tab in the editor area (TERMTAB).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Editor Area"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển lên vùng soạn thảo"
+          }
+        }
+      }
+    },
+    "terminal.menu.moveToPanel" : {
+      "comment" : "Context menu of a terminal tab in the editor area: shows the terminal in the terminal panel again (TERMTAB).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Terminal Panel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển về khung Terminal"
+          }
+        }
+      }
+    },
+    "terminal.menu.moveTabToEditorArea" : {
+      "comment" : "File menu: moves the current terminal tab from the panel to the editor area (TERMTAB).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Terminal Tab to Editor Area"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển tab Terminal lên vùng soạn thảo"
+          }
+        }
+      }
+    },
+    "terminal.menu.moveTabToPanel" : {
+      "comment" : "File menu: moves the current terminal tab from the editor area back to the terminal panel (TERMTAB).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Terminal Tab to Panel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển tab Terminal về khung Terminal"
+          }
+        }
+      }
+    },
+    "terminal.menu.newTabInEditorArea" : {
+      "comment" : "File menu: opens a new terminal as a tab in the editor area (TERMTAB).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Terminal in Editor Area"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal mới trong vùng soạn thảo"
+          }
+        }
+      }
+    },
     "terminal.menu.commandHistory" : {
       "comment" : "File menu item: opens the Command History card of the key project window (FR-TERM-21).",
       "localizations" : {

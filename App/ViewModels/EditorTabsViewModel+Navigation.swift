@@ -42,11 +42,30 @@ extension EditorTabsViewModel {
         await selectTab(offset: -1)
     }
 
-    /// Asks the active tab's editor to take keyboard focus (now, or once it is on screen). A tab without text (a
-    /// notice) has no editor; nothing happens.
+    /// Keep Open (tab menu) or a double click on the tab: the preview tab becomes permanent.
+    func keepOpen(_ id: UUID) {
+        if tab(withID: id)?.pin() == true {
+            persist()
+        }
+    }
+
+    /// The selection was cleared (e.g. its file was trashed): the tabs stay; without an active tab the project
+    /// summary is shown.
+    func selectionCleared() async {
+        guard activeTab == nil else {
+            return
+        }
+        await detail.show(nil)
+    }
+
+    /// Asks the active tab's editor to take keyboard focus (now, or once it is on screen); a terminal tab's terminal
+    /// takes it. A tab without text (a notice) has no editor; nothing happens.
     func focusActiveEditor() {
         activeEditor?.document?.buffer.requestFocus()
         activeTab?.diff?.handle.requestFocus()
+        if activeTab?.terminal != nil {
+            requestTerminalFocus()
+        }
     }
 
     /// How a single click opens a file, read from Settings at each open (a change applies without reopening the

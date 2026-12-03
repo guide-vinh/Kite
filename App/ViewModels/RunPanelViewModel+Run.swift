@@ -25,7 +25,7 @@ extension RunPanelViewModel {
         }
         tab.rename(to: task.name)
         terminal.tabsDidChange()
-        showTerminal()
+        showTerminal(tab.id)
         begin(task, in: tab, folder: folder)
     }
 
@@ -42,7 +42,7 @@ extension RunPanelViewModel {
             return
         }
         terminal.select(id: tab.id)
-        showTerminal()
+        showTerminal(tab.id)
         begin(task, in: tab, folder: previous.folder) // Tracked before the line is typed: nothing runs before it.
         session.typeLine(task.commandLine)
     }

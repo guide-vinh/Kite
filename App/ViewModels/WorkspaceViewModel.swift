@@ -169,6 +169,7 @@ final class WorkspaceViewModel {
         connectSessionChanges()
         connectImageViewer()
         connectChat()
+        connectTerminalTabs()
     }
 
     var projectName: String {

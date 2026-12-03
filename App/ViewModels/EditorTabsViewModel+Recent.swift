@@ -7,7 +7,7 @@ extension EditorTabsViewModel {
     /// The open tabs' files for Recent Files: the previous tab first, then the active one, then the others from the
     /// most to the least recently activated; tabs never activated follow in strip order.
     var recentFiles: [URL] {
-        let fileTabs = tabs.filter { $0.diff == nil }.map(\.id)
+        let fileTabs = tabs.filter(\.isFile).map(\.id)
         return RecentTabOrder.recentFiles(
             activation: activationOrder.filter(fileTabs.contains),
             strip: fileTabs,
