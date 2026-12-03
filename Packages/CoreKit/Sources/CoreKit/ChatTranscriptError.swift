@@ -15,11 +15,16 @@ public enum ChatTranscriptError: Error, LocaleMessageError, Equatable, Sendable 
 
     /// The path shown to the user, with the home folder abbreviated to `~`; empty for `contentUnavailable`.
     var displayPath: String {
+        path.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? ""
+    }
+
+    /// The file this error is about; `nil` for `contentUnavailable`.
+    public var path: String? {
         switch self {
         case let .notFound(path), let .permissionDenied(path), let .unreadable(path), let .fileRemoved(path):
-            (path as NSString).abbreviatingWithTildeInPath
+            path
         case .contentUnavailable:
-            ""
+            nil
         }
     }
 
@@ -43,9 +48,18 @@ public enum ChatTranscriptError: Error, LocaleMessageError, Equatable, Sendable 
         message(bundle: CoreKitLanguageBundle.bundle(for: locale), locale: locale)
     }
 
+    /// The message in `locale`'s language, with the path as `showPath` writes it (for example with an injected home
+    /// folder as `~`, so a render or test never shows the machine's own home).
+    public func message(locale: Locale, showPath: (String) -> String) -> String {
+        message(bundle: CoreKitLanguageBundle.bundle(for: locale), locale: locale, shownPath: path.map(showPath) ?? "")
+    }
+
     private func message(bundle: Bundle, locale: Locale) -> String {
-        let path = displayPath
-        return switch self {
+        message(bundle: bundle, locale: locale, shownPath: displayPath)
+    }
+
+    private func message(bundle: Bundle, locale: Locale, shownPath path: String) -> String {
+        switch self {
         case .notFound:
             String(
                 localized: "chatTranscript.error.notFound \(path)",

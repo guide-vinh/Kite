@@ -150,4 +150,18 @@ struct ChatPresentationTests {
         #expect(Set(titles).count == titles.count, "each state says something of its own")
         #expect(!titles.contains { $0.hasPrefix("chat.") }, "every key has a \(language) text")
     }
+
+    /// An unreadable transcript names its path with the given home as `~`, not the process's home.
+    @Test(arguments: ["en", "vi"])
+    func failedStateAbbreviatesTheGivenHome(language: String) throws {
+        let locale = Locale(identifier: language)
+        let home = URL(filePath: "/Users/sample", directoryHint: .isDirectory)
+        let failed = ChatStateText(
+            state: .failed(.unreadable(path: "/Users/sample/.claude/projects/demo/s.jsonl")),
+            home: home, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        )
+        let message = try #require(failed.message)
+        #expect(message.contains("~/.claude/projects/demo/s.jsonl"))
+        #expect(!message.contains("/Users/sample"))
+    }
 }

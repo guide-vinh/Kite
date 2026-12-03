@@ -41,7 +41,7 @@ struct ChatStateText: Equatable {
         case let .failed(error):
             symbol = SymbolName.chatApiError
             title = ChatText.failedTitle(bundle: bundle, locale: locale)
-            message = error.message(locale: locale)
+            message = error.message(locale: locale) { ChatHomePath.abbreviate($0, home: home) }
         }
         self.symbol = symbol
         self.title = title
