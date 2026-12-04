@@ -50,7 +50,7 @@ struct RepositoryTrustSheet: View {
     }
 
     private var list: some View {
-        let items = request.report.items
+        let items = request.shownItems
         let shown = items.prefix(Limits.repositoryTrustListedItems)
         return VStack(alignment: .leading, spacing: scale.length(Layout.spacingXSmall)) {
             ForEach(Array(shown.enumerated()), id: \.offset) { _, item in

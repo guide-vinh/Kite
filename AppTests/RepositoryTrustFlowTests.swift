@@ -12,7 +12,7 @@ struct RepositoryTrustFlowTests {
 
     private let trust = RepositoryTrustViewModel(store: FakeSettingsStore())
 
-    private func gate(_ report: RepositoryCodeReport = Samples.hooksOnly) -> RepositoryTrustGate {
+    private func gate(_ report: RepositoryCodeReport = Samples.everyAction) -> RepositoryTrustGate {
         RepositoryTrustGate(inspector: FakeRepositoryCodeInspector(.success(report)), prompter: trust)
     }
 
