@@ -104,7 +104,7 @@ struct WorkspaceMainView: View {
         let isHidden = viewModel.hidesEditorEmptyState
         return EditorEmptyStateView()
             .opacity(isHidden ? 0 : 1)
-            .accessibilityHidden(isHidden)
+            .accessibilityHidden(when: isHidden) // Not accessibilityHidden(false): that un-hides the glyph.
             .animation(isHidden ? nil : Motion.popupDismiss, value: isHidden)
     }
 }
