@@ -99,6 +99,16 @@ struct EditorTextViewTests {
         #expect(!harness.buffer.isDirty)
     }
 
+    /// ADR 2026-12-04-no-writing-tools-in-code: no Writing Tools button over selected code (AUDITFIX).
+    @Test func writingToolsAreOff() {
+        guard #available(macOS 15.0, *) else {
+            return // macOS 14 has no Writing Tools.
+        }
+        let harness = EditorHarness(text: "x")
+        defer { harness.close() }
+        #expect(harness.textView.writingToolsBehavior == .none)
+    }
+
     @Test func substitutionsAndCheckersAreOffAndFindBarIsOn() {
         let harness = EditorHarness(text: "x")
         defer { harness.close() }
