@@ -25,5 +25,13 @@ extension CheckCatalog {
         terminal tabs in the editor area's strip and no pill in the panel, and the editor area shows a terminal (not \
         its empty state "No file open").
         """),
+        CheckDefinition(id: "TT.modes", title: "Layout switch with several terminals and around maximize", expected: """
+        in-sync, three panel tabs each printing its own marker, the middle one selected. ⌃⌘T moves all three into the \
+        editor strip with the middle one shown and no "No terminal" panel left; the strip's New Tab opens a fourth \
+        there; with the editor area maximized by the strip's Maximize, ⌃⌘T shows all four in the panel; with the panel \
+        maximized, ⌃⌘T moves all four up and the editor area shows a terminal; at a narrow window width the strip keeps \
+        New Tab, Show Terminals in Panel and Maximize; every editor terminal closed by its Close Tab action, ⌃⌘T shows \
+        the panel's empty state and ⌃⌘T again hides it. Two tabs, then a Vietnamese relaunch restores them as tabs.
+        """, manualParts: ["the Vietnamese strip: labels fit, no clipped or English text (screenshot)"]),
     ]
 }
