@@ -48,7 +48,7 @@ extension InputGate {
             if step.phase == .up {
                 try await Waiter.pause(Timing.pointerDragHold)
             }
-            try postPointer(type, at: step.point)
+            try postDragPointer(type, at: step.point, from: last)
             last = step.point
             try await Waiter.pause(step.phase == .down ? Timing.pointerDragHold : Timing.pointerDragEventGap)
         }
