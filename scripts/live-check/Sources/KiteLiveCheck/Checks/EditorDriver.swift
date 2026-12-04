@@ -72,7 +72,15 @@ struct EditorDriver {
             for title in titles {
                 if let button = EditorAX.named(title, roles: [kAXButtonRole], under: window) {
                     context.log("question answered: \(title)")
-                    try gate.press(button)
+                    do {
+                        try gate.press(button)
+                    } catch InputGateError.accessibilityFailed(_, let code)
+                        where EditorAX.named(title, roles: [kAXButtonRole], under: window) == nil
+                    {
+                        // The press closed the question before Accessibility answered (hosted run 47384414093:
+                        // Cancel answered -25205): the button is gone, so it was pressed.
+                        context.log("question \(title): AXPress answered AXError \(code), the question is gone")
+                    }
                     return title
                 }
             }
