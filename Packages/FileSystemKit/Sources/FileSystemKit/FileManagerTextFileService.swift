@@ -102,6 +102,30 @@ public struct FileManagerTextFileService: TextFileServicing {
     }
 
     @concurrent
+    public func create(
+        _ text: String,
+        at url: URL,
+        format: TextFileFormat
+    ) async throws(TextFileError) -> FileFingerprint {
+        let path = url.path(percentEncoded: false)
+        let stored = LineEndingConverter.denormalize(text, to: format.lineEnding)
+        let data = TextFileEncoder.encode(stored, encoding: format.encoding, hasByteOrderMark: format.hasByteOrderMark)
+        do {
+            try data.write(to: url, options: .withoutOverwriting) // Not atomic: the two options exclude each other.
+        } catch {
+            logger.error(
+                "Create failed for \(path, privacy: .private): \(String(describing: error), privacy: .private)"
+            )
+            let nsError = error as NSError
+            if nsError.domain == NSCocoaErrorDomain, nsError.code == NSFileWriteFileExistsError {
+                throw .changedOnDisk(path: path)
+            }
+            throw TextFileErrorMapping.map(error, path: path, fallback: TextFileError.writeFailed)
+        }
+        return try status(of: url, displayPath: path, fallback: TextFileError.writeFailed).fingerprint
+    }
+
+    @concurrent
     public func fingerprint(of url: URL) async throws(TextFileError) -> FileFingerprint? {
         let path = url.path(percentEncoded: false)
         do {

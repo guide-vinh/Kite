@@ -58,13 +58,14 @@ final class EditorViewModel {
         document?.buffer.isDirty ?? false
     }
 
-    /// File > Save is available: a dirty, writable document that still exists on disk, no save in progress, and no
-    /// "changed on disk" banner waiting for Reload or Keep Mine (FR-EDIT-08: only Keep Mine lets a save overwrite).
+    /// File > Save is available: a writable document that is dirty or was deleted on disk (Save recreates it,
+    /// `recreate`), no save in progress, and no "changed on disk" banner waiting for Reload or Keep Mine (FR-EDIT-08:
+    /// only Keep Mine lets a save overwrite).
     var canSave: Bool {
         guard let document, !isSaving else {
             return false
         }
-        return document.buffer.isDirty && !document.isReadOnly && !document.isDeletedOnDisk
+        return (document.buffer.isDirty || document.isDeletedOnDisk) && !document.isReadOnly
             && document.pendingExternalChange == nil
     }
 
@@ -112,16 +113,12 @@ final class EditorViewModel {
         guard let document else {
             return false
         }
-        if document.isDeletedOnDisk {
-            errors.report(TextFileError.notFound(path: document.url.path(percentEncoded: false)))
-            return false
-        }
         guard canSave else {
             return false
         }
         isSaving = true
         cleanUpBeforeSaving(document)
-        let saved = await write(document)
+        let saved = document.isDeletedOnDisk ? await recreate(document) : await write(document)
         isSaving = false
         if needsDiskCheck {
             needsDiskCheck = false

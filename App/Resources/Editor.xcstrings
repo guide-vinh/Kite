@@ -19,6 +19,24 @@
         }
       }
     },
+    "editor.banner.close" : {
+      "comment" : "Deleted-on-disk bar button: close the file's tab (asks first when it has unsaved changes).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
     "editor.banner.keepMine" : {
       "comment" : "Banner button: keep the editor text; the next save overwrites the file on disk.",
       "extractionState" : "manual",
@@ -51,6 +69,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tải lại"
+          }
+        }
+      }
+    },
+    "editor.banner.save" : {
+      "comment" : "Deleted-on-disk bar button: write the editor text as a new file at the same path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu"
           }
         }
       }
@@ -864,19 +900,19 @@
       }
     },
     "editor.notice.deletedOnDisk" : {
-      "comment" : "Editor header notice: the open file was deleted on disk; its text is kept.",
+      "comment" : "Bar over the editor: the open file was deleted on disk; its text is kept (Save writes it again, Close closes the tab).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleted on disk — Save is unavailable"
+            "value" : "This file was deleted on disk."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã bị xóa trên ổ đĩa — không thể lưu"
+            "value" : "Tệp này đã bị xóa trên ổ đĩa."
           }
         }
       }

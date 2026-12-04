@@ -73,7 +73,10 @@ struct WorkspaceMainView: View {
             document: document,
             editor: tab.editor,
             keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
-                + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap)
+                + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap),
+            onClose: {
+                Task { await tabs.close(id) }
+            }
         ) { isFocused in
             tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
         }
