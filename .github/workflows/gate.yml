@@ -55,49 +55,62 @@ jobs:
           fi
 
       - name: Select Xcode
-        # The image's xcode-select default (27.1) stays as it is; this picks the newest installed Xcode with major
-        # version >= 27 (27.2 on the xcode-27 image) and sets DEVELOPER_DIR for every later step. Never sudo, never
-        # xcode-select -s.
+        # Pins the Xcode the dev Mac builds with (XCODE_VERSION) and makes it the only Xcode any process sees. The
+        # first hosted run (47027645177) set just DEVELOPER_DIR=27.2: the GitKit test sandbox runs git with a clean
+        # environment (no DEVELOPER_DIR), so the /usr/bin/git xcrun shim fell back to the image's xcode-select default
+        # 27.1 inside a 27.2 test process and exited 72 (DVTFoundation symbol mismatch; ADR
+        # 2026-12-03-the-gate-runs-locally). So: xcode-select -s (sudo, on GitHub's throwaway hosted VM only, never on
+        # a self-hosted Mac), DEVELOPER_DIR and TEST_RUNNER_DEVELOPER_DIR (xcodebuild hands TEST_RUNNER_* to test
+        # runners) for every later step, then a check that a clean-environment git resolves into the pinned Xcode.
         shell: bash
         env:
-          XCODE_MIN_MAJOR: "27"
+          XCODE_VERSION: "27.2"
         run: |
           set -uo pipefail
-          best_app=""
-          best_version=""
-          best_key=""
-          for app in /Applications/Xcode*.app; do
-            [ -d "$app" ] || continue
-            version=$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2> /dev/null) || continue
-            IFS=. read -r major minor patch _ <<< "$version"
-            minor=${minor:-0}
-            patch=${patch:-0}
-            if ! [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ && "$patch" =~ ^[0-9]+$ ]]; then
-              echo "skipped $app (version '$version')"
-              continue
-            fi
-            echo "found $app ($version)"
-            [ "$major" -ge "$XCODE_MIN_MAJOR" ] || continue
-            key=$(printf '%05d%05d%05d' "$major" "$minor" "$patch")
-            if [ -z "$best_key" ] || [[ "$key" > "$best_key" ]]; then
-              best_app="$app"
-              best_version="$version"
-              best_key="$key"
-            fi
-          done
-          if [ -z "$best_app" ]; then
-            echo "::error::gate: no Xcode with major version >= $XCODE_MIN_MAJOR in /Applications/Xcode*.app"
+          if [ "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ]; then
+            echo "::error::gate: this step runs xcode-select -s and is for GitHub-hosted runners only (RUNNER_ENVIRONMENT='${RUNNER_ENVIRONMENT:-}')"
             exit 1
           fi
-          developer_dir="$best_app/Contents/Developer"
-          echo "Selected Xcode $best_version: $developer_dir"
-          echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$developer_dir" xcodebuild -version
+          selected_app=""
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] && [ ! -L "$app" ] || continue
+            version=$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2> /dev/null) || continue
+            echo "found $app ($version)"
+            if [ "$version" = "$XCODE_VERSION" ] || [ "$version" = "$XCODE_VERSION.0" ]; then
+              selected_app="$app"
+            fi
+          done
+          if [ -z "$selected_app" ]; then
+            echo "::error::gate: Xcode $XCODE_VERSION is not installed in /Applications/Xcode*.app"
+            exit 1
+          fi
+          developer_dir="$selected_app/Contents/Developer"
+          sudo -n xcode-select -s "$developer_dir" \
+            || { echo "::error::gate: sudo xcode-select -s $developer_dir failed"; exit 1; }
+          {
+            echo "DEVELOPER_DIR=$developer_dir"
+            echo "TEST_RUNNER_DEVELOPER_DIR=$developer_dir"
+          } >> "$GITHUB_ENV"
+          echo "Selected Xcode $XCODE_VERSION: $developer_dir"
+          [ "$(xcode-select -p)" = "$developer_dir" ] \
+            || { echo "::error::gate: xcode-select -p reports $(xcode-select -p), not $developer_dir"; exit 1; }
+          xcodebuild -version
+          # What the GitKit test sandbox sees: PATH and HOME only, no DEVELOPER_DIR.
+          clean_git=$(env -i PATH=/usr/bin:/bin HOME="$HOME" xcrun --find git) \
+            || { echo "::error::gate: a clean-environment xcrun --find git failed"; exit 1; }
+          echo "clean-environment git: $clean_git"
+          case "$clean_git" in
+            "$developer_dir"/*) ;;
+            *) echo "::error::gate: a clean-environment git resolves outside Xcode $XCODE_VERSION ($clean_git)"; exit 1 ;;
+          esac
+          env -i PATH=/usr/bin:/bin HOME="$HOME" /usr/bin/git --version \
+            || { echo "::error::gate: a clean-environment /usr/bin/git does not run"; exit 1; }
 
       - name: Bootstrap
-        # Installs only what is missing on the image (xcodegen is not on it; swiftformat and, when needed, the Metal
-        # Toolchain are); never sudo, never upgrades an installed tool. Homebrew installs from the image's own tap
-        # snapshot (no auto-update).
+        # Installs only what is missing on the image (xcodegen is not on it; swiftformat is); never sudo, never
+        # upgrades an installed tool. Homebrew installs from the image's own tap snapshot (no auto-update). The Metal
+        # Toolchain is only for SwiftTerm's Shaders.metal (Kite has no .metal sources), so it is fetched only while
+        # TerminalKit still depends on SwiftTerm; after TE-MIG-05 (ADR 2026-12-04-remove-swiftterm) it is skipped.
         shell: bash
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -106,12 +119,12 @@ jobs:
         run: |
           set -uo pipefail
           installed=()
-          echo "xcodebuild -showComponent MetalToolchain:"
-          xcodebuild -showComponent MetalToolchain || true # printed for the log; xcrun metal decides below
-          if xcrun metal --version > /dev/null 2>&1; then
+          if ! grep -qF SwiftTerm Packages/TerminalKit/Package.swift; then
+            echo "Metal Toolchain: not needed (TerminalKit has no SwiftTerm dependency)"
+          elif xcrun metal --version > /dev/null 2>&1; then
             echo "Metal Toolchain: present"
           else
-            echo "Metal Toolchain: missing, downloading"
+            echo "Metal Toolchain: missing, downloading (SwiftTerm's shaders)"
             xcodebuild -downloadComponent MetalToolchain \
               || { echo "::error::gate: xcodebuild -downloadComponent MetalToolchain failed"; exit 1; }
             xcrun metal --version > /dev/null 2>&1 \
