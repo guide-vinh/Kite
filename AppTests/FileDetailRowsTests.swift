@@ -25,8 +25,7 @@ struct FileDetailRowsTests {
     @Test func fileRowsAreSizeThenModified() {
         let rows = detail("/home/user/Kite/project.yml", isDirectory: false, size: 1842, date: modified).rows
         #expect(rows.map(\.key) == [.size, .modified])
-        // The existing byte-count helper (Finder's file style) rounds to whole kB; the design's
-        // "1.8 KB (1,842 bytes)" is not what it produces.
+        // `FileSizeText` rounds to whole kB; the design's "1.8 KB (1,842 bytes)" is not what it produces.
         #expect(rows.first?.value == "2 kB")
         #expect(rows.last?.value.hasPrefix("Today") == true)
         #expect(rows.last?.value.hasSuffix("10:42") == true)

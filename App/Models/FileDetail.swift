@@ -39,7 +39,7 @@ struct FileDetail: Sendable, Equatable {
             url: info.url, isDirectory: info.isDirectory, isPackage: info.isPackage, isSymlink: info.isSymlink
         )
         kind = Self.kind(of: info)
-        size = info.isDirectory ? nil : info.size.formatted(.byteCount(style: .file).locale(locale))
+        size = info.isDirectory ? nil : FileSizeText.string(info.size, locale: locale)
         modified = info.modificationDate.map {
             ModifiedDateText.text(for: $0, now: now, locale: locale, timeZone: timeZone)
         }

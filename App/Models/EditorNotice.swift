@@ -50,8 +50,8 @@ enum EditorNotice: Sendable, Equatable {
         }
     }
 
-    /// A size limit as people read file sizes ("2 MB").
+    /// A size limit in the units the file sizes use (`FileSizeText`: "2 MB").
     private static func size(_ bytes: Int64, locale: Locale) -> String {
-        bytes.formatted(.byteCount(style: .file).locale(locale))
+        FileSizeText.string(bytes, locale: locale)
     }
 }
