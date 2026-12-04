@@ -1,20 +1,12 @@
 import CoreKit
 import Foundation
 @testable import Kite
-import os
 import TerminalKit
 import Testing
 
-/// The three Kite terminal settings keys (T10 Round B): defaults (the Kite engine is the default, G1), stored values
-/// round-trip, an undecodable stored value reads as the default, and the Kite options read from them are clamped.
+/// The Kite terminal settings keys (T10 Round B): defaults, stored values round-trip, an undecodable stored value reads as the default, and the Kite options read from them are clamped.
 struct TerminalEngineSettingsKeysTests {
     private let store = FakeSettingsStore()
-
-    @Test func defaultEngineIsKite() {
-        #expect(AppSettings.terminalEngine.name == "terminal.engine")
-        #expect(AppSettings.terminalEngine.defaultValue == .kite)
-        #expect(store.value(for: AppSettings.terminalEngine) == .kite)
-    }
 
     @Test func kiteOptionDefaultsAreTerminalKits() {
         #expect(AppSettings.terminalOptionAsMeta.name == "terminal.optionAsMeta")
@@ -35,12 +27,6 @@ struct TerminalEngineSettingsKeysTests {
         #expect(KiteTerminalOptions(store: store).scrollsToBottomOnInput == false)
         store.set(true, for: AppSettings.terminalScrollToBottomOnInput)
         #expect(KiteTerminalOptions(store: store).scrollsToBottomOnInput == true)
-    }
-
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func engineRoundTrips(engine: TerminalEngineChoice) {
-        store.set(engine, for: AppSettings.terminalEngine)
-        #expect(store.value(for: AppSettings.terminalEngine) == engine)
     }
 
     @Test(arguments: KiteOptionAsMeta.allCases)
@@ -66,25 +52,9 @@ struct TerminalEngineSettingsKeysTests {
 
     /// A value of the wrong type under each key (e.g. written by another build) reads as the key's default.
     @Test func undecodableStoredValuesReadAsTheDefaults() {
-        for name in ["terminal.engine", "terminal.optionAsMeta"] {
-            store.set("not-a-choice", for: SettingsKey<String>(name: name, defaultValue: ""))
-        }
+        store.set("not-a-choice", for: SettingsKey<String>(name: "terminal.optionAsMeta", defaultValue: ""))
         store.set("lots", for: SettingsKey<String>(name: "terminal.scrollbackLines", defaultValue: ""))
-        #expect(store.value(for: AppSettings.terminalEngine) == .kite)
         #expect(store.value(for: AppSettings.terminalOptionAsMeta) == .left)
         #expect(store.value(for: AppSettings.terminalScrollbackLines) == Limits.defaultScrollbackLines)
-    }
-
-    /// The real store (UserDefaults, temporary suite) decodes the same way.
-    @Test func userDefaultsStoreRoundTripsTheEngine() throws {
-        let suite = try TemporaryDefaultsSuite()
-        defer { suite.remove() }
-        let real = UserDefaultsSettingsStore(
-            defaults: suite.defaults,
-            logger: Logger(subsystem: "kite.tests", category: "TerminalEngineSettingsKeysTests")
-        )
-        #expect(real.value(for: AppSettings.terminalEngine) == .kite)
-        real.set(.swiftTerm, for: AppSettings.terminalEngine)
-        #expect(real.value(for: AppSettings.terminalEngine) == .swiftTerm)
     }
 }

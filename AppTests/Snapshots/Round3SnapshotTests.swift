@@ -68,7 +68,7 @@ struct Round3SnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled))
     func welcomeBranches() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        let recents = ["Kite", "maple-web", "SwiftTerm", "kite-site", "api-gateway"].map {
+        let recents = ["Kite", "maple-web", "SunTrack", "kite-site", "api-gateway"].map {
             URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
         }
         let oid = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"

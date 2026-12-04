@@ -2,32 +2,19 @@ import AppKit
 import CoreKit
 import Foundation
 @testable import Kite
-import SwiftTerm
 @testable import TerminalKit
 
-/// Tabs whose views are REAL terminal views of `engine` (from `SwiftTermSessionProvider` or
-/// `KiteTerminalSessionProvider`, never started, so no shell runs) wrapped in `FakeTerminalSession`s. Themes reach the
-/// real view through `apply(theme:)` (from the tab's configuration and on appearance change), fonts through
-/// `apply(fontName:size:)`; sample ANSI output is fed once the views are sized in the window: SwiftTerm's public
-/// `feed(text:)`, or the Kite engine's `feed(_:)` (the bytes a started session's output pump would hand it).
-/// Snapshot renders keep the default, SwiftTerm; App tests pass each engine (TE-MIG-03).
+/// Tabs whose views are REAL Kite terminal views (from `KiteTerminalSessionProvider`, never started, so no shell runs)
+/// wrapped in `FakeTerminalSession`s. Themes reach the real view through `apply(theme:)` (from the tab's configuration
+/// and on appearance change), fonts through `apply(fontName:size:)`; sample ANSI output is fed once the views are
+/// sized in the window: the engine's `feed(_:)` (the bytes a started session's output pump would hand it).
 @MainActor
 final class SampleTerminalOutput {
-    let engine: TerminalEngineChoice
     private(set) var realSessions: [any TerminalSession] = []
     private var fakes: [FakeTerminalSession] = []
-    private let provider: any TerminalSessionProvider
-    /// Where `feedAsOutput` feeds the Kite engine: serial, so chunks keep their order, as on the PTY reader thread.
+    private let provider = KiteTerminalSessionProvider(loggerFactory: LoggerFactory(subsystem: "KiteSnapshots"))
+    /// Where `feedAsOutput` feeds the engine: serial, so chunks keep their order, as on the PTY reader thread.
     private let outputQueue = DispatchQueue(label: "SampleTerminalOutput.output")
-
-    init(engine: TerminalEngineChoice = .swiftTerm) {
-        self.engine = engine
-        let loggers = LoggerFactory(subsystem: "KiteSnapshots")
-        provider = switch engine {
-        case .swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers)
-        case .kite: KiteTerminalSessionProvider(loggerFactory: loggers)
-        }
-    }
 
     /// One fake session per title, each showing a real (unstarted) terminal view of `engine`.
     func sessions(titles: [String]) -> [FakeTerminalSession] {
@@ -57,19 +44,14 @@ final class SampleTerminalOutput {
         }
     }
 
-    /// Writes `text` into `session`'s real view, whichever engine made it.
+    /// Writes `text` into `session`'s real view.
     static func feed(_ text: String, into session: any TerminalSession) {
-        if let view = session.view as? TerminalView {
-            view.feed(text: text)
-        } else if let kite = session as? KiteTerminalSession {
-            kite.engine.feed(Array(text.utf8))
-        }
+        (session as? KiteTerminalSession)?.engine.feed(Array(text.utf8))
     }
 
-    /// Writes `text` into `session` the way a started session's output reaches it (brief KX-06): the Kite engine is
-    /// fed on `outputQueue`, a serial queue off the main thread, as `KiteOutputPump` feeds it on the PTY reader
-    /// thread (the view draws on its own display link); SwiftTerm's view is fed on the main thread, as its
-    /// `LocalProcess` delivers output on the main queue.
+    /// Writes `text` into `session` the way a started session's output reaches it (brief KX-06): the engine is fed on
+    /// `outputQueue`, a serial queue off the main thread, as `KiteOutputPump` feeds it on the PTY reader thread (the
+    /// view draws on its own display link).
     func feedAsOutput(_ text: String, into session: any TerminalSession) {
         guard let kite = session as? KiteTerminalSession else {
             Self.feed(text, into: session)
@@ -83,12 +65,7 @@ final class SampleTerminalOutput {
 
     /// Each real view's column count (the engine's grid, from the view's laid-out width and the cell width).
     var columns: [Int] {
-        realSessions.compactMap { session in
-            if let view = session.view as? TerminalView {
-                return view.getTerminal().cols
-            }
-            return (session as? KiteTerminalSession)?.engine.gridSize.columns
-        }
+        realSessions.compactMap { ($0 as? KiteTerminalSession)?.engine.gridSize.columns }
     }
 
     private static let configuration = TerminalConfiguration(

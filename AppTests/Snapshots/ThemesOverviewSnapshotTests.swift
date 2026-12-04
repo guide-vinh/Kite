@@ -6,7 +6,7 @@ import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`): `themes-overview-light.png` and `themes-overview-dark.png`, one sheet per
 /// appearance with the six themes in a 3 × 2 grid. Each cell is the real project window (Files with a selected row
-/// and git badges, a terminal with REAL SwiftTerm views fed `ClaudeCodeSampleOutput`) in that theme, captioned with
+/// and git badges, a terminal with REAL Kite terminal views fed `ClaudeCodeSampleOutput`) in that theme, captioned with
 /// the theme's English name. Fakes only.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)

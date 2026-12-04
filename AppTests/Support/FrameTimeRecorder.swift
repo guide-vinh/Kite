@@ -5,7 +5,7 @@ import QuartzCore
 /// refreshes (missed refreshes show as longer intervals), the main-thread work of the step (the step itself plus a
 /// forced layout, display and Core Animation commit of the window) and the main thread's CPU time from this refresh
 /// to the next (brief KX-06): everything the main thread did for the frame, including drawing that a view defers to a
-/// later run-loop pass or its own timer (SwiftTerm's `queuePendingDisplay`), which the work time does not see. Opt-in
+/// later run-loop pass or its own timer (a display link), which the work time does not see. Opt-in
 /// performance evidence only (`ShellFramePerformanceTests`); it measures what the app process does per frame, not the
 /// window server's compositing (see `WindowServerCPU` for that).
 @MainActor

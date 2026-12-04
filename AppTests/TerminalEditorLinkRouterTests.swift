@@ -69,7 +69,7 @@ struct TerminalEditorLinkRouterTests {
         #expect(lookup.requested == [Self.root])
     }
 
-    /// Brief 49 P3: a ⌘-clicked `path:line:col` from either engine arrives as a link with both numbers; the column is
+    /// Brief 49 P3: a ⌘-clicked `path:line:col` from the terminal arrives as a link with both numbers; the column is
     /// passed through unchanged.
     @Test func pathLocationColumnReachesTheEditor() {
         let link = TerminalEditorLink(

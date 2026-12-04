@@ -7,7 +7,7 @@ import Testing
 /// Opt-in Kite Sky evidence (`KITE_SNAPSHOT_DIR`, files `<renderPrefix>-*.png`), light and dark, laid out like the
 /// round-4 B
 /// renders: Workspace Files (project.yml selected), Workspace Changes (merge, every section, ↑↓), Welcome (one missing
-/// folder) and the terminal panel. Terminals are REAL SwiftTerm views fed `ClaudeCodeSampleOutput`. Fakes only.
+/// folder) and the terminal panel. Terminals are REAL Kite terminal views fed `ClaudeCodeSampleOutput`. Fakes only.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct KiteSkySnapshotTests {

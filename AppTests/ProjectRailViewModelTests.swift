@@ -10,7 +10,7 @@ import Testing
 struct ProjectRailViewModelTests {
     private static let kite = URL(filePath: "/projects/kite", directoryHint: .isDirectory)
     private static let web = URL(filePath: "/projects/maple-web", directoryHint: .isDirectory)
-    private static let term = URL(filePath: "/projects/SwiftTerm", directoryHint: .isDirectory)
+    private static let term = URL(filePath: "/projects/SunTrack", directoryHint: .isDirectory)
 
     private let source = FakeProjectRailSource([kite, web, term])
     private let switcher = FakeProjectWindowSwitcher()

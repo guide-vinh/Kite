@@ -7,11 +7,11 @@ import SwiftUI
 import TerminalUI
 import Testing
 
-/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief 49 Peer 4 (FR-TERM-24): a real terminal view of each engine,
+/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief 49 Peer 4 (FR-TERM-24): a real Kite terminal view,
 /// hosted as the panel hosts it (`TerminalHostView` inset by the content padding), fed three commands as Kite's zsh
 /// script reports them — `make test` (exit 1), `ls` (exit 0), `sleep 9` stopped with ⌃C (exit 130) — and an idle
 /// prompt: the failure bars sit in the left padding of the two failed prompts only. Light and dark:
-/// `p4-failure-<kite|swiftterm>-<light|dark>.png`. The shell is never started.
+/// `p4-failure-kite-<light|dark>.png`. The shell is never started.
 ///
 /// Step 49 fix round 1 item 3: every capture (the PNGs, and `failureBarsAreDrawnWholeOnBothEngines`, which always
 /// runs) also checks that each bar is drawn whole: no ancestor clips its rect (`TerminalFailureMarkGeometry`) and every
@@ -68,7 +68,7 @@ struct TerminalFailureMarkSnapshotTests {
         try await renderBothEngines(into: nil)
     }
 
-    /// Both engines in light and dark; writes the PNGs into `output` when given.
+    /// Light and dark; writes the PNGs into `output` when given.
     private func renderBothEngines(into output: URL?) async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "kite-p4-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -90,24 +90,6 @@ struct TerminalFailureMarkSnapshotTests {
                 kite.gridView.renderNextFrame()
             }
             #expect(kite.gridView.failureMarkView.marks.map(\.exitStatus) == [1, 130])
-            let swiftTerm = SwiftTermSession(
-                configuration: Self.configuration(in: directory), logger: logger, locale: Locale(identifier: "en_US")
-            )
-            let view = try #require(swiftTerm.kiteView)
-            let nonce = swiftTerm.environment.first { $0.hasPrefix("KITE_SHELL_INTEGRATION_NONCE=") }?
-                .split(separator: "=", maxSplits: 1).last.map(String.init) ?? ""
-            try await render(
-                view,
-                name: "p4-failure-swiftterm",
-                appearance: (appearanceName, appearance),
-                in: output,
-                terminalViews: [view]
-            ) {
-                view.feed(byteArray: Self.stream(nonce: nonce)[...])
-                swiftTerm.handlePendingShellMarks()
-                view.updateFailureMarks()
-            }
-            #expect(view.failureMarkView.marks.map(\.exitStatus) == [1, 130])
         }
     }
 
@@ -126,7 +108,7 @@ struct TerminalFailureMarkSnapshotTests {
         var image = try #require(await SnapshotRenderer.capture(
             window, snapshot: output.map { _ in "\(name)-\(appearance.name)" }, terminalViews: terminalViews
         ))
-        // In the view (SwiftTerm) or beside it, in its superview (the Kite engine's grid).
+        // Beside the grid, in its superview.
         let candidates = view.subviews + (view.superview?.subviews ?? [])
         let markView = try #require(candidates.compactMap { $0 as? TerminalFailureMarkView }.first)
         let frameView = try #require(window.contentView?.superview ?? window.contentView)

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The two-character initials on a project's rail avatar (project rail spec §1): the first letter of each of the first
-/// two words ("maple-web" → "MW", "TinyRadio" → "TR"), or the first two letters of a single word ("Kite" → "KI",
+/// two words ("maple-web" → "MW", "SunTrack" → "ST"), or the first two letters of a single word ("Kite" → "KI",
 /// "dotfiles" → "DO"), always uppercased so the tiles read alike (UX2-17: "Ki" beside "MW" looked mixed). Words are
 /// split on `-`, `_`, spaces and camelCase humps. Works on grapheme clusters, so emoji and combining marks are never
 /// cut in half.

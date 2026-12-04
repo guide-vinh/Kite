@@ -11,7 +11,7 @@ import Testing
 @MainActor
 @Suite(.tags(.rendering), .runsRendering, .serialized)
 struct ProjectRailWholeTileTests {
-    /// The badge mix's tiles with badges: the current tile, maple-web and SwiftTerm (agent mark and two dots), dotfiles
+    /// The badge mix's tiles with badges: the current tile, maple-web and SunTrack (agent mark and two dots), dotfiles
     /// (one dot). No icon store: every avatar shows its initials on its plain fill.
     private static let badgedTiles = [0, 1, 2, 5]
     /// How far outside a badge's ring the avatar is sampled (clear of the ring's anti-aliased edge).

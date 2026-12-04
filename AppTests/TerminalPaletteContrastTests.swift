@@ -43,8 +43,8 @@ struct TerminalPaletteContrastTests {
         }
     }
 
-    /// SwiftTerm 1.19.0 limit: SGR 2 is a fixed 50 % blend toward the background (`AppleTerminalView.swift:894`,
-    /// `MacExtensions.swift:43`), so on a light background no dim text can reach 4.5:1 — even black dims to mid
+    /// SGR 2 as a fixed 50 % blend toward the background (`WCAGContrast.halfDim`, the rule measured on the first
+    /// terminal engine), so on a light background no dim text can reach 4.5:1 — even black dims to mid
     /// grey. The user approved ≥ 3.0 for dim text on the light terminal (DECISIONS 2026-10-29); this is that
     /// exception and nothing else, applied to every theme's light palette.
     @Test func lightDimTextMeetsTheApprovedException() {

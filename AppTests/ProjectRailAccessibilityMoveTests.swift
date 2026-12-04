@@ -7,7 +7,7 @@ import Testing
 /// move, and announce its new position. (Persistence through the registry: `WorkspaceRegistryProjectRailTests`.)
 @MainActor
 struct ProjectRailAccessibilityMoveTests {
-    private static let urls = ["Kite", "maple-web", "SwiftTerm"].map {
+    private static let urls = ["Kite", "maple-web", "SunTrack"].map {
         URL(filePath: "/projects/\($0)", directoryHint: .isDirectory)
     }
 
@@ -40,7 +40,7 @@ struct ProjectRailAccessibilityMoveTests {
         #expect(source.openProjectURLs == [Self.urls[1], Self.urls[2], Self.urls[0]])
         #expect(announcer.announcements == [
             ProjectRailViewModel.moveAnnouncement(name: "Kite", position: 2),
-            ProjectRailViewModel.moveAnnouncement(name: "SwiftTerm", position: 2),
+            ProjectRailViewModel.moveAnnouncement(name: "SunTrack", position: 2),
         ])
     }
 

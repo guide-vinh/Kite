@@ -5,7 +5,7 @@ import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`), step 37: the ordinary content of the real window, which the state-by-state
 /// suites leave out. Kite Sky, Medium and Extra Large, light and dark. Files: `content-<shot>-<size>-<light|dark>.png`.
-/// Fakes only; the terminal's text is the fixed Claude-like sample, drawn by real SwiftTerm views that never start.
+/// Fakes only; the terminal's text is the fixed Claude-like sample, drawn by real Kite terminal views that never start.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct WorkspaceContentSnapshotTests {
@@ -41,7 +41,7 @@ struct WorkspaceContentSnapshotTests {
         let output = SampleTerminalOutput()
         var options = BranchSnapshotWindow.Options(size: size, appearance: appearance)
         options.sidebarTab = .files
-        if shot == .terminal { // A real SwiftTerm view with no text draws black: the other shots keep blank tabs.
+        if shot == .terminal { // A real Kite terminal view with no text draws black: the other shots keep blank tabs.
             options.sessions = output.sessions(titles: Self.tabTitles)
         }
         let bytes = Int64(EditorSnapshotSample.swiftSource.utf8.count)

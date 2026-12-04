@@ -3,7 +3,7 @@ import AppKit
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief 42 B "easier to read": the real project window
-/// (`TerminalFirstWindow`, terminal sample output in real SwiftTerm views) in a tall 1200 × 1100 window with the
+/// (`TerminalFirstWindow`, terminal sample output in real Kite terminal views) in a tall 1200 × 1100 window with the
 /// terminal at its tallest (no 600 pt cap: the main area at its minimum), and in a 1200 × 720 window with the terminal
 /// zoomed two steps by View > Bigger with the terminal focused while the editor keeps its size; light and dark, Medium
 /// and Extra Large text, English and Vietnamese: `read-<tallest|zoomed>-<size>-<en|vi>-<light|dark>.png`. Kite Sky.

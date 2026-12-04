@@ -37,7 +37,7 @@ struct TerminalAgentTurnJumpHostedTests {
 
     @Test(.tags(.timingBudget), .runsTimingBudget)
     func theKeysMoveTheViewToTheTurnFastAndKeepTheFocus() async throws {
-        let terminal = try HostedEngineTerminal(engine: .kite)
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         let session = try #require(terminal.kiteSession)
         let grid = try #require(terminal.view as? TerminalGridView)

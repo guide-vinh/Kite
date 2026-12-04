@@ -7,7 +7,7 @@ import Testing
 /// Real key events (built from the keyboard layout, `RealKeyEvent`) against the keymap's keys:
 /// - every shifted shortcut of both presets matches an AppKit menu item set up from it (⌃⇧=, ⇧F6, ⌥⇧↑, ⇧⌘O, ...),
 ///   and the editor's key commands match theirs (⌃⇧Tab);
-/// - with a terminal view (either engine) as first responder of the key window, `NSApp.sendEvent` delivers the hosted
+/// - with a terminal view as first responder of the key window, `NSApp.sendEvent` delivers the hosted
 ///   app's menu keys to the main menu (the action runs) and the shell gets no bytes, while a plain letter reaches the
 ///   shell;
 /// - ⌘⌫ matches exactly one main-menu item, Move to Trash, which is disabled without tree focus.
@@ -101,19 +101,19 @@ struct KeymapKeyDispatchTests {
 
     /// The real application dispatch (`NSApp.sendEvent`) of Kite classic's menu keys (x1a2: the hosted app is switched
     /// to it and back, as JetBrains' ⌃⇧= / ⌃⇧- zoom keys are taken off the items while a terminal has focus,
-    /// FR-TERM-34), with each engine's real
-    /// terminal view (SwiftTerm's, Kite's `TerminalGridView`) as its window's first responder: each key runs its menu
+    /// FR-TERM-34), with the real
+    /// terminal view (`TerminalGridView`) as its window's first responder: each key runs its menu
     /// item (its target swapped for a recorder), and the shell gets no bytes. Limitation (round A1 report): the test
     /// host is not the active app, so it has no key window and `NSApp.sendEvent` cannot deliver an unconsumed key to
     /// the terminal: the terminal half is the view's own `performKeyEquivalent` declining each key (as in
     /// `TerminalMenuKeyEquivalentTests` / `GridMenuKeyEquivalentTests`), and a plain letter given to its `keyDown`
     /// shows the recorder is live.
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes(engine: TerminalEngineChoice) async throws {
+    @Test
+    func menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes() async throws {
         let original = try await MainMenuProbe.usePreset(.kiteClassic)
         let keymap = try await MainMenuProbe.appKeymap()
         #expect(keymap.preset == .kiteClassic)
-        let terminal = try HostedEngineTerminal(engine: engine)
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         let actions: [ShortcutAction] = [
             .codeFontBigger,
@@ -136,28 +136,28 @@ struct KeymapKeyDispatchTests {
             try NSApp.sendEvent(RealKeyEvent.keyDown(for: shortcut))
             restore()
             let detached = item.menu == nil
-            #expect(recorder.calls == 1, "\(engine) \(action) \(shortcut.displayText()), item detached: \(detached)")
+            #expect(recorder.calls == 1, "\(action) \(shortcut.displayText()), item detached: \(detached)")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
         }
-        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
         let letter = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: terminal.window.windowNumber, context: nil, characters: "a", charactersIgnoringModifiers: "a",
             isARepeat: false, keyCode: 0
         ))
         terminal.view.keyDown(with: letter)
-        #expect(terminal.sentBytes == Array("a".utf8), "\(engine): the view records what reaches it: it is live")
+        #expect(terminal.sentBytes == Array("a".utf8), "the view records what reaches it: it is live")
         try await MainMenuProbe.usePreset(original)
     }
 
-    /// Window > Go to Project 1…9 (⌥⌘1…⌥⌘9, the project rail) from the hosted app's keymap, with each engine's real
+    /// Window > Go to Project 1…9 (⌥⌘1…⌥⌘9, the project rail) from the hosted app's keymap, with the real
     /// terminal view first responder: each real key event has exactly one main-menu item, `NSApp.sendEvent` runs it
     /// (target swapped for a recorder, which also enables it: the test host has no project window), and the view
     /// declines the key with no bytes to the shell.
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func goToProjectKeysReachTheMenuNotTheTerminal(engine: TerminalEngineChoice) async throws {
+    @Test
+    func goToProjectKeysReachTheMenuNotTheTerminal() async throws {
         let keymap = try await MainMenuProbe.appKeymap()
-        let terminal = try HostedEngineTerminal(engine: engine)
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         for action in ShortcutAction.goToProjectActions {
             let shortcut = try #require(keymap.shortcut(for: action), "\(action)")
@@ -166,10 +166,10 @@ struct KeymapKeyDispatchTests {
             let restore = try recorder.swap(into: MainMenuProbe.upToDateItem(for: shortcut))
             try NSApp.sendEvent(RealKeyEvent.keyDown(for: shortcut))
             restore()
-            #expect(recorder.calls == 1, "\(engine) \(action)")
+            #expect(recorder.calls == 1, "\(action)")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
         }
-        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
     }
 }
 

@@ -13,7 +13,7 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct TerminalMaximizeRailTests {
-    private static let others = ["maple-web", "SwiftTerm"].map {
+    private static let others = ["maple-web", "SunTrack"].map {
         URL(filePath: "/projects/\($0)", directoryHint: .isDirectory)
     }
 

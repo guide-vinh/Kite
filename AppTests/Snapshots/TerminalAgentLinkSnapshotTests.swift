@@ -7,11 +7,11 @@ import SwiftUI
 import TerminalUI
 import Testing
 
-/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), step 50 X4b (FR-TERM-55): a real terminal view of each engine, hosted
+/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), step 50 X4b (FR-TERM-55): a real Kite terminal view, hosted
 /// as the panel hosts it, with Claude Code style tool lines on screen and the pointer held with ⌘ over the path in
 /// `Update(src/Parser.swift)`, after the check found the file in the (temp) project: Kite's underline under the path
-/// only. Light and dark: `s50-agentlink-<kite|swiftterm>-<light|dark>.png`. The shell is never started; nothing opens.
-/// The Kite engine's image is its own `draw(_:)` (as in `TerminalTransferSnapshotTests`).
+/// only. Light and dark: `s50-agentlink-kite-<light|dark>.png`. The shell is never started; nothing opens.
+/// The image is the grid's own `draw(_:)` (as in `TerminalTransferSnapshotTests`).
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TerminalAgentLinkSnapshotTests {
@@ -58,7 +58,6 @@ struct TerminalAgentLinkSnapshotTests {
         for appearance in RenderMatrix(suite: Self.self).appearances() {
             let configuration = try Self.configuration(project: project, appearance: appearance.appearance)
             try await renderKite(configuration, appearance: appearance, output: output)
-            try await renderSwiftTerm(configuration, appearance: appearance, output: output)
         }
     }
 
@@ -89,32 +88,6 @@ struct TerminalAgentLinkSnapshotTests {
         let name = "s50-agentlink-kite-\(appearance.name)"
         // The image is the grid view's own drawing, not the window's: the window is audited without contrast.
         SnapshotAudit.run(window, bitmap: nil, snapshot: name)
-        try SnapshotRenderer.write(image, to: output.appending(path: "\(name).png"))
-    }
-
-    private func renderSwiftTerm(
-        _ configuration: TerminalConfiguration, appearance: (name: String, appearance: NSAppearance.Name), output: URL
-    ) async throws {
-        let session = SwiftTermSession(
-            configuration: configuration, logger: Self.logger, locale: Locale(identifier: "en_US")
-        )
-        let view = session.terminalView
-        let window = SnapshotRenderer.window(
-            with: Sample(view: view), appearance: appearance.appearance, size: Self.windowSize
-        )
-        defer { window.close() }
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
-        view.feed(text: Self.screen)
-        let size = try #require(view.cellSize)
-        let point = CGPoint(
-            x: (CGFloat(Self.hoveredColumn) + 0.5) * size.width,
-            y: view.frame.height - (CGFloat(Self.hoveredRow) + 0.5) * size.height
-        )
-        try view.pathHover.mouseMoved(with: Self.event(at: view.convert(point, to: nil), in: window))
-        await view.pathHover.verifier.checkTask?.value
-        #expect(view.pathHover.hovered?.path == "src/Parser.swift", "the hovered path is underlined")
-        let name = "s50-agentlink-swiftterm-\(appearance.name)"
-        let image = try #require(await SnapshotRenderer.capture(window, snapshot: name, terminalViews: [view]))
         try SnapshotRenderer.write(image, to: output.appending(path: "\(name).png"))
     }
 

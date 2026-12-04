@@ -49,7 +49,7 @@ struct ProjectSwitcherMissingFolderTests {
         _ = try selectMissing()
         #expect(viewModel.deleteToBeginningOfLine())
         #expect(fixture.source.removed == [Fixture.gone])
-        #expect(fixture.names == ["maple-web", "SwiftTerm", "Kite", "kite-site"])
+        #expect(fixture.names == ["maple-web", "SunTrack", "Kite", "kite-site"])
         #expect(viewModel.selectedRow?.url == Fixture.site, "the last row went: the selection clamps")
     }
 
