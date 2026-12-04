@@ -10,7 +10,7 @@ import Observation
 ///
 /// The message is not added to the list: it shows when the transcript does. Meanwhile "Sending…" shows, until a newer
 /// prompt than the one shown at the send appears or `Timing.chatComposerSendingTimeout` passes. The text is never
-/// logged or stored; the draft lives only while the tab's Chat is open.
+/// logged or stored; an unsent draft lives while the tab does (`TerminalChatViewModel.keptDrafts`).
 @MainActor
 @Observable
 final class ChatComposerViewModel {
