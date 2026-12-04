@@ -183,6 +183,31 @@ struct WorkspaceSearchTests {
         #expect(workspace.tree.rows.contains { $0.node.url == deep })
     }
 
+    /// AUDIT3 SE-focus: a file opened from Quick Open or Search Everywhere takes the keyboard (the card's focus
+    /// restore had handed it back to the terminal).
+    @Test func quickOpenAndSearchEverywhereGiveTheOpenedEditorTheKeyboard() async throws {
+        let fixture = WorkspaceFixture()
+        await prepare(fixture)
+        let readme = root.appending(path: "README.md", directoryHint: .notDirectory)
+        let notes = root.appending(path: "notes.txt", directoryHint: .notDirectory)
+        fixture.textFiles.setText("# Hi\n", at: readme, fingerprint: FakeTextFileService.fingerprint(1))
+        fixture.textFiles.setText("a\nb\nc\n", at: notes, fingerprint: FakeTextFileService.fingerprint(2))
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+
+        workspace.quickOpen.onOpenFile?(readme)
+        #expect(await Poll.until { workspace.editorTabs.activeEditor?.document?.buffer.isFocusRequested == true })
+        #expect(workspace.editorTabs.activeTab?.url == readme)
+
+        let target = try #require(LineColumnQuery("3"))
+        workspace.searchEverywhere.onOpenFileAtLine?(notes, target)
+        #expect(await Poll.until {
+            workspace.editorTabs.activeTab?.url == notes
+                && workspace.editorTabs.activeEditor?.document?.buffer.isFocusRequested == true
+        })
+    }
+
     @Test func quickOpenEmptyQueryListsTheOpenTabs() async {
         let fixture = WorkspaceFixture()
         let a = root.appending(path: "a.swift", directoryHint: .notDirectory)

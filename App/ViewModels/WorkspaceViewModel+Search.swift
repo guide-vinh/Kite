@@ -134,7 +134,7 @@ extension WorkspaceViewModel {
             self?.editorTabs.recentFiles ?? []
         }
         quickOpen.onOpenFile = { [weak self] url in
-            self?.select(url)
+            self?.openSearchResult(url)
         }
         quickOpen.onRevealFolder = { [weak self] url in
             guard let self else { return }
@@ -143,7 +143,7 @@ extension WorkspaceViewModel {
             }
         }
         searchEverywhere.onOpenFileAtLine = { [weak self] url, target in
-            self?.open(url: url, line: target.line, column: target.column)
+            self?.openSearchResult(url, at: target)
         }
         searchEverywhere.onFindInFiles = { [weak self] query in
             self?.showFindInFiles(query: query)
@@ -156,6 +156,22 @@ extension WorkspaceViewModel {
         }
         findInFiles.onOpen = { [weak self] url, line, column, length in
             self?.open(url: url, line: line, column: column, length: length)
+        }
+    }
+
+    /// A Quick Open or Search Everywhere file row (AUDIT3 SE-focus): opens `url` like a tree click (at `target` when
+    /// the query named a line), then gives the opened file's editor the keyboard. The card's own focus restore runs
+    /// first (synchronously, in `dismiss()`), so without this the view that had the keyboard before the card (often a
+    /// terminal) kept it and ⌘F / typed keys went there. Returns the task (awaited by tests).
+    @discardableResult
+    func openSearchResult(_ url: URL, at target: LineColumnQuery? = nil) -> Task<Void, Never> {
+        let opening = target.map { open(url: url, line: $0.line, column: $0.column) } ?? select(url)
+        return Task { [weak self] in
+            await opening.value
+            guard let self, editorTabs.activeTab?.isShowing(url) == true else {
+                return // A newer selection took the main area: its view keeps the keyboard.
+            }
+            editorTabs.focusActiveEditor()
         }
     }
 
