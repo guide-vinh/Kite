@@ -4,7 +4,8 @@ import SwiftUI
 /// the strip's coordinate space (`TabStripDropZone`) for the drop's slot. A frame is not removed when the chip goes:
 /// the panel swaps its header (empty state / tabs) and the old one's disappearance came after the new one's report;
 /// only the strip's current chips are read (`TabStripDragState.chipFrames(_:in:)`). Off without a handler, and while
-/// `isEnabled` is `false` (a chip showing its rename field keeps its own text drags).
+/// `isEnabled` is `false` (a chip showing its rename field keeps its own text drags). While the pointer is over
+/// the chip the window does not move (`WindowMoveBlocker`), so in the title-bar row a drag reaches `.onDrag`.
 struct TabStripChipDrag: ViewModifier {
     let strip: TabStripDragState.Strip
     let id: UUID
@@ -24,6 +25,8 @@ struct TabStripChipDrag: ViewModifier {
                 } action: { frame in
                     handler.state.setChipFrame(frame, of: id, in: strip)
                 }
+                // The editor band is the window's title-bar row: without this a drag there moves the window.
+                .background(WindowMoveBlocker())
         } else {
             content
         }
