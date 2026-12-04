@@ -22,5 +22,9 @@ extension CheckCatalog {
         p1: typed Unicode echoes back, colours and wide characters print, 3000 lines show the last, clear empties the \
         view, ⌘T adds a tab whose shell answers, a narrower window gives fewer columns.
         """, timeout: .seconds(240)),
+        CheckDefinition(id: "AB.close", title: "Return key in commit field and editor; close a dirty tab", expected: """
+        ab-ret: Return (key code 36) adds a line break in the commit field and in the editor. Closing the window with a \
+        dirty tab and answering Don't Save closes it and the copy keeps answering Accessibility every second for 12 s.
+        """),
     ]
 }

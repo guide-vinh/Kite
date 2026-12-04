@@ -2,6 +2,6 @@
 @MainActor
 enum AuditBasicGroup {
     static func checks() -> [any Check] {
-        [AuditBasicEditorCheck(), AuditBasicDiskCheck(), AuditBasicGitCheck(), AuditBasicTerminalCheck()]
+        [AuditBasicEditorCheck(), AuditBasicDiskCheck(), AuditBasicGitCheck(), AuditBasicTerminalCheck(), AuditBasicCloseCheck()]
     }
 }
