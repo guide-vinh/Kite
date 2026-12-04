@@ -4,7 +4,8 @@ import SwiftUI
 /// row, `SidebarHeaderView`). `List` owns the selection (keyboard, accessibility); each row's look comes from
 /// `RowSelectionStyle`: the glass plate behind it and the matching prominence for its text.
 ///
-/// Right-click opens the file context menu: on a row for that item, on the empty area for the project root. The
+/// Right-click opens the file context menu: on a row for that item, on the empty area for the project root; each
+/// row also offers the menu's enabled items as accessibility actions (VoiceOver's Actions). The
 /// keymap's Rename key (Return or ⇧F6) and second Move to Trash key (⌫, JetBrains) act on the selected row (handled
 /// here, only while the list has focus, `FileTreeKeyAction`); ⌘⌫ is the File menu's Move to Trash, fed by
 /// `\.fileTreeActions`, which is published only while the list has focus.
@@ -77,6 +78,9 @@ struct FileTreeView: View {
                     }
                 }
                 .takesFirstClick() // UX1-12.
+                .accessibilityActions {
+                    accessibilityActions(for: row)
+                }
                 .tag(row.id)
                 .onDrag { FileTreeDragItem.provider(for: row.node.url) } // Step 50 W2: onto a terminal.
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
@@ -113,6 +117,19 @@ struct FileTreeView: View {
         let menu = actions.menu(for: actions.treeTarget(for: urls))
         return FileContextMenuContent(menu: menu) { action in
             actions.perform(action, from: menu)
+        }
+    }
+
+    /// The row's context menu items as accessibility actions (VoiceOver's Actions): the menu belongs to the list
+    /// (`contextMenu(forSelectionType:)`), so a row offers no AXShowMenu of its own.
+    private func accessibilityActions(for row: FileTreeRow) -> some View {
+        let menu = actions.menu(for: .treeItem(row.node))
+        return ForEach(menu.enabledItems) { item in
+            Button {
+                actions.perform(item.action, from: menu)
+            } label: {
+                Text(item.action.title, tableName: "Workspace")
+            }
         }
     }
 

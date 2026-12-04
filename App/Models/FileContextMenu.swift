@@ -52,6 +52,11 @@ struct FileContextMenu: Equatable, Sendable {
         sections.flatMap(\.self)
     }
 
+    /// The enabled items in display order: a tree row's accessibility actions (VoiceOver's Actions).
+    var enabledItems: [FileContextMenuItem] {
+        items.filter(\.isEnabled)
+    }
+
     /// Whether `action` is in the menu and enabled.
     func isEnabled(_ action: FileContextAction) -> Bool {
         items.first { $0.action == action }?.isEnabled ?? false

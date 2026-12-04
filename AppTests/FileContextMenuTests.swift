@@ -83,6 +83,16 @@ struct FileContextMenuTests {
         #expect(menu.relativePath == nil)
     }
 
+    /// A tree row's accessibility actions: the enabled items, in menu order.
+    @Test func enabledItemsKeepMenuOrderAndDropDisabledOnes() {
+        let file = node("a.txt", in: src)
+        #expect(menu(.treeItem(file)).enabledItems.map(\.action) == treeOrder)
+        #expect(menu(.treeItem(file), canOpenTerminal: false).enabledItems.map(\.action)
+            == treeOrder.filter { $0 != .openTerminalHere })
+        #expect(menu(.treeBackground).enabledItems.map(\.action)
+            == [.newFile, .newFolder, .revealInFinder, .openTerminalHere, .copyPath])
+    }
+
     @Test func existingChangeIsReadOnlyWithEverythingEnabled() {
         let url = src.appending(path: "main.swift")
         let menu = menu(.change(url: url, exists: true))
