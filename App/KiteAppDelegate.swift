@@ -51,6 +51,15 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// ⌘` / ⇧⌘` by physical key (`ProjectCycleKeyMonitor`); like `doubleShiftMonitor`, installed from the first window
+    /// on and removed when the app terminates.
+    var projectCycleKeyMonitor: ProjectCycleKeyMonitor? {
+        didSet {
+            oldValue?.remove()
+            projectCycleKeyMonitor?.install()
+        }
+    }
+
     private var menuObservers: [NSObjectProtocol] = []
     /// The `userInfo` key of `NSMenu.didAddItemNotification` holding the new item's index (documented by AppKit).
     private static let menuItemIndexKey = "NSMenuItemIndex"
@@ -106,9 +115,10 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         openItems(items)
     }
 
-    /// Removes the double-⇧ event monitor.
+    /// Removes the double-⇧ and ⌘` event monitors.
     func applicationWillTerminate(_: Notification) {
         doubleShiftMonitor?.remove()
+        projectCycleKeyMonitor?.remove()
     }
 
     /// After every event: puts the aliases back if SwiftUI rebuilt a menu (a no-op while they are in place).

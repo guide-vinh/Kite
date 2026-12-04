@@ -187,6 +187,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     case nextSessionNeedingYou
     /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
     case switchProject
+    /// Window > Next Project / Previous Project (`ProjectRailCommands`, CMDBACKTICK): the project after / before the
+    /// current one in rail order, wrapping around (`ProjectCycleDirection`); disabled with fewer than two projects.
+    case nextProject
+    case previousProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.
     case goToProject1
     case goToProject2

@@ -84,6 +84,8 @@ extension ShortcutAction {
         case .showSessionsBoard: "settings.keymap.action.showSessionsBoard"
         case .nextSessionNeedingYou: "settings.keymap.action.nextSessionNeedingYou"
         case .switchProject: "settings.keymap.action.switchProject"
+        case .nextProject: "settings.keymap.action.nextProject"
+        case .previousProject: "settings.keymap.action.previousProject"
         case .goToProject1: "settings.keymap.action.goToProject1"
         case .goToProject2: "settings.keymap.action.goToProject2"
         case .goToProject3: "settings.keymap.action.goToProject3"

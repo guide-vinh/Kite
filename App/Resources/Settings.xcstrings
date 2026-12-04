@@ -2172,6 +2172,40 @@
         }
       }
     },
+    "settings.keymap.action.nextProject" : {
+      "comment" : "Settings → Keymap: name of the nextProject action (⌘`); also the Window menu item that goes to the next project in rail order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án tiếp theo"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.previousProject" : {
+      "comment" : "Settings → Keymap: name of the previousProject action (⇧⌘`); also the Window menu item that goes to the previous project in rail order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án trước"
+          }
+        }
+      }
+    },
     "settings.keymap.action.toggleLineComment" : {
       "comment" : "Settings → Keymap: name of the toggleLineComment action in the shortcut table.",
       "localizations" : {

@@ -112,6 +112,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.showRunToolWindow", // Step 47: View → Tool Windows → Run.
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
+        "settings.keymap.action.nextProject", "settings.keymap.action.previousProject",
         "settings.keymap.action.toggleMaximizeTerminal",
         // Brief 49 Peer 4: the terminal's prompt and clear keys.
         "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",

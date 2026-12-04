@@ -147,6 +147,22 @@ final class ProjectRailViewModel {
         switchTo(url, from: current)
     }
 
+    /// ⌘` / ⇧⌘` (Window > Next / Previous Project): one project along the rail from `current`, wrapping around;
+    /// `false` (nothing happens) with fewer than two open projects.
+    @discardableResult
+    func goToAdjacentProject(_ direction: ProjectCycleDirection, from current: URL) -> Bool {
+        guard let url = adjacentProjectURL(direction, from: current) else {
+            return false
+        }
+        switchTo(url, from: current)
+        return true
+    }
+
+    /// The project ⌘` / ⇧⌘` goes to from `current`, if any.
+    func adjacentProjectURL(_ direction: ProjectCycleDirection, from current: URL) -> URL? {
+        direction.neighbor(of: current, in: source.openProjectURLs)
+    }
+
     /// The project ⌥⌘`slot` goes to, if any.
     func projectURL(forShortcutIndex slot: Int) -> URL? {
         let urls = source.openProjectURLs

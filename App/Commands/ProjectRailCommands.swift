@@ -1,14 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// Window menu: Go to Project 1…9 (⌥⌘1…⌥⌘9 in both presets, read from the current keymap), in rail order, 9 being
-/// the last project. Each item is titled with its project's name, or "Project N" (disabled) when there is no such
-/// project; all are disabled outside a project window. ⌘` stays the system's window cycling. Above them, Switch
-/// Project… (⌃⌘P) opens the project quick switcher in the key project window, or closes it; above that, Coordinator
-/// (⌃⌥⌘A, step 52) opens the coordinator hub's project and its tab (`CoordinatorLauncher`), also from the Welcome
-/// window; the first time it shows the coordinator's introduction instead (HUBINTRO, `CoordinatorIntroViewModel`), in
-/// the key project window, else the Welcome window (opened for it). Above it, Coordinator Dashboard (⌃⌥⌘D, HUBV2) shows
-/// or hides the dashboard beside the terminal of the hub's window; enabled only there.
+/// Window menu: Go to Project 1…9 (⌥⌘1…⌥⌘9 in both presets, read from the current keymap), in rail order, 9 being the
+/// last project. Each item is titled with its project's name, or "Project N" (disabled) when there is no such project;
+/// all are disabled outside a project window. Right after them, Next / Previous Project (⌘` / ⇧⌘`,
+/// CMDBACKTICK) step along the rail order, wrapping around. Above them, Switch Project… (⌃⌘P) opens the project quick
+/// switcher in the key project window, or closes it; above that, Coordinator (⌃⌥⌘A, step 52) opens the coordinator
+/// hub's project and its tab (`CoordinatorLauncher`), also from the Welcome window; the first time it shows the
+/// coordinator's introduction instead (HUBINTRO, `CoordinatorIntroViewModel`), in the key project window, else the
+/// Welcome window (opened for it). Above it, Coordinator Dashboard (⌃⌥⌘D, HUBV2) shows or hides the dashboard beside
+/// the terminal of the hub's window; enabled only there.
 ///
 /// View menu: "Expand Project Rail" / "Collapse Project Rail" (title follows the state; no keyboard shortcut, spec §4),
 /// disabled outside a project window.
@@ -70,6 +71,8 @@ struct ProjectRailCommands: Commands {
             ForEach(ProjectShortcutSlot.all, id: \.self) { slot in
                 item(slot: slot)
             }
+            cycleItem(.nextProject, direction: .next)
+            cycleItem(.previousProject, direction: .previous)
         }
     }
 
@@ -88,6 +91,21 @@ struct ProjectRailCommands: Commands {
 
     private var expandTitleKey: LocalizedStringKey {
         rail.isExpanded ? "projectRail.command.collapse" : "projectRail.command.expand"
+    }
+
+    /// Next / Previous Project (⌘` / ⇧⌘`): one project along the rail, wrapping around; disabled with fewer than two
+    /// projects or outside a project window. The key also arrives by physical key code (`ProjectCycleKeyMonitor`).
+    private func cycleItem(_ action: ShortcutAction, direction: ProjectCycleDirection) -> some View {
+        let current = workspace?.project.url
+        return Button {
+            if let current {
+                rail.goToAdjacentProject(direction, from: current)
+            }
+        } label: {
+            Text(verbatim: action.title())
+        }
+        .keyboardShortcut(keymap.shortcut(for: action))
+        .disabled(current.flatMap { rail.adjacentProjectURL(direction, from: $0) } == nil)
     }
 
     @ViewBuilder private func item(slot: Int) -> some View {

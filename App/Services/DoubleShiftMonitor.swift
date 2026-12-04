@@ -1,9 +1,9 @@
 import AppKit
 
-/// Double-⇧ (Search Everywhere): the app's one event monitor (ADR 0034). No menu key equivalent can express "Shift
-/// tapped twice" — a key equivalent needs a key, and Shift alone produces only `flagsChanged` events, which menus never
-/// see — so a local monitor for `.flagsChanged` and `.keyDown` feeds every such event to `DoubleShiftDetector` and
-/// calls `onDoubleShift` when it completes a double tap.
+/// Double-⇧ (Search Everywhere): an app-wide event monitor (ADR 0034; ⌘` has the other, `ProjectCycleKeyMonitor`). No
+/// menu key equivalent can express "Shift tapped twice" — a key equivalent needs a key, and Shift alone produces only
+/// `flagsChanged` events, which menus never see — so a local monitor for `.flagsChanged` and `.keyDown` feeds every
+/// such event to `DoubleShiftDetector` and calls `onDoubleShift` when it completes a double tap.
 ///
 /// It only observes: the handler always returns the event unchanged, so every key and modifier still reaches the
 /// focused view (the terminal and the editor get exactly what they got before). A local monitor sees events before

@@ -80,9 +80,12 @@ struct KeymapConflictTests {
     /// The reserved list holds the system keys the brief names.
     @Test func reservedListHoldsTheSystemKeys() {
         let reserved = ShortcutRegistry.reservedSystemShortcuts
-        for key in ["q", "h", "m", "c", "v", "x", "z", "a", "n", ",", "`"] {
+        for key in ["q", "h", "m", "c", "v", "x", "z", "a", "n", ","] {
             #expect(reserved.contains(Shortcut(key: Character(key), modifiers: [.command])), "⌘\(key)")
         }
+        // ⌘` / ⇧⌘` are Next / Previous Project (CMDBACKTICK), no longer the system's window cycling.
+        #expect(!reserved.contains(Shortcut(key: "`", modifiers: [.command])))
+        #expect(!reserved.contains(Shortcut(key: "`", modifiers: [.shift, .command])))
         #expect(reserved.contains(Shortcut(key: "h", modifiers: [.option, .command])))
         #expect(reserved.contains(Shortcut(key: "z", modifiers: [.shift, .command])))
         #expect(reserved.contains(Shortcut(key: "\t", modifiers: [.command])))

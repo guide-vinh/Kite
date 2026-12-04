@@ -58,7 +58,7 @@ final class AppEnvironment {
     let settingsNavigation: SettingsNavigationViewModel
     /// What every window's Search Everywhere shares: the main menu's actions, Settings navigation, recent actions.
     let searchEverywhere: SearchEverywhereContext
-    /// Double-⇧ (the app's one event monitor, ADR 0034); installed by `KiteApp` once a window appears, not here, so
+    /// Double-⇧ (an app-wide event monitor, ADR 0034); installed by `KiteApp` once a window appears, not here, so
     /// building an environment (e.g. in tests) installs nothing.
     let doubleShiftMonitor: DoubleShiftMonitor
     /// The project windows by project and by id, for the project rail (each project window registers itself).
@@ -264,7 +264,8 @@ final class AppEnvironment {
         self.projectSwitcher = projectSwitcher
         #if DEBUG
         liveCheckHook = Self.liveCheckHook(
-            bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, logger: logger
+            bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, rail: rail,
+            logger: logger
         )
         #endif
         coordinator.didCloseProject = { url in
