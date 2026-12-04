@@ -14,6 +14,14 @@ enum LiveCheckHookPolicy {
         bundleID.hasSuffix(copySuffix)
     }
 
+    /// IDLEWIN: the named pasteboard of the copy's editor and terminal Copy and Paste (every launch of the copy, any
+    /// mode), so a live check never touches the person's clipboard; `nil` outside the copy.
+    static func clipboardName(bundleID: String) -> String? {
+        isCopy(bundleID: bundleID) ? bundleID + clipboardSuffix : nil
+    }
+
+    static let clipboardSuffix = ".clipboard"
+
     static func isEnabled(bundleID: String, arguments: [String]) -> Bool {
         isCopy(bundleID: bundleID) && arguments.contains(launchArgument)
     }

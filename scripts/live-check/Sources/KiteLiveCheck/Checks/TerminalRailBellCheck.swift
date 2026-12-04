@@ -15,6 +15,7 @@ struct TerminalRailBellCheck: Check {
         return try await driver.session { verdict in
             try await driver.openKite([inSync, FixtureContents.aheadRepo])
             try await driver.select(inSync)
+            try context.gate.requireActiveCopy("clearing a bell's mark by showing the project")
             try await driver.type(TerminalBellCheck.delayedBell(Timing.terminalBellDelayArgument))
             try await driver.select(FixtureContents.aheadRepo)
             let window = try driver.window()

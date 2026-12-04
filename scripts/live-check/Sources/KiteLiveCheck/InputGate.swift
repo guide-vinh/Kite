@@ -264,6 +264,17 @@ final class InputGate {
         event.post(tap: .cghidEventTap)
     }
 
+    /// IDLEWIN: one tap of a modifier key (flagsChanged down with `flags`, then up with none), posted to the copy.
+    func postModifierTap(keyCode: CGKeyCode, flags: CGEventFlags) throws {
+        for down in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: down)
+            else { throw InputGateError.eventCreationFailed("modifier tap") }
+            event.type = .flagsChanged
+            event.flags = down ? flags : []
+            try post(event)
+        }
+    }
+
     func warpCursor(_ point: CGPoint) {
         CGWarpMouseCursorPosition(point)
     }

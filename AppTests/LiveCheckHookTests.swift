@@ -15,6 +15,13 @@ struct LiveCheckHookTests {
         #expect(!LiveCheckHookPolicy.isEnabled(bundleID: "com.kite.app.agentcheck", arguments: ["x"]))
     }
 
+    /// IDLEWIN: only the copy keeps its own clipboard; Kite itself uses the general pasteboard.
+    @Test func onlyTheCopyHasItsOwnClipboard() {
+        #expect(LiveCheckHookPolicy.clipboardName(bundleID: "com.kite.app.agentcheck")
+            == "com.kite.app.agentcheck" + LiveCheckHookPolicy.clipboardSuffix)
+        #expect(LiveCheckHookPolicy.clipboardName(bundleID: "com.kite.app") == nil)
+    }
+
     @Test func notificationNamesAreScopedToTheBundleID() {
         let names = LiveCheckHookNames(bundleID: "com.kite.app.agentcheck")
         #expect(names.command.rawValue == "com.kite.app.agentcheck.liveCheck.command")

@@ -24,13 +24,18 @@ struct AuditBasicGitCheck: Check {
         var outcome = try await kit.driver.session([Self.repo], restore: {}) { verdict in
             try await changes(kit, &verdict)
         }
-        for (name, setup) in edgeRepos(kit) {
+        for (repo, setup) in edgeRepos(kit) {
+            let name = repo.name
             try await setup()
-            let edge = try await kit.driver.session([name], restore: {}) { _ in
-                try await kit.driver.showChanges(in: name)
+            let edge = try await kit.driver.session([name], restore: {}) { verdict in
+                try await kit.driver.showChanges(in: name, requiringCommitField: repo.isRepository)
                 try await kit.pause(.seconds(2))
-                kit.recordTexts(kit.driver.projectWindow(name), "\(name) opened, Changes shown")
+                let window = kit.driver.projectWindow(name)
+                kit.recordTexts(window, "\(name) opened, Changes shown")
                 await kit.shot("\(name): branch line and Changes panel")
+                let missing = repo.missing(in: kit.texts(in: window))
+                verdict.expect(missing.isEmpty, "\(name) shows \(repo.expected.joined(separator: " / "))"
+                    + (missing.isEmpty ? "" : " (missing: \(missing.joined(separator: ", ")))"))
             }
             context.log("\(name): \(edge.status) \(edge.reason)")
             if edge.isFailure, !outcome.isFailure { outcome = edge }
@@ -110,16 +115,16 @@ struct AuditBasicGitCheck: Check {
     }
 
     @MainActor
-    private func edgeRepos(_ kit: AuditBasicSupport) -> [(String, () async throws -> Void)] {
+    private func edgeRepos(_ kit: AuditBasicSupport) -> [(AuditBasicEdgeRepo, () async throws -> Void)] {
         [
-            ("ab-nocommit", { try await kit.makeRepo("ab-nocommit", files: ["first.txt": "1\n"], commit: false) }),
-            ("ab-detached", {
+            (.noCommit, { try await kit.makeRepo("ab-nocommit", files: ["first.txt": "1\n"], commit: false) }),
+            (.detached, {
                 try await kit.makeRepo("ab-detached", files: ["f.txt": "1\n"])
                 try kit.write("2\n", to: "ab-detached/f.txt")
                 try await kit.git("ab-detached", ["commit", "-q", "-am", "Second"])
                 try await kit.git("ab-detached", ["checkout", "-q", "--detach", "HEAD~1"])
             }),
-            ("ab-merge", {
+            (.merge, {
                 try await kit.makeRepo("ab-merge", files: ["f.txt": "base\n"])
                 try await kit.git("ab-merge", ["checkout", "-q", "-b", "other"])
                 try kit.write("other\n", to: "ab-merge/f.txt")
@@ -129,7 +134,7 @@ struct AuditBasicGitCheck: Check {
                 try await kit.git("ab-merge", ["commit", "-q", "-am", "Mine"])
                 try await kit.git("ab-merge", ["merge", "other"])
             }),
-            ("ab-plain", {
+            (.plain, {
                 kit.remove("ab-plain")
                 try kit.write("plain\n", to: "ab-plain/plain.txt")
             }),

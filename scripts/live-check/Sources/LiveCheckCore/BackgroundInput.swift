@@ -15,6 +15,12 @@ public enum BackgroundInput {
         case text
         case pointer(String)
         case panelServiceKey
+        /// IDLEWIN: a key that must arrive as a real event (a ⌘ menu key, ⇧⇧'s modifier taps), never the hook.
+        case realKey(String)
+        /// IDLEWIN: AXShowMenu on a row pops the context menu over the person's screen.
+        case contextMenu
+        /// IDLEWIN: what the check observes depends on the copy being the active app (a bell's mark, I and M).
+        case activeCopy(String)
     }
 
     /// `nil`: the step runs in background mode; otherwise why it needs the person idle (the copy frontmost).
@@ -28,6 +34,12 @@ public enum BackgroundInput {
             "\(needsIdlePrefix): a \(kind) is a pointer event, which only a frontmost copy receives"
         case .panelServiceKey:
             "\(needsIdlePrefix): keys to the open panel's service process have no background route"
+        case let .realKey(what):
+            "\(needsIdlePrefix): \(what) must arrive as a real key event, which only a frontmost copy receives"
+        case .contextMenu:
+            "\(needsIdlePrefix): a context menu would pop up over the person's screen"
+        case let .activeCopy(what):
+            "\(needsIdlePrefix): \(what) depends on the copy being the active app"
         }
     }
 

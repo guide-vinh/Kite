@@ -24,6 +24,7 @@ struct TerminalBellCheck: Check {
         return try await driver.session { verdict in
             try await driver.openKite([FixtureContents.inSyncRepo])
             let window = try driver.window()
+            try context.gate.requireActiveCopy("a bell's mark in the tab in view")
             try await driver.workspace.run(Self.bellCommand)
             try await Waiter.pause(Timing.settleAfterInput)
             _ = await context.screenshot()

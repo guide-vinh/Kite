@@ -8,6 +8,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .executable(name: "kite-live-check", targets: ["KiteLiveCheck"]),
+        .executable(name: "kite-touch-watch", targets: ["KiteTouchWatch"]),
         .library(name: "LiveCheckCore", targets: ["LiveCheckCore"]),
     ],
     targets: [
@@ -15,6 +16,8 @@ let package = Package(
         .target(name: "LiveCheckCore"),
         // AppKit, ApplicationServices, CoreGraphics, ImageIO only.
         .executableTarget(name: "KiteLiveCheck", dependencies: ["LiveCheckCore"]),
+        // IDLEWIN: reads the HID state and the cursor only (sends nothing); exits when the person touches the Mac.
+        .executableTarget(name: "KiteTouchWatch", dependencies: ["LiveCheckCore"]),
         .testTarget(name: "LiveCheckCoreTests", dependencies: ["LiveCheckCore"]),
     ],
     swiftLanguageModes: [.v6]

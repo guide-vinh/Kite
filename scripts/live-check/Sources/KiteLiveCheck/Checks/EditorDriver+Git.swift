@@ -6,8 +6,9 @@ import LiveCheckCore
 /// The git side of a project window for F and J: the sidebar's Changes chip, the commit message field
 /// ("Commit message", an `NSTextView`), the Amend toggle (value 0/1) and the window's size.
 extension EditorDriver {
-    /// Shows the sidebar's Changes list (its chip is "Changes" or "Changes (n)").
-    func showChanges(in project: String) async throws {
+    /// Shows the sidebar's Changes list (its chip is "Changes" or "Changes (n)"). `requiringCommitField: false` (a
+    /// folder that is not a repository shows a notice, no commit field) only presses the chip.
+    func showChanges(in project: String, requiringCommitField: Bool = true) async throws {
         guard commitField(in: project) == nil else { return }
         var chip: AXElement?
         _ = try await Waiter.until(timeout: EditorTiming.projectContentWait) {
@@ -20,6 +21,7 @@ extension EditorDriver {
             throw EditorCheckError.notFound("sidebar chip \(EditorLabels.changesTab) in \(project); \(outline)")
         }
         try gate.press(chip)
+        guard requiringCommitField else { return }
         guard try await Waiter.until(timeout: EditorTiming.uiWait, { commitField(in: project) != nil }) else {
             throw EditorCheckError.timedOut("the commit message field of \(project)")
         }
