@@ -5,7 +5,7 @@ import Testing
 
 /// The focused terminal's scrollback keys in the App (KX-03), with fake sessions: what the menu items can do (no focus,
 /// the alternate screen, the main screen), re-read after each chunk of output; each move reaches the focused tab's
-/// session only; the help tags. The real views of both engines: `TerminalScrollbackHostedTests`.
+/// session only; the help tags. The real view: `TerminalScrollbackHostedTests`.
 @MainActor
 struct TerminalScrollbackCommandTests {
     private static let project = URL(filePath: "/projects/alpha", directoryHint: .isDirectory)

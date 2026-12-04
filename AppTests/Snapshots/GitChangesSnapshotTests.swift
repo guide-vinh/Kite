@@ -126,12 +126,12 @@ struct GitChangesSnapshotTests {
             options.hoverRow = id(Sample.statusParser, .unstaged)
         case .narrowHoverSubmodule:
             options.sidebarWidth = Layout.sidebarMinWidth
-            options.hoverRow = id("vendor/SwiftTerm", .unstaged)
+            options.hoverRow = id("vendor/SunTrack", .unstaged)
         case .hoverChange, .selectedHover: options.hoverRow = id(Sample.statusParser, .unstaged)
         case .hoverStaged: options.hoverRow = id("App/New.swift", .staged)
         case .hoverUntracked: options.hoverRow = id(Sample.notes, .untracked)
         case .hoverConflicted: options.hoverRow = id(Sample.package, .conflicted)
-        case .hoverSubmodule: options.hoverRow = id("vendor/SwiftTerm", .unstaged)
+        case .hoverSubmodule: options.hoverRow = id("vendor/SunTrack", .unstaged)
         case .pressed:
             options.hoverRow = id(Sample.statusParser, .unstaged)
             options.pressedAction = .stage

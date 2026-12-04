@@ -22,7 +22,7 @@ struct GitChangeRowLayoutTests {
     private typealias Sample = GitChangesSample
     private typealias Placement = GitChangeRowFitProbe.Placement
 
-    private nonisolated static let submodule = "vendor/SwiftTerm"
+    private nonisolated static let submodule = "vendor/SunTrack"
     private nonisolated static let cases: [Case] = [UITextSize.medium, .extraLarge].flatMap { size in
         [Layout.sidebarDefaultWidth, Layout.sidebarMinWidth].flatMap { width in
             [nil, Sample.statusParser, submodule].map { Case(size: size, sidebar: width, hover: $0) }
@@ -86,7 +86,7 @@ struct GitChangeRowLayoutTests {
         let extraLarge = Case(size: .extraLarge, sidebar: Layout.sidebarDefaultWidth, hover: nil)
         let wide = try await measure(extraLarge)
         let module = try #require(wide.placements[id(Self.submodule)])
-        #expect(module.fit.name == module.widths.name, "SwiftTerm whole: \(module)")
+        #expect(module.fit.name == module.widths.name, "SunTrack whole: \(module)")
 
         let hovered = Case(size: .medium, sidebar: Layout.sidebarDefaultWidth, hover: Sample.statusParser)
         let parser = try #require(try await measure(hovered).placements[id(Sample.statusParser)])

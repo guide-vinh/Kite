@@ -21,7 +21,7 @@ struct AgentKeyHost {
             let window = plainWindow(hosting: terminal.view)
             if place == .findBarOpen {
                 terminal.openFindBarKeepingTerminalFocus(in: window)
-                #expect(terminal.showsFindBar, "\(terminal.engine): the find bar is open")
+                #expect(terminal.showsFindBar, "the find bar is open")
             }
             return AgentKeyHost(window: window, project: nil)
         case .tab, .maximized:

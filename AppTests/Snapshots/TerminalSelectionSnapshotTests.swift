@@ -4,17 +4,17 @@ import AppKit
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief SEL1: the real project window (`TerminalFirstWindow`, real
-/// SwiftTerm views) showing a Claude-Code-like session with a live spinner region at the bottom. A real mouse drag
+/// Kite terminal views) showing a Claude-Code-like session with a live spinner region at the bottom. A real mouse drag
 /// selects two transcript lines, then the program redraws its live region three times (a spinner tick each, line feeds
-/// between its rows, through the view's output path); the selection is still shown. Medium and Extra Large text,
+/// between its rows, fed to the engine); the selection is still shown. Medium and Extra Large text,
 /// English and Vietnamese, light and dark: `sel-kept-<size>-<en|vi>-<light|dark>.png`. Kite Sky.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TerminalSelectionSnapshotTests {
     private static let spinner = ["⠋", "⠙", "⠹", "⠸"]
     /// Transcript rows the drag covers (0-based screen rows of `ClaudeCodeSampleOutput.sessionText`).
-    private static let dragRows = (first: 6.5, last: 7.5)
-    private static let dragEndColumn = 30.0
+    private static let dragRows = (first: 6, last: 7)
+    private static let dragEndColumn = 30
     private static let redrawTicks = 1 ... 3
 
     private static func liveRegion(tick: Int) -> [String] {
@@ -57,21 +57,18 @@ struct TerminalSelectionSnapshotTests {
 
     /// Drags over the transcript rows of the first visible terminal, then feeds the redraws as program output.
     private static func selectThenRedraw(_ views: [NSView]) async throws {
-        let view = try #require(views.compactMap { $0 as? KiteTerminalView }.first { $0.window != nil })
+        let view = try #require(views.compactMap { $0 as? TerminalGridView }.first { $0.window != nil })
         try drag(in: view)
-        let selected = try #require(view.getSelection())
-        #expect(!selected.isEmpty)
+        let selected = try #require(view.selection)
         for tick in redrawTicks {
-            view.dataReceived(slice: Array(redraw(tick: tick).utf8)[...])
+            view.engine.feed(Array(redraw(tick: tick).utf8))
         }
-        // The check the view queues 30 ms after output, run now: a busy test run can delay the queued one by seconds.
-        view.keepSelectionAfterOutput()
-        #expect(view.selectionActive)
-        #expect(view.getSelection() == selected)
+        view.renderNextFrame()
+        #expect(view.selection == selected)
     }
 
-    private static func drag(in view: KiteTerminalView) throws {
-        let start = try event(.leftMouseDown, column: 0.5, row: dragRows.first, in: view)
+    private static func drag(in view: TerminalGridView) throws {
+        let start = try event(.leftMouseDown, column: 0, row: dragRows.first, in: view)
         let end = try event(.leftMouseDragged, column: dragEndColumn, row: dragRows.last, in: view)
         let up = try event(.leftMouseUp, column: dragEndColumn, row: dragRows.last, in: view)
         view.mouseDown(with: start)
@@ -80,17 +77,12 @@ struct TerminalSelectionSnapshotTests {
     }
 
     private static func event(
-        _ type: NSEvent.EventType, column: Double, row: Double, in view: KiteTerminalView
+        _ type: NSEvent.EventType, column: Int, row: Int, in view: TerminalGridView
     ) throws -> NSEvent {
-        let terminal = view.getTerminal()
-        let size = view.getOptimalFrameSize()
-        let point = NSPoint(
-            x: column * size.width / CGFloat(terminal.cols),
-            y: view.frame.height - row * size.height / CGFloat(terminal.rows)
-        )
+        let cell = view.renderer.cellRect(row: row, column: column, span: 1)
         let window = try #require(view.window)
         return try #require(NSEvent.mouseEvent(
-            with: type, location: view.convert(point, to: nil), modifierFlags: [],
+            with: type, location: view.convert(CGPoint(x: cell.midX, y: cell.midY), to: nil), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
             eventNumber: 0, clickCount: 1, pressure: 1
         ))

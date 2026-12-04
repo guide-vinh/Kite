@@ -1,28 +1,21 @@
 import AppKit
 import CoreKit
 @testable import Kite
-import SwiftTerm
 import SwiftUI
 @testable import TerminalKit
 import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`) for brief 50 W3, the cursor:
-/// - `cursor-<engine>-<shape>-<light|dark>.png`: a prompt with the cursor after it, per engine (SwiftTerm, Kite) and
-///   shape, focused in a key-looking window, blink off (steady: the Kite engine's blink phase would otherwise depend on
-///   timing); `-hollow` is the block with another first responder (L3);
+/// - `cursor-kite-<shape>-<light|dark>.png`: a prompt with the cursor after it, per shape, focused in a key-looking
+///   window, blink off (steady: the blink phase would otherwise depend on timing); `-hollow` is the block with another first responder (L3);
 /// - `cursor-settings-terminal-<size>-<language>-<light|dark>.png`: the whole Settings → Terminal pane at Small and
 ///   Extra Large, English and Vietnamese; `cursor-settings-terminal-underline-…` with Underline chosen (the preview's
 ///   cursor follows).
-/// Kite Sky. Fakes only; terminals are real views that never start (no shell). SwiftTerm is captured with its caret
-/// (`TerminalViewCapture`), Kite's view through its own `draw(_:)` (`TerminalGridCapture`).
+/// Kite Sky. Fakes only; terminals are real views that never start (no shell), captured through the grid's own
+/// `draw(_:)` (`TerminalGridCapture`).
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TerminalCursorSnapshotTests {
-    enum Engine: String, CaseIterable, Sendable {
-        case swiftTerm = "swiftterm"
-        case kite
-    }
-
     private enum Look: String, CaseIterable {
         case block, bar, underline, hollow
 
@@ -41,13 +34,13 @@ struct TerminalCursorSnapshotTests {
     private static let paneSizes: [UITextSize] = [.small, .extraLarge]
     nonisolated static let languages = ["en", "vi"]
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Engine.allCases)
-    func shapes(engine: Engine) async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    func shapes() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             for look in Look.allCases {
-                let image = try await capture(engine: engine, look: look, appearance: appearance)
-                let name = "cursor-\(engine.rawValue)-\(look.rawValue)-\(appearanceName).png"
+                let image = try await capture(look: look, appearance: appearance)
+                let name = "cursor-kite-\(look.rawValue)-\(appearanceName).png"
                 try SnapshotRenderer.write(image, to: directory.appending(path: name))
             }
         }
@@ -97,10 +90,8 @@ struct TerminalCursorSnapshotTests {
         try await SnapshotRenderer.render(window, name: name, appearance: appearance.name, in: directory)
     }
 
-    /// The engine's real view showing `prompt` with `look`'s cursor, captured alone (with SwiftTerm's caret layer).
-    private func capture(
-        engine: Engine, look: Look, appearance: NSAppearance.Name
-    ) async throws -> NSBitmapImageRep {
+    /// The real view showing `prompt` with `look`'s cursor, captured alone.
+    private func capture(look: Look, appearance: NSAppearance.Name) async throws -> NSBitmapImageRep {
         let theme = try KiteTheme.terminalTheme(for: .kiteSky, appearance: #require(NSAppearance(named: appearance)))
         let configuration = TerminalConfiguration(
             workingDirectory: FileManager.default.temporaryDirectory,
@@ -111,11 +102,9 @@ struct TerminalCursorSnapshotTests {
             cursor: look.setting
         )
         let loggers = LoggerFactory(subsystem: "KiteSnapshots")
-        let session: any TerminalSession = switch engine {
-        case .swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers).makeSession(configuration: configuration)
-        case .kite: KiteTerminalSessionProvider(loggerFactory: loggers).makeSession(configuration: configuration)
-        }
-        let view = try #require(session.view as? NSView)
+        let made = KiteTerminalSessionProvider(loggerFactory: loggers).makeSession(configuration: configuration)
+        let session = try #require(made as? KiteTerminalSession)
+        let view = session.gridView
         let window = KeyAppearanceWindow(
             contentRect: Self.terminalSize, styleMask: [.titled], backing: .buffered, defer: false
         )
@@ -130,20 +119,13 @@ struct TerminalCursorSnapshotTests {
         }
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         window.displayIfNeeded()
-        if let kite = session as? KiteTerminalSession {
-            kite.gridView.renderNextFrame()
-            // The grid's own `draw(_:)` (`TerminalGridCapture`); with blink off the cursor is in that content.
-            return try TerminalGridCapture.drawDirectly(kite.gridView)
-        }
-        return try #require(TerminalViewCapture.captureAlone(view))
+        view.renderNextFrame()
+        // The grid's own `draw(_:)` (`TerminalGridCapture`); with blink off the cursor is in that content.
+        return try TerminalGridCapture.drawDirectly(view)
     }
 
-    private func feedPrompt(into session: any TerminalSession) {
-        if let kite = session as? KiteTerminalSession {
-            kite.engine.feed(Array(Self.prompt.utf8))
-            kite.gridView.renderNextFrame()
-        } else {
-            (session.view as? TerminalView)?.feed(text: Self.prompt)
-        }
+    private func feedPrompt(into session: KiteTerminalSession) {
+        session.engine.feed(Array(Self.prompt.utf8))
+        session.gridView.renderNextFrame()
     }
 }

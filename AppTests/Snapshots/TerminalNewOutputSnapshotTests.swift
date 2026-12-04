@@ -13,7 +13,7 @@ import Testing
 /// `kx05-newoutput-<en|vi>-<rest|hover>-kite-<light|dark>.png`. The shell is never started. As in
 /// `TerminalTransferSnapshotTests`, the image is the grid's own `draw(_:)` with the pill drawn over it at its frame
 /// (a window capture cannot read the grid's layer surfaces); the window itself is captured and audited (the pill is
-/// an ordinary view, so its label's contrast is judged from the captured pixels). The SwiftTerm engine has no pill.
+/// an ordinary view, so its label's contrast is judged from the captured pixels).
 @MainActor
 struct TerminalNewOutputSnapshotTests {
     private static let windowSize = NSSize(width: 640, height: 300)

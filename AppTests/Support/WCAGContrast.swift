@@ -94,9 +94,9 @@ enum WCAGContrast {
         String(format: "%.2f", ratio)
     }
 
-    /// SwiftTerm 1.19.0's SGR 2 (dim / faint) color: a fixed 50 % blend of the foreground toward the background
+    /// An SGR 2 (dim / faint) color as the contrast tables assume it: a fixed 50 % blend of the foreground toward the background
     /// (`NSColor.dimmedColor(towards:)`, `MacExtensions.swift:43`).
-    static func swiftTermDim(_ foreground: RGBA, on background: RGBA) -> RGBA {
+    static func halfDim(_ foreground: RGBA, on background: RGBA) -> RGBA {
         RGBA(
             red: (foreground.red + background.red) / 2,
             green: (foreground.green + background.green) / 2,

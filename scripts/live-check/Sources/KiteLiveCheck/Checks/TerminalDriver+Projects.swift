@@ -6,7 +6,7 @@ import LiveCheckCore
 /// files opened from the file tree (L, M, O, P, 42.8).
 extension TerminalDriver {
     /// Focuses the shown terminal: the Kite text area by AXFocused (`V1Workspace.focusTerminal`), else a PID-posted
-    /// click in the terminal panel (SwiftTerm has no AX text area).
+    /// click in the terminal panel (for a terminal without an AX text area).
     func focusAnyTerminal() async throws {
         let window = try window()
         if workspace.terminal(in: window) != nil {

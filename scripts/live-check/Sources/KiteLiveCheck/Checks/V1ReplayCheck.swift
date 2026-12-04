@@ -3,7 +3,7 @@ import LiveCheckCore
 
 /// V1.replay: `make -C <main checkout> replay-claude` (headless, no input to the copy; the catalog's prerequisite
 /// turns it into "needs a person" when `recordings/claude/scrubbed` is absent). Pass per `V1ReplaySummary`: exit 0,
-/// the done line, and every recording with 0 screen/text/attributes/cursor differences against SwiftTerm and
+/// the done line, and every recording with 0 screen/text/attributes/cursor differences against the reference and
 /// self-consistent. The reports (screen text) stay in `recordings/claude/reports/`; only counts go into the result.
 struct V1ReplayCheck: Check {
     let id = "V1.replay"
@@ -26,6 +26,6 @@ struct V1ReplayCheck: Check {
         guard result.succeeded else {
             return .fail("make replay-claude failed | \(detail)")
         }
-        return summary.passes ? .pass(detail) : .fail("a recording does not render like SwiftTerm | \(detail)")
+        return summary.passes ? .pass(detail) : .fail("a recording does not render like the reference | \(detail)")
     }
 }

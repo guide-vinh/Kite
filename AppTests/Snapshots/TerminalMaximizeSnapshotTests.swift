@@ -6,7 +6,7 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief 42 A: the real project window (`TerminalFirstWindow`: the
 /// neutral project "lumen-notes" with the project rail, one editor tab open and two terminal tabs showing sample
-/// output in real SwiftTerm views), normal and with the terminal maximized, light and dark, Medium and Extra Large
+/// output in real Kite terminal views), normal and with the terminal maximized, light and dark, Medium and Extra Large
 /// text, English and Vietnamese, at the window's minimum width and 1600 pt wide:
 /// `max-<normal|maximized>-<min|1600>-<size>-<en|vi>-<light|dark>.png`. The language reaches the views as the other
 /// suites set it (`\.locale`). Kite Sky. Maximized, the rail stays, drawn collapsed (MAX-rail). Step 42 verify

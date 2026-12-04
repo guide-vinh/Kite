@@ -10,7 +10,7 @@ import Testing
 /// - `ai-hero-strip`: one terminal header with three tabs, "+" and the sparkle (window content only, no title bar);
 /// - `ai-hero-started`: the terminal panel after New AI Session opened its tab and the invented stand-in tool `aide`
 ///   printed its banner (window content only). The sparkle on the tab stays unlit: it lights only for `claude`.
-/// Fakes only; the terminal text is fed into real SwiftTerm views that never start (no shell, no tool runs).
+/// Fakes only; the terminal text is fed into real Kite terminal views that never start (no shell, no tool runs).
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct WebsiteSnapshotTests {

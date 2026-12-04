@@ -3,7 +3,7 @@ import Foundation
 /// Decides V1.replay from `make replay-claude` output: the entry test's per-file comparison lines
 /// ("LocalClaude replay: <file>: checkpoints N; screen 0, text 0, attributes 0, cursor 0, modes 0, replies 0;
 /// self-consistent yes") and its final "LocalClaude replay: done, N recording(s)" line. A recording renders correctly
-/// when its screen, text, attributes and cursor differences against SwiftTerm are all 0 at every checkpoint and the
+/// when its screen, text, attributes and cursor differences against the reference are all 0 at every checkpoint and the
 /// replay is self-consistent; mode and reply differences are not rendering and are reported only.
 public struct V1ReplaySummary: Sendable, Equatable {
     public struct File: Sendable, Equatable {

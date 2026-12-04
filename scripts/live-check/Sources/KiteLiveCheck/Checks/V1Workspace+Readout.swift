@@ -2,7 +2,7 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// What the "project shown" test saw when it gave up (LC2: V1.claude, V1.switch8, V1.restore and C, D, G, H, I, M,
+/// What the "project shown" test saw when it gave up (LC2: V1.claude, V1.switch8, V1.restore and C, D, H, I, M,
 /// N, O timed out on it although their screenshots show the project open): every window's role, identifier and
 /// title, which one is focused, whether it holds the rail, and the rail's project tiles with their values. Read-only;
 /// names and states only, never file or terminal contents.

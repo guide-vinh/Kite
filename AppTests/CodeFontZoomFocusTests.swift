@@ -4,7 +4,7 @@ import Foundation
 import Testing
 
 /// View > Bigger / Smaller / Actual Size for the key window's focus, in the hosted app (brief 42 B): the real menu
-/// item of each zoom key, reached by a real key event through `NSApp.sendEvent` with each engine's real terminal view
+/// item of each zoom key, reached by a real key event through `NSApp.sendEvent` with the real terminal view
 /// first responder. The item's target is swapped for one that makes the calls `ViewCommands` makes
 /// (`CodeFontZoomTarget(focusIn:)` of a workspace whose terminal or editor reports focus, on that workspace's settings
 /// model), so the hosted app's own settings are untouched. With the terminal focused only the terminal size changes
@@ -44,15 +44,15 @@ struct CodeFontZoomFocusTests {
 
     /// On Kite classic (x1a2): its zoom keys have ⌘, so they stay on the items while a terminal has focus; JetBrains'
     /// ⌃⇧= / ⌃⇧- do not (FR-TERM-34, `TerminalControlKeyAuditTests`).
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func terminalFocusedZoomsOnlyTheTerminalAndSendsNoBytes(engine: TerminalEngineChoice) async throws {
+    @Test
+    func terminalFocusedZoomsOnlyTheTerminalAndSendsNoBytes() async throws {
         let original = try await MainMenuProbe.usePreset(.kiteClassic)
         let biggerKey = try await MainMenuProbe.appKeymap().shortcut(for: .codeFontBigger)
         #expect(biggerKey?.modifiers.contains(.command) == true)
         let fixture = WorkspaceFixture()
         let workspace = try await makeWorkspace(fixture)
         let appearance = workspace.terminal.appearance
-        let terminal = try HostedEngineTerminal(engine: engine)
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         try workspace.terminal.updateFocus(tabID: #require(workspace.terminal.selectedTabID), isFocused: true)
         let focus: @MainActor () -> CodeFontZoomTarget = { CodeFontZoomTarget(focusIn: workspace) }
@@ -72,7 +72,7 @@ struct CodeFontZoomFocusTests {
             fixture.store.value(for: AppSettings.editorFontSize) == Layout.editorDefaultFontSize,
             "the editor size is stored unchanged, so it does not follow the terminal's at the next launch"
         )
-        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
         workspace.close()
         try await MainMenuProbe.usePreset(original)
     }

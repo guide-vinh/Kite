@@ -33,13 +33,10 @@ extension CheckCatalog {
         In ahead: drag the window to its narrowest, text size Extra Large, start Amend. The first line of the \
         message shows in full, not cut.
         """),
-        CheckDefinition(id: "G", title: "Vietnamese input, SwiftTerm terminal", expected: """
-        Settings > Shell > turn off "Kite terminal" (on by default), open a new tab. With OpenKey Telex type (no Enter): \
-        tieesng → tiếng, Vieejt → Việt, nguwowif → người, dduwowngf → đường, eej then Backspace → empty. Clear the \
-        line, type "git push" very fast 10 times: right every time, never "git puâh".
-        """, manualParts: [CheckCatalog.telexPart]),
         CheckDefinition(id: "H", title: "Vietnamese input, Kite terminal", expected: """
-        Turn on "Kite terminal", open a new tab, and repeat exactly what check G does.
+        Open a new tab. With OpenKey Telex type (no Enter): tieesng → tiếng, Vieejt → Việt, nguwowif → người, \
+        dduwowngf → đường, eej then Backspace → empty. Clear the line, type "git push" very fast 10 times: right every \
+        time, never "git puâh".
         """, manualParts: [CheckCatalog.telexPart]),
         CheckDefinition(id: "I", title: "Terminal bell", expected: """
         Type: printf '\\a' → one soft flash, no sound. In a tab that is not selected: the "Needs you" mark; \
@@ -62,7 +59,7 @@ extension CheckCatalog {
         ]),
     ]
 
-    /// G and H: the part no posted event can produce.
+    /// H: the part no posted event can produce.
     static let telexPart = "Vietnamese with OpenKey Telex and fast \"git push\" with Telex on: OpenKey is a global "
         + "event tap; events posted to the copy's PID bypass it, so a person types on the keyboard"
 }

@@ -14,15 +14,14 @@ public enum HelpText {
           Recreate <agent folder>/fixtures/ (sample repos and files, neutral names).
       kite-live-check guard-selftest
           Read the real frontmost app and show that the focus guard refuses input (the copy is not running).
-      kite-live-check dry-run --app <Kite.app> [--engine kite|swiftterm] [--root <main checkout>]
+      kite-live-check dry-run --app <Kite.app> [--root <main checkout>]
           prepare + updater-off (the copy's domain seeded as before every launch, Sparkle keys read back off) +
-          engine (only with --engine: forced and read back as before every launch) + fixtures + guard-selftest +
-          cleanup. Launches nothing, sends no input.
+          fixtures + guard-selftest + cleanup. Launches nothing, sends no input.
       kite-live-check cleanup [--root <main checkout>]
           Quit the copy by its verified PID (if a PID file exists), delete its preferences, saved state, caches,
           LaunchServices registration and the copy itself.
       kite-live-check run --app <Kite.app> --lock-owner <owner> [--checks A,B,...|terminal] [--evidence <dir>]
-                          [--round <name>] [--appearance light|dark] [--engine kite|swiftterm]
+                          [--round <name>] [--appearance light|dark]
                           [--mode focus-safe|classic|background] [--root <main checkout>]
           The live run. Refuses unless <root>/build/heavy.lock/owner equals <owner>. Launches the copy by path,
           runs the checks with guarded input, writes results.md, results.txt, a log, one PNG per check and the
@@ -30,10 +29,8 @@ public enum HelpText {
           <round> defaults to LC2, --round LC1 writes LC1's folder), and always cleans up.
           Before every launch the copy's own domain gets updates.checksAutomatically, SUEnableAutomaticChecks and
           SUAutomaticallyUpdate off (Sparkle prefers preferences over Info.plist; never com.kite.app).
-          --checks terminal selects the terminal rows (C D G H I L M N O L2.term.pill L2.term.keys; mixable
-          with ids). --engine writes terminal.engine ("kite" or "swiftTerm", JSON) into the copy's domain before
-          every launch and relaunch and reads it back (a mismatch refuses the launch); checks that set the engine
-          themselves (G, H, 43.1, and every Kite-engine session) use it and put it back to it; results.md names it.
+          --checks terminal selects the terminal rows (C D H I L M N O L2.term.pill L2.term.keys; mixable
+          with ids).
           caffeinate -dimsu -w <harness pid> runs for the whole run and is stopped in cleanup.
           --mode focus-safe (the default, brief LC4): nothing is ever activated. The copy is launched and relaunched
           without activating it; read-only checks (V1.updater) run in the background; a check that needs input

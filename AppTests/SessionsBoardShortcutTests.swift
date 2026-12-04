@@ -56,15 +56,15 @@ struct SessionsBoardShortcutTests {
         #expect(next.title == SessionsBoardText.noneNeedsYou())
     }
 
-    /// With each engine's real terminal view focused, both keys are declined by the view (the main menu gets them)
+    /// With the real terminal view focused, both keys are declined by the view (the main menu gets them)
     /// and no byte reaches the shell.
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func aFocusedTerminalDeclinesBothKeys(engine: TerminalEngineChoice) throws {
-        let terminal = try HostedEngineTerminal(engine: engine)
+    @Test
+    func aFocusedTerminalDeclinesBothKeys() throws {
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         for key in [Self.board, Self.next] {
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: key)))
         }
-        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
     }
 }

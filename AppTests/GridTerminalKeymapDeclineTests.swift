@@ -36,7 +36,7 @@ struct GridTerminalKeymapDeclineTests {
     func gridViewDeclinesEveryPresetKeyAndSendsNothing(
         mode: HostedEngineTerminal.KeyboardMode, optionAsMeta: KiteOptionAsMeta
     ) throws {
-        let terminal = try HostedEngineTerminal(engine: .kite, optionAsMeta: optionAsMeta, mode: mode)
+        let terminal = try HostedEngineTerminal(optionAsMeta: optionAsMeta, mode: mode)
         defer { terminal.window.close() }
         #expect(terminal.window.firstResponder === terminal.view)
         for shortcut in Self.shortcuts {

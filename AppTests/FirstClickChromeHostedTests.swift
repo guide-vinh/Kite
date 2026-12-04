@@ -8,15 +8,15 @@ import Testing
 /// rail's tiles, the file tree rows and the Changes rows (the view the window hits there accepts the first mouse, and
 /// one click through `NSApp.sendEvent` selects), and never on the terminal or the editor text. The test app is never
 /// active, so every click here is the activating one (`FirstClickProbe`). The selected tab's terminal is a real
-/// (unstarted) terminal view of each engine (TE-MIG-03).
+/// (unstarted) terminal view.
 @MainActor
 @Suite(.serialized)
 struct FirstClickChromeHostedTests {
     private let scale = EnvironmentValues().uiScale
 
-    /// A real (unstarted) terminal view of `engine`; `output` keeps its session alive.
-    private func realTerminal(_ engine: TerminalEngineChoice) throws -> (view: NSView, output: SampleTerminalOutput) {
-        let output = SampleTerminalOutput(engine: engine)
+    /// A real (unstarted) terminal view; `output` keeps its session alive.
+    private func realTerminal() throws -> (view: NSView, output: SampleTerminalOutput) {
+        let output = SampleTerminalOutput()
         let session = try #require(output.sessions(titles: ["zsh"]).first)
         return try (#require(session.view as? NSView), output)
     }
@@ -47,9 +47,9 @@ struct FirstClickChromeHostedTests {
             .sorted { $0.minX < $1.minX }
     }
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func thePillsAndNewTabTakeTheFirstClickAndThePillSelects(engine: TerminalEngineChoice) async throws {
-        let (terminal, output) = try realTerminal(engine)
+    @Test
+    func thePillsAndNewTabTakeTheFirstClickAndThePillSelects() async throws {
+        let (terminal, output) = try realTerminal()
         defer { withExtendedLifetime(output) {} }
         let shot = try await shot(.files, terminal: terminal)
         let pills = try pillFrames(above: terminal, in: shot.window)
@@ -74,21 +74,21 @@ struct FirstClickChromeHostedTests {
         await shot.close()
     }
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func theTerminalDoesNotTakeTheFirstClick(engine: TerminalEngineChoice) async throws {
-        let (terminal, output) = try realTerminal(engine)
+    @Test
+    func theTerminalDoesNotTakeTheFirstClick() async throws {
+        let (terminal, output) = try realTerminal()
         defer { withExtendedLifetime(output) {} }
         let shot = try await shot(.files, terminal: terminal)
         let point = FirstClickProbe.centre(of: terminal)
         let hit = try #require(FirstClickProbe.hit(at: point, in: shot.window))
-        #expect(hit === terminal || hit.isDescendant(of: terminal), "\(engine): the terminal itself is hit: \(hit)")
-        #expect(try !FirstClickProbe.takesFirstClick(at: point, in: shot.window), "\(engine)")
+        #expect(hit === terminal || hit.isDescendant(of: terminal), "the terminal itself is hit: \(hit)")
+        #expect(try !FirstClickProbe.takesFirstClick(at: point, in: shot.window))
         await shot.close()
     }
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func aTreeRowTakesTheFirstClickAndSelects(engine: TerminalEngineChoice) async throws {
-        let (terminal, output) = try realTerminal(engine)
+    @Test
+    func aTreeRowTakesTheFirstClickAndSelects() async throws {
+        let (terminal, output) = try realTerminal()
         defer { withExtendedLifetime(output) {} }
         let shot = try await shot(.files, terminal: terminal)
         let outline = try #require(FirstClickProbe.view(of: NSOutlineView.self, under: shot.window.contentView))
@@ -106,9 +106,9 @@ struct FirstClickChromeHostedTests {
         await shot.close()
     }
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func aChangesRowTakesTheFirstClickAndSelects(engine: TerminalEngineChoice) async throws {
-        let (terminal, output) = try realTerminal(engine)
+    @Test
+    func aChangesRowTakesTheFirstClickAndSelects() async throws {
+        let (terminal, output) = try realTerminal()
         defer { withExtendedLifetime(output) {} }
         let shot = try await shot(.changes, terminal: terminal)
         shot.workspace.changes.onOpen = nil // The fake project has no such files to show.
@@ -122,9 +122,9 @@ struct FirstClickChromeHostedTests {
         await shot.close()
     }
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func aRailTileTakesTheFirstClick(engine: TerminalEngineChoice) async throws {
-        let (terminal, output) = try realTerminal(engine)
+    @Test
+    func aRailTileTakesTheFirstClick() async throws {
+        let (terminal, output) = try realTerminal()
         defer { withExtendedLifetime(output) {} }
         let shot = try await shot(.files, terminal: terminal)
         let content = try #require(shot.window.contentView)

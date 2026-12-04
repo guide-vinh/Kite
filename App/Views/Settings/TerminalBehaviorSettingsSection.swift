@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
+/// Settings > Shell, Behaviour group: the Shift-Return new line switch (with a hint naming Claude
 /// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch, the single-click
 /// image paths switch (IMAGECLICK) and the secure
 /// input at password prompts switch (FR-TERM-88). (The ⌘V image switch and the background notification rows are in

@@ -126,19 +126,6 @@ struct T43Driver {
         await deletePref(T43Labels.openTabsKey)
     }
 
-    /// Switches Settings > Shell > "Kite terminal" to `on` (new tabs use that engine); returns its state
-    /// before.
-    @discardableResult
-    func setKiteEngine(_ on: Bool) async throws -> Bool {
-        let window = try await terminal.openSettings()
-        let query = AXQuery(role: kAXCheckBoxRole, label: TerminalLabels.kiteEngineSwitch)
-        _ = try await terminal.showTab(TerminalLabels.shellTab, in: window, ready: query)
-        let before = terminal.switchIsOn(TerminalLabels.kiteEngineSwitch, in: window) ?? true
-        try await terminal.setSwitch(TerminalLabels.kiteEngineSwitch, on: on, in: window)
-        try await terminal.closeSettings()
-        return before
-    }
-
     /// Sets Settings > General > "Restore terminal tabs"; returns its state before.
     @discardableResult
     func setRestoreTabs(_ on: Bool) async throws -> Bool {

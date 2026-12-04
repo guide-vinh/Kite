@@ -8,7 +8,7 @@ import Testing
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`), brief 49 Peer 5 (FR-TERM-25), English and Vietnamese, light and dark:
 /// - `p5-restored-tab-medium-<en|vi>-<light|dark>.png`: the terminal-first project window with a restored tab: the
 ///   saved output, the dim "Restored <date, time>" line, and the new prompt below it. The bytes are the ones the
-///   sessions feed (`TerminalRestoredScrollback`), written into real (never started) SwiftTerm views;
+///   sessions feed (`TerminalRestoredScrollback`), written into real (never started) Kite terminal views;
 /// - `p5-output-settings-<small|extraLarge>-<en|vi>-<light|dark>.png`: Settings → General's whole pane with Restore
 ///   terminal output under Restore terminal tabs; `p5-output-settings-off-…`: the same with Restore terminal tabs off
 ///   (the output row disabled).

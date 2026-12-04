@@ -1312,7 +1312,7 @@
       }
     },
     "terminal.menu.needsKiteEngine" : {
-      "comment" : "Help tag of the Previous / Next Agent Turn menu items while the focused terminal runs on the SwiftTerm engine, which keeps no agent-turn marks (G7).",
+      "comment" : "Help tag of the Previous / Next Agent Turn menu items while the focused terminal session keeps no agent-turn marks (G7).",
       "localizations" : {
         "en" : {
           "stringUnit" : {

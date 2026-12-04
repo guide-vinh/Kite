@@ -17,7 +17,7 @@ struct ProjectRailCentringTests {
     private static let baseHeight: CGFloat = 760
     /// The most two margins may differ.
     private static let tolerance: CGFloat = 1
-    /// The fixture's tiles without badges (SwiftTerm, api-gateway): their ink is the avatar alone.
+    /// The fixture's tiles without badges (SunTrack, api-gateway): their ink is the avatar alone.
     private static let plainTiles = [2, 4]
 
     @Test(arguments: UITextSize.allCases)

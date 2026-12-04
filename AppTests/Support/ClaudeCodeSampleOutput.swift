@@ -1,7 +1,7 @@
 import Foundation
 
 /// Snapshot-only sample: a Claude-Code-like session as ANSI text (the Kite Sky renders' terminal), plus one row of the
-/// 16 ANSI colours and a dim line. Fed into real SwiftTerm views by `SampleTerminalOutput.feedSample(_:)`.
+/// 16 ANSI colours and a dim line. Fed into real Kite terminal views by `SampleTerminalOutput.feedSample(_:)`.
 enum ClaudeCodeSampleOutput {
     private static let esc = "\u{1B}["
     /// Width of the boxed welcome banner (inner columns).

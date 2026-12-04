@@ -14,7 +14,7 @@ struct L2StubDriver {
         AgentStubLayout(paths: context.paths)
     }
 
-    /// Types the export and start line into the shown tab (either engine) and waits for the stub's process.
+    /// Types the export and start line into the shown tab and waits for the stub's process.
     func start(_ kind: AgentStubKind, name: String) async throws {
         guard FileManager.default.isExecutableFile(atPath: layout.script(kind).path) else {
             throw V1CheckError.notFound("the \(kind.program) stub at \(layout.script(kind).path) (fixtures not built?)")

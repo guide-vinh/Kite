@@ -2,7 +2,7 @@ import AppKit
 @testable import Kite
 import Testing
 
-/// UX2-01: the terminal's width, measured as the real terminal grid's columns, on each engine (TE-MIG-03;
+/// UX2-01: the terminal's width, measured as the real terminal grid's columns (
 /// `TerminalFirstWindow`: the project rail, the sidebar at its default width, the default terminal font). Before the
 /// fix the minimum window gave 37 columns at Medium (68 with the sidebar hidden) and 50 at Extra Large (94).
 @MainActor
@@ -15,13 +15,13 @@ struct TerminalMinimumWindowColumnsTests {
     /// The columns at the minimum window: with the sidebar shown it gives way to its minimum (50 at Medium, 70 at
     /// Extra Large; 53 and 71 before the collapsed rail took the traffic lights' width, RAILCENTER); hidden, the
     /// terminal has nearly the whole window (79, 108).
-    @Test(arguments: TerminalEngineChoice.allCases, cases)
+    @Test(arguments: cases)
     func theTerminalKeepsItsColumnsAtTheMinimumWindow(
-        engine: TerminalEngineChoice, layout: (UITextSize, Bool, Int)
+        layout: (UITextSize, Bool, Int)
     ) async throws {
         let (size, sidebar, columns) = layout
         let opened = await TerminalFirstWindow.open(
-            size: size, language: "en", appearance: .darkAqua, width: .minimum, engine: engine
+            size: size, language: "en", appearance: .darkAqua, width: .minimum
         )
         defer { opened.close() }
         if !sidebar {
@@ -29,29 +29,29 @@ struct TerminalMinimumWindowColumnsTests {
         }
         let measured = try await opened.settledTerminalColumns()
         #expect(!measured.isEmpty)
-        #expect(measured.allSatisfy { $0 >= columns }, "\(engine) \(size) sidebar \(sidebar): \(measured)")
+        #expect(measured.allSatisfy { $0 >= columns }, "\(size) sidebar \(sidebar): \(measured)")
     }
 
     /// From a window as wide as the rail, the default sidebar and `Layout.mainAreaTerminalWidth`, the terminal has 80
     /// columns at Medium; and in a narrower one the sidebar gives way to its minimum before the terminal drops below.
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func theTerminalWidthHoldsEightyColumnsAndTheSidebarGivesWay(engine: TerminalEngineChoice) async throws {
+    @Test
+    func theTerminalWidthHoldsEightyColumnsAndTheSidebarGivesWay() async throws {
         let rail = Layout.projectRailCollapsedWidth(at: .medium)
         let wide = rail + CGFloat(Layout.sidebarDefaultWidth + Layout.mainAreaTerminalWidth)
         let opened = await TerminalFirstWindow.open(
-            size: .medium, language: "en", appearance: .darkAqua, width: .fixed(wide), engine: engine
+            size: .medium, language: "en", appearance: .darkAqua, width: .fixed(wide)
         )
         let measured = try await opened.settledTerminalColumns()
         opened.close()
         #expect(!measured.isEmpty)
-        #expect(measured.allSatisfy { $0 >= 80 }, "\(engine): \(measured)")
+        #expect(measured.allSatisfy { $0 >= 80 }, "\(measured)")
         let narrower = wide - CGFloat(Layout.sidebarDefaultWidth - Layout.sidebarMinWidth)
         let squeezed = await TerminalFirstWindow.open(
-            size: .medium, language: "en", appearance: .darkAqua, width: .fixed(narrower), engine: engine
+            size: .medium, language: "en", appearance: .darkAqua, width: .fixed(narrower)
         )
         let kept = try await squeezed.settledTerminalColumns()
         squeezed.close()
         #expect(!kept.isEmpty)
-        #expect(kept.allSatisfy { $0 >= 80 }, "\(engine): the sidebar gave way: \(kept)")
+        #expect(kept.allSatisfy { $0 >= 80 }, "the sidebar gave way: \(kept)")
     }
 }

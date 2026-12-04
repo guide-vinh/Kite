@@ -168,7 +168,7 @@ extension TerminalDriver {
     }
 
     /// A PID-posted click in the middle of the terminal panel (below its header), to give the terminal view the
-    /// keyboard focus when it has no Accessibility text area (SwiftTerm). The real cursor does not move.
+    /// keyboard focus when it has no Accessibility text area. The real cursor does not move.
     func clickIntoTerminal(_ window: AXElement) async throws {
         guard let bottom = mainBottomSplit(in: window)?.bottom, let frame = TerminalAX.frame(of: bottom) else {
             throw V1CheckError.notFound("the terminal panel (the lower pane of the main / bottom split)")

@@ -32,7 +32,6 @@ public struct CommandLineParser: Sendable {
             evidence: values["--evidence"],
             round: values["--round"].map(EvidenceRound.validated) ?? EvidenceRound.current,
             appearance: appearance(values["--appearance"]),
-            engine: values["--engine"].map(TerminalEngine.parse),
             mode: values[RunMode.option].map(RunMode.parse) ?? .focusSafe,
             owner: values["--owner"],
             opens: (all["--open"] ?? []).map(FixturePathPolicy.relativePath),

@@ -3,19 +3,13 @@ import Foundation
 import Observation
 import TerminalKit
 
-/// Settings > Terminal, Kite terminal section: the engine switch (`terminal.engine`), the Option-as-Meta choice
-/// (`terminal.optionAsMeta`), the scrollback length (`terminal.scrollbackLines`) and scroll to bottom on input
-/// (`terminal.scrollToBottomOnInput`). Each change is written to the store at once; the terminal provider reads the
-/// store at each new tab, so running tabs keep their settings, except the scrollback length, which open SwiftTerm
-/// tabs follow through `scrollback`.
+/// Settings > Terminal, Kite terminal section: the Option-as-Meta choice (`terminal.optionAsMeta`), the scrollback
+/// length (`terminal.scrollbackLines`) and scroll to bottom on input (`terminal.scrollToBottomOnInput`). Each change is
+/// written to the store at once; the terminal provider reads the store at each new tab, so running tabs keep their
+/// settings, except the scrollback length, which open tabs follow through `scrollback`.
 @MainActor
 @Observable
 final class TerminalEngineSettingsViewModel {
-    /// On: new tabs use Kite's own terminal (the default); off: SwiftTerm.
-    var usesKiteTerminal: Bool {
-        didSet { store.set(usesKiteTerminal ? .kite : .swiftTerm, for: AppSettings.terminalEngine) }
-    }
-
     var optionAsMeta: KiteOptionAsMeta {
         didSet { store.set(optionAsMeta, for: AppSettings.terminalOptionAsMeta) }
     }
@@ -39,23 +33,15 @@ final class TerminalEngineSettingsViewModel {
     }
 
     @ObservationIgnored private let store: any SettingsStore
-    /// The length open SwiftTerm tabs follow (shared with the session provider); `nil` in tests that do not need it.
+    /// The length open tabs follow (shared with the session provider); `nil` in tests that do not need it.
     @ObservationIgnored private let scrollback: TerminalScrollbackLength?
 
     init(store: any SettingsStore, scrollback: TerminalScrollbackLength? = nil) {
         self.store = store
         self.scrollback = scrollback
-        usesKiteTerminal = store.value(for: AppSettings.terminalEngine) == .kite
         optionAsMeta = store.value(for: AppSettings.terminalOptionAsMeta)
         scrollbackLines = Self.clamped(store.value(for: AppSettings.terminalScrollbackLines))
         scrollsToBottomOnInput = store.value(for: AppSettings.terminalScrollToBottomOnInput)
-    }
-
-    /// The Kite-terminal-only rows (Option as Meta, scroll to bottom on input) can be changed only while
-    /// new tabs use the Kite terminal: running tabs keep their settings, so with SwiftTerm the rows would change
-    /// nothing (UX2-35).
-    var areKiteOnlySettingsEnabled: Bool {
-        usesKiteTerminal
     }
 
     /// The choices of the Option-as-Meta picker, in menu order.

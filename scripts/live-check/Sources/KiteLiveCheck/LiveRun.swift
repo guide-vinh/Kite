@@ -91,7 +91,7 @@ struct LiveRun {
         console.line("mode: \(command.mode.rawValue)" + Self.modeNote(command.mode))
         let background = command.mode == .background
         let pid = try await CopyLauncher(
-            paths: paths, tools: tools, console: console, engine: command.engine, liveCheckHook: background
+            paths: paths, tools: tools, console: console, liveCheckHook: background
         ).launch(options)
         let gate = InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode)
         let stealWatch = background ? FocusStealWatch(identity: paths.identity, console: console) : nil
@@ -100,7 +100,7 @@ struct LiveRun {
         defer { stealWatch?.stop() }
         let context = CheckContext(
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
-            appearance: command.appearance, forcedEngine: command.engine
+            appearance: command.appearance
         )
         let regainer = FocusRegainer(gate: gate, console: console)
         let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context, regainer: regainer)
@@ -232,13 +232,6 @@ struct LiveRun {
         }
     }
 
-    /// The results.md header line of the terminal engine.
-    private var engineLine: String {
-        guard let engine = command.engine else { return "terminal engine: not forced (each check sets its own)" }
-        return "terminal engine: \(engine.rawValue) (forced: \(TerminalEngine.key) = \(engine.storedJSON) in "
-            + "\(paths.identity.bundleID) before every launch)"
-    }
-
     private func writeResults(
         _ summary: RunSummary,
         evidence: EvidenceStore,
@@ -247,7 +240,7 @@ struct LiveRun {
     ) {
         let header = [
             "app: \(command.app ?? "-")", "copy: \(paths.identity.bundleID)",
-            "appearance: \(command.appearance.rawValue)", "mode: \(command.mode.rawValue)", engineLine,
+            "appearance: \(command.appearance.rawValue)", "mode: \(command.mode.rawValue)",
             "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
         ]
         do {

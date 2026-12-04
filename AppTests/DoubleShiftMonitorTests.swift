@@ -4,7 +4,7 @@ import Testing
 
 /// The double-⇧ monitor (the app's one event monitor): installed once, removed on teardown, observe-only (every event
 /// is returned unchanged), and — fed real `flagsChanged` events through the installed handler with a real terminal
-/// view (SwiftTerm's, or Kite's `TerminalGridView`) first responder — it opens Search Everywhere (All) in the key
+/// view (`TerminalGridView`) first responder — it opens Search Everywhere (All) in the key
 /// project window and the shell gets no bytes; not while a sheet is attached, a modal runs or the key window is not a
 /// project window.
 @MainActor
@@ -20,10 +20,8 @@ struct DoubleShiftMonitorTests {
         let installer = FakeEventMonitorInstaller()
         let monitor: DoubleShiftMonitor
 
-        init(
-            engine: TerminalEngineChoice = .swiftTerm, keyWindow: NSWindow? = nil, modalWindow: NSWindow? = nil
-        ) throws {
-            terminal = try HostedEngineTerminal(engine: engine)
+        init(keyWindow: NSWindow? = nil, modalWindow: NSWindow? = nil) throws {
+            terminal = try HostedEngineTerminal()
             let window = terminal.window
             workspace.hostsWindow = { $0 == ObjectIdentifier(window) }
             let workspaces = [workspace]
@@ -81,16 +79,16 @@ struct DoubleShiftMonitorTests {
         #expect(!harness.workspace.searchEverywhere.isPresented)
     }
 
-    /// With either engine's terminal view focused (Kite's `TerminalGridView` too): the monitor only observes.
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func doubleShiftWithTerminalFocusOpensAllAndSendsNoBytes(engine: TerminalEngineChoice) throws {
-        let harness = try Harness(engine: engine)
+    /// With the terminal view (`TerminalGridView`) focused: the monitor only observes.
+    @Test
+    func doubleShiftWithTerminalFocusOpensAllAndSendsNoBytes() throws {
+        let harness = try Harness()
         defer { harness.terminal.window.close() }
         #expect(harness.terminal.window.firstResponder === harness.terminal.view)
         try harness.doubleShift()
         #expect(harness.workspace.searchEverywhere.isPresented)
         #expect(harness.workspace.searchEverywhere.tab == .all)
-        #expect(harness.terminal.sentBytes.isEmpty, "\(engine) bytes: \(harness.terminal.sentBytes)")
+        #expect(harness.terminal.sentBytes.isEmpty, "bytes: \(harness.terminal.sentBytes)")
     }
 
     @Test func notWhileASheetIsAttached() async throws {

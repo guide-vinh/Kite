@@ -87,7 +87,7 @@ enum GitChangesSample {
     }
 
     private static var submodule: GitFileChange {
-        Factory.change("vendor/SwiftTerm", worktree: .modified, isSubmodule: true)
+        Factory.change("vendor/SunTrack", worktree: .modified, isSubmodule: true)
     }
 
     private static func status(_ changes: [GitFileChange], operation: GitOperation = .none) -> GitRepositoryStatus {

@@ -13,9 +13,6 @@ public struct ParsedCommand: Sendable, Equatable {
     /// not given.
     public let round: String
     public let appearance: Appearance
-    /// `run`, `dry-run`: the terminal engine forced in the copy's domain before every launch (`--engine`); `nil` =
-    /// not forced (each check sets its own).
-    public let engine: TerminalEngine?
     /// `run`: focus-safe (default) or classic (`--mode`, brief LC4).
     public let mode: RunMode
     /// `explore`, `ax-smoke`: the owner text of its lock.
@@ -38,7 +35,6 @@ public struct ParsedCommand: Sendable, Equatable {
         evidence: String? = nil,
         round: String = EvidenceRound.current,
         appearance: Appearance = .light,
-        engine: TerminalEngine? = nil,
         mode: RunMode = .focusSafe,
         owner: String? = nil,
         opens: [String] = [],
@@ -54,7 +50,6 @@ public struct ParsedCommand: Sendable, Equatable {
         self.evidence = evidence
         self.round = round
         self.appearance = appearance
-        self.engine = engine
         self.mode = mode
         self.owner = owner
         self.opens = opens

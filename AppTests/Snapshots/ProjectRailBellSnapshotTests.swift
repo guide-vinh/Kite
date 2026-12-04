@@ -7,12 +7,12 @@ import Testing
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files
 /// `rail-bell-<collapsed|expanded>-<medium|extraLarge>-<light|dark>`) for brief 42 Peer 4: the rail's bell badge
 /// (top-left accent dot) on a tile with all four badges (the current project), on one with changes and a running
-/// terminal beside it (maple-web), alone (SwiftTerm), next to tiles without it.
+/// terminal beside it (maple-web), alone (SunTrack), next to tiles without it.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct ProjectRailBellSnapshotTests {
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
-    /// The tiles that rang: the current one (Claude, changes), maple-web (changes, terminal), SwiftTerm (clean).
+    /// The tiles that rang: the current one (Claude, changes), maple-web (changes, terminal), SunTrack (clean).
     private static let ringing = [SnapshotProject.root, ProjectRailFixture.others[0], ProjectRailFixture.others[1]]
     /// Tall enough for the six tiles, the header and the footer at Medium without scrolling (grows with the scale).
     private static let baseHeight: CGFloat = 460

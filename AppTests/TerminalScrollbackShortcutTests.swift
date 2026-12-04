@@ -7,7 +7,7 @@ import Testing
 /// The terminal's scrollback keys (KX-03): ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End in both presets, in the `.terminal` context,
 /// without conflicts; their Keymap rows (EN and VI, with the key glyphs); their View menu items next to the prompt
 /// items, disabled while no terminal has focus, and found by Search Everywhere. The keys reaching their items from
-/// each engine's focused view is in `KeymapMenuLiveTests+TerminalBlocks`.
+/// the focused view is in `KeymapMenuLiveTests+TerminalBlocks`.
 @MainActor
 struct TerminalScrollbackShortcutTests {
     private static let keys: [(ShortcutAction, Shortcut)] = [

@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 
 /// G7 (FR-TERM-104) in the App: ⌥⌘↑ / ⌥⌘↓ in both presets, in the `.terminal` context, without conflicts; their
-/// Keymap rows and View menu items; what the items can do (no focus, SwiftTerm, Kite's engine) with their help tags in
+/// Keymap rows and View menu items; what the items can do (no focus, a session without agent-turn marks, Kite's engine) with their help tags in
 /// English and Vietnamese; and that the jump reaches the focused tab's session only.
 @MainActor
 struct TerminalAgentTurnCommandTests {

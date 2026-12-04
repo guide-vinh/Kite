@@ -2,7 +2,7 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// L2.term.pill (FR-TERM-87, KX-05), in-sync on the Kite engine (the only engine with AX text; SwiftTerm has no pill).
+/// L2.term.pill (FR-TERM-87, KX-05), in-sync on the Kite engine (its view is AX text).
 /// (1) At the bottom, 50 numbered lines arrive: no "New output" button. (2) 200 lines, `sleep 8`, 40 more: after the
 /// first burst ⌘PgUp (posted to the PID) moves the view up; when the second burst arrives the pill (AX button
 /// "New output", help "Scroll to the bottom…") shows inside the terminal's bottom half, centred, and the view stays

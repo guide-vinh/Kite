@@ -7,7 +7,7 @@ import Testing
 
 /// Settings > Shell, Behaviour (FR-TERM-28/29/30, step 50 A8): the keys and their defaults (Shift-Return new line on,
 /// copy on select off, ⌘V of images into AI agents on, new tabs in the project folder), the view model writing only
-/// its key, a round trip through a real `UserDefaults` store (next launch), and the input behaviour both engines read
+/// its key, a round trip through a real `UserDefaults` store (next launch), and the input behaviour the terminal reads
 /// from the store.
 @MainActor
 struct TerminalBehaviorSettingsTests {

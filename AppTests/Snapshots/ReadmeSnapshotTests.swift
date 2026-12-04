@@ -83,7 +83,7 @@ struct ReadmeSnapshotTests {
         let files = Sample.viewerFiles.map { project.appending(path: "renders/\($0)") }
         for (name, appearance) in SnapshotRenderer.appearances {
             let session = try Self.session(project: project, appearance: appearance)
-            let view = session.terminalView
+            let view = session.gridView
             let viewer = try await Self.viewer(files: files)
             let paneWidth = TerminalImageViewerPane<EmptyView>.width(
                 in: Self.viewerWindowSize.width, minimum: UITextSize.medium.scale.length(
@@ -110,7 +110,8 @@ struct ReadmeSnapshotTests {
             .background(Color(nsColor: .textBackgroundColor))
             let window = SnapshotRenderer.window(with: content, appearance: appearance, size: Self.viewerWindowSize)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            view.feed(text: Sample.viewerText)
+            session.engine.feed(Array(Sample.viewerText.utf8))
+            view.renderNextFrame()
             try await SnapshotRenderer.render(
                 window, name: "readme-viewer", appearance: name, in: directory, terminalViews: [view]
             )
@@ -190,7 +191,7 @@ struct ReadmeSnapshotTests {
 
     // MARK: Image viewer
 
-    private static func session(project: URL, appearance: NSAppearance.Name) throws -> SwiftTermSession {
+    private static func session(project: URL, appearance: NSAppearance.Name) throws -> KiteTerminalSession {
         let theme = try KiteTheme.terminalTheme(for: .kiteSky, appearance: #require(NSAppearance(named: appearance)))
         let configuration = TerminalConfiguration(
             workingDirectory: project,
@@ -200,7 +201,9 @@ struct ReadmeSnapshotTests {
             ),
             fontName: "Menlo", fontSize: 13, theme: theme, projectRoot: project
         )
-        return SwiftTermSession(configuration: configuration, logger: logger, locale: Locale(identifier: "en_US"))
+        return KiteTerminalSession(
+            configuration: configuration, options: .default, logger: logger, locale: Locale(identifier: "en_US")
+        )
     }
 
     /// The viewer on the second of the three images, each a drawn note list (`ReadmeMockScreen`).

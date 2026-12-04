@@ -79,7 +79,7 @@ struct FontSizeSnapshotTests {
         )
     }
 
-    /// The editor (a Swift file) and a real SwiftTerm view with sample output, both at `fontSize` (set through
+    /// The editor (a Swift file) and a real Kite terminal view with sample output, both at `fontSize` (set through
     /// the shared settings model, as View > Bigger / Smaller does).
     private func renderCode(_ name: String, fontSize: Double) async throws {
         let directory = try directory()
@@ -108,8 +108,8 @@ struct FontSizeSnapshotTests {
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             output.feedSample(matching: status)
             #expect(workspace.editorTabs.activeEditor?.document != nil)
-            // The real terminal views are drawn on their own: through the window's capture SwiftTerm's glyphs
-            // inherit another view's text matrix and come out upside down (`TerminalViewCapture`).
+            // The real terminal views are drawn on their own (`TerminalViewCapture`): a window capture cannot read
+            // the grid's layer surfaces.
             try await SnapshotRenderer.render(
                 window, name: name, appearance: appearanceName, in: directory,
                 terminalViews: output.realSessions.compactMap { $0.view as? NSView }

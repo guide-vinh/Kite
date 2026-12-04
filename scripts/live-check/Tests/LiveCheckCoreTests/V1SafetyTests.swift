@@ -75,7 +75,6 @@ struct V1SharedHelperTests {
     @Test func v1LabelsMatchTheCatalogKeysTheyName() {
         #expect(V1Labels.newTerminalTabMenu == ["File", "New Terminal Tab"])
         #expect(V1Labels.switchProjectMenu == ["Window", "Switch Project…"])
-        #expect(V1Labels.kiteEngineJSON == "\"kite\"")
     }
 
     @Test func switchPollIsAtMostFiveMilliseconds() {

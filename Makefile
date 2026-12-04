@@ -356,8 +356,7 @@ test-release-build-scripts:
 # `make test`; no launch, no input). `live-check-dry-run APP=<Kite.app>` makes the copy (Sparkle's automatic checks
 # and updates off in its Info.plist and its own preferences domain, read back) and the fixtures, runs the focus guard
 # self-test and cleans up: it launches nothing and sends no input. `live-check APP=<Kite.app> LOCK_OWNER=<owner>
-# [CHECKS=A,B,...|terminal] [APPEARANCE=light|dark] [ENGINE=kite|swiftterm] [ROUND=LC1]` is the live run (ENGINE forces
-# terminal.engine in the copy's domain before every launch, also for the dry-run; CHECKS=terminal = the terminal rows):
+# [CHECKS=A,B,...|terminal] [APPEARANCE=light|dark] [ROUND=LC1]` is the live run (CHECKS=terminal = the terminal rows):
 # it refuses unless build/heavy.lock/owner equals
 # LOCK_OWNER, holds sleep off with caffeinate, launches the copy by path, sends guarded input to it only, pauses while
 # the screen is locked or another app is frontmost (the check then runs again), stops at once on any internet socket
@@ -381,7 +380,7 @@ live-check-dry-run:
 
 live-check:
 	@test -n "$(APP)" -a -n "$(LOCK_OWNER)" \
-		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B|terminal] [APPEARANCE=dark] [ENGINE=kite|swiftterm] [ROUND=LC1] [MODE=classic]"; exit 3; }
+		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B|terminal] [APPEARANCE=dark] [ROUND=LC1] [MODE=classic]"; exit 3; }
 	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
 	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" run --app "$(APP)" --lock-owner "$(LOCK_OWNER)" \

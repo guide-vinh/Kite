@@ -1,65 +1,35 @@
-import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// G (SwiftTerm) and H (Kite terminal): in-sync; Settings > Shell > "Kite terminal" (on by default) switched off (G) or
-/// on (H) by AXPress; "+" opens a new tab, whose engine is checked (H: a Kite terminal text area shows; G: none, the
-/// SwiftTerm view has no AX text). The terminal gets the focus (H: AXFocused; G: a PID-posted click in the panel),
-/// then `cat > fixtures/typed-<id>.txt` is typed, and once the file exists (the shell ran it) "git push" + Return is
-/// typed 10 times as fast as the gate allows, then ⌃D. Pass: the file holds exactly 10 lines "git push".
+/// H (Kite terminal): in-sync; "+" opens a new tab, which must show a Kite terminal text area. The terminal gets the
+/// focus (AXFocused), then `cat > fixtures/typed-<id>.txt` is typed, and once the file exists (the shell ran it)
+/// "git push" + Return is typed 10 times as fast as the gate allows, then ⌃D. Pass: the file holds exactly 10 lines
+/// "git push".
 /// The Vietnamese part is the catalog's manual part: OpenKey Telex is a global event tap, and key events posted to the
 /// copy's PID bypass it, so no Telex composition can be produced, and the fast typing here is not Telex's fast typing
 /// either.
-/// The switch is put back as it was, the projects closed. With `--engine` both G and H use the forced engine (the
-/// switch set to it, and put back to it, not to the state before); the outcome notes it.
+/// The projects are closed afterwards.
 struct TerminalTypingCheck: Check {
     let id: String
-    let usesKiteEngine: Bool
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let driver = TerminalDriver(context: context)
-        let forced = context.forcedEngine
-        let kite = forced?.isKite ?? usesKiteEngine
-        var initial: Bool?
-        return try await driver.session(cleanup: {
-            guard let back = forced?.isKite ?? initial else { return }
-            await driver.logging("putting the engine switch back") { try await setEngine(back, driver) }
-        }, { verdict in
+        return try await driver.session(cleanup: {}, { verdict in
             try await driver.open(FixtureContents.inSyncRepo)
-            initial = try await setEngine(kite, driver)
-            verdict.note("engine switch \(initial == true ? "on" : "off") → \(kite ? "on" : "off")")
-            if let forced {
-                verdict.note("engine forced to \(forced.rawValue) by --engine (not this check's own)")
-            }
             try await driver.newTab()
             let window = try driver.window()
             let hasKiteText = try await Waiter.until(timeout: Timing.terminalUIWait) {
                 driver.workspace.terminal(in: window) != nil
             }
             verdict.require(
-                hasKiteText == kite,
-                "the new tab uses the \(kite ? "Kite" : "SwiftTerm") engine",
+                hasKiteText,
+                "the new tab is a Kite terminal",
                 seen: hasKiteText ? "a Kite terminal text area" : "no Kite text area"
             )
-            if kite {
-                try await driver.workspace.focusTerminal()
-            } else {
-                try await driver.clickIntoTerminal(window)
-            }
+            guard hasKiteText else { return }
+            try await driver.workspace.focusTerminal()
             try await typeLines(driver, &verdict)
         })
-    }
-
-    /// Switches "Kite terminal" to `on` in Settings > Shell; returns its state before.
-    @discardableResult
-    private func setEngine(_ on: Bool, _ driver: TerminalDriver) async throws -> Bool {
-        let window = try await driver.openSettings()
-        let query = AXQuery(role: kAXCheckBoxRole, label: TerminalLabels.kiteEngineSwitch)
-        _ = try await driver.showTab(TerminalLabels.shellTab, in: window, ready: query)
-        let before = driver.switchIsOn(TerminalLabels.kiteEngineSwitch, in: window) ?? true
-        try await driver.setSwitch(TerminalLabels.kiteEngineSwitch, on: on, in: window)
-        try await driver.closeSettings()
-        return before
     }
 
     private func typeLines(_ driver: TerminalDriver, _ verdict: inout TerminalVerdict) async throws {

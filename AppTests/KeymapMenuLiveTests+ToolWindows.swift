@@ -62,15 +62,15 @@ extension KeymapMenuLiveTests {
     }
 
     /// The Terminal tool window key (JetBrains ⌥F12, Kite classic ⌃`) runs View > Tool Windows > Terminal through
-    /// `NSApp.sendEvent` (target swapped for a recorder after `MainMenuProbe.upToDateItem(for:)`) while each engine's
-    /// real terminal view (SwiftTerm's, Kite's `TerminalGridView`) is its window's first responder; the view declines
+    /// `NSApp.sendEvent` (target swapped for a recorder after `MainMenuProbe.upToDateItem(for:)`) while the
+    /// real terminal view (`TerminalGridView`) is its window's first responder; the view declines
     /// the key and the shell gets no bytes.
     /// Limitation (as in `KeymapKeyDispatchTests`): the test host has no key window, so the terminal half is the view's
     /// own `performKeyEquivalent`.
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func terminalToolWindowKeyWithTerminalFocusRunsItsItemInEachPreset(engine: TerminalEngineChoice) async throws {
+    @Test
+    func terminalToolWindowKeyWithTerminalFocusRunsItsItemInEachPreset() async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
-        let terminal = try HostedEngineTerminal(engine: engine)
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         for preset in [KeymapPreset.jetBrains, .kiteClassic] {
             #expect(try await switchTo(preset), "\(preset)")
@@ -85,7 +85,7 @@ extension KeymapMenuLiveTests {
             #expect(recorder.calls == 1, "\(preset): \(shortcut.displayText())")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
         }
-        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
         #expect(try await switchTo(original))
     }
 

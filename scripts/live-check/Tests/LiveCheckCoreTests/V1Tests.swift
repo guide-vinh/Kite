@@ -112,7 +112,7 @@ struct V1ReplaySummaryTests {
             + "replies 0; self-consistent \(consistent)"
     }
 
-    @Test func passesWhenEveryRecordingRendersLikeSwiftTerm() {
+    @Test func passesWhenEveryRecordingRendersLikeTheReference() {
         let output = [
             Self.line("a.termrec", modes: 3), "LocalClaude replay: a.termrec: report in reports/a.txt",
             Self.line("b.termrec"), "LocalClaude replay: done, 2 recording(s), reports in reports/",
