@@ -30,9 +30,12 @@ struct CurrentLineBandsTests {
         #expect(CurrentLineBands.color(at: CGPoint(x: 99, y: 51), window: window, in: image) == nil)
     }
 
-    @Test func theSamplePointSitsInsideTheEditorsRightEdge() {
+    @Test func theSamplePointSitsInsideTheVisibleRightEdge() {
+        let line = CGRect(x: 10, y: 100, width: 50, height: 16)
         let editor = CGRect(x: 0, y: 0, width: 500, height: 400)
-        let point = CurrentLineBands.point(line: CGRect(x: 10, y: 100, width: 50, height: 16), editor: editor, inset: 60)
-        #expect(point == CGPoint(x: 440, y: 108))
+        let wide = CGRect(x: 0, y: 0, width: 900, height: 600)
+        #expect(CurrentLineBands.point(line: line, editor: editor, window: wide, inset: 60) == CGPoint(x: 440, y: 108))
+        let narrow = CGRect(x: 0, y: 0, width: 300, height: 600) // A text area wider than the window.
+        #expect(CurrentLineBands.point(line: line, editor: editor, window: narrow, inset: 60) == CGPoint(x: 240, y: 108))
     }
 }

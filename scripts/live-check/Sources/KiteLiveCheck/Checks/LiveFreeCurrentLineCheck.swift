@@ -47,19 +47,25 @@ struct LiveFreeCurrentLineCheck: Check {
         _ what: String,
         _ verdict: inout EditorVerdict
     ) async throws {
-        guard let url = try await driver.screenshot(what) else {
-            verdict.expect(false, "\(what): no screenshot")
+        // Not `EditorDriver.screenshot`: it drops a capture with any note, and in background mode a covered window
+        // always carries one; only a blank capture is unusable here.
+        try await Waiter.pause(EditorTiming.drawSettle)
+        let shot = await driver.context.screenshot()
+        driver.context.log("screenshot (\(what)): \(shot.url?.path ?? "none") \(shot.note ?? "")")
+        guard let url = shot.url, let image = try? PNGCodec.read(url), !PixelUniformity.isBlankOrUniform(image) else {
+            verdict.expect(false, "\(what): no usable screenshot")
             return
         }
-        let image = try PNGCodec.read(url)
         let editor = try EditorAX.frame(driver.requireEditor(in: project))
         guard let editor, let window = try EditorAX.frame(driver.requireWindow(project)) else {
             throw EditorCheckError.notFound("editor and window frames of \(project)")
         }
+        driver.context.log("\(what): editor \(EditorGeometry.describe(editor)), window \(EditorGeometry.describe(window))")
         var samples: [Int: [UInt8]] = [:]
         for line in Self.sampledLines {
             guard let frame = try driver.lineFrame(line, in: project), frame.height > 0 else { continue }
-            let point = CurrentLineBands.point(line: frame, editor: editor)
+            let point = CurrentLineBands.point(line: frame, editor: editor, window: window)
+            driver.context.log("line \(line + 1): \(EditorGeometry.describe(frame)), sample at \(point)")
             guard frame.maxX < point.x, let color = CurrentLineBands.color(at: point, window: window, in: image)
             else { continue }
             samples[line] = color

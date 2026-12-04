@@ -5,9 +5,15 @@ import Foundation
 /// point right of its text (`point`); the most common colour is the plain background, and a line whose sample
 /// differs from it by more than `Limits.currentLineChannelTolerance` in a channel carries a band.
 public enum CurrentLineBands {
-    /// The sample point of a line, in global points: `inset` left of the editor's right edge, at the line's middle.
-    public static func point(line: CGRect, editor: CGRect, inset: CGFloat = Limits.currentLineSampleInset) -> CGPoint {
-        CGPoint(x: editor.maxX - inset, y: line.midY)
+    /// The sample point of a line, in global points: `inset` left of the visible right edge (the editor's text area
+    /// is as wide as its longest line, so it is cut at the window's edge), at the line's middle.
+    public static func point(
+        line: CGRect,
+        editor: CGRect,
+        window: CGRect,
+        inset: CGFloat = Limits.currentLineSampleInset
+    ) -> CGPoint {
+        CGPoint(x: min(editor.maxX, window.maxX) - inset, y: line.midY)
     }
 
     /// The RGB of the pixel under `point` (global points) in a screenshot of the window at `window`; `nil` outside.
