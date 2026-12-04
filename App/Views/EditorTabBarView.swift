@@ -38,7 +38,7 @@ struct EditorTabBarView: View {
     @Environment(\.locale) private var locale
 
     /// The scroll viewport's coordinate space (the chips' extents for the "»" menu).
-    private static let viewportSpace = "EditorTabBarView.viewport"
+    nonisolated private static let viewportSpace = "EditorTabBarView.viewport"
 
     private var tabs: EditorTabsViewModel {
         viewModel.editorTabs
