@@ -61,10 +61,12 @@ struct EditorTabBarView: View {
             if let chat = viewModel.chat, let terminal = tabs.activeTab?.terminal {
                 // TERMTAB (LIVE018): the active top-strip terminal's own Chat control, as the panel's strip has.
                 ChatToggleControl(chat: chat, tabID: terminal.id)
+                    .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
             if showsInfoButton {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
+                    .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
         }

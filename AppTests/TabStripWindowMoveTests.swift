@@ -4,9 +4,10 @@ import Testing
 
 /// DRAGTABS (PO on 0.1.9: dragging a file tab moved the whole window and never reordered it). The editor tab band is
 /// the window's title-bar row, and the window server ran a drag there as a window move: the region of views that block
-/// a window move left the chips out (see `WindowMoveBlockerView`). Every chip in that row (a file tab, a terminal tab in
-/// the editor area, the maximized terminal panel's pill) now has a `WindowMoveBlockerView` behind it, which holds the
-/// window not movable while the pointer is over the chip; empty strip space has none and still moves the window.
+/// a window move left the chips out (see `WindowMoveBlockerView`). Every chip in that row (a file tab, a terminal tab
+/// in the editor area, the maximized terminal panel's pill) and the Info button now has a `WindowMoveBlockerView`
+/// behind it, which holds the window not movable while the pointer is over it; empty strip space has none and still
+/// moves the window.
 /// Tracking-area events are sent to the blockers directly (synthetic moves do not drive tracking areas).
 @MainActor
 @Suite(.serialized)
@@ -52,13 +53,29 @@ struct TabStripWindowMoveTests {
         await harness.close()
     }
 
+    /// The Info button at the strip's trailing end is covered too (a press there is the button's, not a window move).
+    @Test func theInfoButtonHoldsTheWindowWhileThePointerIsOverIt() async throws {
+        let harness = try await TopRowHarness.make(opensFile: true)
+        let window = try await shown(harness)
+        let blockers = try rowBlockers(in: harness)
+        try #require(blockers.count == 2, "the file chip and the Info button")
+        let info = blockers[1]
+        let editor = try harness.editorFrame()
+        #expect(info.frame.minX > editor.midX, "the trailing one is the Info button")
+        try info.view.mouseEntered(with: event(in: window))
+        #expect(!window.isMovable, "a drag on the Info button would move the window")
+        try info.view.mouseExited(with: event(in: window))
+        #expect(window.isMovable)
+        await harness.close()
+    }
+
     @Test func movingStraightFromOneChipToTheNextKeepsTheHold() async throws {
         let harness = try await TopRowHarness.make(opensFile: true)
         harness.workspace.terminal.newTabInEditorArea()
         #expect(await Poll.until { harness.workspace.editorTabs.tabs.count == 2 })
         let window = try await shown(harness)
         let blockers = try rowBlockers(in: harness)
-        try #require(blockers.count == 2, "the file chip and the terminal chip")
+        try #require(blockers.count >= 2, "the file chip and the terminal chip first")
         let (file, terminal) = (blockers[0].view, blockers[1].view)
         try file.mouseEntered(with: event(in: window))
         try terminal.mouseEntered(with: event(in: window)) // The next chip's enter before the last one's exit.
