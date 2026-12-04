@@ -7,7 +7,8 @@ import AppKit
 /// calls `onWillClose` when that window is about to close
 /// (`NSWindow.willCloseNotification`; a real close, unlike SwiftUI's `onDisappear`, which may also run without one),
 /// mirrors `isDocumentEdited` (the close button's dot), installs the `WindowCloseGuard` that asks before a window
-/// with unsaved changes closes, and brings the window forward for a quit question (`bringWindowForward()`).
+/// with unsaved changes closes, brings the window forward for a quit question (`bringWindowForward()`) and puts it back
+/// where it was after full screen (`FullScreenFrameKeeper`).
 final class ProjectWindowObserverView: NSView {
     /// Called once per close of the hosting window.
     var onWillClose: (() -> Void)?
@@ -61,6 +62,8 @@ final class ProjectWindowObserverView: NSView {
     }
 
     let closeGuard = WindowCloseGuard()
+    /// Puts the window back where it was after full screen (`FullScreenFrameKeeper`).
+    private let fullScreenFrame = FullScreenFrameKeeper()
     private weak var observedWindow: NSWindow?
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -76,6 +79,7 @@ final class ProjectWindowObserverView: NSView {
                 self, name: NSWindow.didChangeOcclusionStateNotification, object: observedWindow
             )
             closeGuard.uninstall()
+            fullScreenFrame.stop()
             self.observedWindow = nil
         }
     }
@@ -89,6 +93,7 @@ final class ProjectWindowObserverView: NSView {
         window.isRestorable = false
         window.isDocumentEdited = isDocumentEdited
         closeGuard.install(on: window)
+        fullScreenFrame.observe(window)
         observedWindow = window
         onWindowAttached?(window)
         NotificationCenter.default.addObserver(
