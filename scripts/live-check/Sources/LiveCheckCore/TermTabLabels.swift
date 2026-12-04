@@ -17,6 +17,11 @@ public enum TermTabLabels {
     public static let editorEmptyTitle = "No file open"
     /// The start of the dim line a restored terminal shows under its saved output (`terminal.restore.separator`).
     public static let restoredMarkerPrefix = "Restored "
+    /// The copy's preference listing the projects whose terminals are tabs (`AppSettings.terminalTabsLayoutProjects`):
+    /// deleted after a check that leaves a project in Tabs mode, so the next check starts in Split mode.
+    public static let layoutModePref = "terminal.tabsLayoutProjects"
+    /// The editor strip's "»" overflow menu (`EditorTabOverflowMenu.accessibilityID`).
+    public static let editorOverflowID = "editor.tabs.overflow"
     /// The in-sync fixture's file, a row of the Files sidebar: shown exactly while the sidebar is (not maximized).
     public static let sidebarFileName = "README.md"
 }

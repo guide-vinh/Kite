@@ -39,7 +39,7 @@ struct TerminalPillMeasure {
     @MainActor
     func naturalWidth(of tab: TerminalTab, mark: TerminalPillMark, showsSecureInput: Bool = false) -> CGFloat {
         naturalWidth(
-            title: tab.displayTitle,
+            title: tab.pillTitle(mark: mark),
             mark: mark,
             showsAttentionMark: TerminalPillAgentMarks.showsAttentionMark(
                 bellMarked: tab.bell.isMarked, state: tab.agentState

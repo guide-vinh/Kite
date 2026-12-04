@@ -64,6 +64,22 @@ struct HubDashboardViewModelTests {
         #expect(!dashboard.isHub(hub))
     }
 
+    /// Audit 0.1.10 D4: ⌃⌥⌘D outside the hub's window shows the panel in the hub and goes to the Coordinator.
+    @Test func theDashboardKeyOutsideTheHubGoesToTheCoordinator() {
+        let dashboard = makeDashboard()
+        let harbor = URL(filePath: "/tmp/kite-tests/code/harbor", directoryHint: .isDirectory)
+        #expect(dashboard.dashboardKey(from: hub) == .toggled)
+        #expect(!dashboard.isShown(in: hub))
+        #expect(dashboard.dashboardKey(from: harbor) == .openCoordinator)
+        #expect(dashboard.isShown(in: hub), "the hub's window shows the panel when it comes forward")
+        #expect(store.value(for: AppSettings.coordinatorDashboardHiddenHubs).isEmpty)
+        #expect(dashboard.dashboardKey(from: harbor) == .openCoordinator, "a shown panel stays shown")
+        #expect(dashboard.isShown(in: hub))
+        store.set("", for: AppSettings.aiCoordinatorFolder)
+        dashboard.refreshHubFolder()
+        #expect(dashboard.dashboardKey(from: harbor) == .openCoordinator, "no hub: the introduction asks for one")
+    }
+
     @Test func visibilityIsRememberedPerHub() {
         let dashboard = makeDashboard()
         let other = URL(filePath: "/tmp/kite-tests/Other Hub", directoryHint: .isDirectory)

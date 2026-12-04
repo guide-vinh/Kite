@@ -14,17 +14,39 @@ enum ProjectCycleDirection: Equatable {
     /// The modifiers that count: Caps Lock, Fn and the numeric-pad flag do not change the meaning.
     private static let relevantModifiers: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
 
-    /// The direction of a key-down with `keyCode` and `modifiers`: ⌘ on the grave key is next, ⇧⌘ previous; anything
-    /// else is `nil`.
-    init?(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) {
+    /// The key character of the grave key in a `Shortcut` (`ShortcutRegistry.nextProject`).
+    static let graveKey: Character = "`"
+
+    /// The direction of a key-down with `keyCode` and `modifiers` under the keymap's Next / Previous Project bindings
+    /// (audit 0.1.10 D5): a binding on the grave key is matched by key code with exactly its modifiers; an unbound
+    /// direction, or one bound to another key (its menu item handles that key), is never matched here.
+    init?(
+        keyCode: UInt16, modifiers: NSEvent.ModifierFlags,
+        next: Shortcut? = ShortcutRegistry.nextProject, previous: Shortcut? = ShortcutRegistry.previousProject
+    ) {
         guard keyCode == Self.graveKeyCode else {
             return nil
         }
-        switch modifiers.intersection(Self.relevantModifiers) {
-        case [.command]: self = .next
-        case [.command, .shift]: self = .previous
-        default: return nil
+        let pressed = modifiers.intersection(Self.relevantModifiers)
+        let matches = { (shortcut: Shortcut?) in
+            shortcut.map { $0.key == Self.graveKey && $0.modifierFlags.intersection(Self.relevantModifiers) == pressed }
+                ?? false
         }
+        if matches(next) {
+            self = .next
+        } else if matches(previous) {
+            self = .previous
+        } else {
+            return nil
+        }
+    }
+
+    /// The direction under `keymap`'s bindings.
+    init?(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, keymap: Keymap) {
+        self.init(
+            keyCode: keyCode, modifiers: modifiers,
+            next: keymap.shortcut(for: .nextProject), previous: keymap.shortcut(for: .previousProject)
+        )
     }
 
     /// The project one step from `current` in `urls` (rail order), wrapping around; `nil` with fewer than two projects

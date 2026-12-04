@@ -17,8 +17,15 @@ struct RepositoryTrustRequest: Identifiable, Sendable, Equatable {
         self.origin = origin
     }
 
-    /// Whether the sheet offers "Run Without Repository Hooks".
+    /// What the sheet lists: the part of `report` this action's git command can run. Trust still covers the whole
+    /// report (its fingerprint).
+    var shownItems: [RepositoryCodeItem] {
+        action.code(in: report)
+    }
+
+    /// Whether the sheet offers "Run Without Repository Hooks": everything this action would run is a hook.
     var offersRunWithoutHooks: Bool {
-        report.hasOnlyHooks
+        let shown = shownItems
+        return !shown.isEmpty && shown.allSatisfy(\.kind.isHook)
     }
 }

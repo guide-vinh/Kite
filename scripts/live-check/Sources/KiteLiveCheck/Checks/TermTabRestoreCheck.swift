@@ -3,7 +3,8 @@ import LiveCheckCore
 
 /// TT.restore (TERMTAB, terminal layout mode): in-sync, two tabs, the panel header's "Show Terminals as Tabs" button
 /// moves both to the editor strip (the panel hidden). Quit and relaunch: both terminal tabs in the editor strip again,
-/// no panel pill, and the editor area shows a terminal (its empty state "No file open" is gone, LIVE018).
+/// no panel pill, and the editor area shows a terminal (its empty state "No file open" is gone, LIVE018). The
+/// cleanup puts the project back in Split mode, so later checks start from it.
 struct TermTabRestoreCheck: Check {
     let id = "TT.restore"
 
@@ -11,6 +12,7 @@ struct TermTabRestoreCheck: Check {
         let driver = TermTabDriver(context: context)
         return try await driver.terminal.session(cleanup: {
             await driver.l2.t43.finishClean()
+            await driver.l2.t43.deletePref(TermTabLabels.layoutModePref) // Back to Split mode for the next check.
         }, { verdict in
             try await driver.terminal.openKite([FixtureContents.inSyncRepo])
             while driver.panelPills().count < Limits.termTabRestoreTabs {

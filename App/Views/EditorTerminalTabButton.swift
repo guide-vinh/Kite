@@ -96,13 +96,13 @@ struct EditorTerminalTabButton: View {
             )
             .font(font)
         } else {
-            Text(verbatim: tab.displayTitle)
+            Text(verbatim: tab.pillTitle(agent: agent))
                 .font(font)
                 .foregroundStyle(look.color(in: palette))
                 .opacity(look.opacity)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .readsTruncation(ideal: Text(verbatim: tab.displayTitle).font(font), into: $isTitleTruncated)
+                .readsTruncation(ideal: Text(verbatim: tab.pillTitle(agent: agent)).font(font), into: $isTitleTruncated)
                 .accessibilityLabel(Text(verbatim: TerminalTabAccessibilityTitle.text(for: tab)))
         }
     }

@@ -23,7 +23,17 @@ extension CheckCatalog {
         in-sync, two terminal tabs; the panel header's "Show Terminals as Tabs" button (as ⌃⌘T) moves both to the \
         editor strip (two editor terminal tabs, no panel pill). Quit (Terminate answered if asked) and relaunch: both \
         terminal tabs in the editor area's strip and no pill in the panel, and the editor area shows a terminal (not \
-        its empty state "No file open").
+        its empty state "No file open"). Afterwards the project is back in Split mode.
         """),
+        CheckDefinition(id: "TT.modes", title: "Layout switch with several terminals and around maximize", expected: """
+        in-sync, three panel tabs each printing its own marker, the middle one selected. ⌃⌘T moves all three into the \
+        editor strip with the middle one shown and no "No terminal" panel left; the strip's New Tab opens a fourth \
+        there; with the editor area maximized by the strip's Maximize, ⌃⌘T shows all four in the panel; with the panel \
+        maximized, ⌃⌘T moves all four up and the editor area shows a terminal; at a narrow window width the strip keeps \
+        New Tab, Show Terminals in Panel and Maximize, shows its » menu and keeps the active chip in view; every \
+        editor terminal closed by its Close Tab action, the editor area shows "No terminal" with New Terminal (not \
+        "No file open"); ⌃⌘T shows the panel's empty state and ⌃⌘T again goes back to the editor area's. Two tabs, \
+        then a Vietnamese relaunch restores them as tabs.
+        """, manualParts: ["the Vietnamese strip: labels fit, no clipped or English text (screenshot)"]),
     ]
 }

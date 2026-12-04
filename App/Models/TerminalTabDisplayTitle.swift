@@ -31,6 +31,16 @@ enum TerminalTabDisplayTitle {
         return remainder.isEmpty ? shell : remainder
     }
 
+    /// The mark Claude Code puts at the start of its title ("✳ p1").
+    static let agentTitleMark: Character = "\u{2733}"
+
+    /// `title` without a leading `agentTitleMark` and the spaces after it; unchanged when nothing else is left.
+    static func droppingAgentTitleMark(_ title: String) -> String {
+        guard title.first == agentTitleMark else { return title }
+        let rest = title.dropFirst().drop(while: \.isWhitespace)
+        return rest.isEmpty ? title : String(rest)
+    }
+
     /// The last path component of `name` ("/bin/zsh" → "zsh"), trimmed.
     static func baseName(_ name: String) -> String {
         let last = name.split(separator: "/", omittingEmptySubsequences: true).last.map(String.init) ?? ""

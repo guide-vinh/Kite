@@ -94,12 +94,26 @@ struct WorkspaceMainView: View {
         }
     }
 
+    @ViewBuilder private var emptyStateContent: some View {
+        let terminal = viewModel.terminal
+        switch EditorAreaEmptyState.resolve(terminalsAsTabs: terminal.showsTerminalsAsTabs) {
+        case .noFile:
+            EditorEmptyStateView()
+        case .noTerminal:
+            TerminalEmptyStateView(canCreateTab: terminal.canCreateTab) {
+                terminal.newTab()
+            } onShowInPanel: {
+                viewModel.showTerminalsInPanel()
+            }
+        }
+    }
+
     /// Hidden under the discard, amend, Command History, project switcher, Search Everywhere, Quick Open and branch
     /// popup cards, which would otherwise cover part of it (`hidesEditorEmptyState`). Only the opacity changes, so
     /// the state keeps its layout and returns in the same place, fading back with the card (`Motion.popupDismiss`).
     private var emptyState: some View {
         let isHidden = viewModel.hidesEditorEmptyState
-        return EditorEmptyStateView()
+        return emptyStateContent
             .opacity(isHidden ? 0 : 1)
             .accessibilityHidden(isHidden)
             .animation(isHidden ? nil : Motion.popupDismiss, value: isHidden)

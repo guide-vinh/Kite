@@ -28,11 +28,17 @@ struct EditorTabBarView: View {
     @Namespace private var chipNamespace
     /// The chips' widths, kept while the pointer is over them.
     @State private var widthFreeze = TabStripWidthFreeze<UUID>()
+    /// Each chip's extent in the scroll viewport, and the viewport's width: the "»" menu lists the chips out of view.
+    @State private var chipFrames: [UUID: ClosedRange<CGFloat>] = [:]
+    @State private var viewportWidth: CGFloat = 0
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
     @Environment(\.hubHandoff) private var hubHandoff
     @Environment(\.locale) private var locale
+
+    /// The scroll viewport's coordinate space (the chips' extents for the "»" menu).
+    private static let viewportSpace = "EditorTabBarView.viewport"
 
     private var tabs: EditorTabsViewModel {
         viewModel.editorTabs
@@ -50,9 +56,14 @@ struct EditorTabBarView: View {
                     .frame(width: leadingInset)
             }
             GeometryReader { proxy in
+                let available = proxy.size.width - scale.length(Layout.editorTabBandLeadingInset)
+                let layout = stripLayout(available: available)
                 HStack(spacing: 0) {
-                    scroller(available: proxy.size.width - scale.length(Layout.editorTabBandLeadingInset))
+                    scroller(layout, available: available)
                         .layoutPriority(1) // Overflowing tabs take the whole width.
+                    if layout.tabsOverflow {
+                        overflowMenu
+                    }
                     WindowDragStrip() // The empty space right of the tabs (none while they overflow).
                 }
                 .padding(.leading, scale.length(Layout.editorTabBandLeadingInset))
@@ -118,8 +129,8 @@ struct EditorTabBarView: View {
         return tab.diff == nil ? tab.editor.document != nil || tab.editor.image != nil : tab.showsInfo == true
     }
 
-    private func scroller(available: CGFloat) -> some View {
-        let layout = TerminalTabStripLayout(
+    private func stripLayout(available: CGFloat) -> TerminalTabStripLayout {
+        TerminalTabStripLayout(
             available: available,
             count: tabs.tabs.count,
             minimumTabWidth: scale.length(Layout.editorTabMinWidth),
@@ -127,18 +138,42 @@ struct EditorTabBarView: View {
             newTabWidth: Layout.editorTabStripNewTabWidth,
             spacing: scale.length(Layout.editorTabChipSpacing)
         )
-        return ScrollViewReader { scroller in
+    }
+
+    /// The "»" menu of the chips out of view (audit 0.1.10 D2).
+    @ViewBuilder private var overflowMenu: some View {
+        let hidden = EditorTabStripVisibility.hidden(
+            order: tabs.tabs.map(\.id), frames: chipFrames, viewport: viewportWidth
+        )
+        if !hidden.isEmpty {
+            EditorTabOverflowMenu(hidden: tabs.tabs.filter { hidden.contains($0.id) }) { id in
+                Task { await tabs.selectFromStrip(id) }
+            }
+            .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
+        }
+    }
+
+    private func scroller(_ layout: TerminalTabStripLayout, available: CGFloat) -> some View {
+        ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
                 tabRow(
                     maxWidth: layout.tabMaximumWidth,
                     frozen: layout.tabsOverflow ? nil : frozenWidths(room: available)
                 )
             }
+            .coordinateSpace(.named(Self.viewportSpace))
             .scrollDisabled(!layout.tabsOverflow)
             // Without overflow the scroll view hugs its tabs, leaving the rest of the band to the drag strip.
             .fixedSize(horizontal: !layout.tabsOverflow, vertical: false)
-            .onChange(of: tabs.activeTabID, initial: true) { _, id in
-                if let id {
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
+            // The active chip is scrolled into view when it changes, and again when the strip starts to overflow or
+            // its room or tabs change (audit 0.1.10 D2: tabs moved in at once overflowed with the active one hidden),
+            // after the pass that lays the chips out.
+            .onChange(of: EditorTabStripReveal(
+                active: tabs.activeTabID, layout: layout, count: tabs.tabs.count, available: available
+            ), initial: true) { _, key in
+                guard let id = key.active else { return }
+                Task { @MainActor in
                     scroller.scrollTo(id)
                 }
             }
@@ -180,6 +215,12 @@ struct EditorTabBarView: View {
                         proxy.size.width
                     } action: { width in
                         widthFreeze.measured(width, for: tab.id)
+                    }
+                    .onGeometryChange(for: ClosedRange<CGFloat>.self) { proxy in
+                        let frame = proxy.frame(in: .named(Self.viewportSpace))
+                        return frame.minX ... max(frame.minX, frame.maxX)
+                    } action: { extent in
+                        chipFrames[tab.id] = extent
                     }
                     .id(tab.id)
             }

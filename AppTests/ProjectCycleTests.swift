@@ -150,7 +150,7 @@ struct ProjectCycleTests {
     @Test func theMonitorMatchesThePhysicalKeyWhateverItsCharacter() throws {
         let installer = FakeEventMonitorInstaller()
         var directions: [ProjectCycleDirection] = []
-        let monitor = ProjectCycleKeyMonitor(installer: installer) { directions.append($0)
+        let monitor = ProjectCycleKeyMonitor(installer: installer, keymap: { Self.classic }) { directions.append($0)
             return true
         }
         monitor.install()
@@ -171,7 +171,7 @@ struct ProjectCycleTests {
     @Test func theMonitorPassesOnEverythingElse() throws {
         let installer = FakeEventMonitorInstaller()
         var calls = 0
-        let monitor = ProjectCycleKeyMonitor(installer: installer) { _ in
+        let monitor = ProjectCycleKeyMonitor(installer: installer, keymap: { Self.classic }) { _ in
             calls += 1
             return false // One project, or no project window key.
         }
@@ -184,5 +184,49 @@ struct ProjectCycleTests {
         let otherKey = try Self.keyDown(characters: "`", modifiers: [.command], keyCode: Self.isoSectionKeyCode)
         #expect(handler(otherKey) === otherKey)
         #expect(calls == 1)
+    }
+
+    private static let classic = ShortcutRegistry.keymap(for: .kiteClassic)
+
+    /// A keymap whose Next / Previous Project are `next` / `previous` (`nil`: unbound).
+    private static func keymap(next: Shortcut?, previous: Shortcut?) -> Keymap {
+        let others = classic.bindings.filter { $0.action != .nextProject && $0.action != .previousProject }
+        let rebound = [(ShortcutAction.nextProject, next), (.previousProject, previous)].compactMap { action, key in
+            key.map { ShortcutBinding(action: action, shortcut: $0, context: .global) }
+        }
+        return Keymap(preset: .kiteClassic, bindings: others + rebound)
+    }
+
+    @Test func theMonitorFollowsARebindingAndAnUnboundKey() throws {
+        let installer = FakeEventMonitorInstaller()
+        var directions: [ProjectCycleDirection] = []
+        let current = KeymapBox(Self.keymap(next: Shortcut(key: "`", modifiers: [.option, .command]), previous: nil))
+        let monitor = ProjectCycleKeyMonitor(installer: installer, keymap: { current.keymap }) { directions.append($0)
+            return true
+        }
+        monitor.install()
+        let handler = try #require(installer.handler)
+        let commandGrave = try Self.keyDown(characters: "`", modifiers: [.command])
+        let shiftCommandGrave = try Self.keyDown(characters: "~", modifiers: [.shift, .command])
+        #expect(handler(commandGrave) === commandGrave, "⌘` is no longer bound")
+        #expect(handler(shiftCommandGrave) === shiftCommandGrave, "Previous Project is unbound")
+        #expect(try handler(Self.keyDown(characters: "`", modifiers: [.option, .command])) == nil)
+        #expect(directions == [.next])
+
+        current.keymap = Self.keymap(next: Shortcut(key: "j", modifiers: [.command]), previous: nil)
+        #expect(handler(commandGrave) === commandGrave, "another key is the menu item's, not the monitor's")
+        current.keymap = Self.classic
+        #expect(handler(commandGrave) == nil, "the keymap is read at each key")
+        #expect(directions == [.next, .next])
+    }
+}
+
+/// The keymap a monitor test changes between keys.
+@MainActor
+private final class KeymapBox {
+    var keymap: Keymap
+
+    init(_ keymap: Keymap) {
+        self.keymap = keymap
     }
 }

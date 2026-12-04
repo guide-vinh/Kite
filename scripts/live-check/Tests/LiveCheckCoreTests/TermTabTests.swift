@@ -3,8 +3,8 @@ import Testing
 
 /// The TERMTAB checks' catalog entries, typed commands and PID reading (`TT.*`).
 struct TermTabTests {
-    static let ids = ["TT.move", "TT.restore"]
-    static let withManualParts = ["TT.move"]
+    static let ids = ["TT.move", "TT.restore", "TT.modes"]
+    static let withManualParts = ["TT.move", "TT.modes"]
 
     @Test func catalogHasBothChecksAutomated() throws {
         let catalog = CheckCatalog()

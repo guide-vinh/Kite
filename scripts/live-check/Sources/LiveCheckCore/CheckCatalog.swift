@@ -11,8 +11,8 @@ public struct CheckCatalog: Sendable {
     public init() {
         checks = Self.v1Checks + Self.appAndTerminalChecks + Self.windowChecks + Self.editorChecks
             + Self.stepFortyTwoChecks + Self.stepFortyThreeChecks + Self.lcTwoAIChecks
-            + Self.lc2TerminalChecks + Self.termTabChecks + Self.dragTabsChecks + Self.liveFreeChecks
-            + Self.updateRelaunchChecks
+            + Self.lc2TerminalChecks + Self.termTabChecks + Self.dragTabsChecks + Self.auditChecks
+            + Self.liveFreeChecks + Self.updateRelaunchChecks
     }
 
     public var ids: [String] {

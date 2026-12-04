@@ -19,6 +19,10 @@ final class TerminalChatViewModel {
     private(set) var maximizedTabIDs: Set<UUID> = []
     /// The open Chats' composers by tab (CHATSEND, `+Composer`).
     private(set) var composers: [UUID: ChatComposerViewModel] = [:]
+    /// The unsent draft of each tab whose Chat closed with one (audit 0.1.10 D3): back in the composer when the Chat
+    /// opens again (Show Terminal, the Terminal | Chat control), until it is sent or emptied, or the tab closes. Memory
+    /// only, never logged.
+    @ObservationIgnored private(set) var keptDrafts: [UUID: String] = [:]
     /// The app's Chat settings (layout, Claude Code folder).
     let settings: ChatSettingsViewModel
 
@@ -124,19 +128,23 @@ final class TerminalChatViewModel {
         chat.onOpenImage = { [weak self] image, name in self?.onOpenImage?(image, name) }
         chats[id] = chat
         let composer = makeComposer(forTab: id)
+        composer.draft = keptDrafts.removeValue(forKey: id) ?? ""
         composer.requestFocus()
         composers[id] = composer
         startPolling()
         return chat.open(for: source(of: tab))
     }
 
-    /// Closes the tab's Chat: reading stops and what was read is forgotten.
+    /// Closes the tab's Chat: reading stops and what was read is forgotten; an unsent draft is kept for the tab.
     func close(_ id: UUID) {
         guard let chat = chats.removeValue(forKey: id) else {
             return
         }
         chat.close()
-        composers.removeValue(forKey: id)?.close()
+        if let composer = composers.removeValue(forKey: id) {
+            keptDrafts[id] = composer.draft.isEmpty ? nil : composer.draft
+            composer.close()
+        }
         maximizedTabIDs.remove(id)
         stopPollingIfIdle()
     }
@@ -196,6 +204,7 @@ final class TerminalChatViewModel {
     /// The tab closed: its Chat closes with it (privacy ADR).
     func tabClosed(_ id: UUID) {
         close(id)
+        keptDrafts.removeValue(forKey: id)
     }
 
     /// The workspace is going away: every Chat closes.
@@ -203,6 +212,7 @@ final class TerminalChatViewModel {
         for id in Array(chats.keys) {
             close(id)
         }
+        keptDrafts.removeAll()
         pollTask?.cancel()
         pollTask = nil
     }

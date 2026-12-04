@@ -41,22 +41,16 @@ struct ProjectRailCommands: Commands {
         CommandGroup(after: .windowArrangement) {
             Divider()
             Button {
-                if let project = workspace?.project.url {
-                    dashboard.toggle(in: project)
+                if let project = workspace?.project.url, dashboard.dashboardKey(from: project) == .openCoordinator {
+                    openCoordinator()
                 }
             } label: {
                 Text(verbatim: ShortcutAction.toggleCoordinatorDashboard.title())
             }
             .keyboardShortcut(keymap.shortcut(for: .toggleCoordinatorDashboard))
-            .disabled(!(workspace.map { dashboard.isHub($0.project.url) } ?? false))
+            .disabled(workspace == nil)
             Button {
-                let (errors, presenter, project) = (workspace?.errors, presenter, workspace?.project.url)
-                Task {
-                    let shown = await coordinator.trigger(presenter: presenter, errors: errors, from: project)
-                    if shown == .welcome {
-                        openWindow(id: AppEnvironment.welcomeWindowID)
-                    }
-                }
+                openCoordinator()
             } label: {
                 Text(verbatim: ShortcutAction.openCoordinator.title())
             }
@@ -95,6 +89,17 @@ struct ProjectRailCommands: Commands {
 
     /// Next / Previous Project (⌘` / ⇧⌘`): one project along the rail, wrapping around; disabled with fewer than two
     /// projects or outside a project window. The key also arrives by physical key code (`ProjectCycleKeyMonitor`).
+    /// Window → Coordinator: the Coordinator comes forward, or its introduction shows.
+    private func openCoordinator() {
+        let (errors, presenter, project) = (workspace?.errors, presenter, workspace?.project.url)
+        Task {
+            let shown = await coordinator.trigger(presenter: presenter, errors: errors, from: project)
+            if shown == .welcome {
+                openWindow(id: AppEnvironment.welcomeWindowID)
+            }
+        }
+    }
+
     private func cycleItem(_ action: ShortcutAction, direction: ProjectCycleDirection) -> some View {
         let current = workspace?.project.url
         return Button {

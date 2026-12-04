@@ -113,6 +113,21 @@ final class HubDashboardViewModel {
         dependencies.store.set(hiddenHubs, for: AppSettings.coordinatorDashboardHiddenHubs)
     }
 
+    /// Window → Coordinator Dashboard (⌃⌥⌘D) from `project`'s window (audit 0.1.10 D4): in the hub's window it shows
+    /// or hides the panel; anywhere else the panel is shown in the hub's window, and the caller goes to the
+    /// Coordinator (`.openCoordinator`: its window comes forward, or the introduction asks for a hub folder).
+    func dashboardKey(from project: URL) -> HubDashboardKeyOutcome {
+        if isHub(project) {
+            toggle(in: project)
+            return .toggled
+        }
+        if let hub {
+            hiddenHubs.removeAll { Self.comparablePath($0) == Self.comparablePath(hub) }
+            dependencies.store.set(hiddenHubs, for: AppSettings.coordinatorDashboardHiddenHubs)
+        }
+        return .openCoordinator
+    }
+
     /// A drag of the panel's edge: the width follows at once, clamped.
     func resize(to width: CGFloat) {
         preferredWidth = HubDashboardPlacement.clamped(width)

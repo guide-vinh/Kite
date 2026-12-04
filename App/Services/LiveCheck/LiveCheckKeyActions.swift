@@ -21,9 +21,8 @@ struct LiveCheckKeyActions {
     /// The keymap action bound to `key` with `flags` (`key` as AppKit reports it without modifiers). The grave key
     /// (`keyCode`) with ⌘ / ⇧⌘ is matched by key code, as `ProjectCycleKeyMonitor` does, whatever its character.
     func action(key: String, keyCode: UInt16 = 0, flags: NSEvent.ModifierFlags) -> ShortcutAction? {
-        if let direction = ProjectCycleDirection(keyCode: keyCode, modifiers: flags) {
-            let action: ShortcutAction = direction == .next ? .nextProject : .previousProject
-            return keymap().shortcut(for: action) == nil ? nil : action
+        if let direction = ProjectCycleDirection(keyCode: keyCode, modifiers: flags, keymap: keymap()) {
+            return direction == .next ? .nextProject : .previousProject
         }
         guard let character = key.lowercased().first else {
             return nil

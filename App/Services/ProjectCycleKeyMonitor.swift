@@ -13,10 +13,18 @@ final class ProjectCycleKeyMonitor {
     private let installer: any EventMonitorInstalling
     /// Steps one project in the direction from the key project window; `true` when it switched.
     private let cycle: @MainActor (ProjectCycleDirection) -> Bool
+    /// The keymap in force (Settings → Keymap), read at each key: the keys follow the user's Next / Previous Project
+    /// bindings, and an unbound direction is not handled (audit 0.1.10 D5).
+    private let keymap: @MainActor () -> Keymap
     private var token: Any?
 
-    init(installer: any EventMonitorInstalling, cycle: @escaping @MainActor (ProjectCycleDirection) -> Bool) {
+    init(
+        installer: any EventMonitorInstalling,
+        keymap: @escaping @MainActor () -> Keymap,
+        cycle: @escaping @MainActor (ProjectCycleDirection) -> Bool
+    ) {
         self.installer = installer
+        self.keymap = keymap
         self.cycle = cycle
     }
 
@@ -31,10 +39,15 @@ final class ProjectCycleKeyMonitor {
         }
         token = installer.addLocalMonitor(matching: .keyDown) { [weak self] event in
             // AppKit runs local monitors on the main thread; only the verdict (a `Bool`) leaves the isolation.
-            let direction = ProjectCycleDirection(keyCode: event.keyCode, modifiers: event.modifierFlags)
-            let consumed = event.type == .keyDown && direction.map { direction in
-                MainActor.assumeIsolated { self?.cycle(direction) ?? false }
-            } == true
+            let (keyCode, flags) = (event.keyCode, event.modifierFlags)
+            let consumed = event.type == .keyDown && MainActor.assumeIsolated {
+                guard let self, let direction = ProjectCycleDirection(
+                    keyCode: keyCode, modifiers: flags, keymap: self.keymap()
+                ) else {
+                    return false
+                }
+                return self.cycle(direction)
+            }
             return consumed ? nil : event
         }
     }

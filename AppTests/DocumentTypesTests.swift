@@ -40,6 +40,24 @@ struct DocumentTypesTests {
         }
     }
 
+    /// Audit 0.1.10 D7: every entry is Alternate (listed in Open With, never taking a default from another app) or
+    /// None (Dock drop and `open -a` only); the extension-only entry (.go, .rs, .kt, …) is Alternate like the others.
+    @Test func everyEntryIsAlternateOrNoneAndTheExtensionEntryAlternate() {
+        let none = "None"
+        for type in documentTypes {
+            let rank = type[Self.rankKey] as? String
+            #expect(rank == Self.alternate || rank == none, "\(type["CFBundleTypeName"] ?? "?"): \(rank ?? "missing")")
+        }
+        let byExtension = documentTypes.filter { $0[Self.extensionsKey] != nil }
+        #expect(!byExtension.isEmpty)
+        for type in byExtension {
+            #expect(type[Self.rankKey] as? String == Self.alternate)
+            #expect(type[Self.contentTypesKey] == nil, "no content types, so the extensions apply")
+            let extensions = type[Self.extensionsKey] as? [String] ?? []
+            #expect(Set(["go", "rs", "kt"]).isSubset(of: Set(extensions)))
+        }
+    }
+
     @Test func theRequestedTypesAreListedAsAlternateEditor() {
         let listed = Set(alternateEditorTypes.flatMap { $0[Self.contentTypesKey] as? [String] ?? [] })
         let requested: Set = [

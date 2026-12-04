@@ -14,6 +14,12 @@ enum RepositoryTrustSamples {
         RepositoryCodeItem(kind: .hook, name: "pre-commit"),
     ])
 
+    /// A hook for every action (each one writes the index).
+    static let everyAction = RepositoryCodeReport(repositoryID: repositoryID, items: [
+        RepositoryCodeItem(kind: .hook, name: "post-index-change"),
+        RepositoryCodeItem(kind: .hook, name: "pre-commit"),
+    ])
+
     static let mixed = RepositoryCodeReport(repositoryID: repositoryID, items: [
         RepositoryCodeItem(kind: .hook, name: "pre-commit"),
         RepositoryCodeItem(kind: .command, name: "gpg.program", value: "/home/sample/.local/bin/sign-commits"),
