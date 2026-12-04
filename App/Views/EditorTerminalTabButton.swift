@@ -6,7 +6,7 @@ import SwiftUI
 /// bell / "needs you" marks (`TerminalTabAttentionMarks`), then the close button (on hover and on the active chip). The
 /// bell flashes the chip as it flashes the pill. Click activates (the terminal takes the keyboard), double-click
 /// renames, middle-click closes (Terminate / Cancel when a program runs, as in the panel), right-click opens the menu:
-/// Rename Tab…, Move to Terminal Panel, Close Tab, Send to Coordinator….
+/// Rename Tab…, Show Terminals in Panel, Close Tab, Send to Coordinator….
 struct EditorTerminalTabButton: View {
     let tab: TerminalTab
     let isActive: Bool
@@ -83,7 +83,7 @@ struct EditorTerminalTabButton: View {
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, actions.select)
         .accessibilityAction(named: Text("terminal.tab.rename", tableName: "Terminal"), actions.beginRename)
-        .accessibilityAction(named: Text("terminal.menu.moveToPanel", tableName: "Terminal"), actions.moveToPanel)
+        .accessibilityAction(named: Text("terminal.layout.showInPanel", tableName: "Terminal"), actions.moveToPanel)
         .accessibilityAction(named: Text("terminal.menu.closeTab", tableName: "Terminal"), actions.close)
     }
 
@@ -112,7 +112,7 @@ struct EditorTerminalTabButton: View {
             Text("terminal.tab.rename", tableName: "Terminal")
         }
         Button(action: actions.moveToPanel) {
-            Text("terminal.menu.moveToPanel", tableName: "Terminal")
+            Text("terminal.layout.showInPanel", tableName: "Terminal")
         }
         Button(action: actions.close) {
             Text("terminal.menu.closeTab", tableName: "Terminal")

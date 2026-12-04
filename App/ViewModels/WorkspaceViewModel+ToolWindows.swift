@@ -14,7 +14,12 @@ extension WorkspaceViewModel {
     /// (`performToolWindowFocusMove`, UX1-18).
     func toggleToolWindow(_ toolWindow: ToolWindow) {
         performToolWindowFocusMove { [weak self] in
-            self?.toolWindows.toggle(toolWindow)
+            guard let self else { return }
+            if toolWindow == .terminal, terminal.showsTerminalsAsTabs {
+                focusTerminalAsTab() // No panel to show: the terminal tab (`+TerminalLayout`).
+            } else {
+                toolWindows.toggle(toolWindow)
+            }
         }
     }
 
@@ -24,6 +29,26 @@ extension WorkspaceViewModel {
     func toggleTerminalMaximized() {
         performToolWindowFocusMove { [weak self] in
             self?.toolWindows.toggleTerminalMaximized()
+        }
+    }
+
+    /// The editor strip's maximize button while its active tab is a terminal (TERMTAB, live0110 item 6): the editor
+    /// area alone, or the layout back. Like Maximize Terminal it first closes the open card.
+    func toggleEditorMaximized() {
+        performToolWindowFocusMove { [weak self] in
+            self?.toolWindows.toggleEditorMaximized()
+        }
+    }
+
+    /// Maximize Terminal's menu item and key: restores while a pane is maximized; maximizes the editor area when the
+    /// acting terminal is its active tab (the terminal the user is in lives there), else the terminal panel.
+    func toggleMaximizeForActingTerminal() {
+        if !toolWindows.isMaximized, terminal.actingTab?.isInEditorArea == true,
+           editorTabs.activeTab?.terminal != nil
+        {
+            toggleEditorMaximized()
+        } else {
+            toggleTerminalMaximized()
         }
     }
 
@@ -44,7 +69,10 @@ extension WorkspaceViewModel {
             self?.toolWindows.focusFallback() // A commit that succeeded, its field's previous owner gone (UX1-17).
         }
         terminal.onUserOpenedTab = { [weak self] in
-            self?.toolWindows.showAndFocus(.terminal) // ⌘T or Open Terminal Here with the panel hidden.
+            guard let self, !terminal.showsTerminalsAsTabs else {
+                return // As editor tabs the new tab is the strip's active one, with the keyboard.
+            }
+            toolWindows.showAndFocus(.terminal) // ⌘T or Open Terminal Here with the panel hidden.
         }
         connectCardYield()
     }

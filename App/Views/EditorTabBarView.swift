@@ -63,6 +63,7 @@ struct EditorTabBarView: View {
                 ChatToggleControl(chat: chat, tabID: terminal.id)
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
+            terminalButtons
             if showsInfoButton {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
@@ -81,6 +82,28 @@ struct EditorTabBarView: View {
         .background(palette.tabStripBackground)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("editor.tabs.label", tableName: "Editor"))
+    }
+
+    /// The terminals' buttons (ADR 2026-12-04 terminal-layout-mode): Show Terminals in Panel while the terminals are
+    /// editor tabs, and Maximize (the editor area alone, live0110 item 6) while the active tab is a terminal or the
+    /// editor area is maximized.
+    @ViewBuilder private var terminalButtons: some View {
+        let showsLayout = viewModel.terminal.showsTerminalsAsTabs
+        let isMaximized = viewModel.toolWindows.isEditorMaximized
+        let showsMaximize = tabs.activeTab?.terminal != nil || isMaximized
+        if showsLayout || showsMaximize {
+            HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
+                if showsLayout {
+                    TerminalLayoutButton(target: .split) { viewModel.showTerminalsInPanel() }
+                }
+                if showsMaximize {
+                    TerminalMaximizeButton(control: TerminalMaximizeControl(
+                        isMaximized: isMaximized, toggle: { viewModel.toggleEditorMaximized() }
+                    ))
+                }
+            }
+            .padding(.trailing, scale.length(Layout.editorTabBandTrailingInset))
+        }
     }
 
     /// A file tab's text or image, or a diff tab whose file exists.
@@ -189,7 +212,7 @@ struct EditorTabBarView: View {
                 beginRename: { panel.beginRename(id: id) },
                 commitRename: { panel.commitRename(id: id, name: $0) },
                 cancelRename: { panel.cancelRename(id: id) },
-                moveToPanel: { viewModel.moveTerminalToPanel(id) }
+                moveToPanel: { viewModel.showTerminalsInPanel() } // Every terminal (ADR 2026-12-04).
             )
         )
     }

@@ -53,7 +53,8 @@ extension TerminalTabBarView {
     /// scrolling pills), and the maximized header's bell button when it shows.
     func buttonsWidth(compact: Bool) -> CGFloat {
         let bell = maximize?.bellJump == nil ? 0 : scale.length(Layout.terminalHeaderBellButtonWidth)
+        let layout = maximize?.showAsTabs == nil ? 0 : scale.length(Layout.terminalHeaderLayoutButtonWidth)
         let buttons = compact ? Layout.terminalHeaderCompactButtonsWidth : Layout.terminalHeaderButtonsWidth
-        return scale.length(buttons) + bell
+        return scale.length(buttons) + bell + layout
     }
 }

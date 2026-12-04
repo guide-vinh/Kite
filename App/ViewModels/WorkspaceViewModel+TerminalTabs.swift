@@ -10,8 +10,8 @@ extension WorkspaceViewModel {
         terminal.onEditorAreaTabsAdded = { [weak self] tabs, entry in
             self?.addToEditorStrip(tabs, entry: entry)
         }
-        terminal.onMoveRequest = { [weak self] id in
-            self?.toggleTerminalPlacement(id)
+        terminal.onMoveRequest = { [weak self] _ in
+            self?.toggleTerminalLayoutMode() // Every terminal moves (`+TerminalLayout`).
         }
         terminal.onRevealEditorAreaTab = { [weak self] id in
             self?.showTerminalInEditorArea(id)
@@ -34,7 +34,7 @@ extension WorkspaceViewModel {
         }
     }
 
-    /// Move to Editor Area (the pill's menu, ⌃⌘T, a drop into the editor strip at `slot`, DRAGTABS): the panel tab
+    /// Moves one panel terminal up (a drop into the editor strip at `slot`, DRAGTABS; the layout switch): the panel tab
     /// becomes the editor strip's active tab, with the keyboard; after the active tab, or at `slot` when given. A
     /// maximized terminal restores the layout first, so the editor area is on screen. Returns the task (tests await
     /// it); `nil` when `id` is not a panel tab.
@@ -43,14 +43,14 @@ extension WorkspaceViewModel {
         guard let tab = terminal.moveToEditorArea(id: id) else {
             return nil
         }
-        toolWindows.restoreLayout(restoringFocus: false)
+        toolWindows.revealEditorArea()
         return Task { [editorTabs, terminal] in
             await editorTabs.insertTerminal(tab, activate: true, atSlot: slot)
             terminal.setEditorAreaOrder(editorTabs.terminalOrder) // The restore brings them back in strip order.
         }
     }
 
-    /// Move to Terminal Panel (the editor tab's menu, ⌃⌘T, a drop into the panel's strip at `slot`, DRAGTABS): the tab
+    /// Moves one terminal back (a drop into the panel's strip at `slot`, DRAGTABS; the layout switch): the tab
     /// goes back to the panel's strip, at its end or at `slot`, selected there with the keyboard; the Terminal tool
     /// window is shown. Returns the task (tests await it); `nil` when `id` is not in the editor area.
     @discardableResult
@@ -58,13 +58,15 @@ extension WorkspaceViewModel {
         guard terminal.moveToPanel(id: id, atSlot: slot) != nil else {
             return nil
         }
+        terminal.setLayoutMode(.split) // A terminal in the panel: the panel shows (ADR 2026-12-04).
         toolWindows.show(.terminal)
         return Task { [editorTabs] in
             await editorTabs.removeTerminal(id)
         }
     }
 
-    /// ⌃⌘T: the tab to the editor area, or back to the panel when it is there.
+    /// One tab to the editor area, or back to the panel when it is there (⌃⌘T now switches every terminal,
+    /// `+TerminalLayout`; tests move one tab with it).
     @discardableResult
     func toggleTerminalPlacement(_ id: UUID) -> Task<Void, Never>? {
         guard let tab = terminal.tabs.first(where: { $0.id == id }) else {
@@ -75,7 +77,7 @@ extension WorkspaceViewModel {
 
     /// File → New Terminal in Editor Area.
     func newTerminalInEditorArea() {
-        toolWindows.restoreLayout(restoringFocus: false)
+        toolWindows.revealEditorArea()
         terminal.newTabInEditorArea()
     }
 
@@ -84,7 +86,7 @@ extension WorkspaceViewModel {
         guard let tab = editorTabs.tab(forTerminal: id) else {
             return
         }
-        toolWindows.restoreLayout(restoringFocus: false)
+        toolWindows.revealEditorArea()
         Task { [editorTabs] in
             await editorTabs.selectFromStrip(tab.id)
         }
@@ -108,10 +110,14 @@ extension WorkspaceViewModel {
     /// area (the layout restored, so it is on screen), else the panel's selected tab (the Terminal tool window shown).
     func focusActingTerminal() {
         guard let tab = terminal.actingTab, tab.isInEditorArea else {
-            toolWindows.showAndFocus(.terminal)
+            if terminal.showsTerminalsAsTabs {
+                focusTerminalAsTab()
+            } else {
+                toolWindows.showAndFocus(.terminal)
+            }
             return
         }
-        toolWindows.restoreLayout(restoringFocus: false)
+        toolWindows.revealEditorArea()
         editorTabs.requestTerminalFocus()
     }
 
@@ -123,7 +129,7 @@ extension WorkspaceViewModel {
     /// terminal chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
     private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
         guard case let .restored(activeID, stripIndexes) = entry else {
-            toolWindows.restoreLayout(restoringFocus: false)
+            toolWindows.revealEditorArea()
             Task { [editorTabs, terminal] in
                 for tab in tabs {
                     await editorTabs.insertTerminal(tab, activate: tab === tabs.last)

@@ -19,13 +19,13 @@ extension WorkspaceViewModel {
     }
 
     /// File > Command History… and its key: closes the other cards (nothing while git runs), shows the terminal panel
-    /// when hidden (a maximized terminal stays maximized) unless the acting tab is in the editor area, and opens the
-    /// card.
+    /// when hidden (a maximized terminal stays maximized) unless the acting tab is in the editor area or the terminals
+    /// are editor tabs, and opens the card.
     func showCommandHistory() {
         guard !branchPopup.isRunning else { return }
         dismissProjectSwitcher?()
         dismissPopupCards()
-        if terminal.actingTab?.isInEditorArea != true {
+        if terminal.actingTab?.isInEditorArea != true, !terminal.showsTerminalsAsTabs {
             toolWindows.show(.terminal)
         }
         commandHistory.present()

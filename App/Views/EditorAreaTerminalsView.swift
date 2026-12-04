@@ -17,6 +17,21 @@ struct EditorAreaTerminalsView: View {
     let focusRequest: Int
 
     var body: some View {
+        VStack(spacing: 0) {
+            // The panel is hidden (ADR 2026-12-04 terminal-layout-mode): its notices over the shown terminal (never
+            // over
+            // a file tab, which this view lies over).
+            if terminal.showsTerminalsAsTabs, activeTerminalID != nil {
+                TerminalNoticesView(viewModel: terminal)
+            }
+            tabsContent
+        }
+        .task(id: focusRequest) {
+            focusActiveTerminal()
+        }
+    }
+
+    private var tabsContent: some View {
         ZStack {
             ForEach(terminal.editorAreaTabs) { tab in
                 let isActive = tab.id == activeTerminalID
@@ -28,9 +43,6 @@ struct EditorAreaTerminalsView: View {
                 .allowsHitTesting(isActive)
                 .accessibilityHidden(!isActive)
             }
-        }
-        .task(id: focusRequest) {
-            focusActiveTerminal()
         }
     }
 

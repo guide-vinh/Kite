@@ -52,11 +52,12 @@ struct ToolWindowCommands: Commands {
         }
     }
 
-    /// Maximize Terminal: checked while the key window's terminal is maximized; any change toggles it.
+    /// Maximize Terminal: checked while the key window's terminal (the panel, or the editor area's terminal) is
+    /// maximized; any change toggles it (`WorkspaceViewModel.toggleMaximizeForActingTerminal`).
     private var maximizeTerminal: some View {
         Toggle(isOn: Binding(
-            get: { workspace?.toolWindows.isTerminalMaximized ?? false },
-            set: { _ in workspace?.toggleTerminalMaximized() }
+            get: { workspace?.toolWindows.isMaximized ?? false },
+            set: { _ in workspace?.toggleMaximizeForActingTerminal() }
         )) {
             Text(verbatim: Self.maximizeTerminalTitle())
         }

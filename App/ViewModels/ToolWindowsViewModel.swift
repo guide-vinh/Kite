@@ -60,6 +60,16 @@ final class ToolWindowsViewModel {
 
     /// Whether Maximize Terminal is on in this window.
     var isTerminalMaximized: Bool {
+        maximizeSnapshot?.pane == .terminal
+    }
+
+    /// Whether the editor area is maximized in this window (its active tab a terminal, `+EditorMaximize`).
+    var isEditorMaximized: Bool {
+        maximizeSnapshot?.pane == .editor
+    }
+
+    /// Whether a pane is maximized (the terminal panel or the editor area).
+    var isMaximized: Bool {
         maximizeSnapshot != nil
     }
 
@@ -84,7 +94,7 @@ final class ToolWindowsViewModel {
     /// The tool window's key (View > Tool Windows): hidden → show and focus; shown → focus; focused → hide, and the
     /// keyboard goes to `focusFallback()` (so with no editor tab it is not left with nobody, UX1-03).
     func toggle(_ toolWindow: ToolWindow) {
-        guard !isTerminalMaximized else {
+        guard !isMaximized else {
             toggleWhileMaximized(toolWindow)
             return
         }
@@ -104,7 +114,7 @@ final class ToolWindowsViewModel {
     /// Shows the tool window without moving focus (a segment click). While maximized a sidebar tool window restores
     /// the layout first; the terminal is shown already.
     func show(_ toolWindow: ToolWindow) {
-        if isTerminalMaximized, toolWindow.sidebarTab != nil {
+        if isEditorMaximized || (isTerminalMaximized && toolWindow.sidebarTab != nil) {
             restoreLayout(restoringFocus: false)
         }
         guard let tab = toolWindow.sidebarTab else {
@@ -127,7 +137,7 @@ final class ToolWindowsViewModel {
     /// Hides the tool window; a hidden one stays hidden, and a sidebar tool window that is not the shown segment
     /// changes nothing.
     func hide(_ toolWindow: ToolWindow) {
-        if isTerminalMaximized {
+        if isMaximized {
             restoreLayout(restoringFocus: false) // Hide from the layout the user sees after restoring.
         }
         guard isVisible(toolWindow) else {
@@ -195,11 +205,12 @@ final class ToolWindowsViewModel {
         return true
     }
 
-    /// Maximize Terminal on: keeps `snapshot` and shows the terminal alone, writing no setting.
+    /// Maximize on: keeps `snapshot` and shows its pane alone (the terminal panel, or the editor area with the panel
+    /// hidden), writing no setting.
     func enterMaximized(replacing snapshot: TerminalMaximizeSnapshot) {
         maximizeSnapshot = snapshot
         isSidebarVisible = false
-        isTerminalVisible = true
+        isTerminalVisible = snapshot.pane == .terminal
     }
 
     /// Maximize Terminal off: puts the kept layout back, writing no setting (the keys were never changed by

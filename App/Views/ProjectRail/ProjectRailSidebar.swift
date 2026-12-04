@@ -34,9 +34,9 @@ struct ProjectRailSidebar<Content: View>: View {
         }
     }
 
-    /// A maximized terminal keeps the rail collapsed in this window.
+    /// A maximized terminal (the panel or the editor area) keeps the rail collapsed in this window.
     private var forcesCollapsed: Bool {
-        workspace.toolWindows.isTerminalMaximized
+        workspace.toolWindows.isMaximized
     }
 
     private func railColumn(_ rail: ProjectRailViewModel) -> some View {

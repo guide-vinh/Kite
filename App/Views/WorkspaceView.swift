@@ -51,8 +51,10 @@ struct WorkspaceView<Banner: View>: View {
                 .ignoresSafeArea()
         }
         .modifier(TerminalTabsPublisher(terminal: publishesToMenus ? viewModel.terminal : nil))
-        // Whether the Terminal tool window is shown, for the bell's "in view" (`TerminalTabsViewModel+Bell`).
-        .onChange(of: viewModel.toolWindows.isTerminalVisible, initial: true) { _, isVisible in
+        // Whether the Terminal tool window is shown, for the bell's "in view" (`TerminalTabsViewModel+Bell`); never
+        // while
+        // the terminals are editor tabs (the panel is hidden then).
+        .onChange(of: isTerminalPanelShown, initial: true) { _, isVisible in
             viewModel.terminal.setPanelShown(isVisible)
         }
         .task {
@@ -72,6 +74,7 @@ struct WorkspaceView<Banner: View>: View {
         WorkspaceSplitView(
             layout: viewModel.layout,
             toolWindows: viewModel.toolWindows,
+            hidesBottom: viewModel.terminal.showsTerminalsAsTabs,
             onDividerDoubleClick: { [viewModel] in viewModel.toggleTerminalMaximized() }
         ) {
             if viewModel.toolWindows.isSidebarVisible {
@@ -84,6 +87,11 @@ struct WorkspaceView<Banner: View>: View {
         } bottom: {
             terminalPanel
         }
+    }
+
+    /// The bottom panel is on screen: the Terminal tool window shown and the terminals not shown as editor tabs.
+    private var isTerminalPanelShown: Bool {
+        viewModel.toolWindows.isTerminalVisible && !viewModel.terminal.showsTerminalsAsTabs
     }
 
     /// The main panel: the tab band, the path bar, the banner and the main area.
@@ -122,7 +130,8 @@ struct WorkspaceView<Banner: View>: View {
             maximize: TerminalMaximizeControl(
                 isMaximized: isMaximized,
                 toggle: { [viewModel] in viewModel.toggleTerminalMaximized() },
-                bellJump: TerminalBellJump.shown(bellJump, isMaximized: isMaximized, windowHasRail: projectRail != nil)
+                bellJump: TerminalBellJump.shown(bellJump, isMaximized: isMaximized, windowHasRail: projectRail != nil),
+                showAsTabs: { [viewModel] in viewModel.showTerminalsAsTabs() }
             ),
             headerLeadingInset: isMaximized ? topRowInset : 0,
             imageViewer: viewModel.imageViewer,
@@ -168,9 +177,9 @@ struct WorkspaceView<Banner: View>: View {
         guard !viewModel.toolWindows.isSidebarVisible else {
             return nil
         }
-        // As `ProjectRailSidebar`: collapsed while the terminal is maximized.
+        // As `ProjectRailSidebar`: collapsed while a pane is maximized.
         let railColumn = projectRail?.columnWidth(
-            at: scale, forcedCollapsed: viewModel.toolWindows.isTerminalMaximized
+            at: scale, forcedCollapsed: viewModel.toolWindows.isMaximized
         )
         return SidebarHiddenMainLayout.resolve(window: titlebarGeometry, contentLeadingEdge: railColumn ?? 0)
     }

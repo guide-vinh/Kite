@@ -17,10 +17,13 @@ import SwiftUI
 /// sidebar width.
 ///
 /// Maximize Terminal (`toolWindows.isTerminalMaximized`) hides the main pane too, so the bottom panel takes the whole
-/// split view; a double click on the main / bottom divider calls `onDividerDoubleClick` (the toggle).
+/// split view; a double click on the main / bottom divider calls `onDividerDoubleClick` (the toggle). With
+/// `hidesBottom` (the terminals shown as editor tabs, `TerminalLayoutMode.tabs`) the bottom panel is hidden whatever
+/// the Terminal tool window's shown state, which is kept for the panel layout.
 struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let layout: WorkspaceLayoutViewModel
     let toolWindows: ToolWindowsViewModel
+    var hidesBottom = false
     var onDividerDoubleClick: @MainActor () -> Void = {}
     @ViewBuilder let sidebar: Sidebar
     @ViewBuilder let main: Main
@@ -30,7 +33,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         WorkspaceColumnsView(
             layout: layout,
             isSidebarVisible: toolWindows.isSidebarVisible,
-            isBottomVisible: toolWindows.isTerminalVisible,
+            isBottomVisible: toolWindows.isTerminalVisible && !hidesBottom,
             isMainVisible: !toolWindows.isTerminalMaximized,
             onDividerDoubleClick: onDividerDoubleClick,
             sidebar: sidebar,

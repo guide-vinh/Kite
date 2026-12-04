@@ -11,4 +11,6 @@ struct TerminalMaximizeSnapshot: Sendable, Equatable {
     /// The tool window that had keyboard focus; `nil`: the editor (or nothing, which restores to the editor and then
     /// the terminal).
     let focusOwner: ToolWindow?
+    /// The pane shown alone: the terminal panel, or the editor area (its active tab a terminal).
+    var pane: MaximizedPane = .terminal
 }

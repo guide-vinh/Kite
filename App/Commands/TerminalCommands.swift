@@ -120,22 +120,17 @@ struct TerminalCommands: Commands {
         }
     }
 
-    /// TERMTAB (⌃⌘T): the acting tab (`TerminalTabsViewModel.actingTabID`) to the editor area, or back to the panel
-    /// when it is there; disabled without a tab.
+    /// ⌃⌘T (ADR 2026-12-04 terminal-layout-mode): Show Terminals as Tabs, or Show Terminals in Panel while they are
+    /// tabs; every terminal of the key window's project moves. Disabled without a project.
     private var moveTerminalTab: some View {
-        let tab = workspace?.terminal.actingTabID.flatMap { id in workspace?.terminal.tabs.first { $0.id == id } }
+        let target: TerminalLayoutMode = workspace?.terminal.showsTerminalsAsTabs == true ? .split : .tabs
         return Button {
-            guard let workspace, let tab else { return }
-            workspace.toggleTerminalPlacement(tab.id)
+            workspace?.toggleTerminalLayoutMode()
         } label: {
-            if tab?.isInEditorArea == true {
-                Text("terminal.menu.moveTabToPanel", tableName: "Terminal")
-            } else {
-                Text("terminal.menu.moveTabToEditorArea", tableName: "Terminal")
-            }
+            Text(verbatim: TerminalLayoutHelpText.title(to: target))
         }
         .keyboardShortcut(keymap.shortcut(for: .moveTerminalTab))
-        .disabled(tab == nil)
+        .disabled(workspace == nil)
     }
 
     /// G5: disabled with its reason as the item's help (as Review Session Changes): no project, not a repository, a

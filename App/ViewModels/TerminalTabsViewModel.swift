@@ -39,6 +39,8 @@ final class TerminalTabsViewModel {
     var aiSessionNotice: AISessionNotice?
     /// The coordinator's "Try: …" hint over the hub's terminal (`+CoordinatorHint`, HUBINTRO).
     var showsCoordinatorHint = false
+    /// In the panel or as editor tabs (`+LayoutMode`); read from the memory at init.
+    var layoutMode: TerminalLayoutMode = .split
     /// The window's "terminate running processes?" question (tab close, window close, quit).
     let terminationPrompter = TerminalTerminationPrompter()
     /// The shared appearance settings (one instance for every window); the workspace's editors read the code font
@@ -63,7 +65,7 @@ final class TerminalTabsViewModel {
     /// Tabs that joined the editor area (opened or restored there, `+Placement`): the workspace adds them to the editor
     /// strip, as `entry` says (`EditorAreaTerminalEntry`).
     @ObservationIgnored var onEditorAreaTabsAdded: (@MainActor ([TerminalTab], EditorAreaTerminalEntry) -> Void)?
-    /// A tab's Move to Editor Area / Move to Terminal Panel (its context menu): the workspace moves it (`+Placement`).
+    /// A pill's Show Terminals as Tabs (its context menu): the workspace switches the layout (`+TerminalLayout`).
     @ObservationIgnored var onMoveRequest: (@MainActor (UUID) -> Void)?
     /// `select(id:)` of a tab in the editor area (a notification, the Run tool window): the workspace activates it.
     @ObservationIgnored var onRevealEditorAreaTab: (@MainActor (UUID) -> Void)?
@@ -125,6 +127,7 @@ final class TerminalTabsViewModel {
         loggerSubsystem: String = ProcessInfo.processInfo.processName
     ) {
         self.memory = memory
+        layoutMode = Self.storedLayoutMode(for: projectRoot, memory: memory)
         self.newTabPlacement = newTabPlacement
         self.projectRoot = projectRoot
         self.sessionProvider = sessionProvider
@@ -172,12 +175,14 @@ final class TerminalTabsViewModel {
 
     /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
     /// - Parameter startupCommand: the line typed at the new shell's first prompt, New AI Session's only.
-    /// - Parameter inEditorArea: the tab opens in the editor area's strip (`+Placement`), not in the panel.
+    /// - Parameter inEditorArea: the tab opens in the editor area's strip (`+Placement`), not in the panel; always
+    ///   while the terminals are shown as tabs (`+LayoutMode`).
     @discardableResult
     func openTab(workingDirectory: URL?, startupCommand: String? = nil, inEditorArea: Bool = false) -> Bool {
         guard let environment, !isClosed else {
             return false
         }
+        let inEditorArea = inEditorArea || showsTerminalsAsTabs
         let tab = makeTab(workingDirectory: workingDirectory)
         tab.isInEditorArea = inEditorArea
         tabs.append(tab)
