@@ -105,6 +105,33 @@ sabotage_chat_log chat-log-reader "$chat_package/ZZSabotage.swift" "1 logs error
 sabotage_chat_log chat-log-counts App/ViewModels/Chat/ZZChatSabotage.swift ok \
     'func f() { logger.debug("Chat: \(items.count) items, \(error.logLabel, privacy: .public), \(elapsed) ms") }'
 
+# A Settings view that makes a bare keyboard stop (AUDIT3 ST15): `.focusable()` outside SettingsFocusStop.swift fails;
+# a comment that names it passes.
+dir="$work/settings-focusable"
+copy_tree "$dir"
+printf '%s\n' 'import SwiftUI' 'let a = Text("x").focusable()' > "$dir/App/Views/Settings/ZZSabotage.swift"
+expect "settings bare focusable" "$dir" 1 \
+    "SettingsFocusStop: App/Views/Settings/ZZSabotage.swift:2 calls .focusable( (use .settingsFocusStop(label:))"
+dir="$work/settings-focusable-comment"
+copy_tree "$dir"
+printf '%s\n' '// A bare .focusable() has no label.' > "$dir/App/Views/Settings/ZZComment.swift"
+expect "settings focusable in a comment" "$dir" 0 "check-app-sources: ok"
+
+# Activating Kite outside AppActivator (AUDIT3 item 8: the test host took the front): fails; a comment passes.
+dir="$work/activation"
+copy_tree "$dir"
+printf '%s\n' 'import AppKit' 'func f() { NSApp.activate() }' > "$dir/App/Views/ZZActivate.swift"
+expect "activation outside the activator" "$dir" 1 \
+    "AppActivation: App/Views/ZZActivate.swift:2 calls NSApp.activate( (use AppActivator.activate())"
+dir="$work/activation-regardless"
+copy_tree "$dir"
+printf '%s\n' 'func f() { window.orderFrontRegardless() }' > "$dir/App/Views/ZZRegardless.swift"
+expect "order front regardless" "$dir" 1 "AppActivation: App/Views/ZZRegardless.swift:1 calls orderFrontRegardless"
+dir="$work/activation-comment"
+copy_tree "$dir"
+printf '%s\n' '// Never NSApp.activate() here.' > "$dir/App/Views/ZZComment.swift"
+expect "activation in a comment" "$dir" 0 "check-app-sources: ok"
+
 # A Vietnamese value that says "Folder" in an App catalog.
 dir="$work/wording"
 copy_tree "$dir"
@@ -169,6 +196,9 @@ expect "no values" "$work/small" 1 "VietnameseWording: the guard must really rea
 expect "no localized functions" "$work/small" 1 "ViewLocale: the guard must really read the localized functions"
 expect "no chat sources" "$work/small" 1 "ChatContentLog: the guard must really read the Chat sources"
 expect "no chat log calls" "$work/small" 1 "ChatContentLog: the guard must really read the Chat log calls"
+expect "no activator" "$work/small" 1 "AppActivation: the guard must really read App/Services/AppActivator.swift"
+expect "no settings views" "$work/small" 1 "SettingsFocusStop: the guard must really read the Settings views"
+expect "no focus stops" "$work/small" 1 "SettingsFocusStop: the guard must really read the focus stops"
 
 # Catalogs under .build/ are not read.
 dir="$work/build-catalog"
