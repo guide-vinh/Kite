@@ -8,7 +8,7 @@ enum TerminalKitDefaults {
     static let colorTerm = "truecolor"
     /// argv[0] prefix that makes a shell act as a login shell (the `login(1)` convention).
     static let loginShellArgv0Prefix = "-"
-    /// Separator in SwiftTerm's `["KEY=value"]` environment format.
+    /// Separator in the `["KEY=value"]` environment format.
     static let environmentAssignment = "="
     /// The byte the Return key sends, which ends a line typed at the shell's prompt.
     static let returnKeyByte: UInt8 = 0x0D
@@ -25,9 +25,6 @@ enum TerminalKitDefaults {
     static let cellFittedFontName = "STIXTwoMath-Regular"
     /// `⎾` (U+23BE) and `⎿` (U+23BF, Claude Code's tool-result marker), drawn by `cellFittedFontName`.
     static let cellFittedScalars = "\u{23BE}\u{23BF}"
-    /// The glyph whose advance is the cell width in SwiftTerm (`computeFontDimensions`).
+    /// The glyph whose advance `TerminalCellFittedFallback` takes as the cell width.
     static let cellWidthGlyphName = "W"
-    /// Points by which SwiftTerm's cell width may differ from the width snapped to the window's scale before the
-    /// view re-measures it (`KiteTerminalView.fitCellsToBackingScale`); only absorbs floating-point division error.
-    static let cellWidthTolerance: CGFloat = 0.001
 }

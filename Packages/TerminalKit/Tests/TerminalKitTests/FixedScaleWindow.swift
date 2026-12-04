@@ -1,6 +1,6 @@
 import AppKit
 
-/// A borderless, never-shown window that reports `scale` as its backing scale (the value SwiftTerm snaps cells to).
+/// A borderless, never-shown window that reports `scale` as its backing scale (the value the grid snaps cells to).
 /// `deferred: false` gives it its window-server window at once (still never ordered on screen), so AppKit's display
 /// cycle runs for its views' layers (brief KE-E fairness probe).
 @MainActor

@@ -3,8 +3,8 @@ import Foundation
 @testable import TerminalKit
 import Testing
 
-/// Step 50 X1b, plan §7.1: the replies the agents' startup probes get on each engine. `CSI ? u` gets none on either
-/// (Kite: never answered; SwiftTerm: the kitty keyboard filter takes it out, x1a2), so crossterm's DA1-based check
+/// Step 50 X1b, plan §7.1: the replies the agents' startup probes get on each engine. `CSI ? u` gets none
+/// (never answered), so crossterm's DA1-based check
 /// sees "no keyboard enhancement"; OSC 10/11 report the theme's colours; DSR 6 and DECRQM 2026 are answered.
 @MainActor
 struct AgentReplyTests {

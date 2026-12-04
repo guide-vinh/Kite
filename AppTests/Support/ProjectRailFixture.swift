@@ -4,11 +4,11 @@ import Foundation
 import os
 
 /// A project rail over fakes with sample projects in mixed states, for snapshots and layout checks: the snapshot
-/// project (`SnapshotProject.root`, active, dirty, Claude running) then maple-web (dirty, terminal running), SwiftTerm
+/// project (`SnapshotProject.root`, active, dirty, Claude running) then maple-web (dirty, terminal running), SunTrack
 /// (clean), kite-site (terminal running), api-gateway (not a repository) and dotfiles.
 @MainActor
 struct ProjectRailFixture {
-    static let others = ["maple-web", "SwiftTerm", "kite-site", "api-gateway", "dotfiles"].map {
+    static let others = ["maple-web", "SunTrack", "kite-site", "api-gateway", "dotfiles"].map {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 

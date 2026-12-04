@@ -7,12 +7,12 @@ import SwiftUI
 import TerminalUI
 import Testing
 
-/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), step 50 W2 and A8: a real terminal view of each engine, hosted as the
+/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), step 50 W2 and A8: a real Kite terminal view, hosted as the
 /// panel hosts it, with a prompt and a command on screen, (1) while a file drag hovers (the drop highlight) and (2)
 /// after ⌘V of an image outside Claude Code and Codex (the hint at the bottom), in English and Vietnamese, in the Kite
 /// Sky terminal theme. The drop highlight sits in the padding around the terminal (step 50 X4b), so the Kite engine's
-/// image keeps a margin of the panel around the grid. Light and dark: `s50-drop-<kite|swiftterm>-<light|dark>.png`,
-/// `s50-imagehint-<en|vi>-<kite|swiftterm>-<light|dark>.png`. The shell is never started. The Kite engine draws its
+/// image keeps a margin of the panel around the grid. Light and dark: `s50-drop-kite-<light|dark>.png`,
+/// `s50-imagehint-<en|vi>-kite-<light|dark>.png`. The shell is never started. The Kite engine draws its
 /// text into layer surfaces a window capture cannot read, so its image is the terminal alone: its own `draw(_:)` with
 /// the highlight or hint drawn over it at their frames (as `TerminalCursorSnapshotTests` does for the grid).
 @MainActor
@@ -77,7 +77,6 @@ struct TerminalTransferSnapshotTests {
             }
             for appearance in byState.appearances() {
                 try await renderKite(state, appearance: appearance, directory: directory, output: output)
-                try await renderSwiftTerm(state, appearance: appearance, directory: directory, output: output)
             }
         }
     }
@@ -104,48 +103,6 @@ struct TerminalTransferSnapshotTests {
         // The image is the grid's and the overlays' own drawing, not the window's: audited without contrast.
         SnapshotAudit.run(window, bitmap: nil, snapshot: name)
         try SnapshotRenderer.write(image, to: output.appending(path: "\(name).png"))
-    }
-
-    private func renderSwiftTerm(
-        _ state: State, appearance: (name: String, appearance: NSAppearance.Name), directory: URL, output: URL
-    ) async throws {
-        let session = try SwiftTermSession(
-            configuration: Self.configuration(in: directory, appearance: appearance.appearance), logger: Self.logger,
-            locale: Locale(identifier: "en_US")
-        )
-        let view = session.terminalView
-        try await render(
-            view,
-            transfer: view.transfer,
-            state: state,
-            name: "\(state.name)-swiftterm",
-            appearance: appearance,
-            output: output,
-            terminalViews: [view]
-        ) {
-            view.feed(text: Self.screen)
-        }
-    }
-
-    private func render(
-        _ view: NSView, transfer: TerminalTransferController, state: State, name: String,
-        appearance: (name: String, appearance: NSAppearance.Name), output: URL, terminalViews: [NSView] = [],
-        feed: () -> Void
-    ) async throws {
-        let window = SnapshotRenderer.window(
-            with: Sample(view: view),
-            appearance: appearance.appearance,
-            size: Self.windowSize
-        )
-        defer { window.close() }
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
-        feed()
-        try show(state, on: transfer)
-        let snapshot = "\(name)-\(appearance.name)"
-        let image = try #require(await SnapshotRenderer.capture(
-            window, snapshot: snapshot, terminalViews: terminalViews
-        ))
-        try SnapshotRenderer.write(image, to: output.appending(path: "\(snapshot).png"))
     }
 
     private func show(_ state: State, on transfer: TerminalTransferController) throws {

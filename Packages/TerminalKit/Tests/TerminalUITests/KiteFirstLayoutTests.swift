@@ -9,7 +9,7 @@ import Testing
 /// - The size zsh draws its first prompt for (`stty size` inside the prompt) is the engine grid, and so is the PTY's
 ///   size (`TIOCGWINSZ`).
 /// - A command whose word ends in the last column (zsh then redraws the continuation row with `CR EL 0`) stays one
-///   line: after a live font change it reflows as one line, as on SwiftTerm.
+///   line: after a live font change it reflows as one line.
 @MainActor
 @Suite(.serialized, .enabled(if: FileManager.default.isExecutableFile(atPath: "/bin/zsh"), "needs the system zsh"))
 struct KiteFirstLayoutTests {

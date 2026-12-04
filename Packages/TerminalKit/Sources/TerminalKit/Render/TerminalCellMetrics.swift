@@ -2,7 +2,7 @@ import CoreGraphics
 import CoreText
 
 /// Cell size and line positions of the terminal font, in points, aligned to device pixels at `scale`
-/// (ADR 0031 D6): width = advance of "M" rounded to the nearest whole pixel, as SwiftTerm's view snaps it
+/// (ADR 0031 D6): width = advance of "M" rounded to the nearest whole pixel
 /// (`KiteTerminalView.snappedCellWidth`), so both engines fit the same columns in the same width (TE-MIG-03: rounded
 /// up, 8.04 pt at 13 pt became 8.5 pt at 2×, 6 % fewer columns); height = ascent + descent + leading, rounded up.
 struct TerminalCellMetrics: Sendable, Equatable {

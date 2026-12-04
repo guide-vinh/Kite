@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`), UI round 6: the workspace with a Swift file open in the editor AND the
-/// Claude-like terminal sample, for every theme in light and dark (`r6ws-<themeID>-<light|dark>.png`). Real SwiftTerm
+/// Claude-like terminal sample, for every theme in light and dark (`r6ws-<themeID>-<light|dark>.png`). Real Kite terminal
 /// views are drawn from their own capture (`terminalViews:`). Fakes only.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)

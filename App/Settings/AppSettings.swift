@@ -85,13 +85,10 @@ enum AppSettings {
     /// The keymap preset every menu and key handler reads (Settings → Keymap). The only place that names the default
     /// preset.
     static let keymapPreset = SettingsKey<KeymapPreset>(name: "keymap.preset", defaultValue: .jetBrains)
-    /// The engine of new terminal tabs, read at each new tab (running tabs keep theirs). Kite's own terminal by default
-    /// (G1, decision 2026-11-30 "kite-engine-is-the-default"); SwiftTerm stays selectable until TE-MIG-05 (ADR 0031).
-    static let terminalEngine = SettingsKey<TerminalEngineChoice>(name: "terminal.engine", defaultValue: .kite)
     /// Which Option key the Kite terminal sends as Meta (left by default, DECISIONS Q3). Kite terminal only.
     static let terminalOptionAsMeta = SettingsKey<KiteOptionAsMeta>(name: "terminal.optionAsMeta", defaultValue: .left)
     /// Lines of scrollback a terminal keeps (DECISIONS Q1; default 20,000, DECISIONS 2026-11-16); clamped to
-    /// `KiteTerminalOptions.scrollbackLineRange` when read. Both engines: new tabs, and open SwiftTerm tabs.
+    /// `KiteTerminalOptions.scrollbackLineRange` when read. New tabs, and open tabs.
     static let terminalScrollbackLines = SettingsKey<Int>(
         name: "terminal.scrollbackLines",
         defaultValue: Limits.defaultScrollbackLines
@@ -103,32 +100,31 @@ enum AppSettings {
         defaultValue: true
     )
     /// Whether Shift-Return in a terminal sends ESC CR, the new line of Claude Code's prompt (on by default, Supervisor
-    /// decision 2026-11-14); off: Shift-Return sends a plain Return. Both engines, read at each key, so open tabs
-    /// follow.
+    /// decision 2026-11-14); off: Shift-Return sends a plain Return. Read at each key, so open tabs follow.
     static let terminalShiftReturnSendsNewline = SettingsKey<Bool>(
         name: "terminal.shiftReturnSendsNewline",
         defaultValue: true
     )
-    /// Whether finishing a mouse selection in a terminal copies it (off by default). Both engines, read at each
-    /// selection, so open tabs follow.
+    /// Whether finishing a mouse selection in a terminal copies it (off by default). Read at each selection,
+    /// so open tabs follow.
     static let terminalCopiesOnSelect = SettingsKey<Bool>(name: "terminal.copiesOnSelect", defaultValue: false)
     /// Whether a plain click on a printed image path whose file exists opens the image viewer, also while the program
     /// reports the mouse, and hovering it underlines it (on by default, Supervisor decision 2026-12-01, IMAGECLICK);
-    /// off: only ⌘-click opens it (G11). Both engines, read at each press and hover, so open tabs follow.
+    /// off: only ⌘-click opens it (G11). Read at each press and hover, so open tabs follow.
     static let terminalOpensImagePathsOnClick = SettingsKey<Bool>(
         name: "terminal.opensImagePathsOnClick",
         defaultValue: true
     )
     /// Whether Kite turns on macOS Secure Event Input while the focused terminal is at a password prompt (FR-TERM-88;
     /// on
-    /// by default, Supervisor decision 2026-11-21, KX-SKE). Both engines; read at each check, so open tabs follow.
+    /// by default, Supervisor decision 2026-11-21, KX-SKE). Read at each check, so open tabs follow.
     static let terminalSecureInputAtPasswordPrompts = SettingsKey<Bool>(
         name: "terminal.secureInputAtPasswordPrompts",
         defaultValue: true
     )
     /// Whether ⌘V with only an image on the pasteboard sends ⌃V to Claude Code or Codex in the tab's foreground (they
     /// read the image themselves) and shows a short hint elsewhere (on by default, Supervisor decision 2026-11-15, step
-    /// 50 A8); off: such a paste does nothing. Both engines, read at each paste, so open tabs follow.
+    /// 50 A8); off: such a paste does nothing. Read at each paste, so open tabs follow.
     static let terminalPastesImagesIntoAgents = SettingsKey<Bool>(
         name: "terminal.pastesImagesIntoAgents",
         defaultValue: true
@@ -152,14 +148,14 @@ enum AppSettings {
         name: "terminal.newTabFolder",
         defaultValue: .projectFolder
     )
-    /// The terminal cursor's shape (Settings → Terminal → Cursor), both engines; a program's DECSCUSR wins until it
+    /// The terminal cursor's shape (Settings → Terminal → Cursor); a program's DECSCUSR wins until it
     /// resets. Applied to open tabs at once.
     static let terminalCursorShape = SettingsKey<TerminalCursorShape>(
         name: "terminal.cursorShape",
         defaultValue: TerminalCursorSetting.default.shape
     )
-    /// Whether the terminal cursor blinks (on by default; never with Reduce Motion or without focus). Both engines,
-    /// applied to open tabs at once.
+    /// Whether the terminal cursor blinks (on by default; never with Reduce Motion or without focus). Applied to
+    /// open tabs at once.
     static let terminalCursorBlinks = SettingsKey<Bool>(
         name: "terminal.cursorBlinks",
         defaultValue: TerminalCursorSetting.default.blinks

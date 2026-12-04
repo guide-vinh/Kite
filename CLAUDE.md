@@ -14,13 +14,13 @@ Non-goals: LSP, refactoring, debugger, plugin system, indexing. Keep it small an
   - `ProcessKit` — running external processes, shell environment resolution.
   - `GitKit` — git operations via the git CLI + parsers.
   - `FileSystemKit` — directory tree, FSEvents watcher.
-  - `TerminalKit` — terminal sessions (wraps SwiftTerm).
+  - `TerminalKit` — terminal sessions (Kite's own engine: PTY, emulator, renderer).
   - `EditorKit` — code view/editor (later phase).
   - `App/` — composition root, SwiftUI views, view models only.
 - Dependency direction: `App → Feature kits → CoreKit`. Kits must not depend on each other
   except through protocols in `CoreKit`.
-- Third-party dependencies: only SwiftTerm for now, pinned to an exact version.
-  Adding any other dependency requires my explicit approval.
+- Third-party dependencies: none in the kits since TE-MIG-05 (ADR 2026-12-04, own terminal engine only).
+  Adding any dependency requires my explicit approval.
 - Approved 2026-11-11 (DECISIONS N1): Sparkle, the updater, exact version in `project.yml`, revision locked by `make verify-pins`.
 
 ## 3. Architecture rules

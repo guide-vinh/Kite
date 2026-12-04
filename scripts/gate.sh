@@ -103,7 +103,7 @@ run_timing() { # <log>
         # The same flags as `make test` (Makefile XCODEBUILD), without building again.
         xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
             -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
-            -disableAutomaticPackageResolution -skipPackagePluginValidation test-without-building "${only[@]}" \
+            -disableAutomaticPackageResolution test-without-building "${only[@]}" \
             >> "$log" 2>&1 < /dev/null
     fi
 }

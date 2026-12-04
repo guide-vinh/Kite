@@ -4,15 +4,15 @@ import SwiftUI
 @testable import TerminalKit
 import Testing
 
-/// Step 50 A7 (FR-TERM-34): the keys Claude Code and Codex read reach the program from each engine's real terminal
-/// view, with the bytes the program receives pinned per engine. Each key is a real key-down built from the keyboard
+/// Step 50 A7 (FR-TERM-34): the keys Claude Code and Codex read reach the program from the real terminal
+/// view, with the bytes the program receives pinned. Each key is a real key-down built from the keyboard
 /// layout (`RealKeyEvent`; ⌥ keys with the left Option key, Option as Meta at its default, left), offered first to the
 /// window's views as a key equivalent (none may take it) and then delivered by the window to its first responder, the
 /// terminal view, as AppKit does. Four places: the view alone in a window, with its find bar open but the terminal
 /// focused, and as the real project window's terminal tab, shown and maximized; the bytes are the same in all
 /// four.
 ///
-/// Measured (x1a2): both engines send the same bytes for every key and place (`expected`); report 50-peer-x1a2.
+/// Measured (x1a2): the same bytes for every key and place (`expected`); report 50-peer-x1a2.
 @MainActor
 @Suite(.serialized)
 struct TerminalAgentKeyParityTests {
@@ -50,36 +50,34 @@ struct TerminalAgentKeyParityTests {
         ("Esc", Shortcut(key: KeyEquivalent.escape.character, modifiers: [])),
     ]
 
-    /// The bytes both engines send (measured, x1a2): the same table on SwiftTerm and Kite's engine. ⌥← / ⌥→ are
-    /// `CSI 1;3D` / `CSI 1;3C` on both (SwiftTerm 1.19 tries its kitty functional-key encoding first, also without
-    /// flags), not `ESC b` / `ESC f`.
+    /// The bytes the terminal sends (measured, x1a2). ⌥← / ⌥→ are `CSI 1;3D` / `CSI 1;3C`, not `ESC b` / `ESC f`.
     private static let shared: [String: [UInt8]] = [
         "⌃C": [0x03], "⌃V": [0x16], "⌃_": [0x1F], "⌃G": [0x07], "⌃O": [0x0F], "⌃R": [0x12], "⌃T": [0x14],
         "⌃J": [0x0A], "⌥↩": [escape, 0x0D], "⌥⌫": [escape, delete], "⇧Tab": Array("\u{1B}[Z".utf8),
         "Esc": [escape], "⌥←": Array("\u{1B}[1;3D".utf8), "⌥→": Array("\u{1B}[1;3C".utf8),
     ]
 
-    /// Per engine: the same table on both (kept per engine so a future difference has one place).
-    static func expected(_: TerminalEngineChoice) -> [String: [UInt8]] {
+    /// The expected table.
+    static func expected() -> [String: [UInt8]] {
         shared
     }
 
-    @Test(arguments: TerminalEngineChoice.allCases, Place.allCases)
-    func agentKeysReachTheProgram(engine: TerminalEngineChoice, place: Place) async throws {
-        let terminal = try AgentKeyTerminal(engine: engine)
+    @Test(arguments: Place.allCases)
+    func agentKeysReachTheProgram(place: Place) async throws {
+        let terminal = try AgentKeyTerminal()
         let host = try await AgentKeyHost.make(terminal, place: place)
-        let expected = Self.expected(engine)
+        let expected = Self.expected()
         for (name, shortcut) in Self.keys {
             let event = try Self.keyDown(for: shortcut, in: host.window)
             let before = terminal.sentBytes.count
-            #expect(host.window.firstResponder === terminal.view, "\(engine) \(place) \(name): focus")
+            #expect(host.window.firstResponder === terminal.view, "\(place) \(name): focus")
             let taken = host.window.performKeyEquivalent(with: event)
-            #expect(!taken, "\(engine) \(place) \(name): a view took it as a key equivalent")
+            #expect(!taken, "\(place) \(name): a view took it as a key equivalent")
             if !taken {
                 host.window.sendEvent(event)
             }
             let sent = Array(terminal.sentBytes[before...])
-            #expect(sent == expected[name], "\(engine) \(place) \(name): \(Self.hex(sent))")
+            #expect(sent == expected[name], "\(place) \(name): \(Self.hex(sent))")
         }
         await host.close()
     }
@@ -87,7 +85,7 @@ struct TerminalAgentKeyParityTests {
     /// The real key-down of `shortcut` (characters, key code and flags from the keyboard layout, `RealKeyEvent`; with
     /// Option, the left Option key's), rebuilt with `NSEvent.keyEvent` for `window`. x1a2, measured: in the test host
     /// the text input context turns no in-process `NSEvent(cgEvent:)` into a command (`insertTab:`, `insertBacktab:`,
-    /// `cancelOperation:`), so Tab, ⇧Tab and SwiftTerm's Esc sent nothing on both engines; the same values rebuilt
+    /// `cancelOperation:`), so Tab, ⇧Tab and Esc sent nothing; the same values rebuilt
     /// send 09, `CSI Z` and ESC, as a typed key does in the app. Typed text was already known to need this (step 10).
     static func keyDown(for shortcut: Shortcut, in window: NSWindow) throws -> NSEvent {
         let real = try RealKeyEvent.keyDown(for: shortcut)

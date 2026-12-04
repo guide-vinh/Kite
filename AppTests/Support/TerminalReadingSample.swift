@@ -2,7 +2,7 @@ import Foundation
 
 /// Snapshot-only sample for the terminal-first renders (brief 42, `max-*` and `read-*`): a prompt in the neutral
 /// project "lumen-notes", a short status-like file listing and a few lines of a build log, as ANSI text. Fed into
-/// real SwiftTerm views by `SampleTerminalOutput.feedSample(_:)`. Invented names only, no path of this machine.
+/// real Kite terminal views by `SampleTerminalOutput.feedSample(_:)`. Invented names only, no path of this machine.
 enum TerminalReadingSample {
     private static let esc = "\u{1B}["
 

@@ -3,9 +3,7 @@ import TerminalKit
 
 /// What a `TerminalSurface` is created with; fixed for its life (every restart reuses it).
 public struct TerminalEmbedConfiguration: Sendable, Equatable {
-    /// The engine of the package default provider; ignored when the host injects its own session provider.
-    public var engine: TerminalSurfaceEngine = .kite
-    /// The Kite engine's options for the package default provider; ignored by SwiftTerm and by an injected provider.
+    /// The Kite engine's options for the package default provider; ignored by an injected provider.
     public var options: KiteTerminalOptions = .default
     /// `TERM_PROGRAM` and its version for the shell, built by the host from its own bundle; `nil` sets neither. Used
     /// by the package default provider.

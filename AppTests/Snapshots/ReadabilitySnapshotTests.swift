@@ -6,7 +6,7 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `f-*.png`): workspace (sidebar at its 260 pt default, nested
 /// folders with indent guides, real file icons, a long tree name, a long Get Info name),
-/// Changes, Welcome, and the terminal with REAL SwiftTerm views fed sample ANSI output (single tab and three tabs),
+/// Changes, Welcome, and the terminal with REAL SunTrack views fed sample ANSI output (single tab and three tabs),
 /// light and dark.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
@@ -112,7 +112,7 @@ struct ReadabilitySnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func welcome() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        let recents = ["Kite", "SwiftTerm", "dotfiles", "Prototype"].map {
+        let recents = ["Kite", "SunTrack", "dotfiles", "Prototype"].map {
             URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
         }
         for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {

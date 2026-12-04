@@ -9,7 +9,7 @@
 #      Conditions are pre-accepted by a launch argument (TERMS_ARGUMENTS), so restore does not wait on their dialog;
 #   2. `log stream` on the bench subsystem, then launch the bench executable WITHOUT KITE_UNDER_TEST (real settings,
 #      project restore), from the repository root like `make perf-launch`;
-#   3. wait for "Opened project window" (App) and "Terminal session started, pid N" (TerminalKit, SwiftTermSession)
+#   3. wait for "Opened project window" (App) and "Kite terminal session started, pid N" (TerminalKit)
 #      and check that N is a child of the app, has a terminal (tty) and its cwd is the repository root;
 #   4. idle IDLE_SECONDS, then memory = `phys_footprint` from `footprint --format bytes -p <pid>`;
 #   5. CPU % = (`ps -o cputime=` after - before) / CPU_WINDOW_SECONDS x 100, for the app PID and, separately, the
@@ -35,7 +35,7 @@ readonly OPEN_PROJECTS_KEY="projects.open"
 # as accepted), for this launch only.
 readonly TERMS_ARGUMENTS=(-terms.acceptedVersion "<31303030303030>")
 readonly WINDOW_MESSAGE="Opened project window"
-readonly SESSION_MESSAGE="Terminal session started, pid"
+readonly SESSION_MESSAGE="Kite terminal session started, pid"
 readonly NO_TTY="??"
 readonly BYTES_PER_MB=1048576
 

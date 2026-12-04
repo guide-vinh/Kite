@@ -5,11 +5,13 @@ import TerminalCore
 @testable import TerminalKit
 import Testing
 
-/// Engine: Kite. A `KiteTerminalSession` (never started: no shell) made with `cursor`, its REAL view the first
+/// A `KiteTerminalSession` (never started: no shell) made with `cursor`, its REAL view the first
 /// responder of a window whose key state the test sets. Output is fed into the session's engine and taken as the
 /// display link would.
 @MainActor
 final class KiteCursorHarness {
+    static let prompt = "% "
+
     let session: KiteTerminalSession
     let window: SettableKeyWindow
 
@@ -30,7 +32,7 @@ final class KiteCursorHarness {
         window = SettableKeyWindow(frame: NSRect(origin: .zero, size: KiteSessionTestSupport.viewSize))
         window.contentView = session.gridView
         window.makeFirstResponder(session.gridView)
-        output(SwiftTermCursorHarness.prompt)
+        output(Self.prompt)
     }
 
     deinit {

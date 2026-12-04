@@ -42,25 +42,6 @@ struct ForgedShellMarkTests {
         )
     }
 
-    private static func swiftTerm(in directory: URL, commands: Commands) throws -> Engine {
-        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
-        session.terminalView.setFrameSize(NSSize(width: 900, height: 420))
-        session.onShellCommand = { commands.list.append($0) }
-        let key = "KITE_SHELL_INTEGRATION_NONCE="
-        let nonce = try #require(session.environment.first { $0.hasPrefix(key) }?.dropFirst(key.count))
-        let view = try #require(session.kiteView)
-        return Engine(
-            feed: { text in
-                view.feed(byteArray: ShellIntegrationStream.bytes(text)[...])
-                session.handlePendingShellMarks()
-                view.updateFailureMarks()
-            },
-            records: { session.shellPromptRecords() },
-            failureMarks: { view.failureMarkView.marks },
-            nonce: String(nonce)
-        )
-    }
-
     private static func check(_ engine: Engine, _ commands: Commands) {
         let stream = ShellIntegrationStream.self
         let wrongNonce = String(repeating: "0", count: engine.nonce.count)
@@ -85,21 +66,12 @@ struct ForgedShellMarkTests {
         try Self.check(Self.kite(in: directory, commands: commands), commands)
     }
 
-    @Test func swiftTermEngineIgnoresForgedCommandMarks() throws {
+    /// The same stream with a real failure paints its mark (the check above is not vacuous).
+    @Test func aRealFailureIsStillMarked() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let commands = Commands()
-        try Self.check(Self.swiftTerm(in: directory, commands: commands), commands)
-    }
-
-    /// The same stream with a real failure paints its mark on both engines (the check above is not vacuous).
-    @Test(arguments: [true, false])
-    func aRealFailureIsStillMarked(kiteEngine: Bool) throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let commands = Commands()
-        let engine = try kiteEngine
-            ? Self.kite(in: directory, commands: commands) : Self.swiftTerm(in: directory, commands: commands)
+        let engine = try Self.kite(in: directory, commands: commands)
         let stream = ShellIntegrationStream.self
         engine.feed(stream.promptStart + stream.command("false", nonce: engine.nonce, output: [], exit: 1)
             + stream.promptStart + "% ")

@@ -1,10 +1,8 @@
 # Kite — developer commands (see CLAUDE.md §10).
 SHELL := /bin/bash
-# Package versions are locked: Packages/TerminalKit/Package.resolved (the only kit with remote
-# dependencies) and scripts/app-package-pins.resolved (Sparkle, the app target's own package, DECISIONS N1).
-# Every build/test checks Xcode's checkout against both (`verify-pins`). Updating dependencies is an
-# explicit step (`make resolve`; Sparkle: its version in project.yml and its revision in the app lockfile),
-# never a side effect.
+# Package versions are locked: scripts/app-package-pins.resolved (Sparkle, the app target's own package, DECISIONS N1;
+# no kit has a remote dependency since TE-MIG-05). Every build/test checks Xcode's checkout against it (`verify-pins`). Updating Sparkle is an explicit step (its version in project.yml and its
+# revision in the app lockfile), never a side effect.
 
 PROJECT        := Kite.xcodeproj
 SCHEME         := Kite
@@ -14,7 +12,6 @@ BUILD_DIR      := build
 # one (ADR 2026-11-30 test-host-outside-documents; scripts/derived-data-path.sh). `make clean` removes it.
 DERIVED_DATA   := $(shell scripts/derived-data-path.sh)
 SOURCE_PKGS    := $(BUILD_DIR)/SourcePackages
-LOCKFILE       := Packages/TerminalKit/Package.resolved
 APP_LOCKFILE   := scripts/app-package-pins.resolved
 WORKSPACE_STATE := $(SOURCE_PKGS)/workspace-state.json
 PACKAGES       := CoreKit ProcessKit GitKit FileSystemKit TerminalKit EditorKit
@@ -30,10 +27,6 @@ ALLOWED_WARNINGS := scripts/allowed-warnings.txt
 # .SHELLFLAGS, so a plain `cmd | tee log` recipe would always succeed).
 RUN_LOGGED     := scripts/run-logged.sh
 
-# SwiftTerm commit pinned in Packages/TerminalKit/Package.swift and the release it belongs to (`make audit`).
-SWIFTTERM_REPO    := https://github.com/migueldeicaza/SwiftTerm.git
-SWIFTTERM_REV     := 464df5207fc2432e16c9a23abe538187196daf5f
-SWIFTTERM_VERSION := 1.19.0
 OSV_QUERY_URL     := https://api.osv.dev/v1/query
 # Sparkle (the updater, DECISIONS N1): exact version in project.yml, revision locked in $(APP_LOCKFILE).
 SPARKLE_REPO      := https://github.com/sparkle-project/Sparkle
@@ -43,7 +36,7 @@ SPARKLE_VERSION   := 2.9.1
 XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
 	-destination 'platform=macOS' -derivedDataPath $(DERIVED_DATA) \
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-	-disableAutomaticPackageResolution -skipPackagePluginValidation
+	-disableAutomaticPackageResolution
 
 # How many Swift Testing tests run at once in `make test` (packages and app): the machine's active CPU count.
 # Unbounded, every test starts at once; a real-shell session test's 60 s time limit then runs while it waits behind
@@ -53,7 +46,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 # not parallelizable in the scheme, so app tests already run one at a time (at most 3 in flight with or without it).
 TEST_PARALLEL_WIDTH ?= $(shell sysctl -n hw.activecpu)
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks install-gate-hook resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks install-gate-hook verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -78,14 +71,9 @@ hooks:
 install-gate-hook: hooks
 	git config kite.gateHook true
 
-# Explicit dependency update: rewrites the committed lockfile. Review its diff before committing.
-resolve:
-	swift package --package-path Packages/TerminalKit update
-
 # Xcode writes the workspace's pins into the project's own Package.resolved; when the generated project has none, it
-# writes them into the first local package's lockfile (Packages/TerminalKit/Package.resolved), which then gains
-# Sparkle although no kit uses it. So the app lockfile is copied into the project first, and the kit lockfile must
-# come out of the resolve unchanged.
+# may write them into a local package's folder instead. So the app lockfile is copied into the project first, and no
+# local package may come out of the resolve with a lockfile (no kit has a remote dependency).
 PROJECT_LOCKFILE := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
 # The resolve every build and test needs; `verify-pins` adds the checks on its result. `build` and `test` depend on
@@ -96,13 +84,17 @@ PIN_PREREQ ?= verify-pins
 .PHONY: resolve-pins
 resolve-pins:
 	@mkdir -p $(dir $(PROJECT_LOCKFILE)) && cp $(APP_LOCKFILE) $(PROJECT_LOCKFILE)
+	@if python3 -I scripts/verify-pins.py --names-unlocked $(WORKSPACE_STATE) $(APP_LOCKFILE); then \
+		echo "resolve-pins: $(WORKSPACE_STATE) names a package no lockfile has; Xcode writes it again"; \
+		rm -f $(WORKSPACE_STATE); \
+	fi
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-		-resolvePackageDependencies -skipPackagePluginValidation -quiet
+		-resolvePackageDependencies -quiet
 
 verify-pins: resolve-pins
-	@git diff --quiet -- $(LOCKFILE) \
-		|| { echo "verify-pins: the resolve rewrote $(LOCKFILE); restore it (git checkout -- $(LOCKFILE))"; exit 1; }
-	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE) $(APP_LOCKFILE)
+	@stray="$$(ls Packages/*/Package.resolved 2> /dev/null)"; test -z "$$stray" \
+		|| { echo "verify-pins: the resolve wrote $$stray, but no kit has a remote dependency"; exit 1; }
+	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(APP_LOCKFILE)
 
 # Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
 build: $(PIN_PREREQ)
@@ -183,7 +175,7 @@ perf-terminal-render:
 	@grep 'KITE-RENDER-PERF' $(LOG_DIR)/perf-terminal-render.log
 
 # Opt-in own-terminal baselines (not part of `make test`; ADR 0031 D10, spec §8 TE-PERF-01…06, brief T17): headless
-# core throughput vs SwiftTerm on 50 MB fixtures, `cat` of 50 MB in a real session, keystroke to glyph, the renderer's
+# core throughput on 50 MB fixtures, `cat` of 50 MB in a real session, keystroke to glyph, the renderer's
 # full redraw / scroll (`perf-terminal-render`'s suite), reflow, scrollback memory, idle CPU (30 s x 3), find, new tab,
 # the layer's surface memory (brief T17-mem), and one 16 KiB parse slice of each amplifying sequence at the largest
 # grid, whole and in work-bounded lock holds (brief T18 fix round 1; asserts a hold <= 50 ms, ADR 0031 D10).
@@ -194,8 +186,7 @@ PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanc
 	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
 	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
 	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests \
-	AgentScrollbackMemoryTests AgentStreamingCostTests EngineParityPerformanceTests SwiftTermHarnessPerformanceTests \
-	EngineMemoryPerformanceTests EngineIdlePerformanceTests EngineFindPerformanceTests TerminalFindWordPerformanceTests \
+	AgentScrollbackMemoryTests AgentStreamingCostTests EngineMemoryPerformanceTests TerminalFindWordPerformanceTests \
 	SelectionCopyPerformanceTests
 
 perf-terminal:
@@ -298,7 +289,7 @@ build-bench: verify-pins
 		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS' -derivedDataPath $(BENCH_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-		-disableAutomaticPackageResolution -skipPackagePluginValidation \
+		-disableAutomaticPackageResolution \
 		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)" KITE_SPARKLE_FEED_URL= ENABLE_HARDENED_RUNTIME=NO
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-bench.log $(ALLOWED_WARNINGS)
 
@@ -338,7 +329,7 @@ release-build: verify-pins
 		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS' -derivedDataPath $(RELEASE_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-		-disableAutomaticPackageResolution -skipPackagePluginValidation \
+		-disableAutomaticPackageResolution \
 		build CURRENT_PROJECT_VERSION="$$build" || exit 1; \
 	$(CHECK_WARNINGS) $(LOG_DIR)/release-build.log $(ALLOWED_WARNINGS) || exit 1; \
 	$(CHECK_RECORDER_SYMBOLS) $(RELEASE_BUILT) absent || exit 1; \
@@ -365,8 +356,7 @@ test-release-build-scripts:
 # `make test`; no launch, no input). `live-check-dry-run APP=<Kite.app>` makes the copy (Sparkle's automatic checks
 # and updates off in its Info.plist and its own preferences domain, read back) and the fixtures, runs the focus guard
 # self-test and cleans up: it launches nothing and sends no input. `live-check APP=<Kite.app> LOCK_OWNER=<owner>
-# [CHECKS=A,B,...|terminal] [APPEARANCE=light|dark] [ENGINE=kite|swiftterm] [ROUND=LC1]` is the live run (ENGINE forces
-# terminal.engine in the copy's domain before every launch, also for the dry-run; CHECKS=terminal = the terminal rows):
+# [CHECKS=A,B,...|terminal] [APPEARANCE=light|dark] [ROUND=LC1]` is the live run (CHECKS=terminal = the terminal rows):
 # it refuses unless build/heavy.lock/owner equals
 # LOCK_OWNER, holds sleep off with caffeinate, launches the copy by path, sends guarded input to it only, pauses while
 # the screen is locked or another app is frontmost (the check then runs again), stops at once on any internet socket
@@ -385,17 +375,15 @@ live-check-dry-run:
 	@test -n "$(APP)" || { echo "usage: make live-check-dry-run APP=<path to Kite.app>"; exit 3; }
 	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
-	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" dry-run --app "$(APP)" \
-		$(if $(ENGINE),--engine "$(ENGINE)")
+	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" dry-run --app "$(APP)"
 
 live-check:
 	@test -n "$(APP)" -a -n "$(LOCK_OWNER)" \
-		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B|terminal] [APPEARANCE=dark] [ENGINE=kite|swiftterm] [ROUND=LC1] [MODE=classic]"; exit 3; }
+		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B|terminal] [APPEARANCE=dark] [ROUND=LC1] [MODE=classic]"; exit 3; }
 	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
 	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" run --app "$(APP)" --lock-owner "$(LOCK_OWNER)" \
 		$(if $(CHECKS),--checks "$(CHECKS)") $(if $(APPEARANCE),--appearance "$(APPEARANCE)") \
-		$(if $(ENGINE),--engine "$(ENGINE)") \
 		$(if $(ROUND),--round "$(ROUND)") $(if $(MODE),--mode "$(MODE)")
 
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
@@ -553,7 +541,7 @@ build-termrec: verify-pins
 		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
 		-destination 'platform=macOS' -derivedDataPath $(TERMREC_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-		-disableAutomaticPackageResolution -skipPackagePluginValidation \
+		-disableAutomaticPackageResolution \
 		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(TERMREC_ID_SUFFIX)" \
 		KITE_DISPLAY_NAME="$(TERMREC_DISPLAY_NAME)" OTHER_SWIFT_FLAGS='$$(inherited) $(RECORDER_FLAG)'
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-termrec.log $(ALLOWED_WARNINGS)
@@ -572,8 +560,7 @@ run-termrec: build-termrec
 # Opt-in recorder tests (not part of `make test`): the TerminalKit tests compiled with the recorder flags, filtered to
 # the recorder and the local recordings suites (the latter on synthetic temp folders). The two entry suites of
 # scrub-claude/replay-claude are skipped here: they read the user's recordings and fail without them. Uses the
-# package's normal .build, so switching between this target and `make test` forces a rebuild of the package (a
-# separate scratch path would clone SwiftTerm again).
+# package's normal .build, so switching between this target and `make test` forces a rebuild of the package.
 CLAUDE_ENTRY_SUITES   := LocalClaude(Scrub|Replay)EntryTests
 test-termrec: verify-pins
 	$(RUN_LOGGED) $(LOG_DIR)/test-termrec.log -- \
@@ -603,8 +590,8 @@ scrub-claude:
 	@grep -q '^LocalClaude scrub: done' $(LOG_DIR)/scrub-claude.log \
 		|| { echo "scrub-claude: the entry test did not run (no 'done' line in the log)"; exit 1; }
 
-# scrubbed/*.termrec -> reports/<name>.txt (0600): re-verify, replay against SwiftTerm, sequence extraction. Prints
-# counts per category and the decision paragraph only. Differences do not fail it.
+# scrubbed/*.termrec -> reports/<name>.txt (0600): re-verify, sequence extraction. Prints counts per category and the
+# decision paragraph only.
 replay-claude:
 	@claude_dir="$$($(CHECK_CLAUDE_RECORDINGS) replay-claude $(CLAUDE_RECORDINGS_DIR) scrubbed \
 		'run make scrub-claude first')" || exit 1; \
@@ -622,17 +609,9 @@ lint:
 	scripts/check-no-tracked-recordings.sh
 	python3 -I scripts/generate-unicode-width.py --check
 
-# Dev-time only (the app's only network use is Sparkle's update check, DECISIONS N1). OSV does not index
-# SwiftTerm or Sparkle by commit, so check for each (1) the release tag still points at the pinned commit,
-# (2) OSV advisories for that version.
+# Dev-time only (the app's only network use is Sparkle's update check, DECISIONS N1). OSV does not index Sparkle by
+# commit, so check (1) the release tag still points at the pinned commit, (2) OSV advisories for that version.
 audit:
-	@test "$$(git ls-remote $(SWIFTTERM_REPO) refs/tags/v$(SWIFTTERM_VERSION) | cut -f1)" = "$(SWIFTTERM_REV)" \
-		|| { echo "Tag v$(SWIFTTERM_VERSION) no longer points at $(SWIFTTERM_REV)"; exit 1; }
-	@curl -fsS -X POST $(OSV_QUERY_URL) \
-		-d '{"version":"$(SWIFTTERM_VERSION)","package":{"name":"github.com/migueldeicaza/SwiftTerm","ecosystem":"SwiftURL"}}' \
-		| grep -q '"vulns"' \
-		&& { echo "OSV reports vulnerabilities for SwiftTerm $(SWIFTTERM_VERSION)"; exit 1; } \
-		|| echo "audit: tag v$(SWIFTTERM_VERSION) = $(SWIFTTERM_REV); OSV: no known vulnerabilities"
 	@test "$$(git ls-remote $(SPARKLE_REPO) refs/tags/$(SPARKLE_VERSION) | cut -f1)" = "$(SPARKLE_REV)" \
 		|| { echo "Tag $(SPARKLE_VERSION) no longer points at $(SPARKLE_REV)"; exit 1; }
 	@curl -fsS -X POST $(OSV_QUERY_URL) \

@@ -2686,40 +2686,6 @@
         }
       }
     },
-    "settings.terminal.engine.kite" : {
-      "comment" : "Toggle: new terminal tabs use Kite's own terminal (on by default); off, they use SwiftTerm.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kite terminal"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal Kite"
-          }
-        }
-      }
-    },
-    "settings.terminal.engine.kite.note" : {
-      "comment" : "Note under the Kite terminal toggle: when the switch takes effect.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applies to new terminal tabs. Running tabs keep their engine."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Áp dụng cho các tab terminal mới. Các tab đang chạy giữ nguyên bộ máy của chúng."
-          }
-        }
-      }
-    },
     "settings.terminal.engine.kiteOnly" : {
       "comment" : "Note under a setting that only the Kite terminal uses.",
       "localizations" : {
@@ -2857,7 +2823,7 @@
       }
     },
     "settings.terminal.engine.scrollback.hint" : {
-      "comment" : "Note under the scrollback setting: which tabs it applies to (every tab of both engines, open ones at once).",
+      "comment" : "Note under the scrollback setting: which tabs it applies to (every tab, open ones at once).",
       "localizations" : {
         "en" : {
           "stringUnit" : {

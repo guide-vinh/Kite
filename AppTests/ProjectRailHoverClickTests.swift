@@ -14,7 +14,7 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct ProjectRailHoverClickTests {
-    private static let urls = ["kite", "maple-web", "SwiftTerm"].map {
+    private static let urls = ["kite", "maple-web", "SunTrack"].map {
         URL(filePath: "/projects/\($0)", directoryHint: .isDirectory)
     }
 

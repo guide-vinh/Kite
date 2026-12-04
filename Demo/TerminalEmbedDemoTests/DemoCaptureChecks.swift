@@ -7,7 +7,7 @@ import Testing
 @MainActor
 enum DemoCaptureChecks {
     /// Where along the terminal's width its bottom edge is sampled, and how far up from the edge (points): the last
-    /// pixel row, and the band SwiftTerm leaves under its last whole row.
+    /// pixel row, and a band a few points up.
     static let edgeFractions = Array(stride(from: 0.05, through: 0.95, by: 0.05))
     static let edgeInsets: [CGFloat] = [1, 4]
     /// How many edge samples may differ from the background (a glyph or the cursor in the last row).

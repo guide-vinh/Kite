@@ -5,11 +5,11 @@ import SwiftUI
 import Testing
 
 /// The render harness keeps the terminal tab strip (brief 49 fix round 3): `SnapshotRenderer.capture` of a terminal
-/// panel whose strip sits above real terminal views (each engine, TE-MIG-03) shows the strip, whether the terminal
+/// panel whose strip sits above real Kite terminal views shows the strip, whether the terminal
 /// views are drawn by the window's own pass or from captures of their own (`terminalViews:`), and with or without
 /// scrollback beyond the visible rows. In 21 renders of step 49 the strip's band showed the terminal background
-/// instead: the failed-command marks' placement leaves SwiftTerm's view unclipped (`clipsToBounds = false`), and in the
-/// window's shared bitmap context it drew its background and scrolled-off rows above its bounds.
+/// instead: the first engine's view, left unclipped by the failed-command marks, drew its background and scrolled-off
+/// rows above its bounds in the window's shared bitmap context.
 ///
 /// The strip's band (the window above the terminal views' host) must match, pixel for pixel, the same window drawn
 /// with every terminal view hidden, and hold the tab titles (pixels unlike the terminal background).
@@ -25,12 +25,12 @@ struct TerminalStripCaptureTests {
     /// The fewest pixels of the band that must differ from the terminal background (the tab titles' glyphs).
     private static let minimumStripPixels = 100
 
-    @Test(arguments: TerminalEngineChoice.allCases, [(false, false), (false, true), (true, false), (true, true)])
-    func stripSurvivesTheCapture(engine: TerminalEngineChoice, drawing: (Bool, Bool)) async throws {
+    @Test(arguments: [(false, false), (false, true), (true, false), (true, true)])
+    func stripSurvivesTheCapture(drawing: (Bool, Bool)) async throws {
         let (scrollback, terminalViewsDrawnAlone) = drawing
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
-            let label = "\(engine) \(appearanceName) scrollback \(scrollback) alone \(terminalViewsDrawnAlone)"
-            let output = SampleTerminalOutput(engine: engine)
+            let label = "\(appearanceName) scrollback \(scrollback) alone \(terminalViewsDrawnAlone)"
+            let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = output.sessions(titles: Self.tabTitles)
             await fixture.loader.load()
@@ -65,7 +65,7 @@ struct TerminalStripCaptureTests {
         let scale = CGFloat(image.pixelsWide) / frameView.bounds.width
         let bandRows = Int((hostTop * scale).rounded(.down))
         #expect(bandRows > 0, "\(label): no band above the terminal")
-        // Every real terminal view of either engine (`views`), as the window drawn without terminals.
+        // Every real terminal view (`views`), as the window drawn without terminals.
         let hidden = TerminalViewCapture.hide(views)
         let plain = Self.drawn(frameView).flatMap { SnapshotRenderer.flatten($0, onto: backdrop) }
         TerminalViewCapture.show(hidden)

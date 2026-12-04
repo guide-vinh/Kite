@@ -2,7 +2,7 @@ import CoreKit
 import Foundation
 import TerminalKit
 
-/// The terminal bell (Q10): one path for both engines (`TerminalSession.onBell` / `onUserInput`) into each tab's
+/// The terminal bell (Q10): one path (`TerminalSession.onBell` / `onUserInput`) into each tab's
 /// `TerminalBellState`.
 ///
 /// A tab is **in view** when it is selected, the Terminal tool window is shown and its project is the active project

@@ -35,7 +35,7 @@ final class AppEnvironment {
     let keymapSettings: KeymapSettingsViewModel
     /// Settings > Terminal: over `appearanceSettings`, plus the installed monospaced fonts.
     let terminalSettings: TerminalSettingsViewModel
-    /// Settings > Terminal, Kite terminal section: the engine of new tabs, Option as Meta, scrollback.
+    /// Settings > Terminal, Kite terminal section: Option as Meta, scrollback, scroll to bottom on input.
     let terminalEngineSettings: TerminalEngineSettingsViewModel
     /// Settings > Terminal, Behaviour section: Shift-Return new line, folder of new tabs, copy on select.
     let terminalBehaviorSettings: TerminalBehaviorSettingsViewModel
@@ -45,9 +45,8 @@ final class AppEnvironment {
     let terminalSecureInput: TerminalSecureInputCoordinator
     /// Settings → Shell, Notifications group.
     let terminalNotificationSettings: TerminalNotificationSettingsViewModel
-    /// Creates every terminal session: SwiftTerm or Kite's own, per `terminal.engine` at each new tab.
-    /// Exposed for tests.
-    let terminalSessionProvider: EngineSwitchingTerminalSessionProvider
+    /// Creates every terminal session (Kite's own terminal). Exposed for tests.
+    let terminalSessionProvider: KiteTerminalSessionProvider
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
     let shellEnvironmentLoader: ShellEnvironmentLoader
     /// Logs the cold-launch time once, when the first window appears.
@@ -282,29 +281,20 @@ final class AppEnvironment {
         await shellEnvironmentLoader.load()
     }
 
-    /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite its options; both views read the input behaviour from `store` when it applies;
-    /// sessions of both engines follow `scrollback` (the Settings length) also while they run. One foreground inspector
-    /// serves both. ⌘-clicked project files of both engines go to `linkRouter` (it holds the registry weakly; the
-    /// providers' closures hold the router). Both give every shell `program` (step 50 A10).
-    private static func terminalSessionProvider(
+    /// Kite's own terminal, its options read from `store` at each new tab; the view reads the input behaviour from
+    /// `store` when it applies; sessions follow `scrollback` (the Settings length) also while they run. ⌘-clicked
+    /// project files go to `linkRouter` (it holds the registry weakly; the provider's closures hold the router). Every
+    /// shell gets `program` (step 50 A10). Internal so tests build the provider the way the app does.
+    static func terminalSessionProvider(
         store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter,
         scrollback: TerminalScrollbackLength, program: TerminalProgramIdentity?
-    ) -> EngineSwitchingTerminalSessionProvider {
-        let inspector = LibprocForegroundProcessInspector()
-        let behavior = { @MainActor in TerminalInputBehavior(store: store) }
-        return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(
-                loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) },
-                inputBehavior: behavior, scrollback: scrollback, program: program,
-                openImage: { linkRouter.openImage($0) }
-            ),
-            kite: KiteTerminalSessionProvider(
-                loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
-                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }, program: program,
-                scrollback: scrollback, openImage: { linkRouter.openImage($0) }
-            ),
-            engine: { store.value(for: AppSettings.terminalEngine) }
+    ) -> KiteTerminalSessionProvider {
+        KiteTerminalSessionProvider(
+            loggerFactory: loggers, foregroundInspector: LibprocForegroundProcessInspector(),
+            options: { KiteTerminalOptions(store: store) },
+            inputBehavior: { @MainActor in TerminalInputBehavior(store: store) },
+            openFileInEditor: { linkRouter.open($0) }, program: program,
+            scrollback: scrollback, openImage: { linkRouter.openImage($0) }
         )
     }
 

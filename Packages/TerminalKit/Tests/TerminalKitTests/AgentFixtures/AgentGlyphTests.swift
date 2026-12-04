@@ -61,9 +61,6 @@ struct AgentGlyphTests {
     }
 
     private static func fontName(_ glyph: String, face: Face, engine: any AgentTestEngine) -> String {
-        if let swiftTerm = engine as? SwiftTermAgentEngine {
-            return AgentGlyphFonts.swiftTerm(glyph, face: face, font: swiftTerm.terminalView.font)
-        }
         guard let kite = engine as? KiteAgentEngine else {
             return AgentGlyphFonts.none
         }

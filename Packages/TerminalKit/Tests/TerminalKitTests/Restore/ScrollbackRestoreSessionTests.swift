@@ -3,16 +3,11 @@ import Foundation
 @testable import TerminalKit
 import Testing
 
-/// A restored tab on both engines (brief 49 Peer 5, FR-TERM-25): the system `sh` in a temp HOME with no rc files
+/// A restored tab (brief 49 Peer 5, FR-TERM-25): the system `sh` in a temp HOME with no rc files
 /// (`TerminalTestSupport.isolatedConfiguration`), started with `restoredScrollback`. The saved text shows above a dim
 /// separator, the shell's prompt below it; sequences in the saved text do nothing (no bell, title, user input, mark).
 @MainActor
 struct ScrollbackRestoreSessionTests {
-    enum Engine: String, CaseIterable, Sendable {
-        case kite
-        case swiftTerm
-    }
-
     /// What the session reported while the restored text was fed and the shell started.
     private final class Calls {
         var bells = 0
@@ -41,24 +36,15 @@ struct ScrollbackRestoreSessionTests {
         )
     }
 
-    /// A session of `engine`, wired by `prepare` (before anything is fed), then started.
+    /// A Kite session, wired by `prepare` (before anything is fed), then started.
     private static func start(
-        _ engine: Engine,
         _ configuration: TerminalConfiguration,
         prepare: (any TerminalSession) -> Void = { _ in }
     ) async throws -> any TerminalSession {
-        switch engine {
-        case .kite:
-            let session = KiteSessionTestSupport.makeSession(configuration)
-            prepare(session)
-            try await KiteSessionTestSupport.startAndWait(session)
-            return session
-        case .swiftTerm:
-            let session = TerminalTestSupport.makeSession(configuration)
-            prepare(session)
-            try session.start()
-            return session
-        }
+        let session = KiteSessionTestSupport.makeSession(configuration)
+        prepare(session)
+        try await KiteSessionTestSupport.startAndWait(session)
+        return session
     }
 
     /// Polls `condition` on the main actor, at most `TerminalTestSupport.pollLimit` looks (as `waitUntil` does).
@@ -98,12 +84,12 @@ struct ScrollbackRestoreSessionTests {
         return lines
     }
 
-    @Test(arguments: Engine.allCases)
-    func savedTextShowsAboveTheSeparatorAndThePrompt(engine: Engine) async throws {
+    @Test
+    func savedTextShowsAboveTheSeparatorAndThePrompt() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // Test cleanup only.
         let calls = Calls()
-        let session = try await Self.start(engine, Self.configuration(in: directory, restored: Self.saved)) { session in
+        let session = try await Self.start(Self.configuration(in: directory, restored: Self.saved)) { session in
             session.onBell = { calls.bells += 1 }
             session.onUserInput = { calls.inputs += 1 }
             session.onShellCommand = { _ in calls.commands += 1 }
@@ -126,11 +112,11 @@ struct ScrollbackRestoreSessionTests {
         #expect(session.shellIntegrationStatus == .off)
     }
 
-    @Test(arguments: Engine.allCases)
-    func noRestoredTextShowsNoSeparator(engine: Engine) async throws {
+    @Test
+    func noRestoredTextShowsNoSeparator() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // Test cleanup only.
-        let session = try await Self.start(engine, Self.configuration(in: directory, restored: "\u{1B}\u{07}\r"))
+        let session = try await Self.start(Self.configuration(in: directory, restored: "\u{1B}\u{07}\r"))
         defer { session.terminate() }
         let separatorPrefix = Self.separatorPrefix
         let prompted = try await Self.waitUntil {

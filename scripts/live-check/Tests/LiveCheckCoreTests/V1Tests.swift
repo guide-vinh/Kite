@@ -107,28 +107,30 @@ struct V1LaunchAndMemoryTests {
 
 @Suite("V1 replay summary")
 struct V1ReplaySummaryTests {
-    static func line(_ file: String, text: Int = 0, modes: Int = 0, consistent: String = "yes") -> String {
-        "LocalClaude replay: \(file): checkpoints 12; screen 0, text \(text), attributes 0, cursor 0, modes \(modes), "
-            + "replies 0; self-consistent \(consistent)"
+    static func report(_ file: String) -> String {
+        "LocalClaude replay: \(file): report in reports/\(file).txt"
     }
 
-    @Test func passesWhenEveryRecordingRendersLikeSwiftTerm() {
+    static func done(_ count: Int) -> String {
+        "LocalClaude replay: done, \(count) recording(s), reports in reports/"
+    }
+
+    @Test func passesWhenEveryRecordingWritesItsReport() {
         let output = [
-            Self.line("a.termrec", modes: 3), "LocalClaude replay: a.termrec: report in reports/a.txt",
-            Self.line("b.termrec"), "LocalClaude replay: done, 2 recording(s), reports in reports/",
+            Self.report("a.termrec"), "LocalClaude replay: a.termrec: 3 sequence kinds",
+            Self.report("b.termrec"), Self.done(2),
         ].joined(separator: "\n")
         let summary = V1ReplaySummary(output: output)
         #expect(summary.passes)
-        #expect(summary.files.map(\.name) == ["a.termrec", "b.termrec"])
-        #expect(summary.files.first?.counts["modes"] == 3)
+        #expect(summary.files == ["a.termrec", "b.termrec"])
+        #expect(summary.doneCount == 2)
     }
 
-    @Test func failsOnRenderDifferencesInconsistencyOrMissingLines() {
-        let done = "LocalClaude replay: done, 1 recording(s), reports in reports/"
-        #expect(!V1ReplaySummary(output: Self.line("a", text: 1) + "\n" + done).passes)
-        #expect(!V1ReplaySummary(output: Self.line("a", consistent: "no") + "\n" + done).passes)
-        #expect(!V1ReplaySummary(output: Self.line("a")).passes)
-        #expect(!V1ReplaySummary(output: "LocalClaude replay: done, 0 recording(s), reports in reports/").passes)
-        #expect(!V1ReplaySummary(output: Self.line("a") + "\nLocalClaude replay: done, 2 recording(s)").passes)
+    @Test func failsOnMissingOrRepeatedReportsOrNoDoneLine() {
+        #expect(!V1ReplaySummary(output: Self.report("a")).passes)
+        #expect(!V1ReplaySummary(output: Self.done(0)).passes)
+        #expect(!V1ReplaySummary(output: Self.report("a") + "\n" + Self.done(2)).passes)
+        let repeated = [Self.report("a"), Self.report("a"), Self.done(2)].joined(separator: "\n")
+        #expect(!V1ReplaySummary(output: repeated).passes)
     }
 }

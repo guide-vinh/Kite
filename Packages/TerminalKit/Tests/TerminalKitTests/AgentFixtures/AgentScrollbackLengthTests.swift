@@ -3,9 +3,7 @@ import TerminalCore
 import Testing
 
 /// Step 50 X1b, A12: how many lines of a long Claude-style transcript each engine keeps with the scrollback the app
-/// gives it today. The plan (§7.2 A12) takes `TerminalDefaults.scrollbackLines` as the default on both engines;
-/// the SwiftTerm session follows a `TerminalScrollbackLength`, as the app's provider makes it (before the fix it kept
-/// SwiftTerm's own 500 lines).
+/// gives it today. The plan (§7.2 A12) takes `TerminalDefaults.scrollbackLines` as the default.
 @MainActor
 struct AgentScrollbackLengthTests {
     static let overfill = 200

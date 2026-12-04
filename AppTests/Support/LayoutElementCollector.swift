@@ -1,9 +1,9 @@
 import AppKit
-import SwiftTerm
+@testable import TerminalKit
 
 /// The layout elements of a hosted window: every visible view of its content view's AppKit tree, and the SwiftUI
 /// elements of each view's accessibility children (`NSHostingView`, SwiftUI's scroll views). The insides of documents
-/// (`NSTextView`, SwiftTerm's `TerminalView`) and scroll bars are not walked: they are content, not layout.
+/// (`NSTextView`, the terminal's `TerminalGridView`) and scroll bars are not walked: they are content, not layout.
 ///
 /// SwiftUI builds its accessibility tree only once an accessibility client asks for it. `enableAccessibility()` sets
 /// the in-process `AXEnhancedUserInterface` attribute assistive apps set; from then on every hosting view's elements
@@ -111,7 +111,7 @@ struct LayoutElementCollector {
     /// Views whose insides are not layout: documents, scroll bars, and a control's own parts (an `NSButton`'s
     /// bezel and title views share its frame).
     private static func isLeaf(_ view: NSView) -> Bool {
-        view is NSTextView || view is TerminalView || view is NSScroller || view is NSControl
+        view is NSTextView || view is TerminalGridView || view is NSScroller || view is NSControl
     }
 
     // MARK: SwiftUI accessibility elements

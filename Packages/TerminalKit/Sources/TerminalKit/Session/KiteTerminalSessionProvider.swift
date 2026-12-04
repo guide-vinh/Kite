@@ -4,7 +4,7 @@ import Foundation
 
 /// Creates `KiteTerminalSession`s (Kite's own terminal, ADR 0031 D11). `options` is read for every new session, so a
 /// Settings change applies to the next tab; running sessions keep theirs, except the scrollback length, which every
-/// session follows while it runs when `scrollback` is given (brief KE-C item 3, as `SwiftTermSessionProvider`).
+/// session follows while it runs when `scrollback` is given (brief KE-C item 3).
 /// Each session gets its configuration's `projectRoot` and `openFileInEditor` for ⌘-clicked project files (brief
 /// T12w B2), and `inputBehavior`, which its view reads at each Shift-Return and each finished selection (so a change
 /// reaches running sessions too).

@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 
 /// G7 (FR-TERM-104) in the App: ⌥⌘↑ / ⌥⌘↓ in both presets, in the `.terminal` context, without conflicts; their
-/// Keymap rows and View menu items; what the items can do (no focus, SwiftTerm, Kite's engine) with their help tags in
+/// Keymap rows and View menu items; what the items can do (no focus, a session without agent-turn marks, Kite's engine) with their help tags in
 /// English and Vietnamese; and that the jump reaches the focused tab's session only.
 @MainActor
 struct TerminalAgentTurnCommandTests {
@@ -50,10 +50,10 @@ struct TerminalAgentTurnCommandTests {
                 #expect(row.shortcutText == shortcut.displayText(bundle: bundle))
             }
         }
-        let engine = TerminalAgentTurnAvailability.unsupportedEngine.reason(bundle: bundle)
-        #expect(engine == (language == "en"
-                ? "Needs the Kite terminal engine (Settings › Shell › Engine)"
-                : "Cần bộ máy Terminal Kite (Cài đặt › Dòng lệnh › Bộ máy)"))
+        let noTurns = TerminalAgentTurnAvailability.sessionKeepsNoTurns.reason(bundle: bundle)
+        #expect(noTurns == (language == "en"
+                ? "This terminal keeps no agent turns"
+                : "Terminal này không lưu lượt AI"))
         #expect(TerminalAgentTurnAvailability.noFocus.reason(bundle: bundle) != nil)
         #expect(TerminalAgentTurnAvailability.available.reason(bundle: bundle) == nil)
     }
@@ -94,6 +94,6 @@ struct TerminalAgentTurnCommandTests {
         #expect(first.agentTurnJumps.isEmpty)
         first.supportsAgentTurns = false
         terminal.updateFocus(tabID: terminal.tabs[0].id, isFocused: true)
-        #expect(terminal.agentTurnAvailability == .unsupportedEngine)
+        #expect(terminal.agentTurnAvailability == .sessionKeepsNoTurns)
     }
 }

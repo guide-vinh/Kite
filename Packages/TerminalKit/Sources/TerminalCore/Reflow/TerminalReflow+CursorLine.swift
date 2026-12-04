@@ -5,7 +5,7 @@ import Foundation
 /// the new width, and the cursor keeps its row in the line, its column clamped. The editor owns that line: zsh, bash
 /// and fish redraw the prompt on SIGWINCH by moving up the rows they counted at the old width, so a line wrapped again
 /// under them would leave a copy of the prompt above the redraw (narrowing) or let the redraw erase the line above
-/// (widening). SwiftTerm (like xterm.js) always leaves the cursor's line alone this way. Without a line editor nobody
+/// (widening). xterm.js always leaves the cursor's line alone this way. Without a line editor nobody
 /// redraws, so the line is wrapped again and keeps all its text. Part of the line in the scrollback is wrapped as a
 /// line of its own.
 extension TerminalReflow {

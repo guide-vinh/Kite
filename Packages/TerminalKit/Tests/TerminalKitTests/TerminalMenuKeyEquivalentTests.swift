@@ -4,7 +4,7 @@ import Testing
 
 /// Kite's menu key equivalents must reach the main menu while the terminal has focus: AppKit offers a key-down to the
 /// key window's views (`performKeyEquivalent`) and the main menu before the first responder's `keyDown`. Neither
-/// SwiftTerm (v1.19.0 `MacTerminalView`) nor `KiteTerminalView` overrides `performKeyEquivalent`, so the real session
+/// the terminal view overrides `performKeyEquivalent`, so the real session
 /// view declines them and writes nothing to the shell. The keys are those of both keymap presets (JetBrains (macOS)
 /// and Kite classic, App `ShortcutRegistry`): Go to File, Find in Files, Find Action, Recent Files / Use Selection,
 /// Go to Line, the tool windows and the editor's line actions.
@@ -81,26 +81,4 @@ struct TerminalMenuKeyEquivalentTests {
     private static let downArrow = "\u{F701}"
     private static let delete = "\u{7F}"
 
-    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
-    func terminalViewDeclinesMenuKeyEquivalents(mode: TerminalKeyboardMode) throws {
-        let harness = try TerminalInputHarness(mode: mode)
-        let sentBefore = harness.bytes
-        for key in Self.keys {
-            let event = try #require(NSEvent.keyEvent(
-                with: .keyDown,
-                location: .zero,
-                modifierFlags: key.modifiers,
-                timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: harness.window.windowNumber,
-                context: nil,
-                characters: key.characters,
-                charactersIgnoringModifiers: key.charactersIgnoringModifiers,
-                isARepeat: false,
-                keyCode: key.keyCode
-            ))
-            #expect(harness.view.performKeyEquivalent(with: event) == false, "\(key.name)")
-            #expect(harness.window.contentView?.performKeyEquivalent(with: event) == false, "\(key.name)")
-        }
-        #expect(harness.bytes == sentBefore)
-    }
 }

@@ -6,7 +6,7 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, see `SnapshotRenderer`): the terminal panel states in the whole
 /// window, light and dark — exited tab, fallback notice, terminal error, no tabs. Fakes only; the exited tab shows
-/// sample output in a real (never started) SwiftTerm view, `project.yml` its YAML in the editor.
+/// sample output in a real (never started) Kite terminal view, `project.yml` its YAML in the editor.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TerminalSnapshotTests {

@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 
 /// Brief 49 fix round 2, S4: ⌘↑ / ⌘↓ / ⌘K in the hosted app's real main menu (same serialized suite as the other
-/// preset-switching tests). With each engine's real terminal view first responder, each key reaches its item (Edit >
+/// preset-switching tests). With the real terminal view first responder, each key reaches its item (Edit >
 /// Clear Terminal, View > Previous / Next Prompt) through `NSApp.sendEvent` (target swapped for a recorder, which
 /// stands in for a key project window whose focused terminal enables the items) and the view declines it, so the
 /// fake PTY gets nothing. With no terminal focused (the editor), the items keep their real, disabled state and the
@@ -31,12 +31,10 @@ extension KeymapMenuLiveTests {
         .jumpToNextAgentTurn: "terminal.menu.nextAgentTurn",
     ]
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func commandBlockKeysWithTerminalFocusReachTheirItemsAndNeverTheProgram(
-        engine: TerminalEngineChoice
-    ) async throws {
+    @Test
+    func commandBlockKeysWithTerminalFocusReachTheirItemsAndNeverTheProgram() async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
-        let terminal = try HostedEngineTerminal(engine: engine)
+        let terminal = try HostedEngineTerminal()
         defer { terminal.window.close() }
         for preset in [KeymapPreset.jetBrains, .kiteClassic] {
             #expect(try await switchTo(preset), "\(preset)")
@@ -53,7 +51,7 @@ extension KeymapMenuLiveTests {
                 #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
             }
         }
-        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
         #expect(try await switchTo(original))
     }
 

@@ -1,5 +1,5 @@
 # 0002 — SwiftTerm v1.19.0 pinned by commit SHA, reviewed plugin, `make audit`
-- **Status:** Accepted
+- **Status:** Superseded by [2026-12-04-remove-swiftterm](2026-12/2026-12-04-remove-swiftterm.md)
 - **Date:** 2026-10-28
 
 ## Context

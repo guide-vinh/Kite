@@ -21,6 +21,6 @@ enum AgentKnownIssues {
     static let glyphs: Set<Key> = Set(glyphDefects.flatMap(\.keys))
 
     /// Engines that keep fewer lines than `TerminalDefaults.scrollbackLines` (`AgentScrollbackLengthTests`).
-    /// None since the scrollback fix (SwiftTerm kept its own 500 lines before; it now follows the Settings length).
+    /// None since the scrollback fix.
     static let scrollbackLength: Set<AgentEngineKind> = []
 }

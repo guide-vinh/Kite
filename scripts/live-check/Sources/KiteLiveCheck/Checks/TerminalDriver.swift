@@ -4,7 +4,7 @@ import Foundation
 import LiveCheckCore
 
 /// Driving the copy for the terminal, window and project checks, built on Peer 3's `V1Workspace` (project window,
-/// rail tiles, Kite terminal text, typing, ⌃C, Terminate answers, closing projects, the engine setting). What this
+/// rail tiles, Kite terminal text, typing, ⌃C, Terminate answers, closing projects). What this
 /// adds: projects anywhere under the fixtures (`in-sync`, `ahead`, `third`, `open-later/one`), a "shows" test that
 /// also accepts "<file> — <project>" titles, terminal pills as elements, new tabs by "+", and reading the copy's
 /// own settings domain. Every event goes through `InputGate`.
@@ -47,21 +47,13 @@ struct TerminalDriver {
         try await waitUntilShown(Self.name(of: relative), what: "after opening it by path")
     }
 
-    /// Like `V1Workspace.openKiteProjects`, for any fixture folders: the Kite engine (AX-readable terminal text) for
-    /// new tabs, the first folder opened (relaunching once when the running copy did not pick the engine up), then
-    /// the others. Afterwards the last folder is shown.
+    /// Like `V1Workspace.openKiteProjects`, for any fixture folders: the first folder opened and its Kite terminal
+    /// (AX-readable text) waited for, then the others. Afterwards the last folder is shown.
     func openKite(_ relatives: [String]) async throws {
         guard let first = relatives.first else { return }
-        try await workspace.useKiteEngine()
         try await open(first)
-        if try await !workspace.waitForTerminal() {
-            context.log("no Kite terminal text area: relaunching once so new tabs read \(V1Labels.engineKey)")
-            try await workspace.quitCleanly()
-            try await context.relaunch()
-            try await waitUntilShown(Self.name(of: first), what: "after the relaunch")
-            guard try await workspace.waitForTerminal() else {
-                throw V1CheckError.notFound("a Kite terminal text area in \(first) after the relaunch")
-            }
+        guard try await workspace.waitForTerminal() else {
+            throw V1CheckError.notFound("a Kite terminal text area in \(first)")
         }
         for relative in relatives.dropFirst() {
             try await open(relative)
@@ -170,12 +162,10 @@ struct TerminalDriver {
         }
     }
 
-    /// Ends a session: closes every project (answering Terminate, which also ends running commands) and puts the
-    /// engine setting back. Errors are logged, so the check's own outcome stays.
+    /// Ends a session: closes every project (answering Terminate, which also ends running commands). Errors are logged, so the check's own outcome stays.
     func finish() async {
         do {
             try await workspace.closeAllProjects()
-            try await workspace.clearEngineSetting()
         } catch {
             context.log("session end: \(error.localizedDescription) (the copy may not be in its start state)")
         }

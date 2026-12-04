@@ -7,7 +7,7 @@ import AppKit
 ///
 /// It draws only the knob, in the `.legacy` scroller style with the track suppressed: an `.overlay`-styled
 /// `NSScroller` outside an `NSScrollView` keeps its track layer opaque and its knob layer transparent (only the scroll
-/// view animates them, through private API), which is the permanent bar SwiftTerm showed. The fading is done here
+/// view animates them, through private API), which is a permanent bar. The fading is done here
 /// with `alphaValue`. Hidden means `isHidden` (after the fade), so it neither draws nor takes clicks at rest.
 @MainActor
 final class TerminalOverlayScroller: NSScroller {

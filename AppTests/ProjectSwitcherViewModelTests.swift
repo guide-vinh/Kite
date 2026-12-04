@@ -24,7 +24,7 @@ struct ProjectSwitcherViewModelTests {
         viewModel.projectActivated(Fixture.term)
         viewModel.projectActivated(Fixture.kite)
         viewModel.present(fixture.context())
-        #expect(fixture.names == ["SwiftTerm", "maple-web", "Kite", "kite-site", "old-api"])
+        #expect(fixture.names == ["SunTrack", "maple-web", "Kite", "kite-site", "old-api"])
         #expect(viewModel.selectedRow?.url == Fixture.term)
         #expect(viewModel.isPresented(in: Fixture.kite))
     }
@@ -98,7 +98,7 @@ struct ProjectSwitcherViewModelTests {
         #expect(viewModel.selectedRow?.url == Fixture.site)
         #expect(viewModel.selectedRow?.kind == .missing)
         #expect(
-            fixture.names == ["maple-web", "SwiftTerm", "Kite", "kite-site", "old-api"],
+            fixture.names == ["maple-web", "SunTrack", "Kite", "kite-site", "old-api"],
             "no move, no section change"
         )
     }
@@ -140,7 +140,7 @@ struct ProjectSwitcherViewModelTests {
         viewModel.projectClosed(Fixture.web)
         fixture.source.open.removeAll { $0.url == Fixture.web }
         #expect(viewModel.isPresented(in: Fixture.kite))
-        #expect(fixture.names.prefix(2) == ["SwiftTerm", "Kite"])
+        #expect(fixture.names.prefix(2) == ["SunTrack", "Kite"])
     }
 
     @Test func aSecondPresentInAnotherWindowMovesTheCard() {

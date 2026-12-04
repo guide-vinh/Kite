@@ -57,13 +57,8 @@ struct TerminalFontCascadeTests {
         #expect(Self.hasGlyph(chosen, for: symbol))
     }
 
-    @Test func sessionViewUsesTheCascadingFont() throws {
-        let harness = try TerminalInputHarness(mode: .legacy)
-        #expect(Self.cascadeNames(of: harness.view.font) == Self.installedFallbacks)
-    }
-
-    /// Pins the SwiftTerm limitation documented on `TerminalFontResolver`: bold is derived with `NSFontManager`,
-    /// which drops the cascade. If this starts failing, SwiftTerm keeps the cascade and the note can go.
+    /// Pins AppKit's behaviour: bold derived with `NSFontManager` drops the cascade (the grid builds its own faces,
+    /// `TerminalFontResolver+FontSet`).
     @Test func boldDerivedByFontManagerDropsTheCascade() {
         let font = TerminalFontResolver.font(
             name: TerminalTestSupport.missingFontName, size: Self.size, logger: TerminalTestSupport.logger

@@ -76,14 +76,14 @@ context menu and code editor") are in scope.
 From `PROMPT-phase1.md` "Scope — IN":
 
 1. **Project setup:** XcodeGen `project.yml`, a `Makefile` with the `CLAUDE.md §10` commands, the five kits plus
-   `App/`, and SwiftTerm pinned (v1.19.0, by commit SHA, see `docs/DECISIONS.md` 2026-10-28).
+   `App/`, and the terminal library pinned by commit SHA (ADR 0002; removed 2026-12-04, TE-MIG-05).
 2. **Open project:** Open Folder… (⌘O), recent projects persisted through Settings, and restoring the last project
    on launch.
 3. **Shell environment:** resolve the login shell and its environment at startup, with a timeout and a fallback plus
    a logged warning.
 4. **File tree:** lazy loading; sorted with folders first, then case-insensitive; a hidden-files toggle; a
    `.gitignore` toggle; live FSEvents updates with debounce.
-5. **Terminal:** SwiftTerm in the bottom panel, started in the project root with the resolved shell and environment.
+5. **Terminal:** a terminal in the bottom panel (Kite's own engine since TE-MIG-05), started in the project root with the resolved shell and environment.
    It has tabs (⌘T to open, ⌘W to close while the terminal has focus), copy / paste / select all, resizing, and the
    exit status shown in the tab.
 6. **Git panel (read-only):** branch or detached state, ahead/behind, and staged / unstaged / untracked / conflicted

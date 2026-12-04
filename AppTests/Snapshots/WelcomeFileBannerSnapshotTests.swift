@@ -15,7 +15,7 @@ struct WelcomeFileBannerSnapshotTests {
     nonisolated static let languages = ["en", "vi"]
     nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
 
-    private let recents = ["Kite", "maple-web", "SwiftTerm"].map {
+    private let recents = ["Kite", "maple-web", "SunTrack"].map {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 

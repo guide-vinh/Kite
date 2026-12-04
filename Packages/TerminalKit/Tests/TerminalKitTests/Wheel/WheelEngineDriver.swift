@@ -14,7 +14,7 @@ protocol WheelEngineDriver: AnyObject {
     var sentBytes: Int { get }
     /// Lines scrolled toward older output (only differences between readings mean something).
     var scrollPosition: Int { get }
-    /// Rows drawn by each display that drew (Kite; empty for SwiftTerm, which draws its whole dirty rect).
+    /// Rows drawn by each display that drew .
     var redrawnRows: [Int] { get }
     func close()
 }

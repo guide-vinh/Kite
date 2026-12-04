@@ -6,7 +6,7 @@ import Testing
 
 /// Opt-in step 10 evidence (`KITE_SNAPSHOT_DIR`, files `t-*.png`), light and dark: the terminal panel with the usual
 /// Claude Code sample, and Vietnamese stacked diacritics on adjacent rows (clipping / overdraw check, glyph fallback
-/// for `✻` and `⎿`). Terminals are REAL SwiftTerm views (never started). Fakes only.
+/// for `✻` and `⎿`). Terminals are REAL Kite terminal views (never started). Fakes only.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct TerminalPolishSnapshotTests {

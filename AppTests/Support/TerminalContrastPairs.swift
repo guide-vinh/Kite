@@ -54,9 +54,9 @@ enum TerminalContrastPairs {
         WCAGContrast.ratio(foreground: rgba(color), layers: [background(theme)])
     }
 
-    /// SGR 2 text in `color`, as SwiftTerm 1.19.0 draws it on the theme background.
+    /// SGR 2 text in `color` as a fixed 50 % blend on the theme background (`WCAGContrast.halfDim`).
     static func dimRatio(_ color: TerminalColor, on theme: TerminalTheme) -> Double {
-        let dim = WCAGContrast.swiftTermDim(rgba(color), on: background(theme))
+        let dim = WCAGContrast.halfDim(rgba(color), on: background(theme))
         return WCAGContrast.ratio(dim, background(theme))
     }
 
@@ -64,7 +64,7 @@ enum TerminalContrastPairs {
     static func dimCeiling(on theme: TerminalTheme) -> Double {
         let bg = background(theme)
         let extreme = WCAGContrast.relativeLuminance(bg) > 0.5 ? RGBA(hex: 0x000000) : RGBA(hex: 0xFFFFFF)
-        return WCAGContrast.ratio(WCAGContrast.swiftTermDim(extreme, on: bg), bg)
+        return WCAGContrast.ratio(WCAGContrast.halfDim(extreme, on: bg), bg)
     }
 
     /// Foreground over the translucent selection fill.
@@ -110,7 +110,7 @@ enum TerminalContrastPairs {
             row("Terminal cursor text on cursor", "4.5", cursorTextRatio),
             row("Terminal cursor on bg", "3") { ratio($0.cursor, on: $0) },
             row("Terminal dim default fg on bg", "4.5 dark / 3 light (approved)") { dimRatio($0.foreground, on: $0) },
-            row("Terminal dim ceiling (SwiftTerm 50 % blend)", "—", dimCeiling),
+            row("Terminal dim ceiling (50 % blend)", "—", dimCeiling),
         ]
         for (index, name) in slotNames.enumerated() {
             lines.append(row("ANSI \(name) on bg", "7") { ratio($0.ansi.colors[index], on: $0) })

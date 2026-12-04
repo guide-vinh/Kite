@@ -8,7 +8,7 @@ import PTYSpawnSupport
 /// the process: concurrent opens of `/dev/ptmx` on macOS intermittently fail with the kernel-internal code -6
 /// (T2 Fix round 2). The `errno` is captured there right after the call, so `PTYError` always carries a real one.
 /// An open that reports `EAGAIN` is retried once (`PTYLimits.masterOpenAttempts`; ADR 0031 D2 update: an open
-/// outside that lock, e.g. SwiftTerm's `forkpty`, can still hit the race).
+/// outside that lock, e.g. another library's `forkpty`, can still hit the race).
 ///
 /// - `O_NOCTTY`: Kite never acquires the PTY as its own controlling terminal.
 /// - `O_CLOEXEC`: the master never leaks into any child process (set atomically at open).

@@ -31,7 +31,7 @@ struct ProjectSwitcherListTests {
     @Test func emptyQueryListsOpenThenRecentsWithTheCurrentProjectLast() {
         let result = sections()
         #expect(result.map(\.kind) == [.open, .recent])
-        #expect(names(result.first) == ["maple-web", "SwiftTerm", "Kite"])
+        #expect(names(result.first) == ["maple-web", "SunTrack", "Kite"])
         #expect(result.first?.rows.map(\.kind) == [.open, .open, .current])
         #expect(names(result.last) == ["kite-site", "old-api"])
         #expect(result.last?.rows.map(\.kind) == [.recent, .missing])
@@ -43,14 +43,14 @@ struct ProjectSwitcherListTests {
         activation.activate(Fixture.kite)
         let extra = Fixture.url("dotfiles")
         let result = sections(open: Self.open + [Fixture.item(extra)], activation: activation)
-        #expect(names(result.first) == ["SwiftTerm", "maple-web", "dotfiles", "Kite"])
+        #expect(names(result.first) == ["SunTrack", "maple-web", "dotfiles", "Kite"])
     }
 
     @Test func slotsFollowTheRailOrderNotTheListOrder() {
         var activation = ProjectActivationOrder()
         activation.activate(Fixture.term)
         let rows = sections(activation: activation).first?.rows ?? []
-        #expect(rows.map(\.name) == ["SwiftTerm", "maple-web", "Kite"])
+        #expect(rows.map(\.name) == ["SunTrack", "maple-web", "Kite"])
         #expect(rows.map(\.shortcutSlot) == [3, 2, 1], "as the rail's tiles show it")
     }
 
@@ -63,9 +63,9 @@ struct ProjectSwitcherListTests {
     }
 
     @Test func filtersByName() {
-        let result = sections(query: "swt")
+        let result = sections(query: "snt")
         #expect(result.map(\.kind) == [.open])
-        #expect(names(result.first) == ["SwiftTerm"])
+        #expect(names(result.first) == ["SunTrack"])
     }
 
     @Test func filtersByPath() {

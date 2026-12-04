@@ -6,7 +6,7 @@ import Testing
 /// The rail's pure models: initials, avatar colours, terminal status, git snapshot and the ⌥⌘ slots.
 struct ProjectRailModelTests {
     @Test(arguments: [
-        ("maple-web", "MW"), ("SwiftTerm", "ST"), ("api-gateway", "AG"), ("Kite", "KI"), ("dotfiles", "DO"),
+        ("maple-web", "MW"), ("SunTrack", "ST"), ("api-gateway", "AG"), ("Kite", "KI"), ("dotfiles", "DO"),
         ("snake_case_name", "SC"), ("my project", "MP"), ("  spaced  out  ", "SO"), ("_private", "PR"),
         ("", ""), ("a", "A"), ("x-", "X"), ("2048", "20"), ("web3-app", "WA"), ("3d-viewer", "3V"),
         ("🚀rocket", "🚀R"), ("🚀-🛸", "🚀🛸"), ("đồ-án", "ĐÁ"), ("élan", "ÉL"), ("e\u{301}cole", "E\u{301}C"),
@@ -27,7 +27,7 @@ struct ProjectRailModelTests {
     @Test(arguments: [
         ("/projects/kite", ProjectAvatarColor.violet),
         ("/projects/maple-web", .violet),
-        ("/projects/SwiftTerm", .teal),
+        ("/projects/SunTrack", .teal),
         ("/projects/api-gateway", .sky),
         ("/projects/e", .dusk),
     ])

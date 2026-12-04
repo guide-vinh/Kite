@@ -13,11 +13,6 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../CoreKit"),
-        // Pinned to the immutable commit of tag v1.19.0 — see docs/DECISIONS.md.
-        .package(
-            url: "https://github.com/migueldeicaza/SwiftTerm.git",
-            revision: "464df5207fc2432e16c9a23abe538187196daf5f"
-        ),
     ],
     targets: [
         .target(
@@ -26,7 +21,6 @@ let package = Package(
                 "CoreKit",
                 "TerminalCore",
                 "PTYSpawnSupport",
-                .product(name: "SwiftTerm", package: "SwiftTerm"),
             ],
             resources: [.process("Resources")],
             swiftSettings: strictSettings

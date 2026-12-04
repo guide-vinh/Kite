@@ -2,7 +2,8 @@ import Foundation
 
 /// One character of a line as find and link detection read it (brief T12 A2/A4): its absolute line, the column of
 /// its head cell, the column after it, and its scalars (a whole cluster; a wide character once, over two columns).
-/// Public so that the SwiftTerm engine can hand its own buffer's text to `TerminalPathLocationDetector` (brief 49 P3).
+/// Public so that a view outside TerminalCore can hand its own buffer's text to `TerminalPathLocationDetector`
+/// (brief 49 P3).
 public struct TerminalTextCell: Sendable, Equatable {
     /// Absolute line number (`TerminalBufferReader`, or the other engine's buffer row).
     public let line: Int

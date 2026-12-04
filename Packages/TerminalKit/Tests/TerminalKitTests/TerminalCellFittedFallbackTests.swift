@@ -4,7 +4,7 @@ import CoreText
 import Testing
 
 /// The cascade entry for `⎾ ⎿` (step 43): restricted to those scalars and scaled so their ink reaches the top of
-/// SwiftTerm's cell and stays inside its width. Skips (with a reason) when the host lacks the fitted font.
+/// the cell and stays inside its width. Skips (with a reason) when the host lacks the fitted font.
 @MainActor
 struct TerminalCellFittedFallbackTests {
     nonisolated static let sizes: [Double] = [10, 13, 20]
@@ -15,7 +15,7 @@ struct TerminalCellFittedFallbackTests {
         NSFont(name: TerminalKitDefaults.cellFittedFontName, size: NSFont.systemFontSize) != nil
     }
 
-    /// The font CoreText lays `scalar` out in, as SwiftTerm draws it: the font of the first glyph run of a `CTLine`
+    /// The font CoreText lays `scalar` out in, as a text view draws it: the font of the first glyph run of a `CTLine`
     /// (`CTFontCreateForString` does not apply the cascade entry's matrix, measured).
     private static func chosenFont(for scalar: Unicode.Scalar, in font: NSFont) throws -> CTFont {
         let text = NSAttributedString(string: String(scalar), attributes: [.font: font])

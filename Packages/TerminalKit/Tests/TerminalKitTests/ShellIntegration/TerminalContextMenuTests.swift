@@ -53,45 +53,4 @@ struct TerminalContextMenuTests {
         #expect(pasteboard.string(forType: .string) == "a.txt\nb.txt")
     }
 
-    @Test func swiftTermViewMenuOffersTheOutputItemsOnceACommandFinished() throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
-        session.terminalView.setFrameSize(NSSize(width: 900, height: 420))
-        let view = try #require(session.kiteView)
-        let menu = try #require(view.menu(for: Self.rightClick()))
-        Self.expectItems(of: menu, target: view)
-        #expect(!view.validateUserInterfaceItem(menu.items[4]), "no command yet")
-        let nonce = try #require(session.environment.first { $0.hasPrefix("KITE_SHELL_INTEGRATION_NONCE=") })
-            .split(separator: "=", maxSplits: 1).last.map(String.init) ?? ""
-        view.feed(byteArray: Self.stream(nonce: nonce)[...])
-        session.handlePendingShellMarks()
-        #expect(view.validateUserInterfaceItem(menu.items[4]))
-        #expect(session.lastCommandOutput() == "a.txt\nb.txt")
-    }
-
-    /// Fix round 2, N9: SwiftTerm validates with the prompt log's cheap check (no buffer walk), which agrees with the
-    /// output: a last command without output leaves the items disabled, a later one with output enables them.
-    @Test func swiftTermValidationFollowsTheLastFinishedCommand() throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
-        session.terminalView.setFrameSize(NSSize(width: 900, height: 420))
-        let view = try #require(session.kiteView)
-        let item = try #require(view.menu(for: Self.rightClick())?.items[5])
-        let nonce = try #require(session.environment.first { $0.hasPrefix("KITE_SHELL_INTEGRATION_NONCE=") })
-            .split(separator: "=", maxSplits: 1).last.map(String.init) ?? ""
-        let feed = { (stream: String) in
-            view.feed(byteArray: ShellIntegrationStream.bytes(stream)[...])
-            session.handlePendingShellMarks()
-        }
-        let silent = ShellIntegrationStream.command("true", nonce: nonce, output: [], exit: 0)
-        feed(ShellIntegrationStream.promptStart + silent + ShellIntegrationStream.promptStart + "% ")
-        #expect(!view.validateUserInterfaceItem(item), "no output lines")
-        #expect((session.lastCommandOutput() ?? "").isEmpty)
-        feed(ShellIntegrationStream.command("ls", nonce: nonce, output: ["a.txt"], exit: 0)
-            + ShellIntegrationStream.promptStart + "% ")
-        #expect(view.validateUserInterfaceItem(item))
-        #expect(session.lastCommandOutput() == "a.txt")
-    }
 }

@@ -36,14 +36,4 @@ struct GridPrintableKeysTests {
         #expect(harness.bytes == expected)
     }
 
-    @Test(arguments: [false, true])
-    func swiftTermSendsTheTextOfEveryPrintableKey(shifted: Bool) throws {
-        let harness = try TerminalInputHarness(mode: .legacy)
-        var expected: [UInt8] = []
-        for (code, text, flags) in Self.typed(shifted) {
-            try harness.keyDown(text, keyCode: code, modifiers: flags)
-            expected += Array(text.utf8)
-        }
-        #expect(harness.bytes == expected)
-    }
 }

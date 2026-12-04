@@ -2,7 +2,7 @@ import Observation
 
 /// The scrollback length chosen in Settings (`terminal.scrollbackLines`), shared by the composition root with the
 /// Settings view model (which writes it) and both session providers (whose sessions follow it). Sessions of both
-/// engines take a new value at once (`SwiftTermSession.followScrollback`, `KiteTerminalSession.followScrollback`).
+/// sessions take a new value at once (`KiteTerminalSession.followScrollback`).
 @MainActor
 @Observable
 public final class TerminalScrollbackLength {

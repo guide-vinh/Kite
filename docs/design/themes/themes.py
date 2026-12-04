@@ -257,7 +257,7 @@ def pairs(t, m, txt):
     p('term', 'Terminal fg on selection', 4.5, fg, [term, t['TerminalSelection']])
     p('term', 'Cursor text (bg on cursor)', 4.5, term, [t['TerminalCursor']])
     p('term', 'Cursor on bg', 3, t['TerminalCursor'], [term])
-    P.append(('dimfg', 'Dim default fg (SwiftTerm 50 % blend)', 3.0 if m == 'light' else 4.5, dimratio(fg, term)))
+    P.append(('dimfg', 'Dim default fg (50 % blend)', 3.0 if m == 'light' else 4.5, dimratio(fg, term)))
     for n, c in zip(ANSI_NAMES, t['ansi']): p('ansi', f'ANSI {n}', 7, c, [term])
     for n, c in zip(ANSI_NAMES, t['ansi']): P.append(('dim', f'ANSI {n} dim', 0, dimratio(c, term)))
     surfaces.editor_pairs(t, txt, p)

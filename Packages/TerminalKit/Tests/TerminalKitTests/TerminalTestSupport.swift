@@ -81,29 +81,7 @@ enum TerminalTestSupport {
         )
     }
 
-    /// Uses a spy link opener, so no test can open a URL with `NSWorkspace`. `resizeClock`: the resize throttle's
-    /// clock (a `ManualResizeClock` for the resize tests).
-    static func makeSession(
-        _ configuration: TerminalConfiguration,
-        linkOpener: SpyLinkOpener = SpyLinkOpener(),
-        resizeClock: TerminalResizeClock = .live
-    ) -> SwiftTermSession {
-        let session = SwiftTermSession(
-            configuration: configuration,
-            logger: logger,
-            locale: Locale(identifier: "en_US"),
-            localeAvailability: .live(),
-            linkOpener: linkOpener,
-            foregroundInspector: LibprocForegroundProcessInspector(),
-            openFileInEditor: nil,
-            linkWorkspace: NSWorkspace.shared,
-            resizeClock: resizeClock
-        )
-        ScrollerStylePin.pin(session.terminalView)
-        return session
-    }
-
-    /// Polls on the main actor (which lets the main queue deliver SwiftTerm's callbacks) until `condition`, looking at
+    /// Polls on the main actor (which lets the main queue deliver the session's callbacks) until `condition`, looking at
     /// most `pollLimit` times. The budget counts the waiter's own looks, not wall time: each look waits its turn on
     /// the main actor, behind everything queued there before it (the event being waited for included), so a main
     /// actor kept busy by other tests delays the wait but cannot use up its budget (brief T18, Fix round 4).

@@ -1,8 +1,8 @@
 /// The per-frame times of one view run of the parity stream (brief KE-B), in milliseconds of the main thread's own
 /// CPU time (`TermPerfThreadTimes.currentThreadSeconds`): `feed` is the chunk going into the engine, `render` is
 /// everything after it up to the end of the frame's drawing (see the drivers for what each engine's includes).
-/// `onMain` says which of the two run on the main thread in the app: SwiftTerm both (its `LocalProcess` reads on
-/// the main queue), Kite only `render` (its pump feeds the engine on the PTY reader thread).
+/// `onMain` says which of the two run on the main thread in the app: only `render` (the pump feeds the engine on the
+/// PTY reader thread).
 struct ParityFrameTimes {
     enum Phase: String, CaseIterable {
         case feed

@@ -3,7 +3,7 @@ import Foundation
 import TerminalCore
 
 /// Where the glyph cache looks for a scalar its face lacks (TE-REN-02, FR-TERM-16, FR-TERM-51): the face's own
-/// cascade in order (`TerminalKitDefaults.fallbackFontNames`, honouring an entry's character set, as SwiftTerm's
+/// cascade in order (`TerminalKitDefaults.fallbackFontNames`, honouring an entry's character set, as AppKit's
 /// text layout does), then CoreText's fallback for the string. CoreText prefers Apple Color Emoji for symbols with
 /// the Emoji property even when they present as text by default (`⏺` U+23FA, `✳` U+2733); for a one-cell scalar the
 /// first font of the face's default cascade without colour glyphs is taken instead, so the symbol draws as text in

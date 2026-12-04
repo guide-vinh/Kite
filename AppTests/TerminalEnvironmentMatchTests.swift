@@ -8,8 +8,8 @@ import TerminalKit
 import Testing
 
 /// Acceptance evidence: a REAL terminal session started the way the app starts it resolves executables exactly like
-/// the login shell, and starts in the project folder. Runs once per engine through the app's engine switch
-/// (TE-MIG-03): SwiftTerm and Kite's own terminal must give the same answers.
+/// the login shell, and starts in the project folder, with the terminal provider the app uses
+/// (`KiteTerminalSessionProvider`).
 ///
 /// Machine-independent: the shell (`zsh`, else `sh`) is located on the system default search path, HOME is a temp
 /// folder whose rc files (`.zshrc` and `.profile`) prepend a marker folder holding `kite-marker-tool` to PATH, and
@@ -46,8 +46,8 @@ struct TerminalEnvironmentMatchTests {
     /// The marker tool's path | the physical working directory, separated by a `--` line.
     private static let probe = #"{ command -v \#(Constants.markerTool); echo "--"; pwd -P; }"#
 
-    @Test(arguments: TerminalEngineChoice.allCases)
-    func inAppTerminalMatchesLoginShell(engine: TerminalEngineChoice) async throws {
+    @Test
+    func inAppTerminalMatchesLoginShell() async throws {
         let sandbox = try Sandbox()
         defer {
             // Best-effort cleanup of this test's temp folder; a failure must not mask the result.
@@ -71,9 +71,9 @@ struct TerminalEnvironmentMatchTests {
         #expect(reference[0] == sandbox.markerToolPath)
 
         try sandbox.emptyRCFiles()
-        try await runInAppTerminal(engine: engine, environment: environment, sandbox: sandbox)
+        try await runInAppTerminal(environment: environment, sandbox: sandbox)
         let inApp = try sections(of: sandbox.inAppOutput)
-        print("\(engine): reference marker=\(reference[0]) | in-app marker=\(inApp[0]) | in-app pwd=\(inApp[1])")
+        print("reference marker=\(reference[0]) | in-app marker=\(inApp[0]) | in-app pwd=\(inApp[1])")
         #expect(inApp[0] == reference[0], "the in-app shell resolves the marker tool differently")
         #expect(try inApp[1] == physicalPath(of: sandbox.project))
     }
@@ -91,10 +91,10 @@ struct TerminalEnvironmentMatchTests {
         return try sections(of: sandbox.referenceOutput)
     }
 
-    /// Starts a real session like the app does (the app's engine switch over both real providers), waits until the
+    /// Starts a real session like the app does (the app's real Kite provider), waits until the
     /// shell runs typed input, types the probe, and waits until the shell has exited.
     private func runInAppTerminal(
-        engine: TerminalEngineChoice, environment: ShellEnvironment, sandbox: Sandbox
+        environment: ShellEnvironment, sandbox: Sandbox
     ) async throws {
         let configuration = TerminalConfiguration(
             workingDirectory: sandbox.project,
@@ -102,7 +102,7 @@ struct TerminalEnvironmentMatchTests {
             fontName: TerminalConfigurationFactory.systemMonospacedFontName(size: Constants.fontSize),
             fontSize: Constants.fontSize
         )
-        let session = Self.provider(engine: engine).makeSession(configuration: configuration)
+        let session = Self.provider().makeSession(configuration: configuration)
         defer { session.terminate() }
         let view = try #require(session.view as? NSView)
         view.frame = Constants.viewFrame
@@ -118,14 +118,9 @@ struct TerminalEnvironmentMatchTests {
         try #require(exited, "the in-app shell did not exit within \(Constants.exitTimeout)")
     }
 
-    /// The app's switching provider fixed to `engine`, over the real SwiftTerm and Kite providers.
-    private static func provider(engine: TerminalEngineChoice) -> EngineSwitchingTerminalSessionProvider {
-        let loggerFactory = LoggerFactory(subsystem: "kite.tests")
-        return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggerFactory),
-            kite: KiteTerminalSessionProvider(loggerFactory: loggerFactory),
-            engine: { engine }
-        )
+    /// The app's terminal provider (the real Kite provider).
+    private static func provider() -> KiteTerminalSessionProvider {
+        KiteTerminalSessionProvider(loggerFactory: LoggerFactory(subsystem: "kite.tests"))
     }
 
     /// Types a line that creates `readyFile` until the shell has run it (engine-independent: no screen reading).

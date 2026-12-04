@@ -45,9 +45,9 @@ struct WCAGContrastTests {
         #expect(abs(ratio - 15.1) < 0.2)
     }
 
-    @Test func swiftTermDimBlendsHalfwayToTheBackground() {
+    @Test func halfDimBlendsHalfwayToTheBackground() {
         // Pure black dimmed on white is 50 % grey (≈ #808080): the ≈ 3.98:1 ceiling for dim text on white.
-        let dim = WCAGContrast.swiftTermDim(black, on: white)
+        let dim = WCAGContrast.halfDim(black, on: white)
         #expect(dim == RGBA(red: 0.5, green: 0.5, blue: 0.5))
         #expect(abs(WCAGContrast.ratio(dim, white) - 3.98) < 0.01)
     }

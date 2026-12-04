@@ -1,7 +1,7 @@
 @testable import TerminalCore
 import Testing
 
-/// FR-TERM-50: VS16 (U+FE0F) after a text-default emoji makes it 2 cells wide, as Ink's string-width and SwiftTerm
+/// FR-TERM-50: VS16 (U+FE0F) after a text-default emoji makes it 2 cells wide, as Ink's string-width
 /// count it; VS15 and other bases keep their width. The widened pair reflows, selects, searches and scrolls back
 /// like any wide cluster (step 50 X4, defect 3 of `docs/slp/reports/50-peer-x1b.md`).
 struct EmojiPresentationTests {

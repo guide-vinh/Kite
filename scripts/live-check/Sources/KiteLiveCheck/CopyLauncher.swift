@@ -3,8 +3,7 @@ import LiveCheckCore
 
 /// Launches the copy by its path with NSWorkspace (`createsNewApplicationInstance`), never by name, records its PID
 /// in the PID file, and verifies the PID with `ProcessConflictCheck`. Before every launch, Sparkle is turned off in the
-/// copy's preferences domain and read back (`CopyUpdaterSeeder`, brief LC2-p5), and a forced terminal engine
-/// (`--engine`) is written there and read back (`CopyEngineSeeder`). After every launch the copy is asked for its full
+/// copy's preferences domain and read back (`CopyUpdaterSeeder`, brief LC2-p5). After every launch the copy is asked for its full
 /// Accessibility tree and the answer logged (`AccessibilityEnhancer`, LC8). Opens fixture URLs in the running copy.
 /// Every call first reads the copy's Info.plist back (only the prepared copy) and refuses any URL that is not a
 /// fixture.
@@ -13,8 +12,6 @@ struct CopyLauncher {
     let paths: AgentPaths
     let tools: ToolBox
     let console: Console
-    /// `--engine`: forced into the copy's domain before every launch; `nil` = not forced.
-    var engine: TerminalEngine?
     /// Background mode (LIVEFREE): every launch adds `CopyHook.launchArgument`, so the copy's Debug build opens its
     /// command channel.
     var liveCheckHook = false
@@ -30,9 +27,6 @@ struct CopyLauncher {
         try await seeder.seed()
         try await seeder.requireOff()
         try await CopyAppearanceSeeder(paths: paths, tools: tools, console: console).force(options.appearance)
-        if let engine {
-            try await CopyEngineSeeder(paths: paths, tools: tools, console: console).force(engine)
-        }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         configuration.activates = options.activates

@@ -28,7 +28,7 @@ extension KeymapMenuLiveTests {
             let shortcuts = Self.optionMenuShortcuts(preset)
             #expect(shortcuts.count >= ShortcutAction.goToProjectActions.count + 2, "\(preset)")
             for optionAsMeta in KiteOptionAsMeta.allCases {
-                let terminal = try HostedEngineTerminal(engine: .kite, optionAsMeta: optionAsMeta)
+                let terminal = try HostedEngineTerminal(optionAsMeta: optionAsMeta)
                 defer { terminal.window.close() }
                 for shortcut in shortcuts {
                     try Self.expectMenuRuns(shortcut, terminal: terminal, label: "\(preset) \(optionAsMeta)")

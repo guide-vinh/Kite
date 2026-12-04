@@ -69,7 +69,7 @@ extension TextSizeSnapshotTests {
     /// The Welcome window with five recent projects, one of them missing, at its scaled content size.
     func welcome(_ target: Target) async throws -> NSBitmapImageRep? {
         let (size, appearance, snapshot) = target
-        let recents = ["Kite", "maple-web", "SwiftTerm", "kite-site", "api-gateway"].map {
+        let recents = ["Kite", "maple-web", "SunTrack", "kite-site", "api-gateway"].map {
             URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
         }
         let fixture = WorkspaceFixture()

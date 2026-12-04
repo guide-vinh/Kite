@@ -1,13 +1,11 @@
 import AppKit
 import CoreKit
 import Foundation
-import SwiftTerm
 import TerminalCore
 @testable import TerminalKit
 import Testing
 
-/// Helpers for the overlay scroller tests (brief TS): a real `SwiftTermSession` view (Kite Sky theme, a known font)
-/// in a window that is never shown, a settable clock and style, and offscreen captures of a view with its subviews.
+/// Helpers for the overlay scroller tests (brief TS): a settable clock and style, a known font, and offscreen captures of a view with its subviews.
 @MainActor
 enum ScrollerTestSupport {
     static let frame = NSRect(x: 0, y: 0, width: 643, height: 240)
@@ -15,7 +13,7 @@ enum ScrollerTestSupport {
     /// Enough output lines that every test frame has scrollback.
     static let scrollbackLines = 80
 
-    /// SwiftTerm's (and the old reserved) scroller width: SwiftTerm's `scrollerStyle` defaults to `.overlay`.
+    /// The system overlay scroller width (the old reserved width).
     static var scrollerWidth: CGFloat {
         NSScroller.scrollerWidth(for: .regular, scrollerStyle: .overlay)
     }
@@ -24,41 +22,14 @@ enum ScrollerTestSupport {
         NSFont.monospacedSystemFont(ofSize: RenderTestSupport.fontSize, weight: .regular)
     }
 
-    /// A session whose view is a window's content view; the window stays offscreen.
-    static func hostedSwiftTerm(
-        variant: KiteSkyTheme.Variant = .light, frame: NSRect = frame
-    ) throws -> (session: SwiftTermSession, view: KiteTerminalView, window: NSWindow) {
-        _ = NSApplication.shared
-        let base = try TerminalTestSupport.isolatedConfiguration(
-            directory: FileManager.default.temporaryDirectory, shell: nil
-        )
-        let session = try TerminalTestSupport.makeSession(TerminalConfiguration(
-            workingDirectory: base.workingDirectory, shellEnvironment: base.shellEnvironment,
-            fontName: font().fontName, fontSize: RenderTestSupport.fontSize, theme: KiteSkyTheme.theme(variant)
-        ))
-        let view = session.terminalView
-        let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: variant == .dark ? .darkAqua : .aqua)
-        window.isReleasedWhenClosed = false
-        window.contentView = view
-        return (session, view, window)
-    }
-
-    /// SwiftTerm's cell width for `font` (`AppleTerminalView.computeFontDimensions`: the advance of "W", snapped to
-    /// the device pixel grid of `scale`).
-    static func swiftTermCellWidth(font: NSFont, scale: CGFloat) -> CGFloat {
-        let advance = font.advancement(forGlyph: font.glyph(withName: "W")).width
-        return (advance * scale).rounded() / scale
-    }
-
     /// `count` lines of output, each ending in CR LF.
     static func lines(_ count: Int, prefix: String = "line") -> String {
         (0 ..< count).map { "\(prefix) \($0)\r\n" }.joined()
     }
 
     /// The view and its subviews drawn offscreen at `scale`, as the window would show them: `cacheDisplay`
-    /// composited over the view layer's background colour (SwiftTerm paints its default background and margins that
-    /// way, which `cacheDisplay` leaves transparent).
+    /// composited over the view layer's background colour (a layer-backed view paints its background that way, which
+    /// `cacheDisplay` leaves transparent).
     static func cacheDisplay(_ view: NSView) throws -> NSBitmapImageRep {
         view.layoutSubtreeIfNeeded()
         let rep = try #require(NSBitmapImageRep(

@@ -39,8 +39,7 @@ final class FirstLayoutZsh {
         host = SurfaceFakeHost(environment: environment)
         let font = NSFont.monospacedSystemFont(ofSize: Self.fontSize, weight: .regular)
         host.appearance = TerminalAppearance(fontName: font.fontName, fontSize: Self.fontSize)
-        var configuration = TerminalEmbedConfiguration(loggerSubsystem: "FirstLayoutZsh", workingDirectory: folder)
-        configuration.engine = .kite
+        let configuration = TerminalEmbedConfiguration(loggerSubsystem: "FirstLayoutZsh", workingDirectory: folder)
         surface = TerminalSurface(configuration: configuration, host: host)
         window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.windowSize), styleMask: [.titled, .resizable],

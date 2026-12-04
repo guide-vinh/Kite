@@ -1,7 +1,6 @@
 import AppKit
 import CoreKit
 import Foundation
-import SwiftTerm
 import TerminalCore
 @testable import TerminalKit
 import Testing
@@ -43,22 +42,6 @@ struct ShellIntegrationEngineTests {
         return try (session, nonce(in: session.environment), feed)
     }
 
-    private static func swiftTermSession(in directory: URL) throws -> (SwiftTermSession, String, Feed) {
-        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
-        session.terminalView.setFrameSize(viewSize)
-        let pairs = session.environment.compactMap { entry -> (String, String)? in
-            guard let separator = entry.firstIndex(of: "=") else {
-                return nil
-            }
-            return (String(entry[..<separator]), String(entry[entry.index(after: separator)...]))
-        }
-        let feed: Feed = { (bytes: [UInt8]) in
-            session.terminalView.feed(byteArray: bytes[...])
-            session.handlePendingShellMarks()
-        }
-        return try (session, nonce(in: Dictionary(uniqueKeysWithValues: pairs)), feed)
-    }
-
     /// Two commands, then a forged `E` printed by the second command's output with a wrong nonce.
     private static func session(nonce: String) -> [UInt8] {
         let forged = ShellIntegrationStream.osc("633;E;rm -rf x;" + String(repeating: "0", count: nonce.count))
@@ -96,34 +79,6 @@ struct ShellIntegrationEngineTests {
         feed(Self.session(nonce: nonce))
         Self.expectSessionEvents(events, session)
         #expect(session.shellPromptRecords().map(\.exitStatus) == [0, 1, 0, nil])
-    }
-
-    @Test func swiftTermReportsCommandsInOrderAndIgnoresAForgedLine() throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let (session, nonce, feed) = try Self.swiftTermSession(in: directory)
-        let events = Events()
-        events.attach(to: session)
-        #expect(session.shellIntegrationStatus == .waiting)
-        feed(Self.session(nonce: nonce))
-        Self.expectSessionEvents(events, session)
-        #expect(session.shellPromptRecords().map(\.exitStatus) == [0, 1, 0, nil])
-    }
-
-    @Test func swiftTermPromptLinesMatchItsOwnSemanticMarks() throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let (session, nonce, feed) = try Self.swiftTermSession(in: directory)
-        feed(Self.session(nonce: nonce))
-        let terminal = session.terminalView.getTerminal()
-        let base = terminal.buffer.totalLinesTrimmed
-        let records = session.shellPromptRecords()
-        for record in records {
-            #expect(terminal.semanticRowKind(at: record.promptLine - base) == .initial)
-        }
-        #expect(records.map(\.promptLine) == [0, 2, 4, 5])
-        #expect(records.first?.commandStartLine == 1)
-        #expect(records.first?.commandFinishedLine == 2)
     }
 
     @Test func aSessionWithoutIntegrationIgnoresMarks() throws {
@@ -179,26 +134,4 @@ struct ShellIntegrationEngineTests {
         #expect(narrow.suffix(4).map(\.exitStatus) == before.suffix(4).map(\.exitStatus))
     }
 
-    @Test func swiftTermPromptsSurviveReflowAndTrim() throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let (session, nonce, feed) = try Self.swiftTermSession(in: directory)
-        let terminal = session.terminalView.getTerminal()
-        terminal.changeScrollback(100)
-        let long = String(repeating: "w", count: 70)
-        var stream = ""
-        for index in 0 ..< 200 {
-            stream += ShellIntegrationStream.promptStart
-                + ShellIntegrationStream.command(long, nonce: nonce, output: ["out"], exit: index % 3)
-        }
-        feed(ShellIntegrationStream.bytes(stream + ShellIntegrationStream.promptStart))
-        #expect(terminal.buffer.totalLinesTrimmed > 0)
-        let before = session.shellPromptRecords()
-        #expect(!before.isEmpty && before.count < 200)
-        #expect(before.last?.exitStatus == nil)
-        terminal.resize(cols: 30, rows: terminal.rows)
-        let narrow = session.shellPromptRecords()
-        #expect(narrow.dropLast().allSatisfy { $0.exitStatus != nil })
-        #expect(narrow.suffix(4).map(\.exitStatus) == before.suffix(4).map(\.exitStatus))
-    }
 }

@@ -60,7 +60,7 @@ Base unit 4 pt; spacing scale 2 / 4 / 6 / 8 / 10 / 12 / 14 / 16 / 20 / 24 (`enum
 | **Shell** (window background under rail + sidebar + gutters) | `NSVisualEffectView`, material `.underWindowBackground`, blending `.behindWindow`, state `.followsWindowActiveState`; over it the theme tint `SidebarTint` at `TINT_OPACITY` 0.30 (the existing `Palette.sidebarTintOpacity`), then the **`ShellGlow` gradient** (`ShellGlow` 100 % from y 0 to 28 % of 440 pt, fading to transparent at 440 pt). | Solid `ShellBackground` (= the effective sidebar that `themes.py` already measures: WINDOW + MATERIAL + tint) with the same glow gradient on top. | Solid `SidebarTint` (#FFFFFF / #000000), no glow (`ShellGlow` = `ShellBackground`), material never created. |
 | **Editor panel** | Opaque `ContentBackground`. No material: text contrast is measured on a fixed colour. | same | same, `PanelStroke` 0.45 |
 | **Tab band** (top 40 pt of the editor panel) | Opaque `TabStripBackground`. | same | same |
-| **Terminal panel** | Opaque `TerminalBackground` (SwiftTerm / own terminal draw on a fixed colour). | same | same |
+| **Terminal panel** | Opaque `TerminalBackground` (the terminal draws on a fixed colour). | same | same |
 | **Chips** | Opaque `ChipFill` (= `ContentBackground` in light, a lightened band in dark) + 1 pt inner `ChipHighlight` + `ChipShadow`. | same | `ContentBackground` + `Separator` stroke, no shadow |
 | **Popovers / Search Everywhere / Find in Files** | Card: opaque `ContentBackground` (not `.popover` material — rows have measured contrast). Scrim: `Scrim`. Rail hover popover keeps `.popover` material (rail spec) — [chưa rõ] unify to the opaque card? | same | same, scrim at 0.30 / 0.60 |
 | **Menus** | System `NSMenu`. | — | — |
@@ -69,7 +69,7 @@ Rules [lựa chọn thiết kế]:
 - Vibrancy is created once, in the window content view (`ProjectWindowContent` / `WorkspaceView` background), **not** per sidebar and per rail; the rail and sidebar views get a `.clear` background so the one shell shows through. The current `SidebarBackground` (`.sidebar` material + tint) becomes the shell.
 - `accessibilityDisplayShouldReduceTransparency` is observed live (`NSWorkspace.didChangeAccessibilityDisplayOptionsNotification`); switching replaces the material view with a flat `ShellBackground` fill without relayout.
 - Contrast on the shell is measured on **both** `ShellBackground` and the worst-case flattened material (material over a white desktop and over a black desktop), as `tokens.py` does — the same rule as the Lead's `shell.py`.
-- The panels are layer-backed with `masksToBounds` for the 10 pt corners; the shadow goes on a sibling layer *below* the panel (not on the clipped layer), so SwiftTerm / the own terminal never render offscreen for the blur.
+- The panels are layer-backed with `masksToBounds` for the 10 pt corners; the shadow goes on a sibling layer *below* the panel (not on the clipped layer), so the terminal never renders offscreen for the blur.
 
 ## 4. Elevation
 Two shadows per level (one tight contact shadow + one ambient), all colours from tokens (§10). `enum Elevation`.

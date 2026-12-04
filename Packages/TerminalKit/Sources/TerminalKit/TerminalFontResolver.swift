@@ -5,10 +5,6 @@ import os
 /// font cascade (`TerminalKitDefaults.fallbackFontNames`) so symbols the base font lacks (`✻` U+273B, `⎿` U+23BF,
 /// used by Claude Code) come from a font that draws them in the cell instead of CoreText's generic fallback. `⎾ ⎿`
 /// come from a cell-fitted entry (`TerminalCellFittedFallback`).
-///
-/// Limitation (SwiftTerm v1.19.0): the view derives bold/italic with `NSFontManager.convert(_:toHaveTrait:)`, and
-/// its `FontSet` is internal. `convert` keeps the cascade of a named font (Menlo, Monaco, PT Mono …) but drops it
-/// for the monospaced system font, so with that font only regular text uses the cascade there (step 43 report).
 enum TerminalFontResolver {
     @MainActor
     static func font(name: String, size: Double, logger: Logger) -> NSFont {

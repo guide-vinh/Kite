@@ -4,7 +4,7 @@ import Foundation
 ///
 /// - `tail` walks a buffer's physical lines back from the newest and stops once it holds enough for the limits, so a
 ///   long scrollback is never read whole (each engine calls it where reading the buffer is safe: Kite's own terminal
-///   on a copy of the screen, SwiftTerm on the main actor).
+///   on a copy of the screen).
 /// - `text` joins soft-wrapped lines into logical lines, drops the blank lines at the end and keeps the **last**
 ///   logical lines within both limits (`maxLines` lines, `maxBytes` UTF-8 bytes including the `\n` between them).
 ///   When the newest line alone is longer than `maxBytes`, its end is kept, cut at a character boundary.

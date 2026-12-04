@@ -1,5 +1,6 @@
 import AppKit
 @testable import Kite
+@testable import TerminalKit
 import SwiftUI
 import Testing
 
@@ -64,10 +65,11 @@ enum SnapshotRenderer {
 
     /// Lets the window settle, audits it as `<name>-<appearance>`, then writes its whole frame (title bar included) as
     /// `<name>-<appearance>.png` (when rendering).
-    /// - Parameter backdrop: flattens the image onto this color. SwiftTerm clears its backing store to transparent
-    ///   and lets its layer's background color show through; `cacheDisplay` has no layer background, so those pixels
-    ///   come out transparent. Pass the terminal background so they show what the window server composites.
-    /// - Parameter terminalViews: real SwiftTerm views to draw on their own (`TerminalViewCapture`).
+    /// - Parameter backdrop: flattens the image onto this color: `cacheDisplay` has no layer background, so pixels a
+    ///   view leaves to its layer's background color come out transparent. Pass the terminal background so they show
+    ///   what the window server composites.
+    /// - Parameter terminalViews: real terminal views to draw on their own (`TerminalViewCapture`). Kite grids the
+    ///   window's pass draws are drawn over their place as well (`TerminalGridCapture`).
     static func render(
         _ window: NSWindow,
         name: String,
@@ -108,12 +110,6 @@ enum SnapshotRenderer {
         // (`TerminalViewCapture.hide`, brief 49 fix round 2, R1).
         let shown = TerminalViewCapture.hide(terminalViews)
         defer { TerminalViewCapture.show(shown) }
-        // The SwiftTerm views the window's pass does draw stay inside their bounds (brief 49 fix round 3).
-        let drawnByWindow = (frameView.map(TerminalViewCapture.swiftTermViews(under:)) ?? []).filter { view in
-            !terminalViews.contains { $0 === view }
-        }
-        let clipped = TerminalViewCapture.clip(drawnByWindow)
-        defer { TerminalViewCapture.unclip(clipped) }
         guard let frameView, var bitmap = draw(frameView) else {
             Issue.record("No view to render")
             return nil
@@ -126,9 +122,17 @@ enum SnapshotRenderer {
         if let snapshot {
             SnapshotAudit.run(window, bitmap: flattened, snapshot: snapshot)
         }
-        return terminalViews.isEmpty
+        let overlaid = terminalViews.isEmpty
             ? flattened
             : TerminalViewCapture.overlay(terminalViews, on: flattened, frameView: frameView)
+        // The window's pass shows only the background where a Kite grid sits (its layer holds an IOSurface).
+        let grids = TerminalGridCapture.gridViews(under: frameView).filter { grid in
+            !terminalViews.contains { grid.isDescendant(of: $0) }
+        }
+        guard let overlaid, !grids.isEmpty else {
+            return overlaid
+        }
+        return try TerminalGridCapture.overlay(grids, on: overlaid, frameView: frameView)
     }
 
     /// `view` laid out, displayed and drawn into a new bitmap (`nil` when it has no size).

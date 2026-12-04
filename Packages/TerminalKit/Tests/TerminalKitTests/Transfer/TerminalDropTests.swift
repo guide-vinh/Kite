@@ -2,7 +2,7 @@ import AppKit
 @testable import TerminalKit
 import Testing
 
-/// W2 on both engines, through the view's drag-destination methods: files from Finder or Kite's tree type their
+/// W2, through the view's drag-destination methods: files from Finder or Kite's tree type their
 /// escaped paths as a paste (bracketed when the program asked), text types as text, the highlight shows only for a drag
 /// the terminal takes, the drop puts focus in the terminal, and a tab whose shell is not running takes nothing.
 @MainActor
@@ -10,9 +10,9 @@ struct TerminalDropTests {
     private static let files = [URL(filePath: "/tmp/My Shots/shot 1.png"), URL(filePath: "/tmp/notes.md")]
     private static let typedFiles = Array(#"/tmp/My\ Shots/shot\ 1.png /tmp/notes.md "#.utf8)
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func droppedFilesTypeTheirEscapedPaths(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func droppedFilesTypeTheirEscapedPaths() throws {
+        let harness = try TransferEngineHarness()
         TransferPasteboard.write(fileURLs: Self.files, name: "shot 1.png", to: harness.pasteboard)
         let result = harness.drop(FakeDraggingInfo(pasteboard: harness.pasteboard))
         #expect(result.hover == .copy)
@@ -22,9 +22,9 @@ struct TerminalDropTests {
         #expect(harness.bytes == Self.typedFiles)
     }
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func dropIsBracketedWhenTheProgramAsked(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func dropIsBracketedWhenTheProgramAsked() throws {
+        let harness = try TransferEngineHarness()
         harness.enableBracketedPaste()
         TransferPasteboard.write(fileURLs: Self.files, to: harness.pasteboard)
         #expect(harness.drop(FakeDraggingInfo(pasteboard: harness.pasteboard)).accepted)
@@ -32,18 +32,18 @@ struct TerminalDropTests {
             .bracketEnd)
     }
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func droppedTextTypesAsText(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func droppedTextTypesAsText() throws {
+        let harness = try TransferEngineHarness()
         harness.pasteboard.setString("git status", forType: .string)
         #expect(harness.drop(FakeDraggingInfo(pasteboard: harness.pasteboard)).accepted)
         #expect(harness.bytes == Array("git status".utf8))
     }
 
     /// Text from inside Kite counts only from a text view (the editor); a rail tile carries its path as plain text.
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func inAppTextOnlyFromATextView(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func inAppTextOnlyFromATextView() throws {
+        let harness = try TransferEngineHarness()
         harness.pasteboard.setString("/a/project", forType: .string)
         let rail = harness.drop(FakeDraggingInfo(pasteboard: harness.pasteboard, source: NSObject()))
         #expect(rail.hover == [] && !rail.highlighted && !rail.accepted)
@@ -52,18 +52,18 @@ struct TerminalDropTests {
         #expect(harness.bytes == Array("/a/project".utf8))
     }
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func anImageAloneGetsNoHighlightAndTypesNothing(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func anImageAloneGetsNoHighlightAndTypesNothing() throws {
+        let harness = try TransferEngineHarness()
         TransferPasteboard.writeImage(to: harness.pasteboard)
         let result = harness.drop(FakeDraggingInfo(pasteboard: harness.pasteboard))
         #expect(result.hover == [] && !result.highlighted && !result.accepted)
         #expect(harness.bytes.isEmpty)
     }
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func exitedTabIgnoresTheDrop(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func exitedTabIgnoresTheDrop() throws {
+        let harness = try TransferEngineHarness()
         harness.transfer.isAccepting = { false }
         TransferPasteboard.write(fileURLs: Self.files, to: harness.pasteboard)
         let result = harness.drop(FakeDraggingInfo(pasteboard: harness.pasteboard))
@@ -71,9 +71,9 @@ struct TerminalDropTests {
         #expect(harness.bytes.isEmpty)
     }
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func dragLeavingRemovesTheHighlight(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func dragLeavingRemovesTheHighlight() throws {
+        let harness = try TransferEngineHarness()
         TransferPasteboard.write(fileURLs: Self.files, to: harness.pasteboard)
         let info = FakeDraggingInfo(pasteboard: harness.pasteboard)
         #expect(harness.view.draggingEntered(info) == .copy)
@@ -83,9 +83,9 @@ struct TerminalDropTests {
         #expect(harness.bytes.isEmpty)
     }
 
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func dropPutsFocusInTheTerminal(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func dropPutsFocusInTheTerminal() throws {
+        let harness = try TransferEngineHarness()
         harness.window.makeFirstResponder(nil)
         #expect(harness.window.firstResponder !== harness.view)
         TransferPasteboard.write(fileURLs: Self.files, to: harness.pasteboard)
@@ -94,9 +94,9 @@ struct TerminalDropTests {
     }
 
     /// The highlight never takes a click: a point inside it hit-tests to the terminal (or what lies under it).
-    @Test(arguments: TransferEngineHarness.Engine.allCases)
-    func highlightNeverTakesAClick(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test
+    func highlightNeverTakesAClick() throws {
+        let harness = try TransferEngineHarness()
         TransferPasteboard.write(fileURLs: Self.files, to: harness.pasteboard)
         _ = harness.view.draggingEntered(FakeDraggingInfo(pasteboard: harness.pasteboard))
         let centre = NSPoint(x: harness.view.bounds.midX, y: harness.view.bounds.midY)
@@ -106,9 +106,9 @@ struct TerminalDropTests {
 
     /// Step 50 X4b: the highlight lies in the content padding around the terminal, in its superview, and paints
     /// nothing over the terminal's frame (its cells); it moves with the view into another superview.
-    @Test(.tags(.rendering), .runsRendering, arguments: TransferEngineHarness.Engine.allCases)
-    func highlightIsDrawnAroundTheTerminalNeverOverItsCells(engine: TransferEngineHarness.Engine) throws {
-        let harness = try TransferEngineHarness(engine)
+    @Test(.tags(.rendering), .runsRendering)
+    func highlightIsDrawnAroundTheTerminalNeverOverItsCells() throws {
+        let harness = try TransferEngineHarness()
         let container = NSView(frame: harness.view.frame.insetBy(dx: -16, dy: -12))
         harness.window.contentView = container
         harness.view.frame.origin = CGPoint(x: 16, y: 12)

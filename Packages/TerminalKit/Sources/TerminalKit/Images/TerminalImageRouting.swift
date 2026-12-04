@@ -24,12 +24,3 @@ extension KiteTerminalSession {
         )
     }
 }
-
-extension SwiftTermSession {
-    /// Printed image paths of this session go to `open` (G11).
-    func routeImages(to open: @escaping @MainActor (TerminalImageRequest) -> Void) {
-        (delegateProxy.fileLinkHandler as? WorkspaceTerminalLinkHandler)?.routeImages(
-            sessionID: id, projectRoot: configuration.projectRoot, to: open
-        )
-    }
-}

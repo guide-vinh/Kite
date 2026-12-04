@@ -8,7 +8,7 @@ public struct TerminalTheme: Sendable, Equatable {
     public let selection: TerminalColor
     public let ansi: TerminalANSIPalette
     /// The find bar's card colours; `nil` draws the bar in the system's semantic colours. An engine whose find UI is
-    /// not Kite's (SwiftTerm draws its own bar) ignores it.
+    /// not Kite's ignores it.
     public let findBar: TerminalFindBarColors?
 
     public init(

@@ -11,11 +11,11 @@ extension TerminalTabsViewModel {
         guard let session = focusedTab?.session else {
             return .noFocus
         }
-        return session.supportsAgentTurns ? .available : .unsupportedEngine
+        return session.supportsAgentTurns ? .available : .sessionKeepsNoTurns
     }
 
     /// ⌥⌘↑ / ⌥⌘↓: the focused terminal scrolls to the previous / next agent turn; `false` when it did not (no turn
-    /// that way, the alternate screen, the SwiftTerm engine, or no focused terminal).
+    /// that way, the alternate screen, a session without agent-turn marks, or no focused terminal).
     @discardableResult
     func jumpToAgentTurn(_ direction: TerminalPromptDirection) -> Bool {
         focusedTab?.surface.perform(.jumpToAgentTurn(direction)) ?? false

@@ -43,7 +43,6 @@ struct ChatSendSetup {
         let value = try ChatSendFixture.configOverrideValue(path: config.path)
         try await defaults(DefaultsEntry(key: ChatSendFixture.configOverrideKey, value: .data(value))
             .writeArguments(domain: context.identity.bundleID))
-        try await workspace.useKiteEngine()
         try await context.relaunch()
         try await workspace.openKiteProjects([ChatSendFixture.project])
     }

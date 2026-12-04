@@ -56,7 +56,7 @@ struct FloatingGlassShellTests {
         #expect(Elevation.panelContact == ElevationShadow(offsetY: 1, blur: 3))
         #expect(Elevation.panelResting == ElevationShadow(offsetY: 4, blur: 12))
         #expect(Elevation.panelFocused == ElevationShadow(offsetY: 10, blur: 28))
-        // The content itself is never given a shadow (no offscreen pass for SwiftTerm or the editor).
+        // The content itself is never given a shadow (no offscreen pass for the terminal or the editor).
         #expect(content.layer?.shadowOpacity ?? 0 == 0)
     }
 

@@ -12,9 +12,9 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct PopupClickThroughTests {
-    /// A terminal view that records the mouse-downs it gets and takes the keyboard on one, as SwiftTerm's view does.
+    /// A terminal view that records the mouse-downs it gets and takes the keyboard on one, as a terminal view does.
     /// It accepts the first mouse: the test app is never active, so AppKit treats every click as the one that would
-    /// activate the window (in the app the window is key while a popup shows); SwiftTerm's view does not.
+    /// activate the window (in the app the window is key while a popup shows).
     private final class RecordingTerminalView: NSView {
         private(set) var mouseDowns = 0
 

@@ -39,7 +39,7 @@ struct WelcomeSnapshotTests {
 
     nonisolated static let languages = ["en", "vi"]
 
-    private let recents = ["Kite", "maple-web", "SwiftTerm", "kite-site", "api-gateway"].map {
+    private let recents = ["Kite", "maple-web", "SunTrack", "kite-site", "api-gateway"].map {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 

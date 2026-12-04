@@ -1,14 +1,14 @@
 import Foundation
 
 /// What View > Previous / Next Agent Turn can do now (G7, FR-TERM-104), from the key window's focused terminal: none
-/// without a focused terminal or on the SwiftTerm engine, which keeps no agent-turn marks; otherwise they act (and do
+/// without a focused terminal or on a session that keeps no agent-turn marks; otherwise they act (and do
 /// nothing while there is no turn that way).
 enum TerminalAgentTurnAvailability: Equatable, Sendable {
     /// No terminal of the key window has keyboard focus.
     case noFocus
-    /// The focused terminal runs on the SwiftTerm engine.
-    case unsupportedEngine
-    /// The focused terminal runs on Kite's engine.
+    /// The focused terminal's session keeps no agent-turn marks (`supportsAgentTurns` is false).
+    case sessionKeepsNoTurns
+    /// The focused terminal keeps agent-turn marks.
     case available
 
     var isAvailable: Bool {
@@ -20,8 +20,8 @@ enum TerminalAgentTurnAvailability: Equatable, Sendable {
         switch self {
         case .noFocus:
             String(localized: "terminal.menu.needsTerminalFocus", table: "Terminal", bundle: bundle, locale: locale)
-        case .unsupportedEngine:
-            String(localized: "terminal.menu.needsKiteEngine", table: "Terminal", bundle: bundle, locale: locale)
+        case .sessionKeepsNoTurns:
+            String(localized: "terminal.menu.sessionKeepsNoAgentTurns", table: "Terminal", bundle: bundle, locale: locale)
         case .available:
             nil
         }

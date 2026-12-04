@@ -98,26 +98,4 @@ struct TerminalCopyCleanTests {
         #expect(session.engine.takeReplies().isEmpty)
     }
 
-    @Test func swiftTermViewCopiesTheSelectionClean() throws {
-        let pasteboard = Self.privatePasteboard()
-        defer { pasteboard.releaseGlobally() }
-        let harness = try TerminalInputHarness(mode: .legacy)
-        let view = harness.session.terminalView
-        view.selectionPasteboard = pasteboard
-        let item = try Self.expectMenu(of: view)
-        #expect(!view.validateUserInterfaceItem(item), "nothing selected")
-        #expect(!view.copyCleanSelection())
-        harness.feed(Self.screen.joined(separator: "\r\n"))
-        view.selectAll()
-        #expect(view.validateUserInterfaceItem(item))
-        let plain = try #require(view.getSelection())
-        #expect(plain.contains("\u{23FA}") && plain.contains("\u{2502}"), "plain Copy keeps the drawing")
-        let sentBefore = harness.bytes
-        view.copyClean(nil)
-        #expect(pasteboard.string(forType: .string)?.trimmingCharacters(in: .newlines) == Self.cleaned)
-        #expect(view.selectionActive, "the selection stays")
-        #expect(harness.window.firstResponder === view, "the terminal keeps the focus")
-        #expect(try !view.performKeyEquivalent(with: Self.optionCommandCEvent(window: harness.window)))
-        #expect(harness.bytes == sentBefore, "nothing reaches the program")
-    }
 }

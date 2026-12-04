@@ -1,7 +1,7 @@
 # TerminalKit
 
 The terminal engine (`TerminalKit`, `TerminalCore`, `PTYSpawnSupport`) and its embeddable SwiftUI layer
-(`TerminalUI`). It depends on `CoreKit` (a local package) and SwiftTerm (pinned). See `docs/DECISIONS.md`,
+(`TerminalUI`). It depends only on `CoreKit` (a local package). See `docs/DECISIONS.md`,
 2026-11-24 (TEMB).
 
 ## Embedding one terminal

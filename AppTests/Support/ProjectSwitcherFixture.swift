@@ -9,7 +9,7 @@ import os
 struct ProjectSwitcherFixture {
     static let kite = url("Kite")
     static let web = url("maple-web")
-    static let term = url("SwiftTerm")
+    static let term = url("SunTrack")
     static let site = url("kite-site")
     static let gone = url("old-api")
 

@@ -7,8 +7,7 @@ import Testing
 struct TerminalEngineSettingsLocalizationTests {
     /// Every `settings.terminal.engine.*` key (also part of `SettingsLocalizationTests`' full key set).
     static let keys: Set<String> = [
-        "settings.terminal.engine", "settings.terminal.engine.kite", "settings.terminal.engine.kite.note",
-        "settings.terminal.engine.kiteOnly", "settings.terminal.engine.optionAsMeta",
+        "settings.terminal.engine", "settings.terminal.engine.kiteOnly", "settings.terminal.engine.optionAsMeta",
         "settings.terminal.engine.optionAsMeta.off", "settings.terminal.engine.optionAsMeta.left",
         "settings.terminal.engine.optionAsMeta.right", "settings.terminal.engine.optionAsMeta.both",
         "settings.terminal.engine.scrollback", "settings.terminal.engine.scrollback.hint",
@@ -39,16 +38,6 @@ struct TerminalEngineSettingsLocalizationTests {
         #expect(try String(format: string(key, language: "vi"), "10.000") == "10.000 dòng")
     }
 
-    /// G1: the switch is no longer a beta once the Kite engine is the default.
-    @Test func engineSwitchReadsAsTheDefaultEngine() throws {
-        #expect(try string("settings.terminal.engine.kite", language: "en") == "Kite terminal")
-        #expect(try string("settings.terminal.engine.kite", language: "vi") == "Terminal Kite")
-        #expect(
-            try string("settings.terminal.engine.kite.note", language: "en")
-                == "Applies to new terminal tabs. Running tabs keep their engine."
-        )
-    }
-
     /// T12w C: the scroll-to-bottom switch in both languages.
     @Test func scrollToBottomSwitchReadsAsInTheBrief() throws {
         let key = "settings.terminal.engine.scrollToBottomOnInput"
@@ -56,7 +45,7 @@ struct TerminalEngineSettingsLocalizationTests {
         #expect(try string(key, language: "vi") == "Cuộn xuống cuối khi gõ")
     }
 
-    /// MAINWAIT: the scrollback length reaches open tabs of both engines too (`followScrollback`).
+    /// MAINWAIT: the scrollback length reaches open tabs too (`followScrollback`).
     @Test func scrollbackHintSaysEveryTab() throws {
         let key = "settings.terminal.engine.scrollback.hint"
         #expect(try string(key, language: "en") == "Applies to every tab, open tabs included.")

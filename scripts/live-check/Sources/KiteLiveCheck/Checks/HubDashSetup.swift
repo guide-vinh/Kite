@@ -29,7 +29,6 @@ struct HubDashSetup {
     /// Writes the fixtures and the preferences, relaunches the copy and opens the hub with its restored tab.
     func prepare() async throws {
         try writeFixtures()
-        try await workspace.useKiteEngine()
         try await write(HubDashFixture.coordinatorFolderKey, .data(HubDashFixture.coordinatorFolderJSON(hub: hub)))
         try await write(HubDashFixture.hiddenHubsKey, .data(HubDashFixture.hiddenHubsJSON(hub: hub)))
         try await write(HubDashFixture.openTabsKey, .data(HubDashFixture.openTabsJSON(hub: hub)))

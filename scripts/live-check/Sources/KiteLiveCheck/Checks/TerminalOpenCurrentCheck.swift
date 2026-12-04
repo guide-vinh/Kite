@@ -16,7 +16,6 @@ struct TerminalOpenCurrentCheck: Check {
         let ahead = FixtureContents.aheadRepo
         return try await driver.session { verdict in
             try await checkSetting(driver, &verdict)
-            try await driver.workspace.useKiteEngine()
             try await driver.openWithPanel(inSync)
             try await driver.openWithPanel(ahead)
             let windows = driver.workspace.projectWindows.count

@@ -46,34 +46,18 @@ struct AgentPromptSubmitTests {
         #expect(recorder.bytes.filter { $0 == 0x1B }.count == 2, "only the brackets' own ESCs")
     }
 
-    @Test(arguments: cases)
-    func swiftTermEngineSendsOnePasteThenReturn(_ testCase: Case) throws {
-        let harness = try TerminalInputHarness(mode: .legacy)
-        harness.feed("\u{1B}[?2004h")
-        harness.session.insert(text: testCase.message)
-        harness.session.press(.returnKey)
-        #expect(harness.bytes == Self.expected(testCase))
-    }
-
     /// The composer pastes only while the program has bracketed paste on (else a paste of several lines asks first).
-    @Test func bothEnginesReportTheBracketedPasteMode() throws {
+    @Test func theEngineReportsTheBracketedPasteMode() throws {
         let recorder = try KiteRecorder()
         #expect(recorder.session.isBracketedPasteOn)
         recorder.session.engine.feed(Array("\u{1B}[?2004l".utf8))
         #expect(!recorder.session.isBracketedPasteOn)
-        let harness = try TerminalInputHarness(mode: .legacy)
-        #expect(!harness.session.isBracketedPasteOn)
-        harness.feed("\u{1B}[?2004h")
-        #expect(harness.session.isBracketedPasteOn)
     }
 
-    @Test func stopIsEscapeAloneOnBothEngines() throws {
+    @Test func stopIsEscapeAlone() throws {
         let recorder = try KiteRecorder()
         recorder.session.press(.escape)
         #expect(recorder.bytes == [0x1B])
-        let harness = try TerminalInputHarness(mode: .legacy)
-        harness.session.press(.escape)
-        #expect(harness.bytes == [0x1B])
     }
 
     private static func expected(_ testCase: Case) -> [UInt8] {

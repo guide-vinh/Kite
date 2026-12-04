@@ -2,7 +2,7 @@ import AppKit
 @testable import TerminalKit
 import Testing
 
-/// The scroller metrics from SwiftTerm's values and from the grid's viewport (brief TS test 2): top, bottom, middle,
+/// The scroller metrics from the grid's viewport (brief TS test 2): top, bottom, middle,
 /// no scrollback.
 @MainActor
 struct TerminalScrollerMetricsTests {
@@ -17,18 +17,6 @@ struct TerminalScrollerMetricsTests {
         ))
         viewport.scroll(by: lines)
         return viewport
-    }
-
-    // MARK: - Pure, from SwiftTerm's values
-
-    @Test func swiftTermValuesPassThroughClamped() {
-        let middle = TerminalScrollerMetrics.swiftTerm(canScroll: true, scrollPosition: 0.25, thumbSize: 0.3)
-        #expect(middle == TerminalScrollerMetrics(canScroll: true, position: 0.25, knobProportion: 0.3))
-        let tiny = TerminalScrollerMetrics.swiftTerm(canScroll: true, scrollPosition: 1.5, thumbSize: 0)
-        #expect(tiny.position == 1)
-        #expect(tiny.knobProportion == TerminalScrollerLayout.minimumKnobProportion)
-        let none = TerminalScrollerMetrics.swiftTerm(canScroll: false, scrollPosition: 0, thumbSize: 1)
-        #expect(none == .unscrollable)
     }
 
     // MARK: - Grid viewport
@@ -68,24 +56,4 @@ struct TerminalScrollerMetricsTests {
         #expect(TerminalScrollerMetrics.gridScrollDelta(toPosition: -3, in: middle) == 75, "clamped to the top")
     }
 
-    // MARK: - Hosted SwiftTerm values
-
-    @Test func swiftTermViewTopBottomMiddleAndNoScrollback() throws {
-        let hosted = try ScrollerTestSupport.hostedSwiftTerm()
-        defer { hosted.window.close() }
-        let view = hosted.view
-        #expect(view.overlayScroller.metrics == .unscrollable, "no scrollback yet")
-        view.feed(text: ScrollerTestSupport.lines(ScrollerTestSupport.scrollbackLines))
-        let rows = view.getTerminal().rows
-        // N lines ending in CR LF leave the cursor on line N + 1, so the buffer holds N + 1 lines.
-        let maxTop = ScrollerTestSupport.scrollbackLines + 1 - rows
-        let bottom = view.overlayScroller.metrics
-        #expect(bottom.canScroll)
-        #expect(bottom.position == 1)
-        #expect(abs(bottom.knobProportion - CGFloat(rows) / CGFloat(rows + maxTop)) < 0.000_1)
-        view.scroll(toPosition: 0)
-        #expect(view.overlayScroller.metrics.position == 0)
-        view.scrollTo(row: maxTop / 2)
-        #expect(abs(view.overlayScroller.metrics.position - Double(maxTop / 2) / Double(maxTop)) < 0.000_1)
-    }
 }

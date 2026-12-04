@@ -11,7 +11,7 @@ import QuartzCore
 /// - each shadow is drawn by its own empty sibling layer *below* the clipped one, with an explicit `shadowPath` (no
 ///   offscreen pass; the content is never rasterised for it);
 /// - the content sits in a clip layer with `cornerRadius` + `masksToBounds` and the stroke as that layer's border
-///   (drawn inside its bounds, over the content), so SwiftTerm's and the editor's own layers keep drawing directly.
+///   (drawn inside its bounds, over the content), so the terminal's and the editor's own layers keep drawing directly.
 /// The outside of the panel is transparent: the shell's glass shows through. The panel's surface is drawn by its
 /// content (the main column fills its whole pane, `WorkspaceView`).
 ///

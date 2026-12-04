@@ -44,7 +44,7 @@ enum TerminalEnvironmentBuilder {
         return result
     }
 
-    /// The same environment in SwiftTerm's `["KEY=value"]` form, sorted for determinism.
+    /// The same environment in `["KEY=value"]` form (as `execve` takes it), sorted for determinism.
     static func entries(
         shellVariables: [String: String],
         overrides: [String: String],

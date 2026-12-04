@@ -8,7 +8,7 @@ import Testing
 /// in every theme × mode at the default and the minimum window size. The real project window (fakes only) opens three
 /// files (after the tree and two terminal tabs, as the window renders do) and goes back to the first: the tab switch
 /// that stored a pre-layout scroll origin and hid ~4 characters of every line under the gutter. The terminal tabs'
-/// views are real views of each engine (TE-MIG-03).
+/// views are real Kite terminal views.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct EditorFirstGlyphVisibilityTests {
@@ -57,12 +57,12 @@ struct EditorFirstGlyphVisibilityTests {
     }
 
     private func check(
-        _ theme: ThemeID, engine: TerminalEngineChoice, appearance: NSAppearance.Name, size: NSSize
+        _ theme: ThemeID, appearance: NSAppearance.Name, size: NSSize
     ) async throws {
         let infos = Dictionary(uniqueKeysWithValues: Self.files.map {
             ($0, FileInfo(url: $0, isDirectory: false, size: 512, modificationDate: nil))
         })
-        let output = SampleTerminalOutput(engine: engine)
+        let output = SampleTerminalOutput()
         let project = SnapshotProject(
             gitResult: .success(GitStatusFactory.status()),
             sessions: output.sessions(titles: ["claude", "zsh"]),
@@ -87,18 +87,18 @@ struct EditorFirstGlyphVisibilityTests {
         await openFiles(project, in: workspace)
         _ = await Poll.until { EditorTopProbe.textView(in: window) != nil }
         _ = try await SnapshotRenderer.capture(window) // Settles, lays out and draws (the pending scroll applies).
-        let found = try #require(geometry(in: window), "\(theme) \(engine) \(appearance.rawValue) \(size)")
-        let scope = "\(theme) \(engine) \(appearance.rawValue) \(size): glyph \(found.glyph), gutter \(found.gutter)"
+        let found = try #require(geometry(in: window), "\(theme) \(appearance.rawValue) \(size)")
+        let scope = "\(theme) \(appearance.rawValue) \(size): glyph \(found.glyph), gutter \(found.gutter)"
         #expect(found.glyph.minX >= found.gutter.maxX, "\(scope)")
         #expect(found.editor.contains(found.glyph), "\(scope), editor \(found.editor)")
         await project.close()
     }
 
-    @Test(arguments: ThemeID.allCases, TerminalEngineChoice.allCases)
-    func firstGlyphOfLineOneIsVisible(_ theme: ThemeID, engine: TerminalEngineChoice) async throws {
+    @Test(arguments: ThemeID.allCases)
+    func firstGlyphOfLineOneIsVisible(_ theme: ThemeID) async throws {
         for (_, appearance) in SnapshotRenderer.appearances {
             for size in Self.sizes {
-                try await check(theme, engine: engine, appearance: appearance, size: size)
+                try await check(theme, appearance: appearance, size: size)
             }
         }
     }

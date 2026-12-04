@@ -1,5 +1,8 @@
 # Phase 1 kickoff — paste this into Claude Code
 
+> History: the original Phase 1 prompt. SwiftTerm was removed on 2026-12-04 (TE-MIG-05,
+> `docs/decisions/2026-12/2026-12-04-remove-swiftterm.md`); Kite's own terminal engine replaced it.
+
 Read `CLAUDE.md` fully first. All rules there are mandatory for this task.
 
 ## Plugin usage (SLP)

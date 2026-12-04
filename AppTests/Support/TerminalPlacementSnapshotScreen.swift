@@ -2,11 +2,10 @@ import AppKit
 import CoreKit
 import Foundation
 @testable import Kite
-import os
 @testable import TerminalKit
 import Testing
 
-/// A real (never started) SwiftTerm view showing invented shell output, for TERMTAB's renders: the editor area's
+/// A real (never started) Kite terminal view showing invented shell output, for TERMTAB's renders: the editor area's
 /// terminal must visibly be a terminal. The session is kept here (it owns the view) until the render is done.
 @MainActor
 final class TerminalPlacementSnapshotScreen {
@@ -21,10 +20,9 @@ final class TerminalPlacementSnapshotScreen {
         "~/work/lumen % ",
     ].joined(separator: "\r\n")
 
-    private static let logger = Logger(subsystem: "kite.tests", category: "TerminalPlacementSnapshotScreen")
-    private let session: SwiftTermSession
+    private let session: KiteTerminalSession
     private let text: String
-    let view: KiteTerminalView
+    let view: NSView
 
     /// - Parameter text: the output `feed()` shows (the README's Chat render feeds an agent transcript).
     init(theme: ThemeID, appearance: NSAppearance.Name, text: String = TerminalPlacementSnapshotScreen.text) throws {
@@ -39,12 +37,9 @@ final class TerminalPlacementSnapshotScreen {
             theme: KiteTheme.terminalTheme(for: theme, appearance: #require(NSAppearance(named: appearance))),
             projectRoot: folder
         )
-        session = SwiftTermSession(
-            configuration: configuration,
-            logger: Self.logger,
-            locale: Locale(identifier: "en_US")
-        )
-        view = session.terminalView
+        let provider = KiteTerminalSessionProvider(loggerFactory: LoggerFactory(subsystem: "kite.tests"))
+        session = try #require(provider.makeSession(configuration: configuration) as? KiteTerminalSession)
+        view = session.gridView
     }
 
     /// A fake session titled `title` whose view is this screen's terminal view.
@@ -54,6 +49,6 @@ final class TerminalPlacementSnapshotScreen {
 
     /// Shows the output (once the view has its size in the window).
     func feed() {
-        view.feed(text: text)
+        session.engine.feed(Array(text.utf8))
     }
 }

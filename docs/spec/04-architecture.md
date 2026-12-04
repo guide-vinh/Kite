@@ -20,7 +20,6 @@ flowchart TD
     TK["TerminalKit"]
     EK["EditorKit<br/>NSTextView editor, syntax engine"]
     CK["CoreKit<br/>protocols, models, errors, logging"]
-    ST["SwiftTerm v1.19.0<br/>pinned by commit 464df52"]
     GKT["GitKitTests"]
     AppT["KiteTests<br/>AppTests folder"]
 
@@ -35,7 +34,6 @@ flowchart TD
     FSK --> CK
     TK --> CK
     EK --> CK
-    TK --> ST
     GKT -.->|test only| GK
     GKT -.->|test only| PK
     AppT -.->|hosted tests| App
@@ -47,7 +45,7 @@ flowchart TD
 | ProcessKit | `Packages/ProcessKit` | CoreKit | `FoundationProcessRunner`, login-shell resolution and environment capture, `PathExecutableLocator`. |
 | GitKit | `Packages/GitKit` | CoreKit (tests also ProcessKit) | `CLIGitService`, `CLIIgnoreChecker`, porcelain v2 parsers. |
 | FileSystemKit | `Packages/FileSystemKit` | CoreKit | `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `FileManagerFileInfoProvider`, `FileManagerFileOperator`, `FileManagerTextFileService` (load / atomic save / fingerprint of text files: encoding, BOM, line endings, permissions, symlinks kept; ADR 0025). |
-| TerminalKit | `Packages/TerminalKit` | CoreKit, SwiftTerm | `SwiftTermSession`, `SwiftTermSessionProvider`, OSC 52 policy, child reaping. |
+| TerminalKit | `Packages/TerminalKit` | CoreKit | Kite's own terminal: `KiteTerminalSession`, `KiteTerminalSessionProvider`, `TerminalGridView` (renderer), TerminalCore (parser, screen), the PTY, child reaping; TerminalUI (embeddable SwiftUI layer). |
 | App (`Kite`) | `App/` | all of the above | `AppEnvironment` (composition root), view models, SwiftUI/AppKit views, settings stores, app-level services. |
 | EditorKit | `Packages/EditorKit` | CoreKit | The code editor without disk I/O (ADR 0025): `CodeEditorView` (`NSViewRepresentable` over `EditorTextView`, an `NSTextView` with `LineNumberGutterView`, current-line band, tab / indent handling, find bar), `EditorBuffer` (text, dirty state, undo), `EditorConfiguration`, `SyntaxPalette`, and the pure syntax engine (`SyntaxLanguage` detection, tokenizers for Swift, JavaScript, TypeScript, JSON, YAML, Markdown, Python, shell, plain text; `SyntaxHighlighter` with per-line states so an edit re-lexes only from the edited line until the state matches again). Has a string catalog (`EditorStrings`). |
 
@@ -168,7 +166,7 @@ public protocol TextFileServicing: Sendable {
 ```
 
 ### `TerminalSession` — `TerminalSession.swift`
-Implemented by `SwiftTermSession` (TerminalKit).
+Implemented by `KiteTerminalSession` (TerminalKit).
 ```swift
 @MainActor
 public protocol TerminalSession: AnyObject {
@@ -190,7 +188,7 @@ public protocol TerminalSession: AnyObject {
 ```
 
 ### `TerminalSessionProvider` — `TerminalSessionProvider.swift`
-Implemented by `SwiftTermSessionProvider` (TerminalKit).
+Implemented by `KiteTerminalSessionProvider` (TerminalKit).
 ```swift
 @MainActor
 public protocol TerminalSessionProvider {
@@ -288,7 +286,7 @@ view appearance.
 | `FoundationProcessRunner` | logger `.processKit` | Shared by the shell loader and git. |
 | `shellEnvironmentLoader` | `ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(runner, LoginShellResolver(environment: processEnvironment, accountShellPath:), baseEnvironment: processEnvironment, logger))` | Resolution happens in `start()`, not in `init`, so tests constructing `AppEnvironment` never spawn a shell. |
 | `WorkspaceServices` | `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `FileManagerFileInfoProvider`, the settings store, the app logger, and a `makeGitServices` closure | `PathExecutableLocator` is created here and captured by the closure. |
-| `SwiftTermSessionProvider` | logger factory | Default OSC 52 write policy `.deny`. |
+| `KiteTerminalSessionProvider` | logger factory, foreground inspector, Kite options and input behaviour from the settings store, link router, scrollback length | OSC 52 clipboard writes are never applied (the emulator's policy is deny). |
 | `FileManagerTextFileService` | logger factory | In `WorkspaceServices.textFiles`; every workspace's editor loads and saves through it. |
 | `terminationGuard` (`TerminationGuard`) | `{ registry.openWorkspaces }` | Handed to `KiteAppDelegate` (`NSApplicationDelegateAdaptor`): on quit, each window with unsaved changes asks Save / Don't Save / Cancel (`.terminateLater`). |
 | `projectPicker` (`ProjectPickerViewModel`) | store, `OpenPanelFolderPicker`, `FileManagerFolderValidator`, app name, logger, `FileIconStore`, `restoresOpenProjects: !isUnderTest` | Validates folders and keeps recents; builds no workspace. |
@@ -493,8 +491,8 @@ sequenceDiagram
     participant Cmd as TerminalCommands or tab bar
     participant Tabs as TerminalTabsViewModel
     participant Fac as TerminalConfigurationFactory
-    participant Prov as SwiftTermSessionProvider
-    participant Sess as SwiftTermSession
+    participant Prov as KiteTerminalSessionProvider
+    participant Sess as KiteTerminalSession
     participant Tab as TerminalTab
 
     User->>Cmd: Cmd-T or the plus button
@@ -530,7 +528,7 @@ Strict concurrency is `complete`; Swift 6 mode everywhere.
 | Isolation | Types |
 |---|---|
 | `@MainActor` (class, `@Observable`) | All view models: `ProjectPickerViewModel`, `WorkspaceViewModel`, `WorkspaceLayoutViewModel`, `FileTreeViewModel`, `GitPanelViewModel`, `FileDetailViewModel`, `TerminalTabsViewModel`, `TerminalTab`, `WorkspaceErrorReporter`; also `ShellEnvironmentLoader`, `AppEnvironment` (not observable). |
-| `@MainActor` (other) | Protocols `TerminalSession`, `TerminalSessionProvider`, `FolderPicking`; `SwiftTermSession` (`@Observable`), `SwiftTermSessionProvider`, `TerminalDelegateProxy`, `ProcessExitRelay`, `WorkspaceLinkOpener`, `OpenPanelFolderPicker`, `TerminalConfigurationFactory`. |
+| `@MainActor` (other) | Protocols `TerminalSession`, `TerminalSessionProvider`, `FolderPicking`; `KiteTerminalSession` (`@Observable`), `KiteTerminalSessionProvider`, `WorkspaceLinkOpener`, `OpenPanelFolderPicker`, `TerminalConfigurationFactory`. |
 | `actor` | `WatchSession` (FileSystemKit) — owns one FSEvents stream, debounce and coalescing. |
 | `Sendable` struct services | `FoundationProcessRunner`, `LoginShellEnvironmentProvider`, `LoginShellResolver`, `PathExecutableLocator`, `CLIGitService`, `CLIIgnoreChecker`, `GitCommandRunner`, `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `ChildProcessReaper`, `FileManagerFileInfoProvider`, `FileManagerFolderValidator`, `WorkspaceServices`, `GitServices`. |
 | `Sendable` final classes | `ProcessExitMonitor`, `StandardInputFeeder`, `AsyncOneShot` (ProcessKit, mutable state behind `OSAllocatedUnfairLock`), `RawEventSink` (FileSystemKit, immutable), `InMemorySettingsStore` (App, `OSAllocatedUnfairLock`). `UserDefaultsSettingsStore` is `@unchecked Sendable` (justified in its doc comment: `UserDefaults` is documented thread-safe). |
@@ -544,8 +542,8 @@ Where `async` crosses actors:
 - FSEvents callbacks arrive on a private `DispatchSerialQueue`, are pushed into an `AsyncStream`, then into the
   `WatchSession` actor; the App consumes the resulting `AsyncStream<FileChangeEvent>` inside
   `WorkspaceViewModel.start()`'s task group.
-- `SwiftTermSession.terminate()` hands reaping to `ChildProcessReaper` in a `Task` (SIGKILL after
-  `TerminalKitTiming.terminationGracePeriod`, 2 s); `deinit` (nonisolated) signals and reaps detached.
+- `KiteTerminalSession.terminate()` hands reaping to `ChildProcessReaper` through its PTY session lifecycle
+  (`PTYSessionLifecycle`; SIGKILL after `TerminalKitTiming.terminationGracePeriod`, 2 s).
 - Stale results are discarded by generation counters (`FileTreeViewModel.generations`,
   `FileDetailViewModel.generation`), and git refreshes are coalesced to one in flight plus one follow-up
   (`GitPanelViewModel`).

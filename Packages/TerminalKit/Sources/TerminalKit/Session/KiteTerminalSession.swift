@@ -213,7 +213,7 @@ public final class KiteTerminalSession: TerminalSession {
     /// After each wake: the title (OSC 0/2, sanitized; a cleared title goes back to the shell's name), the OSC 7
     /// directory, the OSC 9 / 777 agent signals, and the bell (any number of BEL since the last wake is one `onBell`;
     /// the App applies the rate limit
-    /// and shows it). An OSC 52 clipboard write is never applied (the emulator's policy is deny, as with SwiftTerm).
+    /// and shows it). An OSC 52 clipboard write is never applied (the emulator's policy is deny).
     func applyHostChanges() {
         let changes = engine.takeHostChanges()
         if let newTitle = changes.title {

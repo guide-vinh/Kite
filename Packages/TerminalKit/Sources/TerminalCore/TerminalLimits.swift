@@ -48,7 +48,7 @@ public enum TerminalLimits {
     /// Longest OSC 7 working directory in bytes after percent-decoding: 1024, macOS `PATH_MAX` (brief T7 round B).
     public static let maxWorkingDirectoryBytes: Int = 1024
     /// Largest paste in bytes after encoding, 8 MiB (step 50 A13, FR-TERM-71; was 512 KiB, brief T11 A8, TE-IN-11):
-    /// a big log pasted into Claude Code or Codex goes through on both engines, as SwiftTerm already sent any size.
+    /// a big log pasted into Claude Code or Codex goes through.
     /// Half the PTY writer's pending input cap (`PTYLimits.maxPendingInput`, 16 MiB), so a whole paste always fits
     /// behind what is already waiting and is never cut by the writer. A larger paste is refused whole with the
     /// notice, never truncated: a cut paste can run half a command, and text that big belongs in a file.

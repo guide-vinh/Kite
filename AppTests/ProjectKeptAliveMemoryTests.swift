@@ -8,7 +8,7 @@ import Testing
 
 /// Opt-in memory of kept-alive project views (UX1-01 fix round, `KITE_PERF_TESTS=1`; not part of `make test`): one
 /// window holding three claimed projects, each with `treeFiles` tree rows, `changedFiles` Changes rows, an editor tab
-/// on a long Swift file and a real (unstarted) terminal view, per engine (TE-MIG-03). The test host's resident size is
+/// on a long Swift file and a real (unstarted) terminal view. The test host's resident size is
 /// read with only the first project's views built (N=1), then after the other two were shown once and kept (N=3). The
 /// workspaces (view models, sessions) exist in both cases, so the difference is the cost of two more kept view trees.
 /// Prints `KITE-MEMORY` lines. Resident size moves with allocator caching: treat it as an order of magnitude.
@@ -23,9 +23,9 @@ struct ProjectKeptAliveMemoryTests {
     private static let bytesPerMegabyte = 1_048_576.0
     private let projects = [ProjectWindowsFixture.harbor, ProjectWindowsFixture.meadow, ProjectWindowsFixture.lantern]
 
-    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"), arguments: TerminalEngineChoice.allCases)
-    func residentSizeOfOneAndThreeKeptProjects(engine: TerminalEngineChoice) async throws {
-        let output = SampleTerminalOutput(engine: engine)
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func residentSizeOfOneAndThreeKeptProjects() async throws {
+        let output = SampleTerminalOutput()
         let sessions = output.sessions(titles: projects.map(\.lastPathComponent))
         let changes = (0 ..< Self.changedFiles).map { GitStatusFactory.change(Self.name($0), worktree: .modified) }
         let fixture = ProjectWindowsFixture(
@@ -53,8 +53,8 @@ struct ProjectKeptAliveMemoryTests {
         try await Task.sleep(for: Self.settle)
         let three = Self.residentBytes()
         print(String(
-            format: "KITE-MEMORY %@ resident N=1 %.1f MB, N=3 %.1f MB, two more kept projects %.1f MB",
-            engine.rawValue, one / Self.bytesPerMegabyte, three / Self.bytesPerMegabyte,
+            format: "KITE-MEMORY resident N=1 %.1f MB, N=3 %.1f MB, two more kept projects %.1f MB",
+            one / Self.bytesPerMegabyte, three / Self.bytesPerMegabyte,
             (three - one) / Self.bytesPerMegabyte
         ))
         window.close()

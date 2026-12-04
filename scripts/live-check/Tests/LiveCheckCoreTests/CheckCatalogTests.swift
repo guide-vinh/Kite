@@ -4,7 +4,7 @@ import Testing
 struct CheckCatalogTests {
     let catalog = CheckCatalog()
     let letters = (UnicodeScalar("A").value ... UnicodeScalar("Z").value).compactMap { UnicodeScalar($0) }
-        .map { String(Character($0)) }
+        .map { String(Character($0)) }.filter { $0 != "G" } // G left with the engine switch (TE-MIG-05)
     let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf", "V1.updater"]
     let lcTwoAI = [
         "L2.ai.stub", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys", "L2.ai.facts", "L2.ai.inactive", "L2.sec.prompt",
@@ -16,7 +16,7 @@ struct CheckCatalogTests {
         let step43 = (1 ... 9).map { "43.\($0)" }
         #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI + lc2Terminal + TermTabTests.ids
             + DragTabsTests.ids + ["AU.trust"] + LiveFreeTests.ids + UpdateRelaunchTests.ids)
-        #expect(catalog.ids.count == 54 + lc2Terminal.count + TermTabTests.ids.count + DragTabsTests.ids.count + 1
+        #expect(catalog.ids.count == 53 + lc2Terminal.count + TermTabTests.ids.count + DragTabsTests.ids.count + 1
             + LiveFreeTests.ids.count + UpdateRelaunchTests.ids.count)
     }
 
@@ -46,7 +46,7 @@ struct CheckCatalogTests {
         }
         let withManualParts = catalog.checks.filter { !$0.manualParts.isEmpty }.map(\.id)
         #expect(withManualParts == [
-            "V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z",
+            "V1.switch8", "B", "E", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z",
             "43.1", "43.2", "43.6", "43.7", "43.8", "43.9", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys",
         ] + L2CatalogTests.withManualParts + TermTabTests.withManualParts + DragTabsTests.withManualParts
             + LiveFreeTests.withManualParts)
@@ -57,7 +57,7 @@ struct CheckCatalogTests {
         func parts(_ id: String) throws -> String {
             try #require(catalog.check(id: id)).manualParts.joined(separator: " ")
         }
-        #expect(try parts("G").contains("OpenKey") && parts("H") == parts("G"))
+        #expect(try parts("H").contains("OpenKey"))
         #expect(try parts("I").contains("no sound") && parts("I").contains("flash"))
         #expect(try parts("M").contains("badge") && parts("B").contains("bottom border"))
         #expect(try parts("Q").contains("trackpad") && parts("R").contains("Dock"))

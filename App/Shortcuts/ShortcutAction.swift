@@ -97,7 +97,7 @@ enum ShortcutAction: CaseIterable, Sendable {
     case jumpToNextPrompt
     /// View > Previous Agent Turn / Next Agent Turn (`TerminalBlockCommands`, G7, FR-TERM-104): the focused terminal
     /// scrolls to the prompt submitted to Claude Code or Codex above / below and briefly marks its row. `.terminal`
-    /// context; disabled on the SwiftTerm engine (`TerminalAgentTurnAvailability`).
+    /// context; disabled on a session without agent-turn marks (`TerminalAgentTurnAvailability`).
     case jumpToPreviousAgentTurn
     case jumpToNextAgentTurn
     /// View > Scroll Page Up / Scroll Page Down / Scroll to Top / Scroll to Bottom (`TerminalBlockCommands`, KX-03):

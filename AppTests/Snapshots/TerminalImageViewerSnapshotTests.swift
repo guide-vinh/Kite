@@ -7,8 +7,8 @@ import SwiftUI
 import TerminalUI
 import Testing
 
-/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), G11 (FR-TERM-100): a real SwiftTerm view with Claude Code style output
-/// that printed three renders, the pointer held with ⌘ over the second path (underlined once the file was found), in
+/// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), G11 (FR-TERM-100): a real Kite terminal view with Claude Code style
+/// output that printed three renders, the pointer held with ⌘ over the second path (underlined once the file was found), in
 /// Kite Sky Medium light and Extra Large dark (targeted: `TerminalImageViewerSnapshotTests/viewer()`).
 /// - `g11-viewer-…`: the chosen placement, the viewer pane over the terminal's trailing half ("2 of 3").
 /// - `g11-editor-…`: the alternative, the same image in the editor area above the terminal, for the ADR's comparison.
@@ -69,12 +69,12 @@ struct TerminalImageViewerSnapshotTests {
 
     private func render(_ scene: Scene, placement: Placement, name: String, in directory: URL) async throws {
         let session = try Self.session(scene)
-        let view = session.terminalView
+        let view = session.gridView
         let viewer = try await Self.viewer(files: scene.files)
         let content = Group {
             switch placement {
             case .pane:
-                // The capture draws the SwiftTerm view over its whole frame, above the SwiftUI pane, so here the view
+                // The capture draws the terminal view over its whole frame, above the SwiftUI pane, so here the view
                 // ends at the pane's edge (in the app it runs on under the pane, which covers it).
                 TerminalImageViewerPane(viewer: viewer) {
                     HStack(spacing: 0) {
@@ -100,8 +100,10 @@ struct TerminalImageViewerSnapshotTests {
         let window = SnapshotRenderer.window(with: content, appearance: scene.appearance, size: Self.windowSize)
         defer { window.close() }
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        view.feed(text: Self.screen)
+        session.engine.feed(Array(Self.screen.utf8))
+        view.renderNextFrame()
         try await hover(view, in: window)
+        view.renderNextFrame()
         let file = "g11-\(placement.rawValue)-\(scene.theme.rawValue)-\(scene.size.rawValue)"
         try await SnapshotRenderer.render(window, name: file, appearance: name, in: directory, terminalViews: [view])
     }
@@ -118,7 +120,7 @@ struct TerminalImageViewerSnapshotTests {
             .padding(.horizontal, Layout.terminalContentHorizontalPadding)
     }
 
-    private static func session(_ scene: Scene) throws -> SwiftTermSession {
+    private static func session(_ scene: Scene) throws -> KiteTerminalSession {
         let theme = try KiteTheme.terminalTheme(
             for: scene.theme,
             appearance: #require(NSAppearance(named: scene.appearance))
@@ -131,7 +133,9 @@ struct TerminalImageViewerSnapshotTests {
             ),
             fontName: "Menlo", fontSize: 13, theme: theme, projectRoot: scene.project
         )
-        return SwiftTermSession(configuration: configuration, logger: logger, locale: Locale(identifier: "en_US"))
+        return KiteTerminalSession(
+            configuration: configuration, options: .default, logger: logger, locale: Locale(identifier: "en_US")
+        )
     }
 
     /// The viewer on the second of the three images, decoded by a fake loader (1280 × 800, a transparent part).
@@ -149,20 +153,16 @@ struct TerminalImageViewerSnapshotTests {
         return viewer
     }
 
-    /// ⌘ held over the second path, until the check found the file and underlined it.
-    private func hover(_ view: KiteTerminalView, in window: NSWindow) async throws {
-        let size = try #require(view.cellSize)
-        let point = CGPoint(
-            x: (CGFloat(Self.hoveredColumn) + 0.5) * size.width,
-            y: view.frame.height - (CGFloat(Self.hoveredRow) + 0.5) * size.height
-        )
+    /// ⌘ held over the second path, until the link check ran.
+    private func hover(_ view: TerminalGridView, in window: NSWindow) async throws {
+        let cell = view.renderer.cellRect(row: Self.hoveredRow, column: Self.hoveredColumn, span: 1)
         let event = try #require(NSEvent.mouseEvent(
-            with: .mouseMoved, location: view.convert(point, to: nil), modifierFlags: .command,
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-            eventNumber: 0, clickCount: 0, pressure: 0
+            with: .mouseMoved, location: view.convert(CGPoint(x: cell.midX, y: cell.midY), to: nil),
+            modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0
         ))
-        view.pathHover.mouseMoved(with: event)
-        await view.pathHover.imageVerifier.checkTask?.value
-        #expect(view.pathHover.hoveredImage?.path == "renders/home-dark.png", "the hovered path is underlined")
+        view.mouseMoved(with: event)
+        await view.pathLinkVerifier.checkTask?.value
+        #expect(view.imagePath(under: event)?.paths.contains("renders/home-dark.png") == true, "on the second path")
     }
 }

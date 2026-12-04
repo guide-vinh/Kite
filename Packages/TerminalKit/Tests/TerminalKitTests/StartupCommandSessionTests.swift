@@ -19,9 +19,9 @@ struct StartupCommandSessionTests {
         #expect(harness.exitStatus == nil)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases, StartupCommandShell.allCases)
-    func theCommandRunsInTheConfiguredFolder(engine: StartupCommandEngine, shell: StartupCommandShell) async throws {
-        let harness = try StartupCommandHarness(engine: engine, shell: shell, startupCommand: "pwd -P > where.txt")
+    @Test(arguments: StartupCommandShell.allCases)
+    func theCommandRunsInTheConfiguredFolder(shell: StartupCommandShell) async throws {
+        let harness = try StartupCommandHarness(shell: shell, startupCommand: "pwd -P > where.txt")
         defer { harness.tearDown() }
         try await harness.start()
         let contents = try await harness.waitForProjectFile("where.txt")
@@ -29,12 +29,11 @@ struct StartupCommandSessionTests {
         #expect(contents == physicalProject + "\n")
     }
 
-    @Test(arguments: StartupCommandEngine.allCases, StartupCommandShell.allCases)
+    @Test(arguments: StartupCommandShell.allCases)
     func whileTheToolRunsItIsDetectedAndCtrlCReturnsToTheSameShell(
-        engine: StartupCommandEngine,
         shell: StartupCommandShell
     ) async throws {
-        let harness = try StartupCommandHarness(engine: engine, shell: shell, startupCommand: "claude 30")
+        let harness = try StartupCommandHarness(shell: shell, startupCommand: "claude 30")
         defer { harness.tearDown() }
         try await harness.start()
         #expect(try await harness.waitForActivity { activity in
@@ -48,39 +47,36 @@ struct StartupCommandSessionTests {
         try await expectUsableShell(harness)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases, StartupCommandShell.allCases)
+    @Test(arguments: StartupCommandShell.allCases)
     func whenTheToolExitsTheTabIsTheSameShell(
-        engine: StartupCommandEngine,
         shell: StartupCommandShell
     ) async throws {
         let command = "claude 0 && echo after-$((40+2))"
-        let harness = try StartupCommandHarness(engine: engine, shell: shell, startupCommand: command)
+        let harness = try StartupCommandHarness(shell: shell, startupCommand: command)
         defer { harness.tearDown() }
         try await harness.start()
         #expect(try await harness.waitForScreen("after-42"))
         try await expectUsableShell(harness)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases, StartupCommandShell.allCases)
+    @Test(arguments: StartupCommandShell.allCases)
     func aCommandThatDoesNotExistLeavesAUsableShell(
-        engine: StartupCommandEngine,
         shell: StartupCommandShell
     ) async throws {
         let name = "kite-no-such-tool-zz"
-        let harness = try StartupCommandHarness(engine: engine, shell: shell, startupCommand: name)
+        let harness = try StartupCommandHarness(shell: shell, startupCommand: name)
         defer { harness.tearDown() }
         try await harness.start()
         #expect(try await harness.waitForScreen("not found"))
         try await expectUsableShell(harness)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases, StartupCommandShell.allCases)
+    @Test(arguments: StartupCommandShell.allCases)
     func aStartupThatPrintsThenWaitsStillRunsTheCommandOnce(
-        engine: StartupCommandEngine,
         shell: StartupCommandShell
     ) async throws {
         let harness = try StartupCommandHarness(
-            engine: engine, shell: shell, startupCommand: "echo ran >> runs.txt",
+            shell: shell, startupCommand: "echo ran >> runs.txt",
             startupFileLines: ["echo kite-banner", "sleep 1"]
         )
         defer { harness.tearDown() }
@@ -92,13 +88,12 @@ struct StartupCommandSessionTests {
         try await expectUsableShell(harness)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases, StartupCommandShell.allCases)
+    @Test(arguments: StartupCommandShell.allCases)
     func theScreenShowsTheCommandOnceAfterThePromptAndItIsNotUserInput(
-        engine: StartupCommandEngine,
         shell: StartupCommandShell
     ) async throws {
         let command = "echo shown-$((40+2))"
-        let harness = try StartupCommandHarness(engine: engine, shell: shell, startupCommand: command)
+        let harness = try StartupCommandHarness(shell: shell, startupCommand: command)
         defer { harness.tearDown() }
         try await harness.start()
         #expect(try await harness.waitForScreen("shown-42"))
@@ -108,9 +103,9 @@ struct StartupCommandSessionTests {
         #expect(harness.userInputCount == 0, "the typed command is not the user typing")
     }
 
-    @Test(arguments: StartupCommandEngine.allCases)
-    func terminateBeforeDeliveryNeverTypesTheCommand(engine: StartupCommandEngine) async throws {
-        let harness = try StartupCommandHarness(engine: engine, shell: .zsh, startupCommand: "echo ran > ran.txt")
+    @Test
+    func terminateBeforeDeliveryNeverTypesTheCommand() async throws {
+        let harness = try StartupCommandHarness(shell: .zsh, startupCommand: "echo ran > ran.txt")
         defer { harness.tearDown() }
         try await harness.start()
         harness.terminate()
@@ -120,10 +115,10 @@ struct StartupCommandSessionTests {
         #expect(try harness.projectFile("ran.txt") == nil)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases)
-    func aShellThatExitsFirstForgetsTheCommand(engine: StartupCommandEngine) async throws {
+    @Test
+    func aShellThatExitsFirstForgetsTheCommand() async throws {
         let harness = try StartupCommandHarness(
-            engine: engine, shell: .zsh, startupCommand: "echo ran > ran.txt", startupFileLines: ["exit 7"]
+            shell: .zsh, startupCommand: "echo ran > ran.txt", startupFileLines: ["exit 7"]
         )
         defer { harness.tearDown() }
         try harness.startWithoutWaiting()
@@ -135,10 +130,10 @@ struct StartupCommandSessionTests {
     /// The user's keys reach the shell before the command would: it is forgotten, so the two never run together on one
     /// line, and the tab stays a plain shell that runs what the user typed. `sleep` holds the first prompt back so the
     /// keys always come first.
-    @Test(arguments: StartupCommandEngine.allCases)
-    func userInputBeforeDeliveryForgetsTheCommand(engine: StartupCommandEngine) async throws {
+    @Test
+    func userInputBeforeDeliveryForgetsTheCommand() async throws {
         let harness = try StartupCommandHarness(
-            engine: engine, shell: .zsh, startupCommand: "echo ran > ran.txt", startupFileLines: ["sleep 1"]
+            shell: .zsh, startupCommand: "echo ran > ran.txt", startupFileLines: ["sleep 1"]
         )
         defer { harness.tearDown() }
         try await harness.start()
@@ -152,9 +147,9 @@ struct StartupCommandSessionTests {
         #expect(harness.exitStatus == nil)
     }
 
-    @Test(arguments: StartupCommandEngine.allCases)
-    func withoutACommandNothingIsTyped(engine: StartupCommandEngine) async throws {
-        let harness = try StartupCommandHarness(engine: engine, shell: .zsh, startupCommand: nil)
+    @Test
+    func withoutACommandNothingIsTyped() async throws {
+        let harness = try StartupCommandHarness(shell: .zsh, startupCommand: nil)
         defer { harness.tearDown() }
         try await harness.start()
         #expect(!harness.isCommandPending)

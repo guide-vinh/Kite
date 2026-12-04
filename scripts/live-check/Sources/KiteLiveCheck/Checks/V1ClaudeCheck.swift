@@ -65,7 +65,7 @@ struct V1ClaudeCheck: Check {
     }
 
     /// Escape on the trust question (its "exit" answer), else ⌃C twice; once more ⌃C twice if it still runs. Also used
-    /// by 43.1, which passes its own `interrupt` (either engine) and project.
+    /// by 43.1, which passes its own `interrupt` and project.
     @MainActor
     static func quitClaude(
         _ context: CheckContext,

@@ -7,7 +7,6 @@ import Testing
 /// (first responder of a window never shown; events built with `NSEvent.mouseEvent`, nothing posted to the system):
 /// it shows only when output arrives below a scrolled-up view, hides at the bottom by each route, never on the
 /// alternate screen; a click goes to the pill (not the grid), returns to live and leaves the focus in the terminal.
-/// The SwiftTerm view has no pill.
 @MainActor
 struct TerminalNewOutputPillTests {
     /// 200 lines, then the view scrolled 40 lines up (past a whole screen: it shows scrollback lines only).
@@ -197,16 +196,4 @@ struct TerminalNewOutputPillTests {
         #expect(!pill.isAccessibilityElement(), "hidden: not an element")
     }
 
-    @Test func theSwiftTermViewHasNoPill() throws {
-        let hosted = try ScrollerTestSupport.hostedSwiftTerm()
-        defer { hosted.window.close() }
-        let view = hosted.view
-        view.feed(text: ScrollerTestSupport.lines(200))
-        view.scrollUp(lines: 40)
-        view.feed(text: "new line\r\n")
-        func pills(in view: NSView) -> [TerminalNewOutputPill] {
-            view.subviews.compactMap { $0 as? TerminalNewOutputPill } + view.subviews.flatMap { pills(in: $0) }
-        }
-        #expect(pills(in: view).isEmpty)
-    }
 }

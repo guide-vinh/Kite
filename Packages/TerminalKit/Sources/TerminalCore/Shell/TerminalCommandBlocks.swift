@@ -2,7 +2,7 @@ import Foundation
 
 /// Command blocks over the prompts the shell marked (brief 49 Peer 4, FR-TERM-22/23/24/27), shared by both engines.
 /// Pure. Every line of one call is in the same numbering as the records (absolute lines on Kite's engine,
-/// scroll-invariant lines on SwiftTerm).
+/// scroll-invariant lines).
 public enum TerminalCommandBlocks {
     /// The prompt a jump from `topLine` (the view's top row) lands on: the last prompt above it when `older`, else the
     /// first one below it; `nil` when there is none.
