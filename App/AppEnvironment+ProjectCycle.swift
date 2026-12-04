@@ -4,8 +4,10 @@ extension AppEnvironment {
     /// ⌘` / ⇧⌘` by physical key (`ProjectCycleKeyMonitor`), stepping from the key project window's project. Built
     /// here, installed by `KiteApp` once a window appears (as double-⇧), so building an environment installs nothing.
     func makeProjectCycleKeyMonitor() -> ProjectCycleKeyMonitor {
-        let (registry, rail) = (workspaces, projectRail)
-        return ProjectCycleKeyMonitor(installer: AppKitEventMonitorInstaller()) { [weak registry, weak rail] in
+        let (registry, rail, keymapSettings) = (workspaces, projectRail, keymapSettings)
+        return ProjectCycleKeyMonitor(
+            installer: AppKitEventMonitorInstaller(), keymap: { keymapSettings.keymap }
+        ) { [weak registry, weak rail] in
             guard let registry, let rail, NSApp.modalWindow == nil,
                   let current = Self.keyProjectURL(in: registry.openWorkspaces, keyWindow: NSApp.keyWindow)
             else {
