@@ -375,8 +375,7 @@ live-check-dry-run:
 	@test -n "$(APP)" || { echo "usage: make live-check-dry-run APP=<path to Kite.app>"; exit 3; }
 	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
-	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" dry-run --app "$(APP)" \
-		$(if $(ENGINE),--engine "$(ENGINE)")
+	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" dry-run --app "$(APP)"
 
 live-check:
 	@test -n "$(APP)" -a -n "$(LOCK_OWNER)" \
@@ -385,7 +384,6 @@ live-check:
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
 	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" run --app "$(APP)" --lock-owner "$(LOCK_OWNER)" \
 		$(if $(CHECKS),--checks "$(CHECKS)") $(if $(APPEARANCE),--appearance "$(APPEARANCE)") \
-		$(if $(ENGINE),--engine "$(ENGINE)") \
 		$(if $(ROUND),--round "$(ROUND)") $(if $(MODE),--mode "$(MODE)")
 
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:

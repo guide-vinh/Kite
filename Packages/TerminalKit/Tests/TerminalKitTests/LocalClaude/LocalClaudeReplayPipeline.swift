@@ -2,9 +2,8 @@
     import Foundation
 
     /// `make replay-claude` (brief T16 B4): every `scrubbed/*.termrec` is re-verified (an unscrubbed file is refused)
-    /// and inventoried (`SequenceExtractionReport`). The full
-    /// report goes to `reports/<name>.txt` (0600; it contains screen text, so it stays in the ignored folder); the
-    /// console gets counts per category and the decision paragraph only. 
+    /// and inventoried (`SequenceExtractionReport`). The full report goes to `reports/<name>.txt` (0600; it contains
+    /// screen text, so it stays in the ignored folder); the console gets the decision paragraph only.
     enum LocalClaudeReplayPipeline {
         /// What one replayed file prints: counts and sequence kinds, no text.
         struct Summary: Equatable {
