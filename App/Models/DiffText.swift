@@ -19,8 +19,8 @@ enum DiffText {
         )
     }
 
-    /// A size in the units people read for file sizes; binary, so `Limits.maxEditableFileSize` reads "2 MB".
+    /// A size in the units people read for file sizes (`FileSizeText`): `Limits.maxEditableFileSize` reads "2 MB".
     static func size(_ bytes: Int64, locale: Locale = .current) -> String {
-        bytes.formatted(.byteCount(style: .binary).locale(locale))
+        FileSizeText.string(bytes, locale: locale)
     }
 }

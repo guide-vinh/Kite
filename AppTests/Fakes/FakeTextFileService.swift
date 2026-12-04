@@ -13,11 +13,19 @@ final class FakeTextFileService: TextFileServicing {
         let expected: FileFingerprint
     }
 
+    struct CreateCall: Equatable {
+        let text: String
+        let url: URL
+        let format: TextFileFormat
+    }
+
     private struct State {
         var results: [URL: Result<TextFileLoadResult, TextFileError>] = [:]
         var fingerprints: [URL: Result<FileFingerprint?, TextFileError>] = [:]
         var saveResult: Result<FileFingerprint, TextFileError> = .success(FakeTextFileService.fingerprint(1))
         var saves: [SaveCall] = []
+        var createResult: Result<FileFingerprint, TextFileError> = .success(FakeTextFileService.fingerprint(2))
+        var creates: [CreateCall] = []
         var loads: [URL] = []
         var fingerprintChecks: [URL] = []
         var heldURLs: Set<URL> = []
@@ -96,6 +104,14 @@ final class FakeTextFileService: TextFileServicing {
         state.withLock { $0.saves }
     }
 
+    func setCreateResult(_ result: Result<FileFingerprint, TextFileError>) {
+        state.withLock { $0.createResult = result }
+    }
+
+    var creates: [CreateCall] {
+        state.withLock { $0.creates }
+    }
+
     var loads: [URL] {
         state.withLock { $0.loads }
     }
@@ -134,6 +150,17 @@ final class FakeTextFileService: TextFileServicing {
                 state.fingerprints[url] = .success(fingerprint)
             }
             return state.saveResult
+        }
+        return try result.get()
+    }
+
+    func create(_ text: String, at url: URL, format: TextFileFormat) async throws(TextFileError) -> FileFingerprint {
+        let result = state.withLock { state in
+            state.creates.append(CreateCall(text: text, url: url, format: format))
+            if case let .success(fingerprint) = state.createResult {
+                state.fingerprints[url] = .success(fingerprint)
+            }
+            return state.createResult
         }
         return try result.get()
     }

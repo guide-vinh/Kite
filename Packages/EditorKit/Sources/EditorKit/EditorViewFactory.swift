@@ -118,5 +118,9 @@ enum EditorViewFactory {
         textView.isAutomaticDataDetectionEnabled = false
         textView.isAutomaticTextCompletionEnabled = false
         textView.smartInsertDeleteEnabled = false
+        if #available(macOS 15.0, *) {
+            // No Writing Tools button over selected code (ADR 2026-12-04-no-writing-tools-in-code).
+            textView.writingToolsBehavior = .none
+        }
     }
 }

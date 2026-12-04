@@ -130,7 +130,8 @@ struct EditorDiskChangeTests {
         #expect(fixture.service.saves.last?.text == "mine let a = 1\n")
     }
 
-    @Test func deletedOnDiskShowsTheNoticeKeepsTheTextAndDisablesSave() async throws {
+    /// AUDITBASIC 4: a deleted open file said "Save is unavailable"; Save now writes it again as a new file.
+    @Test func deletedOnDiskKeepsTheTextAndSaveRecreatesTheFile() async throws {
         let fixture = EditorFixture()
         let document = try await fixture.openFile()
         let hosted = try fixture.hostedEditor()
@@ -143,11 +144,60 @@ struct EditorDiskChangeTests {
         #expect(fixture.editor.document?.isDeletedOnDisk == true)
         #expect(fixture.editor.document?.headerNotice == .deletedOnDisk)
         #expect(document.buffer.text == "xlet a = 1\n")
+        #expect(fixture.editor.canSave)
+        #expect(await fixture.editor.save())
+        #expect(fixture.service.saves.isEmpty, "never an overwrite")
+        #expect(fixture.service.creates.map(\.text) == ["xlet a = 1\n"])
+        #expect(fixture.service.creates.first?.url == file)
+        #expect(fixture.editor.document?.isDeletedOnDisk == false)
+        #expect(fixture.editor.document?.headerNotice == nil)
+        #expect(fixture.editor.document?.fingerprint == FakeTextFileService.fingerprint(2))
+        #expect(!document.buffer.isDirty)
+        #expect(fixture.errors.message == nil)
+    }
+
+    @Test func saveRecreatesADeletedFileEvenWithoutChanges() async throws {
+        let fixture = EditorFixture()
+        _ = try await fixture.openFile()
+        fixture.service.setFingerprint(.success(nil), for: file)
+        await fixture.editor.handle(EditorFixture.folderEvent)
+        #expect(fixture.editor.canSave)
+        #expect(await fixture.editor.save())
+        #expect(fixture.service.creates.map(\.text) == ["let a = 1\n"])
         #expect(!fixture.editor.canSave)
+    }
+
+    /// Another program put a file at the path before Save: nothing is written, and the disk check after the save
+    /// shows the file is back (the "changed on disk" banner, as the typed text is kept).
+    @Test func recreateRefusedWhenAFileIsBackShowsTheChangedBanner() async throws {
+        let fixture = EditorFixture()
+        let document = try await fixture.openFile()
+        let hosted = try fixture.hostedEditor()
+        defer { hosted.close() }
+        hosted.type("x")
+        fixture.service.setFingerprint(.success(nil), for: file)
+        await fixture.editor.handle(EditorFixture.folderEvent)
+        fixture.service.setCreateResult(.failure(.changedOnDisk(path: file.path(percentEncoded: false))))
+        fixture.service.setFingerprint(.success(changed), for: file)
+
         #expect(await fixture.editor.save() == false)
-        #expect(fixture.service.saves.isEmpty)
-        #expect(fixture.errors.message == TextFileError.notFound(path: file.path(percentEncoded: false))
-            .errorDescription)
+
+        #expect(fixture.editor.document?.isDeletedOnDisk == false)
+        #expect(fixture.editor.document?.pendingExternalChange == changed)
+        #expect(document.buffer.text == "xlet a = 1\n")
+        #expect(fixture.errors.message == nil)
+    }
+
+    @Test func recreateFailureGoesToTheBanner() async throws {
+        let fixture = EditorFixture()
+        _ = try await fixture.openFile()
+        fixture.service.setFingerprint(.success(nil), for: file)
+        await fixture.editor.handle(EditorFixture.folderEvent)
+        let denied = TextFileError.permissionDenied(path: file.path(percentEncoded: false))
+        fixture.service.setCreateResult(.failure(denied))
+        #expect(await fixture.editor.save() == false)
+        #expect(fixture.editor.document?.isDeletedOnDisk == true)
+        #expect(fixture.errors.message == denied.errorDescription)
     }
 
     @Test func fileRecreatedAfterDeletionClearsTheNotice() async throws {

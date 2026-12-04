@@ -64,5 +64,21 @@ struct LiveCheckHookTests {
         window.isReleasedWhenClosed = false
         #expect(!actions.perform(.moveTerminalTab, in: window).isDone)
     }
+
+    /// AUDITFIX: a helper window in front (the system's Writing Tools button over selected text) is not the target;
+    /// keys go to the window a real key would reach. Before, the helper took them and the editor's Return was lost.
+    @Test func keysSkipAHelperWindowInFront() {
+        let offscreen = NSRect(x: -20000, y: -20000, width: 200, height: 100)
+        let project = NSWindow(contentRect: offscreen, styleMask: [.titled], backing: .buffered, defer: false)
+        let helper = NSWindow(contentRect: offscreen, styleMask: [.borderless], backing: .buffered, defer: false)
+        for window in [project, helper] {
+            window.isReleasedWhenClosed = false
+            window.orderFront(nil)
+        }
+        defer { [project, helper].forEach { $0.close() } }
+        #expect(!helper.canBecomeMain)
+        #expect(LiveCheckHook.target(in: [helper, project]) === project)
+        #expect(LiveCheckHook.target(in: [project, helper]) === project)
+    }
 }
 #endif

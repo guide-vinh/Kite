@@ -26,8 +26,8 @@ struct EditorLocalizationTests {
         // items and 4 Go to Line card texts (step 25 round A2) + the ⇧⇧ Search everywhere key cap hint (piece E2)
         // + View > Soft Wrap and Show Whitespace (step 44) + Edit > Select Next Occurrence (step 44 item 4)
         // + View > Fold, Unfold, Fold All, Unfold All (step 44 item 5) + Go to Line's past-the-end hint (UX2-55)
-        // + the two Mark resolved messages (review C-m5).
-        #expect(english.count == 62)
+        // + the two Mark resolved messages (review C-m5) + the deleted-on-disk bar's Save and Close (AUDITBASIC 4).
+        #expect(english.count == 64)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
@@ -65,6 +65,14 @@ struct EditorLocalizationTests {
             locale: viLocale
         )
         #expect(readOnly.hasPrefix("Chỉ đọc — lớn hơn 2"), "\(readOnly)")
+        // AUDITBASIC: the 2 MiB limit read "2.1 MB" (decimal) while sizes elsewhere were binary; one style now.
+        let readOnlyEnglish = EditorNotice.readOnlyTooLarge(limit: Limits.maxEditableFileSize).message(
+            bundle: english,
+            locale: enLocale
+        )
+        #expect(readOnlyEnglish.contains(FileSizeText.string(Limits.maxEditableFileSize, locale: enLocale)))
+        #expect(readOnlyEnglish.contains("2 MB"), "\(readOnlyEnglish)")
+        #expect(!readOnlyEnglish.contains("2.1"), "\(readOnlyEnglish)")
         for notice in [EditorNotice.notFound, .readOnlyNotWritable, .deletedOnDisk] {
             #expect(!notice.message(bundle: english, locale: enLocale).hasPrefix("editor."))
             #expect(notice.message(bundle: english, locale: enLocale) != notice.message(

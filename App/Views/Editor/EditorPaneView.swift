@@ -11,6 +11,8 @@ struct EditorPaneView: View {
     let document: EditorDocument
     let editor: EditorViewModel
     var keyCommands: [EditorKeyCommand] = []
+    /// Closes this file's tab (the "deleted on disk" bar's Close).
+    var onClose: (@MainActor () -> Void)?
     var onFocusChange: (@MainActor (Bool) -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
@@ -19,7 +21,17 @@ struct EditorPaneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let notice = document.headerNotice {
+            if document.headerNotice == .deletedOnDisk {
+                DeletedOnDiskBannerView(
+                    message: EditorNotice.deletedOnDisk.message(
+                        bundle: LocalizedBundle.bundle(for: locale), locale: locale
+                    ),
+                    save: {
+                        Task { await editor.save() }
+                    },
+                    close: { onClose?() }
+                )
+            } else if let notice = document.headerNotice {
                 BannerView(style: noticeStyle(notice), message: Text(verbatim: notice.message(
                     bundle: LocalizedBundle.bundle(for: locale), locale: locale
                 )))
@@ -41,11 +53,11 @@ struct EditorPaneView: View {
         }
     }
 
-    /// The calm notice bar with the notice's own glyph (deleted on disk, or read-only).
-    private func noticeStyle(_ notice: EditorNotice) -> BannerStyle {
+    /// The calm notice bar with the read-only glyph (deleted on disk has its own bar, `DeletedOnDiskBannerView`).
+    private func noticeStyle(_: EditorNotice) -> BannerStyle {
         let style = BannerStyle.notice(palette)
         return BannerStyle(
-            systemImage: notice == .deletedOnDisk ? SymbolName.deletedOnDisk : SymbolName.readOnly,
+            systemImage: SymbolName.readOnly,
             iconColor: style.iconColor,
             textColor: style.textColor,
             background: style.background,

@@ -14,6 +14,10 @@ public protocol TextFileServicing: Sendable {
         format: TextFileFormat,
         expected: FileFingerprint
     ) async throws(TextFileError) -> FileFingerprint
+    /// Writes `text` in `format` as a NEW file at `url` (Save of an open file that was deleted on disk); returns its
+    /// fingerprint. Never replaces anything: when a file is already there again (another program recreated it),
+    /// throws `changedOnDisk` and writes nothing. A missing folder throws `notFound`.
+    func create(_ text: String, at url: URL, format: TextFileFormat) async throws(TextFileError) -> FileFingerprint
     /// `nil` when the file no longer exists.
     func fingerprint(of url: URL) async throws(TextFileError) -> FileFingerprint?
 }

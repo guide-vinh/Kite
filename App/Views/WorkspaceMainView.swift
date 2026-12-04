@@ -73,7 +73,10 @@ struct WorkspaceMainView: View {
             document: document,
             editor: tab.editor,
             keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
-                + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap)
+                + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap),
+            onClose: {
+                Task { await tabs.close(id) }
+            }
         ) { isFocused in
             tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
         }
@@ -115,7 +118,7 @@ struct WorkspaceMainView: View {
         let isHidden = viewModel.hidesEditorEmptyState
         return emptyStateContent
             .opacity(isHidden ? 0 : 1)
-            .accessibilityHidden(isHidden)
+            .accessibilityHidden(when: isHidden) // Not accessibilityHidden(false): that un-hides the glyph.
             .animation(isHidden ? nil : Motion.popupDismiss, value: isHidden)
     }
 }
