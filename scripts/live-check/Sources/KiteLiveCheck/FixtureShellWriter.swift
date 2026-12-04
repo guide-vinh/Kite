@@ -8,6 +8,9 @@ import LiveCheckCore
 @MainActor
 struct FixtureShellWriter {
     let paths: AgentPaths
+    /// The harness's variable for a prompt of the fixture shell's own (hosted-pointer.sh: the runner's ~70 character
+    /// host name in zsh's default prompt wraps typed commands at a 1024 pt window's width). Unset: zsh's default.
+    static let promptVariable = "KITE_LIVE_CHECK_COPY_PROMPT"
 
     var fixture: UpdateRelaunchFixture {
         UpdateRelaunchFixture(layout: AgentStubLayout(paths: paths))
@@ -23,7 +26,7 @@ struct FixtureShellWriter {
             try manager.createDirectory(at: folder, withIntermediateDirectories: true)
         }
         for name in UpdateRelaunchFixture.zshFiles {
-            try Data(fixture.zshFileText(name).utf8).write(to: fixture.zshFolder.appending(path: name))
+            try Data(zshFileText(name, fixture).utf8).write(to: fixture.zshFolder.appending(path: name))
         }
         // The system's zsh (a zsh found first on the harness's PATH may be another build, even another CPU's).
         guard let zsh = UpdateRelaunchFixture.systemPath.map({ "\($0)/zsh" })
@@ -33,5 +36,14 @@ struct FixtureShellWriter {
         try manager.setAttributes(
             [.posixPermissions: FixtureContents.executablePermissions], ofItemAtPath: fixture.shellWrapper.path
         )
+    }
+
+    /// The fixture's file, plus `PROMPT` in `.zshrc` when the harness names one (single quotes refused).
+    private func zshFileText(_ name: String, _ fixture: UpdateRelaunchFixture) -> String {
+        let text = fixture.zshFileText(name)
+        guard name == ".zshrc", let prompt = ProcessInfo.processInfo.environment[Self.promptVariable],
+              !prompt.isEmpty, !prompt.contains("'")
+        else { return text }
+        return text + "PROMPT='\(prompt)'\n"
     }
 }

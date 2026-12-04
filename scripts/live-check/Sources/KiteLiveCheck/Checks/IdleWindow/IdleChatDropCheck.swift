@@ -6,8 +6,8 @@ import LiveCheckCore
 /// with the real pointer onto the Chat composer (LF.chatsend's setup: the claude stub in p1, its Chat open). The
 /// composer shows the file as a thumbnail labelled with its name and a remove button; a typed message sent with ↩
 /// reaches the stub as one bracketed paste holding the message, a blank line and the file's own path (a dropped file
-/// is sent by its path, no temp copy). The drag runs only while the Mac is idle and the copy's window is under both
-/// ends (`PointerDragPolicy`); background mode: NOT RUN "needs idle" at the drag.
+/// is sent by its path, no temp copy; read with the terminal maximized). The drag runs only while the Mac is idle and
+/// the copy's window is under both ends (`PointerDragPolicy`); background mode: NOT RUN "needs idle" at the drag.
 struct IdleChatDropCheck: Check {
     let id = "IW.chatdrop"
     static let imageName = "iw-drop.png"
@@ -82,13 +82,38 @@ struct IdleChatDropCheck: Check {
         let gone = try await Waiter.until(timeout: Timing.chatSendWait) { !thumbnailShown(screen) }
         verdict.require(gone, "the thumbnail leaves with the message", seen: gone ? "gone" : "still shown")
         try await ChatSendCheck().showTerminal(context, screen)
+        try await maximizeTerminal(context, workspace)
         let received = try await workspace.waitForText(timeout: Timing.chatSendWait) {
             StubPasteEcho.submittedPaste(in: $0).map(Self.isDropPaste) ?? false
         }
-        let seen = StubPasteEcho.submittedPaste(in: workspace.terminalText) ?? "no submitted paste"
+        let text = workspace.terminalText
+        let seen = StubPasteEcho.submittedPaste(in: text) ?? "no submitted paste"
+        if !received {
+            // The stub's last lines (fixture text only): what it read instead (hosted run 47393772781).
+            let tail = text.components(separatedBy: .newlines).filter { !$0.isEmpty }.suffix(Self.loggedLines)
+            context.log("terminal's last lines: \(tail.joined(separator: " ⏎ "))")
+        }
         verdict.require(received, "the stub reads the message and the dropped file's own path in one paste",
                         seen: seen)
     }
+
+    /// The terminal's Accessibility value holds its drawn rows only. On a 1024 pt screen (the hosted runner) the
+    /// panel shows about 16 rows, fewer than the stub's echo of the paste took while the Chat made the terminal
+    /// narrow, so its start scrolled out of view (hosted run 47393772781). Maximize Terminal shows them all.
+    @MainActor
+    private func maximizeTerminal(_ context: CheckContext, _ workspace: V1Workspace) async throws {
+        guard let window = workspace.frontWindow,
+              let button = TerminalAX.button(TerminalLabels.maximizeButton, under: window)
+        else {
+            context.log("no \(TerminalLabels.maximizeButton) button; reading the terminal as it is")
+            return
+        }
+        try context.gate.press(button)
+        try await Waiter.pause(Timing.stripSettle)
+    }
+
+    /// How many of the terminal's last lines a failed send logs.
+    private static let loggedLines = 16
 
     /// The message, a blank line, then a path ending in the fixture file's name.
     private static func isDropPaste(_ paste: String) -> Bool {
