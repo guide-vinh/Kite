@@ -23,7 +23,8 @@ extension CheckCatalog {
         after stripes.png: the file tabs read README.md, stripes.png, Sample.swift. (c) The first pill, selected, \
         dropped after the second: the selected pill is the second. (b) A pill dropped on the editor strip's first slot \
         is a terminal tab there; dropped on the panel header's "+" it is a pill again. (d) The column divider, \
-        mid-window, dragged 40 pt right: the sidebar is 40 pt wider. In (a) to (d) the window frame is unchanged. (e) Empty strip space right of the \
+        mid-window, dragged 20 pt left: the sidebar is 20 pt narrower; dragged 20 pt right: it is back (both \
+        directions stay inside the allowed widths on a 1024 pt screen as on a large one). In (a) to (d) the window frame is unchanged. (e) Empty strip space right of the \
         last tab, dragged 40 pt right and 20 pt down: the window moved by that; a second drag moves it back. The \
         window frame, tab order, selected pill and sidebar frame are logged and the window captured after each drag.
         """, manualParts: [

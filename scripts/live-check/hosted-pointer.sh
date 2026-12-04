@@ -37,6 +37,13 @@ who | grep -q console || { echo "hosted-pointer: no console GUI session on this 
 say "display: $(system_profiler SPDisplaysDataType 2> /dev/null | grep -m1 Resolution || echo 'not reported')"
 say "macOS $(sw_vers -productVersion), user $(id -un)"
 
+# The runner account's shell is bash 3.2 (deprecation banner, no Kite shell integration), the PO's and the default
+# macOS shell is zsh: the copy, launched through launchd, takes SHELL from the GUI domain (LoginShellResolver reads
+# $SHELL first), so set it there for this throwaway VM only, with an empty ~/.zshrc so zsh's new-user menu stays away.
+[ -e "$HOME/.zshrc" ] || : > "$HOME/.zshrc"
+launchctl setenv SHELL /bin/zsh || { echo "hosted-pointer: launchctl setenv SHELL failed" >&2; exit 3; }
+say "copy's login shell: $(launchctl getenv SHELL)"
+
 IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
     IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
 status=${PIPESTATUS[0]}
