@@ -53,7 +53,7 @@ struct AuditTrustCheck: Check {
             verdict.require(false, "an Unstage button shows for the staged file", seen: "none")
             return
         }
-        try context.gate.press(unstage)
+        try perform(Self.unstage, on: unstage, editor)
         try await Waiter.pause(Self.settle)
         let sheet = sheetShown(editor)
         verdict.require(!sheet, "trusted: Unstage asks nothing", seen: sheet ? "the trust sheet" : "no sheet")
@@ -83,20 +83,30 @@ struct AuditTrustCheck: Check {
             return stage != nil
         }
         guard let stage else {
-            verdict.require(false, "\(what): a Stage button shows in Changes", seen: "none")
+            let outline = WindowOutline(context: editor.context)
+                .record(editor.projectWindow(Self.project), reason: "Stage all in Changes")
+            verdict.require(false, "\(what): a Stage button shows in Changes", seen: "none; \(outline)")
             return false
         }
-        try editor.gate.press(stage)
+        try perform(Self.stage, on: stage, editor)
         let shown = try await Waiter.until(timeout: Self.wait) { sheetShown(editor) }
         let title = sheetTitle(editor) ?? "no sheet"
         verdict.note("\(what): sheet \(shown ? "shown" : "not shown"), title: \(title)")
         return shown
     }
 
+    /// The Changes section header that carries `name` as a named action ("Changes, 1, Stage all").
     @MainActor
-    private func button(_ label: String, _ editor: EditorDriver) throws -> AXElement? {
-        // Any role: the section header's link is a plain-style button; its pressable element is used.
-        try EditorAX.named(label, under: editor.requireWindow(Self.project)).flatMap(editor.pressable)
+    private func button(_ name: String, _ editor: EditorDriver) throws -> AXElement? {
+        EditorAX.first(under: try editor.requireWindow(Self.project)) { element in
+            element.actionNames.contains { V1ActionName.matches($0, name) }
+        }
+    }
+
+    @MainActor
+    private func perform(_ name: String, on element: AXElement, _ editor: EditorDriver) throws {
+        guard let action = element.actionNames.first(where: { V1ActionName.matches($0, name) }) else { return }
+        try editor.gate.perform(action, on: element)
     }
 
     @MainActor
@@ -155,7 +165,7 @@ struct AuditTrustCheck: Check {
 
     private static let project = "audit-trust"
     private static let trustKey = "git.trustedRepositories"
-    private static let stage = "Stage all" // The rows' own Stage buttons show on hover only.
+    private static let stage = "Stage all" // A named action of the Changes section header.
     private static let unstage = "Unstage all"
     private static let trust = "Trust and Continue"
     private static let cancel = "Cancel"
