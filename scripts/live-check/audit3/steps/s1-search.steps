@@ -1,0 +1,150 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf a3-huge && mkdir a3-huge && cd a3-huge && for d in $(seq 1 100); do mkdir d$d; (cd d$d && touch $(seq -f 'file%g.txt' 1 500)); done; touch d50/needle-target.swift; find . -type f | wc -l
+project a3
+wait 2500
+windows
+shot a3 opened
+# --- Quick Open (⇧⌘O) ---
+key cmd+shift+o
+wait 1000
+focus
+dump QO empty
+shot QO empty
+type appdel
+wait 1000
+dump QO appdel
+shot QO appdel
+type zzqqxx
+wait 1000
+texts QO no results
+shot QO no results
+keys backspace 12
+type viet
+wait 1000
+texts QO viet (no diacritics)
+keys backspace 4
+type Việt
+wait 1000
+texts QO Việt
+shot QO unicode
+keys backspace 4
+type 😀
+wait 1000
+texts QO emoji
+keys backspace 2
+type model
+wait 800
+keys down 3
+keys up 1
+focus
+key return
+wait 1200
+windows
+texts after QO return
+shot after QO return
+key cmd+shift+o
+wait 600
+key esc
+wait 600
+focus
+# --- Search Everywhere (⇧⇧) ---
+shiftshift
+wait 1200
+focus
+dump SE empty
+shot SE empty
+type lines
+wait 1000
+dump SE lines
+shot SE lines
+key tab
+wait 500
+texts SE tab Files
+key tab
+wait 500
+texts SE tab Actions
+key tab
+wait 500
+texts SE tab Settings
+key shift+tab
+wait 500
+texts SE back tab
+key tab
+key tab
+keys backspace 5
+type >soft wrap
+wait 1000
+texts SE actions soft wrap
+shot SE action query
+key esc
+wait 500
+shiftshift
+wait 800
+type abc
+shiftshift
+wait 800
+texts SE after second double shift (Q2: query kept?)
+key esc
+shiftshift
+wait 800
+type lines.txt:3
+wait 1000
+texts SE line query
+key return
+wait 1500
+focus
+shot after lines.txt:3
+# settings from SE
+shiftshift
+wait 700
+key tab
+key tab
+key tab
+type wrap
+wait 800
+texts SE settings wrap
+key return
+wait 1500
+windows
+shotwin Settings
+texts settings via SE
+key cmd+w
+wait 800
+windows
+# --- Find in file ---
+key cmd+shift+o
+type appModel
+wait 900
+key return
+wait 1200
+key cmd+f
+wait 800
+focus
+type needle
+wait 800
+texts find needle
+shot find needle
+key cmd+g
+wait 400
+focus
+key cmd+shift+g
+wait 400
+key esc
+wait 400
+key cmd+f
+type nomatchxyz
+wait 800
+texts find no match
+shot find no match
+key esc
+# --- huge repo ---
+project a3-huge
+wait 3000
+key cmd+shift+o
+wait 300
+type needletarget
+wait 4000
+texts huge QO needle
+shot huge QO
+key esc
+close a3-huge

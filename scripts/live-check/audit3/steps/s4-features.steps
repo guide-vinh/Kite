@@ -1,0 +1,127 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh cd a3 && printf 'all:\n\techo hi\ntest:\n\techo test\nfail:\n\t@echo "src/appModel.swift:2:5: error: boom"; exit 3\n' > Makefile && printf '\x89PNG\r\n\x1a\n' > broken.png && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git rm -q --cached package.json; ls pic.png broken.png
+sh mkdir -p a3-empty && echo hi > a3-empty/readme.txt && echo ok
+project a3
+wait 2500
+# --- Run panel ---
+key cmd+4
+wait 2000
+texts run panel
+shot run panel
+press fail
+key return
+wait 3000
+texts run after fail
+shot run fail
+# --- diff tabs ---
+key cmd+0
+wait 1000
+texts changes panel
+press AppDelegate.swift
+wait 1500
+texts diff unified
+shot diff unified
+press Split
+wait 1000
+shot diff split
+key cmd+f
+type let
+wait 600
+shot diff find
+key esc
+key opt+down
+key opt+up
+press lines.txt
+wait 1000
+shot diff lines split
+press Unified
+wait 600
+# --- image viewer ---
+key cmd+shift+o
+type pic.png
+wait 800
+key return
+wait 1500
+texts image tab
+shot image tab
+press Zoom In
+press Zoom In
+wait 400
+texts image after zoom
+press Actual Size
+press Zoom to Fit
+key cmd+shift+o
+type broken.png
+wait 800
+key return
+wait 1500
+texts broken image
+shot broken image
+# --- terminal find ---
+key cmd+t
+wait 2500
+type seq 1 300; echo needle-here
+key return
+wait 1500
+key cmd+f
+wait 600
+focus
+type needle
+wait 800
+texts terminal find
+shot terminal find
+type zzzz
+wait 600
+texts terminal find no results
+key esc
+wait 400
+key cmd+opt+i
+wait 1000
+texts terminal image no image
+shot terminal ⌥⌘I
+# --- worktree ---
+menudump File
+menu File > New AI Session in New Worktree…
+wait 1500
+texts worktree sheet
+shot worktree sheet
+key esc
+wait 800
+windows
+menu File > New AI Session in New Worktree…
+wait 1500
+setvalue Branch name = qa-wt
+wait 300
+texts worktree sheet filled
+key return
+wait 6000
+windows
+texts after worktree create
+shot after worktree create
+sh cd a3 && git worktree list
+menudump Git
+menu Git > Remove Worktree…
+wait 1500
+texts remove worktree dialog
+shot remove worktree dialog
+key return
+wait 1500
+sh cd a3 && git worktree list
+texts after Return on remove dialog
+# --- hub first use ---
+menu Window > Coordinator
+wait 2000
+texts coordinator intro
+shot coordinator intro
+key esc
+wait 800
+windows
+# --- menu bar ---
+sh defaults read com.kite.app.agentcheck 2>/dev/null | grep -i menubar
+project a3-empty
+wait 2000
+key cmd+4
+wait 1500
+texts run panel empty folder
+shot run panel empty
+menudump File

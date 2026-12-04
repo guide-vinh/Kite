@@ -1,0 +1,72 @@
+#!/bin/bash
+# AUDIT3: one classic-mode run of A3.script (step file $1) on the KiteAgentCheck copy, holding build/heavy.lock as
+# owner "audit3" for this run only. Touch guard (pattern of idle-window.sh): starts only after 5 s without HID input
+# on an unlocked screen; stops the harness (SIGINT to its own process group) the moment HID idle drops below 2 s, the
+# screen locks, another app stays frontmost 4 s after the copy was, or the run passes 15 min.
+# Usage: run.sh <steps file> [light|dark]   (SKIP_BUILD=1 reuses the Debug build of main)
+set -uo pipefail
+STEPS=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+APPEARANCE=${2:-light}
+COPY_ID=com.kite.app.agentcheck
+HERE=$(cd "$(dirname "$0")" && pwd)
+WT=$(git -C "$HERE" rev-parse --show-toplevel)
+MAIN=$(dirname "$(git -C "$WT" rev-parse --path-format=absolute --git-common-dir)")
+LOCK="$MAIN/build/heavy.lock"
+LIMIT_S=900
+hid_idle_ms() { ioreg -c IOHIDSystem -d 4 | awk '/"HIDIdleTime"/ { printf "%d\n", $NF / 1000000; exit }'; }
+front_bundle() { lsappinfo info -only bundleid "$(lsappinfo front)" | sed -n 's/.*bundleID="\([^"]*\)".*/\1/p'; }
+screen_locked() { ioreg -n Root -d1 | grep -q '"CGSSessionScreenIsLocked"=Yes'; }
+say() { echo "audit3: $*"; }
+
+waited=0
+until mkdir "$LOCK" 2> /dev/null; do
+    [ "$waited" -lt 1200 ] || { say "heavy lock held by $(cat "$LOCK/owner" 2> /dev/null); not started"; exit 3; }
+    sleep 5; waited=$((waited + 5))
+done
+echo audit3 > "$LOCK/owner"
+CHILD=""
+cleanup() { rm -f "$LOCK/owner"; rmdir "$LOCK" 2> /dev/null || true; }
+trap cleanup EXIT
+
+cd "$MAIN" || exit 3
+say "main $(git rev-parse --short HEAD); steps $STEPS; $APPEARANCE"
+if [ "${SKIP_BUILD:-0}" != 1 ]; then
+    { make generate > /dev/null && make build > /dev/null; } || { say "app build failed"; exit 5; }
+fi
+APP="$(scripts/derived-data-path.sh)/Build/Products/Debug/Kite.app"
+swift build -c release --package-path "$WT/scripts/live-check" > /dev/null || { say "harness build failed"; exit 5; }
+BIN="$(swift build -c release --package-path "$WT/scripts/live-check" --show-bin-path)"
+
+waited=0
+until ! screen_locked && [ "$(hid_idle_ms)" -ge 5000 ]; do
+    [ "$waited" -lt 600 ] || { say "no idle window within 600 s; nothing run"; exit 2; }
+    sleep 1; waited=$((waited + 1))
+done
+say "idle $(hid_idle_ms) ms: starting"
+set -m
+A3_SCRIPT="$STEPS" "$BIN/kite-live-check" run --app "$APP" --lock-owner audit3 --checks A3.script --mode classic \
+    --round AUDIT3 --appearance "$APPEARANCE" &
+CHILD=$!
+set +m
+start=$(date +%s); seen=0; away=0; reason=""
+while kill -0 "$CHILD" 2> /dev/null; do
+    idle=$(hid_idle_ms)
+    [ "$idle" -ge 2000 ] || reason="HID idle $idle ms (the person touched the Mac)"
+    front=$(front_bundle)
+    if [ "$front" = "$COPY_ID" ]; then seen=1; away=0
+    elif [ "$seen" = 1 ] && [ -n "$front" ]; then
+        [ "$away" != 0 ] || away=$(date +%s)
+        [ $(($(date +%s) - away)) -lt 4 ] || reason="another app ($front) took the front"
+    fi
+    ! screen_locked || reason="the screen locked"
+    [ $(($(date +%s) - start)) -le "$LIMIT_S" ] || reason="passed $LIMIT_S s"
+    if [ -n "$reason" ]; then
+        say "STOP: $reason"
+        kill -INT -- "-$CHILD" 2> /dev/null || true
+        wait "$CHILD"; say "EXIT stopped"; exit 2
+    fi
+    sleep 0.25
+done
+wait "$CHILD"; status=$?
+say "EXIT $status $(date)"
+exit "$status"

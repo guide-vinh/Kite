@@ -1,0 +1,99 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+project a3
+wait 2000
+key cmd+,
+wait 1500
+windows
+focus
+texts settings General EN light
+shotwin General
+tabwalk 12
+key cmd+shift+]
+press AXCheckBox:Show hidden files
+press AXCheckBox:Use preview tab
+wait 400
+outline settings General
+press Editor
+wait 800
+texts settings Editor
+shotwin Editor
+press AXCheckBox:Show whitespace
+press Appearance
+wait 800
+texts settings Appearance
+shotwin Appearance
+press Dark
+wait 1500
+shotwin Appearance
+press Large
+wait 800
+shotwin Appearance
+press Terminal
+wait 800
+texts settings Terminal
+shotwin Terminal
+press Shell
+wait 800
+texts settings Shell
+shotwin Shell
+press Keymap
+wait 800
+texts settings Keymap
+shotwin Keymap
+press Kite classic
+wait 800
+menudump Search
+setvalue Search shortcuts = zzzz
+wait 800
+texts keymap search no match
+shotwin Keymap
+setvalue Search shortcuts = Quick
+wait 600
+texts keymap search quick
+press General
+wait 600
+key left
+key right
+wait 300
+focus
+sh defaults read com.kite.app.agentcheck 2>/dev/null | grep -E 'fileTree|editor|appearance|uiText|keymap|theme' 
+relaunch light
+wait 2500
+windows
+key cmd+,
+wait 1500
+texts settings after relaunch
+shot after relaunch (should be dark, large text)
+press Appearance
+wait 600
+press System
+press Medium
+press Keymap
+press JetBrains (macOS)
+wait 400
+key cmd+w
+relaunch dark vi
+wait 2500
+windows
+shot VI dark project window
+key cmd+,
+wait 1500
+windows
+texts VI General
+shot VI General
+press Soạn thảo
+wait 600
+texts VI Editor tab
+shot VI Editor
+press Giao diện
+wait 600
+texts VI Appearance tab
+shot VI Appearance
+press Dòng lệnh
+wait 600
+texts VI Shell tab
+shot VI Shell
+press Phím tắt
+wait 600
+texts VI Keymap tab
+shot VI Keymap

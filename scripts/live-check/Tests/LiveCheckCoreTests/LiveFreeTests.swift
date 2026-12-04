@@ -23,7 +23,7 @@ struct LiveFreeTests {
 
     @Test func catalogHasTheThreeChecksAutomated() throws {
         let catalog = CheckCatalog()
-        let later = UpdateRelaunchTests.ids.count + AuditBasicCatalogTests.ids.count
+        let later = UpdateRelaunchTests.ids.count + AuditBasicCatalogTests.ids.count + 1 // + A3.script
         #expect(Array(catalog.ids.dropLast(later).suffix(Self.ids.count)) == Self.ids)
         for id in Self.ids {
             #expect(try #require(catalog.check(id: id)).requirement == .automated)
