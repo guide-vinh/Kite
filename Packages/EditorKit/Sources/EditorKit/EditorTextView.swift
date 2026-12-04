@@ -13,7 +13,7 @@ final class EditorTextView: NSTextView {
 
     var tabWidth = 1
     var insertsSpacesForTab = false
-    /// The last drawn current-line band, invalidated when the selection moves.
+    /// The current-line band as last invalidated and drawn (kept in step with layout before each draw pass).
     var currentLineRect: NSRect = .zero
     /// Called when the window's first responder changed (on the main actor, one turn later), and when this view
     /// moved into or out of a window: the controller reports keyboard focus from it.
@@ -102,6 +102,7 @@ final class EditorTextView: NSTextView {
     override func viewWillDraw() {
         willDraw?()
         super.viewWillDraw()
+        reconcileCurrentLine()
     }
 
     override func drawBackground(in rect: NSRect) {
