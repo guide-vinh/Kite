@@ -194,7 +194,7 @@ extension TerminalTabsViewModel {
             tab.rename(to: entry.customName ?? "")
             tab.claudeSessionName = entry.claudeSessionName
             tab.resumeOffer = entry.agent // G4: offered, never started (`+Resume`).
-            tab.isInEditorArea = entry.isInEditorArea == true // TERMTAB: back where it was.
+            tab.isInEditorArea = entry.isInEditorArea == true || showsTerminalsAsTabs // TERMTAB: back where it was.
             restored.append(tab)
         }
         guard !restored.isEmpty else {
@@ -202,7 +202,9 @@ extension TerminalTabsViewModel {
         }
         let selected = record.selectedIndex.flatMap { restored.indices.contains($0) ? $0 : nil } ?? 0
         let active = zip(restored, entries).first { $0.1.isEditorAreaActive == true && $0.0.isInEditorArea }?.0
-        return (restored, entries, selected, active)
+        // As editor tabs (`+LayoutMode`): a panel-era selection becomes the strip's active terminal.
+        let shown = active ?? (showsTerminalsAsTabs ? restored[selected] : nil)
+        return (restored, entries, selected, shown)
     }
 
     /// `folder` if it is still a folder; `nil` (the project root) otherwise, logged without the path.

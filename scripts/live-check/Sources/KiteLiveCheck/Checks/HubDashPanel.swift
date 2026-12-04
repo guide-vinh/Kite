@@ -22,10 +22,19 @@ struct HubDashPanel {
         elements(role: nil).contains { [$0.label, $0.title, $0.valueText].contains(text) }
     }
 
+    /// A section title `heading`: its element combines the title and the count ("Waiting for you, 1",
+    /// `HubDashboardSectionTitle`), so the text is the heading alone or the heading, a comma and more.
+    func hasHeading(_ heading: String) -> Bool {
+        elements(role: nil).contains { element in
+            [element.label, element.title, element.valueText].compactMap(\.self)
+                .contains { $0 == heading || $0.hasPrefix(heading + ",") }
+        }
+    }
+
     /// Some element outside the terminal names `project` in its label, title or value.
     func mentions(_ project: String) -> Bool {
         elements(role: nil).contains { element in
-            [element.label, element.title, element.valueText].compactMap { $0 }.contains { $0.contains(project) }
+            [element.label, element.title, element.valueText].compactMap(\.self).contains { $0.contains(project) }
         }
     }
 

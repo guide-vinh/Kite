@@ -35,6 +35,7 @@ struct LiveFreeChatCheck: Check {
         let opened = try await Waiter.until(timeout: Timing.liveFreeChatWait) { closeButton(workspace) != nil }
         verdict.require(opened, "the control opens the Chat pane", seen: opened ? "\"Close Chat\" shown" : "no pane")
         context.resultScreenshot = await context.screenshot()
+        verdict.note("claude pill: \(pillReadout(context, workspace))") // live0110: its title was cut to "✳…".
         guard opened, let again = toggle(workspace) else { return verdict.outcome }
         try context.gate.press(again)
         let closed = try await Waiter.until(timeout: Timing.liveFreeChatWait) { closeButton(workspace) == nil }
@@ -47,6 +48,16 @@ struct LiveFreeChatCheck: Check {
         ) { try await workspace.interrupt() }
         verdict.require(exited, "the claude stub quits with ⌃C", seen: exited ? "exited" : "still running")
         return verdict.outcome
+    }
+
+    /// The first pill's VoiceOver title, tooltip (set only while its title is cut) and width, for the verdict.
+    @MainActor
+    private func pillReadout(_ context: CheckContext, _ workspace: V1Workspace) -> String {
+        guard let window = workspace.frontWindow,
+              let pill = TerminalDriver(context: context).pills(in: window).first
+        else { return "none" }
+        let width = TerminalAX.frame(of: pill).map { "\(Int($0.width)) pt" } ?? "?"
+        return "title \"\(pill.label ?? pill.title ?? "")\", tooltip \"\(pill.help ?? "")\", \(width)"
     }
 
     @MainActor

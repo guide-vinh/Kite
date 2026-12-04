@@ -28,6 +28,15 @@ struct TermTabTests {
         #expect(TermTabReading.pids(in: "no marker here").isEmpty)
     }
 
+    /// live0110 TT.restore: the new prompt under the "Restored" line, or none (only the cursor) after it.
+    @Test func thePromptAfterTheRestoreMarkerIsRead() {
+        let good = "user@host in-sync %\nRestored Dec 4, 2026 at 8:26 AM\nuser@host in-sync % \n\n"
+        #expect(TermTabReading.promptAfterRestoreMarker(in: good) == .below)
+        let bare = "user@host in-sync %\nRestored Dec 4, 2026 at 8:26 AM\n   \n\n"
+        #expect(TermTabReading.promptAfterRestoreMarker(in: bare) == .missing)
+        #expect(TermTabReading.promptAfterRestoreMarker(in: "user@host in-sync % ") == nil)
+    }
+
     @Test func commandsPrintTheMarkers() {
         #expect(TermTabReading.pidCommand == "printf 'TTPID-%s\\n' $$")
         let loop = TermTabReading.loopCommand(count: Limits.termTabLoopLines, pause: Timing.termTabLoopPauseArgument)

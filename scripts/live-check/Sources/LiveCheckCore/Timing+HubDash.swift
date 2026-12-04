@@ -15,4 +15,6 @@ extension Limits {
     public static let hubDashToggleAttempts = 2
     /// The cue sequence that quits the stub (the echo cue is 1).
     public static let hubDashQuitSequence = 2
+    /// The coordinator tab's last lines with text quoted when the draft is not seen.
+    public static let hubDashShownLines = 4
 }

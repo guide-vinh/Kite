@@ -23,4 +23,21 @@ public enum TermTabReading {
             return Int32(digits)
         }
     }
+
+    /// Where a restored terminal's new prompt is (live0110 TT.restore): `.below` when a line with text follows the last
+    /// "Restored <date>" marker line (the saved output, the marker, then the new shell's prompt), `.missing` when the
+    /// marker is the last line with text, `nil` without a marker.
+    public static func promptAfterRestoreMarker(in text: String) -> RestoredPrompt? {
+        let lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let marker = lines.lastIndex(where: { $0.hasPrefix(TermTabLabels.restoredMarkerPrefix) }) else {
+            return nil
+        }
+        return lines[(marker + 1)...].contains { !$0.isEmpty } ? .below : .missing
+    }
+
+    /// `promptAfterRestoreMarker`'s answer.
+    public enum RestoredPrompt: Sendable, Equatable {
+        case below
+        case missing
+    }
 }

@@ -12,7 +12,7 @@ import Testing
 @Suite(.serialized)
 struct TerminalPillFitHostedTests {
     /// Display titles of different lengths, English and Vietnamese.
-    private static let titles = ["Kite", "Tests", "a", "release notes for the next version", "thư mục dự án"]
+    private static let titles = ["Kite", "Tests", "a", "release notes for the next version", "thư mục dự án", "✳ p1"]
     /// What the measure may add beyond the drawn pill: the slack plus a point of glyph rounding.
     private static let measureMargin = Layout.terminalPillWidthSlack + 2
 
@@ -175,6 +175,33 @@ struct TerminalPillFitHostedTests {
         let expected = Layout.terminalHeaderLeadingInset.base + model.width(ofNatural: naturals[0])
             + Layout.terminalPillSpacing.base
         #expect(abs((seen.last?.x ?? 0) - expected) <= Layout.measureTolerance, "the last title's width")
+    }
+
+    /// live0110 (LF.chat): Claude Code starts in a "zsh" tab: the probe puts the sparkle in place of the dot, then its
+    /// title "✳ p1" arrives. Well inside the width interval the pill is as wide as that title with the sparkle needs,
+    /// so the title is not cut to "✳…" (the mark change starts no interval, `TerminalPillWidthThrottle`).
+    @Test func anAgentMarkThenItsTitleGetTheirWidthAtOnce() async throws {
+        let terminal = await terminal(titles: ["Kite"])
+        let window = host(terminal, width: 900)
+        defer {
+            terminal.terminateAll()
+            window.close()
+        }
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let tab = try #require(terminal.tabs.first)
+        let session = try #require(tab.session as? FakeTerminalSession)
+        session.title = "zsh — Kite x" // A title change first, as typing the command line does: an interval starts.
+        try await Task.sleep(for: .milliseconds(200))
+        terminal.claudeTabIDs = [tab.id]
+        try await Task.sleep(for: .milliseconds(200))
+        session.title = "✳ p1"
+        try await Task.sleep(for: .milliseconds(500)) // Well inside `Timing.terminalPillWidthInterval`.
+        let typography = SidebarTypography.tokens(for: AppSettings.sidebarTextSize.defaultValue, scale: .medium)
+        let measure = TerminalPillMeasure(scale: .medium, titlePointSize: typography.pillTitlePointSize)
+        let natural = measure.naturalWidth(of: tab, mark: .agent(.claude))
+        let model = TerminalStripModels.strip(width: 900, tabs: terminal.tabs, scale: .medium)
+        let pill = try #require(pillFrames(in: window).first)
+        #expect(abs(pill.width - model.width(ofNatural: natural)) <= Layout.measureTolerance, "\(pill.width)")
     }
 
     private func host(_ terminal: TerminalTabsViewModel, width: CGFloat) -> NSWindow {

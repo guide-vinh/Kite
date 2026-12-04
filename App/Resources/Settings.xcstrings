@@ -4035,19 +4035,19 @@
       }
     },
     "settings.keymap.action.moveTerminalTab" : {
-      "comment" : "Settings → Keymap: name of the File > Move Terminal Tab to Editor Area / to Panel action (TERMTAB).",
+      "comment" : "Settings → Keymap: name of the File > Show Terminals as Tabs / Show Terminals in Panel action (⌃⌘T, terminal layout).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move Terminal Tab to Editor Area or Panel"
+            "value" : "Show Terminals as Tabs or in Panel"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuyển tab Terminal lên vùng soạn thảo hoặc về khung Terminal"
+            "value" : "Hiện terminal dạng tab hoặc trong khung dưới"
           }
         }
       }

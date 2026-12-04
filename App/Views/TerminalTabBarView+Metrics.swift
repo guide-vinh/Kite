@@ -31,6 +31,15 @@ extension TerminalTabBarView {
         })
     }
 
+    /// Each tab's state mark (the throttle applies a mark change at once, `TerminalPillWidthThrottle`).
+    func pillMarks() -> [UUID: TerminalPillMark] {
+        Dictionary(uniqueKeysWithValues: viewModel.panelTabs.map { tab in
+            (tab.id, TerminalPillMark.resolve(
+                hasExited: tab.hasExited, isRunning: tab.isRunning, agent: viewModel.agentKind(ofTab: tab.id)
+            ))
+        })
+    }
+
     /// Changes the laid-out pill widths without animation (a width change never slides the strip).
     func updatePillWidths(_ change: (inout TerminalPillWidthThrottle<UUID>) -> Void) {
         var transaction = Transaction()
@@ -53,7 +62,8 @@ extension TerminalTabBarView {
     /// scrolling pills), and the maximized header's bell button when it shows.
     func buttonsWidth(compact: Bool) -> CGFloat {
         let bell = maximize?.bellJump == nil ? 0 : scale.length(Layout.terminalHeaderBellButtonWidth)
+        let layout = maximize?.showAsTabs == nil ? 0 : scale.length(Layout.terminalHeaderLayoutButtonWidth)
         let buttons = compact ? Layout.terminalHeaderCompactButtonsWidth : Layout.terminalHeaderButtonsWidth
-        return scale.length(buttons) + bell
+        return scale.length(buttons) + bell + layout
     }
 }

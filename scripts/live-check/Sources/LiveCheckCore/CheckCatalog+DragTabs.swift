@@ -8,7 +8,7 @@ extension CheckCatalog {
         CheckDefinition(id: "DT.move", title: "A terminal tab drags to the editor strip and back", expected: """
         in-sync, one terminal tab: the shell prints its PID. With the Mac idle at least 20 s (else NOT RUN), the real \
         pointer drags the pill from the panel's strip onto the editor area's strip: the tab is now a terminal tab \
-        there (an editor tab with the action "Move to Terminal Panel", no pill left in the panel). The pointer then \
+        there (an editor tab with the action "Show Terminals in Panel", no pill left in the panel). The pointer then \
         drags that editor tab onto the panel's header: one pill again, no editor terminal tab. The shell prints the \
         same PID (never restarted, still a descendant of the copy). The cursor is put back where it was; the drag \
         stops if the cursor moves on its own (someone took the mouse).

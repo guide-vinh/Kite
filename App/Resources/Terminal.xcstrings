@@ -1120,6 +1120,78 @@
         }
       }
     },
+    "terminal.layout.showAsTabs" : {
+      "comment" : "File menu item (⌃⌘T), a terminal tab's context menu, and the terminal panel header button's VoiceOver label: moves every terminal of the project into the editor tab strip and hides the terminal panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminals as Tabs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện terminal dạng tab"
+          }
+        }
+      }
+    },
+    "terminal.layout.showAsTabs.help" : {
+      "comment" : "Tooltip of the terminal panel header's Show Terminals as Tabs button. %@ is the keyboard shortcut, e.g. ⌃⌘T.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminals as Tabs (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện terminal dạng tab (%@)"
+          }
+        }
+      }
+    },
+    "terminal.layout.showInPanel" : {
+      "comment" : "File menu item (⌃⌘T) while terminals are editor tabs, an editor terminal tab's context menu, and the editor tab strip button's VoiceOver label: moves every terminal back into the terminal panel and shows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminals in Panel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện terminal trong khung dưới"
+          }
+        }
+      }
+    },
+    "terminal.layout.showInPanel.help" : {
+      "comment" : "Tooltip of the editor tab strip's Show Terminals in Panel button. %@ is the keyboard shortcut, e.g. ⌃⌘T.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminals in Panel (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện terminal trong khung dưới (%@)"
+          }
+        }
+      }
+    },
     "terminal.loading" : {
       "comment" : "Bottom panel while the login-shell environment is being loaded.",
       "localizations" : {
@@ -1524,78 +1596,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đóng tab"
-          }
-        }
-      }
-    },
-    "terminal.menu.moveToEditorArea" : {
-      "comment" : "Context menu of a terminal tab in the panel: shows the terminal as a tab in the editor area (TERMTAB).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move to Editor Area"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chuyển lên vùng soạn thảo"
-          }
-        }
-      }
-    },
-    "terminal.menu.moveToPanel" : {
-      "comment" : "Context menu of a terminal tab in the editor area: shows the terminal in the terminal panel again (TERMTAB).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move to Terminal Panel"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chuyển về khung Terminal"
-          }
-        }
-      }
-    },
-    "terminal.menu.moveTabToEditorArea" : {
-      "comment" : "File menu: moves the current terminal tab from the panel to the editor area (TERMTAB).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move Terminal Tab to Editor Area"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chuyển tab Terminal lên vùng soạn thảo"
-          }
-        }
-      }
-    },
-    "terminal.menu.moveTabToPanel" : {
-      "comment" : "File menu: moves the current terminal tab from the editor area back to the terminal panel (TERMTAB).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move Terminal Tab to Panel"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chuyển tab Terminal về khung Terminal"
           }
         }
       }

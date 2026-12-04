@@ -28,6 +28,23 @@ struct TerminalPillWidthThrottleTests {
         #expect(throttle.applied[1] == 100)
     }
 
+    /// live0110 LF.chat: Claude Code starts in a "zsh" tab: the sparkle replaces the dot (79 pt), then its title
+    /// "✳ p1" needs 84 pt a moment later. The mark change starts no interval, so the title's width is not held back
+    /// (the pill showed "✳…" for the whole interval); title churn after it is throttled again.
+    @Test func aMarkChangeStartsNoInterval() {
+        var throttle = TerminalPillWidthThrottle<Int>()
+        throttle.update([1: 70], marks: [1: .running], now: start)
+        throttle.update([1: 76], marks: [1: .running], now: start + .milliseconds(10)) // A title change: stamped.
+        throttle.update([1: 79], marks: [1: .agent(.claude)], now: start + .milliseconds(20))
+        #expect(throttle.applied[1] == 79, "the mark change is applied at once, inside the interval")
+        throttle.update([1: 84], marks: [1: .agent(.claude)], now: start + .milliseconds(60))
+        #expect(throttle.applied[1] == 84, "the title right after it too")
+        #expect(throttle.nextDeadline == nil)
+        throttle.update([1: 90], marks: [1: .agent(.claude)], now: start + .milliseconds(160))
+        #expect(throttle.applied[1] == 84, "then the title churn is held again")
+        #expect(throttle.nextDeadline == start + .milliseconds(60) + interval)
+    }
+
     @Test func changesInsideTheIntervalFoldIntoOneAtItsEnd() {
         var throttle = TerminalPillWidthThrottle<Int>()
         throttle.update([1: 80], now: start)

@@ -38,7 +38,7 @@ struct TerminalTabButton: View {
     var onBeginRename: () -> Void = {}
     var onCommitRename: (String) -> Void = { _ in }
     var onCancelRename: () -> Void = {}
-    /// The context menu's Move to Editor Area (TERMTAB); `nil`: not offered (renders of the pill alone).
+    /// The context menu's Show Terminals as Tabs (ADR 2026-12-04); `nil`: not offered (renders of the pill alone).
     var onMoveToEditorArea: (() -> Void)?
 
     @State private var isHovered = false
@@ -97,7 +97,7 @@ struct TerminalTabButton: View {
         }
         if let onMoveToEditorArea {
             Button(action: onMoveToEditorArea) {
-                Text("terminal.menu.moveToEditorArea", tableName: "Terminal")
+                Text("terminal.layout.showAsTabs", tableName: "Terminal")
             }
         }
         Button(action: onClose) {

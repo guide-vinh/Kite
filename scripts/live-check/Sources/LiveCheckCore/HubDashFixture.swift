@@ -35,6 +35,23 @@ public enum HubDashFixture {
         ["About \(decisionProject)'s decision", decision]
     }
 
+    /// Whether the stub's echo of the draft in `text` holds every part. The echo is one long line that the narrow
+    /// coordinator tab soft-wraps (each visual line its own line in the AX text, the blank at a wrap possibly
+    /// dropped), so blanks and line breaks are ignored on both sides.
+    public static func showsDraft(in text: String) -> Bool {
+        draftParts.allSatisfy { contains(text, ignoringWraps: $0) }
+    }
+
+    /// Whether `text` holds `part` once blanks and line breaks are ignored on both sides (soft wraps, the stub's
+    /// banner too).
+    public static func contains(_ text: String, ignoringWraps part: String) -> Bool {
+        squeezed(text).contains(squeezed(part))
+    }
+
+    private static func squeezed(_ text: String) -> String {
+        String(text.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }.map(Character.init))
+    }
+
     // MARK: Files
 
     /// Relative path → text of every file under `folder`.
@@ -88,6 +105,13 @@ public enum HubDashFixture {
             version: 4, project: hub, tabs: [TabRecord(claudeSessionName: coordinatorSession)], selectedIndex: 0
         )
         return try JSONEncoder().encode([record])
+    }
+
+    /// The coordinator's folder as the copy's settings store keeps every value: JSON-encoded `Data` (a JSON string). A
+    /// plain `defaults` string does not decode, and the copy then had no hub (live0110 fix run: "not the hub's
+    /// window").
+    public static func coordinatorFolderJSON(hub: URL) throws -> Data {
+        try JSONEncoder().encode(hub.path)
     }
 
     /// `[URL]`: the dashboard starts hidden in the hub, so the check's ⌃⌥⌘D shows it.

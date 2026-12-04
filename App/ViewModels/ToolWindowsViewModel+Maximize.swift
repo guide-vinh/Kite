@@ -11,7 +11,7 @@ import Foundation
 extension ToolWindowsViewModel {
     /// The toggle (View > Tool Windows > Maximize Terminal, its key, the header button, a double click on the divider).
     func toggleTerminalMaximized() {
-        if isTerminalMaximized {
+        if isMaximized {
             restoreLayout()
         } else {
             maximizeTerminal()
@@ -20,7 +20,7 @@ extension ToolWindowsViewModel {
 
     /// Shows the terminal alone and focuses it; nothing when it is maximized already.
     func maximizeTerminal() {
-        guard !isTerminalMaximized else {
+        guard !isMaximized else {
             return
         }
         enterMaximized(replacing: TerminalMaximizeSnapshot(
@@ -34,7 +34,7 @@ extension ToolWindowsViewModel {
     }
 
     /// Puts the layout maximizing replaced back; with `restoringFocus`, focus goes back to its owner as well (an
-    /// action that restores before acting moves focus itself). Nothing when the terminal is not maximized.
+    /// action that restores before acting moves focus itself). Nothing when no pane is maximized.
     func restoreLayout(restoringFocus: Bool = true) {
         guard let snapshot = leaveMaximized() else {
             return

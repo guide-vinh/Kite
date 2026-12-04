@@ -31,7 +31,23 @@ struct HubDashTests {
 
     @Test func hiddenHubsIsAListOfTheHubURL() throws {
         let data = try HubDashFixture.hiddenHubsJSON(hub: hub)
-        #expect(try JSONSerialization.jsonObject(with: data) as? [String] == ["file:///tmp/kite-live-check/hub-dash/Hub/"])
+        #expect(try JSONSerialization
+            .jsonObject(with: data) as? [String] == ["file:///tmp/kite-live-check/hub-dash/Hub/"])
+    }
+
+    /// The copy's settings store decodes every value from JSON data: the folder goes in as a JSON string.
+    @Test func coordinatorFolderIsAJSONString() throws {
+        let data = try HubDashFixture.coordinatorFolderJSON(hub: hub)
+        #expect(try JSONDecoder().decode(String.self, from: data) == "/tmp/kite-live-check/hub-dash/Hub")
+    }
+
+    /// The echo of the draft and the stub's banner wrap in the narrow coordinator tab (live0110 fix run).
+    @Test func theDraftIsReadAcrossSoftWraps() {
+        let echo = "> About alder's decision “Merge the par\nser port now?”: \n"
+        #expect(HubDashFixture.showsDraft(in: echo))
+        #expect(!HubDashFixture.showsDraft(in: "> About alder's decision\n"))
+        let banner = "✻ Claude Code (Kite live-check stub, not\nthe real tool)"
+        #expect(HubDashFixture.contains(banner, ignoringWraps: AgentStubKind.claude.bannerMarker))
     }
 
     @Test func draftPartsAreTheDecisionAndItsProject() {

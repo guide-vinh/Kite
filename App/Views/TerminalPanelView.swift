@@ -30,24 +30,7 @@ struct TerminalPanelView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if viewModel.showsFallbackNotice {
-                TerminalFallbackNoticeView {
-                    viewModel.dismissFallbackNotice()
-                }
-                Divider()
-            }
-            if let notice = viewModel.aiSessionNotice {
-                TerminalAISessionNoticeView(notice: notice) {
-                    viewModel.dismissAISessionNotice()
-                }
-                Divider()
-            }
-            if viewModel.showsCoordinatorHint {
-                TerminalCoordinatorHintView {
-                    viewModel.dismissCoordinatorHint()
-                }
-                Divider()
-            }
+            TerminalNoticesView(viewModel: viewModel)
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -48,7 +48,7 @@ struct L2AITests {
         #expect(code.contains("then \(AgentStubScript.allowedExternalProgram) 1; fi"))
     }
 
-    @Test func scriptPrintsTheBannerTitlesAndCueLines() {
+    @Test func scriptPrintsTheBannerTitlesAndCueLines() throws {
         let claude = AgentStubScript.text(kind: .claude, layout: layout, limitSeconds: 600)
         #expect(claude.contains("'✻ Claude Code (Kite live-check stub, not the real tool)'"))
         #expect(claude.contains("'  ⎿  Read 1 line'") && claude.contains("'  ? for shortcuts'"))
@@ -58,6 +58,10 @@ struct L2AITests {
         #expect(claude.contains("quit) finish ;;"))
         #expect(claude.contains("echo) echoing=1 ;;"))
         #expect(claude.contains("printf '\\n%s\\n' '\(AgentStubScript.returnMark)'; else printf '%s' \"$key\""))
+        // live0110: the cue is read before each key, so an `echo` cue written before the start echoes the first key.
+        let cueRead = try #require(claude.range(of: "read -r sequence cue")?.lowerBound)
+        let keyRead = try #require(claude.range(of: "read -r -s -n 1")?.lowerBound)
+        #expect(cueRead < keyRead)
         let codex = AgentStubScript.text(kind: .codex, layout: layout, limitSeconds: 600)
         #expect(codex.contains("busy) title \"⠋ $name\"") && codex.contains("idle) title \"$name\""))
         #expect(V1ClaudeScreen.classify(AgentStubKind.claude.banner.joined(separator: "\n")) == .interface)
@@ -92,9 +96,31 @@ struct L2AITests {
     }
 
     @Test func whichOutputIsReadButNotItsEcho() {
-        let text = "$ \(AgentStubCommand.whichLine)\nL2-which:/s/bin/claude\nL2-which:/s/bin/codex\n$ "
+        let text = "$ \(AgentStubCommand.whichLine)\nL2-which:/s/bin/claude:L2-end\nL2-which:/s/bin/codex:L2-end\n$ "
         #expect(AgentStubCommand.resolvedPaths(in: text) == ["/s/bin/claude", "/s/bin/codex"])
         #expect(AgentStubCommand.resolvedPaths(in: AgentStubCommand.whichLine).isEmpty)
+    }
+
+    /// HUB.dash (live0110): a narrow coordinator tab soft-wraps the long stub path; the record is joined again.
+    @Test func whichOutputSurvivesSoftWrapsOfTheEchoAndThePath() {
+        let echo = wrapped("% \(AgentStubCommand.whichLine)", width: 23)
+        let claude = wrapped("L2-which:/var/folders/x/T/agentcheck/agent/stubs/bin/claude:L2-end", width: 23)
+        let codex = wrapped("L2-which:/var/folders/x/T/agentcheck/agent/stubs/bin/codex:L2-end", width: 23)
+        let text = ([echo, claude, codex].joined(separator: "\n")) + "\n% "
+        #expect(AgentStubCommand.resolvedPaths(in: text) == [
+            "/var/folders/x/T/agentcheck/agent/stubs/bin/claude",
+            "/var/folders/x/T/agentcheck/agent/stubs/bin/codex",
+        ])
+        #expect(AgentStubCommand.resolvedPaths(in: "L2-which:/s/bin/cla").isEmpty)
+        #expect(AgentStubCommand.resolvedPaths(in: "L2-which::L2-end   \n") == [""])
+    }
+
+    private func wrapped(_ line: String, width: Int) -> String {
+        stride(from: 0, to: line.count, by: width).map { offset in
+            let start = line.index(line.startIndex, offsetBy: offset)
+            let end = line.index(start, offsetBy: min(width, line.count - offset))
+            return String(line[start ..< end])
+        }.joined(separator: "\n")
     }
 
     @Test func iconLabelsFollowTheCatalogPlurals() {

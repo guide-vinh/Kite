@@ -33,10 +33,7 @@ struct LiveCheckKeyActions {
         }
         switch action {
         case .moveTerminalTab:
-            guard let id = workspace.terminal.actingTabID else {
-                return LiveCheckHookReply(isDone: false, detail: "moveTerminalTab: no acting terminal")
-            }
-            workspace.toggleTerminalPlacement(id)
+            workspace.toggleTerminalLayoutMode()
         case .newTerminalTab:
             workspace.terminal.newTab()
         case .toggleCoordinatorDashboard:

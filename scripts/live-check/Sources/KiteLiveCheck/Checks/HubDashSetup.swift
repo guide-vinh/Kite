@@ -15,8 +15,11 @@ struct HubDashSetup {
         context.fixture(HubDashFixture.folder).standardizedFileURL
     }
 
+    /// The hub folder with its symlinks resolved (`/var` → `/private/var`), as the copy names an opened project
+    /// (`Project.url`): the dashboard compares the stored coordinator folder with it path for path (live0110 fix run:
+    /// "not the hub's window" while the stored folder said /var/…).
     var hub: URL {
-        root.appendingPathComponent(HubDashFixture.hubName, isDirectory: true)
+        root.appendingPathComponent(HubDashFixture.hubName, isDirectory: true).resolvingSymlinksInPath()
     }
 
     var layout: AgentStubLayout {
@@ -27,11 +30,14 @@ struct HubDashSetup {
     func prepare() async throws {
         try writeFixtures()
         try await workspace.useKiteEngine()
-        try await write(HubDashFixture.coordinatorFolderKey, .string(hub.path))
+        try await write(HubDashFixture.coordinatorFolderKey, .data(HubDashFixture.coordinatorFolderJSON(hub: hub)))
         try await write(HubDashFixture.hiddenHubsKey, .data(HubDashFixture.hiddenHubsJSON(hub: hub)))
         try await write(HubDashFixture.openTabsKey, .data(HubDashFixture.openTabsJSON(hub: hub)))
         try await context.relaunch(opening: [hub])
-        guard try await Waiter.until(timeout: Timing.projectOpenTimeout, { workspace.isShowing(HubDashFixture.hubName) }),
+        guard try await Waiter.until(
+                  timeout: Timing.projectOpenTimeout,
+                  { workspace.isShowing(HubDashFixture.hubName) }
+              ),
               try await workspace.waitForTerminal()
         else { throw V1CheckError.notFound("the fixture hub with a Kite terminal after the relaunch") }
     }
@@ -70,7 +76,8 @@ struct HubDashSetup {
             }
         }
         for url in [layout.cueFile(name: HubDashFixture.coordinatorSession), root]
-            where FileManager.default.fileExists(atPath: url.path) {
+            where FileManager.default.fileExists(atPath: url.path)
+        {
             do {
                 try FileManager.default.removeItem(at: url)
             } catch {

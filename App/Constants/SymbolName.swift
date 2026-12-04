@@ -16,6 +16,10 @@ enum SymbolName {
     static let maximizeTerminal = "arrow.up.left.and.arrow.down.right"
     /// The same button while the terminal is maximized (Restore Layout).
     static let restoreLayout = "arrow.down.right.and.arrow.up.left"
+    /// Show Terminals as Tabs (the panel header): a window whose top band is filled, the terminals up in the strip.
+    static let terminalsAsTabs = "rectangle.topthird.inset.filled"
+    /// Show Terminals in Panel (the editor strip): a window whose bottom band is filled, the terminals in the panel.
+    static let terminalsInPanel = "rectangle.bottomthird.inset.filled"
     /// A terminal tab whose bell rang while the tab was not in view.
     static let terminalBell = "bell.fill"
     /// A terminal tab whose password prompt has secure input on (FR-TERM-88).
