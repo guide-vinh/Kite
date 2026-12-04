@@ -75,9 +75,7 @@ final class DemoTestWindow {
         try await Task.sleep(for: Self.settleTime)
         layOut()
         guard let frameView = window.contentView?.superview ?? window.contentView,
-              let captured = try await SnapshotRenderer.capture(
-                  window, terminalViews: TerminalViewCapture.swiftTermViews(under: frameView)
-              )
+              let captured = try await SnapshotRenderer.capture(window)
         else {
             throw DemoTestError.nothingToRender
         }
