@@ -71,6 +71,6 @@ struct VietnameseOverlayStringsTests {
         #expect(EditorNotice.readOnlyNotWritable.message(bundle: bundle, locale: Self.vietnamese)
             == "Chỉ đọc — bạn không có quyền thay đổi tệp này")
         #expect(EditorNotice.deletedOnDisk.message(bundle: bundle, locale: Self.vietnamese)
-            == "Đã bị xóa trên ổ đĩa — không thể lưu")
+            == "Tệp này đã bị xóa trên ổ đĩa.")
     }
 }
