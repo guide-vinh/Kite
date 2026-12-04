@@ -50,5 +50,10 @@ extension CheckCatalog {
         in rail order each time, wrapping from p3 to p1; ⇧⌘` three times shows the previous one, wrapping from p1 to \
         p3. The shown project is read by AX: the window title names it and its tile says "current project".
         """),
+        CheckDefinition(id: "LF.curline", title: "Only the caret's line has the current-line band", expected: """
+        editor-sample/Sample.swift: the caret is put on lines 1 to 5 in turn (AX selection, each drawn), then ↓ twice \
+        (command channel). The window screenshot, sampled right of each short line's text, shows the band on line 7 \
+        only; also after README.md and back. Light and dark (one run per APPEARANCE).
+        """),
     ]
 }
