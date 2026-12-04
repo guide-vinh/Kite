@@ -92,4 +92,36 @@ struct ReadmeAgentViewsSnapshotTests {
             await window.close()
         }
     }
+
+    /// `terminal-tabs` (0.1.10): the Quillnote window in the Tabs layout, the diff of `NoteStore.swift` and the three
+    /// agent terminals all in the editor strip, the first agent tab active and showing its finished run.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalTabs() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for (name, appearance) in SnapshotRenderer.appearances {
+            let output = SampleTerminalOutput()
+            let sessions = output.sessions(titles: Sample.editorTabTitles)
+            let window = try #require(await WebsiteSnapshotWindow(
+                appearance: appearance, sessions: sessions, sidebarTab: .changes,
+                bottomPanelHeight: Self.heroPanelHeight, size: BranchSnapshotWindow.windowSize
+            ))
+            let workspace = window.workspace
+            let terminal = workspace.terminal
+            await SnapshotSessions.openTabs(sessions.count, in: terminal)
+            terminal.claudeTabIDs = Set(Sample.claudeTabs.map { terminal.tabs[$0].id })
+            terminal.codexTabIDs = [terminal.tabs[Sample.codexTab].id]
+            try await ReadmeSnapshotTests.openDiff(in: window)
+            terminal.select(id: terminal.tabs[0].id)
+            await workspace.showTerminalsAsTabs().value
+            #expect(terminal.panelTabs.isEmpty)
+            #expect(workspace.editorTabs.activeTab?.terminal === terminal.tabs[0])
+            try await Task.sleep(for: SnapshotRenderer.settleTime)
+            output.feedSample(Sample.finishedText)
+            try await SnapshotRenderer.render(
+                window.window, name: "readme-terminal-tabs", appearance: name, in: directory,
+                backdrop: ReadmeSnapshotTests.backdrop(appearance),
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView }
+            )
+            await window.close()
+        }
+    }
 }
