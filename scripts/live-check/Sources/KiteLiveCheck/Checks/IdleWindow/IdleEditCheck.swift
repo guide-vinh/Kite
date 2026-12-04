@@ -10,7 +10,8 @@ struct IdleEditCheck: Check {
     let id = "IW.edit"
     static let project = FixtureContents.editorSample
     static let file = FixtureContents.sampleSwiftFile
-    static let clickLine = 3
+    /// Line 3 (0-based 2), `let label = …`: a line with text, since an empty line's AX bounds give no point to click.
+    static let clickLine = 2
     static let goToLine = 6
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {

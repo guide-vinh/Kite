@@ -1,4 +1,3 @@
-import ApplicationServices
 import CoreGraphics
 import Foundation
 import LiveCheckCore
@@ -59,7 +58,7 @@ struct IdleChatDropCheck: Check {
         }
         try await gate.pointerDrag(from: start, to: end, steps: Limits.pointerDragSteps)
         let shown = try await Waiter.until(timeout: Timing.chatSendWait) {
-            thumbnail(screen) != nil && screen.button(ChatSendFixture.removeImageButton) != nil
+            thumbnailShown(screen)
         }
         verdict.require(shown, "the dropped file shows as a thumbnail named \(Self.imageName) with its remove button",
                         seen: shown ? "shown" : screen.readout)
@@ -80,7 +79,7 @@ struct IdleChatDropCheck: Check {
         _ = try await Waiter.until(timeout: Timing.chatSendWait) { screen.composerIsFocused }
         try await context.gate.type(ChatSendFixture.imageMessage)
         try await context.gate.send(KeyStroke(.returnKey))
-        let gone = try await Waiter.until(timeout: Timing.chatSendWait) { thumbnail(screen) == nil }
+        let gone = try await Waiter.until(timeout: Timing.chatSendWait) { !thumbnailShown(screen) }
         verdict.require(gone, "the thumbnail leaves with the message", seen: gone ? "gone" : "still shown")
         try await ChatSendCheck().showTerminal(context, screen)
         let received = try await workspace.waitForText(timeout: Timing.chatSendWait) {
@@ -96,13 +95,16 @@ struct IdleChatDropCheck: Check {
         paste.hasPrefix(ChatSendFixture.imageMessage + "\n\n") && paste.hasSuffix("/" + imageName)
     }
 
-    /// The composer's thumbnail of the dropped file (an image labelled with the file's name).
+    /// The composer shows the dropped file: its remove button, and the file's name a second time (the thumbnail's
+    /// label, besides the tree row). Its AX role is SwiftUI's, so it is found by its texts, as LF.chatsend does.
     @MainActor
-    private func thumbnail(_ screen: ChatSendScreen) -> AXElement? {
-        screen.workspace.frontWindow.flatMap {
-            AXSearch.first(AXQuery(role: kAXImageRole, label: Self.imageName), under: $0)
-        }
+    private func thumbnailShown(_ screen: ChatSendScreen) -> Bool {
+        screen.button(ChatSendFixture.removeImageButton) != nil
+            && screen.texts.filter { $0 == Self.imageName }.count >= Self.namesWithThumbnail
     }
+
+    /// The tree row's name and the thumbnail's label.
+    private static let namesWithThumbnail = 2
 
     private func finish(
         _ context: CheckContext, _ workspace: V1Workspace, _ setup: ChatSendSetup, _ image: URL

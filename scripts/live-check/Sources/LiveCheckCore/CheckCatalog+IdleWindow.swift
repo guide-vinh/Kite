@@ -27,13 +27,13 @@ public extension CheckCatalog {
         previous one, wrapping p1 → p3. Background mode: NOT RUN "needs idle" at the first key.
         """),
         CheckDefinition(id: "IW.edit", title: "Editor click and ⌘ menu keys; ⇧⇧ and Go to File", expected: """
-        editor-sample/Sample.swift. A real click (PID-posted) on line 4 puts the caret there. Typed text then Undo's \
+        editor-sample/Sample.swift. A real click (PID-posted) on line 3 puts the caret there. Typed text then Undo's \
         key (a real key event, read from the menu item) gives the text back. Line 1 selected, Copy's key, the caret at \
         the end, Paste's key: line 1 is pasted there; Undo removes it. Find's key moves \
         the keyboard to a find field; Esc. Go to Line's key opens its field; 6 and Return put the caret on line 6. A \
         typed line and Save's key write the file to disk. ⇧⇧ (two shift taps) opens Search Everywhere; Esc closes \
-        it. Go to File's key opens Open Quickly; README.md and Return open it. The copy's Copy and Paste use its own \
-        named pasteboard: the person's clipboard is untouched.
+        it. Go to File's key (Open Quickly…) opens Search Everywhere's Files tab; README.md and Return open it. The \
+        copy's Copy and Paste use its own named pasteboard: the person's clipboard is untouched.
         """, manualParts: ["the caret and the panels in the PNGs: judged by a person"]),
         CheckDefinition(id: "IW.ctx", title: "File tree context menu", expected: """
         iw-tree (a.txt): the row's context menu (AXShowMenu) lists New File…, Rename…, Move to Trash and Copy Path. \
