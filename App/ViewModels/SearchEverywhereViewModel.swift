@@ -108,8 +108,14 @@ final class SearchEverywhereViewModel: QuickOpenFieldModel {
         return items.indices.contains(selectedIndex) ? items[selectedIndex] : nil
     }
 
-    /// Shows the card on `tab` with an empty field and the main menu's actions as they are now.
+    /// Shows the card on `tab` with an empty field and the main menu's actions as they are now. While the card is
+    /// already open (double-⇧ again, Go to File, Find Action) it only moves to `tab` and keeps the typed query
+    /// (AUDIT3 SE9, decision 2026-12-04-search-everywhere-reopen-keeps-query).
     func present(_ tab: SearchEverywhereTab) {
+        guard !isPresented else {
+            select(tab)
+            return
+        }
         actionEntries = context.actions.actions()
         self.tab = tab
         files.present(.files)
