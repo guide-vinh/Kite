@@ -6,14 +6,14 @@ import SwiftUI
 /// - Edit: Clear Terminal (⌘K), Copy Clean (⌥⌘C, step 50 A11), Select Output of Last Command, Copy Output of Last
 ///   Command (no keys);
 /// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓), Previous Agent Turn (⌥⌘↑), Next Agent Turn (⌥⌘↓, G7: disabled on
-///   the SwiftTerm engine, `TerminalAgentTurnAvailability`); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll
+///   a session without agent-turn marks, `TerminalAgentTurnAvailability`); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll
 /// to Top
 ///   (⌘Home), Scroll to Bottom (⌘End) (KX-03), disabled also while the focused terminal shows the alternate screen,
 ///   which has no scrollback (`TerminalScrollbackAvailability`); Open Last Image in Terminal Output (⌥⌘I, G11).
 ///
 /// The keyed items are `.terminal` shortcuts (`ShortcutContext`): enabled exactly while a terminal has keyboard focus,
-/// so the menu takes ⌘↑ ⌘↓ ⌘K before the terminal view and the running program never receives them (plan 49 §7.4,
-/// both engines); with the editor or the tree focused they are disabled and the key keeps its usual meaning there.
+/// so the menu takes ⌘↑ ⌘↓ ⌘K before the terminal view and the running program never receives them (plan 49 §7.4);
+/// with the editor or the tree focused they are disabled and the key keeps its usual meaning there.
 /// Without prompt marks a prompt item stays enabled for that reason and does nothing; its help tag says why
 /// ("Needs shell integration (zsh)"). The output items have no key and are disabled without marks, with that tag.
 /// Search Everywhere's Actions tab lists all five from the menu.
@@ -124,7 +124,7 @@ struct TerminalBlockCommands: Commands {
         .help(availability.reason() ?? "")
     }
 
-    /// G7: Previous / Next Agent Turn; disabled without a focused terminal and on the SwiftTerm engine.
+    /// G7: Previous / Next Agent Turn; disabled without a focused terminal and on a session without agent-turn marks.
     private func agentTurnItem(_ direction: TerminalPromptDirection) -> some View {
         let availability = terminal?.agentTurnAvailability ?? .noFocus
         return Button {

@@ -1,10 +1,9 @@
 import SwiftUI
 import TerminalKit
 
-/// Settings > Shell, Kite terminal group (the pane's last group): the "Kite terminal" switch for new tabs, the
-/// Option-as-Meta segmented control and the scroll-to-bottom-on-input switch (both Kite terminal only, said in their
-/// hints, and disabled while new tabs use SwiftTerm, UX2-35), and the scrollback stepper (both engines). The view
-/// model comes from the environment (set by the Settings scene); without one the group is not shown.
+/// Settings > Shell, Kite terminal group (the pane's last group): the Option-as-Meta segmented control, the scrollback
+/// stepper and the scroll-to-bottom-on-input switch. The view model comes from the environment (set by the Settings
+/// scene); without one the group is not shown.
 struct TerminalEngineSettingsSection: View {
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
     @Environment(\.locale) private var locale
@@ -12,14 +11,7 @@ struct TerminalEngineSettingsSection: View {
     var body: some View {
         if let viewModel {
             SettingsGroup(title: Text("settings.terminal.engine", tableName: "Settings")) {
-                SettingsSwitchRow(
-                    isOn: Bindable(viewModel).usesKiteTerminal,
-                    title: Text("settings.terminal.engine.kite", tableName: "Settings"),
-                    hint: Text("settings.terminal.engine.kite.note", tableName: "Settings")
-                )
-                SettingsRowDivider()
                 optionAsMetaRow(viewModel)
-                    .disabled(!viewModel.areKiteOnlySettingsEnabled)
                 SettingsRowDivider()
                 scrollbackRow(viewModel)
                 SettingsRowDivider()
@@ -28,7 +20,6 @@ struct TerminalEngineSettingsSection: View {
                     title: Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings"),
                     hint: kiteOnly
                 )
-                .disabled(!viewModel.areKiteOnlySettingsEnabled)
             }
         }
     }

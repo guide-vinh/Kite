@@ -11,7 +11,7 @@ import TerminalUI
 /// after an update relaunch resumes on its own, `+UpdateResume`); the
 /// output the tab had comes back above the new prompt when Restore terminal output is on (`+Scrollback`, FR-TERM-25).
 ///
-/// The folder is the shell's own (libproc, both engines), read off the main actor with
+/// The folder is the shell's own (libproc), read off the main actor with
 /// `TerminalTabsMemory.folderReadTimeout` after each change and, for close and quit, before the shells end
 /// (`captureFolders()`); a read that fails or times out keeps the last known folder. A panel without a memory (tests,
 /// renders) never reads or writes the setting; with Settings → General → Restore terminal tabs off, nothing is

@@ -4,7 +4,7 @@ import TerminalUI
 
 /// ⌘T and "+" (FR-TERM-29): the new tab's shell starts in the project root, or, with Settings → Terminal → New tabs
 /// open in → Current tab's folder, in the acting tab's current folder (`actingTab`: the terminal focused last, in the
-/// panel or the editor area). That folder is the shell's own (libproc, both engines), read off the main actor within
+/// panel or the editor area). That folder is the shell's own (libproc), read off the main actor within
 /// `TerminalNewTabPlacement.folderReadTimeout`; the tab opens in the project root when there is no acting tab, its
 /// shell has ended, or the folder is unreadable, too slow or gone. Any existing folder is used, also one outside the
 /// project. Open Terminal Here and New AI Session pass or keep their own folder. Folder paths are never logged.

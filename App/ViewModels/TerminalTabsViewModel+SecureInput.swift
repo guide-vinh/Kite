@@ -3,7 +3,7 @@ import Foundation
 import TerminalUI
 
 /// Secure input at password prompts (FR-TERM-88, KX-SKE): while the focused tab's pty has echo off in canonical mode
-/// (`TerminalSession.isAtSecretPrompt`, both engines), the panel requests secure input from the app-wide
+/// (`TerminalSession.isAtSecretPrompt`), the panel requests secure input from the app-wide
 /// `TerminalSecureInputCoordinator` (TerminalUI), which turns it on while that terminal is in the key window of the
 /// active app and the panel's `KiteTerminalHost` allows it (the Settings switch).
 ///
