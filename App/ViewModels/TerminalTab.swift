@@ -74,6 +74,8 @@ final class TerminalTab: Identifiable {
     /// The current session's last output (step 52, the menu bar's "working" fallback and row time). Not observed: it
     /// changes with every chunk, and the menu bar reads it when it draws.
     @ObservationIgnored var lastOutputAt: ContinuousClock.Instant?
+    /// Waits for the current session's next output (the Chat composer's paste, CHATSEND); fed with `lastOutputAt`.
+    @ObservationIgnored let outputWatch = TerminalOutputWatch()
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?

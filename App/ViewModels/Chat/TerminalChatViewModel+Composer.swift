@@ -10,9 +10,10 @@ extension TerminalChatViewModel {
 
     func makeComposer(forTab id: UUID) -> ChatComposerViewModel {
         let terminal = terminal
+        let sleep = services.composerSleep
         return ChatComposerViewModel(actions: .init(
             insert: { [weak terminal] text in
-                await terminal?.pasteToSubmit(text, inTab: id) ?? .claudeNotRunning
+                await terminal?.pasteToSubmit(text, inTab: id, sleep: sleep) ?? .claudeNotRunning
             },
             press: { [weak terminal] key in
                 await terminal?.pressInClaude(key, inTab: id) ?? false

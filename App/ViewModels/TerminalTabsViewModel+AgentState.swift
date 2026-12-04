@@ -98,6 +98,7 @@ extension TerminalTabsViewModel {
             raiseAttention(.message(message), in: tab)
         case .output:
             tab.lastOutputAt = now
+            tab.outputWatch.noteOutput()
             if tab.agentTracker.isWorking {
                 tab.updateAgent(now: now) { $0.noteOutput(now: now) }
             }

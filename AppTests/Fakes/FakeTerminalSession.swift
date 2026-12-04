@@ -144,7 +144,13 @@ final class FakeTerminalSession: TerminalSession {
     func insert(text: String) {
         insertedTexts.append(text)
         inputs.append(.text(text))
+        if answersInsertWithOutput {
+            onAgentSignal?(.output)
+        }
     }
+
+    /// Whether an inserted text makes the "program" print at once (`.output`), as Claude Code redraws after a paste.
+    @ObservationIgnored var answersInsertWithOutput = false
 
     /// Every key passed to `press(_:)`, in order.
     @ObservationIgnored private(set) var pressedKeys: [TerminalSessionKey] = []

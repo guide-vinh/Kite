@@ -22,15 +22,21 @@ extension TerminalTabsViewModel {
     }
 
     /// The Chat composer's paste (CHATSEND): `text` at the Claude Code prompt of the tab `id`, only as one bracketed
-    /// paste, so the Return the composer presses next always comes after it. Never with Return.
-    func pasteToSubmit(_ text: String, inTab id: UUID) async -> ClaudePromptPaste {
+    /// paste, so the Return the composer presses next always comes after it. Never with Return. Returns once Claude
+    /// Code answered the paste with output (it read the paste and redrew) or `Timing.chatComposerPasteReadLimit`
+    /// passed, so that Return never arrives in the same read as the paste's end (`TerminalOutputWatch`).
+    func pasteToSubmit(
+        _ text: String, inTab id: UUID, sleep: @escaping @Sendable (Duration) async throws -> Void
+    ) async -> ClaudePromptPaste {
         guard let tab = tabs.first(where: { $0.id == id }), let session = await claudePromptSession(of: tab) else {
             return .claudeNotRunning
         }
         guard session.isBracketedPasteOn else {
             return .notBracketed
         }
-        session.insert(text: text)
+        _ = await tab.outputWatch.output(
+            after: { session.insert(text: text) }, within: Timing.chatComposerPasteReadLimit, sleep: sleep
+        )
         return .pasted
     }
 

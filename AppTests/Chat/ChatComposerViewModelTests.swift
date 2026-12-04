@@ -117,6 +117,32 @@ struct ChatComposerViewModelTests {
         #expect(await sleeps.values == [Timing.chatComposerReturnDelay, Timing.chatComposerSendingTimeout])
     }
 
+    /// IW.chatdrop (hosted run 47397990396): Show Terminal right after ↩ closed the Chat while the composer waited
+    /// before its Return; the paste stayed at the prompt, unsent. A started send always ends with its Return.
+    @Test func closingTheChatDuringASendStillPressesReturn() async throws {
+        let (fixture, composer, _) = try await openComposer()
+        composer.draft = "Describe this image"
+        let task = try #require(composer.send(activity: .idle, lastPromptID: nil))
+        fixture.chat.close(fixture.claudeTab)
+        await task.value
+        #expect(fixture.sessions[0].inputs == [.text("Describe this image"), .key(.returnKey)])
+        #expect(composer.error == nil)
+    }
+
+    @Test func returnWaitsForThePasteToBeAnswered() async throws {
+        let (fixture, composer, _) = try await openComposer()
+        fixture.sessions[0].answersInsertWithOutput = false
+        composer.draft = "hello"
+        let task = try #require(composer.send(activity: .idle, lastPromptID: nil))
+        #expect(await Poll.until { fixture.sessions[0].inputs == [.text("hello")] })
+        try await Task.sleep(for: Timing.chatComposerReturnDelay * 2)
+        #expect(fixture.sessions[0].inputs == [.text("hello")], "no Return before the program printed")
+        fixture.sessions[0].simulateAgentSignal(.output)
+        await task.value
+        #expect(fixture.sessions[0].inputs == [.text("hello"), .key(.returnKey)])
+        fixture.chat.closeAll()
+    }
+
     @Test func closingForgetsTheDraft() async throws {
         let (fixture, composer, _) = try await openComposer()
         composer.draft = "unsent"

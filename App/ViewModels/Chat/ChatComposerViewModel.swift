@@ -5,8 +5,10 @@ import Observation
 /// The composer at the bottom of one tab's Chat (CHATSEND): its draft, sending it into the tab's own terminal session
 /// and Stop. Sending pastes the message at Claude Code's prompt (bracketed, so several lines arrive as one prompt),
 /// waits `Timing.chatComposerReturnDelay` and presses Return, through the terminal's shared path
-/// (`TerminalTabsViewModel+ClaudePrompt`), which types only while Claude Code runs in the tab's foreground. Nothing
-/// goes to the network.
+/// (`TerminalTabsViewModel+ClaudePrompt`), which types only while Claude Code runs in the tab's foreground and returns
+/// from the paste once Claude Code answered it with output. A send, once started, always runs to its Return: closing
+/// the Chat meanwhile (Show Terminal right after ↩) does not cancel it, so a user's Return is never lost. Nothing goes
+/// to the network.
 ///
 /// The message is not added to the list: it shows when the transcript does. Meanwhile "Sending…" shows, until a newer
 /// prompt than the one shown at the send appears or `Timing.chatComposerSendingTimeout` passes. The text is never
@@ -141,9 +143,9 @@ final class ChatComposerViewModel {
     }
 
     /// The Chat closed: the draft and any state go with it.
+    /// A send under way is not cancelled: its paste is already at the prompt, and its Return must follow.
     func close() {
         pendingTimeout?.cancel()
-        sendTask?.cancel()
         draft = ""
         attachments = []
         pendingAfterPrompt = nil
@@ -177,7 +179,8 @@ final class ChatComposerViewModel {
         do {
             try await actions.sleep(Timing.chatComposerReturnDelay)
         } catch {
-            return .claudeNotRunning // Cancelled: the Chat closed before the Return; the paste stays unsent.
+            // Only a cancelled sleep throws, and nothing cancels a send (`close()` lets it finish): the paste is at the
+            // prompt, so Return still follows rather than leave it unsent.
         }
         return await actions.press(.returnKey) ? nil : .claudeNotRunning
     }

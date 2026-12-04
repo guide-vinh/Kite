@@ -9,9 +9,13 @@ extension Timing {
     /// How long the Chat list measures deferred rows per turn of the main run loop (`ChatListController+Deferred`),
     /// well inside the 16 ms append budget (design §7).
     static let chatDeferredMeasureSlice: Duration = .milliseconds(4)
-    /// The Chat composer's pause between its paste and the Return that submits it (CHATSEND): a Return in the same read
-    /// as the paste's end may be taken as part of the paste by a TUI that times its paste detection.
+    /// The Chat composer's pause between Claude Code's answer to its paste and the Return that submits it (CHATSEND): a
+    /// Return in the same read as the paste's end may be taken as part of the paste by a TUI that times its paste
+    /// detection.
     static let chatComposerReturnDelay: Duration = .milliseconds(80)
+    /// The longest the composer waits for Claude Code's output after its paste (`TerminalOutputWatch`) before the
+    /// pause and Return; Claude Code redraws its prompt within tens of milliseconds.
+    static let chatComposerPasteReadLimit: Duration = .seconds(1)
     /// The longest the composer says "Sending…" when the transcript does not show the prompt (Claude Code queues a
     /// message typed while it works and writes it only when the turn ends).
     static let chatComposerSendingTimeout: Duration = .seconds(4)

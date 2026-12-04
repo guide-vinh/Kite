@@ -37,6 +37,7 @@ final class TerminalChatFixture {
         await terminal.activate()
         await SnapshotSessions.openTabs(2, in: terminal)
         sessions[0].agentProcessResult = Self.process
+        sessions[0].answersInsertWithOutput = true
         settings = ChatSettingsViewModel(store: tabs.settings, picker: picker, home: Self.home)
         let readers = readers
         let views = ChatViewModelFactory(services: ChatServices(
