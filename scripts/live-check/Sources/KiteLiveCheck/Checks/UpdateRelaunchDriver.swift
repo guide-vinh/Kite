@@ -31,25 +31,7 @@ struct UpdateRelaunchDriver {
 
     /// Writes the fixture shell's startup files and the Claude config folder, then launches the copy with them.
     func relaunchWithFixtureShell() async throws {
-        let manager = FileManager.default
-        let fixture = fixture
-        for folder in [fixture.zshFolder, fixture.sessionsFolder, fixture.shellWrapper.deletingLastPathComponent()] {
-            guard context.paths.isInsideAgentFolder(folder) else {
-                throw HarnessError.safetyRefusal("\(folder.path) is outside the agent folder")
-            }
-            try manager.createDirectory(at: folder, withIntermediateDirectories: true)
-        }
-        for name in UpdateRelaunchFixture.zshFiles {
-            try Data(fixture.zshFileText(name).utf8).write(to: fixture.zshFolder.appending(path: name))
-        }
-        // The system's zsh (a zsh found first on the harness's PATH may be another build, even another CPU's).
-        guard let zsh = UpdateRelaunchFixture.systemPath.map({ "\($0)/zsh" })
-            .first(where: manager.isExecutableFile(atPath:))
-        else { throw HarnessError.toolMissing("zsh in the system folders") }
-        try Data(fixture.shellWrapperText(zsh: zsh).utf8).write(to: fixture.shellWrapper)
-        try manager.setAttributes(
-            [.posixPermissions: FixtureContents.executablePermissions], ofItemAtPath: fixture.shellWrapper.path
-        )
+        try FixtureShellWriter(paths: context.paths).write()
         try await context.relaunch(environment: fixture.launchEnvironment)
     }
 
