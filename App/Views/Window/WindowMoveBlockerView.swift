@@ -18,6 +18,7 @@ import AppKit
 final class WindowMoveBlockerView: NSView {
     private let shield = TitlebarDragShield(frame: .zero)
     private var observer: (any NSObjectProtocol)?
+    private let pointerTrace = TabDragPointerTrace()
 
     /// The shield's frame in the title-bar view, while this view is in a window (read by tests).
     var shieldFrame: NSRect? {
@@ -39,6 +40,7 @@ final class WindowMoveBlockerView: NSView {
         }
         observer = nil
         shield.removeFromSuperview()
+        pointerTrace.stop()
     }
 
     override func viewDidMoveToWindow() {
@@ -50,6 +52,7 @@ final class WindowMoveBlockerView: NSView {
             MainActor.assumeIsolated { self?.placeShield() }
         }
         placeShield()
+        pointerTrace.start(over: self)
     }
 
     override func layout() {
