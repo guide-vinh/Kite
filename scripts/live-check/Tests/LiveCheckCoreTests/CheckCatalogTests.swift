@@ -15,9 +15,9 @@ struct CheckCatalogTests {
     @Test func hasEveryIdInRunOrder() {
         let step43 = (1 ... 9).map { "43.\($0)" }
         #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI + lc2Terminal + TermTabTests.ids
-            + DragTabsTests.ids + LiveFreeTests.ids)
+            + DragTabsTests.ids + LiveFreeTests.ids + UpdateRelaunchTests.ids)
         #expect(catalog.ids.count == 54 + lc2Terminal.count + TermTabTests.ids.count + DragTabsTests.ids.count
-            + LiveFreeTests.ids.count)
+            + LiveFreeTests.ids.count + UpdateRelaunchTests.ids.count)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {

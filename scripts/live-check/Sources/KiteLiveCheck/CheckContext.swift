@@ -125,7 +125,8 @@ final class CheckContext {
         opening urls: [URL] = [],
         activates: Bool = true,
         language: UILanguage = .english,
-        acceptsTerms: Bool = true
+        acceptsTerms: Bool = true,
+        environment: [String: String] = [:]
     ) async throws {
         if copyIsAlive {
             log("relaunch: the copy is still running; quitting it first")
@@ -136,6 +137,7 @@ final class CheckContext {
         options.activates = activates && gate.mode.activatesCopy
         options.language = language
         options.acceptsTerms = acceptsTerms
+        options.environment = environment
         let newPID = try await launcher.launch(options)
         log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue), \(language.rawValue))")
         pid = newPID
