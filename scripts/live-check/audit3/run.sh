@@ -7,6 +7,7 @@
 set -uo pipefail
 STEPS=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 APPEARANCE=${2:-light}
+MODE=${MODE:-classic} # MODE=background: the person works; no activation, no window-server input, so no touch guard
 COPY_ID=com.kite.app.agentcheck
 HERE=$(cd "$(dirname "$0")" && pwd)
 WT=$(git -C "$HERE" rev-parse --show-toplevel)
@@ -40,18 +41,23 @@ swift build -c release --package-path "$WT/scripts/live-check" > /dev/null || { 
 BIN="$(swift build -c release --package-path "$WT/scripts/live-check" --show-bin-path)"
 
 waited=0
-until ! screen_locked && [ "$(hid_idle_ms)" -ge 5000 ]; do
+until [ "$MODE" = background ] || { ! screen_locked && [ "$(hid_idle_ms)" -ge 5000 ]; }; do
     [ "$waited" -lt 600 ] || { say "no idle window within 600 s; nothing run"; exit 2; }
     sleep 1; waited=$((waited + 1))
 done
 say "idle $(hid_idle_ms) ms: starting"
 set -m
-A3_SCRIPT="$STEPS" "$BIN/kite-live-check" run --app "$APP" --lock-owner audit3 --checks A3.script --mode classic \
+A3_SCRIPT="$STEPS" "$BIN/kite-live-check" run --app "$APP" --lock-owner audit3 --checks A3.script --mode "$MODE" \
     --round AUDIT3 --appearance "$APPEARANCE" &
 CHILD=$!
 set +m
 start=$(date +%s); seen=0; away=0; reason=""
 while kill -0 "$CHILD" 2> /dev/null; do
+    if [ "$MODE" = background ]; then
+        [ $(($(date +%s) - start)) -le "$LIMIT_S" ] || reason="passed $LIMIT_S s"
+        [ -z "$reason" ] || { kill -INT -- "-$CHILD" 2> /dev/null; wait "$CHILD"; say "EXIT stopped"; exit 2; }
+        sleep 0.25; continue
+    fi
     idle=$(hid_idle_ms)
     [ "$idle" -ge 2000 ] || reason="HID idle $idle ms (the person touched the Mac)"
     front=$(front_bundle)
