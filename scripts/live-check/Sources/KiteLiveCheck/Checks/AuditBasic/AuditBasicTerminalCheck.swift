@@ -76,6 +76,8 @@ struct AuditBasicTerminalCheck: Check {
         if let back = EditorAX.sizeValue(size) {
             try workspace.context.gate.setAttribute(kAXSizeAttribute, to: back, on: window)
         }
+        try await kit.pause(.seconds(3))
+        verdict.expect(workspace.context.copyIsAlive, "the copy still runs 3 s after the window size is put back")
     }
 
     static func cols(after marker: String, in text: String) -> Int? {

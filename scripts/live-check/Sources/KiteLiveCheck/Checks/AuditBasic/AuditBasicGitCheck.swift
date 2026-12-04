@@ -48,7 +48,7 @@ struct AuditBasicGitCheck: Check {
         _ = kit.outline(window, "ab-git Changes")
         await kit.shot("ab-git Changes: 2 modified, 1 deleted, 1 untracked")
         for name in ["a.txt", "b.txt", Self.spaced, "new \u{00E9}.txt"] {
-            verdict.expect((try? driver.row(named: name, in: Self.repo)) != nil, "Changes lists \(name)")
+            verdict.expect(Self.row(name, kit) != nil, "Changes lists \(name)")
         }
         try await press("Stage", inRowOf: Self.spaced, kit, &verdict)
         let staged = try await Waiter.until(timeout: .seconds(5)) {
@@ -64,19 +64,25 @@ struct AuditBasicGitCheck: Check {
         try await commit(kit, &verdict)
     }
 
+    /// The Changes row of `name`: an element labelled "<name>, <status>" (rows carry Stage / Discard… as named
+    /// actions, not as child buttons).
+    @MainActor
+    static func row(_ name: String, _ kit: AuditBasicSupport) -> AXElement? {
+        kit.driver.projectWindow(repo).flatMap { window in
+            EditorAX.first(under: window) { ($0.label ?? "").hasPrefix("\(name), ") }
+        }
+    }
+
     @MainActor
     private func press(_ label: String, inRowOf name: String, _ kit: AuditBasicSupport,
                        _ verdict: inout EditorVerdict) async throws {
-        let row = try kit.driver.row(named: name, in: Self.repo)
-        let button = EditorAX.first(under: row) { element in
-            element.role == kAXButtonRole && EditorAX.names(element).contains { $0.hasPrefix(label) }
-                || (element.help ?? "").hasPrefix(label)
-        }
-        guard let button else {
-            verdict.expect(false, "row \(name) has a \(label) button (AX)")
+        guard let row = Self.row(name, kit),
+              let action = row.actionNames.first(where: { V1ActionName.matches($0, label) })
+        else {
+            verdict.expect(false, "row \(name) has a \(label) action (AX)")
             return
         }
-        try kit.driver.gate.press(button)
+        try kit.driver.gate.perform(action, on: row)
     }
 
     @MainActor

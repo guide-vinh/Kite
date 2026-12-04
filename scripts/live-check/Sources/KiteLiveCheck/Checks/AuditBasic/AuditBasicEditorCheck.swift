@@ -67,6 +67,12 @@ struct AuditBasicEditorCheck: Check {
         try await driver.gate.send(KeyStroke(.returnKey))
         _ = try await driver.waitForText(in: Self.project) { $0 != before }
         let afterReturn = try driver.text(in: Self.project)
+        context(kit).log("after Return (keyCode 36): length \(before.utf16.count) → \(afterReturn.utf16.count)")
+        if afterReturn == before {
+            try await driver.gate.type("\r")
+            try await kit.pause()
+            context(kit).log("after typed \\r (keyCode 0): length → \(try driver.text(in: Self.project).utf16.count)")
+        }
         let newLine = EditorTextLines.range(ofLine: 6, in: afterReturn).map { (afterReturn as NSString).substring(with: $0) }
         verdict.expect(newLine == "        ", "Return after an 8-space line indents the new line by 8 (got \(String(reflecting: newLine)))")
         _ = try await driver.type("abc", in: Self.project) { $0.contains("        abc") }
@@ -95,6 +101,11 @@ struct AuditBasicEditorCheck: Check {
             return
         }
         let before = try driver.text(in: Self.project)
+        do {
+            try await driver.gate.send(KeyStroke(.z, [.command]))
+        } catch {
+            verdict.note("⌘Z through the command channel: \(error.localizedDescription)")
+        }
         do {
             try driver.gate.pressMenuItem([EditorLabels.editMenu, undo])
             try await kit.pause()

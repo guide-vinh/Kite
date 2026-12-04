@@ -76,6 +76,10 @@ struct AuditBasicDiskCheck: Check {
         do {
             try kit.driver.gate.setAttribute(kAXDisclosingAttribute, to: kCFBooleanTrue, on: folder)
         } catch {
+            if let button = EditorAX.first(under: folder, { ($0.label ?? "").hasPrefix("Expand") }) {
+                try kit.driver.gate.press(button)
+                verdict.note("expanded nested by its Expand folder button")
+            }
             verdict.note("expanding nested by AXDisclosing refused: \(error.localizedDescription)")
         }
         let inner = try await waitRow("inner.txt", kit, present: true)
