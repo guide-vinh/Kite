@@ -4,7 +4,7 @@ enum IdleWindowGroup {
     static func checks() -> [any Check] {
         [
             LiveFreeCycleCheck(id: "IW.cycle", realKeys: true), IdleEditCheck(), IdleContextMenuCheck(),
-            IdleTerminalClipboardCheck(),
+            IdleTerminalClipboardCheck(), IdleChatDropCheck(),
         ]
     }
 }

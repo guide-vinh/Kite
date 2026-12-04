@@ -49,9 +49,10 @@ struct ChatSendCheck: Check {
         return verdict.outcome
     }
 
-    /// The Chat control opens the Chat; the composer shows with the keyboard, under the transcript's prompt.
+    /// The Chat control opens the Chat; the composer shows with the keyboard, under the transcript's prompt. Also
+    /// IW.chatdrop's opening.
     @MainActor
-    private func open(
+    func open(
         _ context: CheckContext, _ screen: ChatSendScreen, _ verdict: inout TerminalVerdict
     ) async throws -> Bool {
         let enabled = try await Waiter.until(timeout: Timing.liveFreeChatWait) { screen.toggle?.isEnabled == true }

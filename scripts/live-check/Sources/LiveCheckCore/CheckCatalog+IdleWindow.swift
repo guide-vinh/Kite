@@ -5,19 +5,19 @@ import Foundation
 /// for (cells marked IDLE / NOROUTE in docs/slp/handoff/work/auditbasic/MATRIX.md); in `--mode background` each stops
 /// at its first real input as NOT RUN "needs idle".
 public extension CheckCatalog {
-    /// `--checks idle` selects the idle window's second part; the first part, `DT.pointer`, runs on its own (it moves
-    /// the real cursor, so the touch watch runs without its cursor guard there).
+    /// `--checks idle` selects the idle window's second part; the first part, `DT.pointer` and `IW.chatdrop`, runs on
+    /// its own (they move the real cursor, so the touch watch runs without its cursor guard there).
     static let idleWindowGroup = "idle"
 
     /// Most important first (a stop early on still yields them): drag, then terminal keys, then the rest. The run
     /// itself goes in catalog order, which keeps this order (terminal rows, then LF/IW rows).
-    static let idleWindowPointerRows = ["DT.pointer"]
+    static let idleWindowPointerRows = ["DT.pointer", "IW.chatdrop"]
     static let idleWindowRows = ["C", "D", "I", "L", "M", "N", "L2.term.keys", "IW.cycle", "IW.edit", "IW.ctx", "IW.term"]
 
     /// Rough seconds per check in classic mode, launch and clean-up included (TEMIG05 and DTMOVE run logs).
     static let idleWindowEstimates: [String: Int] = [
         "DT.pointer": 45, "C": 10, "D": 8, "I": 20, "L": 15, "M": 12, "N": 25, "L2.term.keys": 15,
-        "IW.cycle": 15, "IW.edit": 30, "IW.ctx": 20, "IW.term": 12,
+        "IW.cycle": 15, "IW.edit": 30, "IW.ctx": 20, "IW.term": 12, "IW.chatdrop": 30,
     ]
 
     internal static let idleWindowChecks: [CheckDefinition] = [
@@ -45,5 +45,11 @@ public extension CheckCatalog {
         echo P- typed, Paste's key and Return: the line reads echo P-IWCOPY-23 (the copied output came back through \
         the clipboard). Copy and Paste use the copy's own named pasteboard: the person's clipboard is untouched.
         """),
+        CheckDefinition(id: "IW.chatdrop", title: "Drop an image file onto the Chat composer", expected: """
+        LF.chatsend's setup (the claude stub in p1, its Chat open) and an invented PNG, iw-drop.png, in p1's tree. A \
+        real-pointer drag of its tree row onto the composer shows a thumbnail named iw-drop.png with a Remove image \
+        button; Describe this image typed and sent with ↩ empties the thumbnails, and the stub reads one bracketed \
+        paste: the message, a blank line, then the file's own path. Background mode: NOT RUN "needs idle" at the drag.
+        """, manualParts: ["the thumbnail in the PNG: judged by a person"]),
     ]
 }

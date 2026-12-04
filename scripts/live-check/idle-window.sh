@@ -10,9 +10,10 @@
 #                                its setup and stops at its first real input as NOT RUN "needs idle".
 #   idle-window.sh               the live pass, ONLY in an idle window the PO granted. Keeps the display awake
 #                                (caffeinate -d), waits until the screen is unlocked and the Mac idle 20 s, then runs
-#                                in classic mode: part 1 DT.pointer (real-pointer drags, dragtabs trace recorded), part
-#                                2 `--checks idle` (terminal rows C D I L M N L2.term.keys, then IW.cycle, IW.edit,
-#                                IW.ctx, IW.term). Most important first, so an early stop still yields them.
+#                                in classic mode: part 1 DT.pointer and IW.chatdrop (real-pointer drags, dragtabs
+#                                trace recorded), part 2 `--checks idle` (terminal rows C D I L M N L2.term.keys,
+#                                then IW.cycle, IW.edit, IW.ctx, IW.term). Most important first, so an early stop
+#                                still yields them.
 #
 # Stops at once (SIGINT to its own harness process group, which then cleans up) when the touch watch
 # (kite-touch-watch: a hardware key, or in part 2 a mouse button, scroll or cursor move) sees the PO, when another app
@@ -28,7 +29,7 @@ COPY_ID=com.kite.app.agentcheck
 NEEDED_IDLE_MS=${IDLE_NEEDED_MS:-20000}
 WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-1800}
 FRONT_GRACE_S=${IDLE_FRONT_GRACE_S:-4}
-PART1_LIMIT_S=120
+PART1_LIMIT_S=180
 PART2_LIMIT_S=420
 POLL_S=0.25
 MODE=live
@@ -67,7 +68,7 @@ BIN="$(swift build -c release --package-path "$HERE" --show-bin-path)"
 
 # The ids and seconds of `idleWindowEstimates`, in run order (part 1, then part 2).
 estimate() { grep -o "\"$1\": [0-9]*" "$CATALOG" | head -1 | sed 's/.*: //'; }
-PART1="DT.pointer"
+PART1="DT.pointer IW.chatdrop"
 PART2="C D I L M N L2.term.keys IW.cycle IW.edit IW.ctx IW.term"
 list_checks() {
     local total=0 id seconds
@@ -183,7 +184,7 @@ note_status() { [ "$1" -le "$worst" ] || worst=$1; }
 if [ "$MODE" = background ]; then
     say "background proof run: every check should end NOT RUN \"needs idle\" at its first real input"
     status=0
-    run_part 1-pointer "$PART1" background "$PART1_LIMIT_S" - || status=$?
+    run_part 1-pointer "$(echo "$PART1" | tr ' ' ',')" background "$PART1_LIMIT_S" - || status=$?
     note_status "$status"; status=0
     run_part 2-rest "$(echo "$PART2" | tr ' ' ',')" background "$PART2_LIMIT_S" - || status=$?
     note_status "$status"
@@ -207,7 +208,7 @@ log stream --style compact --predicate "subsystem == \"$COPY_ID\" AND category =
     > "$EVID/dragtabs-$STAMP.log" 2> /dev/null &
 TRACE=$!
 status=0
-run_part 1-pointer "$PART1" classic "$PART1_LIMIT_S" --no-pointer || status=$?
+run_part 1-pointer "$(echo "$PART1" | tr ' ' ',')" classic "$PART1_LIMIT_S" --no-pointer || status=$?
 kill "$TRACE" 2> /dev/null || true
 TRACE=""
 note_status "$status"
