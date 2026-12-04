@@ -48,7 +48,7 @@ struct L2AITests {
         #expect(code.contains("then \(AgentStubScript.allowedExternalProgram) 1; fi"))
     }
 
-    @Test func scriptPrintsTheBannerTitlesAndCueLines() {
+    @Test func scriptPrintsTheBannerTitlesAndCueLines() throws {
         let claude = AgentStubScript.text(kind: .claude, layout: layout, limitSeconds: 600)
         #expect(claude.contains("'✻ Claude Code (Kite live-check stub, not the real tool)'"))
         #expect(claude.contains("'  ⎿  Read 1 line'") && claude.contains("'  ? for shortcuts'"))
@@ -58,6 +58,10 @@ struct L2AITests {
         #expect(claude.contains("quit) finish ;;"))
         #expect(claude.contains("echo) echoing=1 ;;"))
         #expect(claude.contains("printf '\\n%s\\n' '\(AgentStubScript.returnMark)'; else printf '%s' \"$key\""))
+        // live0110: the cue is read before each key, so an `echo` cue written before the start echoes the first key.
+        let cueRead = try #require(claude.range(of: "read -r sequence cue")?.lowerBound)
+        let keyRead = try #require(claude.range(of: "read -r -s -n 1")?.lowerBound)
+        #expect(cueRead < keyRead)
         let codex = AgentStubScript.text(kind: .codex, layout: layout, limitSeconds: 600)
         #expect(codex.contains("busy) title \"⠋ $name\"") && codex.contains("idle) title \"$name\""))
         #expect(V1ClaudeScreen.classify(AgentStubKind.claude.banner.joined(separator: "\n")) == .interface)

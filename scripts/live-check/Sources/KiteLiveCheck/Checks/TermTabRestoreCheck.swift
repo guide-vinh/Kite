@@ -41,10 +41,13 @@ struct TermTabRestoreCheck: Check {
             // live0110: the saved output, the "Restored" line, then the new shell's prompt (read from the AX text, which
             // is current while the covered window's grid may not be drawn).
             _ = try await driver.workspace.waitForText { TermTabReading.promptAfterRestoreMarker(in: $0) == .below }
-            let prompt = TermTabReading.promptAfterRestoreMarker(in: driver.workspace.terminalText)
+            let text = driver.workspace.terminalText
+            let prompt = TermTabReading.promptAfterRestoreMarker(in: text)
+            let lines = text.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             verdict.require(
                 prompt == .below, "the new prompt comes under the \"Restored\" line",
-                seen: prompt.map { "\($0)" } ?? "no Restored line"
+                seen: (prompt.map { "\($0)" } ?? "no Restored line") + "; text: "
+                    + lines.prefix(Limits.termTabRestoreShownLines).joined(separator: " ⏎ ")
             )
             await driver.terminal.captureProjectWindow()
         })

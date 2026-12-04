@@ -6,6 +6,8 @@ public extension Limits {
     static let termTabLoopLines = 600
     /// The loop line that must show before the first move (output is scrolling by then).
     static let termTabMoveAfterLine = 40
-    /// `TT.restore`: the terminal tabs opened (the first moves to the editor area).
+    /// `TT.restore`: the terminal tabs opened (all shown as editor tabs before the relaunch).
     static let termTabRestoreTabs = 2
+    /// `TT.restore`: the restored terminal's first lines with text quoted in the verdict.
+    static let termTabRestoreShownLines = 6
 }

@@ -29,7 +29,8 @@ struct HubDashCheck: Check {
 
     @MainActor
     private func drive(_ context: CheckContext, _ workspace: V1Workspace, _ setup: HubDashSetup) async throws
-        -> CheckOutcome {
+        -> CheckOutcome
+    {
         var verdict = TerminalVerdict()
         let panel = HubDashPanel(workspace: workspace)
         verdict.note("panel at open: \(panel.isShown ? "shown" : "hidden")")
@@ -60,7 +61,7 @@ struct HubDashCheck: Check {
     @MainActor
     private func readRows(_ panel: HubDashPanel, _ verdict: inout TerminalVerdict) {
         let sections = [HubDashFixture.decisionsSection, HubDashFixture.supervisorsSection]
-        let titles = sections.filter { panel.hasText($0) }
+        let titles = sections.filter { panel.hasHeading($0) }
         verdict.require(titles == sections, "both sections show", seen: titles.joined(separator: ", "))
         let card = panel.hasText(HubDashFixture.decision)
         verdict.require(card, "the decision card shows alder's question", seen: card ? "shown" : "not found")
@@ -77,14 +78,18 @@ struct HubDashCheck: Check {
         guard let button = panel.buttons(HubDashFixture.answerButton).first else { return }
         try context.gate.press(button)
         let typed = try await workspace.waitForText(timeout: Timing.hubDashDraftWait) { text in
-            HubDashFixture.draftParts.allSatisfy(text.contains)
+            HubDashFixture.showsDraft(in: text)
         }
         let text = workspace.terminalText
         verdict.require(
-            text.contains(AgentStubKind.claude.bannerMarker),
+            HubDashFixture.contains(text, ignoringWraps: AgentStubKind.claude.bannerMarker),
             "Answer starts the coordinator (its line runs the stub)", seen: typed ? "stub banner shown" : "no banner"
         )
-        verdict.require(typed, "the draft is typed at the coordinator's prompt", seen: typed ? "echoed" : "not seen")
+        let tail = text.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .suffix(Limits.hubDashShownLines).joined(separator: " ⏎ ")
+        verdict.require(
+            typed, "the draft is typed at the coordinator's prompt", seen: typed ? "echoed" : "not seen; last: \(tail)"
+        )
         let sent = text.contains(AgentStubScript.returnMark)
         verdict.require(!sent, "the draft is not sent (no Return)", seen: sent ? "a Return was read" : "no Return")
         _ = await context.screenshot(windowTitle: workspace.frontWindow?.title)

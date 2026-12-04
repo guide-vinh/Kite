@@ -4,7 +4,8 @@ import Foundation
 /// second (`read -t 1`, a builtin) until the time limit: Escape quits (as Claude's trust question does), ⌃C once warns
 /// and twice quits (as the real tools do), and a new line in its cue file acts (`echo`: every key read is printed).
 /// It runs only shell builtins, plus `sleep 1` when its input is closed (so it never spins); it opens no socket, runs
-/// no other program and writes nothing. `read -s -n 1` sets the tty non-canonical, so it never reads as a password prompt (FR-TERM-88).
+/// no other program and writes nothing. `read -s -n 1` sets the tty non-canonical, so it never reads as a password
+/// prompt (FR-TERM-88).
 public enum AgentStubScript {
     /// Printed when the stub ends (quit cue, Escape, second ⌃C).
     public static let exitLine = "Stub session ended."
@@ -53,17 +54,11 @@ public enum AgentStubScript {
         ]
     }
 
+    /// Each turn reads the cue file first, then one key: a cue written before the stub started (HUB.dash's `echo`)
+    /// applies before the first key, so no typed character goes by unechoed (live0110 fix run: "bout alder's…").
     private static func loop(kind: AgentStubKind) -> [String] {
         [
             "while [ $((SECONDS - started)) -lt \"$limit\" ]; do",
-            "  key=",
-            "  IFS= read -r -s -n 1 -t 1 key",
-            "  status=$?",
-            "  if [ \"$status\" -eq 0 ] && [ \"$key\" = $'\\e' ]; then finish; fi",
-            "  if [ \"$status\" -eq 0 ] && [ -n \"$echoing\" ]; then",
-            "    if [ -z \"$key\" ]; then printf '\\n%s\\n' '\(returnMark)'; else printf '%s' \"$key\"; fi",
-            "  fi",
-            "  if [ \"$status\" -eq 1 ]; then \(allowedExternalProgram) 1; fi",
             "  if [ -r \"$cue_file\" ]; then",
             "    sequence=; cue=",
             "    read -r sequence cue < \"$cue_file\"",
@@ -81,6 +76,14 @@ public enum AgentStubScript {
             "      esac",
             "    fi",
             "  fi",
+            "  key=",
+            "  IFS= read -r -s -n 1 -t 1 key",
+            "  status=$?",
+            "  if [ \"$status\" -eq 0 ] && [ \"$key\" = $'\\e' ]; then finish; fi",
+            "  if [ \"$status\" -eq 0 ] && [ -n \"$echoing\" ]; then",
+            "    if [ -z \"$key\" ]; then printf '\\n%s\\n' '\(returnMark)'; else printf '%s' \"$key\"; fi",
+            "  fi",
+            "  if [ \"$status\" -eq 1 ]; then \(allowedExternalProgram) 1; fi",
             "done",
             "printf '%s\\n' '\(limitLine)'",
             "exit 0",
