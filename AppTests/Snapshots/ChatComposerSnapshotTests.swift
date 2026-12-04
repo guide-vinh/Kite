@@ -6,14 +6,15 @@ import Testing
 
 /// The Chat composer (CHATSEND) under the invented conversation of `ChatSnapshotTests`: empty with its placeholder,
 /// with three lines of text, while Claude works (Stop and "Sending…"), with the "waiting for a choice" notice and with
-/// an error. A layout check at the narrowest pane width always runs; the PNGs are opt-in (`KITE_SNAPSHOT_DIR`, the
+/// an error, and with two images waiting (CHATIMAGE: a pasted picture and a file without a thumbnail). A layout
+/// check at the narrowest pane width always runs; the PNGs are opt-in (`KITE_SNAPSHOT_DIR`, the
 /// render matrix's variants of language and appearance; audit mode: the worst only):
 /// `chat-composer-<scene>-<wide|narrow>-<language>-<light|dark>.png`.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct ChatComposerSnapshotTests {
     enum Scene: String, CaseIterable, Sendable {
-        case empty, text, working, waiting, error
+        case empty, text, working, waiting, error, images
     }
 
     private static let languages = ["en", "vi"]
@@ -78,7 +79,8 @@ struct ChatComposerSnapshotTests {
         let typed = scene != .error
         let composer = ChatComposerViewModel(actions: .init(
             insert: { _ in typed ? .pasted : .claudeNotRunning }, press: { _ in typed },
-            sleep: { _ in try await Task.sleep(for: .seconds(3600)) }
+            sleep: { _ in try await Task.sleep(for: .seconds(3600)) },
+            saveImage: { _, _ in URL(filePath: "/tmp/unused.png") }
         ))
         switch scene {
         case .empty:
@@ -96,7 +98,31 @@ struct ChatComposerSnapshotTests {
             sample.chat.refresh(facts: AgentSessionFacts(status: .idle))
             composer.draft = "Run the tests"
             await composer.send(activity: .idle, lastPromptID: nil)?.value
+        case .images:
+            sample.chat.refresh(facts: AgentSessionFacts(status: .idle))
+            composer.draft = "Why is the gauge clipped here?"
+            _ = composer.take(.images([
+                ChatImageAttachment(source: .pasted(Data([0]), .png), thumbnail: Self.sampleThumbnail()),
+                ChatImageAttachment(source: .file(URL(filePath: "/Users/sample/gauge.webp")), thumbnail: nil),
+            ]))
         }
         return (sample, composer)
+    }
+
+    /// An invented picture: a diagonal two-colour gradient.
+    private static func sampleThumbnail() -> CGImage? {
+        let side = 64
+        guard let context = CGContext(
+            data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ), let gradient = CGGradient(
+            colorsSpace: CGColorSpaceCreateDeviceRGB(),
+            colors: [
+                CGColor(red: 0.2, green: 0.5, blue: 0.9, alpha: 1), CGColor(red: 0.9, green: 0.6, blue: 0.2, alpha: 1),
+            ] as CFArray,
+            locations: nil
+        ) else { return nil }
+        context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: side, y: side), options: [])
+        return context.makeImage()
     }
 }

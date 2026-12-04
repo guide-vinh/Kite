@@ -33,4 +33,9 @@ extension Limits {
     static let chatRowsPerInsert = 6
     /// The Chat composer grows with its text up to this many lines, then scrolls (CHATSEND).
     static let chatComposerMaxLines = 8
+    /// The largest image the composer takes, pasted or dropped (CHATIMAGE): the Chat's own image file limit, so a
+    /// screenshot always fits and a huge file is refused at once with a message.
+    static let chatImageMaxBytes = 10 * 1024 * 1024
+    /// The longest side, in pixels, of a composer thumbnail's decoded picture (twice its largest shown size).
+    static let chatImageThumbnailPixels = 128
 }

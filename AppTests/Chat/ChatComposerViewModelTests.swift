@@ -108,7 +108,8 @@ struct ChatComposerViewModelTests {
         let sleeps = SleepLog()
         let composer = ChatComposerViewModel(actions: .init(
             insert: { _ in .pasted }, press: { _ in true },
-            sleep: { duration in await sleeps.append(duration) }
+            sleep: { duration in await sleeps.append(duration) },
+            saveImage: { _, _ in URL(filePath: "/tmp/unused.png") }
         ))
         composer.draft = "queued"
         await composer.send(activity: .working, lastPromptID: "u1")?.value

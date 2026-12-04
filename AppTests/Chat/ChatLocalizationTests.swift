@@ -17,8 +17,9 @@ struct ChatLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseTranslated() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        // 42 (P3) + 17 around the view (P4: pane, toggle, footer, layout, panel) + 13 of the composer (CHATSEND).
-        #expect(english.count == 72)
+        // 42 (P3) + 17 around the view (P4: pane, toggle, footer, layout, panel) + 13 of the composer (CHATSEND)
+        // + 6 of its images (CHATIMAGE).
+        #expect(english.count == 78)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         let same = english.keys.filter { english[$0] == vietnamese[$0] }
         #expect(

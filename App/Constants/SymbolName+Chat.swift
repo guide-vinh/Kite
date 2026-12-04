@@ -39,4 +39,7 @@ extension SymbolName {
     static let chatComposerWaiting = "hand.raised"
     static let chatComposerError = "exclamationmark.circle"
     static let chatComposerDismiss = "xmark"
+    /// A composer image's remove button and the picture shown when an image cannot be decoded (CHATIMAGE).
+    static let chatComposerRemoveImage = "xmark.circle.fill"
+    static let chatComposerImageFallback = "photo"
 }

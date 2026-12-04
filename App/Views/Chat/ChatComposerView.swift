@@ -25,6 +25,11 @@ struct ChatComposerView: View {
                 .fill(palette.separator)
                 .frame(height: Layout.chatHairline)
             VStack(alignment: .leading, spacing: scale.length(Layout.chatComposerSpacing)) {
+                if !composer.attachments.isEmpty {
+                    ChatComposerAttachmentsView(attachments: composer.attachments) { id in
+                        composer.removeAttachment(id: id)
+                    }
+                }
                 HStack(alignment: .bottom, spacing: scale.length(Layout.chatComposerSpacing)) {
                     field(activity: activity)
                     if rules.showsStop {

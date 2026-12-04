@@ -19,6 +19,8 @@ final class TerminalChatFixture {
         .located(ChatViewModelFixture.match, transcript: ChatViewModelFixture.transcript)
     )
     let facts = FakeAgentSessionFactsReader()
+    /// The composer's pasted images (CHATIMAGE).
+    let images = FakeChatImageStore()
     let picker = FakeFolderPicker()
     let settings: ChatSettingsViewModel
     let chat: TerminalChatViewModel
@@ -48,7 +50,8 @@ final class TerminalChatFixture {
             logger: Logger(subsystem: "kite.tests", category: "TerminalChat"), home: Self.home
         ))
         chat = TerminalChatViewModel(terminal: terminal, services: WorkspaceChatServices(
-            views: views, facts: facts, settings: settings, pollInterval: .milliseconds(1), sleep: pollSleep
+            views: views, facts: facts, settings: settings, composerImages: images,
+            pollInterval: .milliseconds(1), sleep: pollSleep
         ))
         terminal.onTabClosed = { [weak chat] id in chat?.tabClosed(id) }
         markClaude(true)

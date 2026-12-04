@@ -19,6 +19,8 @@ import os
 ///   (`LiveCheckUpdateRelaunch`): the app's postpone question (UPDATEWAIT), then the relaunch notice (AUTORESUME) and a
 ///   normal quit; the harness launches the copy again.
 /// - `sheetButton`: clicks the visible sheet's button with the given title (a quit question's Terminate).
+/// - `pasteImage`: a PNG (base64) pasted into the Chat composer with the keyboard, through a private pasteboard made
+///   for the command and released after it; the general pasteboard is never read or written.
 /// The target window is the app's frontmost visible window, its sheet when one is attached. Nothing typed is
 /// logged (only the command kind and the outcome).
 @MainActor
@@ -84,6 +86,8 @@ final class LiveCheckHook: NSObject {
             return LiveCheckHookReply(isDone: false, detail: "handled before the window")
         case .sheetButton:
             return Self.pressSheetButton(titled: command.characters)
+        case .pasteImage:
+            return Self.pasteImage(base64: command.characters, in: window)
         case .text:
             for character in command.characters {
                 let text = String(character)
@@ -161,6 +165,22 @@ final class LiveCheckHook: NSObject {
         }
         button.performClick(nil)
         return LiveCheckHookReply(isDone: true, detail: "sheet button clicked")
+    }
+
+    /// `pasteImage`: the PNG on a pasteboard of its own (`withUniqueName`), pasted by the composer as ⌘V would.
+    private static func pasteImage(base64: String, in window: NSWindow) -> LiveCheckHookReply {
+        guard let data = Data(base64Encoded: base64) else {
+            return LiveCheckHookReply(isDone: false, detail: "no PNG in the command")
+        }
+        guard let composer = window.firstResponder as? ChatComposerNSTextView else {
+            return LiveCheckHookReply(isDone: false, detail: "the Chat composer does not have the keyboard")
+        }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        pasteboard.setData(data, forType: .png)
+        let taken = composer.pasteImages(from: pasteboard)
+        return LiveCheckHookReply(isDone: taken, detail: taken ? "image pasted" : "the composer took no image")
     }
 
     private static func visibleSheet() -> NSWindow? {

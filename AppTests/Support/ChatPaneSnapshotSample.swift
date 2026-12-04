@@ -127,7 +127,7 @@ final class ChatPaneSnapshotSample {
         let settings = ChatSettingsViewModel(store: store, picker: FakeFolderPicker(), home: home)
         return TerminalChatViewModel(terminal: terminal, services: WorkspaceChatServices(
             views: views, facts: FakeAgentSessionFactsReader(), settings: settings,
-            sleep: { _ in try await Task.sleep(for: .seconds(3600)) }
+            composerImages: FakeChatImageStore(), sleep: { _ in try await Task.sleep(for: .seconds(3600)) }
         ))
     }
 }

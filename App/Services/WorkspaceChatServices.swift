@@ -7,6 +7,8 @@ struct WorkspaceChatServices: Sendable {
     let views: ChatViewModelFactory
     let facts: any AgentSessionFactsReading
     let settings: ChatSettingsViewModel
+    /// Where the composer writes pasted images before sending their paths (CHATIMAGE).
+    let composerImages: any ChatImageStoring
     /// The poll's interval and sleep; replaced in tests.
     var pollInterval: Duration = Timing.chatFactsPollInterval
     var sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }

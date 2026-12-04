@@ -17,7 +17,10 @@ extension TerminalChatViewModel {
             press: { [weak terminal] key in
                 await terminal?.pressInClaude(key, inTab: id) ?? false
             },
-            sleep: services.composerSleep
+            sleep: services.composerSleep,
+            saveImage: { [images = services.composerImages] data, format in
+                try await images.save(data, format: format)
+            }
         ))
     }
 }

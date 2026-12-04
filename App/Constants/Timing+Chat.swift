@@ -15,4 +15,7 @@ extension Timing {
     /// The longest the composer says "Sending…" when the transcript does not show the prompt (Claude Code queues a
     /// message typed while it works and writes it only when the turn ends).
     static let chatComposerSendingTimeout: Duration = .seconds(4)
+    /// How long a pasted image's temp file is kept after it was written (CHATIMAGE): Claude Code reads it when the
+    /// prompt is sent, and may open it again later in the turn; older files go at the next launch or image send.
+    static let chatImageRetention: Duration = .seconds(24 * 60 * 60)
 }

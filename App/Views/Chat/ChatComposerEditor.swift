@@ -66,7 +66,12 @@ struct ChatComposerEditor: NSViewRepresentable {
         var onAction: ((ChatComposerKeyAction) -> Void)?
         var onHeight: ((CGFloat) -> Void)?
         weak var textView: ChatComposerNSTextView? {
-            didSet { textView?.onAction = { [weak self] in self?.onAction?($0) } }
+            didSet {
+                textView?.onAction = { [weak self] in self?.onAction?($0) }
+                textView?.onImages = { [weak self] pasteboard in
+                    self?.composer.take(ChatImagePasteboardReader.read(pasteboard)) ?? false
+                }
+            }
         }
 
         private var font: NSFont?
