@@ -242,7 +242,7 @@
   - Selected pill = AccentSoft fill with label text; others transparent with secondary text.
   - Leading `terminal` glyph 11 pt, a running dot, and the close button on hover.
 - **[adopt] rename by double-click** plus a context menu (Rename…, Close, Close Others). CodeEdit only offers rename and kill.
-- **[adopt] the terminal surface.** Make it one step off the editor (r6 A "#FAFAFB / #1A1A1E"), with 10 pt inner horizontal padding. Kite currently has 16 pt with no rhythm (r6 #9). Use theme colour rather than a material, because SwiftTerm contrast is measured against a fixed colour.
+- **[adopt] the terminal surface.** Make it one step off the editor (r6 A "#FAFAFB / #1A1A1E"), with 10 pt inner horizontal padding. Kite currently has 16 pt with no rhythm (r6 #9). Use theme colour rather than a material, because SwiftTerm contrast is measured against a fixed colour. (History: SwiftTerm was removed on 2026-12-04, TE-MIG-05.)
 - **[skip] the session sidebar list.** [inf] Overkill for 1–4 terminals, and it costs 200 pt of width.
 - **[adopt] split and hide icons on the trailing edge.** Use `square.split.2x1` and `chevron.down` / `square.bottomthird.inset.filled`, 14 pt in a 24 pt hit target, `.help` text on each.
 
