@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A's footer under the Chat shown in place of the terminal (CHATVIEW, design §9 mock A): Chat is read-only, so it
-/// says where to type and the key that brings the terminal back ("Type in the terminal · ⌃⌘C").
+/// A's footer under the Chat shown in place of the terminal (CHATVIEW, design §9 mock A): the key that brings the
+/// terminal back ("Back to the terminal · ⌃⌘C"); messages are typed in the Chat's composer (CHATSEND).
 struct ChatInPlaceFooter: View {
     @Environment(\.keymap) private var keymap
     @Environment(\.palette) private var palette

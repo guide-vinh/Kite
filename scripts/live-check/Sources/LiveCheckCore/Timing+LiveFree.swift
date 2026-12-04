@@ -8,6 +8,9 @@ extension Timing {
     public static let liveFreeTermsWait: Duration = .seconds(10)
     /// LF.chat: how long the Chat pane may take to open or close, and the AI tool stub to start.
     public static let liveFreeChatWait: Duration = .seconds(15)
+    /// LF.chatsend: how long the stub's echo, the transcript's new prompt or a session state written into the pid
+    /// record (read by the copy's facts poll) may take to show.
+    public static let chatSendWait: Duration = .seconds(15)
 }
 
 extension Timing {

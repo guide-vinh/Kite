@@ -27,6 +27,15 @@ public extension SwiftTermSession {
     /// As a paste (TE-IN-11 rules, shared with Kite's terminal): bracketed when the program set mode 2004; otherwise
     /// a text with a line break asks first, and one over `TerminalLimits.maxPasteBytes` is refused with a notice.
     /// Adds nothing. The text is never logged.
+    /// Through the view, as a typed key (`onUserInput` fires, as for the paste).
+    func press(_ key: TerminalSessionKey) {
+        terminalView.send(data: key.bytes[...])
+    }
+
+    var isBracketedPasteOn: Bool {
+        terminalView.getTerminal().bracketedPasteMode
+    }
+
     func insert(text: String) {
         let bracketed = terminalView.getTerminal().bracketedPasteMode
         let bytes = PasteEncoder.encode(text, bracketed: bracketed)

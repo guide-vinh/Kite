@@ -17,7 +17,8 @@ struct ChatLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseTranslated() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 59) // 42 (P3) + 17 around the view (P4: pane, toggle, footer, layout, panel).
+        // 42 (P3) + 17 around the view (P4: pane, toggle, footer, layout, panel) + 13 of the composer (CHATSEND).
+        #expect(english.count == 72)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         let same = english.keys.filter { english[$0] == vietnamese[$0] }
         #expect(
@@ -41,5 +42,14 @@ struct ChatLocalizationTests {
             == "Kite can't show this item yet (widget)")
         #expect(ChatText.truncated(bundle: english, locale: Self.en) == "Showing the last 64 MB of this conversation")
         #expect(ChatText.worked(milliseconds: 72000, bundle: english, locale: Self.en) == "Worked for 1m 12s")
+        #expect(ChatComposerText.stopHelp(bundle: english, locale: Self.en)
+            == "Stop Claude: presses Esc in the terminal (⌘.)")
+        #expect(ChatComposerText.stopHelp(bundle: vietnamese, locale: Self.vi)
+            == "Dừng Claude: nhấn Esc trong terminal (⌘.)")
+        #expect(ChatComposerText.placeholder(bundle: vietnamese, locale: Self.vi) == "Nhắn cho Claude…")
+        #expect(ChatComposerText.waiting(bundle: english, locale: Self.en)
+            == "Claude is waiting for a choice in the terminal")
+        #expect(ChatComposerError.claudeNotRunning.message(bundle: vietnamese, locale: Self.vi)
+            == "Chưa gửi: Claude Code không chạy trong terminal của tab này.")
     }
 }

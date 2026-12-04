@@ -2,7 +2,8 @@ import Foundation
 
 /// The text of a stub script (bash 3.2 compatible). It prints the kind's banner, sets an idle title, then loops once a
 /// second (`read -t 1`, a builtin) until the time limit: Escape quits (as Claude's trust question does), ⌃C once warns
-/// and twice quits (as the real tools do), and a new line in its cue file acts (`echo`: every key read is printed).
+/// and twice quits (as the real tools do), and a new line in its cue file acts (`echo`: every key read is printed;
+/// `paste`: bracketed paste on, with its start, end and line breaks marked).
 /// It runs only shell builtins, plus `sleep 1` when its input is closed (so it never spins); it opens no socket, runs
 /// no other program and writes nothing. `read -s -n 1` sets the tty non-canonical, so it never reads as a password
 /// prompt (FR-TERM-88).
@@ -18,6 +19,12 @@ public enum AgentStubScript {
     public static let idleLine = "> (stub is idle)"
     /// Printed for a Return read while the `echo` cue is on.
     public static let returnMark = "[stub read Return]"
+    /// Printed while the `paste` cue is on: a bracketed paste's start and end, and a line break inside the paste.
+    public static let pasteStartMark = "[stub paste start]"
+    public static let pasteEndMark = "[stub paste end]"
+    public static let pasteLineBreakMark = "[stub paste line break]"
+    /// Printed when the `paste` cue acts (bracketed paste is on from then).
+    public static let pasteModeLine = "[stub paste mode on]"
     /// Printed when the time limit ends the stub.
     public static let limitLine = "live-check stub: time limit reached"
     /// The only external program the script may run (when stdin is closed).
@@ -40,6 +47,8 @@ public enum AgentStubScript {
             "armed=",
             "last=",
             "echoing=",
+            "pasting=",
+            "inpaste=",
             "title() { printf '\\033]0;%s\\007' \"$1\"; }",
             "finish() { printf '\\n%s\\n' '\(exitLine)'; exit 0; }",
             "on_interrupt() {",
@@ -73,15 +82,27 @@ public enum AgentStubScript {
                 + "printf '%s\\n' '\(waitLine)'; printf '\\a' ;;",
             "        \(AgentStubCue.quit.rawValue)) finish ;;",
             "        \(AgentStubCue.echo.rawValue)) echoing=1 ;;",
+            "        \(AgentStubCue.paste.rawValue)) echoing=1; pasting=1; printf '\\033[?2004h'; "
+                + "printf '%s\\n' '\(pasteModeLine)' ;;",
             "      esac",
             "    fi",
             "  fi",
             "  key=",
             "  IFS= read -r -s -n 1 -t 1 key",
             "  status=$?",
-            "  if [ \"$status\" -eq 0 ] && [ \"$key\" = $'\\e' ]; then finish; fi",
+            "  if [ \"$status\" -eq 0 ] && [ \"$key\" = $'\\e' ]; then",
+            "    if [ -z \"$pasting\" ]; then finish; fi",
+            "    rest=",
+            "    IFS= read -r -s -n 5 -t 1 rest",
+            "    case $rest in",
+            "      '[200~') inpaste=1; printf '\\n%s\\n' '\(pasteStartMark)'; continue ;;",
+            "      '[201~') inpaste=; printf '\\n%s\\n' '\(pasteEndMark)'; continue ;;",
+            "      *) finish ;;",
+            "    esac",
+            "  fi",
             "  if [ \"$status\" -eq 0 ] && [ -n \"$echoing\" ]; then",
-            "    if [ -z \"$key\" ]; then printf '\\n%s\\n' '\(returnMark)'; else printf '%s' \"$key\"; fi",
+            "    if [ -z \"$key\" ] && [ -n \"$inpaste\" ]; then printf '\\n%s\\n' '\(pasteLineBreakMark)';",
+            "    elif [ -z \"$key\" ]; then printf '\\n%s\\n' '\(returnMark)'; else printf '%s' \"$key\"; fi",
             "  fi",
             "  if [ \"$status\" -eq 1 ]; then \(allowedExternalProgram) 1; fi",
             "done",

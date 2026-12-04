@@ -17,6 +17,8 @@ final class TerminalChatViewModel {
     private(set) var chats: [UUID: ChatViewModel] = [:]
     /// The tabs whose pane (beside the terminal) is maximized over the whole terminal area.
     private(set) var maximizedTabIDs: Set<UUID> = []
+    /// The open Chats' composers by tab (CHATSEND, `+Composer`).
+    private(set) var composers: [UUID: ChatComposerViewModel] = [:]
     /// The app's Chat settings (layout, Claude Code folder).
     let settings: ChatSettingsViewModel
 
@@ -121,6 +123,9 @@ final class TerminalChatViewModel {
         chat.onOpenFile = { [weak self] link in self?.onOpenFile?(link) }
         chat.onOpenImage = { [weak self] image, name in self?.onOpenImage?(image, name) }
         chats[id] = chat
+        let composer = makeComposer(forTab: id)
+        composer.requestFocus()
+        composers[id] = composer
         startPolling()
         return chat.open(for: source(of: tab))
     }
@@ -131,6 +136,7 @@ final class TerminalChatViewModel {
             return
         }
         chat.close()
+        composers.removeValue(forKey: id)?.close()
         maximizedTabIDs.remove(id)
         stopPollingIfIdle()
     }
@@ -162,6 +168,16 @@ final class TerminalChatViewModel {
             maximizedTabIDs.remove(id)
         } else {
             close(id)
+        }
+    }
+
+    /// The composer's "waiting for a choice" notice: the tab's terminal shows (a maximized pane goes back beside it; in
+    /// place of the terminal, the Chat closes); the view then gives the terminal the keyboard.
+    func revealTerminal(_ id: UUID) {
+        if layout == .inPlaceOfTerminal {
+            close(id)
+        } else {
+            maximizedTabIDs.remove(id)
         }
     }
 

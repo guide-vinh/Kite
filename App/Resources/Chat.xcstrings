@@ -812,19 +812,19 @@
       }
     },
     "chat.pane.readOnly" : {
-      "comment" : "Chat pane header, shown while the session has no title: the pane is read-only.",
+      "comment" : "Chat pane header, shown while the session has no title: messages go to the tab's terminal (CHATSEND).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "read-only · type in the terminal"
+            "value" : "sends to this tab's terminal"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chỉ đọc · gõ trong terminal"
+            "value" : "gửi vào terminal của tab này"
           }
         }
       }
@@ -992,19 +992,19 @@
       }
     },
     "chat.footer.typeInTerminal" : {
-      "comment" : "Footer under Chat shown in place of the terminal (no shortcut).",
+      "comment" : "Footer under Chat shown in place of the terminal (no shortcut): how to get back to the terminal.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type in the terminal"
+            "value" : "Back to the terminal"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gõ trong terminal"
+            "value" : "Về terminal"
           }
         }
       }
@@ -1016,13 +1016,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type in the terminal · %@"
+            "value" : "Back to the terminal · %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gõ trong terminal · %@"
+            "value" : "Về terminal · %@"
           }
         }
       }
@@ -1059,6 +1059,240 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chọn thư mục Claude Code lưu các phiên (có “sessions” và “projects”)."
+          }
+        }
+      }
+    },
+    "chat.composer.placeholder" : {
+      "comment" : "Placeholder of the Chat composer, the text field at the bottom of the Chat view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message Claude…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhắn cho Claude…"
+          }
+        }
+      }
+    },
+    "chat.composer.label" : {
+      "comment" : "Accessibility label of the Chat composer's text field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message to Claude"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin nhắn cho Claude"
+          }
+        }
+      }
+    },
+    "chat.composer.send" : {
+      "comment" : "The Chat composer's Send button (accessibility label).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi"
+          }
+        }
+      }
+    },
+    "chat.composer.send.help" : {
+      "comment" : "Hint of the Chat composer's Send button; %@ is the key (Return).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Claude in this tab's terminal (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi cho Claude trong terminal của tab này (%@)"
+          }
+        }
+      }
+    },
+    "chat.composer.stop" : {
+      "comment" : "The Chat composer's Stop button, shown while Claude works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng"
+          }
+        }
+      }
+    },
+    "chat.composer.stop.help" : {
+      "comment" : "Hint of the Chat composer's Stop button; %@ is its keyboard shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Claude: presses Esc in the terminal (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng Claude: nhấn Esc trong terminal (%@)"
+          }
+        }
+      }
+    },
+    "chat.composer.sending" : {
+      "comment" : "Shown in the Chat composer after a message was sent, until it shows in the chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gửi…"
+          }
+        }
+      }
+    },
+    "chat.composer.waiting" : {
+      "comment" : "Notice above the Chat composer while Claude Code shows a permission prompt or menu in the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude is waiting for a choice in the terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude đang chờ bạn chọn trong terminal"
+          }
+        }
+      }
+    },
+    "chat.composer.waiting.show" : {
+      "comment" : "Button of the waiting notice: shows the terminal and gives it the keyboard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Terminal"
+          }
+        }
+      }
+    },
+    "chat.composer.error.notRunning" : {
+      "comment" : "Error under the Chat composer when the message could not be typed into the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent: Claude Code isn't running in this tab's terminal."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gửi: Claude Code không chạy trong terminal của tab này."
+          }
+        }
+      }
+    },
+    "chat.composer.error.stop" : {
+      "comment" : "Error under the Chat composer when Stop found no Claude Code to interrupt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't stop: Claude Code isn't running in this tab's terminal."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dừng được: Claude Code không chạy trong terminal của tab này."
+          }
+        }
+      }
+    },
+    "chat.composer.error.dismiss" : {
+      "comment" : "Accessibility label of the button that hides the Chat composer's error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua"
+          }
+        }
+      }
+    },
+    "chat.composer.error.notBracketed" : {
+      "comment" : "Error under the Chat composer when the program in the terminal has bracketed paste off (Claude Code turns it on at its prompt).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent: the terminal isn't taking pasted text. Try again at Claude's prompt."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gửi: terminal đang không nhận văn bản dán. Hãy thử lại khi Claude hiện dấu nhắc."
           }
         }
       }

@@ -51,7 +51,7 @@ struct ToggleChatShortcutTests {
         #expect(off == ChatText.notAgentTabMessage(bundle: bundle, locale: locale), "the hint says why it is off")
         if language == "en" {
             #expect(ShortcutAction.toggleChat.title(bundle: bundle) == "Toggle Chat")
-            #expect(ChatPaneText.typeInTerminal(keymap: keymap, bundle: bundle) == "Type in the terminal · ⌃⌘C")
+            #expect(ChatPaneText.typeInTerminal(keymap: keymap, bundle: bundle) == "Back to the terminal · ⌃⌘C")
         }
     }
 }

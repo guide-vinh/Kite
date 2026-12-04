@@ -32,5 +32,18 @@ extension CheckCatalog {
         """, manualParts: [
             "the panel's look in the PNGs (card, chips, spacing): judged by a person or a render review",
         ]),
+        CheckDefinition(id: "LF.chatsend", title: "Chat composer sends into the session", expected: """
+        The copy uses a fixture Claude Code folder (chat.claudeConfigFolderOverride) holding the claude stub's pid \
+        record and a short transcript. p1 with the stub running (its paste cue: bracketed paste on, input echoed): \
+        the Chat control opens the Chat, its composer ("Message to Claude") has the keyboard and the transcript's \
+        prompt shows. Two lines typed with ⇧↩ between them and sent with ↩ reach the stub as one bracketed paste \
+        holding both lines, then one Return. With the prompt written to the transcript the Chat shows it and \
+        "Sending…" is gone; with the record busy the Stop button shows; with it waiting for a permission prompt the \
+        "Claude is waiting for a choice in the terminal" notice and Show Terminal show. Stop (AXPress), with the \
+        record busy again, sends Esc: the stub ends. Screenshots: composer empty, with text, working, waiting, \
+        narrow window.
+        """, manualParts: [
+            "the composer's look in the PNGs, light and dark (one run per APPEARANCE): judged by a person",
+        ]),
     ]
 }

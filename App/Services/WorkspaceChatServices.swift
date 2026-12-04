@@ -10,4 +10,6 @@ struct WorkspaceChatServices: Sendable {
     /// The poll's interval and sleep; replaced in tests.
     var pollInterval: Duration = Timing.chatFactsPollInterval
     var sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    /// The composer's waits (the pause before Return, the "sending…" timeout, CHATSEND); replaced in tests.
+    var composerSleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 }

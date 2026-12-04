@@ -9,7 +9,7 @@ enum ChatPaneText {
 
     static func readOnly(bundle: Bundle = .main, locale: Locale = .current) -> String {
         String(
-            localized: "chat.pane.readOnly", defaultValue: "read-only · type in the terminal", table: "Chat",
+            localized: "chat.pane.readOnly", defaultValue: "sends to this tab's terminal", table: "Chat",
             bundle: bundle, locale: locale
         )
     }
@@ -78,16 +78,16 @@ enum ChatPaneText {
         )
     }
 
-    /// A's footer: where to type, and the key back to the terminal.
+    /// A's footer: the key back to the terminal (CHATSEND: typing is the composer's now).
     static func typeInTerminal(keymap: Keymap, bundle: Bundle = .main, locale: Locale = .current) -> String {
         guard let key = keymap.shortcut(for: .toggleChat)?.displayText(bundle: bundle, locale: locale) else {
             return String(
-                localized: "chat.footer.typeInTerminal", defaultValue: "Type in the terminal", table: "Chat",
+                localized: "chat.footer.typeInTerminal", defaultValue: "Back to the terminal", table: "Chat",
                 bundle: bundle, locale: locale
             )
         }
         return String(
-            localized: "chat.footer.typeInTerminal.key", defaultValue: "Type in the terminal · \(key)", table: "Chat",
+            localized: "chat.footer.typeInTerminal.key", defaultValue: "Back to the terminal · \(key)", table: "Chat",
             bundle: bundle, locale: locale
         )
     }

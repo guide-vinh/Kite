@@ -31,4 +31,6 @@ extension Limits {
     /// The most appended rows the Chat list inserts per turn of the main run loop (`ChatListController+Deferred`):
     /// measuring and drawing a row costs about 1–2 ms, so a turn stays inside the 16 ms append budget (design §7).
     static let chatRowsPerInsert = 6
+    /// The Chat composer grows with its text up to this many lines, then scrolls (CHATSEND).
+    static let chatComposerMaxLines = 8
 }

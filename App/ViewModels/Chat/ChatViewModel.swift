@@ -33,6 +33,8 @@ final class ChatViewModel {
     var isAtBottom = true
     var hasNewMessages = false
     private(set) var working: ChatWorkingStatus?
+    /// The session's status from the latest facts (the composer's Stop and "waiting for a choice", CHATSEND).
+    private(set) var sessionStatus: AgentSessionStatus?
     /// Grows with each change for the list (`journal`).
     var listSequence = 0
     /// Grows each time the user asks to jump to the newest row (the pill).
@@ -79,6 +81,7 @@ final class ChatViewModel {
     @discardableResult
     func refresh(facts: AgentSessionFacts?) -> Task<Void, Never>? {
         working = ChatWorkingStatus(facts)
+        sessionStatus = facts?.status
         guard state != .closed, source != nil else {
             return nil
         }
@@ -95,6 +98,7 @@ final class ChatViewModel {
         title = nil
         history = nil
         working = nil
+        sessionStatus = nil
         workingFolder = nil
         state = .closed
     }

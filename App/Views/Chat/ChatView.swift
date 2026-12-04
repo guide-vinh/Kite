@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The Chat view of a tab (CHATVIEW, design §5): its notices, the list with the "New messages" pill over its bottom,
-/// and the live footer; or the empty or error state instead of the list. Read-only: typing stays in the terminal.
-/// The pane around it (header, toggle, maximize) belongs to whoever shows it.
+/// and the live footer; or the empty or error state instead of the list; then the composer (CHATSEND), which types
+/// into the tab's terminal session. The pane around it (header, toggle, maximize) belongs to whoever shows it.
 struct ChatView: View {
     let chat: ChatViewModel
     /// The editor's code font (the terminal font family at the editor's size), for code, paths and diffs.
@@ -11,6 +11,10 @@ struct ChatView: View {
     var chooseFolder: (() -> Void)?
     /// "Show in Terminal" of the empty states; nil hides the button.
     var showTerminal: (() -> Void)?
+    /// The tab's composer; nil shows none (renders of the list alone).
+    var composer: ChatComposerViewModel?
+    /// The composer's waiting notice: shows the terminal and gives it the keyboard.
+    var revealTerminal: () -> Void = {}
 
     @Environment(\.palette) private var palette
     @Environment(\.uiScale) private var scale
@@ -31,6 +35,9 @@ struct ChatView: View {
                     chooseFolder: chooseFolder,
                     showTerminal: showTerminal
                 )
+            }
+            if let composer, showsComposer {
+                ChatComposerView(composer: composer, chat: chat, showTerminal: revealTerminal)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -71,6 +78,11 @@ struct ChatView: View {
                 }
             }
         }
+    }
+
+    /// Not for a tab without Claude Code (nothing to type into) or a closed Chat.
+    private var showsComposer: Bool {
+        chat.composerActivity != .noSession
     }
 
     private var bundle: Bundle {

@@ -6,4 +6,14 @@ import SwiftUI
 /// terminal focused and never reaches the running program (Claude Code gets ⌃C alone, never with ⌘).
 extension ShortcutRegistry {
     static let toggleChat = Shortcut(key: "c", modifiers: [.control, .command])
+
+    // The Chat composer's own keys (CHATSEND), fixed in every preset and acting only while the composer has the
+    // keyboard (`ChatComposerKeyAction`), like the sessions board card's ⌘↩: no keymap action, so they shadow nothing
+    // elsewhere (⌘↩ commits only in the Changes list). ↩ sends and ⇧↩ (or ⌥↩) adds a line; ⌘↩ sends too. ⌘. is the
+    // macOS "stop" key and the Stop button's: it presses Esc in the session. Esc alone does nothing in the composer.
+    static let chatSend = Shortcut(key: KeyEquivalent.return.character, modifiers: [])
+    static let chatSendAlternate = Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])
+    static let chatNewline = Shortcut(key: KeyEquivalent.return.character, modifiers: [.shift])
+    static let chatNewlineAlternate = Shortcut(key: KeyEquivalent.return.character, modifiers: [.option])
+    static let chatStop = Shortcut(key: ".", modifiers: [.command])
 }
