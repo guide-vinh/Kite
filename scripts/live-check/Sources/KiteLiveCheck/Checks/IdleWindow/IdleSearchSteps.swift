@@ -3,7 +3,7 @@ import Foundation
 import LiveCheckCore
 
 /// IW.edit's last steps (IDLEWIN): ⇧⇧ opens Search Everywhere (two real shift taps), Esc closes it; Go to File's key
-/// opens Open Quickly, README.md typed and Return open it.
+/// (File > Open Quickly…) opens Search Everywhere on its Files tab, README.md typed and Return open it.
 @MainActor
 struct IdleSearchSteps {
     let kit: IdleWindowSupport
@@ -11,8 +11,9 @@ struct IdleSearchSteps {
     let project: String
 
     static let searchEverywhere = "Search Everywhere" // Search searchEverywhere.accessibility.field
-    static let openQuickly = "Open Quickly" // Search quickOpen.accessibility.field
-    static let goToFile = "Go to File" // Settings settings.keymap.action.quickOpen
+    /// File > Open Quickly… (Search search.menu.openQuickly): the keymap's Go to File action (⇧⌘O in JetBrains, ⌘P in
+    /// Kite classic), which opens Search Everywhere on its Files tab (`SearchCommands`).
+    static let openQuicklyItem = "Open Quickly…"
     static let target = "README.md"
 
     func run(_ verdict: inout EditorVerdict) async throws {
@@ -32,10 +33,10 @@ struct IdleSearchSteps {
     }
 
     private func goToFile(_ verdict: inout EditorVerdict) async throws {
-        let stroke = kit.key(of: Self.goToFile, fallback: KeyStroke(.o, [.command, .shift]))
-        try await driver.gate.sendReal(stroke, what: "Go to File (\(stroke))")
-        let shown = try await kit.waitForElement(named: Self.openQuickly)
-        verdict.expect(shown, "Go to File's key opens Open Quickly (focused: \(kit.focusedDescription()))")
+        let stroke = kit.key(of: Self.openQuicklyItem, fallback: KeyStroke(.o, [.command, .shift]))
+        try await driver.gate.sendReal(stroke, what: "Open Quickly (\(stroke))")
+        let shown = try await kit.waitForElement(named: Self.searchEverywhere)
+        verdict.expect(shown, "Open Quickly's key (Go to File) opens Search Everywhere on Files (focused: \(kit.focusedDescription()))")
         guard shown else { return }
         try await driver.gate.type(Self.target)
         try await Waiter.pause(.seconds(1))

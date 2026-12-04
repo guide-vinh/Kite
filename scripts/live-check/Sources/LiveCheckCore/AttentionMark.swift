@@ -18,6 +18,13 @@ public enum AttentionMark: Sendable, Equatable {
         return present.contains { $0.contains(TerminalLabels.pillBell) } ? .bell : nil
     }
 
+    /// The mark a bell leaves on the pill of the tab in view (seen: selected, window on screen, Kite active). The app
+    /// flashes that tab and marks nothing; with the system's Reduce Motion on it shows the "Bell rang" mark instead of
+    /// the flash (`TerminalBellState.ring`). A tab in view never needs the user.
+    public static func inViewBell(reduceMotion: Bool) -> AttentionMark? {
+        reduceMotion ? .bell : nil
+    }
+
     /// The mark among a tile value's parts (`ProjectRailAccessibility.value`), `nil` when it shows none.
     public static func tile(parts: [String]) -> AttentionMark? {
         if parts.contains(V1Labels.needsYou) {

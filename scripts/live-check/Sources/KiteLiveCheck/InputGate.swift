@@ -248,13 +248,16 @@ final class InputGate {
         event.post(tap: .cghidEventTap)
     }
 
-    /// One event of the drag as a hand makes it: from the HID system state source, click state 1 (a real press;
-    /// AppKit reads 0 as no click) and, for a drag event, the move since the last one as its delta (AppKit's drag
-    /// threshold and SwiftUI's drag read the deltas). Posted at the HID tap, so the cursor follows.
-    func postDragPointer(_ type: CGEventType, at point: CGPoint, from previous: CGPoint) throws {
+    /// One event of the drag (or of a real-pointer click with `button`) as a hand makes it: from the HID system state
+    /// source, click state 1 (a real press; AppKit reads 0 as no click) and, for a drag event, the move since the last
+    /// one as its delta (AppKit's drag threshold and SwiftUI's drag read the deltas). Posted at the HID tap, so the
+    /// cursor follows.
+    func postDragPointer(
+        _ type: CGEventType, at point: CGPoint, from previous: CGPoint, button: CGMouseButton = .left
+    ) throws {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let event = CGEvent(
-            mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: .left
+            mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button
         ) else { throw InputGateError.eventCreationFailed("pointer drag") }
         event.setIntegerValueField(.mouseEventClickState, value: 1)
         if type == .leftMouseDragged {

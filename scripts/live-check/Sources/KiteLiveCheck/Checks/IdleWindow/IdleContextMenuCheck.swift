@@ -2,8 +2,8 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// IW.ctx (IDLEWIN, classic mode): the file tree's context menu (AXShowMenu on the row, refused "needs idle" in
-/// background mode as it pops over the person's screen). iw-tree holds a.txt: the menu lists New File…, Rename…, Move
+/// IW.ctx (IDLEWIN, classic mode): the file tree's context menu (a real right click on the row, refused "needs idle"
+/// in background mode as it pops over the person's screen). iw-tree holds a.txt: the menu lists New File…, Rename…, Move
 /// to Trash and Copy Path (listed only: the harness never reads the pasteboard); New File…, Rename… and Move to Trash
 /// (answered Cancel) do what they say on disk.
 struct IdleContextMenuCheck: Check {
@@ -37,6 +37,15 @@ struct IdleContextMenuCheck: Check {
             }
     }
 
+    /// A real right click (right mouse down and up with the real pointer) in the middle of `row`, as a person opens
+    /// its context menu. The tree's rows take their menu from the list (`contextMenu(forSelectionType:)`), which
+    /// AXShowMenu on a row does not reach (AXError -25206).
+    @MainActor
+    private func rightClick(_ row: AXElement, named name: String, _ driver: EditorDriver) async throws {
+        guard let frame = EditorAX.frame(row) else { throw EditorCheckError.notFound("frame of row \(name)") }
+        try await driver.gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.midY), button: .right)
+    }
+
     /// Opens `row`'s context menu and presses `title`; returns the menu's titles.
     @MainActor
     @discardableResult
@@ -44,7 +53,7 @@ struct IdleContextMenuCheck: Check {
         -> [String]
     {
         let element = try await driver.waitForRow(named: row, in: Self.project)
-        try driver.gate.showContextMenu(element)
+        try await rightClick(element, named: row, driver)
         guard let menu = try await kit.openContextMenu() else { throw EditorCheckError.notFound("context menu of \(row)") }
         let titles = menu.children.compactMap(\.title)
         kit.context.log("context menu of \(row): \(titles.joined(separator: " | "))")
@@ -60,7 +69,7 @@ struct IdleContextMenuCheck: Check {
     @MainActor
     private func menu(_ kit: IdleWindowSupport, _ driver: EditorDriver, _ verdict: inout EditorVerdict) async throws {
         let element = try await driver.waitForRow(named: Self.first, in: Self.project)
-        try driver.gate.showContextMenu(element)
+        try await rightClick(element, named: Self.first, driver)
         let titles = try await kit.openContextMenu()?.children.compactMap(\.title) ?? []
         try await driver.gate.send(KeyStroke(.escape))
         verdict.expect(Set(Self.items).isSubset(of: titles), "the row's context menu lists \(Self.items.joined(separator: ", ")) (saw \(titles.joined(separator: " | ")))")

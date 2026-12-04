@@ -22,6 +22,13 @@ struct HarnessTwoExpectationTests {
         #expect(!TerminalText.pillNeedsYou(texts))
     }
 
+    @Test func aBellInViewMarksOnlyWithReduceMotion() {
+        // Hosted runner, Reduce Motion on: the tab in view read "Running, zsh, Bell rang" (seen, so not "Needs you").
+        #expect(AttentionMark.inViewBell(reduceMotion: false) == nil)
+        #expect(AttentionMark.inViewBell(reduceMotion: true) == .bell)
+        #expect(AttentionMark.pill(["Running, zsh, Bell rang", "Close Tab"]) == .bell)
+    }
+
     @Test func aPillWithoutAMarkHasNone() {
         // AXSLOT I after the tab was selected: "Running, zsh, Close Tab".
         let texts: [String?] = ["Running, zsh", "Close Tab"]
