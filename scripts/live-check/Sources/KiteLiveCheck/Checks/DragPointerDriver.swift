@@ -4,16 +4,15 @@ import Foundation
 import LiveCheckCore
 
 /// Driving the copy for the real-pointer pass (`DT.pointer`), built on `TermTabDriver`: the readouts (window frame,
-/// file tab order, editor terminal tabs, pill order by name, sidebar frame) recorded before and after every drag, and
-/// the drag itself (refused unless the person has been idle `Timing.dtPointerMinimumIdle`, then a settle).
+/// file tab order, editor terminal tabs, pill count and which pill is selected, sidebar frame) recorded before and
+/// after every drag, and the drag itself (refused unless the person has been idle `Timing.dtPointerMinimumIdle`, then
+/// a settle). The two terminals are told apart by selection, never by a name (no rename, no menu in the setup).
 @MainActor
 struct DragPointerDriver {
     let tabs: TermTabDriver
 
     /// The three open files (the editor-sample fixture's top-level files), in the order they are opened.
     static let files = [FixtureContents.sampleSwiftFile, FixtureContents.readmeFile, FixtureContents.stripesFile]
-    /// The two terminals' custom names, so the pill order is readable.
-    static let pillNames = ["dt-one", "dt-two"]
 
     var context: CheckContext {
         tabs.context
@@ -42,12 +41,9 @@ struct DragPointerDriver {
         return widest.map { (name: $0.key, frame: $0.value) }.sorted { $0.frame.minX < $1.frame.minX }
     }
 
-    /// The pills in strip order, by the custom name each shows ("?" for a pill showing neither).
-    func pillOrder() -> [String] {
-        tabs.panelPills().map { pill in
-            let texts = [pill.label, pill.help].compactMap(\.self) + TerminalAX.texts(under: pill)
-            return Self.pillNames.first { name in texts.contains { $0.contains(name) } } ?? "?"
-        }
+    /// The index of the selected pill, if any.
+    func selectedPill() -> Int? {
+        tabs.panelPills().firstIndex(where: tabs.l2.t43.isSelected)
     }
 
     /// The sidebar pane (the column split's leading pane) and its frame.
@@ -69,7 +65,7 @@ struct DragPointerDriver {
     func readout() -> String {
         let files = fileChips().map(\.name).joined(separator: ", ")
         return "window \(DragPointerFrames.describe(windowFrame())); files [\(files)]; "
-            + "\(tabs.placement()); pills [\(pillOrder().joined(separator: ", "))]; "
+            + "\(tabs.placement()); selected pill \(selectedPill().map { String($0 + 1) } ?? "none"); "
             + "sidebar \(DragPointerFrames.describe(sidebarFrame()))"
     }
 
@@ -91,15 +87,18 @@ struct DragPointerDriver {
         return nil
     }
 
-    /// The editor-sample project with two named terminals and the three files open, files active last.
-    func setUp() async throws {
+    /// The editor-sample project with two terminals and the three files open; returns what is missing, or `nil`.
+    func setUp() async throws -> String? {
         try await tabs.terminal.openKite([FixtureContents.editorSample])
-        try await tabs.terminal.newTab()
-        for (index, name) in Self.pillNames.enumerated() {
-            try await tabs.l2.t43.rename(index, to: name)
+        if tabs.panelPills().count < 2 {
+            try await tabs.terminal.newTab()
         }
         for file in Self.files {
             try await tabs.terminal.openFromTree(file)
         }
+        guard tabs.panelPills().count == 2, fileChips().map(\.name) == Self.files else {
+            return "two pills and the files \(Self.files) open in order"
+        }
+        return nil
     }
 }

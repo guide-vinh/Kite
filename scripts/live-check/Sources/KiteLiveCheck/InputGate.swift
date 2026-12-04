@@ -248,6 +248,22 @@ final class InputGate {
         event.post(tap: .cghidEventTap)
     }
 
+    /// One event of the drag as a hand makes it: from the HID system state source, click state 1 (a real press;
+    /// AppKit reads 0 as no click) and, for a drag event, the move since the last one as its delta (AppKit's drag
+    /// threshold and SwiftUI's drag read the deltas). Posted at the HID tap, so the cursor follows.
+    func postDragPointer(_ type: CGEventType, at point: CGPoint, from previous: CGPoint) throws {
+        let source = CGEventSource(stateID: .hidSystemState)
+        guard let event = CGEvent(
+            mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: .left
+        ) else { throw InputGateError.eventCreationFailed("pointer drag") }
+        event.setIntegerValueField(.mouseEventClickState, value: 1)
+        if type == .leftMouseDragged {
+            event.setIntegerValueField(.mouseEventDeltaX, value: Int64((point.x - previous.x).rounded()))
+            event.setIntegerValueField(.mouseEventDeltaY, value: Int64((point.y - previous.y).rounded()))
+        }
+        event.post(tap: .cghidEventTap)
+    }
+
     func warpCursor(_ point: CGPoint) {
         CGWarpMouseCursorPosition(point)
     }
