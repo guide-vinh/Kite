@@ -46,4 +46,18 @@ extension EditorTextView {
         currentLineRect = currentLineBand() ?? .zero
         setNeedsDisplay(currentLineRect)
     }
+
+    /// Before each draw pass: redraws the stored and the real band when they differ. With non-contiguous layout the
+    /// band asked for when the selection moved can sit on an estimated line position that layout later corrects (or
+    /// a wrap, an edit or a width change moves the line); the band is drawn where layout really puts it, so the
+    /// stored rect must follow, or the next selection change clears the wrong rect and the drawn band stays behind.
+    func reconcileCurrentLine() {
+        let band = currentLineBand() ?? .zero
+        guard band != currentLineRect else {
+            return
+        }
+        setNeedsDisplay(currentLineRect)
+        currentLineRect = band
+        setNeedsDisplay(currentLineRect)
+    }
 }
