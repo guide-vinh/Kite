@@ -1,7 +1,7 @@
 #!/bin/bash
 # AUDIT3: one classic-mode run of A3.script (step file $1) on the KiteAgentCheck copy, holding build/heavy.lock as
 # owner "audit3" for this run only. Touch guard (pattern of idle-window.sh): starts only after 5 s without HID input
-# on an unlocked screen; stops the harness (SIGINT to its own process group) the moment HID idle drops below 2 s, the
+# of the person (hardware key, modifier, click, move, scroll: hid-age.swift) on an unlocked screen; stops the harness (SIGINT to its own process group) the moment HID idle drops below 2 s, the
 # screen locks, another app stays frontmost 4 s after the copy was, or the run passes 15 min.
 # Usage: run.sh <steps file> [light|dark]   (SKIP_BUILD=1 reuses the Debug build of main)
 set -uo pipefail
@@ -13,7 +13,8 @@ WT=$(git -C "$HERE" rev-parse --show-toplevel)
 MAIN=$(dirname "$(git -C "$WT" rev-parse --path-format=absolute --git-common-dir)")
 LOCK="$MAIN/build/heavy.lock"
 LIMIT_S=900
-hid_idle_ms() { ioreg -c IOHIDSystem -d 4 | awk '/"HIDIdleTime"/ { printf "%d\n", $NF / 1000000; exit }'; }
+HID_AGE="${TMPDIR:-/tmp}/audit3-hid-age"
+hid_idle_ms() { "$HID_AGE"; }
 front_bundle() { lsappinfo info -only bundleid "$(lsappinfo front)" | sed -n 's/.*bundleID="\([^"]*\)".*/\1/p'; }
 screen_locked() { ioreg -n Root -d1 | grep -q '"CGSSessionScreenIsLocked"=Yes'; }
 say() { echo "audit3: $*"; }
@@ -29,6 +30,7 @@ cleanup() { rm -f "$LOCK/owner"; rmdir "$LOCK" 2> /dev/null || true; }
 trap cleanup EXIT
 
 cd "$MAIN" || exit 3
+swiftc -O "$WT/scripts/live-check/audit3/hid-age.swift" -o "$HID_AGE" || { say "hid-age build failed"; exit 5; }
 say "main $(git rev-parse --short HEAD); steps $STEPS; $APPEARANCE"
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
     { make generate > /dev/null && make build > /dev/null; } || { say "app build failed"; exit 5; }

@@ -41,9 +41,13 @@ struct Audit3Steps {
         case "showmenu": try await showMenu(rest)
         case "pick": try pick(rest)
         case "setvalue": try setValue(rest)
+        case "axaction": try axAction(rest)
         case "focus": context.log("focus: \(describeFocus())")
         case "tabwalk": try await tabWalk(Int(rest) ?? 8)
         case "windows": logWindows()
+        case "extras":
+            let items = context.app.element("AXExtrasMenuBar")?.children ?? []
+            context.log("menu bar extras: " + (items.isEmpty ? "(none)" : items.map { AXTreeDump.describe($0) }.joined(separator: " | ")))
         case "texts": readout(rest, values: true)
         case "outline": context.log(WindowOutline(context: context).record(focusedWindow, reason: rest))
         case "dump": dump(rest)
@@ -75,6 +79,11 @@ struct Audit3Steps {
             let focus = describeFocus()
             verdict.expect(focus.contains(rest), "focus on \"\(rest)\" (is: \(focus))")
         case "note": verdict.note(rest)
+        case "require-text":
+            // A safety stop: the rest of the walk must not run unless this text shows (e.g. a custom agent is set).
+            guard allTexts().contains(where: { $0.contains(rest) }) else {
+                throw InputGateError.runAborted("require-text: \"\(rest)\" does not show; walk stopped")
+            }
         default: throw EditorCheckError.notFound("step verb \(verb)")
         }
     }

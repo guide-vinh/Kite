@@ -1,0 +1,59 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh cd a3 && printf 'all:\n\techo hi\ntest:\n\techo test\nfail:\n\t@echo "src/appModel.swift:2:5: error: boom"; exit 3\n' > Makefile && printf '\x89PNG\r\n\x1a\n' > broken.png && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git rm -q --cached package.json; ls pic.png broken.png
+sh mkdir -p a3-empty && echo hi > a3-empty/readme.txt && echo ok
+project a3
+wait 2500
+# --- Run panel ---
+key cmd+4
+wait 2000
+texts run panel
+shot run panel
+press fail
+key return
+wait 3000
+texts run after fail
+shot run fail
+# --- diff tabs ---
+key cmd+0
+wait 1000
+texts changes panel
+press AppDelegate.swift
+wait 1500
+texts diff unified
+shot diff unified
+press Split
+wait 1000
+shot diff split
+key cmd+f
+type let
+wait 600
+shot diff find
+key esc
+key opt+down
+key opt+up
+press lines.txt
+wait 1000
+shot diff lines split
+press Unified
+wait 600
+# --- image viewer ---
+key cmd+shift+o
+type pic.png
+wait 800
+key return
+wait 1500
+texts image tab
+shot image tab
+press Zoom In
+press Zoom In
+wait 400
+texts image after zoom
+press Actual Size
+press Zoom to Fit
+key cmd+shift+o
+type broken.png
+wait 800
+key return
+wait 1500
+texts broken image
+shot broken image

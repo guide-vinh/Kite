@@ -8,7 +8,7 @@ public enum Audit3KeySpec {
         "left": .leftArrow, "right": .rightArrow, "backtick": .grave, "`": .grave, "space": .space,
         "pgup": .pageUp, "pgdn": .pageDown, ",": .comma, ".": .period, "/": .slash, "=": .equal, "-": .minus,
         "0": .zero, "1": .one, "2": .two, "3": .three, "4": .four, "5": .five, "6": .six, "7": .seven,
-        "8": .eight, "9": .nine, "backspace": .delete, "del": .forwardDelete,
+        "8": .eight, "9": .nine, "backspace": .delete, "del": .forwardDelete, "]": .rightBracket, "[": .leftBracket,
     ]
     static let modifierNames: [String: KeyModifiers] = [
         "cmd": .command, "command": .command, "shift": .shift, "opt": .option, "option": .option, "alt": .option,

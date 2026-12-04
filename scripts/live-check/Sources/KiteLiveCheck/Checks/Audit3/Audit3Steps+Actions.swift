@@ -31,7 +31,12 @@ extension Audit3Steps {
     /// AXShowMenu on the element, then the open menu's items go to the log.
     func showMenu(_ name: String) async throws {
         let element = try require(name, prefix: false)
-        try gate.showMenu(element)
+        do {
+            try gate.showMenu(element)
+        } catch InputGateError.accessibilityFailed(_, let code) where code == -25205 || code == -25204 {
+            // A context menu tracks in a modal loop, so AXShowMenu often answers "cannot complete" while it is open.
+            context.log("AXShowMenu answered \(code); looking for the open menu anyway")
+        }
         try await Waiter.pause(.milliseconds(500))
         let items = openMenu().map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
         context.log("context menu of \(name): " + items.joined(separator: " | "))
@@ -49,6 +54,17 @@ extension Audit3Steps {
             throw EditorCheckError.notFound("menu item \(title)")
         }
         try gate.press(item)
+    }
+
+    /// `axaction <name> = <action>`: a named Accessibility action of the element, e.g. `Name:Close Project`.
+    func axAction(_ rest: String) throws {
+        let parts = rest.components(separatedBy: " = ")
+        guard parts.count == 2 else { throw EditorCheckError.notFound("axaction needs `name = action`") }
+        let element = try require(parts[0], prefix: false)
+        guard let action = element.actionNames.first(where: { $0 == parts[1] || $0.contains(parts[1]) }) else {
+            throw EditorCheckError.notFound("action \(parts[1]) of \(parts[0]) (has \(element.actionNames))")
+        }
+        try gate.perform(action, on: element)
     }
 
     func setValue(_ rest: String) throws {
