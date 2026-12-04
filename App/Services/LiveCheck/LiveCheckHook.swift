@@ -91,7 +91,9 @@ final class LiveCheckHook: NSObject {
                 || window.performKeyEquivalent(with: event)
             return LiveCheckHookReply(isDone: isTaken, detail: isTaken ? "key equivalent" : "no item took the key")
         }
-        guard let action = keyActions.action(key: command.charactersIgnoringModifiers, flags: flags) else {
+        guard let action = keyActions.action(
+            key: command.charactersIgnoringModifiers, keyCode: command.keyCode, flags: flags
+        ) else {
             return LiveCheckHookReply(isDone: false, detail: "the keymap binds no action to the key")
         }
         return keyActions.perform(action, in: window)

@@ -32,5 +32,10 @@ extension CheckCatalog {
         """, manualParts: [
             "the panel's look in the PNGs (card, chips, spacing): judged by a person or a render review",
         ]),
+        CheckDefinition(id: "LF.cycle", title: "⌘` / ⇧⌘` step through the projects in rail order", expected: """
+        p1, p2 and p3 open in one project window. ⌘` (command channel, key code 50) three times shows the next project \
+        in rail order each time, wrapping from p3 to p1; ⇧⌘` three times shows the previous one, wrapping from p1 to \
+        p3. The shown project is read by AX: the window title names it and its tile says "current project".
+        """),
     ]
 }

@@ -89,6 +89,8 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
+            (.nextProject, Shortcut(key: "`", modifiers: [.command])), // CMDBACKTICK.
+            (.previousProject, Shortcut(key: "`", modifiers: [.shift, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
             (.toggleCoordinatorDashboard, Shortcut(key: "d", modifiers: [.control, .option, .command])), // HUBV2.
             (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
@@ -190,6 +192,8 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
+            (.nextProject, Shortcut(key: "`", modifiers: [.command])), // CMDBACKTICK.
+            (.previousProject, Shortcut(key: "`", modifiers: [.shift, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
             (.toggleCoordinatorDashboard, Shortcut(key: "d", modifiers: [.control, .option, .command])), // HUBV2.
             (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.

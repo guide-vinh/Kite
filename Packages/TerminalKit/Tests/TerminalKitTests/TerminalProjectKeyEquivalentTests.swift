@@ -75,4 +75,33 @@ struct TerminalProjectKeyEquivalentTests {
         }
         #expect(harness.bytes == sentBefore)
     }
+
+    /// Window > Next / Previous Project (⌘` / ⇧⌘`, CMDBACKTICK): declined as a key equivalent, and as a key-down the
+    /// view drops every ⌘ key, so no backtick reaches the shell, whatever character the layout puts on the key.
+    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
+    func terminalViewDeclinesAndDropsCommandBacktick(mode: TerminalKeyboardMode) throws {
+        let harness = try TerminalInputHarness(mode: mode)
+        let sentBefore = harness.bytes
+        let graveKeyCode: UInt16 = 50 // kVK_ANSI_Grave.
+        for (characters, modifiers) in [
+            ("`", NSEvent.ModifierFlags.command), ("~", [.shift, .command]), ("\u{20AB}", .command),
+        ] {
+            let event = try #require(NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: harness.window.windowNumber,
+                context: nil,
+                characters: characters,
+                charactersIgnoringModifiers: characters,
+                isARepeat: false,
+                keyCode: graveKeyCode
+            ))
+            #expect(harness.view.performKeyEquivalent(with: event) == false, "\(characters)")
+            #expect(harness.window.contentView?.performKeyEquivalent(with: event) == false, "\(characters)")
+            harness.view.keyDown(with: event)
+        }
+        #expect(harness.bytes == sentBefore)
+    }
 }

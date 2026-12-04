@@ -60,7 +60,8 @@ enum ShortcutRegistry {
     static let settings = Shortcut(key: ",", modifiers: [.command])
 
     /// Keys the system or the standard menus own; no preset may bind them (`Keymap.conflicts()`): Quit, Hide, Hide
-    /// Others, Minimize, Copy, Paste, Cut, Undo, Redo, Select All, New, Settings, and window / app switching.
+    /// Others, Minimize, Copy, Paste, Cut, Undo, Redo, Select All, New, Settings, and app switching (⌘⇥). ⌘` / ⇧⌘` are
+    /// Kite's Next / Previous Project (CMDBACKTICK), no longer the system's window cycling.
     static let reservedSystemShortcuts: Set<Shortcut> = [
         Shortcut(key: "q", modifiers: [.command]),
         Shortcut(key: "h", modifiers: [.command]),
@@ -74,8 +75,6 @@ enum ShortcutRegistry {
         selectAll,
         Shortcut(key: "n", modifiers: [.command]),
         settings,
-        Shortcut(key: "`", modifiers: [.command]),
-        Shortcut(key: "`", modifiers: [.shift, .command]),
         Shortcut(key: KeyEquivalent.tab.character, modifiers: [.command]),
         Shortcut(key: KeyEquivalent.tab.character, modifiers: [.shift, .command]),
     ]
@@ -190,6 +189,13 @@ enum ShortcutRegistry {
     /// menu
     /// before the terminal, which declines it (`TerminalProjectKeyEquivalentTests`).
     static let switchProject = Shortcut(key: "p", modifiers: [.control, .command])
+    /// ⌘` / ⇧⌘`, Window > Next / Previous Project (CMDBACKTICK, PO 2026-12-04), the same in every preset: the key
+    /// JetBrains IDEs and VS Code use to move between project windows. Projects share a window through the rail by
+    /// default, so the system's window cycling could not reach them; these items take the key and go in rail order,
+    /// wrapping around. Menu items, so they reach the menu before the terminal, which declines every key equivalent
+    /// (`TerminalProjectKeyEquivalentTests`); no other binding of either preset uses them (⌃` and ⌃⇧` differ).
+    static let nextProject = Shortcut(key: "`", modifiers: [.command])
+    static let previousProject = Shortcut(key: "`", modifiers: [.shift, .command])
     /// ⌃⌥⌘A, Window > Coordinator (step 52), the same in every preset: A for agent. No other binding of either preset
     /// uses it, it is not reserved, and macOS has no default shortcut on it. A menu item: the terminal declines every
     /// key equivalent, so it reaches the menu also from a terminal (`CoordinatorShortcutTests`).
@@ -218,7 +224,7 @@ enum ShortcutRegistry {
     static let sessionsBoardReview = Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])
     /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
     /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
-    /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.
+    /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` / ⇧⌘` are Next / Previous Project.
     static func goToProject(_ slot: Int) -> Shortcut {
         Shortcut(key: Character(String(slot)), modifiers: [.option, .command])
     }

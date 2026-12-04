@@ -7,9 +7,9 @@ extension AppEnvironment {
     /// (`LiveCheckHookPolicy`); Debug builds only.
     static func liveCheckHook(
         bundle: Bundle, keymap: KeymapSettingsViewModel, registry: WorkspaceRegistry, dashboard: HubDashboardViewModel,
-        logger: Logger
+        rail: ProjectRailViewModel, logger: Logger
     ) -> LiveCheckHook? {
-        let keyActions = LiveCheckKeyActions(
+        var keyActions = LiveCheckKeyActions(
             keymap: { keymap.keymap }, workspaces: { registry.openWorkspaces },
             toggleDashboard: { [weak dashboard] project in
                 guard let dashboard, dashboard.isHub(project) else {
@@ -19,6 +19,9 @@ extension AppEnvironment {
                 return true
             }
         )
+        keyActions.cycleProject = { [weak rail] direction, project in
+            rail?.goToAdjacentProject(direction, from: project) ?? false
+        }
         return LiveCheckHook.installIfRequested(
             bundle: bundle, arguments: ProcessInfo.processInfo.arguments, keyActions: keyActions, logger: logger
         )

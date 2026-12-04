@@ -4,8 +4,8 @@ import Testing
 
 /// ⌥⌘1…⌥⌘9 "Go to Project N": the same keys in both keymap presets (context global), unique among every binding of
 /// the preset, and one Window menu item each in the hosted app's real main menu (so AppKit offers them to the menu
-/// before the terminal, which declines them: `TerminalProjectKeyEquivalentTests` in TerminalKit). ⌘` is not a Kite
-/// shortcut (the system's window cycling).
+/// before the terminal, which declines them: `TerminalProjectKeyEquivalentTests` in TerminalKit). ⌘` / ⇧⌘` are Next /
+/// Previous Project (`ProjectCycleTests`).
 @MainActor
 struct ProjectRailShortcutTests {
     @Test(arguments: KeymapPreset.allCases)
@@ -33,9 +33,10 @@ struct ProjectRailShortcutTests {
     }
 
     @Test(arguments: KeymapPreset.allCases)
-    func commandBacktickStaysTheSystems(preset: KeymapPreset) {
+    func commandBacktickIsNextProject(preset: KeymapPreset) {
         let backtick = Shortcut(key: "`", modifiers: [.command])
-        #expect(!ShortcutRegistry.keymap(for: preset).bindings.contains { $0.shortcut == backtick })
+        let bound = ShortcutRegistry.keymap(for: preset).bindings.filter { $0.shortcut == backtick }
+        #expect(bound.map(\.action) == [.nextProject])
     }
 
     @Test func popoverKeyCapsComeFromTheKeymap() throws {

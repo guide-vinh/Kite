@@ -14,9 +14,17 @@ struct LiveCheckKeyActions {
     /// Window → Coordinator Dashboard for the project: shows or hides the panel when the project is the hub (the menu
     /// item's call); `false` when it is not (the item is disabled there).
     var toggleDashboard: @MainActor (URL) -> Bool = { _ in false }
+    /// Window → Next / Previous Project from the project: the rail's step (`ProjectRailViewModel.goToAdjacentProject`);
+    /// `false` with fewer than two projects (the item is disabled there).
+    var cycleProject: @MainActor (ProjectCycleDirection, URL) -> Bool = { _, _ in false }
 
-    /// The keymap action bound to `key` with `flags` (`key` as AppKit reports it without modifiers).
-    func action(key: String, flags: NSEvent.ModifierFlags) -> ShortcutAction? {
+    /// The keymap action bound to `key` with `flags` (`key` as AppKit reports it without modifiers). The grave key
+    /// (`keyCode`) with ⌘ / ⇧⌘ is matched by key code, as `ProjectCycleKeyMonitor` does, whatever its character.
+    func action(key: String, keyCode: UInt16 = 0, flags: NSEvent.ModifierFlags) -> ShortcutAction? {
+        if let direction = ProjectCycleDirection(keyCode: keyCode, modifiers: flags) {
+            let action: ShortcutAction = direction == .next ? .nextProject : .previousProject
+            return keymap().shortcut(for: action) == nil ? nil : action
+        }
         guard let character = key.lowercased().first else {
             return nil
         }
@@ -39,6 +47,10 @@ struct LiveCheckKeyActions {
             workspace.toggleTerminalPlacement(id)
         case .newTerminalTab:
             workspace.terminal.newTab()
+        case .nextProject, .previousProject:
+            guard cycleProject(action == .nextProject ? .next : .previous, workspace.project.url) else {
+                return LiveCheckHookReply(isDone: false, detail: "\(action): fewer than two projects")
+            }
         case .toggleCoordinatorDashboard:
             guard toggleDashboard(workspace.project.url) else {
                 return LiveCheckHookReply(isDone: false, detail: "toggleCoordinatorDashboard: not the hub's window")

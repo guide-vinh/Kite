@@ -108,6 +108,9 @@ extension ShortcutRegistry {
         case .nextSessionNeedingYou: nextSessionNeedingYou
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
         case .switchProject: switchProject
+        // ⌘` / ⇧⌘`, Window > Next / Previous Project (`ProjectRailCommands`, CMDBACKTICK), the same in both presets.
+        case .nextProject: nextProject
+        case .previousProject: previousProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.
         case .goToProject1: goToProject(1)
         case .goToProject2: goToProject(2)
