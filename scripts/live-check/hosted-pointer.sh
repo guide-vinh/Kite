@@ -39,9 +39,10 @@ say "macOS $(sw_vers -productVersion), user $(id -un)"
 
 # The runner account's shell is bash 3.2 (deprecation banner, no Kite shell integration), the PO's and the default
 # macOS shell is zsh. LaunchServices gives an app SHELL from the account record (launchctl setenv does not reach it;
-# run 47370449177), so the harness launches the copy with SHELL=/bin/zsh (CopyShellOverride). An empty ~/.zshrc on
-# this throwaway VM keeps zsh's new-user menu away.
-[ -e "$HOME/.zshrc" ] || : > "$HOME/.zshrc"
+# run 47370449177), so the harness launches the copy with SHELL=/bin/zsh (CopyShellOverride). A ~/.zshrc on this
+# throwaway VM keeps zsh's new-user menu away and sets a short prompt: the default one holds the runner's ~70
+# character host name, which wraps typed commands at the 1024 pt window's width (IW.term, run 47372839078).
+echo "PROMPT='%1~ %# '" >> "$HOME/.zshrc"
 export KITE_LIVE_CHECK_COPY_SHELL=/bin/zsh
 export SHELL=/bin/zsh # checks that name the expected shell read the harness's SHELL
 
