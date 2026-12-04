@@ -12,7 +12,7 @@ struct L2OpenNoWindowCheck: Check {
         let driver = L2FileDriver(context: context)
         let evidence = L2TermEvidence(context: context)
         return try await driver.terminal.session(cleanup: { await driver.finish() }, { verdict in
-            try driver.makeFixtures()
+            try await driver.makeFixtures()
             try await driver.terminal.workspace.closeAllProjects()
             let windows = driver.terminal.workspace.projectWindows.count
             verdict.require(windows == 0, "no project window before the open", seen: "\(windows) project windows")
@@ -21,6 +21,7 @@ struct L2OpenNoWindowCheck: Check {
             try await context.openWithCopy([driver.file(L2Fixtures.soloFolder, file)])
             let shown = try await driver.waitForFile(file, in: solo)
             verdict.require(shown, "the file's folder opens as a project with the file", seen: driver.title)
+            verdict.require(!driver.welcomeShows, "the Welcome window stays hidden", seen: driver.welcomeState)
             let tiles = driver.tiles
             verdict.require(tiles == [solo], "solo is the only project", seen: tiles.joined(separator: ", "))
             let tabs = driver.editorTabs(among: [file])

@@ -94,8 +94,8 @@ extension WorkspaceViewModel {
         }
     }
 
-    /// Reveal in File Tree: shows the Files tab, expands the folders above `url` and selects its row (as after a
-    /// create or rename in the tree; the list is not scrolled to the row).
+    /// Reveal in File Tree: shows the Files tab, expands the folders above `url`, selects its row and scrolls it into
+    /// view (as after a create or rename in the tree).
     func revealInTree(_ url: URL) async {
         sidebarTab = .files
         await tree.reveal(url)

@@ -8,6 +8,7 @@ struct L2CatalogTests {
     static let ids = [
         "L2.term.pill", "L2.term.keys",
         "L2.sfo.inProject", "L2.sfo.outside", "L2.sfo.noWindow", "L2.sfo.several", "L2.sfo.unreadable", "L2.sfo.panel",
+        "L2.sfo.reveal", "L2.sfo.cold",
         "L2.run.tasks", "L2.run.problems", "L2.run.open",
     ]
     static let withManualParts = ["L2.term.pill", "L2.sfo.inProject", "L2.sfo.noWindow", "L2.run.problems"]

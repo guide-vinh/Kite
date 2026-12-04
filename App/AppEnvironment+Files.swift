@@ -30,13 +30,14 @@ extension AppEnvironment {
         return files
     }
 
-    /// What the Dock icon or `open -a` handed over (`KiteAppDelegate`): folders as projects, then files.
+    /// What Finder's "Open With", the Dock icon or `open -a` handed over (`KiteAppDelegate`): folders as projects, then
+    /// files, each in the project holding it or else in its own (`OutsideFilePlacement.ownProject`).
     func openSystemItems(_ items: OpenedItems) async {
         if !items.folders.isEmpty {
             await openFolders(items.folders)
         }
         if !items.files.isEmpty {
-            await fileOpener.open(items.files, presenter: nil)
+            await fileOpener.open(items.files, presenter: nil, outside: .ownProject)
         }
     }
 }

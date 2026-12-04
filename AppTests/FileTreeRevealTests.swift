@@ -45,6 +45,19 @@ struct FileTreeRevealTests {
         #expect(await lister.listedPaths.sorted() == ["/project/a", "/project/a/a2"])
     }
 
+    /// Each reveal asks the view to scroll the row into view, a new request even for the same row.
+    @Test func revealAsksTheViewToScrollToTheRow() async {
+        let tree = await makeTree()
+        #expect(tree.revealRequest == nil)
+        let target = folderA2.appending(path: "x")
+        await tree.reveal(target)
+        let first = tree.revealRequest
+        #expect(first?.url == target)
+        await tree.reveal(target)
+        #expect(tree.revealRequest?.url == target)
+        #expect(tree.revealRequest != first, "revealing again scrolls again")
+    }
+
     @Test func revealListsALoadedParentAgain() async {
         let tree = await makeTree()
         await lister.setChildren([

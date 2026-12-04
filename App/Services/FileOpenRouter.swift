@@ -7,11 +7,15 @@ import os
 /// active):
 /// 1. inside an open project of any window (nested roots: the deepest wins): that project becomes the active project
 ///    of its window, the window comes forward (`ProjectWindowRouter`), and the file opens in a permanent tab with the
-///    tree / Changes selection on it, as a tree double click;
-/// 2. otherwise, with a project window on screen: a permanent tab in the current window's active project (at a cold
-///    launch the restored window still awaiting its view); the tree selection stays;
-/// 3. otherwise: its folder opens as a project the normal way (validation, recents, "Open projects in"), then the file
-///    in a permanent tab of it — unless that folder is the home folder, a volume root or `/`, which is refused.
+///    tree revealing it (`WorkspaceViewModel.revealInTree`), as a tree double click;
+/// 2. otherwise, with a project window on screen and `OutsideFilePlacement.currentProject` (File > Open File…): a
+///    permanent tab in the current window's active project (at a cold launch the restored window still awaiting its
+///    view); the tree selection stays;
+/// 3. otherwise (no project window, or `.ownProject` from the system): its project folder (`OpenedFile.projectFolder`:
+///    its git working tree's root, else its folder) opens as a project the normal way (validation, recents, "Open
+///    projects in"), then the file in a permanent tab of it — unless that folder is the home folder, a volume root or
+///    `/`, which is refused. The next files of the same project then match case 1, so several files from one
+///    repository open one project.
 /// The remembered tabs of the project are restored before the file opens (`EditorTabsViewModel.restore()` waits for
 /// a run in progress), and a maximized terminal is restored (`WorkspaceViewModel.openPermanently`). A project whose
 /// workspace does not exist yet (its window is still opening) gets the file once the registry makes it
@@ -53,15 +57,17 @@ final class FileOpenRouter {
         guard !urls.isEmpty else {
             return
         }
-        await open(urls, presenter: presenter)
+        await open(urls, presenter: presenter, outside: .currentProject)
     }
 
     /// Opens `urls` in turn as described above. `presenter`: `nil` from outside a view (the system), which shows
-    /// windows through `ProjectWindowRouter.placeFromSystem`.
-    func open(_ urls: [URL], presenter: (any ProjectPresenting)?) async {
+    /// windows through `ProjectWindowRouter.placeFromSystem`. `outside`: where a file no open project holds goes.
+    func open(
+        _ urls: [URL], presenter: (any ProjectPresenting)?, outside: OutsideFilePlacement = .currentProject
+    ) async {
         await windows.restoreIfNeeded()
         for url in urls {
-            await open(url, presenter: presenter)
+            await open(url, presenter: presenter, outside: outside)
         }
     }
 
@@ -82,7 +88,7 @@ final class FileOpenRouter {
 
     // MARK: Private
 
-    private func open(_ url: URL, presenter: (any ProjectPresenting)?) async {
+    private func open(_ url: URL, presenter: (any ProjectPresenting)?, outside: OutsideFilePlacement) async {
         let file: OpenedFile
         do throws(FileOpenError) {
             file = try await inspector.inspect(url)
@@ -94,7 +100,8 @@ final class FileOpenRouter {
         let roots = windows.records.flatMap(\.projects)
         if let root = ProjectRootMatch.deepest(containing: file.url, among: roots) {
             await deliver(FileOpenDelivery(file: file.url, selects: true), to: root, presenter: presenter)
-        } else if let current = windows.currentWindow ?? windows.restoredWindowAwaitingView,
+        } else if outside == .currentProject,
+                  let current = windows.currentWindow ?? windows.restoredWindowAwaitingView,
                   let active = windows.activeProject(in: current)
         {
             await deliver(FileOpenDelivery(file: file.url, selects: false), to: active, presenter: presenter)
@@ -103,14 +110,14 @@ final class FileOpenRouter {
         }
     }
 
-    /// Case 3: no project window. The folder opens as a project unless it is too broad.
+    /// Case 3: its project folder opens as a project unless it is too broad.
     private func openInItsFolder(_ file: OpenedFile, presenter: (any ProjectPresenting)?) async {
-        guard !file.isFolderTooBroad else {
+        guard !file.isProjectFolderTooBroad else {
             logger.info("A file's folder is too broad to open as a project; not opened")
             report(.needsProject(path: file.url.path(percentEncoded: false)))
             return
         }
-        guard let project = await opener.open(file.folder, reportingTo: nil) else {
+        guard let project = await opener.open(file.projectFolder, reportingTo: nil) else {
             return // The folder's error is shown in the Welcome banner.
         }
         await deliver(FileOpenDelivery(file: file.url, selects: true), to: project.url, presenter: presenter)
@@ -131,11 +138,12 @@ final class FileOpenRouter {
         await Self.show(delivery, in: workspace)
     }
 
-    /// The remembered tabs first, then the file in a permanent tab (a tree double click when it `selects`).
+    /// The remembered tabs first, then the file in a permanent tab (a tree double click when it `selects`; the tree
+    /// then reveals it: its folders expanded, its row selected and scrolled into view).
     private static func show(_ delivery: FileOpenDelivery, in workspace: WorkspaceViewModel) async {
         await workspace.editorTabs.restore()
         if delivery.selects {
-            workspace.select(delivery.file)
+            await workspace.revealInTree(delivery.file)
         }
         await workspace.openPermanently(delivery.file).value
     }

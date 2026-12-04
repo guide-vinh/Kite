@@ -14,6 +14,8 @@ enum L2TermGroup {
             L2OpenSeveralCheck(),
             L2OpenUnreadableCheck(),
             L2OpenPanelCheck(),
+            L2OpenRevealCheck(),
+            L2OpenColdCheck(),
             L2RunTasksCheck(),
             L2RunProblemsCheck(),
             L2RunOpenCheck(),

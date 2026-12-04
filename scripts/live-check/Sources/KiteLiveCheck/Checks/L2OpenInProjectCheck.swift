@@ -12,7 +12,7 @@ struct L2OpenInProjectCheck: Check {
         let driver = L2FileDriver(context: context)
         let evidence = L2TermEvidence(context: context)
         return try await driver.terminal.session(cleanup: { await driver.finish() }, { verdict in
-            try driver.makeFixtures()
+            try await driver.makeFixtures()
             let notes = TerminalDriver.name(of: L2Fixtures.notesProject)
             let other = TerminalDriver.name(of: L2Fixtures.otherProject)
             try await driver.terminal.open(L2Fixtures.notesProject)
@@ -22,6 +22,7 @@ struct L2OpenInProjectCheck: Check {
             try await context.openWithCopy([driver.file(L2Fixtures.notesProject, file)])
             let shown = try await driver.waitForFile(file, in: notes)
             verdict.require(shown, "notes becomes the shown project with the file", seen: driver.title)
+            verdict.require(!driver.welcomeShows, "the Welcome window stays hidden", seen: driver.welcomeState)
             let tabs = driver.editorTabs(among: L2Fixtures.notesFiles)
             verdict.require(tabs == [file], "one editor tab \(file)", seen: tabs.joined(separator: ", "))
             let text = driver.editorText

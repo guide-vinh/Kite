@@ -25,20 +25,28 @@ struct L2FileDriver {
 
     // MARK: Fixtures
 
-    /// Makes `lc2/sfo/…`: the notes and other projects, the loose folder (with `locked.txt`) and the solo folder.
-    func makeFixtures() throws {
+    /// Makes `lc2/sfo/…`: the notes and other projects, the loose folder (with `locked.txt`) and the solo folder, each
+    /// an empty git repository, so a file of it handed over by path opens that folder as its project whatever
+    /// repository may hold the agent folder (`FileOpenRouter`, ADR 2026-12-04-document-types).
+    func makeFixtures() async throws {
         let files: [(String, [String])] = [
             (L2Fixtures.notesProject, L2Fixtures.notesFiles),
             (L2Fixtures.otherProject, [L2Fixtures.otherFile]),
             (L2Fixtures.looseFolder, [L2Fixtures.looseFile, L2Fixtures.lockedFile]),
             (L2Fixtures.soloFolder, [L2Fixtures.soloFile]),
+            (L2Fixtures.repoProject, []),
         ]
         for (folder, names) in files {
             let url = try t43.makeFolder(folder)
+            try await GitFixtures(tools: context.tools, fixtures: context.fixture(L2Fixtures.root))
+                .initRepository(at: url)
             for name in names {
                 try Data(L2Fixtures.text(of: name).utf8).write(to: url.appendingPathComponent(name))
             }
         }
+        let nested = try t43.makeFolder(L2Fixtures.repoFileFolder) // Inside repo: no repository of its own.
+        let repoFile = nested.appendingPathComponent(L2Fixtures.repoFile)
+        try Data(L2Fixtures.text(of: L2Fixtures.repoFile).utf8).write(to: repoFile)
     }
 
     func file(_ folder: String, _ name: String) -> URL {
@@ -62,6 +70,16 @@ struct L2FileDriver {
         try await Waiter.until(timeout: Timing.l2FileOpenWait) {
             title == L2Labels.windowTitle(file: file, project: project) && terminal.shows(project)
         }
+    }
+
+    /// Whether the copy shows its Welcome window (an open from the system must never bring it back).
+    var welcomeShows: Bool {
+        terminal.workspace.app.windows.contains { $0.identifier == V1Labels.welcomeIdentifier }
+    }
+
+    /// "Welcome shows" or "Welcome hidden", for a readout.
+    var welcomeState: String {
+        welcomeShows ? "Welcome shows" : "Welcome hidden"
     }
 
     /// The editor tab bar's file names in strip order (each name once).
