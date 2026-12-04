@@ -2623,7 +2623,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `TerminalPreviewCursor.swift`, `TerminalAppearanceSync.swift`.
 - **Verification hint:** `TerminalPromptCursorTests.swift` (1, real shells); `KiteCursorTests.swift`,
   `TerminalCursorStyleMappingTests.swift` (2–5);
-  `AppTests/TerminalCursorSettingsTests.swift` (3); renders `cursor-<engine>-<shape>-*`,
+  `AppTests/TerminalCursorSettingsTests.swift` (3); renders `cursor-kite-<shape>-*`,
   `cursor-settings-terminal-*` (`TerminalCursorSnapshotTests`, 6). Live: LC1 step 5.
 
 ### FR-TERM-32 · Hollow cursor without focus
