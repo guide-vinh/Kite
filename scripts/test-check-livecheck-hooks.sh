@@ -20,7 +20,7 @@ check() {
         failures=$((failures + 1))
     fi
 }
-mkdir -p "$temp/Clean.app/Contents/MacOS" "$temp/Hooked.app/Contents/MacOS"
+mkdir -p "$temp/Clean.app/Contents/MacOS" "$temp/Hooked.app/Contents/MacOS" "$temp/Placed.app/Contents/MacOS"
 cp /bin/sleep "$temp/Clean.app/Contents/MacOS/Clean"
 printf 'print(CommandLine.arguments.contains("-KiteLiveCheckHook"))\n' > "$temp/main.swift"
 xcrun swiftc -o "$temp/Hooked.app/Contents/MacOS/Hooked" "$temp/main.swift" > /dev/null 2>&1 || {
@@ -31,6 +31,14 @@ check "a build without the hook passes absent" 0 "$gate" "$temp/Clean.app" absen
 check "a build without the hook fails present" 1 "$gate" "$temp/Clean.app" present
 check "a build with the hook fails absent" 1 "$gate" "$temp/Hooked.app" absent
 check "a build with the hook passes present" 0 "$gate" "$temp/Hooked.app" present
+# SECONDSCREEN: the window placer's launch argument alone is caught too.
+printf 'print(CommandLine.arguments.contains("-KiteLiveCheckScreen"))\n' > "$temp/placed.swift"
+xcrun swiftc -o "$temp/Placed.app/Contents/MacOS/Placed" "$temp/placed.swift" > /dev/null 2>&1 || {
+    echo "FAIL: could not compile the placer fake"
+    exit 1
+}
+check "a build with the window placer fails absent" 1 "$gate" "$temp/Placed.app" absent
+check "a build with the window placer passes present" 0 "$gate" "$temp/Placed.app" present
 check "a bad mode is a usage error" 2 "$gate" "$temp/Clean.app" maybe
 check "a folder that is no app is a usage error" 2 "$gate" "$temp" absent
 [ "$failures" -eq 0 ] || exit 1

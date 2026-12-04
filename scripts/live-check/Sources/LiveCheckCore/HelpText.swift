@@ -53,6 +53,9 @@ public enum HelpText {
           fresh relaunch (at most 2 times). Only a lock past 2 h makes the remaining checks NOT RUN.
           Any internet socket of the copy's process tree (after each check, and every 10 s during it) stops the
           run at once, naming the remote host:port (exit 4).
+          Every mode (SECONDSCREEN): with more than one display the copy's windows open on, and stay on, the largest
+          screen that is not the main one (-KiteLiveCheckScreen <display id>, Debug builds only); the environment
+          variable KITE_LIVE_CHECK_SCREEN=main|secondary|<index> chooses another. One display: the main one.
       kite-live-check explore --app <Kite.app> --owner <text> [--open <fixture path>]... [--default <key>=<value>]...
                               [--out <file>] [--root <main checkout>]
           Exploration for check authors: no input, no activation. Takes <agent folder>/explore.lock

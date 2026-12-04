@@ -35,9 +35,11 @@ struct CopyLauncher {
         if !options.environment.isEmpty {
             configuration.environment = options.environment
         }
+        let screen = try ScreenReader.copyArguments()
+        console.line(screen.note)
         configuration.arguments = LaunchArguments.build(
             appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
-            extra: options.extraArguments + (liveCheckHook ? [CopyHook.launchArgument] : [])
+            extra: options.extraArguments + (liveCheckHook ? [CopyHook.launchArgument] : []) + screen.arguments
         )
         let app = try await open(options.urls, configuration: configuration)
         let pid = app.processIdentifier
