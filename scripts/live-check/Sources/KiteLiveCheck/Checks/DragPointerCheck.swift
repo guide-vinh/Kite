@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import LiveCheckCore
@@ -136,6 +137,7 @@ struct DragPointerCheck: Check {
     private static func emptyStripSpace(_ driver: DragPointerDriver, _ verdict: inout TerminalVerdict) async throws
         -> String?
     {
+        try await makeRoomBelow(driver)
         guard let last = driver.fileChips().last?.frame, let window = driver.windowFrame() else {
             verdict.require(false, "the file tabs and the window", seen: driver.readout())
             return nil
@@ -150,6 +152,25 @@ struct DragPointerCheck: Check {
         if moved, let refusal = try await driver.drag(from: end, to: start) { return refusal }
         await driver.record("e. moved back")
         return nil
+    }
+
+    /// On a small screen (a hosted runner's 1024×768) the window fills the screen's visible height, and the window
+    /// server stops a window drag at the Dock: the window is made shorter by `AXSize` (width unchanged, so the divider
+    /// step's sidebar range stays the same) until the move fits above the visible bottom. A large screen is untouched.
+    @MainActor
+    private static func makeRoomBelow(_ driver: DragPointerDriver) async throws {
+        guard let window = driver.windowFrame(), let screen = NSScreen.screens.first,
+              let element = driver.tabs.workspace.frontWindow
+        else { return }
+        // AX frames are top-left global coordinates: the visible bottom is the screen height minus the Dock's band.
+        let visibleBottom = screen.frame.height - screen.visibleFrame.minY
+        let room = visibleBottom - window.maxY
+        let needed = Limits.dtPointerMove / 2 + Limits.dtPointerFrameTolerance
+        guard room < needed else { return }
+        let size = CGSize(width: window.width, height: window.height - (needed - room) - Limits.dtPointerMove)
+        let got = try await driver.tabs.terminal.resize(element, to: size)
+        driver.context.log("e. made room below: window \(Int(window.width))×\(Int(window.height)) → "
+            + "\(Int(got.width))×\(Int(got.height)) (visible bottom \(Int(visibleBottom)))")
     }
 
     @MainActor

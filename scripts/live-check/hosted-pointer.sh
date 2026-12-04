@@ -38,11 +38,12 @@ say "display: $(system_profiler SPDisplaysDataType 2> /dev/null | grep -m1 Resol
 say "macOS $(sw_vers -productVersion), user $(id -un)"
 
 # The runner account's shell is bash 3.2 (deprecation banner, no Kite shell integration), the PO's and the default
-# macOS shell is zsh: the copy, launched through launchd, takes SHELL from the GUI domain (LoginShellResolver reads
-# $SHELL first), so set it there for this throwaway VM only, with an empty ~/.zshrc so zsh's new-user menu stays away.
+# macOS shell is zsh. LaunchServices gives an app SHELL from the account record (launchctl setenv does not reach it;
+# run 47370449177), so the harness launches the copy with SHELL=/bin/zsh (CopyShellOverride). An empty ~/.zshrc on
+# this throwaway VM keeps zsh's new-user menu away.
 [ -e "$HOME/.zshrc" ] || : > "$HOME/.zshrc"
-launchctl setenv SHELL /bin/zsh || { echo "hosted-pointer: launchctl setenv SHELL failed" >&2; exit 3; }
-say "copy's login shell: $(launchctl getenv SHELL)"
+export KITE_LIVE_CHECK_COPY_SHELL=/bin/zsh
+export SHELL=/bin/zsh # checks that name the expected shell read the harness's SHELL
 
 IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
     IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"

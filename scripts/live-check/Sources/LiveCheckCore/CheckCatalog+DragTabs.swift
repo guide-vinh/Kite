@@ -25,7 +25,8 @@ extension CheckCatalog {
         is a terminal tab there; dropped on the panel header's "+" it is a pill again. (d) The column divider, \
         mid-window, dragged 20 pt left: the sidebar is 20 pt narrower; dragged 20 pt right: it is back (both \
         directions stay inside the allowed widths on a 1024 pt screen as on a large one). In (a) to (d) the window frame is unchanged. (e) Empty strip space right of the \
-        last tab, dragged 40 pt right and 20 pt down: the window moved by that; a second drag moves it back. The \
+        last tab, dragged 40 pt right and 20 pt down (a window that reaches the Dock is first made shorter): the window \
+        moved by that; a second drag moves it back. The \
         window frame, tab order, selected pill and sidebar frame are logged and the window captured after each drag.
         """, manualParts: [
             "the insertion line while hovering: judged by a person from the screenshots",
