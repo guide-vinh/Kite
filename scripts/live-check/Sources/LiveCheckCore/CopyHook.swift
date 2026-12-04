@@ -57,6 +57,15 @@ public enum CopyHook {
         [Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "sheetButton", Field.characters: title]
     }
 
+    /// CHATIMAGE: a PNG pasted into the copy's Chat composer from a private pasteboard the copy makes for it (the
+    /// general pasteboard, the person's, is never used); `png` travels as base64.
+    public static func pasteImageCommand(png: Data, id: String, pid: Int32) -> [String: Any] {
+        [
+            Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "pasteImage",
+            Field.characters: png.base64EncodedString(),
+        ]
+    }
+
     /// The reply to command `id`: `nil` for another command's reply or a malformed one.
     public static func reply(_ userInfo: [AnyHashable: Any]?, id: String) -> HookReply? {
         guard let userInfo, userInfo[Field.id] as? String == id,

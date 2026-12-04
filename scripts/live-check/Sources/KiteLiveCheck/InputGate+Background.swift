@@ -53,6 +53,18 @@ extension InputGate {
         try await requireDone(hook.send(CopyHook.sheetButtonCommand(title, id: id, pid: pid), id: id), what: title)
     }
 
+    /// LF.chatsend (CHATIMAGE): pastes `png` into the copy's Chat composer through the copy's own private pasteboard
+    /// (`pasteImage`); the person's pasteboard is never touched. Background mode only.
+    func pasteImageThroughHook(_ png: Data) async throws {
+        guard mode == .background else {
+            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): the image paste needs the hook")
+        }
+        try checkFocus()
+        let id = UUID().uuidString
+        try checkBackground(.text, name: "image paste")
+        try await requireDone(hook.send(CopyHook.pasteImageCommand(png: png, id: id, pid: pid), id: id), what: "image")
+    }
+
     /// A command the copy did not do has no background route: with the copy active the real key would have been used.
     func requireDone(_ reply: HookReply, what: String) throws {
         console.line("hook \(what): \(reply.detail)")

@@ -94,7 +94,8 @@ struct ChatSendSetup {
         try data.write(to: file, options: .atomic)
     }
 
-    /// Deletes the seeded preference, the cue file and the fixture folder; errors are logged, not thrown.
+    /// Deletes the seeded preference, the cue file, the fixture folder and the copy's pasted-image folder; errors are
+    /// logged, not thrown.
     func cleanUp() async {
         for key in ChatSendFixture.seededKeys {
             do {
@@ -103,7 +104,10 @@ struct ChatSendSetup {
                 context.log("defaults delete \(key): \(error.localizedDescription)")
             }
         }
-        for url in [layout.cueFile(name: ChatSendFixture.project), root]
+        let images = ChatSendFixture.imageFolder(
+            bundleID: context.identity.bundleID, temporaryDirectory: FileManager.default.temporaryDirectory
+        )
+        for url in [layout.cueFile(name: ChatSendFixture.project), root, images]
             where FileManager.default.fileExists(atPath: url.path)
         {
             do {

@@ -34,6 +34,22 @@ public enum StubPasteEcho {
         return events + [.pasteEnd, .returnKey]
     }
 
+    /// The text of the last paste (its text events joined; a line break inside it is `\n`, a wrap of the terminal's
+    /// lines adds nothing) when that paste ended and one Return followed; `nil` otherwise (CHATIMAGE).
+    public static func submittedPaste(in terminalText: String) -> String? {
+        let events = events(in: terminalText)
+        guard events.suffix(2) == [.pasteEnd, .returnKey] else {
+            return nil
+        }
+        return events.dropFirst().dropLast(2).map { event in
+            switch event {
+            case let .text(text): text
+            case .lineBreak: "\n"
+            case .pasteStart, .pasteEnd, .returnKey: ""
+            }
+        }.joined()
+    }
+
     private static func event(_ line: String) -> Event? {
         switch line {
         case "": nil
