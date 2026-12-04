@@ -10,6 +10,12 @@ enum ChatComposerError: Error, LocalizedError, Equatable {
     case pasteNotBracketed
     /// Stop found no Claude Code to interrupt.
     case stopNotSent
+    /// A pasted or dropped image is larger than `maxBytes` (`Limits.chatImageMaxBytes`, CHATIMAGE): not added.
+    case imageTooLarge(maxBytes: Int)
+    /// An image of a type Claude Code does not read (not PNG, JPEG, GIF or WebP), or an unreadable file: not added.
+    case imageUnsupported
+    /// A pasted image's temp file could not be written: nothing was sent.
+    case imageNotSaved
 
     var errorDescription: String? {
         message()
@@ -35,6 +41,29 @@ enum ChatComposerError: Error, LocalizedError, Equatable {
                 defaultValue: "Couldn't stop: Claude Code isn't running in this tab's terminal.",
                 table: "Chat", bundle: bundle, locale: locale
             )
+        case let .imageTooLarge(maxBytes):
+            imageTooLarge(maxBytes: maxBytes, bundle: bundle, locale: locale)
+        case .imageUnsupported:
+            String(
+                localized: "chat.composer.error.imageUnsupported",
+                defaultValue: "Not added: only PNG, JPEG, GIF and WebP images can be sent to Claude.",
+                table: "Chat", bundle: bundle, locale: locale
+            )
+        case .imageNotSaved:
+            String(
+                localized: "chat.composer.error.imageNotSaved",
+                defaultValue: "Not sent: the pasted image couldn't be saved for Claude Code.",
+                table: "Chat", bundle: bundle, locale: locale
+            )
         }
+    }
+
+    private func imageTooLarge(maxBytes: Int, bundle: Bundle, locale: Locale) -> String {
+        let size = ByteCountFormatter.string(fromByteCount: Int64(maxBytes), countStyle: .file)
+        return String(
+            localized: "chat.composer.error.imageTooLarge",
+            defaultValue: "Not added: images larger than \(size) can't be sent.",
+            table: "Chat", bundle: bundle, locale: locale
+        )
     }
 }

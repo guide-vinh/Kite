@@ -42,6 +42,7 @@ struct ChatSendCheck: Check {
             return verdict.outcome
         }
         try await send(context, workspace, screen, setup, &verdict)
+        try await image(context, workspace, screen, &verdict)
         try await states(context, screen, setup, pid: pid, &verdict)
         try await narrow(context, workspace)
         try await stop(context, workspace, screen, setup, pid: pid, &verdict)
@@ -174,7 +175,7 @@ struct ChatSendCheck: Check {
 
     /// Closes the Chat (its control) so the terminal shows, as Show in Terminal would.
     @MainActor
-    private func showTerminal(_ context: CheckContext, _ screen: ChatSendScreen) async throws {
+    func showTerminal(_ context: CheckContext, _ screen: ChatSendScreen) async throws {
         guard let toggle = screen.toggle else { throw V1CheckError.notFound("the Chat control") }
         try context.gate.press(toggle)
         guard try await Waiter.until(timeout: Timing.chatSendWait, { screen.composer == nil }) else {
@@ -183,7 +184,7 @@ struct ChatSendCheck: Check {
     }
 
     @MainActor
-    private func reopen(_ context: CheckContext, _ screen: ChatSendScreen) async throws {
+    func reopen(_ context: CheckContext, _ screen: ChatSendScreen) async throws {
         guard let toggle = screen.toggle else { throw V1CheckError.notFound("the Chat control") }
         try context.gate.press(toggle)
         guard try await Waiter.until(timeout: Timing.chatSendWait, { screen.composer != nil }) else {

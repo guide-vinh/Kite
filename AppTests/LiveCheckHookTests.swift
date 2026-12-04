@@ -36,6 +36,13 @@ struct LiveCheckHookTests {
         #expect(LiveCheckHookCommand(userInfo: nil) == nil)
     }
 
+    /// CHATIMAGE: the harness's image paste (`CopyHook.pasteImageCommand`) reads as `pasteImage` with its base64 PNG.
+    @Test func readsAnImagePasteCommand() throws {
+        let info: [AnyHashable: Any] = ["id": "i", "pid": NSNumber(value: 3), "kind": "pasteImage", "characters": "iVBO"]
+        let command = try #require(LiveCheckHookCommand(userInfo: info))
+        #expect(command.kind == .pasteImage && command.characters == "iVBO")
+    }
+
     @Test func replyCarriesItsID() {
         let info = LiveCheckHookReply(isDone: true, detail: "ok").userInfo(id: "z")
         #expect(info["id"] as? String == "z")

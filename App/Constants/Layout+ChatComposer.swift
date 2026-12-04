@@ -15,4 +15,10 @@ extension Layout {
     static let chatComposerButtonSide: ScalableLength = 22
     /// The field's height before its text view reported its own, as a multiple of the body text size (about a line).
     static let chatComposerFirstLineFactor: CGFloat = 1.25
+    /// Side of an image thumbnail above the composer's field (CHATIMAGE), its corner radius and its remove button.
+    static let chatComposerThumbnailSide: ScalableLength = 48
+    static let chatComposerThumbnailCornerRadius: CGFloat = 6
+    static let chatComposerThumbnailRemoveSide: ScalableLength = 16
+    /// How far the remove button sits outside the thumbnail's top-right corner.
+    static let chatComposerThumbnailRemoveOffset: ScalableLength = 5
 }

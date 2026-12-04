@@ -38,7 +38,11 @@ extension CheckCatalog {
         the Chat control opens the Chat, its composer ("Message to Claude") has the keyboard and the transcript's \
         prompt shows. Two lines typed with ⇧↩ between them and sent with ↩ reach the stub as one bracketed paste \
         holding both lines, then one Return. With the prompt written to the transcript the Chat shows it and \
-        "Sending…" is gone; with the record busy the Stop button shows; with it waiting for a permission prompt the \
+        "Sending…" is gone. An invented PNG pasted through the command channel (the copy's own private pasteboard, \
+        never the person's) shows as "Pasted image 1" with "Remove image"; "Describe this image" sent with ↩ reaches \
+        the stub as one paste of the message, a blank line and the image's temp file path in the copy's own temp \
+        folder, then one Return, and that file exists. With the record busy the Stop button shows; with it waiting \
+        for a permission prompt the \
         "Claude is waiting for a choice in the terminal" notice and Show Terminal show. Stop (AXPress), with the \
         record busy again, sends Esc: the stub ends. Screenshots: composer empty, with text, working, waiting, \
         narrow window.

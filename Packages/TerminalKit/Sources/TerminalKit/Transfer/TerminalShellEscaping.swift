@@ -2,7 +2,7 @@ import Foundation
 
 /// The text a drop or a paste of files types at the cursor (brief 50-peer-3 W2, A8): each path escaped for a POSIX
 /// shell, several joined by one space, then one trailing space, so the next word or a Return can follow at once.
-/// Pure; the paths are never logged.
+/// Pure; the paths are never logged. Public for the Chat composer, which types image paths the same way (CHATIMAGE).
 ///
 /// Escaping, as Terminal and iTerm2 type a dropped file:
 /// - ASCII letters, digits and `/ . _ - + , : @ %` stay as they are; every other ASCII character (space, quotes,
@@ -11,9 +11,9 @@ import Foundation
 ///   file URL from Finder or a pasteboard is decomposed, NFD): the bytes find the file on any file system.
 /// - A path with a control character (a newline, a tab) cannot take a backslash there (a backslash before a newline
 ///   joins lines), so the whole path goes in single quotes instead, each `'` written as `'\''`.
-enum TerminalShellEscaping {
+public enum TerminalShellEscaping {
     /// What follows each path and separates two paths.
-    static let separator = " "
+    public static let separator = " "
 
     /// The ASCII marks that need no backslash (letters and digits need none either).
     private static let plainMarks: Set<Unicode.Scalar> = ["/", ".", "_", "-", "+", ",", ":", "@", "%"]
@@ -40,7 +40,7 @@ enum TerminalShellEscaping {
     }
 
     /// `path` as one shell word.
-    static func escaped(path: String) -> String {
+    public static func escaped(path: String) -> String {
         if path.unicodeScalars.contains(where: isControl) {
             return singleQuoted(path)
         }

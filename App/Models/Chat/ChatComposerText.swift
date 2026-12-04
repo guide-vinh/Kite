@@ -50,6 +50,24 @@ enum ChatComposerText {
         text("chat.composer.error.dismiss", bundle, locale)
     }
 
+    /// A composer image's VoiceOver label: the file's name, or its place among the pasted images (CHATIMAGE).
+    static func imageLabel(fileName: String?, index: Int, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        if let fileName {
+            return String(
+                localized: "chat.composer.image.file", defaultValue: "Image \(fileName)",
+                table: "Chat", bundle: bundle, locale: locale
+            )
+        }
+        return String(
+            localized: "chat.composer.image.pasted", defaultValue: "Pasted image \(index)",
+            table: "Chat", bundle: bundle, locale: locale
+        )
+    }
+
+    static func removeImage(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        text("chat.composer.image.remove", bundle, locale)
+    }
+
     private static func text(_ key: String.LocalizationValue, _ bundle: Bundle, _ locale: Locale) -> String {
         String(localized: key, table: "Chat", bundle: bundle, locale: locale)
     }

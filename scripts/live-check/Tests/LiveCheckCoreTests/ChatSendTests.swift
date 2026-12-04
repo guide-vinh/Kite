@@ -80,6 +80,32 @@ struct ChatSendTests {
         #expect(try JSONDecoder().decode(String.self, from: data) == "/agent/chat-send/config")
     }
 
+    /// CHATIMAGE: the last paste's text (line breaks as `\n`, the terminal's wraps joined) once a Return followed it.
+    @Test func theSubmittedPasteJoinsWrappedLines() {
+        let terminal = """
+        \(AgentStubScript.pasteStartMark)
+        Describe this image
+        \(AgentStubScript.pasteLineBreakMark)
+        \(AgentStubScript.pasteLineBreakMark)
+        /var/folders/ab/cd/T/com.example/Chat
+        Images/1.png
+        \(AgentStubScript.pasteEndMark)
+        \(AgentStubScript.returnMark)
+        """
+        let path = "/var/folders/ab/cd/T/com.example/ChatImages/1.png"
+        #expect(StubPasteEcho.submittedPaste(in: terminal) == "Describe this image\n\n" + path)
+        let unsent = terminal.replacingOccurrences(of: AgentStubScript.returnMark, with: "")
+        #expect(StubPasteEcho.submittedPaste(in: unsent) == nil, "no Return after the paste")
+    }
+
+    @Test func theImagePasteCommandCarriesThePNG() {
+        #expect(ChatSendFixture.imagePNG.starts(with: [0x89, 0x50, 0x4E, 0x47]))
+        let info = CopyHook.pasteImageCommand(png: ChatSendFixture.imagePNG, id: "x", pid: 9)
+        #expect(info[CopyHook.Field.kind] as? String == "pasteImage")
+        let decoded = (info[CopyHook.Field.characters] as? String).flatMap { Data(base64Encoded: $0) }
+        #expect(decoded == ChatSendFixture.imagePNG)
+    }
+
     private func lines(_ data: Data) throws -> [[String: Any]] {
         try String(decoding: data, as: UTF8.self).split(separator: "\n").map { line in
             try #require(try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])

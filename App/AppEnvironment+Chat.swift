@@ -21,7 +21,22 @@ extension AppEnvironment {
         let settings = ChatSettingsViewModel(
             store: store, picker: OpenPanelFolderPicker.claudeConfigFolder { home }, home: home
         )
-        return (views, settings, WorkspaceChatServices(views: views, facts: facts, settings: settings))
+        let images = composerImages(logger: loggerFactory.logger(for: .app))
+        return (views, settings, WorkspaceChatServices(
+            views: views, facts: facts, settings: settings, composerImages: images
+        ))
+    }
+
+    /// The composer's temp folder for pasted images (CHATIMAGE), named after the bundle id; files past
+    /// `Timing.chatImageRetention` are removed now, off the main actor, and at each later save.
+    static func composerImages(logger: Logger) -> FileManagerChatImageStore {
+        let bundleID = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
+        let folder = FileManagerChatImageStore.folder(bundleID: bundleID)
+        let store = FileManagerChatImageStore(folder: folder, logger: logger)
+        Task.detached(priority: .utility) {
+            await store.removeExpired()
+        }
+        return store
     }
 
     static func chatViews(

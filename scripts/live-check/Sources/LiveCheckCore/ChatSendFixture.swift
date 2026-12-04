@@ -38,6 +38,20 @@ public enum ChatSendFixture {
     // MARK: Texts in the copy (Chat.xcstrings)
 
     public static let composerLabel = "Message to Claude"
+    /// CHATIMAGE: the message sent with a pasted image, the image's thumbnail and remove button as VoiceOver reads them,
+    /// and the image: an invented 1×1 PNG.
+    public static let imageMessage = "Describe this image"
+    public static let pastedImageLabel = "Pasted image 1"
+    public static let removeImageButton = "Remove image"
+    public static let imagePNG = Data(base64Encoded: imagePNGBase64) ?? Data()
+    private static let imagePNGBase64 =
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+    /// Where the copy writes pasted images (the app's `FileManagerChatImageStore.folder`).
+    public static func imageFolder(bundleID: String, temporaryDirectory: URL) -> URL {
+        temporaryDirectory.appendingPathComponent(bundleID, isDirectory: true)
+            .appendingPathComponent("ChatImages", isDirectory: true)
+    }
     public static let stopButton = "Stop"
     public static let sendButton = "Send"
     public static let waitingNotice = "Claude is waiting for a choice in the terminal"

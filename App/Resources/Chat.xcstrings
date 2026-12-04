@@ -1296,6 +1296,114 @@
           }
         }
       }
+    },
+    "chat.composer.error.imageTooLarge" : {
+      "comment" : "Error under the Chat composer when a pasted or dropped image is over the size limit; %@ is the limit, e.g. 10 MB.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not added: images larger than %@ can't be sent."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thêm: không gửi được ảnh lớn hơn %@."
+          }
+        }
+      }
+    },
+    "chat.composer.error.imageUnsupported" : {
+      "comment" : "Error under the Chat composer when a pasted or dropped image is not PNG, JPEG, GIF or WebP.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not added: only PNG, JPEG, GIF and WebP images can be sent to Claude."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thêm: chỉ gửi được ảnh PNG, JPEG, GIF và WebP cho Claude."
+          }
+        }
+      }
+    },
+    "chat.composer.error.imageNotSaved" : {
+      "comment" : "Error under the Chat composer when a pasted image could not be written to its temp file; nothing was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent: the pasted image couldn't be saved for Claude Code."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gửi: không lưu được ảnh đã dán để Claude Code đọc."
+          }
+        }
+      }
+    },
+    "chat.composer.image.file" : {
+      "comment" : "VoiceOver label of an image thumbnail in the Chat composer; %@ is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh %@"
+          }
+        }
+      }
+    },
+    "chat.composer.image.pasted" : {
+      "comment" : "VoiceOver label of a pasted image thumbnail in the Chat composer; %lld is its number (1, 2, …).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasted image %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh đã dán %lld"
+          }
+        }
+      }
+    },
+    "chat.composer.image.remove" : {
+      "comment" : "Tooltip and VoiceOver label of the button that removes an image from the Chat composer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove image"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ ảnh"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

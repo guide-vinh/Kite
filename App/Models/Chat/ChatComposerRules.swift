@@ -30,6 +30,8 @@ struct ChatComposerRules: Equatable {
     var activity: Activity
     /// A send is on its way (between the click and the Return).
     var isSubmitting = false
+    /// Images waiting in the composer (CHATIMAGE): a message of images alone may be sent.
+    var attachmentCount = 0
 
     /// The text that would be sent: the draft without leading and trailing blanks and line breaks; `nil` when nothing
     /// is left.
@@ -39,7 +41,7 @@ struct ChatComposerRules: Equatable {
     }
 
     var canSend: Bool {
-        guard message != nil, !isSubmitting else {
+        guard message != nil || attachmentCount > 0, !isSubmitting else {
             return false
         }
         switch activity {
