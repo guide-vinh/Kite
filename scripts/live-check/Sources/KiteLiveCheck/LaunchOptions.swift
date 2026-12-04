@@ -12,6 +12,8 @@ struct LaunchOptions: Sendable {
     var acceptsTerms = true
     /// Fixture folders or files the copy opens at launch (`open -a <copy> <url>…`); each must be a fixture.
     var urls: [URL] = []
+    /// Variables added to the copy's environment for this launch (AR.relaunch: the fixture `ZDOTDIR`); empty: none.
+    var environment: [String: String] = [:]
     var activates = true
     var hides = false
 }

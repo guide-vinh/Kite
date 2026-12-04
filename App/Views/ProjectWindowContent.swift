@@ -57,6 +57,7 @@ struct ProjectWindowContent: View {
                 )
             }
             .terminalTerminationDialog(viewModel.terminal.terminationPrompter)
+            .updateWaitDialog(viewModel.terminal.updateWaitPrompter)
         }
         .background {
             CommandHistoryDialogs(viewModel: viewModel.commandHistory, projectName: viewModel.projectName)

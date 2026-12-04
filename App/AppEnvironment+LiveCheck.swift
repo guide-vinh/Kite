@@ -7,7 +7,7 @@ extension AppEnvironment {
     /// (`LiveCheckHookPolicy`); Debug builds only.
     static func liveCheckHook(
         bundle: Bundle, keymap: KeymapSettingsViewModel, registry: WorkspaceRegistry, dashboard: HubDashboardViewModel,
-        rail: ProjectRailViewModel, logger: Logger
+        rail: ProjectRailViewModel, updates: UpdatesViewModel, logger: Logger
     ) -> LiveCheckHook? {
         var keyActions = LiveCheckKeyActions(
             keymap: { keymap.keymap }, workspaces: { registry.openWorkspaces },
@@ -23,7 +23,8 @@ extension AppEnvironment {
             rail?.goToAdjacentProject(direction, from: project) ?? false
         }
         return LiveCheckHook.installIfRequested(
-            bundle: bundle, arguments: ProcessInfo.processInfo.arguments, keyActions: keyActions, logger: logger
+            bundle: bundle, arguments: ProcessInfo.processInfo.arguments, keyActions: keyActions,
+            updateRelaunch: LiveCheckUpdateRelaunch(updates: updates), logger: logger
         )
     }
 }

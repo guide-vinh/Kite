@@ -161,6 +161,15 @@ final class PseudoTerminal: Sendable {
         return await inspector.agentProcess(shellPID: pid, terminalDescriptor: duplicate)
     }
 
+    /// Whether the foreground group runs a command outside it (UPDATEWAIT), read like `foregroundActivity`; `false`
+    /// once ended.
+    func runsDetachedCommand(using inspector: any ForegroundProcessInspecting) async -> Bool {
+        guard let duplicate = runningMasterDuplicate() else {
+            return false
+        }
+        return await inspector.runsDetachedCommand(shellPID: pid, terminalDescriptor: duplicate)
+    }
+
     /// A close-on-exec duplicate of the master while the session runs (the caller's inspector owns it); `nil` once
     /// the session ended or when it cannot be taken (logged with its `errno`).
     private func runningMasterDuplicate() -> Int32? {

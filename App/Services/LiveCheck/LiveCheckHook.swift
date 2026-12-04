@@ -15,29 +15,42 @@ import os
 ///   it is not, the menu's items would do nothing (no key window), so `LiveCheckKeyActions` runs the keymap's action
 ///   for it. Any other stroke goes to the target window (`sendEvent`), so it reaches the window's first responder.
 /// - `text`: each character as a key-down/key-up pair through the target window, as typing would.
+/// - `updateRelaunch`: the update relaunch as Sparkle runs it after "Install and Relaunch", without installing anything
+///   (`LiveCheckUpdateRelaunch`): the app's postpone question (UPDATEWAIT), then the relaunch notice (AUTORESUME) and a
+///   normal quit; the harness launches the copy again.
+/// - `sheetButton`: clicks the visible sheet's button with the given title (a quit question's Terminate).
 /// The target window is the app's frontmost visible window, its sheet when one is attached. Nothing typed is
 /// logged (only the command kind and the outcome).
 @MainActor
 final class LiveCheckHook: NSObject {
     private let names: LiveCheckHookNames
     private let keyActions: LiveCheckKeyActions
+    private let updateRelaunch: LiveCheckUpdateRelaunch?
     private let logger: Logger
 
-    private init(names: LiveCheckHookNames, keyActions: LiveCheckKeyActions, logger: Logger) {
+    private init(
+        names: LiveCheckHookNames, keyActions: LiveCheckKeyActions, updateRelaunch: LiveCheckUpdateRelaunch?,
+        logger: Logger
+    ) {
         self.names = names
         self.keyActions = keyActions
+        self.updateRelaunch = updateRelaunch
         self.logger = logger
         super.init()
     }
 
     /// The hook when this launch asks for it (launch argument and copy bundle id), `nil` otherwise.
     static func installIfRequested(
-        bundle: Bundle, arguments: [String], keyActions: LiveCheckKeyActions, logger: Logger
+        bundle: Bundle, arguments: [String], keyActions: LiveCheckKeyActions,
+        updateRelaunch: LiveCheckUpdateRelaunch? = nil, logger: Logger
     ) -> LiveCheckHook? {
         guard let bundleID = bundle.bundleIdentifier,
               LiveCheckHookPolicy.isEnabled(bundleID: bundleID, arguments: arguments)
         else { return nil }
-        let hook = LiveCheckHook(names: LiveCheckHookNames(bundleID: bundleID), keyActions: keyActions, logger: logger)
+        let hook = LiveCheckHook(
+            names: LiveCheckHookNames(bundleID: bundleID), keyActions: keyActions, updateRelaunch: updateRelaunch,
+            logger: logger
+        )
         DistributedNotificationCenter.default().addObserver(
             hook, selector: #selector(receive(_:)), name: hook.names.command, object: nil,
             suspensionBehavior: .deliverImmediately
@@ -58,12 +71,19 @@ final class LiveCheckHook: NSObject {
     }
 
     private func perform(_ command: LiveCheckHookCommand) -> LiveCheckHookReply {
+        if command.kind == .updateRelaunch {
+            return updateRelaunch?.run() ?? LiveCheckHookReply(isDone: false, detail: "no updater view model")
+        }
         guard let window = Self.targetWindow() else {
             return LiveCheckHookReply(isDone: false, detail: "no visible window")
         }
         switch command.kind {
         case .key:
             return sendKey(command, to: window)
+        case .updateRelaunch:
+            return LiveCheckHookReply(isDone: false, detail: "handled before the window")
+        case .sheetButton:
+            return Self.pressSheetButton(titled: command.characters)
         case .text:
             for character in command.characters {
                 let text = String(character)
@@ -76,6 +96,15 @@ final class LiveCheckHook: NSObject {
     private func sendKey(_ command: LiveCheckHookCommand, to window: NSWindow) -> LiveCheckHookReply {
         let flags = NSEvent.ModifierFlags(rawValue: command.modifierFlags)
         guard flags.contains(.command) else {
+            // A sheet's buttons answer Return and Escape by their key equivalents, which AppKit offers only to the key
+            // window and AXPress cannot reach while the app is inactive (UW.wait): the button is clicked directly.
+            if let sheet = Self.visibleSheet() {
+                guard let button = Self.button(in: sheet, where: { $0.keyEquivalent == command.characters }) else {
+                    return LiveCheckHookReply(isDone: false, detail: "no button for the key in the sheet")
+                }
+                button.performClick(nil)
+                return LiveCheckHookReply(isDone: true, detail: "key equivalent in the sheet")
+            }
             post(
                 keyCode: command.keyCode, flags: flags, characters: command.characters,
                 ignoring: command.charactersIgnoringModifiers, to: window
@@ -121,6 +150,39 @@ final class LiveCheckHook: NSObject {
     }
 
     /// The frontmost visible window of the app (AppKit's front-to-back order), its sheet when it has one.
+    /// `sheetButton`: clicks the button titled `title` in the visible sheet (a quit question's Terminate, which has no
+    /// key equivalent).
+    private static func pressSheetButton(titled title: String) -> LiveCheckHookReply {
+        guard let sheet = visibleSheet() else {
+            return LiveCheckHookReply(isDone: false, detail: "no sheet")
+        }
+        guard let button = button(in: sheet, where: { $0.title == title }) else {
+            return LiveCheckHookReply(isDone: false, detail: "no such button in the sheet")
+        }
+        button.performClick(nil)
+        return LiveCheckHookReply(isDone: true, detail: "sheet button clicked")
+    }
+
+    private static func visibleSheet() -> NSWindow? {
+        NSApp.windows.first { $0.isSheet && $0.isVisible }
+    }
+
+    /// The first enabled button of `sheet` (its frame view down) that matches.
+    private static func button(in sheet: NSWindow, where matches: (NSButton) -> Bool) -> NSButton? {
+        func search(_ view: NSView) -> NSButton? {
+            if let button = view as? NSButton, button.isEnabled, matches(button) {
+                return button
+            }
+            for child in view.subviews {
+                if let found = search(child) {
+                    return found
+                }
+            }
+            return nil
+        }
+        return (sheet.contentView?.superview ?? sheet.contentView).flatMap(search)
+    }
+
     private static func targetWindow() -> NSWindow? {
         let window = NSApp.orderedWindows.first { $0.isVisible && !($0 is NSPanel) }
         return window?.attachedSheet ?? window

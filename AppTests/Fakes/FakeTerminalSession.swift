@@ -75,6 +75,8 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var agentProcessResult: AgentProcessIdentity?
     /// How often `agentProcess()` was asked.
     @ObservationIgnored var agentProcessCount = 0
+    /// What `runsDetachedCommand()` reports (`AgentCommandReporting`, UPDATEWAIT; scripted by the test).
+    @ObservationIgnored var runsDetachedCommandResult = false
     /// What `isAtSecretPrompt` reports (scripted by the test).
     @ObservationIgnored var isAtSecretPromptResult = false
     /// How often `isAtSecretPrompt` was read.

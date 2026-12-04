@@ -46,6 +46,17 @@ public enum CopyHook {
         [Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "text", Field.characters: text]
     }
 
+    /// The update relaunch as Sparkle runs it, without installing (AR.relaunch, UW.wait; the app's
+    /// `LiveCheckUpdateRelaunch`).
+    public static func updateRelaunchCommand(id: String, pid: Int32) -> [String: Any] {
+        [Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "updateRelaunch", Field.characters: ""]
+    }
+
+    /// Clicks the copy's visible sheet button titled `title` (AR.relaunch: the quit question's Terminate).
+    public static func sheetButtonCommand(_ title: String, id: String, pid: Int32) -> [String: Any] {
+        [Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "sheetButton", Field.characters: title]
+    }
+
     /// The reply to command `id`: `nil` for another command's reply or a malformed one.
     public static func reply(_ userInfo: [AnyHashable: Any]?, id: String) -> HookReply? {
         guard let userInfo, userInfo[Field.id] as? String == id,

@@ -38,6 +38,9 @@ struct CopyLauncher {
         configuration.activates = options.activates
         configuration.hides = options.hides
         configuration.addsToRecentItems = false
+        if !options.environment.isEmpty {
+            configuration.environment = options.environment
+        }
         configuration.arguments = LaunchArguments.build(
             appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
             extra: options.extraArguments + (liveCheckHook ? [CopyHook.launchArgument] : [])

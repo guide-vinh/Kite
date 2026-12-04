@@ -7,6 +7,10 @@ struct LiveCheckHookCommand: Equatable {
     enum Kind: String {
         case key
         case text
+        /// UPDATEWAIT / AUTORESUME: the update relaunch as Sparkle runs it (no install; `LiveCheckUpdateRelaunch`).
+        case updateRelaunch
+        /// Clicks the visible sheet's button titled `characters` (AXPress cannot reach it while the app is inactive).
+        case sheetButton
     }
 
     enum Key {

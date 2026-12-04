@@ -30,6 +30,29 @@ extension InputGate {
         try await requireDone(hook.send(CopyHook.textCommand(text, id: id, pid: pid), id: id), what: "typing")
     }
 
+    /// AR.relaunch / UW.wait: the update relaunch as Sparkle runs it (the copy's `updateRelaunch` hook command); the
+    /// copy's answer says whether it held the relaunch. Background mode only.
+    func sendUpdateRelaunch() async throws -> HookReply {
+        guard mode == .background else {
+            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): the update relaunch needs the hook")
+        }
+        let id = UUID().uuidString
+        stealWatch?.noteStep("update relaunch")
+        let reply = try await hook.send(CopyHook.updateRelaunchCommand(id: id, pid: pid), id: id)
+        console.line("hook update relaunch: \(reply.detail)")
+        return reply
+    }
+
+    /// Clicks the copy's visible sheet button titled `title` (AXPress on it fails while the copy is inactive).
+    func pressSheetButton(_ title: String) async throws {
+        guard mode == .background else {
+            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): the sheet button needs the hook")
+        }
+        let id = UUID().uuidString
+        stealWatch?.noteStep("sheet button \(title)")
+        try await requireDone(hook.send(CopyHook.sheetButtonCommand(title, id: id, pid: pid), id: id), what: title)
+    }
+
     /// A command the copy did not do has no background route: with the copy active the real key would have been used.
     func requireDone(_ reply: HookReply, what: String) throws {
         console.line("hook \(what): \(reply.detail)")

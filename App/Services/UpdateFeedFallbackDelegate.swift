@@ -13,6 +13,8 @@ final class UpdateFeedFallbackDelegate: NSObject, SPUUpdaterDelegate {
     private let logger: Logger
     /// Called right before Sparkle quits Kite to relaunch it into the installed update (AUTORESUME).
     var willRelaunch: (@MainActor () -> Void)?
+    /// Asked before Sparkle relaunches into the update (UPDATEWAIT); `true` postpones it until `install` runs.
+    var shouldPostponeRelaunch: (@MainActor (_ install: @escaping @MainActor () -> Void) -> Bool)?
 
     init(fallback: UpdateFeedFallback, logger: Logger) {
         self.fallback = fallback
@@ -30,6 +32,20 @@ final class UpdateFeedFallbackDelegate: NSObject, SPUUpdaterDelegate {
 
     func feedURLString(for _: SPUUpdater) -> String? {
         fallback.feedURL.absoluteString
+    }
+
+    /// Sparkle calls it on the main thread when the user chose to install and relaunch (UPDATEWAIT), once per update
+    /// driver, before `updaterWillRelaunchApplication`; `true` holds the relaunch until `installHandler` runs.
+    func updater(
+        _: SPUUpdater, shouldPostponeRelaunchForUpdate _: SUAppcastItem,
+        untilInvokingBlock installHandler: @escaping () -> Void
+    ) -> Bool {
+        guard let shouldPostponeRelaunch else {
+            return false
+        }
+        return shouldPostponeRelaunch {
+            installHandler() // Sparkle's block, called back on the main actor where Sparkle handed it over.
+        }
     }
 
     /// Sparkle calls it on the main thread once the update is installed and right before it relaunches the app.
