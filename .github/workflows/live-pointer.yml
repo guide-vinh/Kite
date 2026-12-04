@@ -122,10 +122,22 @@ jobs:
           swift build -c release --package-path scripts/live-check
 
       - name: Live checks (real pointer and keys, report-only)
+        # Report-only (ADR 2026-12-05-hosted-real-pointer-checks): a check that ran and failed (exit 1) leaves the job
+        # green, its row goes to the summary and a warning annotation; only a harness that could not run its checks
+        # (2 stopped, 3 setup) fails the job.
         shell: bash
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
-        run: scripts/live-check/hosted-pointer.sh
+        run: |
+          set -uo pipefail
+          status=0
+          scripts/live-check/hosted-pointer.sh || status=$?
+          case "$status" in
+            0) echo "live-pointer: every check passed" ;;
+            1) echo "::warning::live-pointer: some checks failed; see the summary (report-only, the job stays green)" ;;
+            *) echo "::error::live-pointer: the harness could not run the checks (exit $status: 2 stopped, 3 setup)"
+               exit 1 ;;
+          esac
 
       - name: Summary
         if: always()
@@ -133,8 +145,23 @@ jobs:
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
         run: |
-          if [ -f "$HOSTED_EVIDENCE_DIR/summary.txt" ]; then
-            { echo '```'; cat "$HOSTED_EVIDENCE_DIR/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          summary="$HOSTED_EVIDENCE_DIR/summary.txt"
+          if [ -f "$summary" ]; then
+            {
+              echo '| Result | Check | Detail |'
+              echo '| --- | --- | --- |'
+              awk '/^(PASS|FAIL|NOT RUN|PERSON) / { split($0, f, /  +/); gsub(/\|/, "/", f[3]); printf "| %s | %s | %s |\n", f[1], f[2], f[3] }' \
+                "$summary"
+              echo
+              echo '<details><summary>summary.txt</summary>'
+              echo
+              echo '```'
+              cat "$summary"
+              echo '```'
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
+            awk '/^(FAIL|NOT RUN) / { split($0, f, /  +/); printf "::warning::live-pointer: %s %s: %s\n", f[1], f[2], f[3] }' \
+              "$summary"
           else
             echo "::warning::live-pointer: no summary (stopped before the checks)"
           fi

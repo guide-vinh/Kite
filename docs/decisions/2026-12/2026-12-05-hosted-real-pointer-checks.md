@@ -15,8 +15,12 @@
     `scripts/live-check/hosted-pointer.sh`, which calls `idle-window.sh` with the PO-idle guards off (no touch watch,
     a 1 s idle wait) and keeps its per-part time limits, front-app and screen-lock guards. It refuses to run anywhere
     but a GitHub-hosted Actions runner.
-  - **Report-only.** The job passes or fails; no branch protection, gate or release script depends on it ("gate
-    build+test only", 2026-11-21 and 2026-12-03). A release reads its result like any live-check evidence.
+  - **Report-only.** No branch protection, gate or release script depends on it ("gate build+test only", 2026-11-21
+    and 2026-12-03). A release reads its result like any live-check evidence.
+  - **Amended 2026-12-05 (Supervisor, integ21):** the job concludes success whenever the checks ran, even when some
+    failed: the per-check table goes to the run's step summary and every FAIL or NOT RUN row becomes a `::warning::`
+    annotation. The job fails only when the harness could not run its checks (build failed, `hosted-pointer.sh` exit
+    2 stopped or 3 setup). Reason: a red run e-mailed the PO for every check result of a report-only job.
   - **The PO-idle window is kept as the fallback**: `idle-window.sh` stays unchanged for runs on the dev Mac, for when
     the hosted image or the hosted queue is unavailable, and for questions the runner cannot answer (Retina scale 2,
     larger or several displays, trackpad gestures).
@@ -34,7 +38,9 @@
 - **Runner adaptations (proving runs 47366120484, 47370449177, 47372839078, 47375460441):** the runner account's
   shell is bash 3.2 and LaunchServices ignores `launchctl setenv SHELL`, so the harness launches the copy with
   `SHELL=/bin/zsh` when `KITE_LIVE_CHECK_COPY_SHELL` is set (`CopyShellOverride`), and the script writes a short zsh
-  prompt (the runner's long host name wrapped typed commands). At 1024 pt the sidebar is already at its widest
+  prompt (the runner's long host name wrapped typed commands). Since integ21 (AUDIT3's fixture shell, `CopyShellGuard`)
+  every launch of the copy runs the system zsh with the harness's own ZDOTDIR, so `CopyShellOverride` was removed and
+  the short prompt goes into the fixture's `.zshrc` when `KITE_LIVE_CHECK_COPY_PROMPT` is set. At 1024 pt the sidebar is already at its widest
   allowed width, so `DT.pointer` drags the divider 20 pt left and back instead of 40 pt right; a window that reaches
   the Dock is made shorter before the window-move drag. Run 47375460441: 9 of 12 pass; `I`, `IW.edit` and `IW.ctx`
   failed the same way in all four runs and are reported for triage, not adapted away.
