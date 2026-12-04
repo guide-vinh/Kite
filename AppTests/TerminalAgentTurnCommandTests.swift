@@ -50,10 +50,10 @@ struct TerminalAgentTurnCommandTests {
                 #expect(row.shortcutText == shortcut.displayText(bundle: bundle))
             }
         }
-        let engine = TerminalAgentTurnAvailability.unsupportedEngine.reason(bundle: bundle)
-        #expect(engine == (language == "en"
-                ? "Needs the Kite terminal engine (Settings › Shell › Engine)"
-                : "Cần bộ máy Terminal Kite (Cài đặt › Dòng lệnh › Bộ máy)"))
+        let noTurns = TerminalAgentTurnAvailability.sessionKeepsNoTurns.reason(bundle: bundle)
+        #expect(noTurns == (language == "en"
+                ? "This terminal keeps no agent turns"
+                : "Terminal này không lưu lượt AI"))
         #expect(TerminalAgentTurnAvailability.noFocus.reason(bundle: bundle) != nil)
         #expect(TerminalAgentTurnAvailability.available.reason(bundle: bundle) == nil)
     }
@@ -94,6 +94,6 @@ struct TerminalAgentTurnCommandTests {
         #expect(first.agentTurnJumps.isEmpty)
         first.supportsAgentTurns = false
         terminal.updateFocus(tabID: terminal.tabs[0].id, isFocused: true)
-        #expect(terminal.agentTurnAvailability == .unsupportedEngine)
+        #expect(terminal.agentTurnAvailability == .sessionKeepsNoTurns)
     }
 }

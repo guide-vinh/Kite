@@ -11,7 +11,7 @@ extension TerminalTabsViewModel {
         guard let session = focusedTab?.session else {
             return .noFocus
         }
-        return session.supportsAgentTurns ? .available : .unsupportedEngine
+        return session.supportsAgentTurns ? .available : .sessionKeepsNoTurns
     }
 
     /// ⌥⌘↑ / ⌥⌘↓: the focused terminal scrolls to the previous / next agent turn; `false` when it did not (no turn

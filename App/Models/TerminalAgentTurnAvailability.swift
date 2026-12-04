@@ -7,8 +7,8 @@ enum TerminalAgentTurnAvailability: Equatable, Sendable {
     /// No terminal of the key window has keyboard focus.
     case noFocus
     /// The focused terminal's session keeps no agent-turn marks (`supportsAgentTurns` is false).
-    case unsupportedEngine
-    /// The focused terminal runs on Kite's engine.
+    case sessionKeepsNoTurns
+    /// The focused terminal keeps agent-turn marks.
     case available
 
     var isAvailable: Bool {
@@ -20,8 +20,8 @@ enum TerminalAgentTurnAvailability: Equatable, Sendable {
         switch self {
         case .noFocus:
             String(localized: "terminal.menu.needsTerminalFocus", table: "Terminal", bundle: bundle, locale: locale)
-        case .unsupportedEngine:
-            String(localized: "terminal.menu.needsKiteEngine", table: "Terminal", bundle: bundle, locale: locale)
+        case .sessionKeepsNoTurns:
+            String(localized: "terminal.menu.sessionKeepsNoAgentTurns", table: "Terminal", bundle: bundle, locale: locale)
         case .available:
             nil
         }

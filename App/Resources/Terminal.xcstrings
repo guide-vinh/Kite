@@ -1311,23 +1311,6 @@
         }
       }
     },
-    "terminal.menu.needsKiteEngine" : {
-      "comment" : "Help tag of the Previous / Next Agent Turn menu items while the focused terminal session keeps no agent-turn marks (G7).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Needs the Kite terminal engine (Settings › Shell › Engine)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cần bộ máy Terminal Kite (Cài đặt › Dòng lệnh › Bộ máy)"
-          }
-        }
-      }
-    },
     "terminal.menu.needsMainScreen" : {
       "comment" : "Help tag of the terminal's scroll menu items while a full-screen program (alternate screen) is shown: it has no scrollback to scroll.",
       "localizations" : {
@@ -1665,6 +1648,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab terminal mới"
+          }
+        }
+      }
+    },
+    "terminal.menu.sessionKeepsNoAgentTurns" : {
+      "comment" : "Help tag of the Previous / Next Agent Turn menu items while the focused terminal session keeps no agent-turn marks (G7).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This terminal keeps no agent turns"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal này không lưu lượt AI"
           }
         }
       }
