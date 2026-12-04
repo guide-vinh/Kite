@@ -28,6 +28,11 @@ public extension KiteTerminalSession {
         gridView.send(key.bytes)
     }
 
+    /// The mode the view's paste reads (`TerminalGridView.paste(text:)`).
+    var isBracketedPasteOn: Bool {
+        gridView.engine.modes.bracketedPaste
+    }
+
     /// The prompts the shell marked on the normal screen and in the scrollback, oldest first, in absolute line
     /// numbers; reflow and the scrollback cap keep them with their rows.
     func shellPromptRecords() -> [TerminalPromptRecord] {

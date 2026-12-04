@@ -81,6 +81,9 @@ final class SurfaceFakeSession: TerminalSession {
     func releaseStartupCommand(typing _: Bool) {}
     func typeLine(_: String) {}
     func press(_: TerminalSessionKey) {}
+    var isBracketedPasteOn: Bool {
+        false
+    }
 
     func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool {
         actions.append("jump \(direction)")

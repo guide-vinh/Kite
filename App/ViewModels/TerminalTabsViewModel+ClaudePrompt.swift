@@ -21,13 +21,17 @@ extension TerminalTabsViewModel {
         return session
     }
 
-    /// Pastes `text` at the Claude Code prompt of the tab `id`, never with Return. Returns whether it typed.
-    func insertAtClaudePrompt(_ text: String, inTab id: UUID) async -> Bool {
+    /// The Chat composer's paste (CHATSEND): `text` at the Claude Code prompt of the tab `id`, only as one bracketed
+    /// paste, so the Return the composer presses next always comes after it. Never with Return.
+    func pasteToSubmit(_ text: String, inTab id: UUID) async -> ClaudePromptPaste {
         guard let tab = tabs.first(where: { $0.id == id }), let session = await claudePromptSession(of: tab) else {
-            return false
+            return .claudeNotRunning
+        }
+        guard session.isBracketedPasteOn else {
+            return .notBracketed
         }
         session.insert(text: text)
-        return true
+        return .pasted
     }
 
     /// Presses `key` in the tab `id` while Claude Code runs there. Returns whether it pressed.

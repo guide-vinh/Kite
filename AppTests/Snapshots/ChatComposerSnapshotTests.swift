@@ -77,7 +77,7 @@ struct ChatComposerSnapshotTests {
         let sample = try await ChatSnapshotSample(scene: .conversation, project: project)
         let typed = scene != .error
         let composer = ChatComposerViewModel(actions: .init(
-            insert: { _ in typed }, press: { _ in typed },
+            insert: { _ in typed ? .pasted : .claudeNotRunning }, press: { _ in typed },
             sleep: { _ in try await Task.sleep(for: .seconds(3600)) }
         ))
         switch scene {

@@ -812,19 +812,19 @@
       }
     },
     "chat.pane.readOnly" : {
-      "comment" : "Chat pane header, shown while the session has no title: the pane is read-only.",
+      "comment" : "Chat pane header, shown while the session has no title: messages go to the tab's terminal (CHATSEND).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "read-only · type in the terminal"
+            "value" : "sends to this tab's terminal"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chỉ đọc · gõ trong terminal"
+            "value" : "gửi vào terminal của tab này"
           }
         }
       }
@@ -992,19 +992,19 @@
       }
     },
     "chat.footer.typeInTerminal" : {
-      "comment" : "Footer under Chat shown in place of the terminal (no shortcut).",
+      "comment" : "Footer under Chat shown in place of the terminal (no shortcut): how to get back to the terminal.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type in the terminal"
+            "value" : "Back to the terminal"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gõ trong terminal"
+            "value" : "Về terminal"
           }
         }
       }
@@ -1016,13 +1016,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type in the terminal · %@"
+            "value" : "Back to the terminal · %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gõ trong terminal · %@"
+            "value" : "Về terminal · %@"
           }
         }
       }
@@ -1275,6 +1275,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bỏ qua"
+          }
+        }
+      }
+    },
+    "chat.composer.error.notBracketed" : {
+      "comment" : "Error under the Chat composer when the program in the terminal has bracketed paste off (Claude Code turns it on at its prompt).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent: the terminal isn't taking pasted text. Try again at Claude's prompt."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gửi: terminal đang không nhận văn bản dán. Hãy thử lại khi Claude hiện dấu nhắc."
           }
         }
       }

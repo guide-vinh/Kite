@@ -56,6 +56,17 @@ struct ChatComposerViewModelTests {
         fixture.chat.closeAll()
     }
 
+    @Test func aProgramWithoutBracketedPasteGetsNothing() async throws {
+        let (fixture, composer, _) = try await openComposer()
+        fixture.sessions[0].isBracketedPasteOn = false
+        composer.draft = "two\nlines"
+        await composer.send(activity: .idle, lastPromptID: nil)?.value
+        #expect(fixture.sessions[0].inputs.isEmpty, "no paste that would ask first, and no Return ahead of it")
+        #expect(composer.error == .pasteNotBracketed)
+        #expect(composer.draft == "two\nlines")
+        fixture.chat.closeAll()
+    }
+
     @Test func theRulesGateSending() async throws {
         let (fixture, composer, _) = try await openComposer()
         composer.draft = "  "
@@ -96,7 +107,7 @@ struct ChatComposerViewModelTests {
     @Test func sendingEndsAfterTheTimeoutWhenThePromptIsQueued() async {
         let sleeps = SleepLog()
         let composer = ChatComposerViewModel(actions: .init(
-            insert: { _ in true }, press: { _ in true },
+            insert: { _ in .pasted }, press: { _ in true },
             sleep: { duration in await sleeps.append(duration) }
         ))
         composer.draft = "queued"

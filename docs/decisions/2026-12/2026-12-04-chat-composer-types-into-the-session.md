@@ -31,7 +31,8 @@
   permission prompts from the Chat: the TUI's menu cannot be driven reliably from outside, so the notice sends the user
   to the terminal; (d) an optimistic row for the sent message: it would duplicate the transcript's row, rejected.
 - **Consequences:** The Return is pressed only if Claude Code still runs after the pause; if it quit in between, the
-  pasted text stays at the prompt unsent and the composer shows the error with the draft restored. Without bracketed
-  paste (a program that did not set mode 2004) a multi-line paste asks first (Q11) and the Return could arrive before
-  the answer; Claude Code always sets the mode, and the probe types only into Claude Code. The waiting signal is as
-  fresh as the facts poll (`Timing.chatFactsPollInterval`).
+  pasted text stays at the prompt unsent and the composer shows the error with the draft restored. The composer pastes
+  only while the program has bracketed paste on (`TerminalSession.isBracketedPasteOn`, `pasteToSubmit`): without it a
+  multi-line paste asks first (Q11) and the Return would arrive before the text (seen in the live check against a stub
+  without mode 2004), so nothing is typed and "the terminal isn't taking pasted text" shows. Claude Code sets the mode
+  at its prompt. The waiting signal is as fresh as the facts poll (`Timing.chatFactsPollInterval`).

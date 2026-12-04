@@ -32,6 +32,10 @@ public extension SwiftTermSession {
         terminalView.send(data: key.bytes[...])
     }
 
+    var isBracketedPasteOn: Bool {
+        terminalView.getTerminal().bracketedPasteMode
+    }
+
     func insert(text: String) {
         let bracketed = terminalView.getTerminal().bracketedPasteMode
         let bytes = PasteEncoder.encode(text, bracketed: bracketed)

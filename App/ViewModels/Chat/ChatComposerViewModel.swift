@@ -15,8 +15,8 @@ import Observation
 @Observable
 final class ChatComposerViewModel {
     struct Actions {
-        /// Pastes the text at Claude Code's prompt; `false` when nothing was typed.
-        var insert: @MainActor (String) async -> Bool
+        /// Pastes the text at Claude Code's prompt as one bracketed paste, or says why nothing was typed.
+        var insert: @MainActor (String) async -> ClaudePromptPaste
         /// Presses a key in the session while Claude Code runs; `false` when nothing was pressed.
         var press: @MainActor (TerminalSessionKey) async -> Bool
         var sleep: @Sendable (Duration) async throws -> Void
@@ -70,10 +70,10 @@ final class ChatComposerViewModel {
             guard let self else {
                 return
             }
-            let sent = await submit(message)
+            let failure = await submit(message)
             isSubmitting = false
-            guard sent else {
-                error = .claudeNotRunning
+            if let failure {
+                error = failure
                 if draft.isEmpty {
                     draft = original
                 }
@@ -114,16 +114,19 @@ final class ChatComposerViewModel {
         error = nil
     }
 
-    private func submit(_ message: String) async -> Bool {
-        guard await actions.insert(message) else {
-            return false
+    /// Paste, pause, Return; `nil` when all went out, else why not.
+    private func submit(_ message: String) async -> ChatComposerError? {
+        switch await actions.insert(message) {
+        case .pasted: break
+        case .claudeNotRunning: return .claudeNotRunning
+        case .notBracketed: return .pasteNotBracketed
         }
         do {
             try await actions.sleep(Timing.chatComposerReturnDelay)
         } catch {
-            return false // Cancelled: the Chat closed before the Return; the paste stays at the prompt, unsent.
+            return .claudeNotRunning // Cancelled: the Chat closed before the Return; the paste stays unsent.
         }
-        return await actions.press(.returnKey)
+        return await actions.press(.returnKey) ? nil : .claudeNotRunning
     }
 
     private func markPending(after lastPromptID: String?) {

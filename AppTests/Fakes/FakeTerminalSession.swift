@@ -149,6 +149,9 @@ final class FakeTerminalSession: TerminalSession {
     /// Inserted texts and pressed keys together, in the order they came (CHATSEND: paste, then Return).
     @ObservationIgnored private(set) var inputs: [FakeTerminalInput] = []
 
+    /// What `isBracketedPasteOn` reports (scripted by the test); on by default, as Claude Code sets it.
+    @ObservationIgnored var isBracketedPasteOn = true
+
     func press(_ key: TerminalSessionKey) {
         pressedKeys.append(key)
         inputs.append(.key(key))

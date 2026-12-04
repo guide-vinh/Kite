@@ -55,6 +55,18 @@ struct AgentPromptSubmitTests {
         #expect(harness.bytes == Self.expected(testCase))
     }
 
+    /// The composer pastes only while the program has bracketed paste on (else a paste of several lines asks first).
+    @Test func bothEnginesReportTheBracketedPasteMode() throws {
+        let recorder = try KiteRecorder()
+        #expect(recorder.session.isBracketedPasteOn)
+        recorder.session.engine.feed(Array("\u{1B}[?2004l".utf8))
+        #expect(!recorder.session.isBracketedPasteOn)
+        let harness = try TerminalInputHarness(mode: .legacy)
+        #expect(!harness.session.isBracketedPasteOn)
+        harness.feed("\u{1B}[?2004h")
+        #expect(harness.session.isBracketedPasteOn)
+    }
+
     @Test func stopIsEscapeAloneOnBothEngines() throws {
         let recorder = try KiteRecorder()
         recorder.session.press(.escape)

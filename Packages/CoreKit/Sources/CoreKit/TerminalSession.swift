@@ -63,6 +63,9 @@ public protocol TerminalSession: AnyObject {
     /// its Stop's Escape): the key's bytes go to the program (`TerminalSessionKey.bytes`), `onUserInput` fires and a
     /// scrolled-up view returns to the live screen. Nothing before `start()` or after the shell ended.
     func press(_ key: TerminalSessionKey)
+    /// Whether the running program turned bracketed paste on (mode 2004, as Claude Code does): `insert(text:)` then
+    /// sends the text as one paste at once, without asking first (CHATSEND checks it before a paste it submits).
+    var isBracketedPasteOn: Bool { get }
     /// Keeps `TerminalConfiguration.startupCommand` from being typed until `releaseStartupCommand(typing:)`: New AI
     /// Session opens its tab at once and checks its tool meanwhile. Does nothing once the command was typed or dropped.
     func holdStartupCommand()

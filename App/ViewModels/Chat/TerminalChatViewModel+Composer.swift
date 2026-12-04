@@ -12,7 +12,7 @@ extension TerminalChatViewModel {
         let terminal = terminal
         return ChatComposerViewModel(actions: .init(
             insert: { [weak terminal] text in
-                await terminal?.insertAtClaudePrompt(text, inTab: id) ?? false
+                await terminal?.pasteToSubmit(text, inTab: id) ?? .claudeNotRunning
             },
             press: { [weak terminal] key in
                 await terminal?.pressInClaude(key, inTab: id) ?? false
