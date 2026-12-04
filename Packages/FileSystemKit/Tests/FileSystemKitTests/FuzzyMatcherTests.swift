@@ -78,6 +78,17 @@ struct FuzzyMatcherTests {
         #expect(match("tệp", "Te\u{0323}\u{0302}p")?.matchedOffsets == [0, 1, 2, 3, 4])
     }
 
+    /// AUDIT3 SE6: a query without Vietnamese accents finds the accented name, composed or decomposed, in any case;
+    /// highlights cover whole characters of the name as written.
+    @Test func missingAccentsStillMatch() {
+        #expect(match("viet", "Việt Nam.txt")?.matchedOffsets == [0, 1, 2, 3])
+        #expect(match("VIET NAM", "docs/Việt Nam.txt")?.matchedOffsets == [5, 6, 7, 8, 10, 11, 12])
+        #expect(match("viet", "Vie\u{0323}\u{0302}t.txt")?.matchedOffsets == [0, 1, 2, 3, 4, 5])
+        #expect(match("tep moi", "Tệp Mới.txt")?.matchedOffsets == [0, 1, 2, 4, 5, 6])
+        #expect(match("việt", "viet.txt")?.matchedOffsets == [0, 1, 2, 3], "an accented query finds a plain name")
+        #expect(match("vịt", "Việt") != nil, "accents are ignored on both sides")
+    }
+
     @Test func nonMatchesAndEmptyQuery() {
         #expect(match("abc", "acb") == nil)
         #expect(match("abcd", "abc") == nil)
