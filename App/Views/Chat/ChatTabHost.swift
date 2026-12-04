@@ -7,9 +7,10 @@ import SwiftUI
 /// its footer over the whole area.
 /// The terminal stays in the view hierarchy throughout (its session and view are never recreated).
 ///
-/// Keyboard: opening or closing the pane beside the terminal leaves the keyboard where it is. When Chat comes to cover
-/// the selected tab's terminal (A, or maximizing), the terminal gives the keyboard up, so nothing typed goes to a
-/// hidden program; when the terminal shows again it gets the keyboard back.
+/// Keyboard: opening the Chat gives its composer the keyboard (CHATSEND); closing the pane beside the terminal leaves
+/// the keyboard where it is. When Chat comes to cover the selected tab's terminal (A, or maximizing), the terminal
+/// gives the keyboard up, so nothing typed goes to a hidden program; when the terminal shows again it gets the keyboard
+/// back.
 struct ChatTabHost<Terminal: View>: View {
     let chat: TerminalChatViewModel
     let tab: TerminalTab
@@ -46,7 +47,9 @@ struct ChatTabHost<Terminal: View>: View {
         let view = ChatView(
             chat: open, codeFont: codeFont,
             chooseFolder: { chat.chooseFolder(forTab: tab.id) },
-            showTerminal: { chat.showTerminal(tab.id) }
+            showTerminal: { chat.showTerminal(tab.id) },
+            composer: chat.composer(forTab: tab.id),
+            revealTerminal: revealTerminal
         )
         if placement.showsPaneHeader {
             HStack(spacing: 0) {
@@ -92,6 +95,17 @@ struct ChatTabHost<Terminal: View>: View {
         let font = appearance.terminalFontName.flatMap { NSFont(name: $0, size: size) }
             ?? NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
         return Font(font)
+    }
+
+    /// The composer's waiting notice (CHATSEND): the terminal shows, then takes the keyboard once laid out again.
+    private func revealTerminal() {
+        chat.revealTerminal(tab.id)
+        Task { @MainActor [weak view = tab.hostedView] in
+            guard let view, let window = view.window, !view.isHiddenOrHasHiddenAncestor else {
+                return
+            }
+            window.makeFirstResponder(view)
+        }
     }
 
     /// Covered: the selected tab's terminal gives up the keyboard if it has it. Shown again: it takes the keyboard.

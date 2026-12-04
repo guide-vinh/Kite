@@ -141,6 +141,17 @@ final class FakeTerminalSession: TerminalSession {
 
     func insert(text: String) {
         insertedTexts.append(text)
+        inputs.append(.text(text))
+    }
+
+    /// Every key passed to `press(_:)`, in order.
+    @ObservationIgnored private(set) var pressedKeys: [TerminalSessionKey] = []
+    /// Inserted texts and pressed keys together, in the order they came (CHATSEND: paste, then Return).
+    @ObservationIgnored private(set) var inputs: [FakeTerminalInput] = []
+
+    func press(_ key: TerminalSessionKey) {
+        pressedKeys.append(key)
+        inputs.append(.key(key))
     }
 
     func holdStartupCommand() {

@@ -59,6 +59,10 @@ public protocol TerminalSession: AnyObject {
     /// Types `text` at the cursor as a paste (bracketed when the program enabled it; otherwise the session's existing
     /// multi-line paste question applies). Never adds a newline or presses Return.
     func insert(text: String)
+    /// Presses `key` in the session as the user would type it (CHATSEND: the Chat composer's Return after its paste,
+    /// its Stop's Escape): the key's bytes go to the program (`TerminalSessionKey.bytes`), `onUserInput` fires and a
+    /// scrolled-up view returns to the live screen. Nothing before `start()` or after the shell ended.
+    func press(_ key: TerminalSessionKey)
     /// Keeps `TerminalConfiguration.startupCommand` from being typed until `releaseStartupCommand(typing:)`: New AI
     /// Session opens its tab at once and checks its tool meanwhile. Does nothing once the command was typed or dropped.
     func holdStartupCommand()

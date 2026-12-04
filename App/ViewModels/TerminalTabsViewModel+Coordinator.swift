@@ -48,15 +48,9 @@ extension TerminalTabsViewModel {
     /// Send to Coordinator… (G9): puts `text` at the coordinator's Claude Code prompt as a paste, never with Return,
     /// once the probe sees Claude Code in the coordinator tab's foreground; never at a shell prompt or into another
     /// program. Returns whether it typed (`false`: no such tab, its shell is idle or runs something else, or the tab
-    /// changed while the probe ran).
+    /// changed while the probe ran). The probe is the Chat composer's too (`+ClaudePrompt`).
     func typeCoordinatorPointer(_ text: String) async -> Bool {
-        guard !isClosed, let tab = coordinatorTab, tab.isRunning, let session = tab.session,
-              case let .running(names, includesClaude, includesCodex) = await session.foregroundActivity(),
-              TerminalAgentKind.detect(
-                  processNames: names, includesClaude: includesClaude, includesCodex: includesCodex
-              ) == .claude,
-              !isClosed, tab.session === session, coordinatorTab === tab
-        else {
+        guard let tab = coordinatorTab, let session = await claudePromptSession(of: tab), coordinatorTab === tab else {
             return false
         }
         session.insert(text: text)

@@ -80,6 +80,7 @@ final class SurfaceFakeSession: TerminalSession {
     func holdStartupCommand() {}
     func releaseStartupCommand(typing _: Bool) {}
     func typeLine(_: String) {}
+    func press(_: TerminalSessionKey) {}
 
     func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool {
         actions.append("jump \(direction)")

@@ -33,4 +33,10 @@ extension SymbolName {
     static let chatClose = "xmark"
     /// A's footer ("Type in the terminal").
     static let chatTypeInTerminal = "keyboard"
+    /// The Chat composer's Send and Stop buttons, the waiting notice and the error's dismiss button (CHATSEND).
+    static let chatComposerSend = "arrow.up.circle.fill"
+    static let chatComposerStop = "stop.circle.fill"
+    static let chatComposerWaiting = "hand.raised"
+    static let chatComposerError = "exclamationmark.circle"
+    static let chatComposerDismiss = "xmark"
 }

@@ -1,0 +1,23 @@
+import CoreKit
+import Foundation
+
+/// Each open Chat's composer (CHATSEND): made with the Chat, closed with it. It types into the tab's own session
+/// through the terminal's Claude Code prompt path (`TerminalTabsViewModel+ClaudePrompt`), never another tab's.
+extension TerminalChatViewModel {
+    func composer(forTab id: UUID) -> ChatComposerViewModel? {
+        composers[id]
+    }
+
+    func makeComposer(forTab id: UUID) -> ChatComposerViewModel {
+        let terminal = terminal
+        return ChatComposerViewModel(actions: .init(
+            insert: { [weak terminal] text in
+                await terminal?.insertAtClaudePrompt(text, inTab: id) ?? false
+            },
+            press: { [weak terminal] key in
+                await terminal?.pressInClaude(key, inTab: id) ?? false
+            },
+            sleep: services.composerSleep
+        ))
+    }
+}
