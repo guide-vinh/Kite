@@ -95,7 +95,8 @@ struct AuditTrustCheck: Check {
 
     @MainActor
     private func button(_ label: String, _ editor: EditorDriver) throws -> AXElement? {
-        try EditorAX.named(label, roles: [kAXButtonRole], under: editor.requireWindow(Self.project))
+        // Any role: the section header's link is a plain-style button; its pressable element is used.
+        try EditorAX.named(label, under: editor.requireWindow(Self.project)).flatMap(editor.pressable)
     }
 
     @MainActor

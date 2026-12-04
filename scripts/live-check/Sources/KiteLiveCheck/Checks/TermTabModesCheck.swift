@@ -137,7 +137,8 @@ struct TermTabModesCheck: Check {
         _ = try await driver.waitForPlacement(top: 2, panel: 0)
         try await driver.workspace.quitCleanly()
         try await driver.context.relaunch(language: .vietnamese)
-        try await driver.terminal.waitUntilShown(FixtureContents.inSyncRepo, what: "after the Vietnamese relaunch")
+        // Not `waitUntilShown`: it reads the English tile label ("current project").
+        _ = try await Waiter.until(timeout: Timing.termTabRestoreWait) { driver.workspace.frontWindow != nil }
         let back = try await driver.waitForPlacement(top: 2, panel: 0, timeout: Timing.termTabRestoreWait)
         verdict.note("Vietnamese relaunch: \(driver.placement()), restored as tabs: \(back)")
         try await Waiter.pause(EditorTiming.drawSettle)
