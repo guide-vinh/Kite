@@ -134,7 +134,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.none",
         "settings.keymap.preset", "settings.keymap.preset.jetBrains", "settings.keymap.preset.kiteClassic",
         "settings.keymap.preset.note", "settings.keymap.search", "settings.keymap.search.prompt",
-        "settings.keymap.shortcuts", "settings.tab.keymap",
+        "settings.keymap.shortcuts", "settings.tab.keymap", "settings.tabBar.accessibility",
     ]
 
     private func table(for language: String) throws -> [String: String] {
