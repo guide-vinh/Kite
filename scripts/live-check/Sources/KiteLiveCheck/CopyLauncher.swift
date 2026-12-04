@@ -6,7 +6,8 @@ import LiveCheckCore
 /// copy's preferences domain and read back (`CopyUpdaterSeeder`, brief LC2-p5). After every launch the copy is asked for its full
 /// Accessibility tree and the answer logged (`AccessibilityEnhancer`, LC8). Opens fixture URLs in the running copy.
 /// Every call first reads the copy's Info.plist back (only the prepared copy) and refuses any URL that is not a
-/// fixture.
+/// fixture. Every launch runs the copy with the fixture shell and first proves that its shells resolve `claude` and
+/// `codex` to the stubs (`CopyShellProbe`, AUDIT3 run 7).
 @MainActor
 struct CopyLauncher {
     let paths: AgentPaths
@@ -27,17 +28,13 @@ struct CopyLauncher {
         try await seeder.seed()
         try await seeder.requireOff()
         try await CopyAppearanceSeeder(paths: paths, tools: tools, console: console).force(options.appearance)
+        let environment = try await shellEnvironment(extra: options.environment)
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         configuration.activates = options.activates
         configuration.hides = options.hides
         configuration.addsToRecentItems = false
-        let environment = CopyShellOverride.apply(
-            to: options.environment, harnessEnvironment: ProcessInfo.processInfo.environment
-        )
-        if !environment.isEmpty {
-            configuration.environment = environment
-        }
+        configuration.environment = environment
         configuration.arguments = LaunchArguments.build(
             appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
             extra: options.extraArguments + (liveCheckHook ? [CopyHook.launchArgument] : [])
@@ -95,6 +92,17 @@ struct CopyLauncher {
         } catch {
             throw HarnessError.launchFailed(error.localizedDescription)
         }
+    }
+
+    /// The copy's launch environment: always the fixture shell (`CopyShellGuard`, AUDIT3 run 7), so no shell of the
+    /// copy can reach the real `claude` or `codex`; checked by `CopyShellProbe` before every launch.
+    private func shellEnvironment(extra: [String: String]) async throws -> [String: String] {
+        let fixture = FixtureShellWriter(paths: paths).fixture
+        guard let environment = CopyShellGuard.launchEnvironment(extra: extra, fixture: fixture) else {
+            throw HarnessError.safetyRefusal("a launch asked for its own shell variables: \(extra.keys.sorted())")
+        }
+        try await CopyShellProbe(paths: paths, tools: tools, console: console).require(environment: environment)
+        return environment
     }
 
     private func requirePreparedCopy() throws {

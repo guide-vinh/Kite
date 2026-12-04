@@ -79,6 +79,8 @@ final class AppEnvironment {
     let coordinatorIntro: CoordinatorIntroViewModel
     /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
     let menuBar: MenuBarStatusItemController
+    /// Re-checks the recent folders when the menu bar opens or Kite becomes active (AUDIT3 WL3).
+    let recentsAvailability: RecentProjectsAvailabilityTrigger
     /// Finds a Claude Code tab's session files (CHATVIEW, `+MenuBarSessions`); the facts reader shares it.
     let claudeSessionLocator: any ClaudeSessionLocating
     /// Makes a tab's Chat view model when its Chat opens (CHATVIEW, `+Chat`).
@@ -181,6 +183,9 @@ final class AppEnvironment {
             logger: logger, settingsErrors: settingsErrors
         )
         projectPicker = picker
+        recentsAvailability = RecentProjectsAvailabilityTrigger(mainMenu: { NSApp.mainMenu }) { [weak picker] in
+            await picker?.refreshAvailability()
+        }
         let openProjects = OpenProjectsLookup()
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,

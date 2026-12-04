@@ -4,8 +4,8 @@ import LiveCheckCore
 /// Makes the AI tool stubs (brief LC2-p1 item 1) under `<agent folder>/stubs/` on every fixture build, and removes them
 /// in the final cleanup. Per kind: a copy of the harness's `bash` (symlinks resolved) at `interp/<kind>/bash`, ad hoc
 /// re-signed (a copied system binary is killed by the kernel otherwise), and the script `bin/<kind>`
-/// (`AgentStubScript`) that runs on it. Then `AgentStubSelfTest` runs each stub once outside the copy. Only that folder
-/// is ever written or removed.
+/// (`AgentStubScript`) that runs on it, and the fixture shell every launch of the copy uses (`FixtureShellWriter`).
+/// Then `AgentStubSelfTest` runs each stub once outside the copy. Only that folder is ever written or removed.
 @MainActor
 struct AgentStubBuilder {
     let paths: AgentPaths
@@ -36,6 +36,7 @@ struct AgentStubBuilder {
                 ofItemAtPath: script.path
             )
         }
+        try FixtureShellWriter(paths: paths).write() // Every launch of the copy uses it (AUDIT3 run 7).
         console.step("agent stubs made in \(layout.root.path) (interpreter copied from \(bash.path))")
         try await AgentStubSelfTest(layout: layout, console: console).run()
     }

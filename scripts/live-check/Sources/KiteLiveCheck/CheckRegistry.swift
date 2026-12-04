@@ -14,6 +14,7 @@ struct CheckRegistry {
             + L2AIGroup.checks() + L2TermGroup.checks() + TermTabGroup.checks()
             + DragTabsGroup.checks() + AuditGroup.checks() + LiveFreeGroup.checks() + UpdateRelaunchGroup.checks()
             + AuditBasicGroup.checks() + IdleWindowGroup.checks() + SplitGroup.checks()
+            + [Audit3ScriptCheck()]
         var map: [String: any Check] = [:]
         var duplicates: [String] = []
         for check in all {

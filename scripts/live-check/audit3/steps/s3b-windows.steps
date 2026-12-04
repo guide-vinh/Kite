@@ -1,0 +1,65 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf a3-b a3-gone && mkdir -p a3-b a3-gone && echo b > a3-b/b.txt && echo g > a3-gone/g.txt && echo ok
+project a3-gone
+wait 1500
+close a3-gone
+wait 1200
+windows
+texts Welcome after closing last project
+shotwin KiteAgentCheck
+sh rm -rf a3-gone && echo removed
+project a3
+wait 2000
+menudump File > Open Recent
+showmenu a3
+key esc
+wait 300
+# focus after opening a file from the tree vs Quick Open
+key cmd+shift+o
+type lines
+wait 800
+key return
+wait 1200
+focus
+type Q
+wait 500
+sh cat a3/lines.txt | head -2
+texts after typing Q right after Quick Open
+shot typed Q after Quick Open
+showmenu lines.txt
+key esc
+wait 300
+showmenu zsh
+key esc
+wait 300
+# Settings: Open projects in New window
+key cmd+,
+wait 1200
+press New window
+wait 300
+key cmd+w
+wait 500
+project a3-b
+wait 2500
+windows
+shot second project
+key cmd+`
+wait 800
+windows
+key cmd+`
+wait 800
+windows
+key cmd+shift+`
+wait 800
+windows
+relaunch light
+wait 3000
+windows
+close a3-b
+wait 1000
+windows
+menudump File > Open Recent
+menu File > Open Recent > a3-b
+wait 2500
+windows
+shot reopened a3-b

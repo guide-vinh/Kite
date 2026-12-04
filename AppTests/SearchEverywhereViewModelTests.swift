@@ -72,8 +72,27 @@ struct SearchEverywhereViewModelTests {
         #expect(harness.viewModel.tab == .actions)
         #expect(harness.menu.snapshotCount == 1)
         #expect(Self.titles(harness.viewModel.items) == ["Find…", "Save", "Bigger"])
+        harness.viewModel.dismiss()
         harness.viewModel.present(.files)
         #expect(harness.menu.snapshotCount == 2, "read again at each opening")
+    }
+
+    /// AUDIT3 SE9: double-⇧ (or Go to File) while the card is open keeps the typed query and only moves the tab.
+    @Test func presentingAgainWhileOpenKeepsTheQuery() async throws {
+        let harness = try await Harness()
+        await harness.index.setResults([Self.match("src/Find.swift", offsets: [4, 5, 6, 7])], for: "find")
+        harness.viewModel.present(.files)
+        await harness.type("find")
+        harness.viewModel.present(.all)
+        await harness.viewModel.files.searchTask?.value
+        #expect(harness.viewModel.isPresented)
+        #expect(harness.viewModel.tab == .all)
+        #expect(harness.viewModel.query == "find")
+        #expect(harness.viewModel.files.query == "find")
+        #expect(Self.titles(harness.viewModel.sectionItems) == ["src/Find.swift", "Find…"])
+        harness.viewModel.present(.all)
+        #expect(harness.viewModel.query == "find", "the same tab again changes nothing")
+        #expect(harness.events.values.isEmpty, "the card never closed, so the focus was never handed back")
     }
 
     @Test func tabAndShiftTabSwitchTabsAndWrap() async throws {

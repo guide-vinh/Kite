@@ -16,10 +16,10 @@ struct CheckCatalogTests {
         let step43 = (1 ... 9).map { "43.\($0)" }
         #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI + lc2Terminal + TermTabTests.ids
             + DragTabsTests.ids + ["AU.trust"] + LiveFreeTests.ids + UpdateRelaunchTests.ids
-            + AuditBasicCatalogTests.ids + IdleWindowTests.ids + SplitTests.ids)
+            + AuditBasicCatalogTests.ids + IdleWindowTests.ids + SplitTests.ids + ["A3.script"])
         #expect(catalog.ids.count == 53 + lc2Terminal.count + TermTabTests.ids.count + DragTabsTests.ids.count + 1
             + LiveFreeTests.ids.count + UpdateRelaunchTests.ids.count + AuditBasicCatalogTests.ids.count
-            + IdleWindowTests.ids.count + SplitTests.ids.count)
+            + IdleWindowTests.ids.count + SplitTests.ids.count + 1)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -108,7 +108,7 @@ struct CheckCatalogTests {
         let soak = try #require(catalog.check(id: "V1.soak"))
         #expect(soak.timeout == Timing.soakTimeout)
         #expect(Timing.soakTimeout > Timing.soakDuration)
-        #expect(catalog.checks.filter { !$0.id.hasPrefix("V1.") && !AuditBasicCatalogTests.ownTimeout.contains($0.id) }
+        #expect(catalog.checks.filter { !$0.id.hasPrefix("V1.") && !AuditBasicCatalogTests.ownTimeout.contains($0.id) && $0.id != "A3.script" }
             .allSatisfy { $0.timeout == Timing.checkTimeout })
         let v1 = Dictionary(uniqueKeysWithValues: catalog.checks.map { ($0.id, $0.timeout) })
         #expect(v1["V1.replay"] == Timing.replayTimeout && v1["V1.claude"] == Timing.claudeCheckTimeout)

@@ -208,7 +208,8 @@ final class InputGate {
 
     // MARK: Guarding
 
-    private func post(_ event: CGEvent) throws {
+    /// Internal for the extensions (`tapModifier`).
+    func post(_ event: CGEvent) throws {
         try checkFocus()
         event.postToPid(pid)
     }

@@ -26,6 +26,12 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
                        durations and log labels: an interpolated expression ending in `.count` or `.logLabel` passes;
                        any other one naming content (text, content, message, prompt, markdown, title, summary, input,
                        output, result, line, item, data, string, path, url, name, error, description, body) fails.
+  SettingsFocusStop    AUDIT3 ST15 / KB2: every Settings keyboard stop is a labelled accessibility element. Under
+                       App/Views/Settings/, `.focusable(` is called only in SettingsFocusStop.swift; every other
+                       view makes a stop with `.settingsFocusStop(label:)`.
+  AppActivation        AUDIT3 item 8: only App/Services/AppActivator.swift activates Kite (it does nothing in the test
+                       host, whose bundle id is Kite's). No other App/ Swift source calls `NSApp.activate(`,
+                       `.activate(ignoringOtherApps`, `orderFrontRegardless` or `NSRunningApplication.current.activate`.
 Each guard also fails when it read too little to mean anything (the "must really read" checks).
 
 Usage: python3 -I scripts/check-app-sources.py [<repository root>]   (default: the checkout this script is in)
@@ -60,6 +66,14 @@ CONTENT_WORDS = {
     "text", "content", "message", "prompt", "markdown", "title", "summary", "input", "output", "result", "line",
     "item", "data", "string", "path", "url", "name", "error", "description", "body",
 }
+APP_ACTIVATOR = os.path.join("App", "Services", "AppActivator.swift")
+ACTIVATION_FORBIDDEN = (
+    "NSApp.activate(", ".activate(ignoringOtherApps", "orderFrontRegardless", "NSRunningApplication.current.activate"
+)
+SETTINGS_VIEWS = os.path.join("App", "Views", "Settings")
+SETTINGS_FOCUS_STOP_FILE = "SettingsFocusStop.swift"
+MIN_SETTINGS_SOURCES = 10
+MIN_SETTINGS_FOCUS_STOPS = 4
 VIETNAMESE = "vi"
 ENGLISH = "en"
 TRANSLATED = "translated"
@@ -287,6 +301,49 @@ def chat_log_guard(root, sources):
     return issues
 
 
+def settings_focus_guard(root):
+    name = "SettingsFocusStop"
+    folder = os.path.join(root, SETTINGS_VIEWS)
+    sources = files_under(folder, ".swift")
+    issues = []
+    if len(sources) <= MIN_SETTINGS_SOURCES:
+        issues.append(f"{name}: the guard must really read the Settings views ({len(sources)} files)")
+    stops = 0
+    for path in sources:
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        relative = os.path.relpath(path, root)
+        for number, line in enumerate(lines, start=1):
+            code = line.split("//", 1)[0]
+            stops += code.count(".settingsFocusStop(")
+            if ".focusable(" in code and os.path.basename(path) != SETTINGS_FOCUS_STOP_FILE:
+                issues.append(f"{name}: {relative}:{number} calls .focusable( (use .settingsFocusStop(label:))")
+    if stops < MIN_SETTINGS_FOCUS_STOPS:
+        issues.append(f"{name}: the guard must really read the focus stops ({stops} found)")
+    return issues
+
+
+def activation_guard(root, sources):
+    name = "AppActivation"
+    issues = []
+    activator_found = False
+    for path in sources:
+        relative = os.path.relpath(path, root)
+        if relative == APP_ACTIVATOR:
+            activator_found = True
+            continue
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        for number, line in enumerate(lines, start=1):
+            code = line.split("//", 1)[0]
+            for needle in ACTIVATION_FORBIDDEN:
+                if needle in code:
+                    issues.append(f"{name}: {relative}:{number} calls {needle} (use AppActivator.activate())")
+    if not activator_found:
+        issues.append(f"{name}: the guard must really read {APP_ACTIVATOR}")
+    return issues
+
+
 def main(arguments):
     default_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     root = os.path.abspath(arguments[0] if arguments else default_root)
@@ -301,6 +358,8 @@ def main(arguments):
     issues += completeness_guard(root)
     issues += view_locale_guard(root, sources)
     issues += chat_log_guard(root, sources)
+    issues += settings_focus_guard(root)
+    issues += activation_guard(root, sources)
     for issue in issues:
         print(issue)
     if issues:

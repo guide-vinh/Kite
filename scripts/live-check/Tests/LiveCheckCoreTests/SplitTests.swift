@@ -10,7 +10,7 @@ struct SplitTests {
 
     @Test func theChecksComeLastAndNeedInput() throws {
         let catalog = CheckCatalog()
-        #expect(Array(catalog.ids.suffix(Self.ids.count)) == Self.ids)
+        #expect(Array(catalog.ids.dropLast(1).suffix(Self.ids.count)) == Self.ids) // A3.script comes last
         #expect(catalog.selection(Self.ids).unknown.isEmpty)
         #expect(Self.ids.allSatisfy { CheckInputNeed.of($0) == .needsInput })
         #expect(try #require(catalog.check(id: "SP.edge")).manualParts.joined().contains("highlight"))

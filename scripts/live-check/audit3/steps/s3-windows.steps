@@ -1,0 +1,100 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf a3-b a3-gone && mkdir -p a3-b a3-gone && echo b > a3-b/b.txt && echo g > a3-gone/g.txt && echo ok
+# --- recents: a3-gone opened, closed, then deleted on disk (M1) ---
+project a3-gone
+wait 1500
+close a3-gone
+wait 1000
+windows
+texts Welcome after closing last project
+shot Welcome
+sh rm -rf a3-gone && echo removed
+project a3
+wait 2000
+menudump File > Open Recent
+showmenu a3
+pick Move Down
+wait 300
+# --- second project in the same window (default Current window) ---
+project a3-b
+wait 2000
+windows
+outline rail with two projects
+showmenu a3-b
+showmenu a3
+pick Move Up
+wait 400
+showmenu a3
+key esc
+key cmd+`
+wait 600
+windows
+key cmd+shift+`
+wait 600
+windows
+# --- Open projects in: New window ---
+key cmd+,
+wait 1200
+press New window
+wait 300
+key cmd+w
+wait 400
+close a3-b
+wait 800
+project a3-b
+wait 2000
+windows
+shot a3-b in its own window?
+key cmd+`
+wait 700
+windows
+key cmd+`
+wait 700
+windows
+key cmd+shift+`
+wait 700
+windows
+# --- context menus in a project window ---
+showmenu lines.txt
+key esc
+showmenu src
+key esc
+key cmd+shift+o
+type lines
+wait 700
+key return
+wait 1000
+showmenu lines.txt
+pick Close Others
+wait 300
+outline editor tab strip
+key cmd+t
+wait 1500
+outline after new terminal tab
+# --- keyboard-only in a project window ---
+tabwalk 14
+shot after tab walk
+# --- close one window, Open Recent reopens ---
+close a3-b
+wait 1000
+windows
+menudump File > Open Recent
+menu File > Open Recent > a3-b
+wait 2000
+windows
+# --- relaunch restores windows ---
+relaunch light
+wait 3000
+windows
+shot after relaunch
+close a3-b
+close a3
+wait 1500
+windows
+texts Welcome final
+shot Welcome final
+tabwalk 6
+showmenu a3
+key esc
+press More
+wait 500

@@ -70,13 +70,27 @@ struct WorkspaceMainView: View {
                 .id(tab.id)
         } else if let notice = tab.editor.notice {
             VStack(spacing: 0) {
-                BannerView(style: .notice(palette), message: Text(verbatim: notice.message(
-                    bundle: LocalizedBundle.bundle(for: locale), locale: locale
-                )))
+                BannerView(
+                    style: .notice(palette),
+                    message: Text(verbatim: notice.message(bundle: LocalizedBundle.bundle(for: locale), locale: locale)),
+                    action: revealAction(for: notice, of: tab)
+                )
                 details(showsSummary: false)
             }
         } else {
             details(showsSummary: false) // Still loading (a restored tab's first activation): no "No file open".
+        }
+    }
+
+    /// Reveal in Finder on the undecodable-image notice (AUDIT3 IM2), so the damaged file can be found and replaced.
+    private func revealAction(for notice: EditorNotice, of tab: EditorTab) -> LabeledAction? {
+        guard notice == .imageUndecodable else {
+            return nil
+        }
+        let url = tab.url
+        let actions = viewModel.actions
+        return LabeledAction(title: Text("contextMenu.revealInFinder", tableName: "Workspace")) {
+            actions.revealInFinder(url)
         }
     }
 

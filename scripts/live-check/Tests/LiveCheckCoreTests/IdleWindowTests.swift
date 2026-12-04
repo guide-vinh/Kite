@@ -9,7 +9,7 @@ struct IdleWindowTests {
     let catalog = CheckCatalog()
 
     @Test func theChecksComeLast() {
-        #expect(Array(catalog.ids.dropLast(SplitTests.ids.count).suffix(Self.ids.count)) == Self.ids)
+        #expect(Array(catalog.ids.dropLast(SplitTests.ids.count + 1).suffix(Self.ids.count)) == Self.ids)
     }
 
     @Test func everyIdleRowIsInTheCatalog() {

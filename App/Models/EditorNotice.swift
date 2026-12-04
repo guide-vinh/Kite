@@ -5,6 +5,9 @@ import Foundation
 enum EditorNotice: Sendable, Equatable {
     /// Not text: Get Info is shown instead.
     case binary
+    /// A file with an image extension that ImageIO cannot decode (damaged or an unsupported variant, AUDIT3 IM2): Get
+    /// Info is shown with this reason and Reveal in Finder, instead of the plain binary notice.
+    case imageUndecodable
     /// Larger than `limit` bytes (`Limits.maxLoadableFileSize`): not loaded; Get Info is shown instead.
     case tooLarge(limit: Int64)
     /// The file does not exist (e.g. a deleted file selected in the Changes list).
@@ -19,7 +22,7 @@ enum EditorNotice: Sendable, Equatable {
     /// Whether the notice replaces the editor (the file's text is not shown).
     var replacesEditor: Bool {
         switch self {
-        case .binary, .tooLarge, .notFound: true
+        case .binary, .imageUndecodable, .tooLarge, .notFound: true
         case .readOnlyTooLarge, .readOnlyNotWritable, .deletedOnDisk: false
         }
     }
@@ -29,6 +32,8 @@ enum EditorNotice: Sendable, Equatable {
         switch self {
         case .binary:
             String(localized: "editor.notice.binary", table: "Editor", bundle: bundle, locale: locale)
+        case .imageUndecodable:
+            String(localized: "editor.notice.imageUndecodable", table: "Editor", bundle: bundle, locale: locale)
         case let .tooLarge(limit):
             String(
                 localized: "editor.notice.tooLarge",

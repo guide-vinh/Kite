@@ -4,6 +4,8 @@ import Foundation
 public enum Timing {
     /// Upper bound for one external tool (git, codesign, defaults, ps, screencapture, lsregister).
     public static let toolTimeout: Duration = .seconds(60)
+    /// One run of the copy's fixture shell asking what `claude` / `codex` resolve to (`CopyShellProbe`).
+    public static let shellProbeTimeout: Duration = .seconds(20)
     /// After `terminate()`, how long to wait for the copy to exit before `forceTerminate()`.
     public static let terminateWait: Duration = .seconds(5)
     /// After `forceTerminate()`, how long to wait before reporting that the copy is still running.

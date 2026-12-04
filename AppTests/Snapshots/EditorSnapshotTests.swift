@@ -12,7 +12,7 @@ import Testing
 struct EditorSnapshotTests {
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
     private static let swiftFile = app.appending(path: "WordCounter.swift", directoryHint: .notDirectory)
-    private static let binaryFile = app.appending(path: "AppIcon.png", directoryHint: .notDirectory)
+    private static let binaryFile = app.appending(path: "Payload.bin", directoryHint: .notDirectory)
     private static let binarySize: Int64 = 48213
     /// The line the caret sits on (current-line band).
     private static let caretLine = EditorSnapshotSample.caretLine

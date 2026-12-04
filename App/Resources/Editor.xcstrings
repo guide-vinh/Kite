@@ -971,6 +971,24 @@
         }
       }
     },
+    "editor.notice.imageUndecodable" : {
+      "comment" : "Main area notice above Get Info when a file with an image extension cannot be decoded (damaged, or a format variant macOS cannot read). A Reveal in Finder button follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't display this image (damaged or unsupported)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể hiển thị hình ảnh này (bị hỏng hoặc không được hỗ trợ)"
+          }
+        }
+      }
+    },
     "editor.notice.deletedOnDisk" : {
       "comment" : "Bar over the editor: the open file was deleted on disk; its text is kept (Save writes it again, Close closes the tab).",
       "extractionState" : "manual",

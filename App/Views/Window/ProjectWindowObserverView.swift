@@ -140,7 +140,7 @@ final class ProjectWindowObserverView: NSView {
             return
         }
         if !NSApp.isActive {
-            NSApp.activate()
+            AppActivator.activate()
         }
         Self.orderFront(window)
     }

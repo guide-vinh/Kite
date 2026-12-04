@@ -1,0 +1,78 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf a3-b a3-worktrees && mkdir -p a3-b && echo b > a3-b/b.txt && echo ok
+project a3
+wait 2500
+extras
+# --- diff tabs ---
+key cmd+0
+wait 1000
+pressprefix AppDelegate.swift
+wait 1500
+texts diff opened
+shot diff unified
+press Split
+wait 1000
+shot diff split
+sh defaults read com.kite.app.agentcheck diff.viewStyle
+press Unified
+wait 500
+# --- custom agent so no real AI CLI starts ---
+key cmd+,
+wait 1200
+press Custom
+wait 500
+setvalue AXTextField:Custom command = sleep 120
+key return
+wait 500
+texts custom agent set
+require-text sleep 120
+sh defaults read com.kite.app.agentcheck 2>/dev/null | grep -i -A1 'ai\.'
+key cmd+w
+wait 500
+# --- worktree ---
+menu File > New AI Session in New Worktree…
+wait 1500
+setvalue AXTextField:ai-session-1 = qa-wt
+key return
+wait 5000
+windows
+texts after worktree create
+sh cd a3 && git worktree list
+menudump Git
+menu Git > Remove Worktree…
+wait 1500
+texts remove worktree dialog
+shot remove worktree dialog
+key return
+wait 1500
+sh cd a3 && git worktree list
+windows
+menu Git > Remove Worktree…
+wait 1500
+press Remove Worktree
+wait 4000
+sh cd a3 && git worktree list; ls a3-worktrees 2>&1
+windows
+# --- coordinator first use (never Start) ---
+menu Window > Coordinator
+wait 2000
+texts coordinator intro
+shot coordinator intro
+press Cancel
+wait 800
+# --- second window ---
+key cmd+,
+wait 1200
+press General
+press New window
+key cmd+w
+wait 500
+project a3-b
+wait 2500
+windows
+key cmd+`
+wait 800
+windows
+key cmd+`
+wait 800
+windows

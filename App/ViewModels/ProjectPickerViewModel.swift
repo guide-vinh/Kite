@@ -132,8 +132,14 @@ final class ProjectPickerViewModel {
         }
     }
 
+    /// A recent project: opened like any folder; when that fails (the error is shown) the rows are checked again, so
+    /// a folder that is gone shows as missing at once in Welcome and in File > Open Recent (AUDIT3 WL3).
     func openRecent(_ item: RecentProjectItem, reportingTo errors: WorkspaceErrorReporter?) async -> Project? {
-        await open(item.url, reportingTo: errors)
+        let project = await open(item.url, reportingTo: errors)
+        if project == nil {
+            await refreshAvailability()
+        }
+        return project
     }
 
     /// The project a project window shows: validates the window's URL (it may come from the system's window

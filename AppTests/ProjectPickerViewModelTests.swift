@@ -136,6 +136,20 @@ struct ProjectPickerViewModelTests {
         #expect(store.value(for: AppSettings.recentProjects) == [missing])
     }
 
+    /// AUDIT3 WL3: a recent folder deleted after launch is marked missing as soon as opening it fails (File > Open
+    /// Recent disables it), without the Welcome window's check.
+    @Test func aFailedOpenRecentMarksTheGoneFolderMissing() async throws {
+        store.set([missing, projectA], for: AppSettings.recentProjects)
+        let viewModel = makeViewModel()
+        let item = try #require(viewModel.recentItems.first)
+        #expect(item.isAvailable, "not checked yet: shown as available")
+        _ = await viewModel.openRecent(item, reportingTo: nil)
+        #expect(viewModel.recentItems == [
+            RecentProjectItem(url: missing, isAvailable: false),
+            RecentProjectItem(url: projectA, isAvailable: true),
+        ])
+    }
+
     @Test func removeRecentPersists() {
         store.set([projectA, projectB], for: AppSettings.recentProjects)
         let viewModel = makeViewModel()

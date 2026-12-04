@@ -25,7 +25,7 @@ struct ThemeGridView: View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: scale.length(Layout.themeCardSpacing)) {
             ForEach(ThemeID.allCases, id: \.self) { theme in
                 ThemeSwatchView(theme: theme, isSelected: theme == selection)
-                    .focusable()
+                    .settingsFocusStop(label: Text(theme.displayNameKey, tableName: ThemeID.nameTable))
                     .focused($focusedTheme, equals: theme)
                     .onTapGesture {
                         select(theme)

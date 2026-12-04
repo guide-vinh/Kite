@@ -19,7 +19,7 @@ final class TerminalNotificationRouter {
         windows: ProjectWindowsModel,
         workspaces: WorkspaceRegistry,
         bringForward: @escaping @MainActor (ProjectWindowID) -> Void,
-        activateApp: @escaping @MainActor () -> Void = { NSApp.activate() }
+        activateApp: @escaping @MainActor () -> Void = { AppActivator.activate() }
     ) {
         self.windows = windows
         self.workspaces = workspaces

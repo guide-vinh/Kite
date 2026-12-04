@@ -5,11 +5,12 @@ import Foundation
 /// unit. Built once when the entry is indexed, so a keystroke only compares integers.
 ///
 /// Matching uses the path in Unicode NFC (file names from the file system are often decomposed, typed queries are
-/// composed). For an ASCII path the matched units are the path's own; otherwise `sourceRanges` maps each matched unit
-/// back to the UTF-16 range of its character in `entry.relativePath`.
+/// composed) with diacritics removed (`unaccented`, AUDIT3 SE6: "viet" finds "Việt Nam.txt"), case-folded. For an
+/// ASCII path the matched units are the path's own; otherwise `sourceRanges` maps each matched unit back to the
+/// UTF-16 range of its character in `entry.relativePath`, so a highlight covers the whole accented character.
 public struct FuzzyCandidate: Sendable, Equatable {
     public let entry: IndexedEntry
-    /// The NFC path's UTF-16 units, each folded to lowercase (a unit whose lowercase is longer is kept).
+    /// The unaccented NFC path's UTF-16 units, each folded to lowercase (a unit whose lowercase is longer is kept).
     let folded: [UInt16]
     /// Per unit: the start-of-word bonus (`FuzzyScoring`) plus the basename bonus when in the last component.
     let positionBonus: [Int32]
@@ -34,7 +35,7 @@ public struct FuzzyCandidate: Sendable, Equatable {
         var offset = 0
         for character in path {
             let length = character.utf16.count
-            for unit in String(character).precomposedStringWithCanonicalMapping.utf16 {
+            for unit in Self.unaccented(String(character)).utf16 {
                 units.append(unit)
                 ranges.append(offset ..< offset + length)
             }
@@ -45,9 +46,9 @@ public struct FuzzyCandidate: Sendable, Equatable {
         sourceRanges = ranges
     }
 
-    /// The query in the same form as `folded`: NFC, folded, whitespace removed.
+    /// The query in the same form as `folded`: unaccented NFC, folded, whitespace removed.
     static func foldedQuery(_ query: String) -> [UInt16] {
-        query.precomposedStringWithCanonicalMapping.unicodeScalars
+        unaccented(query).unicodeScalars
             .filter { !$0.properties.isWhitespace }
             .flatMap { String($0).utf16 }
             .map(fold)
@@ -57,6 +58,12 @@ public struct FuzzyCandidate: Sendable, Equatable {
     func sourceOffsets(_ matched: [Int]) -> [Int] {
         guard let sourceRanges else { return matched }
         return Array(Set(matched.flatMap { sourceRanges[$0] })).sorted()
+    }
+
+    /// `text` without diacritics, precomposed or combining ("ệ" and "e\u{0323}\u{0302}" both become "e"), in NFC.
+    /// Case is kept for the camel-hump bonus; `fold` lowercases each unit after.
+    static func unaccented(_ text: String) -> String {
+        text.folding(options: .diacriticInsensitive, locale: nil).precomposedStringWithCanonicalMapping
     }
 
     /// Lowercases one UTF-16 unit when its lowercase form is also one unit; otherwise keeps it.
