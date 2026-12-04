@@ -3,13 +3,14 @@
 # absent from every Release build and present in the Debug build, so the absent check can never pass because of a
 # wrong pattern. Scans every Mach-O file under <app>/Contents/MacOS (including Kite.debug.dylib) and
 # <app>/Contents/Frameworks with `nm -a`, demangled, and `strings -a`, for the type prefix LiveCheckHook, the launch
-# argument -KiteLiveCheckHook and the notification suffix liveCheck.command.
+# argument -KiteLiveCheckHook and the notification suffix liveCheck.command, and (SECONDSCREEN) the window placer's
+# types LiveCheckScreenPolicy and LiveCheckWindowPlacer and its launch argument -KiteLiveCheckScreen.
 # Usage: scripts/check-livecheck-hooks.sh <path/to/App.app> absent|present
 # Prints file names and hit counts only. Exit status: 0 pass, 1 fail, 2 usage error.
 
 set -u
 
-readonly PATTERN='LiveCheckHook|liveCheck\.command'
+readonly PATTERN='LiveCheckHook|liveCheck\.command|LiveCheckScreen|LiveCheckWindowPlacer'
 
 if [ $# -ne 2 ] || { [ "$2" != absent ] && [ "$2" != present ]; }; then
     echo "usage: $0 <app> absent|present" >&2

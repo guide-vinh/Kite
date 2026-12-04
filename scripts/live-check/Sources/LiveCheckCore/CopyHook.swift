@@ -8,6 +8,9 @@ import Foundation
 /// `LiveCheckHookCommand` and `LiveCheckHookReply` (`CopyHookTests` pins them).
 public enum CopyHook {
     public static let launchArgument = "-KiteLiveCheckHook"
+    /// SECONDSCREEN: followed by a Quartz display id, the screen the copy places its windows on (the app's
+    /// `LiveCheckScreenPolicy`). Passed in every mode when the target is not the main screen (`ScreenSelection`).
+    public static let screenArgument = "-KiteLiveCheckScreen"
 
     public static func commandName(bundleID: String) -> String {
         "\(bundleID).liveCheck.command"

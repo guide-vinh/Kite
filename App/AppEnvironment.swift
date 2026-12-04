@@ -106,6 +106,8 @@ final class AppEnvironment {
     #if DEBUG
     /// The live-check harness's command channel, only in its renamed copy's Debug build (LIVEFREE, `LiveCheckHook`).
     private(set) var liveCheckHook: LiveCheckHook?
+    /// Keeps the copy's windows on the harness's screen (SECONDSCREEN, `LiveCheckWindowPlacer`); copy only.
+    private(set) var liveCheckWindowPlacer: LiveCheckWindowPlacer?
     #endif
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
@@ -271,6 +273,9 @@ final class AppEnvironment {
         liveCheckHook = Self.liveCheckHook(
             bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, rail: rail,
             updates: updates, logger: logger
+        )
+        liveCheckWindowPlacer = LiveCheckWindowPlacer.installIfRequested(
+            bundle: bundle, arguments: ProcessInfo.processInfo.arguments, logger: logger
         )
         #endif
         coordinator.didCloseProject = { url in

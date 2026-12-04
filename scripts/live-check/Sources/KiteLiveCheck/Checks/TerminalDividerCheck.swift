@@ -35,16 +35,17 @@ struct TerminalDividerCheck: Check {
         }, { verdict in
             try await driver.openKite([FixtureContents.inSyncRepo])
             let window = try driver.window()
-            guard let frame = TerminalAX.frame(of: window), let display = NSScreen.screens.first else {
+            guard let frame = TerminalAX.frame(of: window), let display = ScreenReader.screen(holding: frame) else {
                 throw V1CheckError.notFound("the window's frame or the screen")
             }
-            let screen = display.visibleFrame
+            // SECONDSCREEN: the visible frame of the screen the window is on (the copy may sit on a secondary
+            // screen), in AX (Quartz, top-left) coordinates.
+            let screen = ScreenCoordinates.quartzVisibleFrame(of: display.screen, in: display.all)
             guard let split = driver.mainBottomSplit(in: window) else {
                 throw V1CheckError.notFound("the main / bottom split (AXSplitGroup with a horizontal AXSplitter)")
             }
             saved = (frame, split.splitter.attribute(kAXValueAttribute) as? NSNumber)
-            // AX coordinates have their origin at the top-left of the first screen; AppKit's at its bottom-left.
-            try await driver.move(window, to: CGPoint(x: frame.minX, y: display.frame.maxY - screen.maxY))
+            try await driver.move(window, to: CGPoint(x: frame.minX, y: screen.minY))
             let tall = try await driver.resize(window, to: CGSize(width: frame.width, height: screen.height))
             verdict
                 .note("window \(Int(tall.width))×\(Int(tall.height)) pt (screen visible height \(Int(screen.height)))")
