@@ -6,8 +6,8 @@ import Testing
 /// LIVEFREE: `--mode background`, the copy's command channel (`CopyHook`), its key characters, the "needs idle"
 /// policy, window coverage, focus-steal attribution and the `LF.*` catalog entries.
 struct LiveFreeTests {
-    static let ids = ["LF.terms", "LF.chat", "LF.rail", "HUB.dash"]
-    static let withManualParts = ["LF.rail", "HUB.dash"]
+    static let ids = ["LF.terms", "LF.chat", "LF.rail", "HUB.dash", "LF.chatsend"]
+    static let withManualParts = ["LF.rail", "HUB.dash", "LF.chatsend"]
 
     /// `<repo>/App/Services/LiveCheck`, found from this file's place.
     static let appHook = URL(fileURLWithPath: #filePath)

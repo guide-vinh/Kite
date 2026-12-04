@@ -2,6 +2,6 @@
 @MainActor
 enum LiveFreeGroup {
     static func checks() -> [any Check] {
-        [LiveFreeTermsCheck(), LiveFreeChatCheck(), LiveFreeRailCheck(), HubDashCheck()]
+        [LiveFreeTermsCheck(), LiveFreeChatCheck(), LiveFreeRailCheck(), HubDashCheck(), ChatSendCheck()]
     }
 }

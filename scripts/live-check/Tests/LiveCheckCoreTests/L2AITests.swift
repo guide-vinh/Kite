@@ -66,7 +66,7 @@ struct L2AITests {
 
     @Test func cueFileHoldsSequenceAndCue() {
         #expect(AgentStubCue.wait.fileText(sequence: 7) == "7 wait\n")
-        #expect(AgentStubCue.allCases.map(\.rawValue) == ["busy", "idle", "wait", "quit", "echo"])
+        #expect(AgentStubCue.allCases.map(\.rawValue) == ["busy", "idle", "wait", "quit", "echo", "paste"])
         #expect(AgentStubKind.claude.title(name: "beta", busy: false) == "✳ beta")
         #expect(AgentStubKind.codex.title(name: "gamma", busy: false) == "gamma")
     }
