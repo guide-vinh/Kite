@@ -3,6 +3,6 @@
 @MainActor
 enum TermTabGroup {
     static func checks() -> [any Check] {
-        [TermTabMoveCheck(), TermTabRestoreCheck(), TermTabModesCheck()]
+        [TermTabMoveCheck(), TermTabRestoreCheck(), TermTabModesCheck(), TermTabFullScreenCheck()]
     }
 }
