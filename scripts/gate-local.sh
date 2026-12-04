@@ -37,7 +37,7 @@ lock_interval=${KITE_GATE_LOCK_INTERVAL:-15}
 slot=""
 worktree_added=""
 
-if [ -z "${SSH_AUTH_SOCK:-}" ]; then # the SwiftTerm package fetch uses the login session's ssh agent
+if [ -z "${SSH_AUTH_SOCK:-}" ]; then # a package fetch may use the login session's ssh agent
     SSH_AUTH_SOCK=$(launchctl getenv SSH_AUTH_SOCK 2> /dev/null || true)
     export SSH_AUTH_SOCK
 fi

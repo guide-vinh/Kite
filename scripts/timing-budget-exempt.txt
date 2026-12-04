@@ -10,10 +10,7 @@ Packages/EditorKit/Tests/EditorKitTests/TokenizerThroughputTests.swift prints th
 Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift tolerance: the agent's libproc start time is within 60 s of launch
 Packages/TerminalKit/Tests/TerminalKitTests/LibprocAgentProcessTests.swift sanity bound: the test process started within the last day
 Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParityBackgroundFeeder.swift helper of opt-in perf suites
-Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParitySwiftTermFrameDriver.swift helper of opt-in perf suites
-Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParitySwiftTermViewDriver.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Perf/TermPerfFrameDriver.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Perf/TermPerfIdleWindow.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Recording/RecordingPTYSession.swift recording timestamps, no assertion
-Packages/TerminalKit/Tests/TerminalKitTests/SwiftTermActivityWait.swift the elapsed time is only failure detail
 Packages/TerminalKit/Tests/TerminalKitTests/Wheel/WheelHarness.swift helper of the opt-in wheel perf suite

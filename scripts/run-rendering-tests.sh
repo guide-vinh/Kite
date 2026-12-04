@@ -68,7 +68,7 @@ if [ "${#only[@]}" -gt 0 ]; then
     # The same flags as `make test` (Makefile XCODEBUILD).
     xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
         -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
-        -disableAutomaticPackageResolution -skipPackagePluginValidation "$action" "${only[@]}" \
+        -disableAutomaticPackageResolution "$action" "${only[@]}" \
         >> "$log" 2>&1 < /dev/null
 fi
 

@@ -184,7 +184,7 @@ build_release() {
         xcodebuild -project "$root/$APP_NAME.xcodeproj" -scheme "$APP_NAME" -configuration Release \
         -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA" \
         -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
-        -disableAutomaticPackageResolution -skipPackagePluginValidation \
+        -disableAutomaticPackageResolution \
         build MARKETING_VERSION="$1" CURRENT_PROJECT_VERSION="$2" || die "the Release build failed (log: $3)"
     made "$3"
     made "$DERIVED_DATA"

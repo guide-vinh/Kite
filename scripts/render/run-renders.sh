@@ -70,7 +70,7 @@ run_batch() { # <number> <suite>...
     (cd "$repo_root" && env "${environment[@]}" "${xcodebuild[@]}" -project Kite.xcodeproj -scheme Kite \
         -configuration Debug -destination 'platform=macOS' -derivedDataPath "$derived_data" \
         -clonedSourcePackagesDirPath build/SourcePackages -disableAutomaticPackageResolution \
-        -skipPackagePluginValidation test "${only[@]}") > "$log" 2>&1 || status=$?
+        test "${only[@]}") > "$log" 2>&1 || status=$?
     seconds=$(($(date +%s) - start))
     release_lock
     restarts=$(grep -c "$RESTART_MARK" "$log" || true)
