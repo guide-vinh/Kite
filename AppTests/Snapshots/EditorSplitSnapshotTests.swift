@@ -91,7 +91,7 @@ private final class SplitScene {
         options.sessions = sessions
         window = try #require(await BranchSnapshotWindow(options))
         await SnapshotSessions.openTabs(3, in: workspace.terminal)
-        await window.project.fixture.diff.setResult(.success(.diff(GitFileDiff(change: .modified))))
+        await window.project.fixture.diff.setResult(.success(.diff(GitChangesSample.diff))) // A real diff on screen.
         let url = SnapshotProject.root.appending(path: GitChangesSample.wordCounter, directoryHint: .notDirectory)
         let key = DiffTabKey(path: GitRepositoryPath(GitChangesSample.wordCounter), side: .unstaged)
         await workspace.editorTabs.openDiff(key, url: url, repository: SnapshotProject.root, mode: .permanent)

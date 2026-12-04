@@ -90,4 +90,25 @@ struct EditorPaneRestoreTests {
         #expect(!fixture.tabs.isSplit, "no terminal came back: one pane")
         #expect(fixture.tabs.pendingSecondaryTabIDs.isEmpty)
     }
+
+    @Test func aPaneOfDiffTabsNeverComesBackAsAnEmptySplit() async throws {
+        let store = FakeSettingsStore()
+        let first = Fixture(store: store)
+        let service = FakeGitDiffService()
+        await service.setResult(.success(DiffSample.oneLine))
+        first.tabs.diffService = service
+        await first.open(["a.swift", "b.swift"])
+        let key = DiffTabKey(path: GitRepositoryPath("src/a.swift"), side: .unstaged)
+        await first.tabs.openDiff(key, url: Fixture.file("a.swift"), repository: Fixture.project, mode: .permanent)
+        let diff = try #require(first.tabs.tabs.first { $0.diff != nil })
+        await first.tabs.moveToOtherPane(diff.id)
+        #expect(first.tabs.isSplit)
+        #expect(first.tabs.tabs(in: .secondary).allSatisfy { $0.diff != nil })
+
+        let second = Fixture(store: store)
+        await second.tabs.restore()
+        #expect(!second.tabs.isSplit, "diff tabs are not remembered: one pane, never an empty one")
+        #expect(second.strip == ["a.swift", "b.swift"])
+        #expect(second.tabs.tabs(in: .secondary).isEmpty)
+    }
 }
