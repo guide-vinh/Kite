@@ -7,6 +7,7 @@ enum EditorAreaTerminalEntry: Equatable {
     /// Restored at launch: they follow the remembered files; terminal `active` (the editor area's active tab when the
     /// project closed) is shown, else the first of them when the strip has no active tab, so the editor area never
     /// shows "No file open" next to a terminal chip (LIVE018). No keyboard is taken. `stripIndexes`: where each
-    /// terminal was in the strip, among the files (DRAGTABS); one without an index follows the files.
-    case restored(active: UUID?, stripIndexes: [UUID: Int] = [:])
+    /// terminal was in the strip, among the files (DRAGTABS); one without an index follows the files. `secondaryPane`:
+    /// the terminals that were in the secondary editor pane (SPLIT).
+    case restored(active: UUID?, stripIndexes: [UUID: Int] = [:], secondaryPane: Set<UUID> = [])
 }

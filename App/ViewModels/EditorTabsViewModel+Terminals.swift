@@ -23,7 +23,11 @@ extension EditorTabsViewModel {
 
     /// Adds a tab for `terminal` (once): at `slot` when given (a drop, or a restore that remembers where it was),
     /// else after the active tab when it is activated with the keyboard in it (`activate`), or at the end of the strip.
-    func insertTerminal(_ terminal: TerminalTab, activate: Bool, atSlot slot: Int? = nil) async {
+    /// With `pane` (a drop on a pane's strip, SPLIT) `slot` counts in that pane's strip and the tab goes there;
+    /// otherwise `slot` counts in the whole strip and the tab goes to the focused pane.
+    func insertTerminal(
+        _ terminal: TerminalTab, activate: Bool, atSlot slot: Int? = nil, pane: EditorPane? = nil
+    ) async {
         if let existing = tab(forTerminal: terminal.id) {
             if activate {
                 await selectFromStrip(existing.id)
@@ -34,7 +38,8 @@ extension EditorTabsViewModel {
             url: terminal.workingDirectory ?? project, isPreview: false, editor: makeEditor(), terminal: terminal
         )
         if let slot {
-            insert(tab, atSlot: slot)
+            let index = pane.map { panes.orderIndex(forSlot: slot, in: $0, order: tabs.map(\.id), moving: nil) }
+            insert(tab, atSlot: index ?? slot, pane: pane ?? panes.focusedPane)
             if activate {
                 await selectFromStrip(tab.id)
             }
@@ -55,8 +60,11 @@ extension EditorTabsViewModel {
         await remove([tab])
     }
 
-    /// Asks the active terminal tab's view to take the keyboard (the main area answers `terminalFocusRequest`).
+    /// Asks the active terminal tab's view to take the keyboard (the focused pane's area answers
+    /// `terminalFocusRequest`).
     func requestTerminalFocus() {
-        terminalFocusRequest += 1
+        terminalFocusRequest = EditorTerminalFocusRequest(
+            count: terminalFocusRequest.count + 1, pane: panes.focusedPane
+        )
     }
 }

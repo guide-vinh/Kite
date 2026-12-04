@@ -94,22 +94,16 @@ struct WorkspaceView<Banner: View>: View {
         viewModel.toolWindows.isTerminalVisible && !viewModel.terminal.showsTerminalsAsTabs
     }
 
-    /// The main panel: the tab band, the path bar, the banner and the main area.
+    /// The main panel: the editor panes (`EditorPanesView`: per pane the tab band, the path bar and the main area; the
+    /// banner in the focused pane).
     private var mainPanel: some View {
-        VStack(spacing: 0) {
-            topRow
-                .zIndex(1) // Above the content backgrounds that extend into the row (see the type's comment).
-            pathBar
+        EditorPanesView(
+            viewModel: viewModel,
+            bandHeight: scale.length(Layout.editorTabBandHeight),
+            leadingInset: topRowInset,
+            showsPathBar: showsPathBar
+        ) {
             banner
-            WorkspaceMainView(viewModel: viewModel)
-                // [layout] step 24: the main area takes only the height left under the top row and the banner, even
-                // when its content (Get Info, the project summary) is taller: that content is cut off at the bottom.
-                // Without this the column overflowed the pane and, centred in it, pushed the tab strip and the banners
-                // out of the window at the minimum window size. The mask ignores the safe area, so only the bottom
-                // overflow is cut: the content's background still reaches up under the top row (as `.clipped()` would
-                // not allow).
-                .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
-                .mask { Rectangle().ignoresSafeArea() }
         }
         .ignoresSafeArea(edges: .top)
         // Floating Glass: the main panel is one surface. The drag row (no tab open) is clear, so without this the
@@ -143,27 +137,6 @@ struct WorkspaceView<Banner: View>: View {
         // Maximized, the panel is the window's top row: its header sits beside the traffic lights, as the editor's
         // tab band does with the sidebar hidden, instead of under an empty title band.
         .ignoresSafeArea(edges: isMaximized ? .top : [])
-    }
-
-    /// The tab band, kept with no tab open too (Floating Glass spec §2: the empty editor keeps its band); its empty
-    /// space is the window's drag area.
-    private var topRow: some View {
-        EditorTabBarView(
-            viewModel: viewModel,
-            height: scale.length(Layout.editorTabBandHeight),
-            leadingInset: topRowInset
-        )
-    }
-
-    /// The active tab's breadcrumb under the tab band, unless Settings > Appearance > Show path bar is off.
-    @ViewBuilder private var pathBar: some View {
-        if let tab = viewModel.editorTabs.activeTab, let diff = tab.diff {
-            DiffHeaderView(viewModel: viewModel, tab: tab, diff: diff) // Holds the diff's controls: always shown.
-        } else if showsPathBar, let tab = viewModel.editorTabs.activeTab, tab.isFile { // A terminal tab has no path.
-            EditorBreadcrumbView(segments: Breadcrumb.segments(
-                for: tab.url, projectRoot: viewModel.project.url, projectName: viewModel.projectName
-            ))
-        }
     }
 
     /// The traffic lights' width while the sidebar (whose top row holds them otherwise) is hidden and they sit over the

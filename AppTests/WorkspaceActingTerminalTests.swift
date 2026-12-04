@@ -34,12 +34,12 @@ struct WorkspaceActingTerminalTests {
         let (workspace, top, panel) = try await split(fixture)
         defer { workspace.close() }
         let panelFocus = workspace.toolWindows.focusRequest(for: .terminal)
-        let topFocus = workspace.editorTabs.terminalFocusRequest
+        let topFocus = workspace.editorTabs.terminalFocusRequest.count
 
         workspace.insertFromHistory("make build")
         #expect(session(top)?.insertedTexts == ["make build"])
         #expect(session(panel)?.insertedTexts == [])
-        #expect(workspace.editorTabs.terminalFocusRequest == topFocus + 1, "the top terminal takes the keyboard")
+        #expect(workspace.editorTabs.terminalFocusRequest.count == topFocus + 1, "the top terminal takes the keyboard")
         #expect(workspace.toolWindows.focusRequest(for: .terminal) == panelFocus, "the panel does not")
     }
 

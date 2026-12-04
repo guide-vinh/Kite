@@ -27,6 +27,8 @@ final class TerminalTabsViewModel {
     private(set) var lastFocusedTabID: UUID?
     /// The editor area's active tab when it is a terminal (`+Placement`'s `editorAreaActivated`); `nil` otherwise.
     var editorAreaActiveTabID: UUID?
+    /// The terminal the unfocused editor pane shows (SPLIT, `+Placement`); `nil` unsplit or for a file there.
+    var editorAreaOtherPaneTabID: UUID?
     /// The tab whose pill shows the rename field (`+Rename`); `nil` when none.
     var renamingTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
@@ -67,12 +69,14 @@ final class TerminalTabsViewModel {
     /// Tabs that joined the editor area (opened or restored there, `+Placement`): the workspace adds them to the editor
     /// strip, as `entry` says (`EditorAreaTerminalEntry`).
     @ObservationIgnored var onEditorAreaTabsAdded: (@MainActor ([TerminalTab], EditorAreaTerminalEntry) -> Void)?
-    /// A pill's Show Terminals as Tabs (its context menu): the workspace switches the layout (`+TerminalLayout`).
+    /// A pill's Show Terminals as Tabs: the workspace switches the layout (`+TerminalLayout`).
     @ObservationIgnored var onMoveRequest: (@MainActor (UUID) -> Void)?
-    /// `select(id:)` of a tab in the editor area (a notification, the Run tool window): the workspace activates it.
+    /// `select(id:)` of an editor-area tab (a notification, the Run tool window): the workspace activates it.
     @ObservationIgnored var onRevealEditorAreaTab: (@MainActor (UUID) -> Void)?
     /// An editor-area terminal's place in the editor strip, written for the restore (DRAGTABS; set by the workspace).
     @ObservationIgnored var editorStripIndex: @MainActor (UUID) -> Int? = { _ in nil }
+    /// The editor pane an editor-area terminal is in, written for the restore (SPLIT; set by the workspace).
+    @ObservationIgnored var editorStripPane: @MainActor (UUID) -> EditorPane = { _ in .primary }
     /// The tab that takes the keyboard after a move (`+Placement`); until a terminal gains focus no other tab takes
     /// it on its own, whichever container updates last.
     @ObservationIgnored var focusClaimTabID: UUID?

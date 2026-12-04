@@ -6,4 +6,7 @@ struct EditorTerminalTabActions {
     let commitRename: (String) -> Void
     let cancelRename: () -> Void
     let moveToPanel: () -> Void
+    /// The menu's Split Right / Move to Other Pane item (SPLIT).
+    var paneMove = EditorTabPaneMove(isSplit: false, isEnabled: false)
+    var moveToOtherPane: () -> Void = {}
 }

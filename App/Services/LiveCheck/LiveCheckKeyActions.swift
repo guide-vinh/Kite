@@ -43,6 +43,14 @@ struct LiveCheckKeyActions {
             workspace.toggleTerminalLayoutMode()
         case .newTerminalTab:
             workspace.terminal.newTab()
+        case .splitEditorTab: // SPLIT: the menu items' calls.
+            guard workspace.splitActiveEditorTab() != nil else {
+                return LiveCheckHookReply(isDone: false, detail: "splitEditorTab: the active tab cannot move")
+            }
+        case .focusLeftEditorPane, .focusRightEditorPane:
+            guard workspace.focusEditorPane(action == .focusLeftEditorPane ? .primary : .secondary) != nil else {
+                return LiveCheckHookReply(isDone: false, detail: "\(action): not split, or that pane has the keyboard")
+            }
         case .nextProject, .previousProject:
             guard cycleProject(action == .nextProject ? .next : .previous, workspace.project.url) else {
                 return LiveCheckHookReply(isDone: false, detail: "\(action): fewer than two projects")

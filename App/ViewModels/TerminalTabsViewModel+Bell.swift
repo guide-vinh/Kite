@@ -26,13 +26,14 @@ extension TerminalTabsViewModel {
     }
 
     /// How much of tab `id` the user can see right now. A tab in the editor area (TERMTAB) is in view while it is
-    /// that area's active tab; its strip is always shown, so otherwise its chip is.
+    /// that area's active tab, or the tab the other pane shows (SPLIT); its strip is always shown, so otherwise its
+    /// chip is.
     func bellVisibility(of id: UUID) -> TerminalBellVisibility {
         guard isWindowOnScreen else {
             return .hidden
         }
         if tabs.first(where: { $0.id == id })?.isInEditorArea == true {
-            return id == editorAreaActiveTabID ? .inView : .stripVisible
+            return id == editorAreaActiveTabID || id == editorAreaOtherPaneTabID ? .inView : .stripVisible
         }
         guard isPanelShown else {
             return .hidden
@@ -45,7 +46,7 @@ extension TerminalTabsViewModel {
     /// (`closeTab`), a move or an editor tab switch (`+Placement`), the panel shown again and the window back on
     /// screen (the setters above).
     func updateViewedTab() {
-        let candidates = [selectedTabID, editorAreaActiveTabID].compactMap(\.self)
+        let candidates = [selectedTabID, editorAreaActiveTabID, editorAreaOtherPaneTabID].compactMap(\.self)
         let viewed = Set(candidates.filter { bellVisibility(of: $0) == .inView })
         let newcomers = viewed.subtracting(viewedTabIDs)
         viewedTabIDs = viewed

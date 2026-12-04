@@ -26,18 +26,30 @@ final class EditorTabsViewModel {
         case permanent
     }
 
-    /// The open tabs, in strip order.
-    private(set) var tabs: [EditorTab] = []
+    /// The open tabs, in strip order (both panes' tabs in one order); changed only by this type and its extensions.
+    var tabs: [EditorTab] = []
     /// The tab shown in the main area; `nil` while a folder's Get Info (or the project summary) is shown. Every new
-    /// active tab is noted in `activationOrder` (Recent Files).
-    private(set) var activeTabID: UUID? {
+    /// active tab is noted in `activationOrder` (Recent Files). With two panes, the focused pane's active tab; changed
+    /// only by this type and its extensions.
+    var activeTabID: UUID? {
         didSet {
             if let activeTabID, activeTabID != oldValue {
                 noteActivation(of: activeTabID)
+                panes.activated(activeTabID, previous: oldValue)
             }
-            tabs.forEach { $0.diff?.isActive = $0.id == activeTabID }
+            showVisibleTabs()
             if activeTabID != oldValue {
                 onActiveTabChange?(activeTab)
+            }
+        }
+    }
+
+    /// The split into two panes (SPLIT, `+Panes`): each tab's pane, the focused pane, the other pane's active tab.
+    var panes = EditorPaneLayout() {
+        didSet {
+            if panes.otherActiveTabID != oldValue.otherActiveTabID {
+                showVisibleTabs()
+                onOtherPaneTabChange?(panes.otherActiveTabID.flatMap(tab(withID:)))
             }
         }
     }
@@ -53,10 +65,13 @@ final class EditorTabsViewModel {
     /// focus callback); `nil` once it reported losing it.
     var focusedEditorTabID: UUID?
 
-    /// Grows with each request that the active terminal tab take the keyboard (`+Terminals`); the main area answers.
-    var terminalFocusRequest = 0
+    /// Grows with each request that the active terminal tab take the keyboard (`+Terminals`); the main area of the pane
+    /// it names answers.
+    var terminalFocusRequest = EditorTerminalFocusRequest()
     /// The active tab changed (set by `WorkspaceViewModel`: the terminal panel learns which terminal is shown).
     @ObservationIgnored var onActiveTabChange: (@MainActor (EditorTab?) -> Void)?
+    /// The unfocused pane's shown tab changed (set by `WorkspaceViewModel`: that terminal is in view for the bell).
+    @ObservationIgnored var onOtherPaneTabChange: (@MainActor (EditorTab?) -> Void)?
     /// Asks to close a terminal tab's terminal like the panel does (asks first when busy); returns whether it closed.
     @ObservationIgnored var onCloseTerminal: (@MainActor (UUID) async -> Bool)?
     /// Moves the workspace selection to an activated tab's file (set by `WorkspaceViewModel`; it does not reopen).
@@ -86,6 +101,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored private var generation = 0
     /// The one run of `restore()` (once per workspace, not on every window reappearance); a later caller awaits it.
     @ObservationIgnored var restoreTask: Task<Void, Never>?
+    /// Restored file tabs that wait for the restored terminals to fill the primary pane (`+PaneRestore`).
+    @ObservationIgnored var pendingSecondaryTabIDs: Set<UUID> = []
     /// The open tabs' IDs, most recently activated first (`EditorTabsViewModel+Recent`); in memory only.
     @ObservationIgnored var activationOrder: [UUID] = []
 
@@ -211,9 +228,12 @@ final class EditorTabsViewModel {
         }
     }
 
-    /// Adds tabs at the end of the strip without activating them (restore).
+    /// Adds tabs at the end of the focused pane without activating them (restore, terminals moved in).
     func append(_ newTabs: [EditorTab]) {
-        tabs.append(contentsOf: newTabs)
+        let pane = panes.focusedPane
+        let position = panes.orderIndex(forSlot: Int.max, in: pane, order: tabs.map(\.id), moving: nil)
+        tabs.insert(contentsOf: newTabs, at: position)
+        newTabs.forEach { panes.assign($0.id, to: pane) }
     }
 
     /// Puts the strip in `order`, the same tabs (`+Reorder`).
@@ -230,45 +250,30 @@ final class EditorTabsViewModel {
         await detail.show(url)
     }
 
-    /// Removes `removed` from the strip. When the active tab is among them, the nearest remaining tab to its right
-    /// (else its left) is activated; with none left the selection's Get Info (or the project summary) is shown.
-    func remove(_ removed: [EditorTab]) async {
-        let ids = Set(removed.map(\.id))
-        guard !ids.isEmpty else {
-            return
-        }
-        let successor = activeTabID.flatMap { ids.contains($0) ? successor(ofActiveExcluding: ids) : nil }
-        let activeWasRemoved = activeTabID.map(ids.contains) ?? false
-        removed.forEach { $0.diff?.cancel() }
-        tabs.removeAll { ids.contains($0.id) }
-        if activeWasRemoved {
-            activeTabID = nil
-            if let successor {
-                await activate(successor)
-            } else {
-                await detail.show(selectionShowingInfo(excluding: removed))
-            }
-        }
-        persist()
-    }
-
     // MARK: Private
 
+    /// Adds `tab` to the focused pane: in place of that pane's clean preview tab (one preview per pane), else after its
+    /// active tab, else after its last tab.
     func insert(_ tab: EditorTab) {
         adopt(tab)
-        if tab.isPreview, let index = replaceablePreviewIndex() {
+        let pane = panes.focusedPane
+        if tab.isPreview, let index = replaceablePreviewIndex(in: pane) {
             tabs[index].diff?.cancel()
             tabs[index] = tab
+            panes.assign(tab.id, to: pane)
             return
         }
-        let position = activeIndex.map { $0 + 1 } ?? tabs.endIndex
+        let order = tabs.map(\.id)
+        let position = activeIndex.map { $0 + 1 }
+            ?? panes.orderIndex(forSlot: Int.max, in: pane, order: order, moving: nil)
         tabs.insert(tab, at: position)
+        panes.assign(tab.id, to: pane)
     }
 
-    /// The preview tab's index when it may be replaced. A preview edited without the pin being observed yet is
-    /// pinned here, so there is never more than one preview tab and edited text is never dropped.
-    private func replaceablePreviewIndex() -> Int? {
-        guard let index = tabs.firstIndex(where: \.isPreview) else {
+    /// The index of `pane`'s preview tab when it may be replaced. A preview edited without the pin being observed yet
+    /// is pinned here, so a pane never has more than one preview tab and edited text is never dropped.
+    private func replaceablePreviewIndex(in pane: EditorPane) -> Int? {
+        guard let index = tabs.firstIndex(where: { $0.isPreview && panes.pane(of: $0.id) == pane }) else {
             return nil
         }
         let preview = tabs[index]
@@ -277,24 +282,5 @@ final class EditorTabsViewModel {
             return nil
         }
         return index
-    }
-
-    private func successor(ofActiveExcluding ids: Set<UUID>) -> UUID? {
-        guard let index = activeIndex else {
-            return nil
-        }
-        let right = tabs[(index + 1)...].first { !ids.contains($0.id) }
-        let left = tabs[..<index].last { !ids.contains($0.id) }
-        return (right ?? left)?.id
-    }
-
-    /// The workspace selection for Get Info after the last tab closed; not a closed tab's file whose Get Info did
-    /// not apply (a missing file), which would only report a read error.
-    private func selectionShowingInfo(excluding removed: [EditorTab]) -> URL? {
-        guard let selection = currentSelection?() else {
-            return nil
-        }
-        let closedWithoutInfo = removed.contains { $0.isShowing(selection) && $0.showsInfo != true }
-        return closedWithoutInfo ? nil : selection
     }
 }

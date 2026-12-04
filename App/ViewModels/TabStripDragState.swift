@@ -17,8 +17,24 @@ final class TabStripDragState {
     enum Strip: Sendable, Hashable {
         /// The terminal panel's strip (its pills).
         case panel
-        /// The editor area's strip (file, diff and terminal chips).
+        /// The editor area's strip (file, diff and terminal chips); the primary (leading) pane's while split.
         case editor
+        /// The secondary (trailing) pane's strip while the editor area is split (SPLIT).
+        case secondaryEditor
+
+        /// The strip of editor pane `pane`.
+        static func editor(_ pane: EditorPane) -> Self {
+            pane == .primary ? .editor : .secondaryEditor
+        }
+
+        /// The editor pane this strip belongs to; `nil` for the terminal panel's.
+        var editorPane: EditorPane? {
+            switch self {
+            case .panel: nil
+            case .editor: .primary
+            case .secondaryEditor: .secondary
+            }
+        }
     }
 
     /// A dragged tab.
@@ -41,6 +57,10 @@ final class TabStripDragState {
     @ObservationIgnored private(set) var draggedIsTerminal = false
     /// The insertion line's place while a dragged tab hovers a strip that takes it; `nil` otherwise.
     var target: Target?
+    /// Whether a tab drag is in flight (observed: the editor area's edge drop zones exist only then, SPLIT).
+    private(set) var isDragging = false
+    /// The editor area's edge the dragged tab hovers (its drop splits there, SPLIT); `nil` otherwise.
+    var edgeTarget: EditorPane?
     /// Each strip's chips' frames in that strip's coordinate space (`TabStripChipDrag` reports them), for the drop.
     @ObservationIgnored private var chipFrames: [Strip: [UUID: CGRect]] = [:]
     @ObservationIgnored private let isPointerDown: @MainActor () -> Bool
@@ -60,6 +80,8 @@ final class TabStripDragState {
         dragged = item
         draggedIsTerminal = isTerminal
         target = nil
+        edgeTarget = nil
+        isDragging = true
         endWatch?.cancel()
         endWatch = Task { [weak self, pollInterval] in
             while let self, self.isPointerDown() {
@@ -77,6 +99,8 @@ final class TabStripDragState {
         endWatch = nil
         dragged = nil
         target = nil
+        edgeTarget = nil
+        isDragging = false
     }
 
     /// Whether the dragged tab may drop into `strip`.
@@ -84,7 +108,7 @@ final class TabStripDragState {
         guard dragged != nil else {
             return false
         }
-        return strip == .editor || draggedIsTerminal
+        return strip != .panel || draggedIsTerminal
     }
 
     /// Notes chip `id`'s frame in `strip`.

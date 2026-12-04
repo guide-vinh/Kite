@@ -4052,6 +4052,60 @@
         }
       }
     },
+    "settings.keymap.action.splitEditorTab" : {
+      "comment" : "Settings → Keymap: Window > Split Right / Move Tab to Other Pane (the active editor tab goes to the other pane).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Right / Move Tab to Other Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tách sang phải / Chuyển tab sang khung bên kia"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.focusLeftEditorPane" : {
+      "comment" : "Settings → Keymap: Window > Focus Left Pane (the left editor pane takes the keyboard).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Left Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển đến khung trái"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.focusRightEditorPane" : {
+      "comment" : "Settings → Keymap: Window > Focus Right Pane (the right editor pane takes the keyboard).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Right Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển đến khung phải"
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.chatView" : {
       "comment" : "Settings → General → AI agents: title of the row choosing where Chat shows.",
       "extractionState" : "manual",

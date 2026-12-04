@@ -53,17 +53,19 @@ extension EditorTabsViewModel {
         return closed
     }
 
-    /// Close Others: every tab except `id`.
+    /// Close Others: every tab of `id`'s pane except `id` (SPLIT: the other pane keeps its tabs).
     func closeOthers(_ id: UUID) async {
-        await closeGroup(tabs.filter { $0.id != id && $0.terminal == nil })
+        let pane = tabs(in: panes.pane(of: id))
+        await closeGroup(pane.filter { $0.id != id && $0.terminal == nil })
     }
 
-    /// Close Tabs to the Right: every tab after `id`.
+    /// Close Tabs to the Right: every tab after `id` in its pane.
     func closeTabsToTheRight(_ id: UUID) async {
-        guard let index = tabs.firstIndex(where: { $0.id == id }) else {
+        let pane = tabs(in: panes.pane(of: id))
+        guard let index = pane.firstIndex(where: { $0.id == id }) else {
             return
         }
-        await closeGroup(tabs[(index + 1)...].filter { $0.terminal == nil })
+        await closeGroup(pane[(index + 1)...].filter { $0.terminal == nil })
     }
 
     /// The dirty tabs with their edit counts (`EditorBuffer.changeCount`). It changes when a tab becomes dirty or a

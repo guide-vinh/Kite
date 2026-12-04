@@ -9,12 +9,19 @@ import SwiftUI
 ///
 /// `focusRequest` (`EditorTabsViewModel.terminalFocusRequest`) gives the active terminal the keyboard: a click on its
 /// chip, Show Next / Previous Tab, or the focus coming back to the editor.
+///
+/// SPLIT: one per editor pane, holding that pane's terminals (`isInPane`, read live, also by each container before it
+/// adopts the view); a terminal moved to the other pane leaves this stack and that pane's container adopts its view.
 struct EditorAreaTerminalsView: View {
     let terminal: TerminalTabsViewModel
     let chat: TerminalChatViewModel?
-    /// The active editor tab's terminal; `nil` while a file or diff tab (or none) is active.
+    /// Whether an editor-area terminal is in this view's pane.
+    let isInPane: @MainActor (TerminalTab) -> Bool
+    /// The pane's active tab's terminal; `nil` while a file or diff tab (or none) is active there.
     let activeTerminalID: UUID?
     let focusRequest: Int
+    /// A terminal of this pane took the keyboard (its pane becomes the focused one).
+    var onFocused: (UUID) -> Void = { _ in }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,7 +40,7 @@ struct EditorAreaTerminalsView: View {
 
     private var tabsContent: some View {
         ZStack {
-            ForEach(terminal.editorAreaTabs) { tab in
+            ForEach(terminal.editorAreaTabs.filter(isInPane)) { tab in
                 let isActive = tab.id == activeTerminalID
                 withChat(tab: tab, isActive: isActive) {
                     content(tab, isActive: isActive)
@@ -59,9 +66,14 @@ struct EditorAreaTerminalsView: View {
     private func content(_ tab: TerminalTab, isActive: Bool) -> some View {
         TerminalTabContentView(
             tab: tab, isSelected: isActive, mayTakeFocus: { terminal.mayTakeFocus(tabID: tab.id) },
-            isPlacedHere: { tab.isInEditorArea },
+            isPlacedHere: { tab.isInEditorArea && isInPane(tab) },
             onRestart: { terminal.restart(id: tab.id) },
-            onFocusChange: { isFocused in terminal.updateFocus(tabID: tab.id, isFocused: isFocused) },
+            onFocusChange: { isFocused in
+                terminal.updateFocus(tabID: tab.id, isFocused: isFocused)
+                if isFocused {
+                    onFocused(tab.id)
+                }
+            },
             resumeOffer: terminal.resumeOffer(ofTab: tab.id),
             onResume: { Task { await terminal.resume(tabID: tab.id) } },
             onDismissResume: { terminal.dismissResumeOffer(tabID: tab.id) }

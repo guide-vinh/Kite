@@ -40,7 +40,8 @@ extension TerminalTabsViewModel {
             await readSavedScrollback(into: remembered.tabs, from: remembered.records)
             openRestoredTabs(
                 remembered.tabs, selectedIndex: remembered.selectedIndex, editorAreaActive: remembered.editorAreaActive,
-                stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records)
+                stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records),
+                secondaryPane: Self.secondaryPane(of: remembered.tabs, records: remembered.records)
             )
             startUpdateResumes(restored: remembered.tabs) // AUTORESUME: after an update relaunch only.
         } else {
@@ -50,11 +51,11 @@ extension TerminalTabsViewModel {
 
     /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
     /// shell in each, as `openTab` does (`+Restore`); the editor area's ones go to its strip, `editorAreaActive` shown
-    /// there, each at its remembered place among the files (`stripIndexes`). Nothing while the environment is loading
-    /// or after close.
+    /// there, each at its remembered place among the files (`stripIndexes`), in its pane (`secondaryPane`: those in the
+    /// secondary one, SPLIT). Nothing while the environment is loading or after close.
     func openRestoredTabs(
         _ restored: [TerminalTab], selectedIndex: Int, editorAreaActive: TerminalTab? = nil,
-        stripIndexes: [UUID: Int] = [:]
+        stripIndexes: [UUID: Int] = [:], secondaryPane: Set<UUID> = []
     ) {
         guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
             return
@@ -65,7 +66,9 @@ extension TerminalTabsViewModel {
         restored.forEach { launch(in: $0, environment: environment) }
         let upper = restored.filter(\.isInEditorArea)
         if !upper.isEmpty {
-            onEditorAreaTabsAdded?(upper, .restored(active: editorAreaActive?.id, stripIndexes: stripIndexes))
+            onEditorAreaTabsAdded?(upper, .restored(
+                active: editorAreaActive?.id, stripIndexes: stripIndexes, secondaryPane: secondaryPane
+            ))
         }
     }
 
@@ -110,7 +113,7 @@ extension TerminalTabsViewModel {
             tabs: isEnabled ? tabs.map { tab in
                 Self.record(
                     of: tab, isEditorAreaActive: tab.id == editorAreaActiveTabID,
-                    editorStripIndex: editorStripIndex(tab.id)
+                    editorStripIndex: editorStripIndex(tab.id), isInSecondaryPane: editorStripPane(tab.id) == .secondary
                 )
             } : [],
             selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
@@ -127,7 +130,7 @@ extension TerminalTabsViewModel {
     // MARK: Private
 
     private static func record(
-        of tab: TerminalTab, isEditorAreaActive: Bool, editorStripIndex: Int?
+        of tab: TerminalTab, isEditorAreaActive: Bool, editorStripIndex: Int?, isInSecondaryPane: Bool
     ) -> TerminalTabRecord {
         TerminalTabRecord(
             customName: tab.customName,
@@ -137,7 +140,8 @@ extension TerminalTabsViewModel {
             agent: tab.runningAgent ?? tab.resumeOffer, // G4: an offer not taken yet is offered again next time.
             isInEditorArea: tab.isInEditorArea,
             isEditorAreaActive: isEditorAreaActive,
-            editorStripIndex: editorStripIndex
+            editorStripIndex: editorStripIndex,
+            isInSecondaryPane: isInSecondaryPane
         )
     }
 
@@ -148,6 +152,13 @@ extension TerminalTabsViewModel {
                 return nil
             }
             return (tab.id, index)
+        })
+    }
+
+    /// The restored editor-area terminals that were in the secondary editor pane (SPLIT).
+    private static func secondaryPane(of tabs: [TerminalTab], records: [TerminalTabRecord]) -> Set<UUID> {
+        Set(zip(tabs, records).compactMap { tab, record in
+            tab.isInEditorArea && record.isInSecondaryPane == true ? tab.id : nil
         })
     }
 

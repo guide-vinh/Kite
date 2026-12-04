@@ -26,11 +26,12 @@ extension EditorTabsViewModel {
         return true
     }
 
-    /// Puts `tab` (not yet in the strip) into `slot`, clamped to the strip.
-    func insert(_ tab: EditorTab, atSlot slot: Int) {
+    /// Puts `tab` (not yet in the strip) into `slot` of the whole strip, clamped to it, in `pane` (SPLIT).
+    func insert(_ tab: EditorTab, atSlot slot: Int, pane: EditorPane) {
         adopt(tab)
         var order = tabs
         order.insert(tab, at: min(max(slot, 0), order.count))
         setOrder(order)
+        panes.assign(tab.id, to: pane)
     }
 }

@@ -21,6 +21,7 @@ extension EditorTabsViewModel {
     func updateEditorFocus(tabID: UUID, isFocused: Bool) {
         if isFocused {
             focusedEditorTabID = tabID
+            paneTookFocus(tabID: tabID) // A click into the other pane's editor moves the keyboard's pane (SPLIT).
         } else if focusedEditorTabID == tabID {
             focusedEditorTabID = nil
         }
@@ -32,7 +33,8 @@ extension EditorTabsViewModel {
         focusActiveEditor()
     }
 
-    /// Show Next Tab: the tab after the active one (the first after the last; the first when none is active).
+    /// Show Next Tab: the tab after the active one in its pane (the first after the last; the first when none is
+    /// active there).
     func selectNextTab() async {
         await selectTab(offset: 1)
     }
@@ -90,13 +92,15 @@ extension EditorTabsViewModel {
         buffer.requestSelection(buffer.range(line: line, column: column, length: length))
     }
 
+    /// The focused pane's tab `offset` places from the active one, wrapping around.
     private func selectTab(offset: Int) async {
-        guard !tabs.isEmpty else {
+        let order = tabs(in: panes.focusedPane)
+        guard !order.isEmpty else {
             return
         }
-        let current = activeIndex ?? (offset > 0 ? -1 : tabs.count)
-        let next = ((current + offset) % tabs.count + tabs.count) % tabs.count
-        await activate(tabs[next].id)
+        let current = order.firstIndex { $0.id == activeTabID } ?? (offset > 0 ? -1 : order.count)
+        let next = ((current + offset) % order.count + order.count) % order.count
+        await activate(order[next].id)
         focusActiveEditor()
     }
 }

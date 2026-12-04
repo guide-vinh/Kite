@@ -9,29 +9,44 @@ import SwiftUI
 /// The editor is identified by its tab (`.id`), so switching tabs builds the editor for the new tab's buffer and the
 /// old one stores its selection and scroll position in its buffer (EditorKit's `EditorViewState`). The editor reports
 /// keyboard focus per tab (⌘W, Show Next / Previous Tab) and handles ⌃Tab / ⌃⇧Tab and Delete Line's key itself.
+///
+/// SPLIT: one per editor pane (`pane`), showing that pane's active tab and terminals. Get Info and the project summary
+/// belong to the focused pane; the other pane, without a tab to show, shows the empty state.
 struct WorkspaceMainView: View {
     let viewModel: WorkspaceViewModel
+    var pane = EditorPane.primary
 
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
     @Environment(\.locale) private var locale
 
     var body: some View {
+        let tabs = viewModel.editorTabs
         ZStack {
-            if let tab = viewModel.editorTabs.activeTab {
+            if let tab = tabs.activeTab(in: pane) {
                 if tab.terminal == nil {
                     tabContent(tab)
                 }
-            } else {
+            } else if tabs.panes.focusedPane == pane {
                 details(showsSummary: true)
+            } else {
+                emptyState
             }
-            // TERMTAB: every editor-area terminal stays here while it is in the area (only the active one visible), so
-            // its view is never re-hosted on a tab switch.
+            // TERMTAB: every terminal of this pane stays here while it is in the pane (only the active one visible),
+            // so its view is never re-hosted on a tab switch (a move to the other pane re-hosts it there, SPLIT).
             EditorAreaTerminalsView(
                 terminal: viewModel.terminal,
                 chat: viewModel.chat,
-                activeTerminalID: viewModel.editorTabs.activeTab?.terminal?.id,
-                focusRequest: viewModel.editorTabs.terminalFocusRequest
+                isInPane: { [pane] terminal in
+                    tabs.tab(forTerminal: terminal.id).map { tabs.panes.pane(of: $0.id) == pane } ?? false
+                },
+                activeTerminalID: tabs.activeTab(in: pane)?.terminal?.id,
+                focusRequest: tabs.terminalFocusRequest.count(for: pane),
+                onFocused: { id in
+                    if let stripTab = tabs.tab(forTerminal: id) {
+                        tabs.paneTookFocus(tabID: stripTab.id) // A click into the other pane's terminal.
+                    }
+                }
             )
         }
     }

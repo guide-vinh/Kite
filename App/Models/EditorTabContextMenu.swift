@@ -5,6 +5,8 @@ import Foundation
 ///
 /// - Close is always enabled; Close Others needs another tab; Close Tabs to the Right needs a tab after this one.
 /// - Keep Open is shown only for the preview tab (a permanent tab has nothing to keep).
+/// - With `paneMove` (SPLIT) a section between them holds Split Right (unsplit; needs another tab) or Move to Other
+///   Pane (split).
 /// - Reveal in File Tree and Copy Relative Path need the file inside the project folder (a Changes row can open a
 ///   file of a repository whose root is above the project); Reveal in Finder and Copy Path are always enabled.
 struct EditorTabContextMenu: Equatable, Sendable {
@@ -16,8 +18,11 @@ struct EditorTabContextMenu: Equatable, Sendable {
     let sections: [[EditorTabContextMenuItem]]
 
     /// - Parameters:
-    ///   - index: the tab's position in the strip; `count` the number of tabs.
-    init(tabID: UUID, url: URL, isPreview: Bool, index: Int, count: Int, projectRoot: URL) {
+    ///   - index: the tab's position in its pane's strip; `count` the number of tabs there.
+    init(
+        tabID: UUID, url: URL, isPreview: Bool, index: Int, count: Int, projectRoot: URL,
+        paneMove: EditorTabPaneMove? = nil
+    ) {
         self.tabID = tabID
         self.url = url
         let relativePath = ProjectRelativePath.text(of: url, root: projectRoot)
@@ -36,7 +41,10 @@ struct EditorTabContextMenu: Equatable, Sendable {
             EditorTabContextMenuItem(action: .copyPath, isEnabled: true),
             EditorTabContextMenuItem(action: .copyRelativePath, isEnabled: relativePath != nil),
         ]
-        sections = [closing, file]
+        let panes = paneMove.map { move in
+            [EditorTabContextMenuItem(action: move.isSplit ? .moveToOtherPane : .splitRight, isEnabled: move.isEnabled)]
+        }
+        sections = [closing] + (panes.map { [$0] } ?? []) + [file]
     }
 
     var items: [EditorTabContextMenuItem] {

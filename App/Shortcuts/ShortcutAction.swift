@@ -124,6 +124,13 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// (`TerminalTabsViewModel.actingTabID`) moves between the panel and the editor area, keeping its session.
     /// `.global`: the terminal declines every key equivalent, so it reaches the menu.
     case moveTerminalTab
+    /// Window > Split Right / Move Tab to Other Pane (`EditorPaneCommands`, SPLIT): the active editor tab goes to the
+    /// other pane of the editor area (`EditorTabsViewModel+Panes`).
+    case splitEditorTab
+    /// Window > Focus Left Pane (`EditorPaneCommands`, SPLIT): the left pane's tab takes the keyboard.
+    case focusLeftEditorPane
+    /// Window > Focus Right Pane (`EditorPaneCommands`, SPLIT): the right pane's tab takes the keyboard.
+    case focusRightEditorPane
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

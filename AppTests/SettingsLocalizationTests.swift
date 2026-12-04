@@ -126,6 +126,9 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.openLastTerminalImage",
         "settings.keymap.action.toggleChat",
         "settings.keymap.action.moveTerminalTab",
+        "settings.keymap.action.splitEditorTab", // SPLIT.
+        "settings.keymap.action.focusLeftEditorPane",
+        "settings.keymap.action.focusRightEditorPane",
         // Brief 49 Peer 2: the command history popup.
         "settings.keymap.action.showCommandHistory",
         "settings.keymap.action.useSelectionForFind",

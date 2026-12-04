@@ -5,6 +5,10 @@ import SwiftUI
 /// tab exists
 /// (`EditorTabSwitchRouter`), so the keys reach the terminal everywhere else. ⌃Tab / ⌃⇧Tab are the same commands,
 /// handled by the focused editor (`EditorTabKeyCommands`).
+///
+/// SPLIT: Window > Split Right (⌘\; "Move Tab to Other Pane" while split) sends the key window's active editor tab to
+/// the other pane, enabled while it can go (`WorkspaceViewModel.canSplitActiveEditorTab`); Focus Left / Right Pane
+/// (⌃⌘← / ⌃⌘→) give that pane the keyboard, enabled while split and the pane does not have it.
 struct EditorTabCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the items' key equivalents).
@@ -20,7 +24,42 @@ struct EditorTabCommands: Commands {
             item("editor.menu.nextTab", shortcut: .selectNextTab) { tabs in
                 await tabs.selectNextTab()
             }
+            Divider()
+            paneItem(splitTitle, shortcut: .splitEditorTab, isEnabled: workspace?.canSplitActiveEditorTab ?? false) {
+                $0.splitActiveEditorTab()
+            }
+            paneItem("editor.menu.focusLeftPane", shortcut: .focusLeftEditorPane, isEnabled: canFocus(.primary)) {
+                $0.focusEditorPane(.primary)
+            }
+            paneItem("editor.menu.focusRightPane", shortcut: .focusRightEditorPane, isEnabled: canFocus(.secondary)) {
+                $0.focusEditorPane(.secondary)
+            }
         }
+    }
+
+    /// Split Right while the key window's editor area is one pane, Move Tab to Other Pane while it is split.
+    private var splitTitle: LocalizedStringKey {
+        workspace?.editorTabs.isSplit == true ? "editor.menu.moveTabToOtherPane" : "editor.menu.splitRight"
+    }
+
+    private func canFocus(_ pane: EditorPane) -> Bool {
+        workspace?.editorTabs.canFocus(pane) ?? false
+    }
+
+    private func paneItem(
+        _ title: LocalizedStringKey,
+        shortcut: ShortcutAction,
+        isEnabled: Bool,
+        action: @escaping @MainActor (WorkspaceViewModel) -> Task<Void, Never>?
+    ) -> some View {
+        Button {
+            guard isEnabled, let workspace else { return }
+            _ = action(workspace) // Runs on its own; the menu does not wait.
+        } label: {
+            Text(title, tableName: "Editor")
+        }
+        .keyboardShortcut(keymap.shortcut(for: shortcut))
+        .disabled(!isEnabled)
     }
 
     private var isEnabled: Bool {

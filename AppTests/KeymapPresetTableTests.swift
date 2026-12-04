@@ -110,6 +110,9 @@ struct KeymapPresetTableTests {
             (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
             (.toggleChat, Shortcut(key: "c", modifiers: [.control, .command])), // CHATVIEW.
             (.moveTerminalTab, Shortcut(key: "t", modifiers: [.control, .command])), // TERMTAB.
+            (.splitEditorTab, Shortcut(key: "\\", modifiers: [.command])), // SPLIT.
+            (.focusLeftEditorPane, Shortcut(key: KeyEquivalent.leftArrow.character, modifiers: [.control, .command])),
+            (.focusRightEditorPane, Shortcut(key: KeyEquivalent.rightArrow.character, modifiers: [.control, .command])),
             (.jumpToPreviousAgentTurn, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .command])),
             (.jumpToNextAgentTurn, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .command])),
         ] + Self.scrollbackShortcuts
@@ -168,6 +171,9 @@ struct KeymapPresetTableTests {
             (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
             (.toggleChat, Shortcut(key: "c", modifiers: [.control, .command])), // CHATVIEW.
             (.moveTerminalTab, Shortcut(key: "t", modifiers: [.control, .command])), // TERMTAB.
+            (.splitEditorTab, Shortcut(key: "\\", modifiers: [.command])), // SPLIT.
+            (.focusLeftEditorPane, Shortcut(key: KeyEquivalent.leftArrow.character, modifiers: [.control, .command])),
+            (.focusRightEditorPane, Shortcut(key: KeyEquivalent.rightArrow.character, modifiers: [.control, .command])),
             (.jumpToPreviousAgentTurn, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .command])),
             (.jumpToNextAgentTurn, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .command])),
             (.codeFontBigger, Shortcut(key: "=", modifiers: [.control, .shift])),
