@@ -183,6 +183,11 @@ struct BranchMinimumWindow {
         } catch {
             return // Cancelled: the test is ending.
         }
+        // The fixed wait alone is not enough under load: the card may still be appearing (as `SnapshotRenderer.capture`
+        // waits for). The result is not checked here; the tests check the card itself.
+        if let root = window.window.contentView {
+            _ = await Poll.until { PopupSettledProbe.isSettled(under: root) }
+        }
         window.window.layoutIfNeeded()
     }
 

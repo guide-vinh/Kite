@@ -117,7 +117,9 @@ struct ProjectWindowReleaseTests {
         window?.close()
         window = nil
         await closeAndDrain(weak)
-        await withKnownIssue("AppKit keeps a closed test window that was on screen") {
+        // Intermittent: AppKit now and then lets this window go within the wait too (1 of 20 repetitions under load,
+        // FLAKY1), and a release is the outcome wanted, never a failure (as for the project window above).
+        await withKnownIssue("AppKit keeps a closed test window that was on screen", isIntermittent: true) {
             #expect(await released(weak, within: Self.knownIssueTimeout), "the AppKit-only window")
         }
     }
