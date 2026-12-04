@@ -11,13 +11,15 @@ import LiveCheckCore
 extension InputGate {
     /// Why a pointer drag between `start` and `end` (global top-left coordinates) may not run now, or `nil`.
     /// Background mode (LIVEFREE): always refused "needs idle", a real-pointer drag moves the person's cursor.
-    func pointerDragRefusal(from start: CGPoint, to end: CGPoint) -> String? {
+    func pointerDragRefusal(
+        from start: CGPoint, to end: CGPoint, minimumIdle: Duration = Timing.pointerDragMinimumIdle
+    ) -> String? {
         if mode == .background {
             return BackgroundInput.needsIdleReason(.pointer("real-pointer drag"))
         }
         return PointerDragPolicy.refusal(
             idleSeconds: Self.idleSeconds(), startOwner: Self.windowOwner(at: start),
-            endOwner: Self.windowOwner(at: end), copy: pid
+            endOwner: Self.windowOwner(at: end), copy: pid, minimumIdle: minimumIdle
         )
     }
 

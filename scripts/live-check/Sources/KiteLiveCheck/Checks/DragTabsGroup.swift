@@ -2,6 +2,6 @@
 @MainActor
 enum DragTabsGroup {
     static func checks() -> [any Check] {
-        [DragTabMoveCheck()]
+        [DragTabMoveCheck(), DragPointerCheck()]
     }
 }

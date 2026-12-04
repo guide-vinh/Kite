@@ -16,5 +16,18 @@ extension CheckCatalog {
             "the insertion line while hovering and the drop animation: judged by a person watching (renders "
                 + "dragtabs-* show the line)",
         ]),
+        CheckDefinition(id: "DT.pointer", title: "Tabs, divider and window under the real pointer", expected: """
+        editor-sample with Sample.swift, README.md and stripes.png open and two terminals named dt-one and dt-two. \
+        Each drag moves the real pointer and runs only while the Mac has been idle at least 2 s (else NOT RUN; \
+        docs/slp/handoff/work/dtmove/run.sh runs it in an idle window the PO grants). (a) Sample.swift's tab dropped \
+        after stripes.png: the file tabs read README.md, stripes.png, Sample.swift. (c) dt-one dropped after dt-two: \
+        the pills read dt-two, dt-one. (b) A pill dropped on the editor strip's first slot is a terminal tab there; \
+        dropped on the panel header's "+" it is a pill again. (d) The column divider, mid-window, dragged 40 pt right: \
+        the sidebar is 40 pt wider. In (a) to (d) the window frame is unchanged. (e) Empty strip space right of the \
+        last tab, dragged 40 pt right and 20 pt down: the window moved by that; a second drag moves it back. The \
+        window frame, tab order, pill order and sidebar frame are logged and the window captured after each drag.
+        """, manualParts: [
+            "the insertion line while hovering: judged by a person from the screenshots",
+        ]),
     ]
 }
