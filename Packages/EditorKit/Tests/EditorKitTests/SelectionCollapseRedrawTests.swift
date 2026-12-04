@@ -23,7 +23,7 @@ struct SelectionCollapseRedrawTests {
     /// How far right of the line's last character the sample is taken (inside the selection's line-end part).
     private static let sampleInset: CGFloat = 40
 
-    @Test func collapsingTheSelectionLeavesNoTintAndShowsTheBand() throws {
+    @Test(.tags(.rendering), .runsRendering) func collapsingTheSelectionLeavesNoTintAndShowsTheBand() throws {
         let harness = EditorHarness(text: Self.text)
         defer { harness.close() }
         let textView = harness.textView
