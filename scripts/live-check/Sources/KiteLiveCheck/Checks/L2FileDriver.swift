@@ -25,8 +25,10 @@ struct L2FileDriver {
 
     // MARK: Fixtures
 
-    /// Makes `lc2/sfo/…`: the notes and other projects, the loose folder (with `locked.txt`) and the solo folder.
-    func makeFixtures() throws {
+    /// Makes `lc2/sfo/…`: the notes and other projects, the loose folder (with `locked.txt`) and the solo folder, each
+    /// an empty git repository: the fixtures lie inside the main checkout, whose root a file from the system would
+    /// otherwise open as its project (`FileOpenRouter`, ADR 2026-12-04-document-types).
+    func makeFixtures() async throws {
         let files: [(String, [String])] = [
             (L2Fixtures.notesProject, L2Fixtures.notesFiles),
             (L2Fixtures.otherProject, [L2Fixtures.otherFile]),
@@ -35,6 +37,8 @@ struct L2FileDriver {
         ]
         for (folder, names) in files {
             let url = try t43.makeFolder(folder)
+            try await GitFixtures(tools: context.tools, fixtures: context.fixture(L2Fixtures.root))
+                .initRepository(at: url)
             for name in names {
                 try Data(L2Fixtures.text(of: name).utf8).write(to: url.appendingPathComponent(name))
             }

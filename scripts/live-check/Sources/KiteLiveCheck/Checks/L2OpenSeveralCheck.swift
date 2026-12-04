@@ -10,7 +10,7 @@ struct L2OpenSeveralCheck: Check {
         let driver = L2FileDriver(context: context)
         let evidence = L2TermEvidence(context: context)
         return try await driver.terminal.session(cleanup: { await driver.finish() }, { verdict in
-            try driver.makeFixtures()
+            try await driver.makeFixtures()
             let notes = TerminalDriver.name(of: L2Fixtures.notesProject)
             try await driver.terminal.open(L2Fixtures.notesProject)
             let files = L2Fixtures.notesFiles

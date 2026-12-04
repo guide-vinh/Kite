@@ -19,7 +19,7 @@ struct L2OpenUnreadableCheck: Check {
             await driver.terminal.logging("making locked.txt readable") { try permissions(locked, Self.readable) }
             await driver.finish()
         }, { verdict in
-            try driver.makeFixtures()
+            try await driver.makeFixtures()
             let notes = TerminalDriver.name(of: L2Fixtures.notesProject)
             try await driver.terminal.open(L2Fixtures.notesProject)
             try permissions(locked, Self.unreadable)

@@ -35,8 +35,9 @@ extension CheckCatalog {
                 + "KiteAppDelegate open path as open -a)",
         ]),
         CheckDefinition(id: "L2.sfo.outside", title: "Open a file outside every project", expected: """
-        lc2/sfo/notes open; open -a <copy path> lc2/sfo/loose/loose.txt: it opens in notes as an editor tab \
-        (title "loose.txt — notes"), notes stays the only project and no tree row is selected for it.
+        lc2/sfo/notes open; open -a <copy path> lc2/sfo/loose/loose.txt (loose is a repository no project holds, as \
+        from Finder's "Open With"): loose opens as a project of its own and is shown (title "loose.txt — loose"), \
+        the file in an editor tab; notes stays open.
         """),
         CheckDefinition(id: "L2.sfo.noWindow", title: "Open a file with no project window", expected: """
         No project open; open -a <copy path> lc2/sfo/solo/solo.txt: its folder solo opens as a project and the file \

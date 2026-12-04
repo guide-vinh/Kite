@@ -12,7 +12,7 @@ struct L2OpenNoWindowCheck: Check {
         let driver = L2FileDriver(context: context)
         let evidence = L2TermEvidence(context: context)
         return try await driver.terminal.session(cleanup: { await driver.finish() }, { verdict in
-            try driver.makeFixtures()
+            try await driver.makeFixtures()
             try await driver.terminal.workspace.closeAllProjects()
             let windows = driver.terminal.workspace.projectWindows.count
             verdict.require(windows == 0, "no project window before the open", seen: "\(windows) project windows")

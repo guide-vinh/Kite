@@ -90,6 +90,35 @@ targets:
             CFBundleTypeRole: Editor
             LSHandlerRank: None
             LSItemContentTypes: [public.data]
+          # Text and source files, as an editor ranked Alternate: Kite is listed in Finder's "Open With" for them and the
+          # user may make it the default there, but it never takes a default from another app. The one list of types
+          # (ADR 2026-12-04-document-types; `DocumentTypesTests` checks the built Info.plist against it).
+          - CFBundleTypeName: Source Code
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.netscape.javascript-source
+              - com.microsoft.typescript
+              - public.json
+              - public.xml
+              - public.html
+              - public.css
+              - net.daringfireball.markdown
+              - public.yaml
+              - public.toml
+              - com.apple.property-list
+              - public.plain-text
+              - public.source-code
+              - public.shell-script
+              - public.python-script
+              - public.swift-source
+          # Extensions the system maps to no text type: `.ts` resolves to MPEG-2 transport stream video, `.cjs`, `.jsx`,
+          # `.mts`, `.cts`, `.rs`, `.go` and `.kt` to dynamic types. Claimed by extension (no LSItemContentTypes, so the
+          # extensions apply).
+          - CFBundleTypeName: Source Code (by extension)
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            CFBundleTypeExtensions: [ts, mts, cts, cjs, jsx, rs, go, kt]
         # Sparkle (DECISIONS N1): the feed and the EdDSA public key come from the build settings below. Empty in Debug,
         # so the updater never starts there (`AppEnvironment+Updates`). Automatic checks are Kite's own setting
         # (`updates.checksAutomatically`), written to Sparkle before it starts; this key only stops Sparkle's own
