@@ -32,6 +32,9 @@ final class UpdatesViewModel {
     /// Called right before the updater relaunches Kite into an installed update (AUTORESUME; the composition root
     /// records the AI sessions to start again, `AppEnvironment+UpdateResume`).
     @ObservationIgnored var willRelaunchForUpdate: (@MainActor () -> Void)?
+    /// Asked before the updater relaunches Kite into an installed update (UPDATEWAIT; the composition root waits for
+    /// running terminal commands, `UpdateRelaunchGuard`): `true` holds the relaunch until `install` runs.
+    @ObservationIgnored var shouldPostponeRelaunch: (@MainActor (_ install: @escaping @MainActor () -> Void) -> Bool)?
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let checker: (any UpdateChecking)?
 
@@ -46,6 +49,9 @@ final class UpdatesViewModel {
         }
         checker?.willRelaunchForUpdate = { [weak self] in
             self?.willRelaunchForUpdate?()
+        }
+        checker?.shouldPostponeRelaunch = { [weak self] install in
+            self?.shouldPostponeRelaunch?(install) ?? false
         }
     }
 

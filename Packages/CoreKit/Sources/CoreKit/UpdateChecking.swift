@@ -18,6 +18,11 @@ public protocol UpdateChecking: AnyObject {
     /// everything still runs (the app records what to bring back, AUTORESUME).
     var willRelaunchForUpdate: (@MainActor () -> Void)? { get set }
 
+    /// Asked on the main actor when an installed update is about to quit and relaunch the app (UPDATEWAIT), before
+    /// `willRelaunchForUpdate`. `true` postpones the relaunch until the app calls `install` (at most once); `false`
+    /// (or no handler) lets it go on now. A relaunch never resumed installs when the app quits, without relaunching.
+    var shouldPostponeRelaunch: (@MainActor (_ install: @escaping @MainActor () -> Void) -> Bool)? { get set }
+
     /// Starts a check the user asked for; the updater shows its own progress and result.
     func checkForUpdates()
 }

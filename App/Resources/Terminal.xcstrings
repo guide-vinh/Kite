@@ -2830,6 +2830,114 @@
           }
         }
       }
+    },
+    "update.wait.title %lld" : {
+      "comment" : "Title of the question before an update relaunch while terminals run commands (UPDATEWAIT). %lld: how many terminals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld terminal is still running a command"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld terminals are still running commands"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld terminal vẫn đang chạy lệnh"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "update.wait.message %@" : {
+      "comment" : "First line of the update-relaunch question (UPDATEWAIT); the busy tabs follow. %@: the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restarts to update and these commands will stop."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sẽ khởi động lại để cập nhật và các lệnh này sẽ dừng."
+          }
+        }
+      }
+    },
+    "update.wait.whenTheyFinish" : {
+      "comment" : "Default button of the update-relaunch question: update once no terminal runs a command.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update When They Finish"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật khi chạy xong"
+          }
+        }
+      }
+    },
+    "update.wait.now" : {
+      "comment" : "Button of the update-relaunch question: update now and stop the commands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Now"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật ngay"
+          }
+        }
+      }
+    },
+    "update.wait.later" : {
+      "comment" : "Button of the update-relaunch question: not now; the update installs when the app quits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để sau"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

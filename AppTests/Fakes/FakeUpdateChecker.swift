@@ -9,6 +9,9 @@ final class FakeUpdateChecker: UpdateChecking {
     private(set) var canCheckForUpdates: Bool
     var canCheckForUpdatesDidChange: (@MainActor (Bool) -> Void)?
     var willRelaunchForUpdate: (@MainActor () -> Void)?
+    var shouldPostponeRelaunch: (@MainActor (_ install: @escaping @MainActor () -> Void) -> Bool)?
+    /// How many times the update was installed and the app relaunched (`simulateInstallAndRelaunch`).
+    private(set) var relaunchCount = 0
 
     private var automatic: Bool
 
@@ -32,6 +35,22 @@ final class FakeUpdateChecker: UpdateChecking {
     /// Announces the relaunch into an installed update, as Sparkle does right before it quits the app.
     func simulateRelaunchForUpdate() {
         willRelaunchForUpdate?()
+    }
+
+    /// The user chose Install and Relaunch, as Sparkle runs it: the app may postpone the relaunch
+    /// (`shouldPostponeRelaunch`, once); otherwise, or once its install handler runs, the relaunch is announced and
+    /// counted. Returns whether the relaunch was postponed.
+    @discardableResult
+    func simulateInstallAndRelaunch() -> Bool {
+        let install: @MainActor () -> Void = { [weak self] in
+            self?.relaunchCount += 1
+            self?.willRelaunchForUpdate?()
+        }
+        guard shouldPostponeRelaunch?(install) == true else {
+            install()
+            return false
+        }
+        return true
     }
 
     /// Changes `canCheckForUpdates` and notifies, as Sparkle does when a check starts or ends.

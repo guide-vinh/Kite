@@ -43,6 +43,8 @@ final class TerminalTabsViewModel {
     var layoutMode: TerminalLayoutMode = .split
     /// The window's "terminate running processes?" question (tab close, window close, quit).
     let terminationPrompter = TerminalTerminationPrompter()
+    /// The window's "N terminals are still running commands" question before an update relaunch (UPDATEWAIT).
+    let updateWaitPrompter = UpdateWaitPrompter()
     /// The shared appearance settings (one instance for every window); the workspace's editors read the code font
     /// from it too.
     @ObservationIgnored let appearance: AppearanceSettingsViewModel

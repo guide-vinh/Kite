@@ -12,6 +12,10 @@ public protocol ForegroundProcessInspecting: Sendable {
     /// when the shell is in the foreground, no agent runs or it cannot be read (step 52). `terminalDescriptor` is
     /// OWNED by the inspector, as for `activity`. Implementations run their system calls off the main actor.
     func agentProcess(shellPID: Int32, terminalDescriptor: Int32) async -> AgentProcessIdentity?
+    /// Whether a process of the foreground group has a child outside that group (UPDATEWAIT, `AgentCommandReporting`);
+    /// `false` when the shell is in the foreground or it cannot be read. `terminalDescriptor` is OWNED by the
+    /// inspector, as for `activity`. Implementations run their system calls off the main actor.
+    func runsDetachedCommand(shellPID: Int32, terminalDescriptor: Int32) async -> Bool
 }
 
 public extension ForegroundProcessInspecting {
@@ -21,5 +25,13 @@ public extension ForegroundProcessInspecting {
             close(terminalDescriptor)
         }
         return nil
+    }
+
+    /// The default for inspectors that do not read children: closes the descriptor it owns and answers `false`.
+    func runsDetachedCommand(shellPID _: Int32, terminalDescriptor: Int32) async -> Bool {
+        if terminalDescriptor >= 0 {
+            close(terminalDescriptor)
+        }
+        return false
     }
 }

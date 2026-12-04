@@ -12,6 +12,7 @@ import Sparkle
 final class SparkleUpdateChecker: UpdateChecking {
     var canCheckForUpdatesDidChange: (@MainActor (Bool) -> Void)?
     var willRelaunchForUpdate: (@MainActor () -> Void)?
+    var shouldPostponeRelaunch: (@MainActor (_ install: @escaping @MainActor () -> Void) -> Bool)?
 
     private let updater: SPUUpdater
     /// Kept alive with the updater: it shows Sparkle's windows.
@@ -51,6 +52,9 @@ final class SparkleUpdateChecker: UpdateChecking {
         checker.observeCanCheck()
         feedDelegate.willRelaunch = { [weak checker] in
             checker?.willRelaunchForUpdate?()
+        }
+        feedDelegate.shouldPostponeRelaunch = { [weak checker] install in
+            checker?.shouldPostponeRelaunch?(install) ?? false
         }
         return checker
     }

@@ -195,6 +195,7 @@ final class AppEnvironment {
         )
         openProjects.registry = registry
         Self.recordUpdateResumes(on: updates, registry: registry, store: store, bundle: bundle)
+        Self.holdUpdateRelaunch(on: updates, registry: registry, appName: appName, logger: logger)
         workspaces = registry
         linkRouter.lookup = registry
         terminationGuard = TerminationGuard(
@@ -265,7 +266,7 @@ final class AppEnvironment {
         #if DEBUG
         liveCheckHook = Self.liveCheckHook(
             bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, rail: rail,
-            logger: logger
+            updates: updates, logger: logger
         )
         #endif
         coordinator.didCloseProject = { url in
