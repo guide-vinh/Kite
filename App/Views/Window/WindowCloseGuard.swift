@@ -67,6 +67,15 @@ final class WindowCloseGuard: NSObject, NSWindowDelegate {
         return original?.windowShouldClose?(sender) ?? true
     }
 
+    /// The original delegate's full-screen options for `proposed`, or `nil` when it does not choose them
+    /// (`WindowCloseGuard+FullScreen` answers that message itself, so it is not forwarded on its own).
+    func forwardedFullScreenOptions(
+        _ window: NSWindow,
+        _ proposed: NSApplication.PresentationOptions
+    ) -> NSApplication.PresentationOptions? {
+        original?.window?(window, willUseFullScreenPresentationOptions: proposed)
+    }
+
     // MARK: Forwarding
 
     override nonisolated func responds(to selector: Selector?) -> Bool {

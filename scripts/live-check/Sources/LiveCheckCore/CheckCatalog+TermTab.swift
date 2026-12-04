@@ -35,5 +35,11 @@ extension CheckCatalog {
         "No file open"); ⌃⌘T shows the panel's empty state and ⌃⌘T again goes back to the editor area's. Two tabs, \
         then a Vietnamese relaunch restores them as tabs.
         """, manualParts: ["the Vietnamese strip: labels fit, no clipped or English text (screenshot)"]),
+        CheckDefinition(id: "TT.fullscreen", title: "Tab strips in full screen", expected: """
+        in-sync in full screen (⌃⌘F): the panel header's pill and Maximize Terminal button lie inside the window, an \
+        Accessibility hit test at their centre lands on them and no other window of the copy is over them (no title \
+        band covers the top row); the same with the terminal maximized, and in Tabs mode (⌃⌘T) for the editor \
+        strip's terminal tab. A screenshot of each; then ⌃⌘T back to Split mode and ⌃⌘F to leave full screen.
+        """),
     ]
 }
