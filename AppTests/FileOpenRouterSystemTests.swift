@@ -32,6 +32,9 @@ struct FileOpenRouterSystemTests {
         await fixture.files.open([notes], presenter: nil, outside: .ownProject)
         #expect(fixture.projects.fronted.ids == [other])
         #expect(fixture.tabs(of: meadow).active == notes)
+        let docs = meadow.appending(path: "docs", directoryHint: .isDirectory)
+        #expect(fixture.workspace(meadow)?.tree.isExpanded(docs) == true, "the warm open reveals it too")
+        #expect(fixture.workspace(meadow)?.tree.revealRequest?.url == notes)
         #expect(fixture.tabs(of: harbor).urls.isEmpty)
         fixture.projects.close()
     }
@@ -46,6 +49,10 @@ struct FileOpenRouterSystemTests {
         await settle(meadow, in: fixture)
         #expect(fixture.tabs(of: meadow).active == source)
         #expect(fixture.workspace(meadow)?.selection == source, "selected in its project's tree")
+        let sources = meadow.appending(path: "Sources/App", directoryHint: .isDirectory)
+        #expect(fixture.workspace(meadow)?.tree.isExpanded(sources) == true, "its folders are expanded")
+        #expect(fixture.workspace(meadow)?.tree.revealRequest?.url == source, "its row is scrolled into view")
+        #expect(fixture.workspace(meadow)?.sidebarTab == .files)
         #expect(fixture.tabs(of: harbor).urls.isEmpty, "the current project is left alone")
         fixture.projects.close()
     }

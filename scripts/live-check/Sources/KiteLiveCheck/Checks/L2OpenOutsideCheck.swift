@@ -19,6 +19,7 @@ struct L2OpenOutsideCheck: Check {
             try await context.openWithCopy([driver.file(L2Fixtures.looseFolder, file)])
             let shown = try await driver.waitForFile(file, in: loose)
             verdict.require(shown, "the file opens in its own project loose", seen: driver.title)
+            verdict.require(!driver.welcomeShows, "the Welcome window stays hidden", seen: driver.welcomeState)
             let tabs = driver.editorTabs(among: [file])
             verdict.require(tabs == [file], "an editor tab \(file)", seen: tabs.joined(separator: ", "))
             let text = driver.editorText

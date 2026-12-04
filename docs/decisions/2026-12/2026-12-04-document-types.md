@@ -30,6 +30,16 @@
     folder, volume root, `/`) is dropped for the file's folder; a too-broad folder is refused with the banner as before.
     File > Open File… keeps FR-PRJ-11 case 2 (`.currentProject`: an outside file joins the current active project);
     with no project window it now also opens the working tree's root.
+  - A file that `selects` (inside its project) is revealed as Reveal in File Tree does: Files tab, ancestors
+    expanded, row selected and scrolled into view (`FileTreeViewModel.revealRequest`, read by `FileTreeView`).
+  - From the first window on, Kite answers the "open documents" Apple event itself (`KiteAppDelegate` installs the
+    handler when `openItems` is set, `OpenDocumentsEvent` reads its file URLs): before, AppKit also handed the event to
+    SwiftUI, which brought the Welcome window back behind the project window on a warm open. The launch's own event
+    still goes through SwiftUI: with the handler installed in `applicationWillFinishLaunching`, a launch by a file
+    opened no window at all. `.handlesExternalEvents(matching: [])`
+    on the scenes was tried and rejected: at a cold launch with a file SwiftUI then opened no window at all, so the
+    environment never started and the file never opened. Live checks `L2.sfo.reveal` (warm) and `L2.sfo.cold` assert the
+    reveal and, with the other `L2.sfo.*` rows, that the Welcome window stays hidden.
   - `DocumentTypesTests` reads the built Info.plist of the test host: no entry ranked Owner or Default, the requested
     types listed as Alternate Editor, and 24 sample names covered by a listed type or extension.
 - **Alternatives considered:**

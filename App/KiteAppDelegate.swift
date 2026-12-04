@@ -24,6 +24,9 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     /// handed over when it is set.
     var openItems: (@MainActor (OpenedItems) -> Void)? {
         didSet {
+            if openItems != nil {
+                installOpenDocumentsHandler()
+            }
             guard let openItems, !pendingItems.isEmpty else {
                 return
             }
@@ -36,6 +39,7 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     /// Splits the system's URLs into folders and files, off the main actor (a fake in tests).
     var classifier: any OpenedItemClassifying = FileManagerOpenedItemClassifier()
     private var pendingItems = OpenedItems()
+    private var isOpenDocumentsHandlerInstalled = false
 
     /// `nil` until the first window started; observes the keymap from then on.
     var keymapMenuRefresher: MainMenuKeymapRefresher?
@@ -61,8 +65,30 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A folder or a file dropped on the Dock icon, or `open -a Kite <item>` (the app declares folders as a type it
-    /// views and any data as a type it edits, both never as the default app; `CFBundleDocumentTypes`).
+    /// From the first window on, Kite answers "open documents" Apple events itself (`handleOpenDocuments`) instead of
+    /// AppKit handing them to SwiftUI, which shows a window of a scene for each one — the Welcome window behind the
+    /// project window on a warm open (ADR 2026-12-04-document-types). Not before: the launch's own event must reach
+    /// SwiftUI, or a launch by a file opens no window at all.
+    private func installOpenDocumentsHandler() {
+        guard !isOpenDocumentsHandlerInstalled else {
+            return
+        }
+        isOpenDocumentsHandlerInstalled = true
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(handleOpenDocuments(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kCoreEventClass),
+            andEventID: AEEventID(kAEOpenDocuments)
+        )
+    }
+
+    @objc private func handleOpenDocuments(_ event: NSAppleEventDescriptor, withReplyEvent _: NSAppleEventDescriptor) {
+        application(NSApp, open: OpenDocumentsEvent.fileURLs(in: event))
+    }
+
+    /// A folder or a file dropped on the Dock icon, Finder's "Open With", or `open -a Kite <item>` (the app declares
+    /// folders as a type it views and text and source files as a type it edits, never as the default app;
+    /// `CFBundleDocumentTypes`).
     func application(_: NSApplication, open urls: [URL]) {
         Task {
             await open(urls)

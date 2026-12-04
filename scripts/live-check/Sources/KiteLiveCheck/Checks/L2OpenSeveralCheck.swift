@@ -18,6 +18,7 @@ struct L2OpenSeveralCheck: Check {
             let last = files[files.count - 1]
             let shown = try await driver.waitForFile(last, in: notes)
             verdict.require(shown, "the last file is the one shown", seen: driver.title)
+            verdict.require(!driver.welcomeShows, "the Welcome window stays hidden", seen: driver.welcomeState)
             _ = try await Waiter.until(timeout: Timing.l2FileOpenWait) { driver.editorTabs(among: files) == files }
             let tabs = driver.editorTabs(among: files)
             verdict.require(tabs == files, "a tab per file, in order", seen: tabs.joined(separator: ", "))

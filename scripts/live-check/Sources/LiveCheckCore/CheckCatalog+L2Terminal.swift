@@ -37,7 +37,7 @@ extension CheckCatalog {
         CheckDefinition(id: "L2.sfo.outside", title: "Open a file outside every project", expected: """
         lc2/sfo/notes open; open -a <copy path> lc2/sfo/loose/loose.txt (loose is a repository no project holds, as \
         from Finder's "Open With"): loose opens as a project of its own and is shown (title "loose.txt — loose"), \
-        the file in an editor tab; notes stays open.
+        the file in an editor tab; notes stays open; the Welcome window stays hidden.
         """),
         CheckDefinition(id: "L2.sfo.noWindow", title: "Open a file with no project window", expected: """
         No project open; open -a <copy path> lc2/sfo/solo/solo.txt: its folder solo opens as a project and the file \
@@ -58,6 +58,16 @@ extension CheckCatalog {
         File menu: "Open File…" right after "Open Folder…", shortcut ⌥⌘O. lc2/sfo/notes open; ⌥⌘O shows a panel \
         ("Choose files to open in the editor."); Cancel closes it and opens nothing; ⌥⌘O again, go to \
         lc2/sfo/notes/beta.txt, Open: the file shows in notes (title "beta.txt — notes").
+        """),
+        CheckDefinition(id: "L2.sfo.reveal", title: "A repository file opens its repository, revealed", expected: """
+        lc2/sfo/notes open; open -a <copy path> lc2/sfo/repo/src/app/config.json (repo is a repository no project \
+        holds): repo opens as a project and is shown (title "config.json — repo"), the Welcome window stays hidden, \
+        and the tree shows src and app expanded with config.json selected and in view.
+        """),
+        CheckDefinition(id: "L2.sfo.cold", title: "A file opens the app at launch", expected: """
+        No project open, the copy quit, then launched with lc2/sfo/repo/src/app/config.json (open -a with the app \
+        not running): repo opens as the only project with the file (title "config.json — repo"), the Welcome window \
+        stays hidden, and the tree reveals config.json (src and app expanded, selected, in view).
         """),
     ]
 

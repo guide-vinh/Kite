@@ -7,7 +7,7 @@ import os
 /// active):
 /// 1. inside an open project of any window (nested roots: the deepest wins): that project becomes the active project
 ///    of its window, the window comes forward (`ProjectWindowRouter`), and the file opens in a permanent tab with the
-///    tree / Changes selection on it, as a tree double click;
+///    tree revealing it (`WorkspaceViewModel.revealInTree`), as a tree double click;
 /// 2. otherwise, with a project window on screen and `OutsideFilePlacement.currentProject` (File > Open File…): a
 ///    permanent tab in the current window's active project (at a cold launch the restored window still awaiting its
 ///    view); the tree selection stays;
@@ -138,11 +138,12 @@ final class FileOpenRouter {
         await Self.show(delivery, in: workspace)
     }
 
-    /// The remembered tabs first, then the file in a permanent tab (a tree double click when it `selects`).
+    /// The remembered tabs first, then the file in a permanent tab (a tree double click when it `selects`; the tree
+    /// then reveals it: its folders expanded, its row selected and scrolled into view).
     private static func show(_ delivery: FileOpenDelivery, in workspace: WorkspaceViewModel) async {
         await workspace.editorTabs.restore()
         if delivery.selects {
-            workspace.select(delivery.file)
+            await workspace.revealInTree(delivery.file)
         }
         await workspace.openPermanently(delivery.file).value
     }

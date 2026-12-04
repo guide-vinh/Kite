@@ -19,6 +19,8 @@ final class FileTreeViewModel {
     private(set) var isGitignoreAvailable = false
     /// Whether the root folder has been listed at least once.
     private(set) var isRootLoaded = false
+    /// The row the last `reveal(_:)` made visible, for the view to scroll to.
+    private(set) var revealRequest: TreeRevealRequest?
 
     let root: URL
     /// Called when "Show hidden files" or "Respect .gitignore" changes (the workspace rebuilds the Quick Open index
@@ -121,8 +123,8 @@ final class FileTreeViewModel {
     }
 
     /// Makes `url` visible right after a create or rename, without waiting for the file system event: expands every
-    /// folder between the root and `url`, lists the ones not loaded yet and lists `url`'s parent again. Does nothing
-    /// for a URL outside the root.
+    /// folder between the root and `url`, lists the ones not loaded yet, lists `url`'s parent again and asks the view
+    /// to scroll it into view (`revealRequest`). Does nothing for a URL outside the root.
     func reveal(_ url: URL) async {
         let target = DirectoryKey(url)
         guard target.isDescendant(of: rootKey) else { return }
@@ -143,6 +145,7 @@ final class FileTreeViewModel {
             }
         }
         rebuildRows()
+        revealRequest = TreeRevealRequest(url: url)
     }
 
     /// Lists `folder` again if it is loaded (e.g. after an item in it was moved to the Trash).

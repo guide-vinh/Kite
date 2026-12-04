@@ -49,6 +49,24 @@ struct FileTreeView: View {
     }
 
     private var list: some View {
+        ScrollViewReader { proxy in
+            rowsList
+                .onAppear { scroll(proxy, to: viewModel.revealRequest) }
+                .onChange(of: viewModel.revealRequest) { _, request in
+                    scroll(proxy, to: request)
+                }
+        }
+    }
+
+    /// A revealed row (open from the system, Reveal in File Tree, a create or rename) is scrolled into view.
+    private func scroll(_ proxy: ScrollViewProxy, to request: TreeRevealRequest?) {
+        guard let request else {
+            return
+        }
+        proxy.scrollTo(request.url, anchor: .center)
+    }
+
+    private var rowsList: some View {
         List(selection: selection) {
             ForEach(viewModel.rows) { row in
                 SidebarListRow(style: selectionStyle(of: row)) {

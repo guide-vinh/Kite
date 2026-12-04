@@ -22,6 +22,13 @@ public enum L2Fixtures {
     /// Opened with no project window: its folder becomes the project.
     public static let soloFolder = "lc2/sfo/solo"
     public static let soloFile = "solo.txt"
+    /// A repository whose file sits two folders down: opened from the system, the repository opens as the project
+    /// and the tree reveals the file (`L2.sfo.reveal`, `L2.sfo.cold`).
+    public static let repoProject = "lc2/sfo/repo"
+    public static let repoFileFolder = "lc2/sfo/repo/src/app"
+    public static let repoFile = "config.json"
+    /// The folders between repo and its file, outermost first: expanded when the tree reveals the file.
+    public static let repoFileAncestors = ["src", "app"]
 
     /// One line naming the file, so the editor text tells which file is shown.
     public static func text(of file: String) -> String {
