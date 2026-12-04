@@ -154,8 +154,8 @@ struct AuditTrustCheck: Check {
 
     private static let project = "audit-trust"
     private static let trustKey = "git.trustedRepositories"
-    private static let stage = "Stage"
-    private static let unstage = "Unstage"
+    private static let stage = "Stage all" // The rows' own Stage buttons show on hover only.
+    private static let unstage = "Unstage all"
     private static let trust = "Trust and Continue"
     private static let cancel = "Cancel"
     private static let titlePrefix = "This repository runs its own code"

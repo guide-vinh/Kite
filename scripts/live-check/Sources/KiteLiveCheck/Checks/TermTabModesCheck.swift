@@ -13,8 +13,10 @@ struct TermTabModesCheck: Check {
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let driver = TermTabDriver(context: context)
         return try await driver.terminal.session(cleanup: {
+            await driver.l2.t43.deletePref(Self.layoutKey)
             await driver.l2.t43.finishClean()
         }, { verdict in
+            await driver.l2.t43.deletePref(Self.layoutKey) // TT.restore leaves in-sync in Tabs mode.
             try await driver.terminal.openKite([FixtureContents.inSyncRepo])
             try await markTabs(driver)
             try await moveUpShowsSelected(driver, &verdict)
@@ -161,6 +163,7 @@ struct TermTabModesCheck: Check {
     }
 
     private static let tabs = 3
+    private static let layoutKey = "terminal.tabsLayoutProjects"
     private static let narrowWidth: CGFloat = 640
     private static let noTerminal = "No terminal"
 }
