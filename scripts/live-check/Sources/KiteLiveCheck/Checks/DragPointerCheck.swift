@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import LiveCheckCore
 
-/// DT.pointer (DRAGTABS fix, PO on 0.1.9): with the real pointer, in the editor-sample project (three files, two named
+/// DT.pointer (DRAGTABS fix, PO on 0.1.9): with the real pointer, in the editor-sample project (three files, two
 /// terminals): file tabs reorder, a terminal goes from the panel to the editor strip and back, the pills reorder, the
 /// column divider resizes the sidebar, and only empty strip space moves the window. Before and after each drag the
 /// window frame, tab order and sidebar frame are logged and the window captured (`DragPointerDriver.record`). Each
@@ -17,8 +17,10 @@ struct DragPointerCheck: Check {
         let outcome = try await driver.tabs.terminal.session(cleanup: {
             await driver.tabs.l2.t43.finishClean()
         }, { verdict in
-            try await driver.setUp()
+            let missing = try await driver.setUp()
             await driver.record("setup")
+            verdict.require(missing == nil, missing ?? "the setup", seen: driver.readout())
+            guard missing == nil else { return }
             let steps: [@MainActor (DragPointerDriver, inout TerminalVerdict) async throws -> String?] = [
                 Self.reorderFiles, Self.reorderPills, Self.terminalUpAndDown, Self.divider, Self.emptyStripSpace,
             ]
@@ -53,24 +55,22 @@ struct DragPointerCheck: Check {
         return nil
     }
 
-    /// (c) The first pill dropped after the second.
+    /// (c) The first pill, selected, dropped after the second: the selected pill is now the second.
     @MainActor
     private static func reorderPills(_ driver: DragPointerDriver, _ verdict: inout TerminalVerdict) async throws
         -> String?
     {
+        try await driver.tabs.l2.t43.select(0)
         let pills = driver.tabs.panelPills().compactMap(TerminalAX.frame(of:))
-        guard driver.pillOrder() == DragPointerDriver.pillNames, pills.count == 2 else {
-            verdict.require(false, "the two named pills in order", seen: driver.readout())
+        guard pills.count == 2, driver.selectedPill() == 0 else {
+            verdict.require(false, "two pills, the first selected", seen: driver.readout())
             return nil
         }
         let window = driver.windowFrame()
         let end = CGPoint(x: pills[1].maxX - Limits.dtPointerDropInset, y: pills[1].midY)
         if let refusal = try await driver.drag(from: center(pills[0]), to: end) { return refusal }
         await driver.record("c. pills")
-        verdict.require(
-            driver.pillOrder() == DragPointerDriver.pillNames.reversed(), "the pills swapped places",
-            seen: driver.readout()
-        )
+        verdict.require(driver.selectedPill() == 1, "the dragged (selected) pill is now second", seen: driver.readout())
         requireWindowStill(driver, window, &verdict)
         return nil
     }

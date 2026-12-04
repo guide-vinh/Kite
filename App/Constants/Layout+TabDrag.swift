@@ -7,4 +7,7 @@ extension Layout {
     static let tabStripInsertionLineWidth: CGFloat = 2
     /// The line's corner radius.
     static let tabStripInsertionLineRadius: CGFloat = 1
+    /// How far (points) the pointer moves with the button down on a chip before the chip's drag session starts
+    /// (`ChipPointerMonitor`); a shorter move stays a click.
+    static let tabDragStartDistance: CGFloat = 4
 }

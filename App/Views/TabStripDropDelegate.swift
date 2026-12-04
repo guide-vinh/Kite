@@ -17,6 +17,7 @@ struct TabStripDropDelegate: DropDelegate {
     }
 
     func dropEntered(info: DropInfo) {
+        handler.trace.note(takes(info) ? "drop entered" : "drop entered, not taken", strip: strip)
         if takes(info) {
             showLine(at: info.location)
         }
@@ -41,8 +42,10 @@ struct TabStripDropDelegate: DropDelegate {
         let item = handler.state.dragged // Captured now: the drag ends when the mouse button is up.
         handler.state.target = nil
         guard takes(info), let provider = info.itemProviders(for: [TabStripDragItem.type]).first else {
+            handler.trace.note("performDrop refused", strip: strip, slot: slot)
             return false
         }
+        handler.trace.note("performDrop", strip: strip, slot: slot)
         let handler = handler
         let strip = strip
         let animation = Motion.tabDrop(reduceMotion: reduceMotion)
@@ -72,6 +75,7 @@ struct TabStripDropDelegate: DropDelegate {
         guard handler.state.target != target else {
             return
         }
+        handler.trace.note("drop updated", strip: strip, slot: target.slot) // Once per slot change.
         withAnimation(Motion.tabDropLine(reduceMotion: reduceMotion)) {
             handler.state.target = target
         }
