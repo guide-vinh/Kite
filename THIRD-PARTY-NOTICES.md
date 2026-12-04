@@ -6,45 +6,12 @@ named in its section.
 
 | Component | Version | How Kite uses it | License |
 | --- | --- | --- | --- |
-| [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) | v1.19.0 (commit `464df5207fc2432e16c9a23abe538187196daf5f`) | Terminal emulation, linked into the app (`Packages/TerminalKit`) | MIT |
 | [Sparkle](https://github.com/sparkle-project/Sparkle) | 2.9.1 (commit `066e75a8b3e99962685d6a90cdd5293ebffd9261`) | Self-updates, `Sparkle.framework` embedded in the app | MIT, plus the external licenses in its LICENSE (bsdiff, sais-lite, ed25519, SUSignatureVerifier) |
 | [Unicode Character Database](https://www.unicode.org/ucd/) 15.0.0 | `EastAsianWidth.txt`, `emoji-data.txt` | Character width data, turned into `Packages/TerminalKit/Sources/TerminalCore/Unicode/UnicodeWidthTable.swift` by `scripts/generate-unicode-width.py`; the data files are in [docs/third_party/unicode-15.0.0](docs/third_party/unicode-15.0.0) | Unicode License V3 |
 
-Not shipped in the app: [swift-argument-parser](https://github.com/apple/swift-argument-parser) is resolved only
-because SwiftTerm's own command-line tool (`Termcast`) depends on it; Kite links only the `SwiftTerm` library, so none
-of its code is in the app. Developer tools (XcodeGen, SwiftFormat, SwiftLint, the `scripts/` packages) are used to
+Not shipped in the app: developer tools (XcodeGen, SwiftFormat, SwiftLint, the `scripts/` packages) are used to
 build and check Kite and are not part of it. Kite bundles no third-party fonts or images: its icons are its own
 assets or SF Symbols drawn by macOS.
-
-## SwiftTerm
-
-Source: `LICENSE` of the SwiftTerm checkout at the pinned commit.
-
-```text
-Copyright (c) 2019-2026 Miguel de Icaza (https://github.com/migueldeicaza)
-Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
-Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)
-Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-```
 
 ## Sparkle
 

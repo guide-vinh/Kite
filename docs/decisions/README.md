@@ -51,7 +51,7 @@ Small, local design choices stay in the step's brief, report or review.
 | # | Title | Status | Date |
 |---|---|---|---|
 | [0001](0001-app-target-and-local-packages.md) | App target plus local Swift packages, one-way dependencies | Accepted | 2026-10-28 |
-| [0002](0002-swiftterm-pinned-by-commit.md) | SwiftTerm v1.19.0 pinned by commit SHA, reviewed plugin, `make audit` | Accepted | 2026-10-28 |
+| [0002](0002-swiftterm-pinned-by-commit.md) | SwiftTerm v1.19.0 pinned by commit SHA, reviewed plugin, `make audit` | Superseded by [2026-12-04-remove-swiftterm](2026-12/2026-12-04-remove-swiftterm.md) | 2026-10-28 |
 | [0003](0003-lock-enforcement-verify-pins.md) | Lock enforcement with `verify-pins` | Accepted | 2026-10-28 |
 | [0004](0004-slp-working-model.md) | Supervisor–Lead–Peer working model and handoff files | Accepted | 2026-10-28 (authority 2026-10-29) |
 | [0005](0005-zero-warning-gate.md) | Zero-warning gate with an exact allowlist, fail closed | Accepted | 2026-10-29 |

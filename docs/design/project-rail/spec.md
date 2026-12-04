@@ -41,7 +41,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
   `sky #1872CC` (4.86), `fern #1F7A4B` (5.32), `paper #A8521F` (5.40), `dusk #B0386A` (5.80), `violet #6B4FBB` (6.07), `teal #0F7280` (5.62), `graphite #5A5F6B` (6.39). [yêu cầu] stable colour from the accent palette.
 - The same fills are used in light and dark mode, so a project is recognisable in both. [lựa chọn thiết kế]
 - The colour is `hash(canonical path) % 7`. The user can override it in the context menu (Color ▸), and the override is stored per path. [lựa chọn thiết kế]
-- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → KI, dotfiles → DO); initials are always uppercase (UX2-17). [lựa chọn thiết kế]
+- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, PixelForge → PF, api-gateway → AG). A single word gives the first two letters (Kite → KI, dotfiles → DO); initials are always uppercase (UX2-17). [lựa chọn thiết kế]
 - [chưa rõ] Should the user be able to pick a custom image or emoji, or edit the initials? This is not designed yet.
 
 ### Badges (collapsed rail)
@@ -148,7 +148,7 @@ The existing Kite map (`App/Shortcuts/ShortcutRegistry.swift` in the round 6 cop
 |---|---|---|
 | Speed of a switch | Fast in a normal window (order front plus frame sync). In **full screen**, each project is its own Space, so every click plays the Space swipe (~0.5 s), which is the slowness the user wants gone. | Instant: one view swap, no window-server work. |
 | Looks "in place" | Faked. Every move or resize must be copied to all windows. Windows on other displays or Spaces jump, and front-ordering can flash. | Real. |
-| Terminals / Claude sessions | Stay alive (the windows are only behind). | Stay alive. PTYs keep reading output, and hidden SwiftTerm views stop drawing. |
+| Terminals / Claude sessions | Stay alive (the windows are only behind). | Stay alive. PTYs keep reading output, and hidden terminal views stop drawing. |
 | Memory | N windows, the same as today | About the same as today with N windows open (all workspaces live). Idle editors could be suspended later. |
 | Multi-monitor / side by side | Free | Needs "Open in New Window" (tear-off): a second host window. |
 | ⌘\` | Keeps cycling windows | Free to mean next/previous project |

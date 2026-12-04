@@ -3,7 +3,8 @@
 **Version:** 0.1 (design, nothing built) · **Date:** 2026-11-04 · **Architecture:**
 [ADR 0031](../decisions/0031-own-terminal-emulator.md) · **Plan:** [`T0-own-terminal-plan.md`](../slp/briefs/T0-own-terminal-plan.md)
 
-Kite's own terminal (PTY + VT parser + screen model + AppKit renderer) replaces SwiftTerm. This file lists what it
+Kite's own terminal (PTY + VT parser + screen model + AppKit renderer) is Kite's only terminal engine since
+TE-MIG-05 (2026-12-04; it replaced the earlier third-party engine). This file lists what it
 must do, with stable IDs, and how each requirement is checked. It follows the format of the main spec
 ([README](README.md)): IDs, statement, acceptance, source. When a requirement is built and verified, it moves into
 `02-functional.md` / `03-non-functional.md` / `06-traceability.md` under the same ID.
@@ -114,7 +115,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-REN-01 | draw with CoreText glyphs at exact cell positions in a layer-backed `NSView` | snapshot PNGs (existing pipeline `TEST_RUNNER_KITE_SNAPSHOT_DIR`) at 100 % and 200 % | A, M | [yêu cầu] |
-| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the SwiftTerm cell top (step 43); then Menlo, Apple Symbols, Zapf Dingbats; a one-cell scalar never draws from a colour emoji font when a text font has it (FR-TERM-51, step 50 X4) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); `⎿` in the SwiftTerm engine covers the pixel rows of `└` (± 1 device pixel) in regular, bold and italic with a named font, regular with the system font (`SwiftTermTechnicalSymbolPixelTests`, `TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
+| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the cell top (step 43); then Menlo, Apple Symbols, Zapf Dingbats; a one-cell scalar never draws from a colour emoji font when a text font has it (FR-TERM-51, step 50 X4) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); the cell-fitted entry stays inside the cell (`TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
 | TE-REN-03 | draw box-drawing and block elements, and the technical line symbols `⎸ ⎹ ⎺ ⎻ ⎼ ⎽ ⎾ ⎿` (U+23B8–U+23BF, step 43), as paths | Claude Code input box joins without gaps at 12–20 pt, 1× and 2×; `⎿` spans the cell top to bottom and covers the rows of `└` in every face (`TerminalTechnicalSymbolTests`) | A, M | [lựa chọn thiết kế] |
 | TE-REN-04 | not clip or overdraw stacked Vietnamese diacritics | snapshot of `Tiếng Việt: Ẫ Ổ Ở Ệ Ự ằ ẫ ộ ữ` in two adjacent rows, light + dark, then one row rewritten | A, M | [yêu cầu] |
 | TE-REN-05 | redraw only dirty rows, on the display link, and run no timer when idle (except cursor blink) | test counts invalidated rects; idle CPU budget TE-PERF-05 | I, P | [yêu cầu] |
@@ -167,11 +168,11 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 
 ## 8. Performance (TE-PERF)
 Opt-in, `make perf-terminal`, Release, 3 runs, min/median/max printed as `KITE-TERM-PERF` lines. Numbers are first
-targets [lựa chọn thiết kế; Q13]; T17 records baselines and SwiftTerm's numbers on the same fixtures.
+targets [lựa chọn thiết kế; Q13]; T17 records the baselines.
 
 | ID | Budget | How measured | Ver. |
 |---|---|---|---|
-| TE-PERF-01 | Core throughput: plain ASCII ≥ 150 MB/s, mixed ≥ 50 MB/s, and ≥ SwiftTerm headless on the same fixture (while present) | generated 50 MB fixtures (seeded generator in tests, nothing checked in), 120×40, 10 000 lines scrollback, `ContinuousClock` around `feed` | P |
+| TE-PERF-01 | Core throughput: plain ASCII ≥ 150 MB/s, mixed ≥ 50 MB/s | generated 50 MB fixtures (seeded generator in tests, nothing checked in), 120×40, 10 000 lines scrollback, `ContinuousClock` around `feed` | P |
 | TE-PERF-02 | `cat` of 50 MB in a real session: ≤ 2.0 s to the sentinel line on screen; main never stalls > 50 ms | real PTY + view in an offscreen window; main-thread heartbeat every 10 ms records gaps | P |
 | TE-PERF-03 | Keystroke → glyph: median ≤ 8 ms, p99 ≤ 16 ms | 200 keys into `cat -u`; `os_signpost` from `keyDown` to the end of the `draw(_:)` showing the echo (no content in signposts) | P |
 | TE-PERF-04 | Memory: 10 000 full 200-col rows ≤ 40 MiB; never above `maxScrollbackBytes` | `phys_footprint` delta + the engine's own byte count | P |
@@ -181,11 +182,11 @@ targets [lựa chọn thiết kế; Q13]; T17 records baselines and SwiftTerm's 
 ## 9. Migration (TE-MIG)
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
-| TE-MIG-01 | a typed Settings key `terminal.engine` (`.kite` the default since G1, 2026-11-30; `.swiftTerm` until TE-MIG-05) picks the provider for new tabs | settings round-trip tests; `AppEnvironment` test with both values | U, A | [lựa chọn thiết kế]; visibility [chưa rõ] Q9 |
+| TE-MIG-01 | done, then retired by TE-MIG-05: the `terminal.engine` key picked the provider for new tabs (`.kite` the default since G1, 2026-11-30); it is no longer read, and a stored value is ignored | migration test: a stored old engine value opens a Kite session with no error | U, A | [lựa chọn thiết kế] |
 | TE-MIG-02 | CoreKit `TerminalSession`/`TerminalSessionProvider` unchanged; App code outside `AppEnvironment` and Settings unchanged | diff review | R | [lựa chọn thiết kế] |
-| TE-MIG-03 | all existing App terminal tests pass with either engine | KiteTests run twice (parameterized provider) | A | [yêu cầu] |
+| TE-MIG-03 | done: all App terminal tests passed with either engine before TE-MIG-05; they now run on the Kite engine | KiteTests | A | [yêu cầu] |
 | TE-MIG-04 | the parity checklist (§ below) is signed by the user before the default flips | checklist in the T19 review | M | [yêu cầu] |
-| TE-MIG-05 | after the flip, SwiftTerm, its pins, plugin flag, Metal prerequisite and audit target are removed | `grep -rni swiftterm` in sources/Makefile/project.yml → only docs history | R | [yêu cầu] |
+| TE-MIG-05 | done 2026-12-04 (dated decision of that day, TE-MIG-05): after the flip, the old engine, its pins, plugin flag and audit target are removed; the hosted gate's Metal Toolchain step is a follow-up | `grep -rni` for the old engine in sources/Makefile/project.yml → only docs history | R | [yêu cầu] |
 
 ---
 
@@ -197,7 +198,7 @@ targets [lựa chọn thiết kế; Q13]; T17 records baselines and SwiftTerm's 
   `csi params=[38:2::10:20:30] final=m` / `print "ế"` / `osc 8 "id=a;https://x"`.
 - Every fixture also runs **split at every byte offset** (two feeds) and **one byte at a time**; results must match
   the single-feed run (TE-PAR-02).
-- Generated, not recorded from any other emulator. No fixture is copied from vttest, xterm or SwiftTerm test suites.
+- Generated, not recorded from any other emulator. No fixture is copied from vttest, xterm or other emulators' test suites.
 
 ### B. Screen-state snapshot tests (**F**)
 - A **text snapshot format** owned by us, diff-friendly, e.g.:
@@ -212,10 +213,6 @@ targets [lựa chọn thiết kế; Q13]; T17 records baselines and SwiftTerm's 
   ```
 - **Golden files** live next to the fixture; a test helper writes `.actual` files on mismatch, and an env flag
   (`KITE_UPDATE_SNAPSHOTS=1`, local only) rewrites goldens. A Lead reviews every golden change in the diff.
-- While SwiftTerm is in the tree, an **opt-in differential report** (`KITE_DIFF_SWIFTTERM=1`) feeds the same bytes to
-  SwiftTerm's headless terminal and lists the cells that differ. It is an aid to find our bugs, never an assertion
-  and never a source of expected values to copy blindly (each difference is judged against the public xterm
-  behaviour). [lựa chọn thiết kế]
 
 ### C. Recorded sessions (**F**)
 - **Recorder** (test helper, T5): a `TerminalKitTests` utility, opt-in (`KITE_RECORD_SESSION=<name>`), that runs a
@@ -259,8 +256,7 @@ targets [lựa chọn thiết kế; Q13]; T17 records baselines and SwiftTerm's 
   writer) for keys and IME; ported step-10 OpenKey sequences.
 
 ### F. App tests (**A**)
-- Existing KiteTests terminal suites run with both engines (parameterized `TerminalSessionProvider`); snapshot
-  pipeline updated to feed bytes through TerminalCore instead of SwiftTerm's `feed(text:)`.
+- KiteTests terminal suites run on the Kite engine; the snapshot pipeline feeds bytes through TerminalCore.
 
 ### G. Manual vttest-style checklist (**M**)
 Run by a Peer on the renamed-bundle build (never the user's running Kite), results with screenshots in the step

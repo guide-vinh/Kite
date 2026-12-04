@@ -4,8 +4,8 @@
 git bỏ qua) và **không bao giờ được commit** — `make lint` và hook pre-commit sẽ chặn. Các bước: `make run-termrec`
 mở bản build ghi hình riêng ("Kite TermRec"); trong Settings của bản đó kiểm tra "Kite terminal" đang bật (mặc định bật); mở một tab mới
 trong một project tạm (`mktemp -d`); chạy `claude` và làm từng kịch bản bên dưới; thoát shell để kết thúc mỗi bản
-ghi. Sau đó chạy `make scrub-claude` (xoá tên, e-mail, đường dẫn, token…) rồi `make replay-claude` (so sánh với
-SwiftTerm, xuất báo cáo vào `recordings/claude/reports/`). Xoá hết bằng `rm -rf recordings/` và các lệnh ở cuối tài
+ghi. Sau đó chạy `make scrub-claude` (xoá tên, e-mail, đường dẫn, token…) rồi `make replay-claude` (kiểm tra lại và
+liệt kê các chuỗi điều khiển, xuất báo cáo vào `recordings/claude/reports/`). Xoá hết bằng `rm -rf recordings/` và các lệnh ở cuối tài
 liệu.
 
 ## What is recorded, and where
@@ -15,8 +15,7 @@ liệu.
   (`make build` checks the binary for it).
 - In that build, **every terminal tab that uses the Kite terminal engine** writes one file per session to
   `recordings/claude/raw/<UTC date-time>-<shell pid>.termrec` (mode 0600). A file holds what the shell and programs
-  printed (output), what your keys and pastes sent (input), window resizes, with times. Tabs on the SwiftTerm engine
-  are not recorded.
+  printed (output), what your keys and pastes sent (input), window resizes, with times.
 - A file stops growing at 64 MiB.
 
 ## Nothing leaves the machine, nothing is committed
@@ -93,13 +92,11 @@ Without recordings, the target fails with a message pointing here.
 ```
 make replay-claude
 ```
-For every scrubbed file it re-checks that the file is scrubbed (an unscrubbed file is refused), replays it into Kite's
-terminal and into SwiftTerm, and writes `recordings/claude/reports/<name>.txt` (mode 0600). The console shows, per
-recording, the counts of differences per category (screen, text, attributes, cursor, modes, replies), whether Kite's
-replay is self-consistent, and the **decision paragraph**: whether Claude Code pushed kitty keyboard flags, queried
+For every scrubbed file it re-checks that the file is scrubbed (an unscrubbed file is refused), inventories its
+sequences, and writes `recordings/claude/reports/<name>.txt` (mode 0600). The console shows, per recording, the counts
+per category and the **decision paragraph**: whether Claude Code pushed kitty keyboard flags, queried
 them, set modifyOtherKeys, and how Shift+Enter / Option+Enter arrived (CR, ESC CR, `CSI 13;2 u`, `CSI 27;2;13 ~`).
-The report files contain screen text; they never leave `recordings/`. Differences do not fail the target: each one is
-judged later against public xterm behaviour, SwiftTerm is not the reference.
+The report files contain screen text; they never leave `recordings/`.
 
 ## 7. Delete everything
 Run these yourself when you are done:

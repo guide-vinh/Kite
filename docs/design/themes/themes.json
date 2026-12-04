@@ -356,7 +356,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.0,
     3.07
    ],
@@ -2095,7 +2095,7 @@
     4.51
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.07
    ],
    "ansi": [
@@ -2488,7 +2488,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.5,
     4.51
    ],
@@ -4227,7 +4227,7 @@
     6.68
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.51
    ],
    "ansi": [
@@ -4625,7 +4625,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.0,
     3.22
    ],
@@ -6364,7 +6364,7 @@
     4.64
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.22
    ],
    "ansi": [
@@ -6757,7 +6757,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.5,
     4.59
    ],
@@ -8496,7 +8496,7 @@
     4.61
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.59
    ],
    "ansi": [
@@ -8894,7 +8894,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.0,
     3.03
    ],
@@ -10633,7 +10633,7 @@
     4.61
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.03
    ],
    "ansi": [
@@ -11026,7 +11026,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.5,
     4.54
    ],
@@ -12765,7 +12765,7 @@
     4.6
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.54
    ],
    "ansi": [
@@ -13163,7 +13163,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.0,
     3.07
    ],
@@ -14902,7 +14902,7 @@
     4.65
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.07
    ],
    "ansi": [
@@ -15295,7 +15295,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.5,
     4.62
    ],
@@ -17034,7 +17034,7 @@
     4.63
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.62
    ],
    "ansi": [
@@ -17432,7 +17432,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.0,
     3.16
    ],
@@ -19171,7 +19171,7 @@
     4.62
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.16
    ],
    "ansi": [
@@ -19564,7 +19564,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.5,
     4.55
    ],
@@ -21303,7 +21303,7 @@
     4.62
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.55
    ],
    "ansi": [
@@ -21701,7 +21701,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.0,
     3.98
    ],
@@ -23290,7 +23290,7 @@
     4.63
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     3.98
    ],
    "ansi": [
@@ -23683,7 +23683,7 @@
    ],
    [
     "dimfg",
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     4.5,
     5.28
    ],
@@ -25272,7 +25272,7 @@
     4.62
    ],
    "dimfg": [
-    "Dim default fg (SwiftTerm 50 % blend)",
+    "Dim default fg (50 % blend)",
     5.28
    ],
    "ansi": [
