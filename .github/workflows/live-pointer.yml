@@ -1,0 +1,150 @@
+# REPORT-ONLY, NOT THE GATE (ADR 2026-12-05-hosted-real-pointer-checks): the idle-window live checks (real pointer,
+# real keys, frontmost copy) of Kite's Debug build on a GitHub-hosted macOS runner, so a release no longer needs the
+# PO's Mac to sit idle. The job passes or fails; no branch protection and no other workflow depends on it. The PO-idle
+# window (scripts/live-check/idle-window.sh on the dev Mac) stays as the fallback and for Retina-only questions.
+# Artifacts of this public repo are public: the evidence holds fixture content only (scripts/live-check/hosted-pointer.sh
+# scrubs it). No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full
+# commit SHAs as in gate.yml.
+name: live-pointer
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to check"
+        required: true
+        type: string
+  push:
+    branches:
+      - "gate/live-pointer*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-pointer-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-pointer:
+    # The image the hosted pointer probe measured (2026-12-05): console GUI session of user `runner`, 1024×768 at
+    # scale 1, Accessibility, PostEvent and ScreenCapture pre-granted to /bin/bash. A versioned label, never
+    # macos-latest.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Check macOS version
+        shell: bash
+        env:
+          MACOS_MIN_MAJOR: "27"
+        run: |
+          set -uo pipefail
+          version=$(sw_vers -productVersion)
+          major=${version%%.*}
+          echo "runner macOS $version"
+          if ! [[ "$major" =~ ^[0-9]+$ ]] || [ "$major" -lt "$MACOS_MIN_MAJOR" ]; then
+            echo "::error::live-pointer: this runner runs macOS $version; Kite needs macOS $MACOS_MIN_MAJOR or later"
+            exit 1
+          fi
+
+      - name: Select Xcode
+        # As gate.yml (hosted gate fix): xcode-select -s on GitHub's throwaway hosted VM only, plus DEVELOPER_DIR and
+        # TEST_RUNNER_DEVELOPER_DIR for every later step, so every process (also a clean-environment git) uses 27.2.
+        shell: bash
+        env:
+          XCODE_VERSION: "27.2"
+        run: |
+          set -uo pipefail
+          if [ "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ]; then
+            echo "::error::live-pointer: this step runs xcode-select -s and is for GitHub-hosted runners only"
+            exit 1
+          fi
+          selected_app=""
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] && [ ! -L "$app" ] || continue
+            version=$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2> /dev/null) || continue
+            echo "found $app ($version)"
+            if [ "$version" = "$XCODE_VERSION" ] || [ "$version" = "$XCODE_VERSION.0" ]; then
+              selected_app="$app"
+            fi
+          done
+          if [ -z "$selected_app" ]; then
+            echo "::error::live-pointer: Xcode $XCODE_VERSION is not installed in /Applications/Xcode*.app"
+            exit 1
+          fi
+          developer_dir="$selected_app/Contents/Developer"
+          sudo -n xcode-select -s "$developer_dir" \
+            || { echo "::error::live-pointer: sudo xcode-select -s $developer_dir failed"; exit 1; }
+          {
+            echo "DEVELOPER_DIR=$developer_dir"
+            echo "TEST_RUNNER_DEVELOPER_DIR=$developer_dir"
+          } >> "$GITHUB_ENV"
+          [ "$(xcode-select -p)" = "$developer_dir" ] \
+            || { echo "::error::live-pointer: xcode-select -p reports $(xcode-select -p), not $developer_dir"; exit 1; }
+          xcodebuild -version
+          clean_git=$(env -i PATH=/usr/bin:/bin HOME="$HOME" xcrun --find git) \
+            || { echo "::error::live-pointer: a clean-environment xcrun --find git failed"; exit 1; }
+          case "$clean_git" in
+            "$developer_dir"/*) echo "clean-environment git: $clean_git" ;;
+            *) echo "::error::live-pointer: a clean-environment git resolves outside Xcode $XCODE_VERSION ($clean_git)"; exit 1 ;;
+          esac
+
+      - name: Bootstrap
+        # Installs only what is missing on the image (xcodegen); never upgrades an installed tool.
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: |
+          set -uo pipefail
+          if command -v xcodegen > /dev/null 2>&1; then
+            echo "xcodegen: present"
+          else
+            command -v brew > /dev/null 2>&1 || { echo "::error::live-pointer: xcodegen missing and no Homebrew"; exit 1; }
+            brew install xcodegen || { echo "::error::live-pointer: brew install xcodegen failed"; exit 1; }
+          fi
+          echo "xcodegen $(xcodegen --version)"
+
+      - name: Build Debug app and harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          make generate
+          make build || { tail -n 80 build/logs/build.log 2> /dev/null; exit 1; }
+          swift build -c release --package-path scripts/live-check
+
+      - name: Live checks (real pointer and keys, report-only)
+        shell: bash
+        env:
+          HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
+        run: scripts/live-check/hosted-pointer.sh
+
+      - name: Summary
+        if: always()
+        shell: bash
+        env:
+          HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
+        run: |
+          if [ -f "$HOSTED_EVIDENCE_DIR/summary.txt" ]; then
+            { echo '```'; cat "$HOSTED_EVIDENCE_DIR/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::live-pointer: no summary (stopped before the checks)"
+          fi
+
+      - name: Upload evidence
+        if: always()
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-pointer-${{ github.run_id }}
+          path: ${{ runner.temp }}/live-pointer-evidence
+          if-no-files-found: warn
+          retention-days: 14
