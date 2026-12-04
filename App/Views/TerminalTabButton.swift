@@ -124,10 +124,10 @@ struct TerminalTabButton: View {
                     onCancel: onCancelRename
                 )
             } else {
-                Text(verbatim: tab.displayTitle)
+                Text(verbatim: tab.pillTitle(agent: agent))
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .readsTruncation(ideal: Text(verbatim: tab.displayTitle), into: $isTitleTruncated)
+                    .readsTruncation(ideal: Text(verbatim: tab.pillTitle(agent: agent)), into: $isTitleTruncated)
                     .accessibilityLabel(Text(verbatim: TerminalTabAccessibilityTitle.text(for: tab)))
             }
             TerminalTabAttentionMarks(tab: tab, showsSecureInput: showsSecureInput)
