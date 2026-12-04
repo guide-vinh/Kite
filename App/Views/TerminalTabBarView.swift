@@ -68,7 +68,7 @@ struct TerminalTabBarView: View {
             .padding(.leading, leadingInset)
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
             .onChange(of: targets, initial: true) { _, targets in
-                updatePillWidths { $0.update(targets, now: .now) }
+                updatePillWidths { $0.update(targets, marks: pillMarks(), now: .now) }
             }
             .task(id: pillWidths.nextDeadline) {
                 guard let deadline = pillWidths.nextDeadline else {

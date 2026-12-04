@@ -6,6 +6,10 @@ import CoreGraphics
 /// at once when the pill has not changed for `interval`, otherwise it waits and the last value is applied when the
 /// interval ends, so each pill changes at most once per interval. The strip applies them without animation. Pure:
 /// the caller passes the time.
+///
+/// A change of the pill's state mark (a program such as Claude Code starts or ends: the dot becomes the sparkle) is a
+/// one-off, not title churn: its width is applied at once and starts no interval, so the title the program sets right
+/// after it is not held back with a cut "✳…" for an interval (live0110 LF.chat).
 struct TerminalPillWidthThrottle<ID: Hashable & Sendable>: Equatable, Sendable {
     let interval: Duration
     /// The widths the strip lays out.
@@ -14,20 +18,29 @@ struct TerminalPillWidthThrottle<ID: Hashable & Sendable>: Equatable, Sendable {
     private var changedAt: [ID: ContinuousClock.Instant] = [:]
     /// The latest width of a pill whose change waits for its interval to end.
     private var pending: [ID: CGFloat] = [:]
+    /// Each pill's state mark at the last update (`marks` given).
+    private var marks: [ID: TerminalPillMark] = [:]
 
     init(interval: Duration = Timing.terminalPillWidthInterval) {
         self.interval = interval
     }
 
-    /// The pills' current natural widths: new pills take theirs at once, closed ones are forgotten, a changed width is
+    /// The pills' current natural widths (and state marks): new pills take theirs at once, closed ones are forgotten,
+    /// a pill whose mark changed takes its width at once without starting an interval, another changed width is
     /// applied or held as described above.
-    mutating func update(_ targets: [ID: CGFloat], now: ContinuousClock.Instant) {
+    mutating func update(
+        _ targets: [ID: CGFloat], marks newMarks: [ID: TerminalPillMark] = [:], now: ContinuousClock.Instant
+    ) {
         applied = applied.filter { targets[$0.key] != nil }
         changedAt = changedAt.filter { targets[$0.key] != nil }
         pending = pending.filter { targets[$0.key] != nil }
+        let markChanged = Set(newMarks.keys.filter { id in marks[id].map { $0 != newMarks[id] } ?? false })
+        marks = newMarks
         for (id, width) in targets {
-            guard let current = applied[id] else {
+            guard let current = applied[id], !markChanged.contains(id) else {
                 applied[id] = width
+                pending[id] = nil
+                changedAt[id] = nil // No interval: the next title change is applied at once.
                 continue
             }
             if width == current {
