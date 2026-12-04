@@ -37,6 +37,18 @@ extension EditorTextView {
         delete(sender)
     }
 
+    /// Whether Paste / Paste as Plain Text is enabled on a named pasteboard: editable and text on that pasteboard.
+    /// AppKit's own validation reads the general pasteboard, which this view never pastes from then; `nil` for any
+    /// other action, or on the general pasteboard (AppKit decides).
+    func namedPasteboardValidation(of action: Selector?) -> Bool? {
+        guard !usesGeneralPasteboard,
+              action == #selector(paste(_:)) || action == #selector(pasteAsPlainText(_:))
+        else {
+            return nil
+        }
+        return isEditable && caretPasteboard.string(forType: .string) != nil
+    }
+
     func pasteSelection(_ sender: Any?, plain: Bool = false) {
         guard !usesGeneralPasteboard else {
             return plain ? super.pasteAsPlainText(sender) : super.paste(sender)
