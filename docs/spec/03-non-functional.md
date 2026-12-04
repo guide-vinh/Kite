@@ -138,7 +138,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Rationale:** `CLAUDE.md §6`.
 - **Acceptance:** `App/` and `Packages/*/Sources` contain no networking API (`URLSession`, sockets, `http(s)://`
   literals). The only network use in the repository is the developer-time `make audit` (`curl` to OSV,
-  `git ls-remote`), which is not part of the app. The dependencies are SwiftTerm and, for the updater only, Sparkle
+  `git ls-remote`), which is not part of the app. The only dependency is Sparkle, for the updater only
   (see NFR-SEC-09). The feed URL is a build setting in `project.yml`, never a Swift literal.
 - **Source:** `CLAUDE.md §6`; `Makefile` comment on `audit`.
 - **Verification hint:** code review (grep `URLSession|http` over the sources: no hits in Swift sources). Terminal
@@ -150,7 +150,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Acceptance:** There is no analytics or telemetry code or dependency; logging goes only to the local unified log
   (`os.Logger`).
 - **Source:** `CLAUDE.md §6`.
-- **Verification hint:** code review (dependency list: SwiftTerm only; `Packages/TerminalKit/Package.resolved`).
+- **Verification hint:** code review (dependency list: Sparkle only; `scripts/app-package-pins.resolved`).
 
 ### NFR-SEC-03 · No reading of secrets
 - **Statement:** Kite shall not read `~/.ssh`, keychains or `.env` files, except when the user opens them in the
@@ -181,25 +181,23 @@ set only in [06-traceability.md](06-traceability.md).
 ### NFR-SEC-04 · OSC 52 clipboard
 - **Statement:** Kite shall never let a program in the terminal read or write the system clipboard through OSC 52.
   Writes are always blocked; there is no opt-in.
-- **Rationale:** SwiftTerm v1.19.0 allows OSC 52 reads and writes without a user action (DECISIONS 2026-10-29
+- **Rationale:** a program could read or replace the clipboard without a user action (DECISIONS 2026-10-29
   "Step 6"); ADR 0032 removed the former `.allow` write path.
 - **Acceptance:** (1) A read request sends nothing back. (2) A write is never forwarded and never changes the system
   pasteboard (`changeCount` unchanged). (3) Only a debug log line without content or length is written. Programs that
   copy through OSC 52 do not reach the clipboard (accepted limitation).
 - **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted"; DECISIONS 2026-11-04 (own terminal security
   defaults); ADR 0032.
-- **Verification hint:** `SwiftTermSessionViewTests.swift::oscFiftyTwoReadSendsNothingBack`,
-  `::oscFiftyTwoWriteIsNeverForwarded`, `::spyObservesTerminalResponses`;
-  `TerminalPasteboardTests.swift::oscFiftyTwoLeavesTheSystemPasteboardUnchanged`. Criterion (3): code review of
-  `TerminalDelegateProxy.clipboardCopy`.
+- **Verification hint:** `KiteSessionClipboardTests.swift::oscFiftyTwoNeverReachesThePasteboardAndTheReadGetsNoReply`;
+  `ClipboardTests.swift` (TerminalCore: `writeIsDeniedByDefault`, `readIsNeverAnswered`). Criterion (3): code review
+  of `KiteTerminalSession`'s clipboard handling.
 
 ### NFR-SEC-05 · Title reports never echo the title (CVE-2022-23465)
 - **Statement:** Kite's terminal shall never send the window title back to the program (CSI 20t / 21t).
-- **Rationale:** CVE-2022-23465 / GHSA-jq43-q8mx-r7mq: a title-reporting escape leads to command injection. It was
-  fixed in SwiftTerm 1.2.0, and Kite pins 1.19.0.
-- **Acceptance:** After a title is set, a title report gets SwiftTerm's fixed empty reply, without the title.
-- **Source:** DECISIONS 2026-10-28 "SwiftTerm v1.19.0 pinned …", 2026-10-29 "Step 6 TerminalKit accepted".
-- **Verification hint:** `SwiftTermSessionViewTests.swift::titleReportsNeverEchoTheTitle`.
+- **Rationale:** CVE-2022-23465 / GHSA-jq43-q8mx-r7mq: a title-reporting escape leads to command injection.
+- **Acceptance:** After a title is set, `CSI 20 t` / `CSI 21 t` send nothing back.
+- **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted"; `docs/spec/terminal-emulator.md` TE-SEC-05.
+- **Verification hint:** `ReplySecurityTests.swift` (TerminalCore); `TitleSecretReplyTests.swift`.
 
 ### NFR-SEC-06 · Git stderr policy
 - **Statement:** Kite shall never log, store in an error, or show git's stderr. Stderr is only inspected to detect
@@ -231,40 +229,38 @@ set only in [06-traceability.md](06-traceability.md).
 - **Verification hint:** code review (grep `privacy:` in `App/` and `Packages/*/Sources`).
 
 ### NFR-SEC-09 · Pinned, verified dependency
-- **Statement:** Kite shall depend only on SwiftTerm v1.19.0, pinned by commit `464df5207fc2432e16c9a23abe538187196daf5f`,
-  and Sparkle 2.9.1 (the updater, DECISIONS N1), exact version in `project.yml`, revision
-  `066e75a8b3e99962685d6a90cdd5293ebffd9261` locked in `scripts/app-package-pins.resolved`.
-  Every `make build` and `make test` verifies the pin, and `make audit` re-checks the tag and the known advisories.
-- **Rationale:** `CLAUDE.md §2` (only SwiftTerm, exact version). A tag can be moved; a commit SHA cannot.
+- **Statement:** Kite shall depend only on Sparkle 2.9.1 (the updater, DECISIONS N1), exact version in
+  `project.yml`, revision `066e75a8b3e99962685d6a90cdd5293ebffd9261` locked in `scripts/app-package-pins.resolved`;
+  the kits have no remote dependency (TE-MIG-05, 2026-12-04). Every `make build` and `make test` verifies the pin, and
+  `make audit` re-checks the tag and the known advisories.
+- **Rationale:** `CLAUDE.md §2` (dependencies need approval, exact versions). A tag can be moved; a commit SHA cannot.
 - **Acceptance:**
-  1. `make verify-pins` compares Xcode's checkout (`workspace-state.json`) with `Packages/TerminalKit/Package.resolved`.
-     A different revision or an unexpected package fails the build.
-  2. `make audit` checks that tag `v1.19.0` still points at the SHA, and that OSV reports no advisories for 1.19.0.
-  3. Dependencies change only through `make resolve`.
-- **Source:** `CLAUDE.md §2`; PROMPT "Scope — IN" 1; DECISIONS 2026-10-28 "SwiftTerm v1.19.0 pinned by commit …".
-- **Verification hint:** review: DECISIONS 2026-10-28 (verified with a tampered lockfile; the audit was verified to
-  flag 1.0.7); `Makefile` targets `verify-pins` and `audit`.
+  1. `make verify-pins` compares Xcode's checkout (`workspace-state.json`) with `scripts/app-package-pins.resolved`.
+     A different revision or an unexpected package fails the build; so does a lockfile written into a kit.
+  2. `make audit` checks that Sparkle's tag still points at the SHA, and that OSV reports no advisories for it.
+  3. Sparkle changes only through its version in `project.yml` and its revision in the app lockfile.
+- **Source:** `CLAUDE.md §2`; DECISIONS N1; ADR 0003; dated decision 2026-12-04 (TE-MIG-05).
+- **Verification hint:** `Makefile` targets `verify-pins` and `audit`; `scripts/verify-pins.py`.
 
 ### NFR-SEC-10 · Terminal link clicks
 - **Statement:** Kite shall open a link from the terminal only on a ⌘-click, and only an `http` / `https` URL in the
   browser; a local file (`file` link or `path:line[:col]`, FR-TERM-26) is only opened in Kite's editor or revealed in
   Finder, never launched.
 - **Rationale:** DECISIONS 2026-10-29 "Step 6" (review link clicks in step 8); DECISIONS 2026-11-04 (links open only
-  on ⌘-click). SwiftTerm's own handler opens any scheme with `NSWorkspace`, and under some `linkHighlightMode`s an
-  explicit (OSC 8) link opens on a plain click.
-- **Acceptance:** (1) `TerminalDelegateProxy.requestOpenLink` never forwards to the view. (2) A link opens only when
+  on ⌘-click). A terminal that opens any scheme with `NSWorkspace`, or an explicit (OSC 8) link on a plain click,
+  would let a program launch apps.
+- **Acceptance:** (1) The terminal view never opens a link itself. (2) A link opens only when
   the current event is a left mouse-up with ⌘ (a plain click, another event or no event opens nothing). (3) Only
   `http` / `https` (case-insensitive) with a non-empty host, at most `TerminalKitLimits.maxLinkLength` UTF-8 bytes,
   without whitespace or control characters go to the browser; `javascript:`, `data:`, `x-apple…`, `ssh:`, `mailto:`
-  and app schemes are ignored. Since step 49 (FR-TERM-26) a `file:` link to this Mac is routed as on the Kite engine
+  and app schemes are ignored. Since step 49 (FR-TERM-26) a `file:` link to this Mac is routed
   (`TerminalLinkRouting`: editor inside the project, Finder outside) and a `path:line[:col]` goes the same way after
   resolution; neither is ever passed to `NSWorkspace.open`. (4) Ignored links are logged by reason only, never by URL
   or path.
 - **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted", "Step 7c terminal UI accepted"; DECISIONS
   2026-11-04; ADR 0032.
-- **Verification hint:** `TerminalLinkPolicyTests.swift` (all); `TerminalDelegateProxyLinkTests.swift` (all);
-  `TerminalDelegateProxyFileLinkTests.swift` (all, step 49). Criterion (4): code review of
-  `TerminalDelegateProxy.requestOpenLink`.
+- **Verification hint:** `TerminalLinkPolicyTests.swift` (all); `GridLinkClickTests.swift` (all);
+  `GridPathLinkTests.swift` (all, step 49). Criterion (4): code review of `WorkspaceTerminalLinkHandler`.
 
 ### NFR-SEC-11 · Terminal titles sanitized
 - **Statement:** Kite shall remove control characters and bidirectional controls from terminal titles (OSC 0 / 2)
@@ -306,7 +302,7 @@ set only in [06-traceability.md](06-traceability.md).
   the PID, not the process group, so a grandchild can outlive a timeout (DECISIONS 2026-10-29 "Step 2", "Step 6").
 - **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted", "Step 6 TerminalKit accepted".
 - **Verification hint:** `FoundationProcessRunnerTerminationTests.swift::childIgnoringSigtermIsKilledAfterGracePeriod`;
-  `SwiftTermSessionDeallocationTests.swift::droppedSessionWhoseShellIgnoresSignalsIsKilledAndReaped`.
+  `PseudoTerminalExitTests.swift::deinitWithoutTerminateKillsAndReaps`.
 
 ### NFR-REL-03 · Cancellation stops the child
 - **Statement:** When the calling task is cancelled, Kite shall terminate the child process and throw
@@ -334,15 +330,14 @@ set only in [06-traceability.md](06-traceability.md).
 ### NFR-REL-05 · Terminal processes are reaped
 - **Statement:** Kite shall reap every terminal shell process (no zombies), including sessions released without
   `terminate()`. Released sessions are killed and reaped off the main thread.
-- **Rationale:** SwiftTerm's `terminate()` cancels its own exit monitor, so nobody else would call `waitpid`
+- **Rationale:** a terminated session cancels its own exit monitor, so nobody else would call `waitpid`
   (`ChildProcessReaper` doc comment); DECISIONS 2026-10-29 "Step 6".
 - **Acceptance:** (1) `terminate()` ends, reaps and notifies once. (2) A dropped running session is deallocated and
   its shell reaped. (3) A naturally exited session has nothing left to clean up. (4) A terminated session hands its
   PID to the reaper.
 - **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted".
-- **Verification hint:** `SwiftTermSessionProcessTests.swift::terminateEndsReapsAndNotifiesOnce`;
-  `SwiftTermSessionDeallocationTests.swift::droppedRunningSessionIsDeallocatedAndItsShellReaped`,
-  `::naturallyExitedSessionHasNothingToCleanUpWhenDropped`, `::terminatedSessionHandsItsPIDToTheReaperAndIsDeallocated`.
+- **Verification hint:** `KiteSessionExitTests.swift::terminateEndsARunningCommandOnceAndReapsTheShell`;
+  `PseudoTerminalExitTests.swift::exitRaceTerminateVsNaturalExitReapsOnce`, `::deinitWithoutTerminateKillsAndReaps`.
 
 ### NFR-REL-06 · Terminate on tab close
 - **Statement:** Kite shall call `terminate()` on a tab's session when the tab closes, when the tab restarts, and on
@@ -504,7 +499,7 @@ set only in [06-traceability.md](06-traceability.md).
   1. Compiler warnings are errors: `SWIFT_TREAT_WARNINGS_AS_ERRORS`, `GCC_TREAT_WARNINGS_AS_ERRORS` and
      `.treatAllWarnings(as: .error)`.
   2. `scripts/check-warnings.sh` fails closed when the log or the allowlist is missing.
-  3. Only the two approved lines (`appintentsmetadataprocessor`, SwiftTerm bundle "missing creator") are allowed.
+  3. Only the approved line (`appintentsmetadataprocessor`) is allowed.
   4. `make test-gates` proves that failing commands, failing tests and unapproved warnings fail the targets.
 - **Source:** `CLAUDE.md §9.2`, `§11`; DECISIONS 2026-10-28 "Known non-diagnostic build output", 2026-10-29
   "Build gates under GNU Make 3.81".
@@ -561,7 +556,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Statement:** Kite's modules shall depend only in the direction App → kits → CoreKit. Kits do not depend on each
   other.
 - **Rationale:** `CLAUDE.md §2`.
-- **Acceptance:** Each kit's `Package.swift` target depends only on `CoreKit` (TerminalKit also on SwiftTerm). The
+- **Acceptance:** Each kit's `Package.swift` target depends only on `CoreKit`. The
   only cross-kit dependency is test-only: `GitKitTests` → `ProcessKit` (DECISIONS 2026-10-29 "Build gates …",
   step 4 note).
 - **Source:** `CLAUDE.md §2`.
@@ -732,7 +727,7 @@ set only in [06-traceability.md](06-traceability.md).
   - `GitStatusParser`, `EnvironmentOutputParser`, `PathCoalescer`, `RepositoryProbe` (through the service tests),
     `WaitStatus`;
   - `FoundationProcessRunner`, `LoginShellResolver`, `LoginShellEnvironmentProvider`, `PathExecutableLocator`,
-    `CLIGitService`, `CLIIgnoreChecker`, `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `SwiftTermSession`;
+    `CLIGitService`, `CLIIgnoreChecker`, `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `KiteTerminalSession`;
   - the App services and view models.
 
   At the time of writing, a grep for `@Test` functions finds 377 tests.
