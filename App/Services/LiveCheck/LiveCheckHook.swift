@@ -80,7 +80,7 @@ final class LiveCheckHook: NSObject {
                 keyCode: command.keyCode, flags: flags, characters: command.characters,
                 ignoring: command.charactersIgnoringModifiers, to: window
             )
-            return LiveCheckHookReply(isDone: true, detail: "key sent to the window")
+            return LiveCheckHookReply(isDone: true, detail: "key sent to the window \(Self.describe(window))")
         }
         guard let event = Self.keyEvent(
             .keyDown, keyCode: command.keyCode, flags: flags, characters: command.characters,
@@ -120,9 +120,24 @@ final class LiveCheckHook: NSObject {
         )
     }
 
+    /// Which window took a key and who had the keyboard there (type names only, never titles or text): "KiteWindow,
+    /// first responder EditorTextView".
+    private static func describe(_ window: NSWindow) -> String {
+        let responder = window.firstResponder.map { String(describing: type(of: $0)) } ?? "none"
+        return "\(String(describing: type(of: window))), first responder \(responder)"
+    }
+
     /// The frontmost visible window of the app (AppKit's front-to-back order), its sheet when it has one.
     private static func targetWindow() -> NSWindow? {
-        let window = NSApp.orderedWindows.first { $0.isVisible && !($0 is NSPanel) }
+        target(in: NSApp.orderedWindows)
+    }
+
+    /// The first of `windows` (front to back) that could be the main window, as a real key goes to the key window:
+    /// panels and helper windows that never become main are skipped. AUDITFIX: with text selected, the system's
+    /// Writing Tools button (`WTAffordanceWindow`) is in front of the project window and took the keys meant for the
+    /// editor (the "first Return lost" of AUDITBASIC).
+    static func target(in windows: [NSWindow]) -> NSWindow? {
+        let window = windows.first { $0.isVisible && !($0 is NSPanel) && $0.canBecomeMain }
         return window?.attachedSheet ?? window
     }
 }
