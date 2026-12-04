@@ -27,7 +27,8 @@ struct EditorLocalizationTests {
         // + View > Soft Wrap and Show Whitespace (step 44) + Edit > Select Next Occurrence (step 44 item 4)
         // + View > Fold, Unfold, Fold All, Unfold All (step 44 item 5) + Go to Line's past-the-end hint (UX2-55)
         // + the two Mark resolved messages (review C-m5) + the deleted-on-disk bar's Save and Close (AUDITBASIC 4).
-        #expect(english.count == 64)
+        // + the undecodable-image notice (AUDIT3 IM2).
+        #expect(english.count == 65)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
