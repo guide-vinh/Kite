@@ -4,8 +4,9 @@ import Testing
 
 /// AUDITBASIC 3: after ⇧↓ ⇧→ then →, the live capture still showed the selection tint although AX reported no
 /// selection. Here the editor collapses the same selection and is drawn again: the old selection is plain background
-/// and the caret's line has the band. (It passes without a code change: the captures of the covered copy were
-/// pixel-identical before and after the collapse, so the window had not drawn since; see the AUDITFIX report.)
+/// and the caret's line has the band. (It passes without a code change: in the audit the live-check hook sent → to
+/// the system's Writing Tools button window, in front while text was selected, not to the editor; with the hook
+/// fixed, AB.editor's capture after → shows no tint and the band on line 7.)
 @MainActor
 struct SelectionCollapseRedrawTests {
     private static let text = """

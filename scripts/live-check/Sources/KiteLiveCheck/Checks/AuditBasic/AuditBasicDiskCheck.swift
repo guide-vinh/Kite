@@ -48,7 +48,31 @@ struct AuditBasicDiskCheck: Check {
         try await kit.pause(.seconds(3))
         kit.recordTexts(driver.projectWindow(Self.project), "open file deleted on disk")
         await kit.shot("open file deleted on disk: tab and banner")
-        try kit.write(changed, to: "\(Self.project)/notes.txt")
+        try await saveRecreates(changed, kit, &verdict)
+    }
+
+    /// AUDITFIX 4: the deleted file's bar offers Save and Close; Save (AXPress) writes the editor's text again.
+    @MainActor
+    private func saveRecreates(_ text: String, _ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
+        let window = kit.driver.projectWindow(Self.project)
+        func button(_ name: String) -> AXElement? {
+            window.flatMap { root in
+                EditorAX.first(under: root) { $0.role == kAXButtonRole && [$0.title, $0.label].contains(name) }
+            }
+        }
+        let save = button("Save")
+        let close = button("Close")
+        verdict.expect(save != nil && close != nil, "the deleted file's bar offers Save and Close")
+        guard let save else {
+            try kit.write(text, to: "\(Self.project)/notes.txt")
+            return
+        }
+        try kit.driver.gate.press(save)
+        let back = try await Waiter.until(timeout: .seconds(6)) { kit.read("\(Self.project)/notes.txt") == text }
+        verdict.expect(back, "Save writes the deleted file again with the editor's text")
+        try await kit.pause()
+        kit.recordTexts(kit.driver.projectWindow(Self.project), "after Save on the deleted file")
+        await kit.shot("deleted file saved again: the bar is gone")
     }
 
     @MainActor
