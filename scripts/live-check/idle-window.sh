@@ -79,7 +79,14 @@ list_checks() {
         $((total / 60)) $((total % 60)) $((NEEDED_IDLE_MS / 1000))
 }
 
-mkdir "$LOCK" 2> /dev/null || die "heavy lock $LOCK is held ($(cat "$LOCK/owner" 2> /dev/null)); not started"
+lock_waited=0
+until mkdir "$LOCK" 2> /dev/null; do # another heavy job: wait for it (bounded), never take it over
+    [ "$lock_waited" -lt "${IDLE_LOCK_WAIT_S:-900}" ] \
+        || die "heavy lock $LOCK is held ($(cat "$LOCK/owner" 2> /dev/null)); not started"
+    [ $((lock_waited % 60)) != 0 ] || say "waiting for the heavy lock ($(cat "$LOCK/owner" 2> /dev/null))"
+    sleep 5
+    lock_waited=$((lock_waited + 5))
+done
 OWNER="idle-window-$$"
 echo "$OWNER" > "$LOCK/owner"
 CAFFEINATE=""
