@@ -14,11 +14,14 @@ import AppKit
 /// nothing added under the content view is). So the shield lives in the title-bar view, sized to this view's visible
 /// part. It follows this view on every window update (`NSWindow.didUpdateNotification`: layout, scrolling and moves of
 /// any ancestor all end in one), changing its frame only when it differs. The empty strip space (`WindowDragView`) has
-/// no blocker, so it still moves the window.
+/// no blocker, so it still moves the window. Behind a draggable chip it also starts the chip's AppKit drag
+/// (`dragSource`, `ChipPointerMonitor`).
 final class WindowMoveBlockerView: NSView {
     private let shield = TitlebarDragShield(frame: .zero)
     private var observer: (any NSObjectProtocol)?
-    private let pointerTrace = TabDragPointerTrace()
+    private let pointer = ChipPointerMonitor(trace: TabDragTrace(subsystem: TabDragTrace.appSubsystem))
+    /// The chip's drag, when this view is behind a draggable chip (`ChipPointerMonitor` starts it); `nil` for a button.
+    var dragSource: ChipDragSource?
 
     /// The shield's frame in the title-bar view, while this view is in a window (read by tests).
     var shieldFrame: NSRect? {
@@ -40,7 +43,7 @@ final class WindowMoveBlockerView: NSView {
         }
         observer = nil
         shield.removeFromSuperview()
-        pointerTrace.stop()
+        pointer.stop()
     }
 
     override func viewDidMoveToWindow() {
@@ -52,7 +55,12 @@ final class WindowMoveBlockerView: NSView {
             MainActor.assumeIsolated { self?.placeShield() }
         }
         placeShield()
-        pointerTrace.start(over: self)
+        pointer.start(over: self, onDragStart: dragSource == nil ? nil : startDrag)
+    }
+
+    /// Starts the chip's drag session with the drag event that crossed the start distance.
+    private func startDrag(_ event: NSEvent) {
+        dragSource?.begin(from: self, with: event)
     }
 
     override func layout() {

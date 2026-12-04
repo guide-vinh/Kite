@@ -13,7 +13,7 @@ struct TabStripDragHandler {
     @MainActor
     init(workspace: WorkspaceViewModel) {
         state = workspace.tabDrag
-        let trace = TabDragTrace(subsystem: workspace.terminal.loggerSubsystem)
+        let trace = TabDragTrace(subsystem: TabDragTrace.appSubsystem)
         self.trace = trace
         begin = { [weak workspace] item in
             trace.note("onDrag begin")

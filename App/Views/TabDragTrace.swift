@@ -1,4 +1,5 @@
 import CoreKit
+import Foundation
 import os
 
 /// Debug-only trace of a tab drag (DRAGTABS, the live check DT.pointer): where a drag got to, for
@@ -6,6 +7,11 @@ import os
 /// path or payload. Release builds log nothing.
 struct TabDragTrace {
     private let logger: Logger
+
+    /// The app's logging subsystem: its bundle id (the process name without one).
+    static var appSubsystem: String {
+        Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
+    }
 
     init(subsystem: String) {
         logger = Logger(subsystem: subsystem, category: LogCategory.dragTabs.name)
