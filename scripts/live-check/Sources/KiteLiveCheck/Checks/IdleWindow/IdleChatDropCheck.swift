@@ -95,16 +95,16 @@ struct IdleChatDropCheck: Check {
         paste.hasPrefix(ChatSendFixture.imageMessage + "\n\n") && paste.hasSuffix("/" + imageName)
     }
 
-    /// The composer shows the dropped file: its remove button, and the file's name a second time (the thumbnail's
-    /// label, besides the tree row). Its AX role is SwiftUI's, so it is found by its texts, as LF.chatsend does.
+    /// The composer shows the dropped file: its remove button and the thumbnail's VoiceOver label, which names the
+    /// file. Its AX role is SwiftUI's, so it is found by its label, as LF.chatsend does (hosted run 47390477201: the
+    /// label is "Image iw-drop.png", never the bare name, which only the tree row shows).
     @MainActor
     private func thumbnailShown(_ screen: ChatSendScreen) -> Bool {
-        screen.button(ChatSendFixture.removeImageButton) != nil
-            && screen.texts.filter { $0 == Self.imageName }.count >= Self.namesWithThumbnail
+        screen.button(ChatSendFixture.removeImageButton) != nil && screen.mentions(Self.thumbnailLabel)
     }
 
-    /// The tree row's name and the thumbnail's label.
-    private static let namesWithThumbnail = 2
+    /// Chat chat.composer.image.file ("Image \(fileName)"), the copy runs in English.
+    private static let thumbnailLabel = "Image \(imageName)"
 
     private func finish(
         _ context: CheckContext, _ workspace: V1Workspace, _ setup: ChatSendSetup, _ image: URL
