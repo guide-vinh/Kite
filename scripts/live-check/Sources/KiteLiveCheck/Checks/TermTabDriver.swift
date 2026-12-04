@@ -43,6 +43,26 @@ struct TermTabDriver {
         return scope.flatMap { AXSearch.first(AXQuery(role: kAXButtonRole, label: label), under: $0) }
     }
 
+    /// The editor strip's "»" overflow menu (audit 0.1.10 D2); `nil` while the chips fit.
+    func editorOverflowButton() -> AXElement? {
+        guard let window = workspace.frontWindow,
+              let strip = AXSearch.first(AXQuery(label: V1Labels.editorTabs), under: window)
+        else { return nil }
+        return AXSearch.first(AXQuery(identifier: TermTabLabels.editorOverflowID), under: strip)
+    }
+
+    /// Whether the active terminal chip lies within the strip's view: from the strip's leading edge to the "»" menu
+    /// (the scroll view's end); `nil` when no chip is active or a frame is unreadable.
+    func activeEditorChipShown() -> Bool? {
+        guard let window = workspace.frontWindow,
+              let strip = AXSearch.first(AXQuery(label: V1Labels.editorTabs), under: window),
+              let chip = editorTerminalTabs().first(where: { $0.bool(kAXSelectedAttribute) == true }),
+              let chipFrame = TerminalAX.frame(of: chip), let stripFrame = TerminalAX.frame(of: strip)
+        else { return nil }
+        let end = editorOverflowButton().flatMap(TerminalAX.frame(of:))?.minX ?? stripFrame.maxX
+        return chipFrame.minX >= stripFrame.minX - 1 && chipFrame.maxX <= end + 1
+    }
+
     /// Presses the button labelled `label` (AXPress, no pointer); `false` when it is not there.
     func pressButton(_ label: String, inEditorStrip: Bool = false) throws -> Bool {
         guard let element = button(label, inEditorStrip: inEditorStrip) else { return false }

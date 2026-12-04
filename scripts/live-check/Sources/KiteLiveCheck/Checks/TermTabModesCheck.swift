@@ -96,6 +96,15 @@ struct TermTabModesCheck: Check {
         let buttons = [TerminalLabels.newTabButton, TermTabLabels.moveToPanelAction, TermTabLabels.maximizeButton]
         let missing = buttons.filter { driver.button($0, inEditorStrip: true) == nil }
         verdict.require(missing.isEmpty, "narrow: the strip keeps its terminal buttons", seen: "missing \(missing)")
+        try await Waiter.pause(EditorTiming.drawSettle)
+        let overflow = driver.editorOverflowButton()
+        verdict.require(
+            overflow != nil, "narrow: the strip shows its \"»\" overflow menu (D2)", seen: driver.placement()
+        )
+        let active = driver.activeEditorChipShown()
+        verdict.require(
+            active == true, "narrow: the active terminal chip stays in view (D2)", seen: "\(String(describing: active))"
+        )
         _ = await driver.context.screenshot()
         try await driver.terminal.resize(window, to: before)
     }
@@ -118,14 +127,27 @@ struct TermTabModesCheck: Check {
         verdict.require(driver.editorTerminalTabs().isEmpty, "every editor terminal closes", seen: driver.placement())
         let strip = driver.button(TerminalLabels.newTabButton, inEditorStrip: true) != nil
         verdict.note("tabs mode, no terminal: strip New Tab shown: \(strip), \(noTerminalSeen(driver))")
+        let offered = try await Waiter.until(timeout: Timing.termTabMoveWait) {
+            showsNoTerminal(driver) && !showsNoFile(driver) && driver.button(Self.newTerminal) != nil
+        }
+        verdict.require(
+            offered, "tabs mode, no terminal: the editor area offers New Terminal, not \"No file open\" (D6)",
+            seen: noTerminalSeen(driver)
+        )
         _ = await driver.context.screenshot()
         try await driver.context.gate.send(KeyStroke(.t, [.control, .command]))
-        let panel = try await Waiter.until(timeout: Timing.termTabMoveWait) { showsNoTerminal(driver) }
+        let panel = try await Waiter.until(timeout: Timing.termTabMoveWait) {
+            showsNoTerminal(driver) && showsNoFile(driver)
+        }
         verdict.require(panel, "⌃⌘T with no terminal shows the panel (its empty state)", seen: noTerminalSeen(driver))
         _ = await driver.context.screenshot()
         try await driver.context.gate.send(KeyStroke(.t, [.control, .command]))
-        let hidden = try await Waiter.until(timeout: Timing.termTabMoveWait) { !showsNoTerminal(driver) }
-        verdict.require(hidden, "⌃⌘T again hides the empty panel (tabs mode)", seen: noTerminalSeen(driver))
+        let back = try await Waiter.until(timeout: Timing.termTabMoveWait) {
+            !showsNoFile(driver) && showsNoTerminal(driver)
+        }
+        verdict.require(
+            back, "⌃⌘T again: tabs mode, the editor area's terminal empty state", seen: noTerminalSeen(driver)
+        )
         _ = await driver.context.screenshot()
     }
 
@@ -154,8 +176,17 @@ struct TermTabModesCheck: Check {
     }
 
     @MainActor
+    private func showsNoFile(_ driver: TermTabDriver) -> Bool {
+        guard let window = driver.workspace.frontWindow else { return false }
+        let title = TermTabLabels.editorEmptyTitle
+        return [AXQuery(value: title), AXQuery(label: title)].contains { AXSearch.first($0, under: window) != nil }
+    }
+
+    @MainActor
     private func noTerminalSeen(_ driver: TermTabDriver) -> String {
-        "\"\(Self.noTerminal)\" \(showsNoTerminal(driver) ? "shown" : "not shown"); \(driver.placement())"
+        "\"\(Self.noTerminal)\" \(showsNoTerminal(driver) ? "shown" : "not shown"), "
+            + "\"\(TermTabLabels.editorEmptyTitle)\" \(showsNoFile(driver) ? "shown" : "not shown"); "
+            + driver.placement()
     }
 
     private static func markers(_ text: String) -> String {
@@ -164,7 +195,8 @@ struct TermTabModesCheck: Check {
     }
 
     private static let tabs = 3
-    private static let layoutKey = "terminal.tabsLayoutProjects"
+    private static let layoutKey = TermTabLabels.layoutModePref
+    private static let newTerminal = "New Terminal"
     private static let narrowWidth: CGFloat = 640
     private static let noTerminal = "No terminal"
 }
