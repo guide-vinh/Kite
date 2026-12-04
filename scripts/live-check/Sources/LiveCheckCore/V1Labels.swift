@@ -32,11 +32,8 @@ public enum V1Labels {
     public static let switcherField = "Switch Project"
     /// The Welcome window's identifier (`explore` dump).
     public static let welcomeIdentifier = "welcome"
-    /// The Kite engine's settings value: `terminal.engine` = `TerminalEngineChoice.kite`, JSON-encoded.
-    public static let engineKey = "terminal.engine"
     /// The persisted project windows (`AppSettings.projectWindows`), the launch restore's input.
     public static let projectWindowsKey = "projects.windows"
-    public static let kiteEngineJSON = "\"kite\""
 
     public static let newTerminalTabMenu = ["File", "New Terminal Tab"]
     public static let switchProjectMenu = ["Window", "Switch Project…"]

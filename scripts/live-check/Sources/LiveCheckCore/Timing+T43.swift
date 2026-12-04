@@ -10,9 +10,6 @@ public extension Timing {
     static let t43FieldWait: Duration = .seconds(5)
     /// `exit` in a tab until its Restart button shows, and Restart until a shell answers again.
     static let t43RestartWait: Duration = .seconds(10)
-    /// The SwiftTerm engine shows no AX text: after `claude` runs under the copy, the time it gets to draw before the
-    /// screenshot.
-    static let t43ClaudeDrawSettle: Duration = .seconds(5)
     /// The watcher banner appears (or not) after opening the unwatchable project.
     static let t43BannerWait: Duration = .seconds(10)
     /// After Retry, until the banner goes and the file made meanwhile shows in the tree.

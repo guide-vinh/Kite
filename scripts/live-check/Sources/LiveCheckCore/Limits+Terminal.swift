@@ -10,7 +10,7 @@ public extension Limits {
     static let overflowTabCount = 7
     /// Q: wheel lines of one scroll of the strip.
     static let stripScrollLines: Int32 = -3
-    /// G, H: how many times "git push" is typed.
+    /// H: how many times "git push" is typed.
     static let gitPushRepeats = 10
     /// B: room under the one row beyond the room above its text (the row's hairline and the box edge).
     static let keymapBoxSlack: CGFloat = 4

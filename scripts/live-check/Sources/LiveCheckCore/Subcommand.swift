@@ -16,11 +16,10 @@ public enum Subcommand: String, Sendable, CaseIterable {
     public var allowedOptions: Set<String> {
         switch self {
         case .prepare: ["--app", "--root"]
-        case .dryRun: ["--app", "--root", "--engine"]
+        case .dryRun: ["--app", "--root"]
         case .fixtures, .cleanup: ["--root"]
         case .guardSelftest, .help: []
-        case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--round", "--appearance", "--engine",
-                    "--mode"]
+        case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--round", "--appearance", "--mode"]
         case .explore: ["--app", "--root", "--owner", "--open", "--default", "--out"]
         case .axSmoke: ["--app", "--root", "--owner", "--launches"]
         }

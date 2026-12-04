@@ -25,8 +25,8 @@ public enum TerminalLabels {
     /// `settings.tab.*`: the Settings tab chips (buttons with these labels).
     public static let generalTab = "General"
     public static let terminalTab = "Terminal"
-    /// `settings.tab.shell`: the tab that holds the engine switch since the step 50 split of Settings > Terminal
-    /// (`ShellSettingsView` → `TerminalEngineSettingsSection`).
+    /// `settings.tab.shell`: the Shell tab of Settings since the step 50 split of Settings > Terminal
+    /// (`ShellSettingsView`).
     public static let shellTab = "Shell"
     public static let keymapTab = "Keymap"
     /// `settings.keymap.search`: the Keymap filter field's label.
@@ -43,8 +43,6 @@ public enum TerminalLabels {
     /// `settings.general.openProjectsIn.currentWindow` / `.newWindow`: the segments of "Open projects in".
     public static let currentWindow = "Current window"
     public static let newWindow = "New window"
-    /// `settings.terminal.engine.kite`: the engine switch's label, on the Shell tab (`shellTab`).
-    public static let kiteEngineSwitch = "Kite terminal"
 
     // MARK: Settings keys (`AppSettings`), read from the copy's own domain
 
@@ -96,6 +94,6 @@ public enum TerminalLabels {
     public static let standInOutput = "stand-in running"
     /// The AI command of check D, which exists nowhere.
     public static let missingTool = "kite-no-such-tool"
-    /// The typing checks' text (G, H).
+    /// The typing check's text (H).
     public static let gitPush = "git push"
 }
