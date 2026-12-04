@@ -11,11 +11,8 @@ struct TerminalHeaderButtons: View {
     /// The agent chevron shows (step 50 W5: hidden while the pills scroll).
     let showsAgentChevron: Bool
 
-    @Environment(\.keymap) private var keymap
-    @Environment(\.locale) private var locale
-
     var body: some View {
-        newTabButton
+        TerminalNewTabButton(viewModel: viewModel)
         TerminalNewAISessionButton(viewModel: viewModel, showsChevron: showsAgentChevron)
         if let maximize {
             if let showAsTabs = maximize.showAsTabs {
@@ -26,19 +23,5 @@ struct TerminalHeaderButtons: View {
                 TerminalBellJumpButton(jump: jump)
             }
         }
-    }
-
-    private var newTabButton: some View {
-        Button {
-            viewModel.newTab()
-        } label: {
-            Image(systemName: SymbolName.newTab)
-                .uiFont(Typography.terminalNewTab)
-        }
-        .buttonStyle(IconButtonStyle(surface: .panel))
-        .takesFirstClick() // UX1-12 (a SwiftUI button already does; said here so it stays so).
-        .disabled(!viewModel.canCreateTab)
-        .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
-        .help(NewTabHelpText.text(keymap: keymap, bundle: LocalizedBundle.bundle(for: locale), locale: locale))
     }
 }

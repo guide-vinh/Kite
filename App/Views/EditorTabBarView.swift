@@ -84,8 +84,9 @@ struct EditorTabBarView: View {
         .accessibilityLabel(Text("editor.tabs.label", tableName: "Editor"))
     }
 
-    /// The terminals' buttons (ADR 2026-12-04 terminal-layout-mode): Show Terminals in Panel while the terminals are
-    /// editor tabs, and Maximize (the editor area alone, live0110 item 6) while the active tab is a terminal or the
+    /// The terminals' buttons (ADR 2026-12-04 terminal-layout-mode): New Tab, New AI Session and Show Terminals in
+    /// Panel while the terminals are editor tabs, and Maximize (the editor area alone, live0110 item 6) while the
+    /// active tab is a terminal or the
     /// editor area is maximized.
     @ViewBuilder private var terminalButtons: some View {
         let showsLayout = viewModel.terminal.showsTerminalsAsTabs
@@ -94,6 +95,9 @@ struct EditorTabBarView: View {
         if showsLayout || showsMaximize {
             HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
                 if showsLayout {
+                    // The panel header's "+" and New AI Session live here while the panel is hidden.
+                    TerminalNewTabButton(viewModel: viewModel.terminal)
+                    TerminalNewAISessionButton(viewModel: viewModel.terminal, showsChevron: true)
                     TerminalLayoutButton(target: .split) { viewModel.showTerminalsInPanel() }
                 }
                 if showsMaximize {
