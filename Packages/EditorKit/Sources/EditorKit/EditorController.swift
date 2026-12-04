@@ -224,6 +224,7 @@ public final class EditorController: NSObject {
         applyTextAttributes(attributes, for: newConfiguration, previous: previous)
         textView.typingAttributes = attributes
         textView.isEditable = newConfiguration.isEditable
+        textView.caretPasteboard = newConfiguration.pasteboardName.map { NSPasteboard(name: .init($0)) } ?? .general
         textView.tabWidth = newConfiguration.tabWidth
         textView.insertsSpacesForTab = newConfiguration.insertsSpacesForTab
             ?? !IndentationDetector.usesTabs(in: buffer.storage.mutableString)

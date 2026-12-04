@@ -29,6 +29,8 @@ final class EditorViewModel {
     @ObservationIgnored let errors: WorkspaceErrorReporter
     @ObservationIgnored let logger: Logger
     @ObservationIgnored private let settings: any SettingsStore
+    /// The named pasteboard of this editor's Copy and Paste (`EditorConfiguration.pasteboardName`).
+    @ObservationIgnored private let clipboardName: String?
     /// The shared code font settings (observed by the view that builds the configuration, so a size change made in
     /// any window re-renders every open editor).
     @ObservationIgnored let appearance: AppearanceSettingsViewModel
@@ -43,8 +45,10 @@ final class EditorViewModel {
         settings: any SettingsStore,
         appearance: AppearanceSettingsViewModel,
         errors: WorkspaceErrorReporter,
-        logger: Logger
+        logger: Logger,
+        clipboardName: String? = nil
     ) {
+        self.clipboardName = clipboardName
         self.service = service
         self.images = images
         self.settings = settings
@@ -142,7 +146,8 @@ final class EditorViewModel {
             palette: palette,
             highlightsSyntax: document.highlightsSyntax,
             showsWhitespace: appearance.editor.showsWhitespace,
-            autoClosesBrackets: appearance.editor.autoClosesBrackets
+            autoClosesBrackets: appearance.editor.autoClosesBrackets,
+            pasteboardName: clipboardName
         )
     }
 

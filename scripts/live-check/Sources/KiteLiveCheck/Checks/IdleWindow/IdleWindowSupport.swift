@@ -5,7 +5,8 @@ import LiveCheckCore
 /// IDLEWIN: shared helpers of the `IW.*` checks: menu items found by title anywhere in the copy's menu bar (their key
 /// read from the item, so the keymap in force is what is pressed), the copy's open context menu, and steps that record
 /// a failed fact and go on. The harness never reads or writes the pasteboard: copy and paste are checked as a round
-/// trip inside the copy (the person's clipboard then holds the copied fixture text).
+/// trip inside the copy, whose Debug build copies and pastes on its own named pasteboard (App
+/// `LiveCheckHookPolicy.clipboardName`), so the person's clipboard is never touched.
 @MainActor
 struct IdleWindowSupport {
     let context: CheckContext

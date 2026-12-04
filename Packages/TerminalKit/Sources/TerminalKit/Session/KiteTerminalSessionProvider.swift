@@ -19,6 +19,7 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
     private let linkWorkspace: any TerminalWorkspace
     private let program: TerminalProgramIdentity?
     private let scrollback: TerminalScrollbackLength?
+    private let pasteboardName: String?
 
     /// - Parameters:
     ///   - openFileInEditor: opens a ⌘-clicked `file://` link inside a session's project root in the App's editor;
@@ -28,6 +29,7 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
     ///     keeps the length `options` gave it when it started.
     ///   - openImage: shows a printed image path the user ⌘-clicked or picked in the context menu (G11), inside the
     ///     project or not; `nil`: an existing image is revealed in Finder.
+    ///   - pasteboardName: the named pasteboard of every session's Copy and Paste; `nil`: the general pasteboard.
     public init(
         loggerFactory: LoggerFactory,
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
@@ -36,12 +38,13 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
         program: TerminalProgramIdentity? = nil,
         scrollback: TerminalScrollbackLength? = nil,
-        openImage: (@MainActor (TerminalImageRequest) -> Void)? = nil
+        openImage: (@MainActor (TerminalImageRequest) -> Void)? = nil,
+        pasteboardName: String? = nil
     ) {
         self.init(
             loggerFactory: loggerFactory, foregroundInspector: foregroundInspector, options: options,
             inputBehavior: inputBehavior, openFileInEditor: openFileInEditor, linkWorkspace: NSWorkspace.shared,
-            program: program, scrollback: scrollback, openImage: openImage
+            program: program, scrollback: scrollback, openImage: openImage, pasteboardName: pasteboardName
         )
     }
 
@@ -55,8 +58,10 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
         linkWorkspace: any TerminalWorkspace,
         program: TerminalProgramIdentity? = nil,
         scrollback: TerminalScrollbackLength? = nil,
-        openImage: (@MainActor (TerminalImageRequest) -> Void)? = nil
+        openImage: (@MainActor (TerminalImageRequest) -> Void)? = nil,
+        pasteboardName: String? = nil
     ) {
+        self.pasteboardName = pasteboardName
         self.openImage = openImage
         self.loggerFactory = loggerFactory
         self.foregroundInspector = foregroundInspector
@@ -78,6 +83,7 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
             seams: KiteTerminalSeams(),
             openFileInEditor: openFileInEditor,
             linkWorkspace: linkWorkspace,
+            pasteboard: pasteboardName.map { NSPasteboard(name: .init($0)) } ?? .general,
             program: program
         )
         session.gridView.inputBehavior = inputBehavior

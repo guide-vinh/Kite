@@ -17,8 +17,9 @@
 # Stops at once (SIGINT to its own harness process group, which then cleans up) when the touch watch
 # (kite-touch-watch: a hardware key, or in part 2 a mouse button, scroll or cursor move) sees the PO, when another app
 # stays frontmost IDLE_FRONT_GRACE_S s after the copy was frontmost (relaunches between checks pass the front for a
-# moment), when the screen locks, or when a part passes its time limit. IW.edit and IW.term use Copy: the clipboard
-# then holds fixture text. Evidence: <main checkout>/build/evidence/IDLE-<date>/. It sends no input itself and signals
+# moment), when the screen locks, or when a part passes its time limit. IW.edit and IW.term use Copy and Paste on the
+# copy's own named pasteboard (Debug copy only, LiveCheckHookPolicy.clipboardName): the PO's clipboard is untouched.
+# Evidence: <main checkout>/build/evidence/IDLE-<date>/. It sends no input itself and signals
 # no other process. IDLE_TOUCH_WATCH=0 turns the touch watch off (front app, lock and time guards stay). Exit: 0 all
 # passed, 1 a check failed, 2 stopped, 3 setup.
 set -euo pipefail

@@ -200,7 +200,7 @@ final class EditorTabsViewModel {
     func makeEditor() -> EditorViewModel {
         EditorViewModel(
             service: service, images: previews.images, settings: settings, appearance: appearance, errors: errors,
-            logger: logger
+            logger: logger, clipboardName: previews.clipboardName
         )
     }
 

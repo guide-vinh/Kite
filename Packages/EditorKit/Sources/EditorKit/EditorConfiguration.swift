@@ -20,6 +20,9 @@ public struct EditorConfiguration: Sendable, Equatable {
     /// Typing an opening bracket or quote inserts its closer (`AutoClosePairs`); off by default here, the App turns it
     /// on from its setting.
     public var autoClosesBrackets: Bool
+    /// The named pasteboard Copy, Cut and Paste use; `nil`: the general pasteboard (the App's live-check copy passes
+    /// its own, so a live check never touches the person's clipboard).
+    public var pasteboardName: String?
 
     public init(
         fontName: String? = nil,
@@ -32,7 +35,8 @@ public struct EditorConfiguration: Sendable, Equatable {
         palette: SyntaxPalette,
         highlightsSyntax: Bool = true,
         showsWhitespace: Bool = false,
-        autoClosesBrackets: Bool = false
+        autoClosesBrackets: Bool = false,
+        pasteboardName: String? = nil
     ) {
         self.fontName = fontName
         self.fontSize = fontSize
@@ -45,5 +49,6 @@ public struct EditorConfiguration: Sendable, Equatable {
         self.highlightsSyntax = highlightsSyntax
         self.showsWhitespace = showsWhitespace
         self.autoClosesBrackets = autoClosesBrackets
+        self.pasteboardName = pasteboardName
     }
 }

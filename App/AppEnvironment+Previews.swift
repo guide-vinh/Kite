@@ -5,11 +5,13 @@ import Foundation
 extension AppEnvironment {
     /// The image decoder, the external link opener and Quick Look (G11); under test the opener and Quick Look do
     /// nothing (no hosted test opens a URL in another app or the system panel).
-    static func previewServices(isUnderTest: Bool) -> EditorPreviewServices {
+    /// `clipboardName`: the editor's Copy and Paste pasteboard (`clipboardName(bundle:)`).
+    static func previewServices(isUnderTest: Bool, clipboardName: String? = nil) -> EditorPreviewServices {
         EditorPreviewServices(
             images: ImageIOImageFileLoader(),
             externalURLs: isUnderTest ? InertExternalURLOpener() : WorkspaceExternalURLOpener(),
-            quickLook: isUnderTest ? InertQuickLookPresenter() : QuickLookPanelPresenter()
+            quickLook: isUnderTest ? InertQuickLookPresenter() : QuickLookPanelPresenter(),
+            clipboardName: clipboardName
         )
     }
 }

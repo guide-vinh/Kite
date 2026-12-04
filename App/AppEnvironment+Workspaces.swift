@@ -66,7 +66,7 @@ extension AppEnvironment {
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
             textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
-            previews: previewServices(isUnderTest: isUnderTest),
+            previews: previewServices(isUnderTest: isUnderTest, clipboardName: clipboardName(bundle: .main)),
             fileIcons: WorkspaceFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(

@@ -53,6 +53,23 @@ struct KiteTerminalSessionProviderTests {
         #expect(view === first.gridView)
     }
 
+    /// IDLEWIN: `pasteboardName` reaches every session's grid view (Copy and Paste); without it, the general one.
+    @Test func sessionsUseTheNamedPasteboard() throws {
+        let directory = try TerminalTestSupport.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
+        let configuration = try TerminalTestSupport.isolatedConfiguration(
+            directory: directory, shell: TerminalTestSupport.systemShell()
+        )
+        let loggers = LoggerFactory(subsystem: "TerminalKitTests")
+        let name = "kite-test-terminal-clipboard-\(UUID().uuidString)"
+        let named = KiteTerminalSessionProvider(loggerFactory: loggers, pasteboardName: name)
+        let session = try #require(named.makeSession(configuration: configuration) as? KiteTerminalSession)
+        #expect(session.gridView.pasteboard.name.rawValue == name)
+        let plain = KiteTerminalSessionProvider(loggerFactory: loggers)
+        let general = try #require(plain.makeSession(configuration: configuration) as? KiteTerminalSession)
+        #expect(general.gridView.pasteboard.name == NSPasteboard.general.name)
+    }
+
     @Test func defaultOptionsAreTheDocumentedDefaults() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless

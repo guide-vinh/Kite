@@ -47,6 +47,7 @@ final class EditorTextView: NSTextView {
     /// Set while the view itself changes the selection for its carets, so the change does not end multi-caret mode.
     var isApplyingCarets = false
     /// The pasteboard Copy, Cut and Paste use with several carets (a private one under test).
+    /// The pasteboard of Copy, Cut and Paste (`EditorConfiguration.pasteboardName`); general by default.
     var caretPasteboard = NSPasteboard.general
     /// The editor's folding (`EditorTextView+Folding`); `nil` folds nothing.
     var folding: EditorFolding?
@@ -146,28 +147,28 @@ final class EditorTextView: NSTextView {
 
     override func copy(_ sender: Any?) {
         guard let carets = multiCarets else {
-            return super.copy(sender)
+            return copySelection(sender)
         }
         copyCarets(carets)
     }
 
     override func cut(_ sender: Any?) {
         guard let carets = multiCarets else {
-            return super.cut(sender)
+            return cutSelection(sender)
         }
         cutCarets(carets)
     }
 
     override func paste(_ sender: Any?) {
         guard let carets = multiCarets else {
-            return super.paste(sender)
+            return pasteSelection(sender)
         }
         pasteAtCarets(carets)
     }
 
     override func pasteAsPlainText(_ sender: Any?) {
         guard let carets = multiCarets else {
-            return super.pasteAsPlainText(sender)
+            return pasteSelection(sender, plain: true)
         }
         pasteAtCarets(carets)
     }
