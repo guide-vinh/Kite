@@ -92,9 +92,31 @@ struct L2AITests {
     }
 
     @Test func whichOutputIsReadButNotItsEcho() {
-        let text = "$ \(AgentStubCommand.whichLine)\nL2-which:/s/bin/claude\nL2-which:/s/bin/codex\n$ "
+        let text = "$ \(AgentStubCommand.whichLine)\nL2-which:/s/bin/claude:L2-end\nL2-which:/s/bin/codex:L2-end\n$ "
         #expect(AgentStubCommand.resolvedPaths(in: text) == ["/s/bin/claude", "/s/bin/codex"])
         #expect(AgentStubCommand.resolvedPaths(in: AgentStubCommand.whichLine).isEmpty)
+    }
+
+    /// HUB.dash (live0110): a narrow coordinator tab soft-wraps the long stub path; the record is joined again.
+    @Test func whichOutputSurvivesSoftWrapsOfTheEchoAndThePath() {
+        let echo = wrapped("% \(AgentStubCommand.whichLine)", width: 23)
+        let claude = wrapped("L2-which:/var/folders/x/T/agentcheck/agent/stubs/bin/claude:L2-end", width: 23)
+        let codex = wrapped("L2-which:/var/folders/x/T/agentcheck/agent/stubs/bin/codex:L2-end", width: 23)
+        let text = ([echo, claude, codex].joined(separator: "\n")) + "\n% "
+        #expect(AgentStubCommand.resolvedPaths(in: text) == [
+            "/var/folders/x/T/agentcheck/agent/stubs/bin/claude",
+            "/var/folders/x/T/agentcheck/agent/stubs/bin/codex",
+        ])
+        #expect(AgentStubCommand.resolvedPaths(in: "L2-which:/s/bin/cla").isEmpty)
+        #expect(AgentStubCommand.resolvedPaths(in: "L2-which::L2-end   \n") == [""])
+    }
+
+    private func wrapped(_ line: String, width: Int) -> String {
+        stride(from: 0, to: line.count, by: width).map { offset in
+            let start = line.index(line.startIndex, offsetBy: offset)
+            let end = line.index(start, offsetBy: min(width, line.count - offset))
+            return String(line[start..<end])
+        }.joined(separator: "\n")
     }
 
     @Test func iconLabelsFollowTheCatalogPlurals() {

@@ -5,8 +5,13 @@ import Foundation
 /// in the PO's shell startup files can never start the real tool; PATH is extended too (item 1 of the brief), and
 /// `whichLine` shows what `claude` / `codex` resolve to there.
 public enum AgentStubCommand {
-    /// The prefix of each `whichLine` output line; the typed line shows `'L2-which:%s\n'`, so it never matches itself.
+    /// The prefix of each `whichLine` output record. The typed line spells it `L2-%s:` with `which` as an argument,
+    /// so the echo of the typed line never contains it, however the terminal wraps the echo.
     public static let whichPrefix = "L2-which:"
+
+    /// The end of each `whichLine` output record. A narrow tab soft-wraps a long path over several visual lines;
+    /// the end marker tells `resolvedPaths` where the path stops once the wrapped pieces are joined again.
+    public static let whichSuffix = ":L2-end"
 
     /// `export PATH='<bin>':"$PATH"; hash -r` (hash -r: the shell forgets an earlier lookup of the names).
     public static func exportPath(_ layout: AgentStubLayout) -> String {
@@ -14,7 +19,8 @@ public enum AgentStubCommand {
     }
 
     /// Prints `L2-which:<path>` for `claude` and `codex` as the tab's shell resolves them now.
-    public static let whichLine = "printf '\(whichPrefix)%s\\n' \"$(command -v claude)\" \"$(command -v codex)\""
+    public static let whichLine =
+        "printf 'L2-%s:%s\(whichSuffix)\\n' which \"$(command -v claude)\" which \"$(command -v codex)\""
 
     /// `'<bin>/<kind>' --name <name>`, or `nil` when the name is not a safe word or the layout is not usable.
     public static func start(_ kind: AgentStubKind, name: String, layout: AgentStubLayout) -> String? {
@@ -38,13 +44,22 @@ public enum AgentStubCommand {
         return prefixOK && stub
     }
 
-    /// The paths printed by `whichLine` in a terminal's text, in order.
+    /// The paths printed by `whichLine` in a terminal's text, in order. The terminal text has a newline at every
+    /// visual line end, soft wraps included, so the lines are joined (trailing blanks of each line dropped) and each
+    /// record is read from `whichPrefix` to the next `whichSuffix`. A record whose end is not on screen yet is skipped.
     public static func resolvedPaths(in text: String) -> [String] {
-        text.split(whereSeparator: \.isNewline).compactMap { line in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard trimmed.hasPrefix(whichPrefix) else { return nil }
-            return String(trimmed.dropFirst(whichPrefix.count))
+        let joined = text.split(whereSeparator: \.isNewline)
+            .map { line in String(line.reversed().drop { $0 == " " }.reversed()) }
+            .joined()
+        var paths: [String] = []
+        var rest = Substring(joined)
+        while let start = rest.range(of: whichPrefix) {
+            let tail = rest[start.upperBound...]
+            guard let end = tail.range(of: whichSuffix) else { break }
+            paths.append(String(tail[..<end.lowerBound]))
+            rest = tail[end.upperBound...]
         }
+        return paths
     }
 
     /// A process list row (`ps -o args`) of the stub `kind` running as `name`: its interpreter, then the script, then
