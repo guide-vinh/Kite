@@ -13,7 +13,7 @@ public extension CheckCatalog {
     static let terminalRows = ["C", "D", "H", "I", "L", "M", "N", "O", "L2.term.pill", "L2.term.keys"]
 
     /// Named groups of `--checks` and their ids.
-    static let groups = [terminalGroup: terminalRows]
+    static let groups = [terminalGroup: terminalRows, idleWindowGroup: idleWindowRows]
 
     /// `requested` with each group name replaced by its ids (first occurrence kept, order otherwise unchanged).
     static func expandingGroups(_ requested: [String]) -> [String] {
