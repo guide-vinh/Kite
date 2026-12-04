@@ -118,12 +118,12 @@ summary() { # $1: stop reason or empty
         [ -f "$file" ] || continue
         while IFS= read -r line; do
             case "$line" in
-                PASS*|FAIL*|"NOT RUN"*|PERSON*|"NEEDS PERSON"*)
+                "PASS | "*|"FAIL | "*|"NOT RUN | "*|"PERSON | "*|"NEEDS PERSON | "*) # rows, not the tally
                     echo "$line" | awk -F' \\| ' '{ printf "%-8s %-14s %s\n", $1, $2, substr($4, 1, 90) }' ;;
             esac
         done < "$file"
     done
-    status=$(cat "$EVID"/*/results.txt 2> /dev/null | grep -c '^PASS' || true)
+    status=$(cat "$EVID"/*/results.txt 2> /dev/null | grep -c '^PASS | ' || true)
     echo "passed: $status of $(echo "$PART1 $PART2" | wc -w | tr -d ' ')"
     [ -z "${1:-}" ] || echo "STOPPED: $1"
     echo "evidence: $EVID"
