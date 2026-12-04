@@ -61,7 +61,13 @@ struct IdleContextMenuCheck: Check {
             try await driver.gate.send(KeyStroke(.escape))
             throw EditorCheckError.notFound("\(title) in the context menu of \(row)")
         }
-        try driver.gate.press(item)
+        do {
+            try driver.gate.press(item)
+        } catch let InputGateError.accessibilityFailed(action, code) {
+            // The press closes the menu, so its item can be gone before Accessibility answers (hosted run 47380809655:
+            // Move to Trash asked first, yet AXPress answered -25205). What the item did is what the step checks next.
+            kit.context.log("\(action) on \(title) answered AXError \(code); its effect decides")
+        }
         return titles
     }
 
