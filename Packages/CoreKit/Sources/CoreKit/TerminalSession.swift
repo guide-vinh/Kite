@@ -21,7 +21,7 @@ public protocol TerminalSession: AnyObject {
     var onUserInput: (@MainActor () -> Void)? { get set }
     /// Called on the main actor with what the program reports about itself (step 50 A3): OSC 9;4 progress, OSC 9 and
     /// OSC 777 notifications (sanitized, capped, never logged), and `.output` once per chunk of output, after that
-    /// chunk's other signals. Both engines parse the same way (`TerminalAgentSignalParser`).
+    /// chunk's other signals. The engine parses them with `TerminalAgentSignalParser`.
     var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)? { get set }
     /// Whether the shell reports its prompts and commands (FR-TERM-19): `.off` without
     /// `TerminalConfiguration.shellIntegration`, `.unsupportedShell` for a shell other than zsh, `.waiting` until the
@@ -116,8 +116,7 @@ public protocol TerminalSession: AnyObject {
     // MARK: Agent turns (G7, FR-TERM-103/104)
 
     /// Whether the session's engine marks agent turns (each prompt submitted with ↩ to Claude Code or Codex on the
-    /// normal screen). `false` on the SwiftTerm engine: its rows carry no marks Kite can keep through reflow without
-    /// patching SwiftTerm.
+    /// normal screen). `false` on an engine whose rows carry no marks it can keep through reflow.
     var supportsAgentTurns: Bool { get }
     /// Whether the normal screen or its scrollback holds at least one agent turn.
     var hasAgentTurns: Bool { get }

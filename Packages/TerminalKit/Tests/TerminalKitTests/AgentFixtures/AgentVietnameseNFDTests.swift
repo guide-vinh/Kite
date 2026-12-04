@@ -130,10 +130,6 @@ struct AgentVietnameseNFDTests {
             kite.gridView.selectAll(nil)
             return kite.gridView.selection.map { kite.gridView.copiedText(of: $0) }
         }
-        if let swiftTerm = engine as? SwiftTermAgentEngine {
-            swiftTerm.terminalView.selectAll()
-            return swiftTerm.terminalView.getSelection()
-        }
         return nil
     }
 
@@ -152,13 +148,6 @@ struct AgentVietnameseNFDTests {
             let reader = kite.engine.withState { TerminalBufferReader(screen: $0.emulator.screen) }
             let result = TerminalSearch.search(query: query, in: reader)
             return result.matches.count == 1 && result.matches.first?.start.column == 2
-        }
-        if let swiftTerm = engine as? SwiftTermAgentEngine {
-            guard swiftTerm.terminalView.findNext(query, scrollToResult: false) else {
-                return false
-            }
-            let selected = swiftTerm.terminalView.getSelection() ?? ""
-            return selected.trimmingCharacters(in: .whitespaces) == query
         }
         return false
     }

@@ -2,14 +2,14 @@ import AppKit
 import CoreGraphics
 import Testing
 
-/// The two terminal engines the agent fixtures run on (step 50 X1b; peer rules: every check on both).
+/// The engine the agent fixtures run on (step 50 X1b). One case since TE-MIG-05; it stays
+/// as the engine part of `AgentKnownIssues.Key` and of the fixture reports.
 enum AgentEngineKind: String, CaseIterable, Sendable {
-    case swiftTerm
     case kite
 }
 
-/// A cell's attributes as the agent checks read them, the same on both engines. `underline` is the raw value of
-/// either engine's underline style (both number none, single, double, curly, dotted, dashed as 0 … 5).
+/// A cell's attributes as the agent checks read them. `underline` is the raw value of the engine's underline style
+/// (none, single, double, curly, dotted, dashed as 0 … 5).
 struct AgentCellStyle: Equatable, Sendable {
     static let curlyUnderline: UInt8 = 3
 
@@ -22,8 +22,7 @@ struct AgentCellStyle: Equatable, Sendable {
 }
 
 /// One engine under test: its real view in a window that is never shown, sized `columns` × `rows`, with Kite Sky
-/// colours. Output goes in the way the app feeds it (SwiftTerm: `KiteTerminalView.dataReceived`, with the kitty
-/// keyboard filter; Kite: `TerminalEngine.feed` and a frame taken); what the terminal would write to the pty
+/// colours. Output goes in the way the app feeds it (`TerminalEngine.feed` and a frame taken); what the terminal would write to the pty
 /// (replies, wheel arrows) is collected instead.
 @MainActor
 protocol AgentTestEngine: AnyObject {
@@ -63,7 +62,7 @@ extension AgentTestEngine {
     }
 }
 
-/// The grid of an engine under test; `scrollbackLines` nil gives both engines `TerminalDefaults.scrollbackLines`.
+/// The grid of an engine under test; `scrollbackLines` nil gives `TerminalDefaults.scrollbackLines`.
 struct AgentEngineSize: Sendable {
     let columns: Int
     let rows: Int
@@ -85,8 +84,6 @@ enum AgentEngines {
     ) throws -> any AgentTestEngine {
         let size = AgentEngineSize(columns: columns, rows: rows, scrollbackLines: scrollbackLines)
         return switch kind {
-        case .swiftTerm:
-            try SwiftTermAgentEngine(size: size, variant: variant, fontName: fontName)
         case .kite:
             try KiteAgentEngine(size: size, variant: variant, fontName: fontName)
         }

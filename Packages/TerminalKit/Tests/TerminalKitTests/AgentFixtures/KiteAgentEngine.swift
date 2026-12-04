@@ -38,7 +38,7 @@ final class KiteAgentEngine: AgentTestEngine {
             workspaceNotifications: NotificationCenter()
         )
         ScrollerStylePin.pin(gridView)
-        window = FixedScaleWindow(scale: Self.scale, size: TerminalInputHarness.frame.size)
+        window = FixedScaleWindow(scale: Self.scale, size: GridInputHarness.frame.size)
         window.appearance = NSAppearance(named: variant == .dark ? .darkAqua : .aqua)
         gridView.isWindowVisible = { _ in true }
         window.contentView = gridView

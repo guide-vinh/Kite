@@ -3,10 +3,8 @@ import AppKit
 import Testing
 
 /// Draws what one streaming frame changed, as the app would, into an offscreen bitmap (step 50 X1b, A9):
-/// - Kite: the view's `draw(_:)` for the rects the last frame invalidated (as `TermPerfSessionHost.presentFrame`),
-///   or for the whole view (`full`);
-/// - SwiftTerm: the whole view through `cacheDisplay` (its own dirty rows are only known to its private display
-///   timer), so its number is an upper bound.
+/// the view's `draw(_:)` for the rects the last frame invalidated (as `TermPerfSessionHost.presentFrame`), or for the
+/// whole view (`full`).
 @MainActor
 final class AgentFrameDrawer {
     private let engine: any AgentTestEngine

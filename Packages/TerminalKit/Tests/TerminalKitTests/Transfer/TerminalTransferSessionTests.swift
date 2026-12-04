@@ -16,28 +16,6 @@ struct TerminalTransferSessionTests {
         return pasteboard
     }
 
-    @Test func swiftTermTakesDropsOnlyWhileTheShellRuns() async throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let pasteboard = Self.pasteboardWithFile()
-        defer { pasteboard.releaseGlobally() }
-        let session = try TerminalTestSupport.makeSession(TerminalTestSupport.isolatedConfiguration(
-            directory: directory, shell: TerminalTestSupport.systemShell()
-        ))
-        let view = session.terminalView
-        #expect(!view.transfer.isAccepting(), "not started")
-        try session.start()
-        #expect(view.transfer.isAccepting())
-        #expect(await view.transfer.agentInForeground() == false, "an idle shell is no agent")
-        session.terminate()
-        #expect(await ObservedChange.wait { session.exitStatus != nil })
-        #expect(!view.transfer.isAccepting(), "exited")
-        let info = FakeDraggingInfo(pasteboard: pasteboard)
-        #expect(view.draggingEntered(info) == [])
-        #expect(!view.performDragOperation(info))
-        #expect(!view.transfer.isHighlighted)
-    }
-
     @Test func kiteTakesDropsOnlyWhileTheShellRuns() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless

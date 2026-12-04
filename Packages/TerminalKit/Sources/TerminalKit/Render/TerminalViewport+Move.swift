@@ -4,8 +4,7 @@ import CoreKit
 /// `TerminalKitLimits.scrollbackPageOverlapLines`, ⌘Home goes to the oldest line, ⌘End back to live. Clamped like any
 /// scroll, so on the alternate screen (no scrollback) nothing moves.
 extension TerminalViewport {
-    /// The lines one page moves on a screen of `rows` rows: the screen less the overlap, at least one line. The
-    /// SwiftTerm engine pages by the same count.
+    /// The lines one page moves on a screen of `rows` rows: the screen less the overlap, at least one line.
     static func pageLines(rows: Int) -> Int {
         max(rows - TerminalKitLimits.scrollbackPageOverlapLines, 1)
     }

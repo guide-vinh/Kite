@@ -6,7 +6,7 @@ import TerminalCore
 /// wake, theme and font, and the foreground activity for the rail and close-confirm (TE-PTY-11).
 public extension KiteTerminalSession {
     /// `.idle` before the spawn returned, after `terminate()` and after the exit; otherwise the injected inspector
-    /// reads the PTY's foreground group (Claude detection is the inspector's, as with SwiftTerm).
+    /// reads the PTY's foreground group (Claude detection is the inspector's).
     func foregroundActivity() async -> TerminalForegroundActivity {
         guard state == .running, let terminal else {
             return .idle

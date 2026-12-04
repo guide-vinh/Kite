@@ -3,7 +3,7 @@ import Foundation
 /// Maps an `NSTextInputClient` `replacementRange` onto shell edits. A terminal cannot edit text in place; it can
 /// only send Backspace for characters just before the cursor. So a replacement is honoured only when it is a
 /// non-empty range that ends exactly at the insertion point (Press-and-Hold's accent menu replacing the letter it
-/// just typed); anything else keeps SwiftTerm's behaviour (the range is ignored, the text is inserted).
+/// just typed); anything else keeps the plain behaviour (the range is ignored, the text is inserted).
 enum TextInputReplacement {
     /// The most characters one replacement may delete; longer ranges are ignored as implausible.
     static let maximumDeletedCharacters = 16

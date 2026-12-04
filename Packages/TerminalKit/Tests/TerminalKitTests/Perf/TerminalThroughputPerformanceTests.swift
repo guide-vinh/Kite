@@ -1,12 +1,10 @@
 import Foundation
-import SwiftTerm
 import TerminalCore
 @testable import TerminalKit
 import Testing
 
 /// M1, TE-PERF-01 (brief T17): the generated 50 MB fixtures fed headless into TerminalCore's `TerminalEmulator` at
-/// 120 × 40 with 10 000 lines of scrollback, in chunks of the PTY reader's size (`PTYLimits.readChunk`), and the
-/// same chunks into SwiftTerm's headless `Terminal` with the same size and scrollback. `ContinuousClock` around the
+/// 120 × 40 with 10 000 lines of scrollback, in chunks of the PTY reader's size (`PTYLimits.readChunk`). `ContinuousClock` around the
 /// feeding only (the fixture and the chunks are built before). 3 runs, a fresh terminal each. Report only.
 @Suite(.serialized, .enabled(if: TermPerfReport.isEnabled, TermPerfReport.disabledComment))
 struct TerminalThroughputPerformanceTests {
@@ -29,20 +27,15 @@ struct TerminalThroughputPerformanceTests {
         }
         let megabytes = Double(bytes.count) / TermPerfReport.bytesPerMegabyte
         var kite: [Double] = []
-        var swiftTerm: [Double] = []
         for run in 1 ... TermPerfReport.runs {
             let kiteRate = megabytes / TermPerfReport.seconds(Self.feedKite(chunks))
             TermPerfReport.run("core-\(kind.rawValue)", run: run, [("mbps", kiteRate)])
             kite.append(kiteRate)
-            let swiftTermRate = megabytes / TermPerfReport.seconds(Self.feedSwiftTerm(chunks))
-            TermPerfReport.run("swiftterm-\(kind.rawValue)", run: run, [("mbps", swiftTermRate)])
-            swiftTerm.append(swiftTermRate)
-            #expect(kiteRate.isFinite && kiteRate > 0 && swiftTermRate.isFinite && swiftTermRate > 0)
+            #expect(kiteRate.isFinite && kiteRate > 0)
         }
         let note = "\(bytes.count) bytes, \(Self.columns)x\(Self.rows), \(Self.scrollbackLines) scrollback, "
             + "\(PTYLimits.readChunk)-byte chunks"
         TermPerfReport.summary("core-\(kind.rawValue)", unit: "MB/s", values: kite, note: note)
-        TermPerfReport.summary("swiftterm-\(kind.rawValue)", unit: "MB/s", values: swiftTerm, note: note)
     }
 
     private static func feedKite(_ chunks: [[UInt8]]) -> Duration {
@@ -54,16 +47,5 @@ struct TerminalThroughputPerformanceTests {
         }
         #expect(emulator.scrollbackCount == scrollbackLines, "the fixture fills the scrollback")
         return elapsed
-    }
-
-    private static func feedSwiftTerm(_ chunks: [[UInt8]]) -> Duration {
-        let delegate = TermPerfSwiftTermDelegate()
-        let options = SwiftTerm.TerminalOptions(cols: columns, rows: rows, scrollback: scrollbackLines)
-        let terminal = SwiftTerm.Terminal(delegate: delegate, options: options)
-        return ContinuousClock().measure {
-            for chunk in chunks {
-                terminal.feed(byteArray: chunk)
-            }
-        }
     }
 }

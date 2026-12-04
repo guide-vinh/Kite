@@ -4,7 +4,7 @@ import os
 
 /// Waits for a child process off the main thread, escalating to SIGKILL after a grace period, and reaps it.
 ///
-/// Needed because SwiftTerm's `LocalProcess.terminate()` cancels its own exit monitor, so nobody else
+/// Needed because a terminated session cancels its own exit monitor, so nobody else
 /// would call `waitpid` and the shell would stay a zombie.
 struct ChildProcessReaper: Sendable {
     let gracePeriod: Duration

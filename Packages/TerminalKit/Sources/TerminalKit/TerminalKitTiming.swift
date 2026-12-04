@@ -6,7 +6,7 @@ enum TerminalKitTiming {
     static let cursorBlinkInterval: Duration = .milliseconds(530)
     /// How often a selection drag outside the view scrolls the viewport and extends the selection (brief T11 B).
     static let selectionAutoScrollInterval: Duration = .milliseconds(50)
-    /// SwiftTerm view (brief SEL1): how long after output the selection is checked against it, so a program frame that
+    /// Brief SEL1: how long after output the selection is checked against it, so a program frame that
     /// arrives in two reads is judged whole. Short enough that changed text loses its highlight within about a frame.
     static let selectionOutputCheckDelay: Duration = .milliseconds(30)
     /// How long the find bar waits after a query, option or output change before it searches (brief T12 B3), so
@@ -33,10 +33,6 @@ enum TerminalKitTiming {
     /// How long the command history waits after a recorded command before it writes the file (FR-TERM-20), so a burst
     /// of commands is one write. `flush()` writes at once (app quit, project close).
     static let commandHistoryWriteDebounce: Duration = .seconds(1)
-    /// SwiftTerm view: after output, the failed-command marks (FR-TERM-24) are read again once this interval has
-    /// passed, so a stream of output chunks reads the prompt records a few times a second, not once per chunk. A scroll
-    /// or a resize updates them at once.
-    static let failureMarkOutputRefresh: Duration = .milliseconds(100)
     /// Shortest time between two PTY window-size changes of one session (`TerminalResizeCoalescing`, brief
     /// 50-peer-x2b A4). A drag, sidebar toggle or maximize changes the grid once per frame (60–120 Hz); with 80 ms the
     /// program gets at most about 12 SIGWINCH a second, a 250 ms sidebar animation gives 4 to 5, and each redraw of

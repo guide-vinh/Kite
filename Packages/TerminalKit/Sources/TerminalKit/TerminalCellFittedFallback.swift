@@ -1,18 +1,18 @@
 import AppKit
 import CoreText
 
-/// The cascade entry that draws `⎾ ⎿` (`TerminalKitDefaults.cellFittedScalars`) at cell height in the SwiftTerm
-/// engine (TE-REN-02). Kite's own renderer paints them as paths instead (`TerminalBoxDrawingTable`, TE-REN-03).
+/// The cascade entry that draws `⎾ ⎿` (`TerminalKitDefaults.cellFittedScalars`) at cell height in a text view
+/// that draws with the cascade (TE-REN-02). Kite's own renderer paints them as paths instead (`TerminalBoxDrawingTable`, TE-REN-03).
 ///
 /// No macOS font draws `⎿` across a narrow cell: Apple Symbols' stops at the cap height (0…7.0 pt at 13 pt, while
 /// the cell top is 13 pt above the baseline); Hiragino's (CoreText's own fallback) is full height but made for a
 /// double-width cell, its stem at 5.8 pt of an 8 pt cell. The entry is `TerminalKitDefaults.cellFittedFontName`
 /// restricted to those scalars (`characterSet`, so it draws nothing else) with a scale matrix that lifts the glyphs'
-/// top to the top of SwiftTerm's cell and keeps their right edge inside the cell. CoreText keeps a cascade
+/// top to the top of the cell and keeps their right edge inside the cell. CoreText keeps a cascade
 /// descriptor's scale but drops its translation (measured on macOS 27), so the glyphs are scaled about their origin
 /// on the baseline.
 enum TerminalCellFittedFallback {
-    /// The descriptor of `name` at `base`'s size, drawing only `scalars`, scaled to `base`'s SwiftTerm cell; unscaled
+    /// The descriptor of `name` at `base`'s size, drawing only `scalars`, scaled to `base`'s cell; unscaled
     /// when the font has none of `scalars`.
     static func descriptor(name: String, scalars: String, base: NSFont) -> NSFontDescriptor {
         let restricted = NSFontDescriptor(name: name, size: base.pointSize)
@@ -30,15 +30,14 @@ enum TerminalCellFittedFallback {
         return restricted.addingAttributes([.matrix: scale])
     }
 
-    /// How far the top of SwiftTerm's cell lies above the baseline, in points: the cell is
-    /// `ceil(ascent + descent + leading)` high and the baseline `ceil(descent + leading)` above its bottom
-    /// (SwiftTerm `computeFontDimensions`, `drawTerminalContents`).
+    /// How far the top of the cell lies above the baseline, in points: the cell is
+    /// `ceil(ascent + descent + leading)` high and the baseline `ceil(descent + leading)` above its bottom.
     static func cellTop(of font: NSFont) -> CGFloat {
         let ascent = CTFontGetAscent(font), descent = CTFontGetDescent(font), leading = CTFontGetLeading(font)
         return (ascent + descent + leading).rounded(.up) - (descent + leading).rounded(.up)
     }
 
-    /// SwiftTerm's cell width: the advance of `TerminalKitDefaults.cellWidthGlyphName`.
+    /// The cell width: the advance of `TerminalKitDefaults.cellWidthGlyphName`.
     static func cellWidth(of font: NSFont) -> CGFloat {
         font.advancement(forGlyph: font.glyph(withName: TerminalKitDefaults.cellWidthGlyphName)).width
     }

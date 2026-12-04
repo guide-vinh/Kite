@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 /// Real bytes through each engine to the bell state (Q10): a `0x07` rings once; the `0x07` that ends an OSC string is
-/// the terminator and never rings; the SwiftTerm view's beeping `bell(source:)` is never reached.
+/// the terminator and never rings.
 @MainActor
 struct TerminalBellEngineTests {
     private static let bell: UInt8 = 0x07
@@ -20,47 +20,6 @@ struct TerminalBellEngineTests {
             state.ring(visibility: .inView, reduceMotion: false, now: time)
             time += .seconds(5)
         }
-    }
-
-    // MARK: SwiftTerm
-
-    private func swiftTermSession() throws -> SwiftTermSession {
-        try TerminalTestSupport.makeSession(TerminalTestSupport.isolatedConfiguration(
-            directory: FileManager.default.temporaryDirectory, shell: TerminalTestSupport.systemShell()
-        ))
-    }
-
-    @Test func swiftTermBellReachesTheStateAndNeverTheBeepingDelegate() throws {
-        let session = try swiftTermSession()
-        let spy = SpyTerminalDelegate()
-        session.delegateProxy.target = spy
-        let recorder = BellRecorder()
-        session.onBell = { recorder.ring() }
-
-        session.terminalView.feed(byteArray: [Self.bell][...])
-        #expect(recorder.state.flashGeneration == 1)
-        #expect(spy.bellCalls == 0)
-
-        session.terminalView.feed(byteArray: Self.osc[...])
-        #expect(recorder.state.flashGeneration == 1)
-        #expect(session.title == "a title")
-        #expect(spy.bellCalls == 0)
-    }
-
-    /// Typing reaches `onUserInput`; the terminal's reply to a program goes to the process but is not input.
-    @Test func swiftTermReportsTypedInputButNotATerminalReply() throws {
-        let session = try swiftTermSession()
-        let spy = SpyTerminalDelegate()
-        session.delegateProxy.target = spy
-        var inputs = 0
-        session.onUserInput = { inputs += 1 }
-
-        session.terminalView.feed(byteArray: Self.deviceAttributesQuery[...])
-        #expect(!spy.sentBytes.isEmpty)
-        #expect(inputs == 0)
-
-        session.terminalView.send(txt: "a")
-        #expect(inputs == 1)
     }
 
     // MARK: Kite terminal

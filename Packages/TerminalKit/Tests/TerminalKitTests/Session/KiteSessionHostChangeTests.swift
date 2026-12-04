@@ -23,7 +23,7 @@ struct KiteSessionHostChangeTests {
         KiteSessionTestSupport.type("printf '\\033[22t\\033]2;\(Self.title)\\007'", into: session)
         #expect(await ObservedChange.wait { session.title == Self.title })
 
-        // An empty OSC 2 is ignored (TerminalCore TE-SEQ-28, the same as the SwiftTerm path): the title stays.
+        // An empty OSC 2 is ignored (TerminalCore TE-SEQ-28): the title stays.
         KiteSessionTestSupport.type("printf '\\033]2;\\007'; echo empty-title-\"sent\"", into: session)
         #expect(try await KiteSessionTestSupport.waitForScreen("empty-title-sent", in: session))
         try await Task.sleep(for: TerminalTestSupport.settleInterval)

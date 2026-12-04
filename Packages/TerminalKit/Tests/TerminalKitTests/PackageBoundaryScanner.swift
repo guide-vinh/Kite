@@ -16,7 +16,7 @@ struct PackageBoundaryScanner {
     /// Modules a package source may import. A submodule (`Carbon.HIToolbox`) counts as its top module.
     static let allowedImports: Set<String> = [
         "Foundation", "AppKit", "SwiftUI", "Observation", "os", "Darwin", "Dispatch", "Carbon", "CoreGraphics",
-        "CoreText", "IOSurface", "CryptoKit", "UniformTypeIdentifiers", "CoreKit", "SwiftTerm", "TerminalCore",
+        "CoreText", "IOSurface", "CryptoKit", "UniformTypeIdentifiers", "CoreKit", "TerminalCore",
         "PTYSpawnSupport", "TerminalKit", "TerminalUI",
     ]
 

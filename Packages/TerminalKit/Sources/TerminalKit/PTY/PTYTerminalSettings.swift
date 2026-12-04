@@ -16,7 +16,7 @@ enum PTYTerminalSettings {
         }
     }
 
-    /// Turns on `IUTF8` for a terminal whose slave Kite did not prepare (`descriptor` is the master): SwiftTerm spawns
+    /// Turns on `IUTF8` for a terminal whose slave Kite did not prepare (`descriptor` is the master): a library's `forkpty` spawns
     /// through `forkpty` with no settings, so its PTY starts without the flag and a cooked-mode erase removes one byte
     /// of a multi-byte letter.
     static func enableUTF8Erase(on descriptor: Int32) throws(PTYError) {

@@ -44,7 +44,7 @@ public final class TerminalSurface {
     @ObservationIgnored var sessionAppearance: TerminalAppearance?
     @ObservationIgnored private var pendingStart: Task<Void, Never>?
 
-    /// A surface on the package default provider: `configuration.engine`, its options and program, links to `host`.
+    /// A surface on the package default provider: Kite's own engine, its options and program, links to `host`.
     public convenience init(configuration: TerminalEmbedConfiguration, host: any TerminalEmbedHost) {
         self.init(
             configuration: configuration, host: host,
@@ -52,7 +52,7 @@ public final class TerminalSurface {
         )
     }
 
-    /// A surface whose sessions come from `sessionProvider` (`configuration.engine`, `options` and `program` are then
+    /// A surface whose sessions come from `sessionProvider` (`options` and `program` are then
     /// the provider's business).
     /// - Parameter logger: where the surface logs; `nil`: `configuration.loggerSubsystem`, category `TerminalUI`.
     public init(

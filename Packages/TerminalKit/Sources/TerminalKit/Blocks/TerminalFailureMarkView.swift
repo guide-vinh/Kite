@@ -5,10 +5,9 @@ import AppKit
 /// exit status is not 0, with the tooltip "Exit status N".
 ///
 /// Placed in the padding left of the terminal's first column (`TerminalFailureMarkLayout`), so it never covers text:
-/// beside the terminal view in that view's superview (`place(beside:)`) on both engines, since both views clip their
-/// own drawing (SwiftTerm must: unclipped, it draws its scrolled-off rows above itself, over the tab strip). The owner
-/// passes the marks of the rows it shows (view rows, top row 0) after each output, scroll and resize; the view redraws
-/// only when they change.
+/// beside the terminal view in that view's superview (`place(beside:)`), since the view clips its own drawing. The
+/// owner passes the marks of the rows it shows (view rows, top row 0) after each output, scroll and resize; the view
+/// redraws only when they change.
 /// It takes no clicks (`hitTest` returns nil).
 @MainActor
 final class TerminalFailureMarkView: NSView {

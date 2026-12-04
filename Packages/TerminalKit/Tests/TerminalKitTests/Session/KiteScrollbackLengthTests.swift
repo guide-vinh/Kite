@@ -4,7 +4,7 @@ import TerminalCore
 @testable import TerminalKit
 import Testing
 
-/// The Settings scrollback length reaches open Kite engine tabs, as SwiftTerm tabs (`SwiftTermScrollbackLengthTests`,
+/// The Settings scrollback length reaches open Kite engine tabs (
 /// brief KE-C item 3): a new session keeps that many lines; lowering it in an open tab trims the oldest lines now,
 /// also under a view scrolled up into them; raising it keeps every line.
 @MainActor

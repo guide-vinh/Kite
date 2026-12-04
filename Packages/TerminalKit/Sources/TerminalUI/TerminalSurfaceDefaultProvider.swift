@@ -3,7 +3,7 @@ import CoreKit
 import Foundation
 import TerminalKit
 
-/// The session provider of `TerminalSurface.init(configuration:host:)`: the engine `configuration.engine` names, its
+/// The session provider of `TerminalSurface.init(configuration:host:)`: Kite's own engine with `configuration.options`, its
 /// logs under the host's subsystem, ⌘-clicked project files sent to the host (revealed in Finder when it declines).
 @MainActor
 enum TerminalSurfaceDefaultProvider {
@@ -17,16 +17,9 @@ enum TerminalSurfaceDefaultProvider {
                 NSWorkspace.shared.activateFileViewerSelecting([link.fileURL])
             }
         }
-        switch configuration.engine {
-        case .kite:
-            return KiteTerminalSessionProvider(
-                loggerFactory: loggers, options: { options }, openFileInEditor: openFile,
-                program: configuration.program
-            )
-        case .swiftTerm:
-            return SwiftTermSessionProvider(
-                loggerFactory: loggers, openFileInEditor: openFile, program: configuration.program
-            )
-        }
+        return KiteTerminalSessionProvider(
+            loggerFactory: loggers, options: { options }, openFileInEditor: openFile,
+            program: configuration.program
+        )
     }
 }

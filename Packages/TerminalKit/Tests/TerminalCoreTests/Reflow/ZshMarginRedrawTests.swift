@@ -4,7 +4,7 @@ import Testing
 /// Brief G1-B1: zsh's line editor, when a typed word ends in the last column, prints the next character (an autowrap,
 /// so a soft wrap), then `CR`, `EL 0` and the rest of the line on the continuation row. Recorded from zsh 5.9 on a
 /// PTY: the row holding the prompt and `echo` filled to the margin, then `" \r\e[K \r \"ab\"\"cd\""`. The continuation
-/// is the same command line: after a reflow it must read as one line, as it does on SwiftTerm.
+/// is the same command line: after a reflow it must read as one line.
 struct ZshMarginRedrawTests {
     private typealias Input = ScreenInput
 

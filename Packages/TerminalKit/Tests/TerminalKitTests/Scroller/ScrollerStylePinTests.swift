@@ -40,16 +40,6 @@ struct ScrollerStylePinTests {
         }
     }
 
-    @Test func swiftTermSessionViewReadsThePinnedStyle() throws {
-        let hosted = try ScrollerTestSupport.hostedSwiftTerm()
-        defer { hosted.window.close() }
-        Self.spinMainRunLoop()
-        hosted.view.feed(text: ScrollerTestSupport.lines(ScrollerTestSupport.scrollbackLines))
-        #expect(hosted.view.overlayScroller.preferredStyle() == ScrollerStylePin.style)
-        #expect(hosted.view.overlayScroller.metrics.canScroll)
-        #expect(!hosted.view.overlayScroller.isRevealed, "output does not reveal an overlay scroller")
-    }
-
     @Test func kiteSessionViewReadsThePinnedStyle() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless

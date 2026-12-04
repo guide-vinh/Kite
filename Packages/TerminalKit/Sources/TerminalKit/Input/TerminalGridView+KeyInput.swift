@@ -33,7 +33,7 @@ extension TerminalGridView {
         interpret(event)
     }
 
-    /// Every key equivalent is declined, like the SwiftTerm view (which does not override this), so each menu key of
+    /// Every key equivalent is declined, so each menu key of
     /// both keymap presets reaches the main menu; ⌘ keys that reach `keyDown` are dropped there.
     override func performKeyEquivalent(with _: NSEvent) -> Bool {
         false

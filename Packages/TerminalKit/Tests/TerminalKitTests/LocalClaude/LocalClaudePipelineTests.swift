@@ -47,7 +47,6 @@
             let replayed = try LocalClaudeReplayPipeline.run(folder: folder, secrets: FakeSecrets.identity)
             let report = folder.reports.appending(path: "20261106-120000-4242.txt")
             #expect(try Self.mode(of: report) == 0o600)
-            #expect(try String(contentsOf: report, encoding: .utf8).contains("Replay comparison: TerminalCore"))
             let console = replayed.flatMap(\.lines).joined(separator: "\n") + scrubbed[0].line
             for text in ["Welcome", "bye", "Jane", "@", FakeSecrets.secretKey] {
                 #expect(!console.contains(text), "\(text)")

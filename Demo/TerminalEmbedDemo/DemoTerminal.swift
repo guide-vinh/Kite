@@ -19,14 +19,12 @@ final class DemoTerminal {
     }
 
     /// - Parameter workingDirectory: where the shell starts (the demo app: the home folder; tests: a temp folder).
-    /// - Parameter engine: the terminal engine (the package default, Kite's own, unless given).
-    init(workingDirectory: URL, engine: TerminalSurfaceEngine = .kite, host: DemoHost = DemoHost()) {
+    init(workingDirectory: URL, host: DemoHost = DemoHost()) {
         self.host = host
         var configuration = TerminalEmbedConfiguration(
             loggerSubsystem: Self.bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName,
             workingDirectory: workingDirectory
         )
-        configuration.engine = engine
         configuration.program = Self.program
         surface = TerminalSurface(configuration: configuration, host: host)
     }

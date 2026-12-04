@@ -68,23 +68,4 @@ struct AgentProcessSessionTests {
         #expect(await session.agentProcess() == nil)
     }
 
-    @Test func swiftTermSessionNamesTheAgent() async throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let agentPath = try Self.fakeAgent(in: directory).path(percentEncoded: false)
-        let configuration = try TerminalTestSupport.isolatedConfiguration(
-            directory: directory, shell: TerminalTestSupport.systemShell()
-        )
-        let session = TerminalTestSupport.makeSession(configuration)
-        #expect(await session.agentProcess() == nil) // not started
-        try session.start()
-        defer { session.terminate() }
-        let launched = Date()
-        session.terminalView.send(txt: "\(agentPath) \(TerminalTestSupport.runningCommandSeconds)\n")
-        let agent = try await #require(Self.waitForAgent { await session.agentProcess() })
-        #expect(agent.kind == .claude)
-        #expect(abs(agent.startedAt.timeIntervalSince(launched)) < Self.startTolerance)
-        session.terminate()
-        #expect(await session.agentProcess() == nil)
-    }
 }

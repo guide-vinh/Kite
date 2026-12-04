@@ -1,6 +1,6 @@
 import CoreKit
 
-/// Decodes a raw `waitpid` status word (what SwiftTerm v1.19.0 passes as `exitCode`).
+/// Decodes a raw `waitpid` status word.
 ///
 /// Same bit layout as the `WIFEXITED` / `WEXITSTATUS` / `WTERMSIG` macros, which Swift cannot import.
 enum WaitStatus {
@@ -12,7 +12,7 @@ enum WaitStatus {
     static let exitCodeShift: Int32 = 8
     static let exitCodeMask: Int32 = 0xFF
 
-    /// `nil` (SwiftTerm reported no status) and stopped states map to `.unknown`.
+    /// `nil` (no status reported) and stopped states map to `.unknown`.
     static func decode(_ rawStatus: Int32?) -> TerminalExitStatus {
         guard let rawStatus else {
             return .unknown

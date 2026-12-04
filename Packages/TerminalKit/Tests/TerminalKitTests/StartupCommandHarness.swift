@@ -3,7 +3,7 @@ import Foundation
 @testable import TerminalKit
 import Testing
 
-/// One real session, on either engine and on zsh or bash, in a temp folder that holds the shell's only startup file.
+/// One real session, on zsh or bash, in a temp folder that holds the shell's only startup file.
 /// `claude` on the session's PATH is a copy of the system `sleep`, never a real tool: the startup file puts its folder
 /// first on PATH (after the system startup files ran), so a tool of that name installed on the machine cannot start.
 @MainActor
@@ -24,7 +24,6 @@ final class StartupCommandHarness {
     private(set) var userInputCount = 0
 
     init(
-        engine: StartupCommandEngine,
         shell: StartupCommandShell,
         startupCommand: String?,
         startupFileLines: [String] = []
@@ -36,24 +35,13 @@ final class StartupCommandHarness {
             directory: directory, project: project, shell: shell, startupCommand: startupCommand
         )
         try Self.writeStartupFile(in: directory, shell: shell, extraLines: startupFileLines)
-        switch engine {
-        case .swiftTerm:
-            let session = TerminalTestSupport.makeSession(configuration)
-            self.session = session
-            gate = session.startupCommandGate
-            beginSession = { try session.start() }
-            beginWithoutWaiting = { try session.start() }
-            readScreen = { Self.screen(of: session) }
-            send = { session.terminalView.send(txt: $0) }
-        case .kite:
-            let session = KiteSessionTestSupport.makeSession(configuration)
-            self.session = session
-            gate = session.startupCommandGate
-            beginSession = { try await KiteSessionTestSupport.startAndWait(session) }
-            beginWithoutWaiting = { try session.start() }
-            readScreen = { KiteSessionTestSupport.screenText(of: session) }
-            send = { session.gridView.send(Array($0.utf8)) }
-        }
+        let session = KiteSessionTestSupport.makeSession(configuration)
+        self.session = session
+        gate = session.startupCommandGate
+        beginSession = { try await KiteSessionTestSupport.startAndWait(session) }
+        beginWithoutWaiting = { try session.start() }
+        readScreen = { KiteSessionTestSupport.screenText(of: session) }
+        send = { session.gridView.send(Array($0.utf8)) }
         session.onUserInput = { [weak self] in self?.userInputCount += 1 }
     }
 
@@ -112,15 +100,6 @@ final class StartupCommandHarness {
             .map { URL(filePath: String($0), directoryHint: .isDirectory).appending(path: name) }
             .first { FileManager.default.isExecutableFile(atPath: $0.path(percentEncoded: false)) }
         return try #require(found)
-    }
-
-    private static func screen(of session: SwiftTermSession) -> String {
-        let terminal = session.terminalView.getTerminal()
-        return (0 ..< terminal.rows)
-            .map { row in
-                String((0 ..< terminal.cols).map { terminal.getCharacter(col: $0, row: row) ?? " " })
-            }
-            .joined(separator: "\n")
     }
 
     // MARK: Actions

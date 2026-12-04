@@ -96,22 +96,4 @@ struct ZshIntegrationHostedTests {
                 .path(percentEncoded: false)))
     }
 
-    @Test func swiftTermReportsTheSameCommands() async throws {
-        let harness = try ZshIntegrationHarness(.unset)
-        defer { harness.remove() }
-        let setup = try await ShellIntegrationInstaller().install(into: harness.wrapper)
-        let session = try TerminalTestSupport.makeSession(harness.configuration(shellIntegration: setup))
-        defer { session.terminate() }
-        let commands = Commands()
-        session.onShellCommand = { commands.all.append($0) }
-        try session.start()
-        let active = try await TerminalTestSupport.waitUntil { session.shellIntegrationStatus == .active }
-        try #require(active)
-        session.terminalView.send(txt: "echo hi\rfalse\r echo secret\recho 'one\rtwo'\r")
-        let reported = try await TerminalTestSupport.waitUntil { commands.all.count >= 3 }
-        try #require(reported, "commands: \(commands.all.map(\.text))")
-        #expect(commands.all.map(\.text) == ["echo hi", "false", Self.twoLineCommand])
-        #expect(commands.all.map(\.exitStatus) == [0, 1, 0])
-        #expect(session.shellPromptRecords().map(\.exitStatus).prefix(3) == [0, 1, 0])
-    }
 }

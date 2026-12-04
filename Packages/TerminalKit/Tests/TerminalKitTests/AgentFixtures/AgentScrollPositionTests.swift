@@ -2,7 +2,7 @@
 import Testing
 
 /// Step 50 X1b, plan §7.1: a person who scrolled up to read keeps reading the same line while the spinner loop
-/// repaints and the answer grows below (Kite: `TerminalViewport`; SwiftTerm: `userScrolling`). One wheel notch up
+/// repaints and the answer grows below (`TerminalViewport`). One wheel notch up
 /// through the real `scrollWheel(with:)`.
 @MainActor
 struct AgentScrollPositionTests {

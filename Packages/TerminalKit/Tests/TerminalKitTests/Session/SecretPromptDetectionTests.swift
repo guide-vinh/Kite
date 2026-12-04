@@ -30,20 +30,6 @@ struct SecretPromptDetectionTests {
         #expect(!session.isAtSecretPrompt)
     }
 
-    @Test func theSwiftTermEngineSeesANoEchoRead() async throws {
-        let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let session = try TerminalTestSupport.makeSession(
-            TerminalTestSupport.isolatedConfiguration(directory: directory, shell: TerminalTestSupport.systemShell())
-        )
-        defer { session.terminate() }
-        #expect(!session.isAtSecretPrompt)
-        try session.start()
-        try await Self.expectSecretPromptCycle(of: session, in: directory)
-        session.terminate()
-        #expect(!session.isAtSecretPrompt)
-    }
-
     @Test func aNonCanonicalNoEchoProgramIsNotASecretPrompt() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless

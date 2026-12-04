@@ -26,15 +26,14 @@ struct TerminalCellMetricsTests {
         #expect(metrics.underlineTop + metrics.lineThickness <= metrics.cellHeight)
     }
 
-    /// The cell width is the "M" advance rounded to the nearest device pixel, the same width SwiftTerm's view snaps
-    /// to, so both engines fit the same columns (TE-MIG-03: rounding up gave 8.5 pt instead of 8 pt at 13 pt, 2×).
+    /// The cell width is the "M" advance rounded to the nearest device pixel (TE-MIG-03: rounding up gave 8.5 pt
+    /// instead of 8 pt at 13 pt, 2×).
     @Test(arguments: RenderTestSupport.scales, [12.5, 13, 14])
-    func cellWidthIsTheAdvanceRoundedLikeSwiftTerm(scale: CGFloat, size: Double) {
+    func cellWidthIsTheAdvanceRoundedToADevicePixel(scale: CGFloat, size: Double) {
         let font = RenderTestSupport.fonts(size: size).regular
         let metrics = TerminalCellMetrics(font: font, scale: scale)
-        let swiftTerm = KiteTerminalView.snappedCellWidth(of: font as NSFont, scale: scale)
-        #expect(metrics.cellWidth == swiftTerm, "\(size) pt at \(scale)×")
         let advance = TerminalCellFittedFallback.cellWidth(of: font as NSFont)
+        #expect(Self.isIntegral(metrics.cellWidth * scale), "\(size) pt at \(scale)×")
         #expect(abs(metrics.cellWidth - advance) * scale <= Self.halfPixel, "\(size) pt at \(scale)×: \(advance)")
     }
 

@@ -4,7 +4,7 @@ import IOSurface
 @testable import TerminalKit
 
 /// What each engine's view holds after the parity stream (brief KE-E items 1 and 2), as report rows: the Kite view's
-/// own pixel stores and the engine's own bytes; the SwiftTerm view's layer contents. Plus the fairness probe: the
+/// own pixel stores and the engine's own bytes. Plus the fairness probe: the
 /// region growth when each view is made to fill its layer as a shown window's display pass would.
 @MainActor
 enum ParityMemoryProbe {
@@ -30,16 +30,6 @@ enum ParityMemoryProbe {
             ("kite-inactive-grid-mib", engine.inactive / mib),
             ("kite-scrollback-mib", engine.scrollback / mib),
             ("kite-alternate-active", engine.alternate ? 1 : 0),
-        ]
-    }
-
-    /// What SwiftTerm's layer holds: 1 when it has contents, and the IOSurface's bytes when the contents is one.
-    static func swiftTermRows(_ agent: SwiftTermAgentEngine, prefix: String = "") -> [(String, Double)] {
-        let contents = agent.terminalView.layer?.contents
-        let surfaceBytes = (contents as? IOSurface).map { Double($0.allocationSize) }
-        return [
-            ("\(prefix)swiftterm-layer-has-contents", contents == nil ? 0 : 1),
-            ("\(prefix)swiftterm-layer-iosurface-mib", (surfaceBytes ?? 0) / mib),
         ]
     }
 

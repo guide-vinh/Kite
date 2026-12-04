@@ -10,7 +10,7 @@ import TerminalCore
 /// - Any other OSC 9: a notification with that text as its body.
 /// - OSC 777 `notify ; title ; body` (the body keeps its `;`): a notification; other 777 subcommands are ignored.
 ///
-/// At most `TerminalLimits.maxOSCPayloadBytes` are read (SwiftTerm has no cap of its own); text is decoded as UTF-8
+/// At most `TerminalLimits.maxOSCPayloadBytes` are read ; text is decoded as UTF-8
 /// (invalid bytes become U+FFFD), line breaks and tabs become spaces (an agent's message may span lines), then it is
 /// sanitized and capped like a title (`OSCTitleSanitizer`, NFR-SEC-11).
 public enum TerminalAgentSignalParser {

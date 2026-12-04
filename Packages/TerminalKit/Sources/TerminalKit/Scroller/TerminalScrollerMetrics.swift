@@ -1,9 +1,8 @@
 import CoreGraphics
 
-/// What the overlay scroller shows (brief TS), engine-agnostic: whether there is anything to scroll, where the view
+/// What the overlay scroller shows (brief TS), whether there is anything to scroll, where the view
 /// is (`position` 0 = oldest line at the top, 1 = live bottom) and how much of the content it shows
-/// (`knobProportion`). Built by pure functions from SwiftTerm's public scroll values and from the own grid's
-/// viewport.
+/// (`knobProportion`). Built by a pure function from the grid's viewport.
 struct TerminalScrollerMetrics: Sendable, Equatable {
     /// There are lines above or below the view the user can scroll to.
     var canScroll: Bool
@@ -14,19 +13,6 @@ struct TerminalScrollerMetrics: Sendable, Equatable {
 
     /// Nothing to scroll (no scrollback yet, or the alternate screen).
     static let unscrollable = TerminalScrollerMetrics(canScroll: false, position: 0, knobProportion: 0)
-
-    /// From SwiftTerm's public `canScroll`, `scrollPosition` and `scrollThumbsize` (`AppleTerminalView.swift`), the
-    /// values its own scroller showed.
-    static func swiftTerm(canScroll: Bool, scrollPosition: Double, thumbSize: CGFloat) -> TerminalScrollerMetrics {
-        guard canScroll else {
-            return .unscrollable
-        }
-        return TerminalScrollerMetrics(
-            canScroll: true,
-            position: min(max(scrollPosition, 0), 1),
-            knobProportion: min(max(thumbSize, TerminalScrollerLayout.minimumKnobProportion), 1)
-        )
-    }
 
     /// From the own grid's viewport: the scrollback lines are above the screen; the view is `scrollOffset` lines up.
     static func grid(_ viewport: TerminalViewport) -> TerminalScrollerMetrics {

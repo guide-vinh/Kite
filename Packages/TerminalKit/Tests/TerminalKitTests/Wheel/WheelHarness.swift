@@ -4,7 +4,7 @@ import Testing
 
 /// Drives one trackpad swipe (`WheelSwipe`) into an engine's view and measures the main thread (brief KX-07). Per
 /// display frame: (streaming) one chunk of output and the main thread's work for it, the frame's scroll events, a
-/// wait of one 60 Hz frame (SwiftTerm queues its display update on the main queue), then AppKit's display cycle.
+/// wait of one 60 Hz frame (a view may queue its display update on the main queue), then AppKit's display cycle.
 @MainActor
 enum WheelHarness {
     static let scale: CGFloat = 2
@@ -58,7 +58,7 @@ enum WheelHarness {
         var frames: [Double] = []
         var displays: [Double] = []
         var renders: [Double] = []
-        /// Main-thread CPU during the frame's wait (SwiftTerm's queued display update, AppKit's own cycle).
+        /// Main-thread CPU during the frame's wait (AppKit's own cycle).
         var waits: [Double] = []
         /// Wall-clock ms of each display (a wait on a surface the window server reads shows here, not in CPU).
         var displayWalls: [Double] = []

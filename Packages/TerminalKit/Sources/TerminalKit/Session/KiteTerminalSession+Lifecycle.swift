@@ -4,7 +4,7 @@ import TerminalCore
 
 /// Start, spawn, terminate and exit of a `KiteTerminalSession` (TE-PTY-10, ADR 0018 semantics).
 public extension KiteTerminalSession {
-    /// Validates the shell and the working directory (throwing as `SwiftTermSession` does), then spawns the login
+    /// Validates the shell and the working directory (throwing a `TerminalError`), then spawns the login
     /// shell in the background. A second call does nothing.
     func start() throws(TerminalError) {
         guard state == .idle else {

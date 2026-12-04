@@ -5,9 +5,8 @@ import Foundation
 import Testing
 
 /// Step 50 follow-up f1: OSC 9 and 777 notifications with Vietnamese text (NFC and NFD), U+202E, emoji and `;` in the
-/// body, BEL and ST, fed through each engine's own output path whole, split at every byte, and in 1-byte chunks. The
-/// signal arrives once with the sanitized text, and the text around the OSC is on the screen unchanged. On SwiftTerm
-/// this goes through `TerminalAgentOSCFilter` (its own parser lost the OSC at a read before a byte in 0x80–0x9F).
+/// body, BEL and ST, fed through the engine's own output path whole, split at every byte, and in 1-byte chunks. The
+/// signal arrives once with the sanitized text, and the text around the OSC is on the screen unchanged.
 @MainActor
 struct TerminalAgentSignalSplitTests {
     private static let escape: UInt8 = 0x1B
@@ -63,47 +62,6 @@ struct TerminalAgentSignalSplitTests {
 
     private static func line(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespaces)
-    }
-
-    // MARK: SwiftTerm
-
-    private func swiftTermLine(_ view: KiteTerminalView) -> String {
-        let terminal = view.getTerminal()
-        let cells = (0 ..< terminal.cols).map { terminal.getCharacter(col: $0, row: 0) ?? " " }
-        return Self.line(String(cells.map { $0 == "\0" ? " " : $0 })) // An empty SwiftTerm cell reads as NUL.
-    }
-
-    @Test(arguments: cases, [false, true])
-    func swiftTermSignalsOnceAtEverySplit(_ testCase: Case, st: Bool) async throws {
-        for (name, chunks) in Self.feeds(Self.bytes(testCase, st: st)) {
-            let session = try TerminalTestSupport.makeSession(TerminalTestSupport.isolatedConfiguration(
-                directory: FileManager.default.temporaryDirectory, shell: TerminalTestSupport.systemShell()
-            ))
-            var signals: [TerminalAgentSignal] = []
-            session.onAgentSignal = {
-                if $0 != .output {
-                    signals.append($0)
-                }
-            }
-            for chunk in chunks {
-                session.terminalView.dataReceived(slice: chunk[...])
-            }
-            #expect(signals == Self.expected(testCase), "\(name)")
-            #expect(swiftTermLine(session.terminalView) == Self.line(Self.before + Self.after), "\(name)")
-            await Task.yield() // Each feed is a fresh session: let other suites' main-actor work run in between.
-        }
-    }
-
-    /// A notification alone in its chunk (nothing printed around it) still arrives at once.
-    @Test func swiftTermSignalsAnOSCAloneInItsChunk() throws {
-        let session = try TerminalTestSupport.makeSession(TerminalTestSupport.isolatedConfiguration(
-            directory: FileManager.default.temporaryDirectory, shell: TerminalTestSupport.systemShell()
-        ))
-        var signals: [TerminalAgentSignal] = []
-        session.onAgentSignal = { signals.append($0) }
-        let osc = [Self.escape, UInt8(ascii: "]")] + Array(("9;" + Self.review).utf8) + [Self.bel]
-        session.terminalView.dataReceived(slice: osc[...])
-        #expect(signals == [.attention(TerminalAgentMessage(title: nil, body: Self.review)), .output])
     }
 
     // MARK: Kite terminal

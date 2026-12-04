@@ -87,7 +87,7 @@ extension TerminalScreen {
     }
 
     /// VS16 or a skin tone after a text-default emoji (FR-TERM-50, brief KE-C): the base's cell at `column` becomes
-    /// a wide pair, as Ink's string-width (and SwiftTerm, for VS16) count it, when the base was just printed and the
+    /// a wide pair, as Ink's string-width counts it, when the base was just printed and the
     /// next column is on the row (the cursor right after the base, no wrap pending; in insert mode the row shifts
     /// right by one). Otherwise (the base at the last column, the cursor moved, a base that is no emoji or already
     /// wide) the cell keeps its width. VS15 never changes a width.

@@ -2,8 +2,7 @@ import CoreKit
 @testable import TerminalKit
 import Testing
 
-/// The scrollback keys (KX-03) on both engines' real views (`TerminalGridView.moveViewport`, the SwiftTerm view's
-/// `KiteTerminalView.moveViewport` over SwiftTerm's public scroll API), as the sessions call them: 100 numbered lines
+/// The scrollback keys (KX-03) on the real view (`TerminalGridView.moveViewport`), as the session calls it: 100 numbered lines
 /// on 40 × 10, so the screen shows `line 90` … `line 99`. A page is 9 lines on both; nothing is ever sent to the
 /// program, and the alternate screen moves nothing.
 @MainActor
@@ -20,14 +19,12 @@ struct ScrollbackKeysEngineTests {
 
     private static func move(_ engine: any AgentTestEngine, _ move: TerminalScrollbackMove) throws -> Bool {
         switch engine.kind {
-        case .swiftTerm: try #require(engine.view as? KiteTerminalView).moveViewport(move)
         case .kite: try #require(engine.view as? TerminalGridView).moveViewport(move)
         }
     }
 
     private static func canMove(_ engine: any AgentTestEngine) throws -> Bool {
         switch engine.kind {
-        case .swiftTerm: try #require(engine.view as? KiteTerminalView).canMoveViewport
         case .kite: try #require(engine.view as? TerminalGridView).canMoveViewport
         }
     }

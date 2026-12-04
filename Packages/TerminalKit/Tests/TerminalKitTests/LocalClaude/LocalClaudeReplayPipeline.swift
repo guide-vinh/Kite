@@ -1,21 +1,19 @@
 #if KITE_LOCAL_RECORDINGS
     import Foundation
 
-    /// `make replay-claude` (brief T16 B4): every `scrubbed/*.termrec` is re-verified (an unscrubbed file is refused),
-    /// replayed against SwiftTerm (`ClaudeReplayComparison`) and inventoried (`SequenceExtractionReport`). The full
+    /// `make replay-claude` (brief T16 B4): every `scrubbed/*.termrec` is re-verified (an unscrubbed file is refused)
+    /// and inventoried (`SequenceExtractionReport`). The full
     /// report goes to `reports/<name>.txt` (0600; it contains screen text, so it stays in the ignored folder); the
-    /// console gets counts per category and the decision paragraph only. Differences never fail the run.
+    /// console gets counts per category and the decision paragraph only. 
     enum LocalClaudeReplayPipeline {
         /// What one replayed file prints: counts and sequence kinds, no text.
         struct Summary: Equatable {
             var file: String
-            var comparison: String
             var decisionParagraph: String
 
             var lines: [String] {
                 let report = LocalClaudeFolder.reportsName + "/" + LocalClaudeReplayPipeline.reportName(for: file)
                 return [
-                    "LocalClaude replay: \(file): \(comparison)",
                     "LocalClaude replay: \(file): report in \(report)",
                     "LocalClaude replay: \(file): \(decisionParagraph)",
                 ]
@@ -34,13 +32,10 @@
                 } catch let error as LiveScrubError {
                     throw LocalClaudeError.unscrubbedInput(file: name, error)
                 }
-                let comparison = ClaudeReplayComparison.run(recording)
                 let extraction = SequenceExtractionReport(recording)
-                let report = "Recording \(name)\n\n" + comparison.text + "\n" + extraction.text
+                let report = "Recording \(name)\n\n" + extraction.text
                 try LocalClaudeFiles.write(report, to: folder.reports.appending(path: reportName(for: name)))
-                return Summary(
-                    file: name, comparison: comparison.summary, decisionParagraph: extraction.decisionParagraph
-                )
+                return Summary(file: name, decisionParagraph: extraction.decisionParagraph)
             }
         }
 

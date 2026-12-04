@@ -39,7 +39,7 @@ struct PackageBoundaryTests {
     }
 
     @Test func acceptsAllowedSubmodulesAndAttributedImports() throws {
-        let source = "import Carbon.HIToolbox\n@preconcurrency import SwiftTerm\npublic import CoreKit\nimport os.log\n"
+        let source = "import Carbon.HIToolbox\n@preconcurrency import CoreText\npublic import CoreKit\nimport os.log\n"
         #expect(try PackageBoundaryScanner().violations(in: source, file: "A.swift").isEmpty)
     }
 

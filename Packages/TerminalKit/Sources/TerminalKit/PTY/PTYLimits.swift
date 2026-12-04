@@ -15,7 +15,7 @@ enum PTYLimits {
     /// holds bytes only while the program does not read them, so the memory is spent only in that case.
     static let maxPendingInput = 16 * 1024 * 1024
     /// Opens of a PTY master tried before giving up: the first, plus one retry when it reports `EAGAIN`
-    /// (ADR 0031 D2 update: SwiftTerm's `forkpty` runs outside `kite_pty_open_master`'s lock, so the kernel race can
-    /// still surface once as `EAGAIN` while both engines exist).
+    /// (ADR 0031 D2 update: an open outside `kite_pty_open_master`'s lock, e.g. another library's `forkpty`, can
+    /// still surface the kernel race once as `EAGAIN`).
     static let masterOpenAttempts = 2
 }

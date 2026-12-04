@@ -1,7 +1,7 @@
 import AppKit
 
 /// Owns the tracking area that tells the overlay scroller whether the pointer is near the host's trailing edge
-/// (brief TS). A separate owner, so the host's own mouse handling (SwiftTerm's, the grid's) never sees these events.
+/// (brief TS). A separate owner, so the host's own mouse handling (the grid's) never sees these events.
 /// The area covers the host's visible rect (`.inVisibleRect`, so it follows resizes); "near" is the last
 /// `TerminalScrollerLayout.edgeHoverWidth` points.
 @MainActor

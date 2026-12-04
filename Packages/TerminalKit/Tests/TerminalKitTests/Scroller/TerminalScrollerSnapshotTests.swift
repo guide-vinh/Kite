@@ -3,10 +3,10 @@ import TerminalCore
 @testable import TerminalKit
 import Testing
 
-/// The TS renders (brief TS test 5): each engine, Kite Sky light and dark, at rest with scrollback, drawn offscreen
+/// The TS renders (brief TS test 5): the grid, Kite Sky light and dark, at rest with scrollback, drawn offscreen
 /// at 2× with its subviews. The trailing scroller strip must hold nothing but the terminal background (no visible
 /// scrollbar); a control render with the scroller revealed shows that the probe does see a knob. With
-/// `KITE_SNAPSHOT_DIR=<dir>` the at-rest PNGs are written as `ts-<swiftterm|grid>-rest-<light|dark>@2x.png` (and
+/// `KITE_SNAPSHOT_DIR=<dir>` the at-rest PNGs are written as `ts-grid-rest-<light|dark>@2x.png` (and
 /// the control as `ts-…-shown-…`).
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
@@ -17,19 +17,6 @@ struct TerminalScrollerSnapshotTests {
 
     private static func name(_ engine: String, _ variant: KiteSkyTheme.Variant) -> String {
         "ts-\(engine)-rest-\(variant.rawValue)@\(Int(ScrollerTestSupport.scale))x.png"
-    }
-
-    @Test(arguments: KiteSkyTheme.Variant.allCases)
-    func swiftTermAtRestShowsNoScrollbar(variant: KiteSkyTheme.Variant) throws {
-        let hosted = try ScrollerTestSupport.hostedSwiftTerm(variant: variant)
-        defer { hosted.window.close() }
-        let scroller = hosted.view.overlayScroller
-        scroller.preferredStyle = { .overlay }
-        hosted.view.feed(text: ScrollerTestSupport.lines(ScrollerTestSupport.scrollbackLines))
-        #expect(scroller.metrics.canScroll, "a scroller would be enabled")
-        try expectNoScrollbar(
-            in: hosted.view, scroller: scroller, exactBackground: nil, name: Self.name("swiftterm", variant)
-        )
     }
 
     @Test(arguments: KiteSkyTheme.Variant.allCases)
@@ -46,8 +33,7 @@ struct TerminalScrollerSnapshotTests {
     }
 
     /// The strip must match the background as drawn in the same image: the pixel just left of the strip on the empty
-    /// bottom row (SwiftTerm's colours go through colour management, so its pixels are near, not equal to, the theme
-    /// values; the grid draws the theme background exactly, which `exactBackground` checks).
+    /// bottom row (the grid draws the theme background exactly, which `exactBackground` checks).
     private func expectNoScrollbar(
         in view: NSView, scroller: TerminalOverlayScroller, exactBackground: TerminalRGB?, name: String
     ) throws {
