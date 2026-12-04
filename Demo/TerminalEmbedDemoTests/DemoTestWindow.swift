@@ -66,11 +66,9 @@ final class DemoTestWindow {
     }
 
     /// Writes `<name>-window.png` (the whole window, title bar included) and `<name>-terminal.png` (the terminal view
-    /// alone) after `settleTime` for the last frames, both as the screen composites them: a SwiftTerm view captured on
-    /// its own and flattened onto its layer's background (its glyphs come out wrong in a shared context, and its
-    /// default-background cells are transparent there, `TerminalViewCapture`), the Kite grid drawn by its own
-    /// `draw(_:)` (a capture cannot read its layer, `TerminalGridCapture`). Returns the window capture and the view it
-    /// is of, for the pixel checks (`DemoCaptureChecks`).
+    /// alone) after `settleTime` for the last frames, both as the screen composites them: the Kite grid is drawn by its
+    /// own `draw(_:)` (a capture cannot read its layer, `TerminalGridCapture`). Returns the window capture and the view
+    /// it is of, for the pixel checks (`DemoCaptureChecks`).
     func writePNGs(named name: String, terminal: NSView) async throws -> DemoCapture {
         try await Task.sleep(for: Self.settleTime)
         layOut()
@@ -88,15 +86,12 @@ final class DemoTestWindow {
         return DemoCapture(image: image, frameView: frameView)
     }
 
-    /// The terminal view drawn on its own: the Kite grid inside it, or the SwiftTerm view with its caret.
+    /// The terminal view drawn on its own: the Kite grid inside it.
     private static func alone(_ terminal: NSView) throws -> NSBitmapImageRep {
-        if let grid = TerminalGridCapture.gridViews(under: terminal).first {
-            return try TerminalGridCapture.drawDirectly(grid)
-        }
-        guard let bitmap = TerminalViewCapture.captureAlone(terminal) else {
+        guard let grid = TerminalGridCapture.gridViews(under: terminal).first else {
             throw DemoTestError.nothingToRender
         }
-        return bitmap
+        return try TerminalGridCapture.drawDirectly(grid)
     }
 
     private static func png(_ bitmap: NSBitmapImageRep) throws -> Data {
