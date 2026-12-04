@@ -6,7 +6,8 @@ import SwiftUI
 ///
 /// One keyboard stop, like `NSSegmentedControl` (piece E4): with the keyboard focus it shows the 2 pt accent ring
 /// (`SettingsFocusRing`) and the arrow keys move the selection (`SettingsControlKeys`). A click picks an item.
-/// VoiceOver sees a native segmented picker named `label`: a radio group whose selected option is its value.
+/// VoiceOver sees a native segmented picker named `label`: a radio group whose selected option is its value, inside
+/// the keyboard stop named `label` (`SettingsFocusStop`).
 struct SettingsSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [Value]
@@ -18,16 +19,6 @@ struct SettingsSegmentedControl<Value: Hashable>: View {
     var body: some View {
         SettingsSegmentedTrack(selection: $selection, options: options, title: title, isFocused: isFocused)
             .opacity(isEnabled ? Layout.fullOpacity : Layout.iconButtonDisabledOpacity) // Dims like the switch.
-            .focusable()
-            .focused($isFocused)
-            .focusEffectDisabled()
-            .onKeyPress(keys: SettingsControlKeys.segmentedKeys) { press in
-                guard let step = SettingsControlKeys.step(for: press.key) else {
-                    return .ignored
-                }
-                selection = SettingsControlKeys.option(from: selection, in: options, step: step)
-                return .handled
-            }
             .accessibilityRepresentation {
                 Picker(selection: $selection) {
                     ForEach(options, id: \.self) { option in
@@ -37,6 +28,17 @@ struct SettingsSegmentedControl<Value: Hashable>: View {
                     label
                 }
                 .pickerStyle(.segmented)
+            }
+            // After the representation (AUDIT3 ST15): the focus stop contains the picker, so the focus lands on it.
+            .settingsFocusStop(label: label, value: title(selection))
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .onKeyPress(keys: SettingsControlKeys.segmentedKeys) { press in
+                guard let step = SettingsControlKeys.step(for: press.key) else {
+                    return .ignored
+                }
+                selection = SettingsControlKeys.option(from: selection, in: options, step: step)
+                return .handled
             }
     }
 }

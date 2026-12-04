@@ -20,7 +20,10 @@ struct SettingsTabBar: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: scale.length(Layout.settingsTabBarHeight))
-        .focusable()
+        .settingsFocusStop(
+            label: Text("settings.tabBar.accessibility", tableName: "Settings"),
+            value: Text(selection.titleKey, tableName: "Settings")
+        )
         .focusEffectDisabled()
         .onKeyPress(keys: SettingsControlKeys.segmentedKeys) { press in
             guard let step = SettingsControlKeys.step(for: press.key) else {

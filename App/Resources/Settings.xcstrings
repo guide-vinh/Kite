@@ -2533,6 +2533,23 @@
         }
       }
     },
+    "settings.tabBar.accessibility" : {
+      "comment" : "VoiceOver label of the Settings window's row of tabs (General, Editor, …), one keyboard stop; its value is the selected tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings tabs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thẻ cài đặt"
+          }
+        }
+      }
+    },
     "settings.tab.appearance" : {
       "comment" : "Settings tab with the theme and light/dark appearance.",
       "localizations" : {

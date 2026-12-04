@@ -17,7 +17,7 @@ struct SettingsSwitch: View {
         }
         .toggleStyle(SettingsSwitchStyle())
         .modifier(SettingsFocusRing(shape: Capsule(), isFocused: isFocused))
-        .focusable()
+        .settingsFocusStop(label: title)
         .focused($isFocused)
         .focusEffectDisabled()
         .onKeyPress(keys: SettingsControlKeys.switchKeys) { _ in
