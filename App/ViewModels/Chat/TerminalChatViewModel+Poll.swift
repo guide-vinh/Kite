@@ -40,6 +40,9 @@ extension TerminalChatViewModel {
     /// One round: each open Chat gets its tab's current facts. Tests call it directly.
     func refreshOpenChats() async {
         for (id, chat) in chats {
+            guard chats[id] === chat else {
+                continue // Closed while an earlier Chat of this round was read: nothing more is read for it.
+            }
             guard let tab = terminal.tabs.first(where: { $0.id == id }) else {
                 close(id) // Its tab is gone (closed without the hook, e.g. all tabs at once).
                 continue
@@ -57,6 +60,9 @@ extension TerminalChatViewModel {
             return nil
         }
         let folder = await workingFolder(tab) ?? terminal.projectRoot
+        guard chats[tab.id] != nil else {
+            return nil // Its Chat closed while the process was looked up: no read for a closed Chat.
+        }
         return await services.facts.facts(for: process, workingDirectory: folder)
     }
 }

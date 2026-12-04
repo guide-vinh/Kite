@@ -95,8 +95,11 @@ struct TerminalChatViewModelTests {
         let newTranscript = URL(filePath: "/config/projects/-work-demo/s2.jsonl")
         fixture.locator.set(.located(ChatViewModelFixture.match, transcript: newTranscript))
         #expect(await Poll.until { fixture.readerCount == 2 }, "/clear: the next round switches files")
+        let poll = try #require(fixture.chat.pollTask)
         fixture.chat.close(fixture.claudeTab)
         #expect(fixture.chat.pollTask == nil)
+        // A round that began before the close may still finish its read off the main actor: count from its end.
+        await poll.value
         let reads = fixture.facts.reads.count
         try await Task.sleep(for: .milliseconds(50))
         #expect(fixture.facts.reads.count == reads, "nothing is read once the last Chat closed")
