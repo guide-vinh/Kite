@@ -58,6 +58,7 @@ CATALOG="$HERE/Sources/LiveCheckCore/CheckCatalog+IdleWindow.swift"
 [ "$BRANCH" = main ] || say "note: building $BRANCH, not main"
 
 say "$BRANCH at $(git rev-parse --short HEAD); building the app (Debug, live-check hooks in) and the harness"
+make generate > /dev/null || die "make generate failed"
 make build > /dev/null || die "make build failed (see build/logs/build.log)"
 [ -d "$APP" ] || die "no app at $APP"
 swift build -c release --package-path "$HERE" > /dev/null || die "harness build failed"
