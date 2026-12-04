@@ -17,6 +17,20 @@ struct TerminalRailBellCheck: Check {
             try await driver.select(inSync)
             try context.gate.requireActiveCopy("clearing a bell's mark by showing the project")
             try await driver.type(TerminalBellCheck.delayedBell(Timing.terminalBellDelayArgument))
+            // The keys are posted to the copy's event queue, the tile press is an Accessibility action the copy may
+            // serve first: pressed at once, the ahead tile hid in-sync's terminal before its Return arrived, and the
+            // Return went nowhere (hosted run 47397990396: the command sat at the prompt). The press waits for the
+            // command to run, as a person's click comes after their Return.
+            let started = try await Waiter.until(timeout: Timing.terminalOutputTimeout) {
+                try await bellSleepRuns(driver)
+            }
+            let tail = driver.workspace.terminalText.suffix(Self.shownTail)
+            verdict.require(
+                started,
+                "the typed sleep runs in in-sync before ahead is pressed",
+                seen: started ? "running" : "not running; terminal: \(tail)"
+            )
+            guard started else { return }
             try await driver.select(FixtureContents.aheadRepo)
             let window = try driver.window()
             let rang = try await Waiter.until(timeout: Timing.terminalBellWait) {
@@ -41,5 +55,15 @@ struct TerminalRailBellCheck: Check {
                 seen: "tile \(driver.workspace.tile(inSync, in: window)?.valueText ?? "?"), pills \(pills)"
             )
         }
+    }
+
+    /// How much of the terminal's text a failed start shows.
+    private static let shownTail = 160
+
+    /// Whether the bell command's `sleep` runs under the copy (read-only `ps`).
+    private func bellSleepRuns(_ driver: TerminalDriver) async throws -> Bool {
+        let command = "sleep \(Timing.terminalBellDelayArgument)"
+        return try await driver.workspace.processTree().descendants(of: driver.context.pid)
+            .contains { $0.arguments == command }
     }
 }

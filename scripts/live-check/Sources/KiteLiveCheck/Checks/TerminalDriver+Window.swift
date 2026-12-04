@@ -192,6 +192,15 @@ extension TerminalDriver {
         return frames
     }
 
+    /// `names` with their frames before and after (`window 0,31 1024×677 → 0,31 1100×677`), for messages.
+    static func describeChanges(_ names: [String], _ before: [String: CGRect], _ after: [String: CGRect]) -> String {
+        names.map { name in
+            let old = before[name].map(TerminalGeometry.describe) ?? "none"
+            let new = after[name].map(TerminalGeometry.describe) ?? "none"
+            return "\(name) \(old) → \(new)"
+        }.joined(separator: "; ")
+    }
+
     /// The names of the layout frames that differ between `before` and `after` (beyond rounding).
     static func changed(_ before: [String: CGRect], _ after: [String: CGRect]) -> [String] {
         Set(before.keys).union(after.keys).sorted().filter { key in

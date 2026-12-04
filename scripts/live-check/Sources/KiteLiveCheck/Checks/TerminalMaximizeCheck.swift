@@ -32,11 +32,12 @@ struct TerminalMaximizeCheck: Check {
             try await fullScreenThenKey(driver, window, &verdict)
             try await driver.toggleFullScreen(window, to: false)
             try await maximizeThenFullScreen(driver, window, &verdict)
-            let final = TerminalDriver.changed(before, driver.layout(of: window))
+            let after = driver.layout(of: window)
+            let final = TerminalDriver.changed(before, after)
             verdict.require(
                 final.isEmpty,
                 "after both ways, the layout is as at the start",
-                seen: final.isEmpty ? "frames equal" : "changed: \(final)"
+                seen: final.isEmpty ? "frames equal" : "changed: \(TerminalDriver.describeChanges(final, before, after))"
             )
         })
     }
