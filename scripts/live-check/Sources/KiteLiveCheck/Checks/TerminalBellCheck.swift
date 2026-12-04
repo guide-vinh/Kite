@@ -1,9 +1,11 @@
+import AppKit
 import ApplicationServices
 import Foundation
 import LiveCheckCore
 
 /// I: in-sync (Kite engine). `printf '\a'` in the selected tab: that pill gets no mark (a tab in view is only
-/// flashed). Then `sleep 2; printf '\a'` in that tab and "+" at once: the new tab is selected when the bell rings,
+/// flashed); with the system's Reduce Motion on (the hosted runner's image) it gets "Bell rang" instead of the flash,
+/// never "Needs you" (`AttentionMark.inViewBell`). Then `sleep 2; printf '\a'` in that tab and "+" at once: the new tab is selected when the bell rings,
 /// so the bell's tab needs the user and its pill's combined label gets "Needs you". The bell's tab is the pill that
 /// was selected (`AXSelected`), not the first one: tabs of earlier checks can be restored (HARNESS2 run 1 had seven,
 /// the bell's the sixth) (step 50 A3, `terminal.tab.needsYou`; before it was
@@ -32,9 +34,14 @@ struct TerminalBellCheck: Check {
             let index = pills.firstIndex(where: Self.isSelected) ?? 0
             let selected = pills.indices.contains(index) ? pills[index] : nil
             verdict.note("the bell's tab is pill \(index + 1) of \(pills.count)")
+            // Reduce Motion is the session's setting, the same for the harness and the copy.
+            let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            let expected = AttentionMark.inViewBell(reduceMotion: reduceMotion)
             verdict.require(
-                selected.map { !TerminalText.pillHasMark(TerminalAX.ownTexts($0)) } == true,
-                "a bell in the tab in view leaves no mark",
+                selected.map { AttentionMark.pill(TerminalAX.ownTexts($0)) == expected } == true,
+                reduceMotion
+                    ? "with Reduce Motion on, a bell in the tab in view marks it \"\(TerminalLabels.pillBell)\" instead of a flash, not \"\(TerminalLabels.pillNeedsYou)\""
+                    : "a bell in the tab in view leaves no mark",
                 seen: label(selected)
             )
             try await driver.workspace.run(Self.delayedBell(Timing.terminalBellDelayArgument))

@@ -1,0 +1,78 @@
+#!/bin/bash
+# HOSTEDPTR: the idle-window live checks (idle-window.sh: DT.pointer, then C D I L M N L2.term.keys IW.cycle IW.edit
+# IW.ctx IW.term, classic mode, real pointer and real keys) on a GitHub-hosted macOS runner, for
+# .github/workflows/live-pointer.yml (ADR 2026-12-05-hosted-real-pointer-checks). Report-only: nothing blocks on it.
+#
+# The runner is a throwaway VM with a console GUI session that nobody touches (docs/slp probe 2026-12-05), so the
+# PO-idle guards are off: no touch watch, no 20 s idle wait. The time limits per part, the front-app guard and the
+# screen-lock guard of idle-window.sh stay on. The copy (com.kite.app.agentcheck), its fixtures (invented names, made
+# under the runner's temp folder by the harness) and the agent stubs are the harness's own; no claude or codex CLI is
+# installed or called.
+#
+# Evidence goes to $HOSTED_EVIDENCE_DIR (default <checkout>/build/hosted-evidence): the harness folders (results.md,
+# results.txt, per-check window PNGs, logs), the dragtabs trace and summary.txt. The workflow uploads that folder as a
+# public artifact, so it is scrubbed first: any file naming a home folder other than this runner user's is removed
+# and listed in summary.txt.
+#
+# Refuses to run anywhere but a GitHub-hosted runner (RUNNER_ENVIRONMENT=github-hosted): on a person's Mac the real
+# pointer would move under their hand; use idle-window.sh there. Exit: idle-window.sh's (0 all passed, 1 a check
+# failed, 2 stopped, 3 setup).
+set -uo pipefail
+
+say() { echo "hosted-pointer: $*"; }
+
+if [ "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ] || [ "${GITHUB_ACTIONS:-}" != "true" ]; then
+    echo "hosted-pointer: refusing: not a GitHub-hosted Actions runner; on a Mac use idle-window.sh" >&2
+    exit 3
+fi
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+WORKTREE=$(git -C "$HERE" rev-parse --show-toplevel) || { echo "hosted-pointer: not inside a checkout" >&2; exit 3; }
+MAIN=$(dirname "$(git -C "$WORKTREE" rev-parse --path-format=absolute --git-common-dir)")
+OUT=${HOSTED_EVIDENCE_DIR:-"$WORKTREE/build/hosted-evidence"}
+mkdir -p "$OUT"
+
+# Session facts: fail early, with a readable reason, when the image lost its console session or its grants.
+who | grep -q console || { echo "hosted-pointer: no console GUI session on this runner" >&2; exit 3; }
+say "display: $(system_profiler SPDisplaysDataType 2> /dev/null | grep -m1 Resolution || echo 'not reported')"
+say "macOS $(sw_vers -productVersion), user $(id -un)"
+
+# The runner account's shell is bash 3.2 (deprecation banner, no Kite shell integration), the PO's and the default
+# macOS shell is zsh. LaunchServices gives an app SHELL from the account record (launchctl setenv does not reach it;
+# run 47370449177), so the harness launches the copy with SHELL=/bin/zsh (CopyShellOverride). A ~/.zshrc on this
+# throwaway VM keeps zsh's new-user menu away and sets a short prompt: the default one holds the runner's ~70
+# character host name, which wraps typed commands at the 1024 pt window's width (IW.term, run 47372839078).
+echo "PROMPT='%1~ %# '" >> "$HOME/.zshrc"
+export KITE_LIVE_CHECK_COPY_SHELL=/bin/zsh
+export SHELL=/bin/zsh # checks that name the expected shell read the harness's SHELL
+
+IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
+    IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
+status=${PIPESTATUS[0]}
+
+# The evidence folder idle-window.sh printed last ("evidence: <folder>").
+EVID=$(sed -n 's/^evidence: //p' "$OUT/idle-window.log" | tail -1)
+if [ -n "$EVID" ] && [ -d "$EVID" ]; then
+    cp -R "$EVID"/. "$OUT/"
+else
+    say "no evidence folder from idle-window.sh"
+fi
+if [ "$status" -ne 0 ]; then
+    # The runner's own desktop (no person's content), to see what was on screen when a check failed or a part stopped.
+    screencapture -x "$OUT/screen-at-end.png" || say "screencapture failed"
+fi
+
+# Public artifact: drop any file that names another home folder (a build path from a developer's Mac would).
+own_home="/Users/$(id -un)"
+{
+    echo "exit: $status (0 all passed, 1 a check failed, 2 stopped, 3 setup)"
+    sed -n '/^================ IDLE WINDOW/,$p' "$OUT/idle-window.log"
+} > "$OUT/summary.txt"
+while IFS= read -r file; do
+    if grep -aoE '/Users/[A-Za-z0-9._-]+' "$file" | grep -qv "^$own_home\$"; then
+        rm -f "$file"
+        echo "scrubbed (names another home folder): ${file#"$OUT"/}" >> "$OUT/summary.txt"
+    fi
+done < <(find "$OUT" -type f ! -name summary.txt ! -name '*.png')
+say "main checkout $MAIN; evidence copied to $OUT"
+exit "$status"

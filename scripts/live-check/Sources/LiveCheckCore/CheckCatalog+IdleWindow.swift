@@ -27,18 +27,18 @@ public extension CheckCatalog {
         previous one, wrapping p1 → p3. Background mode: NOT RUN "needs idle" at the first key.
         """),
         CheckDefinition(id: "IW.edit", title: "Editor click and ⌘ menu keys; ⇧⇧ and Go to File", expected: """
-        editor-sample/Sample.swift. A real click (PID-posted) on line 3 puts the caret there. Typed text then Undo's \
-        key (a real key event, read from the menu item) gives the text back. Line 1 selected, Copy's key, the caret at \
-        the end, Paste's key: line 1 is pasted there; Undo removes it. Find's key moves \
-        the keyboard to a find field; Esc. Go to Line's key opens its field; 6 and Return put the caret on line 6. A \
+        editor-sample/Sample.swift. A click with the real pointer on the empty line 4 puts the caret there. Typed \
+        text then Undo's key (a real key event, read from the menu item) gives the text back. Line 1 selected, Copy's \
+        key, the caret at the end, Paste's key: line 1 is pasted there; Undo removes it. Find's key moves the \
+        keyboard to a find field; Esc. Go to Line's key opens its field; 6 and Return put the caret on line 6. A \
         typed line and Save's key write the file to disk. ⇧⇧ (two shift taps) opens Search Everywhere; Esc closes \
-        it. Go to File's key (Open Quickly…) opens Search Everywhere's Files tab; README.md and Return open it. The \
+        it. Open Quickly's key (Go to File) opens Search Everywhere on Files; README.md and Return open it. The \
         copy's Copy and Paste use its own named pasteboard: the person's clipboard is untouched.
         """, manualParts: ["the caret and the panels in the PNGs: judged by a person"]),
         CheckDefinition(id: "IW.ctx", title: "File tree context menu", expected: """
-        iw-tree (a.txt): the row's context menu (AXShowMenu) lists New File…, Rename…, Move to Trash and Copy Path. \
-        New File… with b.txt makes b.txt; Rename… on b.txt to c.txt renames it on disk; Move to Trash on c.txt asks \
-        first and Cancel keeps it.
+        iw-tree (a.txt): the row's context menu (a real right click) lists New File…, Rename…, Move to Trash and \
+        Copy Path. New File… with b.txt makes b.txt; Rename… on b.txt to c.txt renames it on disk; Move to Trash on \
+        c.txt asks first and Cancel keeps it.
         """),
         CheckDefinition(id: "IW.term", title: "Terminal copy and paste with real ⌘ keys", expected: """
         p1's terminal: echo IWCOPY-$((20+3)); Select Output of Last Command (else Select All's key) and Copy's key; \

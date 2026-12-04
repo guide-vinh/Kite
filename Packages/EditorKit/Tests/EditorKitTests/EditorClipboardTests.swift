@@ -50,6 +50,27 @@ struct EditorClipboardTests {
         #expect(NSPasteboard.general.changeCount == general)
     }
 
+    /// Edit > Paste follows the named pasteboard, not the general one: disabled while the named one holds no text
+    /// (whatever the general one holds), enabled once Copy wrote there (a fresh Mac's empty general pasteboard).
+    @Test func pasteIsEnabledByTheNamedPasteboard() {
+        let (harness, pasteboard) = harness()
+        defer {
+            harness.close()
+            pasteboard.releaseGlobally()
+        }
+        let paste = NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        let plain = NSMenuItem(title: "Paste as Plain Text", action: #selector(NSTextView.pasteAsPlainText(_:)),
+                               keyEquivalent: "")
+        #expect(!harness.textView.validateUserInterfaceItem(paste))
+        #expect(!harness.textView.validateMenuItem(plain))
+        harness.textView.setSelectedRange(NSRange(location: 0, length: 5))
+        harness.textView.copy(nil)
+        #expect(harness.textView.validateUserInterfaceItem(paste))
+        #expect(harness.textView.validateMenuItem(plain))
+        harness.textView.isEditable = false
+        #expect(!harness.textView.validateUserInterfaceItem(paste))
+    }
+
     @Test func withoutANameTheGeneralPasteboardIsUsed() {
         let harness = EditorHarness(text: Self.text)
         defer { harness.close() }

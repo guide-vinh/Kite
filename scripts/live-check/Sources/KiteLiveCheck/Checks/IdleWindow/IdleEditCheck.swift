@@ -3,15 +3,15 @@ import Foundation
 import LiveCheckCore
 
 /// IW.edit (IDLEWIN, classic mode, the copy frontmost): the AUDITBASIC editor cells with no background route. A real
-/// click (PID-posted, the cursor does not move) places the caret; ⌘Z, ⌘C, ⌘V, Find, Go to Line, Save and Go to File
-/// are sent as real key events, each key read from its menu item; ⇧⇧ is two real shift taps. In background mode the
+/// click with the real pointer (`pointerClick`: AppKit's selection tracking reads the cursor, so a PID-posted click
+/// lands where the cursor is) places the caret on the empty line 4; ⌘Z, ⌘C, ⌘V, Find, Go to Line, Save and Open
+/// Quickly (Go to File) are sent as real key events, each key read from its menu item; ⇧⇧ is two real shift taps. In background mode the
 /// click is the first input and is refused "needs idle".
 struct IdleEditCheck: Check {
     let id = "IW.edit"
     static let project = FixtureContents.editorSample
     static let file = FixtureContents.sampleSwiftFile
-    /// Line 3 (0-based 2), `let label = …`: a line with text, since an empty line's AX bounds give no point to click.
-    static let clickLine = 2
+    static let clickLine = 3
     static let goToLine = 6
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
@@ -46,11 +46,15 @@ struct IdleEditCheck: Check {
     @MainActor
     private func click(_ kit: IdleWindowSupport, _ driver: EditorDriver, _ verdict: inout EditorVerdict) async throws {
         let target = try line(Self.clickLine, driver)
-        guard let frame = try driver.frame(of: NSRange(location: target.location, length: min(2, target.length)),
-                                           in: Self.project)
+        // At least one character: an empty range at the start of an empty line gets the line above's bounds from
+        // AppKit; the empty line's own line break has the line's bounds.
+        let probe = NSRange(location: target.location, length: max(1, min(2, target.length)))
+        guard let frame = try driver.frame(of: probe, in: Self.project), frame.height > 0
         else { throw EditorCheckError.notFound("frame of line \(Self.clickLine + 1)") }
         try driver.placeCaret(0, in: Self.project)
-        try await driver.gate.click(at: CGPoint(x: frame.minX + 1, y: frame.midY))
+        let point = CGPoint(x: frame.minX + 1, y: frame.midY)
+        kit.context.log("click on line \(Self.clickLine + 1) at \(point) (bounds \(frame))")
+        try await driver.gate.pointerClick(at: point)
         let landed = try await Waiter.until(timeout: IdleWindowSupport.waitForUI) {
             let caret = try driver.caret(in: Self.project)
             return caret.map { NSLocationInRange($0.location, NSRange(location: target.location, length: target.length + 1)) } ?? false
@@ -88,9 +92,12 @@ struct IdleEditCheck: Check {
         try await driver.gate.sendReal(kit.key(of: "Copy", fallback: KeyStroke(.c, [.command])), what: "Copy")
         try await Waiter.pause(.milliseconds(300))
         try driver.placeCaret(original.utf16.count, in: Self.project)
+        // The copy's editor pastes from its own named pasteboard: Edit > Paste must be enabled by what Copy wrote
+        // there, not by what the general pasteboard holds (empty on a fresh runner).
+        let enabled = kit.menuItem(title: "Paste")?.isEnabled.map(String.init(describing:)) ?? "not found"
         try await driver.gate.sendReal(kit.key(of: "Paste", fallback: KeyStroke(.v, [.command])), what: "Paste")
         let pasted = try await driver.waitForText(in: Self.project) { $0.hasSuffix(wanted) && $0 != original }
-        verdict.expect(pasted, "Copy's key on line 1, then Paste's key at the end: line 1 is pasted there")
+        verdict.expect(pasted, "Copy's key on line 1, then Paste's key at the end: line 1 is pasted there (Edit > Paste enabled: \(enabled))")
         verdict.expect(try await undoBack(to: original, kit, driver), "Undo removes the paste")
     }
 

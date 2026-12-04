@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import LiveCheckCore
@@ -105,23 +106,28 @@ struct DragPointerCheck: Check {
         return nil
     }
 
-    /// (d) The column divider, mid-window (below the title-bar row), dragged right: the sidebar widens.
+    /// (d) The column divider, mid-window (below the title-bar row), dragged left, then back right: the sidebar
+    /// narrows, then widens back. Left first: at the default width the sidebar may already be at its largest allowed
+    /// width on a small screen (it gives way to the main area), never at its smallest.
     @MainActor
     private static func divider(_ driver: DragPointerDriver, _ verdict: inout TerminalVerdict) async throws -> String? {
-        guard let sidebar = driver.sidebarFrame() else {
-            verdict.require(false, "the sidebar pane", seen: driver.readout())
-            return nil
-        }
         let window = driver.windowFrame()
-        let start = CGPoint(x: sidebar.maxX + Limits.dtPointerDropInset / 2, y: sidebar.midY)
-        let end = CGPoint(x: start.x + Limits.dtPointerMove, y: start.y)
-        if let refusal = try await driver.drag(from: start, to: end) { return refusal }
-        await driver.record("d. divider")
-        let after = driver.sidebarFrame()
-        verdict.require(
-            after.map { DragPointerFrames.widened(sidebar, $0, by: Limits.dtPointerMove) } == true,
-            "the sidebar is \(Int(Limits.dtPointerMove)) pt wider", seen: driver.readout()
-        )
+        for (label, move) in [("narrower", -Limits.dtPointerDividerMove), ("wider", Limits.dtPointerDividerMove)] {
+            guard let sidebar = driver.sidebarFrame() else {
+                verdict.require(false, "the sidebar pane", seen: driver.readout())
+                return nil
+            }
+            let start = CGPoint(x: sidebar.maxX + Limits.dtPointerDropInset / 2, y: sidebar.midY)
+            let end = CGPoint(x: start.x + move, y: start.y)
+            if let refusal = try await driver.drag(from: start, to: end) { return refusal }
+            await driver.record("d. divider \(label)")
+            let after = driver.sidebarFrame()
+            verdict.require(
+                after.map { DragPointerFrames.widened(sidebar, $0, by: move) } == true,
+                "the sidebar is \(Int(Limits.dtPointerDividerMove)) pt \(label)", seen: driver.readout()
+            )
+            guard !verdict.hasFailed else { break }
+        }
         requireWindowStill(driver, window, &verdict)
         return nil
     }
@@ -131,6 +137,7 @@ struct DragPointerCheck: Check {
     private static func emptyStripSpace(_ driver: DragPointerDriver, _ verdict: inout TerminalVerdict) async throws
         -> String?
     {
+        try await makeRoomBelow(driver)
         guard let last = driver.fileChips().last?.frame, let window = driver.windowFrame() else {
             verdict.require(false, "the file tabs and the window", seen: driver.readout())
             return nil
@@ -145,6 +152,25 @@ struct DragPointerCheck: Check {
         if moved, let refusal = try await driver.drag(from: end, to: start) { return refusal }
         await driver.record("e. moved back")
         return nil
+    }
+
+    /// On a small screen (a hosted runner's 1024×768) the window fills the screen's visible height, and the window
+    /// server stops a window drag at the Dock: the window is made shorter by `AXSize` (width unchanged, so the divider
+    /// step's sidebar range stays the same) until the move fits above the visible bottom. A large screen is untouched.
+    @MainActor
+    private static func makeRoomBelow(_ driver: DragPointerDriver) async throws {
+        guard let window = driver.windowFrame(), let screen = NSScreen.screens.first,
+              let element = driver.tabs.workspace.frontWindow
+        else { return }
+        // AX frames are top-left global coordinates: the visible bottom is the screen height minus the Dock's band.
+        let visibleBottom = screen.frame.height - screen.visibleFrame.minY
+        let room = visibleBottom - window.maxY
+        let needed = Limits.dtPointerMove / 2 + Limits.dtPointerFrameTolerance
+        guard room < needed else { return }
+        let size = CGSize(width: window.width, height: window.height - (needed - room) - Limits.dtPointerMove)
+        let got = try await driver.tabs.terminal.resize(element, to: size)
+        driver.context.log("e. made room below: window \(Int(window.width))×\(Int(window.height)) → "
+            + "\(Int(got.width))×\(Int(got.height)) (visible bottom \(Int(visibleBottom)))")
     }
 
     @MainActor

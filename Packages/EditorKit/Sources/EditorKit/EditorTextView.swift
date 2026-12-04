@@ -173,6 +173,14 @@ final class EditorTextView: NSTextView {
         pasteAtCarets(carets)
     }
 
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        namedPasteboardValidation(of: item.action) ?? super.validateUserInterfaceItem(item)
+    }
+
+    override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        namedPasteboardValidation(of: menuItem.action) ?? super.validateMenuItem(menuItem)
+    }
+
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         collapseCarets() // The input method composes at the primary caret only.
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)

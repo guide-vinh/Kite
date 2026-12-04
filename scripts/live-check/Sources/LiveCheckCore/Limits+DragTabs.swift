@@ -13,8 +13,12 @@ public extension Limits {
 
 /// Distances of the real-pointer pass (`DT.pointer`).
 public extension Limits {
-    /// How far the column divider and the window (by its empty strip space) are dragged.
+    /// How far the window is dragged by its empty strip space.
     static let dtPointerMove: CGFloat = 40
+    /// How far the column divider is dragged left, then back right. Small enough that both widths stay inside the
+    /// sidebar's allowed range at the default width on a 1024 pt wide screen (a hosted runner), where the sidebar
+    /// may not grow past what leaves the main area its preferred width.
+    static let dtPointerDividerMove: CGFloat = 20
     /// Where a drag grabs empty strip space: this far right of the last chip.
     static let dtPointerEmptyInset: CGFloat = 30
     /// How far before a chip's trailing edge a drop lands (the slot after it).

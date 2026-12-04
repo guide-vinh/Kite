@@ -61,7 +61,7 @@ extension InputGate {
     }
 
     /// The PID owning the frontmost normal window under `point` (global top-left coordinates), if any.
-    private static func windowOwner(at point: CGPoint) -> Int32? {
+    static func windowOwner(at point: CGPoint) -> Int32? {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
             return nil
