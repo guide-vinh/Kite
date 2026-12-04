@@ -88,10 +88,17 @@ final class EditorViewModel {
         if isOpen(url) {
             return true
         }
-        if let preview = await loadImage(url) {
+        switch await loadImage(url) {
+        case let .preview(preview):
             guard current == generation else { return false }
             show(preview)
             return true
+        case .undecodable:
+            guard current == generation else { return false }
+            show(nil, notice: .imageUndecodable)
+            return true
+        case .notAnImage:
+            break
         }
         do throws(TextFileError) {
             let result = try await service.load(url, limits: Limits.textFiles)

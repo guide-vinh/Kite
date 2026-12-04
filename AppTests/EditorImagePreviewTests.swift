@@ -4,8 +4,9 @@ import Foundation
 import Testing
 
 /// Image files in the editor area (FR-EDIT-38): a decodable image of a previewable format opens as a read-only image
-/// (decoded off the main thread within the preview limits; not dirty, Save disabled); bad data or an image over the
-/// limits falls back to the text service's result (the binary notice); other files never reach the image loader.
+/// (decoded off the main thread within the preview limits; not dirty, Save disabled); bad data shows the undecodable
+/// notice; an image over the limits or an unreadable one falls back to the text service's result (the binary notice);
+/// other files never reach the image loader.
 @MainActor
 struct EditorImagePreviewTests {
     private static let image = EditorFixture.folder.appending(path: "Icon.PNG", directoryHint: .notDirectory)
@@ -27,7 +28,27 @@ struct EditorImagePreviewTests {
         ])
     }
 
-    @Test(arguments: [ImageFileLoadResult.undecodable, .tooLarge, .unreadable])
+    /// AUDIT3 IM2: a damaged image says why it is not shown (and the view offers Reveal in Finder), instead of the
+    /// plain binary notice; the text service never reads it.
+    @Test func anUndecodableImageSaysWhy() async throws {
+        let fixture = EditorFixture()
+        fixture.images.setResult(.undecodable, for: Self.image)
+        fixture.service.setLoad(.success(.binary(size: 2048)), for: Self.image)
+        #expect(await fixture.editor.open(Self.image), "Get Info applies")
+        #expect(fixture.editor.image == nil)
+        #expect(fixture.editor.document == nil)
+        #expect(fixture.editor.notice == .imageUndecodable)
+        #expect(fixture.editor.notice?.replacesEditor == true)
+        #expect(fixture.service.loads.isEmpty)
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        #expect(EditorNotice.imageUndecodable.message(bundle: english, locale: Locale(identifier: "en"))
+            == "Can't display this image (damaged or unsupported)")
+        #expect(EditorNotice.imageUndecodable.message(bundle: vietnamese, locale: Locale(identifier: "vi"))
+            == "Không thể hiển thị hình ảnh này (bị hỏng hoặc không được hỗ trợ)")
+    }
+
+    @Test(arguments: [ImageFileLoadResult.tooLarge, .unreadable])
     func otherwiseTheBinaryNoticeAsBefore(result: ImageFileLoadResult) async {
         let fixture = EditorFixture()
         fixture.images.setResult(result, for: Self.image)
