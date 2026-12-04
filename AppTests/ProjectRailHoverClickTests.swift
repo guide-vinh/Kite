@@ -96,19 +96,22 @@ struct ProjectRailHoverClickTests {
         try NSApp.sendEvent(mouseEvent(.leftMouseDown, at: point, in: window))
         try NSApp.sendEvent(mouseEvent(.leftMouseUp, at: point, in: window))
         await Task.yield() // One run-loop turn.
-        return switcher.switches.count > before ? ContinuousClock.now - start : nil
+        return switcher.switches.count > before ? switcher.switchTimes[before] - start : nil
     }
 
-    private var hintWindows: [NSWindow] {
-        NSApp.windows.filter { window in
-            window.isVisible && (window.identifier == ProjectRailHintPresenter.panelIdentifier
-                || window.className.localizedCaseInsensitiveContains("popover")) // Also an `NSPopover` hint.
+    /// The visible hints of `window`'s own tiles: the hint is a child window of the tile's window. Not every window of
+    /// the app: a hint of another test's window (one left open by a failed test, or a suite running in parallel) is
+    /// not this test's, and counting it failed "leaving the tile hid its hint" now and then (FLAKY1).
+    private func hintWindows(of window: NSWindow) -> [NSWindow] {
+        (window.childWindows ?? []).filter { child in
+            child.isVisible && (child.identifier == ProjectRailHintPresenter.panelIdentifier
+                || child.className.localizedCaseInsensitiveContains("popover")) // Also an `NSPopover` hint.
         }
     }
 
-    private func waitForHint() async -> NSWindow? {
-        _ = await Poll.until(timeout: .seconds(3)) { !hintWindows.isEmpty }
-        return hintWindows.first
+    private func waitForHint(of window: NSWindow) async -> NSWindow? {
+        _ = await Poll.until(timeout: .seconds(3)) { !hintWindows(of: window).isEmpty }
+        return hintWindows(of: window).first
     }
 
     /// The hint takes no pointer or keyboard and covers no tile: it sits after the rail, top-aligned with the tile.
@@ -125,52 +128,57 @@ struct ProjectRailHoverClickTests {
 
     @Test(.tags(.timingBudget), .runsTimingBudget) func oneClickOnAnotherTileSwitchesWhileTheHintShows() async throws {
         let window = try await makeWindow()
+        defer { window.close() } // Also when a requirement fails: an open window kept its hint timers running.
         try hover(1, in: window)
-        let hint = try #require(await waitForHint(), "resting on a tile shows its hint")
+        let hint = try #require(await waitForHint(of: window), "resting on a tile shows its hint")
         try expectPassive(hint, beside: 1, in: window)
         try hover(2, in: window)
-        #expect(await Poll.until(timeout: Self.atOnce) { hintWindows.isEmpty }, "leaving tile 1 hid its hint")
+        #expect(
+            await Poll.until(timeout: Self.atOnce) { hintWindows(of: window).isEmpty },
+            "leaving tile 1 hid its hint"
+        )
         let elapsed = try #require(await click(2, in: window), "the first click switches")
         #expect(switcher.switches == [.init(target: Self.urls[2], source: Self.urls[0])])
         #expect(elapsed < .milliseconds(100))
-        #expect(hintWindows.isEmpty, "the press hid the hint")
-        window.close()
+        #expect(hintWindows(of: window).isEmpty, "the press hid the hint")
     }
 
     @Test(.tags(.timingBudget), .runsTimingBudget)
     func oneClickOnTheHoveredTileSwitchesAndTheHintStaysHidden() async throws {
         let window = try await makeWindow()
+        defer { window.close() } // Also when a requirement fails: an open window kept its hint timers running.
         try hover(1, in: window)
-        let hint = try #require(await waitForHint())
+        let hint = try #require(await waitForHint(of: window))
         try expectPassive(hint, beside: 1, in: window)
         let elapsed = try #require(await click(1, in: window), "the first click switches")
         #expect(switcher.switches == [.init(target: Self.urls[1], source: Self.urls[0])])
         #expect(elapsed < .milliseconds(100))
-        #expect(hintWindows.isEmpty)
+        #expect(hintWindows(of: window).isEmpty)
         try await Task.sleep(for: Timing.projectRailPopoverDelay * 2)
-        #expect(hintWindows.isEmpty, "no hint again until the pointer leaves the tile")
-        window.close()
+        #expect(hintWindows(of: window).isEmpty, "no hint again until the pointer leaves the tile")
     }
 
     @Test(.tags(.timingBudget), .runsTimingBudget) func leavingTheTileHidesTheHintAtOnce() async throws {
         let window = try await makeWindow()
+        defer { window.close() } // Also when a requirement fails: an open window kept its hint timers running.
         try hover(1, in: window)
-        _ = try #require(await waitForHint())
+        _ = try #require(await waitForHint(of: window))
         try move(to: Self.away, in: window)
-        #expect(await Poll.until(timeout: Self.atOnce) { hintWindows.isEmpty })
-        window.close()
+        #expect(await Poll.until(timeout: Self.atOnce) { hintWindows(of: window).isEmpty })
     }
 
     @Test(.tags(.timingBudget), .runsTimingBudget) func movingAcrossTheTilesShowsNoHint() async throws {
         let window = try await makeWindow()
+        defer { window.close() } // Also when a requirement fails: an open window kept its hint timers running.
         var shown = false
         for index in [0, 1, 2, 1, 0, 1, 2] {
             try hover(index, in: window)
-            shown = await Poll.until(timeout: Timing.projectRailPopoverDelay / 4) { !hintWindows.isEmpty } || shown
+            shown = await Poll
+                .until(timeout: Timing.projectRailPopoverDelay / 4) { !hintWindows(of: window).isEmpty } || shown
         }
         try move(to: Self.away, in: window)
-        shown = await Poll.until(timeout: Timing.projectRailPopoverDelay * 2) { !hintWindows.isEmpty } || shown
+        shown = await Poll
+            .until(timeout: Timing.projectRailPopoverDelay * 2) { !hintWindows(of: window).isEmpty } || shown
         #expect(!shown)
-        window.close()
     }
 }

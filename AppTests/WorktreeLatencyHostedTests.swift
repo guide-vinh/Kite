@@ -38,10 +38,10 @@ struct WorktreeLatencyHostedTests {
         let point = try centre(ofTile: 1, in: window)
         let start = ContinuousClock.now
         try FirstClickProbe.click(at: point, in: window)
-        await Task.yield()
-        let elapsed = ContinuousClock.now - start
-        print("[G5-C] child tile click to switch: \(elapsed)")
+        #expect(await Poll.until { !fixture.switcher.switches.isEmpty }, "the first click switches")
         #expect(fixture.switcher.switches == [.init(target: ProjectRailWorktreeFixture.session, source: current)])
+        let elapsed = try #require(fixture.switcher.switchTimes.first) - start
+        print("[G5-C] child tile click to switch: \(elapsed)")
         #expect(elapsed < Self.tileClickBudget, "\(elapsed)")
         #expect(window.firstResponder === before, "the click moves no keyboard focus")
         fixture.stop()
