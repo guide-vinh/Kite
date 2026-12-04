@@ -1,0 +1,23 @@
+import AppKit
+
+/// The one place Kite makes itself the active app (`NSApp.activate()`; guarded by `scripts/check-app-sources.py`,
+/// AppActivation). In the test host (`LaunchEnvironment.underTestKey`) it does nothing: hosted tests that reach a quit
+/// question or a notification click called `NSApp.activate()` from the Debug test host, whose bundle id is Kite's, and
+/// took the front from whatever app the person (or the live check's copy) was using (AUDIT3, 2026-12-04 22:31:09 and
+/// 22:33:23: SETFRONT pid 668, a DerivedData `Kite.app` running `make test`).
+enum AppActivator {
+    /// Activates Kite unless `environment` marks the test host. Returns whether it activated.
+    @MainActor
+    @discardableResult
+    static func activate(environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
+        guard !isTestHost(environment) else {
+            return false
+        }
+        NSApp.activate()
+        return true
+    }
+
+    static func isTestHost(_ environment: [String: String]) -> Bool {
+        environment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
+    }
+}

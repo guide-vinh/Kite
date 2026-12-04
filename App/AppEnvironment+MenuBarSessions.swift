@@ -98,7 +98,7 @@ extension AppEnvironment {
     private static let absolutePathPrefix = "/"
 
     private static func openKite(windows: ProjectWindowsModel, switcher: AppKitProjectWindowSwitcher) {
-        NSApp.activate()
+        AppActivator.activate()
         if let window = windows.currentWindow {
             switcher.bringForward(window: window)
         }
