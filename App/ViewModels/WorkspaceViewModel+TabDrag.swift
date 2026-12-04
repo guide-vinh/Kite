@@ -36,22 +36,34 @@ extension WorkspaceViewModel {
     func drop(_ item: TabStripDragState.Item, on strip: TabStripDragState.Strip, atSlot slot: Int)
         -> Task<Void, Never>?
     {
-        switch (item, strip) {
-        case let (.panelTerminal(id), .panel):
+        switch (item, strip.editorPane) {
+        case let (.panelTerminal(id), nil):
             terminal.movePanelTab(id: id, toSlot: slot)
             return nil
-        case let (.panelTerminal(id), .editor):
-            return moveTerminalToEditorArea(id, atSlot: slot)
-        case let (.editorTab(id), .editor):
-            if editorTabs.moveTab(id, toSlot: slot) {
-                terminal.setEditorAreaOrder(editorTabs.terminalOrder)
-            }
-            return nil
-        case let (.editorTab(id), .panel):
+        case let (.panelTerminal(id), pane?):
+            return moveTerminalToEditorArea(id, atSlot: slot, pane: pane)
+        case let (.editorTab(id), pane?):
+            return moveEditorTab(id, to: pane, atSlot: slot)
+        case let (.editorTab(id), nil):
             guard let terminalID = editorTabs.tab(withID: id)?.terminal?.id else {
                 return nil // A file or diff tab never goes into the terminal panel.
             }
             return moveTerminalToPanel(terminalID, atSlot: slot)
+        }
+    }
+
+    /// Editor tab `id` dropped into `slot` of `pane`'s strip: a reorder in its own pane (at once), else a move to the
+    /// other pane (SPLIT, `EditorTabsViewModel+Panes`). The terminals' strip order is written for the restore.
+    private func moveEditorTab(_ id: UUID, to pane: EditorPane, atSlot slot: Int) -> Task<Void, Never>? {
+        guard editorTabs.panes.pane(of: id) != pane else {
+            if editorTabs.reorder(id, inPaneToSlot: slot) {
+                terminal.setEditorAreaOrder(editorTabs.terminalOrder)
+            }
+            return nil
+        }
+        return Task { [editorTabs, terminal] in
+            await editorTabs.move(id, to: pane, atSlot: slot)
+            terminal.setEditorAreaOrder(editorTabs.terminalOrder)
         }
     }
 }

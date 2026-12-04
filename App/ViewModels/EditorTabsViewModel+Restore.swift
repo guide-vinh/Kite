@@ -31,12 +31,14 @@ extension EditorTabsViewModel {
             return
         }
         restoreTabs(kept.map(\.entry))
+        restorePanes(ofFiles: kept.map(\.entry))
         let activeOffset = record.activeIndex.map { active in
             kept.firstIndex { $0.offset == active } ?? 0
         }
         if let activeOffset, tabs.indices.contains(activeOffset) {
             await activate(tabs[activeOffset].id)
         }
+        showOtherPaneTab()
         persist()
     }
 
@@ -52,7 +54,8 @@ extension EditorTabsViewModel {
             tabs: fileTabs.map {
                 EditorTabRecord(
                     url: $0.url, isPreview: $0.isPreview, wrapsLines: $0.editor.softWrapOverride,
-                    showsMarkdownPreview: $0.markdownPreview == nil ? nil : true
+                    showsMarkdownPreview: $0.markdownPreview == nil ? nil : true,
+                    isInSecondaryPane: panes.pane(of: $0.id) == .secondary ? true : nil
                 )
             },
             activeIndex: fileTabs.firstIndex { $0.id == active }
@@ -92,7 +95,7 @@ extension EditorTabsViewModel {
         }
     }
 
-    /// Creates unloaded tabs for `entries`; only the first preview flag is kept (one preview tab per window).
+    /// Creates unloaded tabs for `entries`; only the first preview flag is kept (one preview tab per pane at most).
     private func restoreTabs(_ entries: [EditorTabRecord]) {
         var hasPreview = false
         let restored = entries.map { entry in

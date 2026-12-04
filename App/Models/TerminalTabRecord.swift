@@ -31,11 +31,14 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// the same files; `nil` (never written for a panel tab): after the files. Added within version 4 like
     /// `isInEditorArea`.
     let editorStripIndex: Int?
+    /// `true` when the tab was in the editor area's secondary (right) pane (SPLIT); `nil` (never written `false`): the
+    /// primary pane, or the panel. Added within version 4 like `isInEditorArea`: an older build ignores the key.
+    let isInSecondaryPane: Bool?
 
     init(
         customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
         agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false,
-        isEditorAreaActive: Bool = false, editorStripIndex: Int? = nil
+        isEditorAreaActive: Bool = false, editorStripIndex: Int? = nil, isInSecondaryPane: Bool = false
     ) {
         self.customName = customName
         self.folder = folder
@@ -46,6 +49,7 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
         self.isInEditorArea = isInEditorArea ? true : nil
         self.isEditorAreaActive = isInEditorArea && isEditorAreaActive ? true : nil
         self.editorStripIndex = isInEditorArea ? editorStripIndex : nil
+        self.isInSecondaryPane = isInEditorArea && isInSecondaryPane ? true : nil
     }
 
     /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.

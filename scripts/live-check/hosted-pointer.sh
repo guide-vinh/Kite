@@ -1,6 +1,6 @@
 #!/bin/bash
-# HOSTEDPTR: the idle-window live checks (idle-window.sh: DT.pointer, then C D I L M N L2.term.keys IW.cycle IW.edit
-# IW.ctx IW.term, classic mode, real pointer and real keys) on a GitHub-hosted macOS runner, for
+# HOSTEDPTR: the idle-window live checks (idle-window.sh: DT.pointer IW.chatdrop SP.edge, then C D I L M N
+# L2.term.keys TT.fullscreen IW.cycle IW.edit IW.ctx IW.term SP.keys, classic mode, real pointer and real keys) on a GitHub-hosted macOS runner, for
 # .github/workflows/live-pointer.yml (ADR 2026-12-05-hosted-real-pointer-checks). Report-only: nothing blocks on it.
 #
 # The runner is a throwaway VM with a console GUI session that nobody touches (docs/slp probe 2026-12-05), so the

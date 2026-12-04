@@ -27,6 +27,12 @@ extension WorkspaceViewModel {
         editorTabs.onActiveTabChange = { [weak terminal] tab in
             terminal?.editorAreaActivated(tab?.terminal?.id)
         }
+        editorTabs.onOtherPaneTabChange = { [weak terminal] tab in
+            terminal?.editorAreaOtherPaneShown(tab?.terminal?.id)
+        }
+        terminal.editorStripPane = { [weak editorTabs] id in
+            editorTabs?.tab(forTerminal: id).map { editorTabs?.panes.pane(of: $0.id) ?? .primary } ?? .primary
+        }
         editorTabs.onCloseTerminal = { [weak terminal] id in
             guard let terminal else { return false }
             await terminal.requestCloseTab(id: id).value
@@ -36,16 +42,19 @@ extension WorkspaceViewModel {
 
     /// Moves one panel terminal up (a drop into the editor strip at `slot`, DRAGTABS; the layout switch): the panel tab
     /// becomes the editor strip's active tab, with the keyboard; after the active tab, or at `slot` when given. A
-    /// maximized terminal restores the layout first, so the editor area is on screen. Returns the task (tests await
-    /// it); `nil` when `id` is not a panel tab.
+    /// maximized terminal restores the layout first, so the editor area is on screen. `pane`: the pane whose strip
+    /// `slot` counts in (SPLIT); `nil` counts in the whole strip. Returns the task (tests await it); `nil` when `id` is
+    /// not a panel tab.
     @discardableResult
-    func moveTerminalToEditorArea(_ id: UUID, atSlot slot: Int? = nil) -> Task<Void, Never>? {
+    func moveTerminalToEditorArea(
+        _ id: UUID, atSlot slot: Int? = nil, pane: EditorPane? = nil
+    ) -> Task<Void, Never>? {
         guard let tab = terminal.moveToEditorArea(id: id) else {
             return nil
         }
         toolWindows.revealEditorArea()
         return Task { [editorTabs, terminal] in
-            await editorTabs.insertTerminal(tab, activate: true, atSlot: slot)
+            await editorTabs.insertTerminal(tab, activate: true, atSlot: slot, pane: pane)
             terminal.setEditorAreaOrder(editorTabs.terminalOrder) // The restore brings them back in strip order.
         }
     }
@@ -128,7 +137,7 @@ extension WorkspaceViewModel {
     /// remembered files, and the remembered active terminal is shown (else the first one when no tab is active), so a
     /// terminal chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
     private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
-        guard case let .restored(activeID, stripIndexes) = entry else {
+        guard case let .restored(activeID, stripIndexes, secondaryPane) = entry else {
             toolWindows.revealEditorArea()
             Task { [editorTabs, terminal] in
                 for tab in tabs {
@@ -138,12 +147,14 @@ extension WorkspaceViewModel {
             }
             return
         }
-        Task { [editorTabs] in
+        Task { [editorTabs, terminal] in
             await editorTabs.restore()
             // DRAGTABS: each back at its place among the files, in rising order, so every earlier place stays true.
             for tab in Self.restoreOrder(tabs, stripIndexes: stripIndexes) {
                 await editorTabs.insertTerminal(tab, activate: false, atSlot: stripIndexes[tab.id])
             }
+            editorTabs.restorePanes(ofTerminals: tabs, secondary: secondaryPane) // SPLIT: back in their panes.
+            terminal.persistTabs() // A write before they were in the strip remembered them in the primary pane.
             let remembered = activeID.flatMap { id in tabs.first { $0.id == id } }
             let shown = remembered ?? (editorTabs.activeTab == nil ? tabs.first : nil)
             if let shown, let stripTab = editorTabs.tab(forTerminal: shown.id) {

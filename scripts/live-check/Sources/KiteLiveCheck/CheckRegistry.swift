@@ -13,7 +13,7 @@ struct CheckRegistry {
         let all = V1Group.checks() + TerminalGroup.checks() + EditorGroup.checks() + T43Group.checks()
             + L2AIGroup.checks() + L2TermGroup.checks() + TermTabGroup.checks()
             + DragTabsGroup.checks() + AuditGroup.checks() + LiveFreeGroup.checks() + UpdateRelaunchGroup.checks()
-            + AuditBasicGroup.checks() + IdleWindowGroup.checks()
+            + AuditBasicGroup.checks() + IdleWindowGroup.checks() + SplitGroup.checks()
         var map: [String: any Check] = [:]
         var duplicates: [String] = []
         for check in all {

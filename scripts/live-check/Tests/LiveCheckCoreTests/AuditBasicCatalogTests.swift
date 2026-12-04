@@ -12,7 +12,7 @@ struct AuditBasicCatalogTests {
     let catalog = CheckCatalog()
 
     @Test func theChecksComeLastAndAreAutomated() throws {
-        #expect(Array(catalog.ids.dropLast(IdleWindowTests.ids.count).suffix(Self.ids.count)) == Self.ids)
+        #expect(Array(catalog.ids.dropLast(IdleWindowTests.ids.count + SplitTests.ids.count).suffix(Self.ids.count)) == Self.ids)
         for id in Self.ids {
             let check = try #require(catalog.check(id: id))
             #expect(check.requirement == .automated, "\(id)")

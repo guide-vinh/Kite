@@ -114,6 +114,10 @@ struct EditorTerminalTabButton: View {
         Button(action: actions.moveToPanel) {
             Text("terminal.layout.showInPanel", tableName: "Terminal")
         }
+        Button(action: actions.moveToOtherPane) {
+            Text(actions.paneMove.title, tableName: "Editor")
+        }
+        .disabled(!actions.paneMove.isEnabled)
         Button(action: actions.close) {
             Text("terminal.menu.closeTab", tableName: "Terminal")
         }

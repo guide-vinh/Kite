@@ -13,6 +13,7 @@ public struct CheckCatalog: Sendable {
             + Self.stepFortyTwoChecks + Self.stepFortyThreeChecks + Self.lcTwoAIChecks
             + Self.lc2TerminalChecks + Self.termTabChecks + Self.dragTabsChecks + Self.auditChecks
             + Self.liveFreeChecks + Self.updateRelaunchChecks + Self.auditBasicChecks + Self.idleWindowChecks
+            + Self.splitChecks
     }
 
     public var ids: [String] {

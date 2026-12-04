@@ -595,6 +595,42 @@
         }
       }
     },
+    "editor.menu.focusLeftPane" : {
+      "comment" : "Window menu item: gives the keyboard to the left editor pane.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Left Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển đến khung trái"
+          }
+        }
+      }
+    },
+    "editor.menu.focusRightPane" : {
+      "comment" : "Window menu item: gives the keyboard to the right editor pane.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus Right Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển đến khung phải"
+          }
+        }
+      }
+    },
     "editor.menu.fold" : {
       "comment" : "View menu: folds the code region at the caret (its first line stays, the rest is hidden behind a placeholder).",
       "extractionState" : "manual",
@@ -681,6 +717,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuyển dòng lên"
+          }
+        }
+      }
+    },
+    "editor.menu.moveTabToOtherPane" : {
+      "comment" : "Window menu item while the editor area is split: moves the active tab to the other pane.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Tab to Other Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển tab sang khung bên kia"
           }
         }
       }
@@ -805,6 +859,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ngắt dòng mềm"
+          }
+        }
+      }
+    },
+    "editor.menu.splitRight" : {
+      "comment" : "Window menu item: opens the other editor pane with the active tab (the area splits side by side).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Right"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tách sang phải"
           }
         }
       }
@@ -989,6 +1061,24 @@
         }
       }
     },
+    "editor.panes.divider" : {
+      "comment" : "Accessibility label of the divider between the two editor panes (adjustable).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pane divider"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường chia khung"
+          }
+        }
+      }
+    },
     "editor.tab.accessibility.edited" : {
       "comment" : "VoiceOver label of an editor tab with unsaved changes. %@ is the file name.",
       "extractionState" : "manual",
@@ -1097,6 +1187,24 @@
         }
       }
     },
+    "editor.tab.menu.moveToOtherPane" : {
+      "comment" : "Editor tab context menu while the editor area is split: moves this tab to the other pane.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Other Pane"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang khung bên kia"
+          }
+        }
+      }
+    },
     "editor.tab.menu.revealInFileTree" : {
       "comment" : "Editor tab context menu item: shows and selects the file in the sidebar's file tree.",
       "extractionState" : "manual",
@@ -1111,6 +1219,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiện trong cây tệp"
+          }
+        }
+      }
+    },
+    "editor.tab.menu.splitRight" : {
+      "comment" : "Editor tab context menu: opens the other editor pane with this tab (the area splits side by side).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Right"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tách sang phải"
           }
         }
       }

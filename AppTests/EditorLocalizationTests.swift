@@ -26,8 +26,9 @@ struct EditorLocalizationTests {
         // items and 4 Go to Line card texts (step 25 round A2) + the ⇧⇧ Search everywhere key cap hint (piece E2)
         // + View > Soft Wrap and Show Whitespace (step 44) + Edit > Select Next Occurrence (step 44 item 4)
         // + View > Fold, Unfold, Fold All, Unfold All (step 44 item 5) + Go to Line's past-the-end hint (UX2-55)
-        // + the two Mark resolved messages (review C-m5) + the deleted-on-disk bar's Save and Close (AUDITBASIC 4).
-        #expect(english.count == 64)
+        // + the two Mark resolved messages (review C-m5) + the deleted-on-disk bar's Save and Close (AUDITBASIC 4)
+        // + SPLIT's two tab menu items, four Window menu items and the divider's label.
+        #expect(english.count == 71)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }

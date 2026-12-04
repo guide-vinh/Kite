@@ -6,6 +6,10 @@ enum EditorTabContextAction: CaseIterable, Sendable, Hashable {
     case closeOthers
     case closeTabsToTheRight
     case keepOpen
+    /// SPLIT: the tab opens the other pane (unsplit) …
+    case splitRight
+    /// … or goes to it (split).
+    case moveToOtherPane
     case revealInFileTree
     case revealInFinder
     case copyPath
@@ -18,6 +22,8 @@ enum EditorTabContextAction: CaseIterable, Sendable, Hashable {
         case .closeOthers: "editor.tab.menu.closeOthers"
         case .closeTabsToTheRight: "editor.tab.menu.closeToTheRight"
         case .keepOpen: "editor.tab.menu.keepOpen"
+        case .splitRight: "editor.tab.menu.splitRight"
+        case .moveToOtherPane: "editor.tab.menu.moveToOtherPane"
         case .revealInFileTree: "editor.tab.menu.revealInFileTree"
         case .revealInFinder: "contextMenu.revealInFinder"
         case .copyPath: "contextMenu.copyPath"
@@ -29,7 +35,8 @@ enum EditorTabContextAction: CaseIterable, Sendable, Hashable {
     var tableName: String {
         switch self {
         case .revealInFinder, .copyPath, .copyRelativePath: "Workspace"
-        case .close, .closeOthers, .closeTabsToTheRight, .keepOpen, .revealInFileTree: "Editor"
+        case .close, .closeOthers, .closeTabsToTheRight, .keepOpen, .revealInFileTree, .splitRight, .moveToOtherPane:
+            "Editor"
         }
     }
 }

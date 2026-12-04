@@ -60,16 +60,17 @@ extension WorkspaceViewModel {
         lastSelectTask == task && selection?.standardizedFileURL == url.standardizedFileURL
     }
 
-    /// The context menu of tab `tab`.
+    /// The context menu of tab `tab` (Close Others / to the Right count within its pane, SPLIT).
     func editorTabMenu(for tab: EditorTab) -> EditorTabContextMenu {
-        let tabs = editorTabs.tabs
+        let tabs = editorTabs.tabs(in: editorTabs.panes.pane(of: tab.id))
         return EditorTabContextMenu(
             tabID: tab.id,
             url: tab.url,
             isPreview: tab.isPreview,
             index: tabs.firstIndex { $0.id == tab.id } ?? 0,
             count: tabs.count,
-            projectRoot: project.url
+            projectRoot: project.url,
+            paneMove: editorTabPaneMove(for: tab.id)
         )
     }
 
@@ -86,6 +87,7 @@ extension WorkspaceViewModel {
             case .closeOthers: await editorTabs.closeOthers(id)
             case .closeTabsToTheRight: await editorTabs.closeTabsToTheRight(id)
             case .keepOpen: editorTabs.keepOpen(id)
+            case .splitRight, .moveToOtherPane: await moveEditorTabToOtherPane(id)?.value
             case .revealInFileTree: await revealInTree(menu.url)
             case .revealInFinder: actions.revealInFinder(menu.url)
             case .copyPath: actions.copyPath(of: menu.url)

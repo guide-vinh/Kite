@@ -8,6 +8,10 @@ struct TabStripDragHandler {
     let begin: @MainActor (TabStripDragState.Item) -> Void
     /// Drops the tab dragged at the drop into a slot of a strip when the payload names it.
     let drop: @MainActor (TabStripDragState.Item?, TabStripDragState.Strip, Int, String?) -> Void
+    /// Whether the dragged tab can split the editor area at an edge (SPLIT).
+    let canDropAtEdge: @MainActor (TabStripDragState.Item) -> Bool
+    /// Drops the tab dragged at the drop on an edge of the editor area when the payload names it (SPLIT).
+    let dropAtEdge: @MainActor (TabStripDragState.Item?, EditorPane, String?) -> Void
     let trace: TabDragTrace
 
     @MainActor
@@ -22,6 +26,13 @@ struct TabStripDragHandler {
         drop = { [weak workspace] item, strip, slot, payload in
             trace.note(item == nil ? "reorder: no dragged tab" : "reorder", strip: strip, slot: slot)
             workspace?.dropDraggedTab(item, on: strip, atSlot: slot, payload: payload)
+        }
+        canDropAtEdge = { [weak workspace] item in
+            workspace?.canDropAtEditorEdge(item) ?? false
+        }
+        dropAtEdge = { [weak workspace] item, pane, payload in
+            trace.note("edge drop")
+            workspace?.dropDraggedTab(item, atEdge: pane, payload: payload)
         }
     }
 }

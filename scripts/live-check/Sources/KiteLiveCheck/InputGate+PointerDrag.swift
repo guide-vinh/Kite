@@ -24,8 +24,12 @@ extension InputGate {
     }
 
     /// Drags with the real pointer from `start` to `end` in `steps` moves (global top-left coordinates). Call only
-    /// after `pointerDragRefusal` returned `nil`.
-    func pointerDrag(from start: CGPoint, to end: CGPoint, steps: Int) async throws {
+    /// after `pointerDragRefusal` returned `nil`. Before the release the pointer rests at `end` for `hold`, then
+    /// `whileHolding` runs (SP.edge captures the drop highlight), then the cursor is checked once more.
+    func pointerDrag(
+        from start: CGPoint, to end: CGPoint, steps: Int, hold: Duration = Timing.pointerDragHold,
+        whileHolding: (@MainActor () async -> Void)? = nil
+    ) async throws {
         let home = CGEvent(source: nil)?.location
         defer {
             if let home {
@@ -34,6 +38,10 @@ extension InputGate {
         }
         var last = start
         for step in DragPath.events(from: start, to: end, steps: steps) {
+            if step.phase == .up {
+                try await Waiter.pause(hold)
+                await whileHolding?()
+            }
             try checkFocus()
             if step.phase != .down, let now = CGEvent(source: nil)?.location,
                PointerDragPolicy.wasTaken(expected: last, actual: now) {
@@ -44,9 +52,6 @@ extension InputGate {
             case .down: .leftMouseDown
             case .dragged: .leftMouseDragged
             case .up: .leftMouseUp
-            }
-            if step.phase == .up {
-                try await Waiter.pause(Timing.pointerDragHold)
             }
             try postDragPointer(type, at: step.point, from: last)
             last = step.point

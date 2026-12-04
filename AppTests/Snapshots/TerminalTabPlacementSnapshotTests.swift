@@ -60,7 +60,8 @@ struct TerminalTabPlacementSnapshotTests {
             sample.terminal.moveToEditorArea(id: tab.id)
             sample.terminal.editorAreaActivated(tab.id)
             let view = EditorAreaTerminalsView(
-                terminal: sample.terminal, chat: sample.chat, activeTerminalID: tab.id, focusRequest: 0
+                terminal: sample.terminal, chat: sample.chat, isInPane: { _ in true }, activeTerminalID: tab.id,
+                focusRequest: 0
             )
             .appTheme(TextSizeSnapshotTests.theme(.medium))
             .environment(\.locale, Locale(identifier: variant.language))

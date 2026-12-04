@@ -95,6 +95,17 @@ extension TerminalTabsViewModel {
         persistTabs() // Which terminal the editor area shows comes back on relaunch (LIVE018).
     }
 
+    /// The unfocused editor pane's shown tab changed (SPLIT): `id` is its terminal, `nil` for a file or diff tab, or
+    /// none. That terminal is in view too (the bell).
+    func editorAreaOtherPaneShown(_ id: UUID?) {
+        let terminalID = id.flatMap { id in tabs.contains { $0.id == id && $0.isInEditorArea } ? id : nil }
+        guard terminalID != editorAreaOtherPaneTabID else {
+            return
+        }
+        editorAreaOtherPaneTabID = terminalID
+        updateViewedTab()
+    }
+
     /// Whether tab `id` may take the keyboard on its own as it is shown: not while a card is open, and, right after a
     /// move, only the moved tab (`focusClaimTabID`), so the panel's next selection never takes it from the moved one.
     func mayTakeFocus(tabID id: UUID) -> Bool {

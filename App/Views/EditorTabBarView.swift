@@ -17,6 +17,10 @@ import SwiftUI
 ///
 /// Chips drag (DRAGTABS, `TabStripChipDrag`): any tab reorders within the strip, a terminal chip drops into the
 /// terminal panel's strip, and a terminal pill from the panel drops in here; the insertion line shows the slot.
+///
+/// SPLIT: each editor pane has its own band showing that pane's tabs (`pane`); a chip dropped on the other pane's band
+/// moves there. Only the trailing band holds the window's buttons (`showsWindowButtons`: the terminals' buttons and
+/// Maximize), and only the focused pane's band the Info button (Get Info is the focused tab's).
 struct EditorTabBarView: View {
     let viewModel: WorkspaceViewModel
     /// The band's height (`Layout.editorTabBandHeight`).
@@ -24,8 +28,12 @@ struct EditorTabBarView: View {
     /// Window-drag space before the first tab: the traffic lights' width while the sidebar column is hidden (the
     /// strip then starts at the window's leading edge), otherwise 0.
     var leadingInset: CGFloat = 0
+    /// The editor pane whose tabs this band shows (SPLIT).
+    var pane = EditorPane.primary
+    /// Whether the band holds the window-level buttons (the trailing band).
+    var showsWindowButtons = true
 
-    @Namespace private var chipNamespace
+    @Namespace var chipNamespace
     /// The chips' widths, kept while the pointer is over them.
     @State private var widthFreeze = TabStripWidthFreeze<UUID>()
     /// Each chip's extent in the scroll viewport, and the viewport's width: the "»" menu lists the chips out of view.
@@ -34,14 +42,29 @@ struct EditorTabBarView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
-    @Environment(\.hubHandoff) private var hubHandoff
-    @Environment(\.locale) private var locale
+    @Environment(\.hubHandoff) var hubHandoff
+    @Environment(\.locale) var locale
 
     /// The scroll viewport's coordinate space (the chips' extents for the "»" menu).
     nonisolated private static let viewportSpace = "EditorTabBarView.viewport"
 
-    private var tabs: EditorTabsViewModel {
+    var tabs: EditorTabsViewModel {
         viewModel.editorTabs
+    }
+
+    /// This pane's tabs, in strip order.
+    private var paneTabs: [EditorTab] {
+        tabs.tabs(in: pane)
+    }
+
+    /// The tab this pane shows.
+    var paneActiveTabID: UUID? {
+        tabs.activeTab(in: pane)?.id
+    }
+
+    /// Whether this band's pane has the keyboard (always while unsplit).
+    private var isFocusedPane: Bool {
+        tabs.panes.focusedPane == pane
     }
 
     /// Tab drags (DRAGTABS): any chip reorders in the strip, a terminal pill from the panel drops in.
@@ -69,13 +92,15 @@ struct EditorTabBarView: View {
                 .padding(.leading, scale.length(Layout.editorTabBandLeadingInset))
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
-            if let chat = viewModel.chat, let terminal = tabs.activeTab?.terminal {
+            if let chat = viewModel.chat, let terminal = tabs.activeTab(in: pane)?.terminal {
                 // TERMTAB (LIVE018): the active top-strip terminal's own Chat control, as the panel's strip has.
                 ChatToggleControl(chat: chat, tabID: terminal.id)
                     .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
-            terminalButtons
+            if showsWindowButtons {
+                terminalButtons
+            }
             if showsInfoButton {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
                     .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
@@ -83,7 +108,7 @@ struct EditorTabBarView: View {
             }
         }
         .tabStripDropZone(
-            .editor, handler: dragHandler, order: tabs.tabs.map(\.id),
+            .editor(pane), handler: dragHandler, order: paneTabs.map(\.id),
             spacing: scale.length(Layout.editorTabChipSpacing),
             leadingX: leadingInset + scale.length(Layout.editorTabBandLeadingInset),
             lineHeight: scale.length(Layout.editorTabChipHeight)
@@ -104,7 +129,7 @@ struct EditorTabBarView: View {
     @ViewBuilder private var terminalButtons: some View {
         let showsLayout = viewModel.terminal.showsTerminalsAsTabs
         let isMaximized = viewModel.toolWindows.isEditorMaximized
-        let showsMaximize = tabs.activeTab?.terminal != nil || isMaximized
+        let showsMaximize = EditorPane.allCases.contains { tabs.activeTab(in: $0)?.terminal != nil } || isMaximized
         if showsLayout || showsMaximize {
             HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
                 if showsLayout {
@@ -125,14 +150,14 @@ struct EditorTabBarView: View {
 
     /// A file tab's text or image, or a diff tab whose file exists.
     private var showsInfoButton: Bool {
-        guard let tab = tabs.activeTab else { return false }
+        guard isFocusedPane, let tab = tabs.activeTab else { return false }
         return tab.diff == nil ? tab.editor.document != nil || tab.editor.image != nil : tab.showsInfo == true
     }
 
     private func stripLayout(available: CGFloat) -> TerminalTabStripLayout {
         TerminalTabStripLayout(
             available: available,
-            count: tabs.tabs.count,
+            count: paneTabs.count,
             minimumTabWidth: scale.length(Layout.editorTabMinWidth),
             maximumTabWidth: scale.length(Layout.editorTabMaxWidth),
             newTabWidth: Layout.editorTabStripNewTabWidth,
@@ -143,10 +168,10 @@ struct EditorTabBarView: View {
     /// The "»" menu of the chips out of view (audit 0.1.10 D2).
     @ViewBuilder private var overflowMenu: some View {
         let hidden = EditorTabStripVisibility.hidden(
-            order: tabs.tabs.map(\.id), frames: chipFrames, viewport: viewportWidth
+            order: paneTabs.map(\.id), frames: chipFrames, viewport: viewportWidth
         )
         if !hidden.isEmpty {
-            EditorTabOverflowMenu(hidden: tabs.tabs.filter { hidden.contains($0.id) }) { id in
+            EditorTabOverflowMenu(hidden: paneTabs.filter { hidden.contains($0.id) }) { id in
                 Task { await tabs.selectFromStrip(id) }
             }
             .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
@@ -170,7 +195,7 @@ struct EditorTabBarView: View {
             // its room or tabs change (audit 0.1.10 D2: tabs moved in at once overflowed with the active one hidden),
             // after the pass that lays the chips out.
             .onChange(of: EditorTabStripReveal(
-                active: tabs.activeTabID, layout: layout, count: tabs.tabs.count, available: available
+                active: paneActiveTabID, layout: layout, count: paneTabs.count, available: available
             ), initial: true) { _, key in
                 guard let id = key.active else { return }
                 Task { @MainActor in
@@ -180,7 +205,7 @@ struct EditorTabBarView: View {
             .onHover { inside in
                 withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) { // A release re-flows smoothly, once.
                     if inside {
-                        widthFreeze.pointerEntered(order: tabs.tabs.map(\.id))
+                        widthFreeze.pointerEntered(order: paneTabs.map(\.id))
                     } else {
                         widthFreeze.pointerExited()
                     }
@@ -192,7 +217,7 @@ struct EditorTabBarView: View {
     /// The kept widths of the chips, or `nil` (natural widths).
     private func frozenWidths(room: CGFloat) -> [CGFloat?]? {
         widthFreeze.widths(
-            count: tabs.tabs.count,
+            count: paneTabs.count,
             room: room - Layout.editorTabStripNewTabWidth,
             spacing: scale.length(Layout.editorTabChipSpacing),
             minimumWidth: scale.length(Layout.editorTabMinWidth)
@@ -203,11 +228,11 @@ struct EditorTabBarView: View {
     private func tabRow(maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
         let minimum = scale.length(Layout.editorTabMinWidth)
         return HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
-            ForEach(Array(tabs.tabs.enumerated()), id: \.element.id) { slot, tab in
+            ForEach(Array(paneTabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 button(for: tab)
                     .tabStripChip(
-                        .editor, id: tab.id, item: .editorTab(tab.id), handler: dragHandler,
+                        .editor(pane), id: tab.id, item: .editorTab(tab.id), handler: dragHandler,
                         isEnabled: tab.terminal.map { viewModel.terminal.renamingTabID != $0.id } ?? true
                     )
                     .chipWidth(minimum: kept ?? minimum, maximum: kept ?? maxWidth) // One modifier: state is kept.
@@ -225,61 +250,8 @@ struct EditorTabBarView: View {
                     .id(tab.id)
             }
         }
-        .environment(\.hoverRecheckToken, HoverRecheckToken(tabs.tabs.map(\.id)))
+        .environment(\.hoverRecheckToken, HoverRecheckToken(paneTabs.map(\.id)))
         .frame(height: height)
-        .animation(Motion.chipMove(reduceMotion: reduceMotion), value: tabs.activeTabID)
-    }
-
-    @ViewBuilder private func button(for tab: EditorTab) -> some View {
-        if let terminal = tab.terminal {
-            terminalButton(for: tab, terminal: terminal)
-        } else {
-            fileButton(for: tab)
-        }
-    }
-
-    /// TERMTAB: a terminal's chip, its actions those of the terminal panel's pill.
-    private func terminalButton(for tab: EditorTab, terminal: TerminalTab) -> some View {
-        let panel = viewModel.terminal
-        let id = terminal.id
-        return EditorTerminalTabButton(
-            tab: terminal,
-            isActive: tab.id == tabs.activeTabID,
-            agent: panel.agentKind(ofTab: id),
-            isRenaming: panel.renamingTabID == id,
-            showsSecureInput: panel.showsSecureInput(tabID: id),
-            sendToCoordinator: hubHandoff?.menuEntry(
-                for: TerminalNotificationTarget(project: panel.projectRoot, tab: id),
-                bundle: LocalizedBundle.bundle(for: locale), locale: locale
-            ),
-            chipNamespace: chipNamespace,
-            actions: EditorTerminalTabActions(
-                select: { Task { await tabs.selectFromStrip(tab.id) } },
-                close: { panel.requestCloseTab(id: id) },
-                beginRename: { panel.beginRename(id: id) },
-                commitRename: { panel.commitRename(id: id, name: $0) },
-                cancelRename: { panel.cancelRename(id: id) },
-                moveToPanel: { viewModel.showTerminalsInPanel() } // Every terminal (ADR 2026-12-04).
-            )
-        )
-    }
-
-    private func fileButton(for tab: EditorTab) -> some View {
-        let id = tab.id
-        return EditorTabButton(
-            tab: tab,
-            isActive: id == tabs.activeTabID,
-            help: EditorTabLabel.help(for: tab.url, projectRoot: viewModel.project.url),
-            chipNamespace: chipNamespace,
-            menu: viewModel.editorTabMenu(for: tab)
-        ) {
-            Task { await tabs.selectFromStrip(id) }
-        } onKeepOpen: {
-            tabs.keepOpen(id)
-        } onClose: {
-            Task { await tabs.close(id) }
-        } perform: { action in
-            viewModel.perform(action, from: viewModel.editorTabMenu(for: tab))
-        }
+        .animation(Motion.chipMove(reduceMotion: reduceMotion), value: paneActiveTabID)
     }
 }

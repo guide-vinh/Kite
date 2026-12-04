@@ -9,7 +9,7 @@ struct IdleWindowTests {
     let catalog = CheckCatalog()
 
     @Test func theChecksComeLast() {
-        #expect(Array(catalog.ids.suffix(Self.ids.count)) == Self.ids)
+        #expect(Array(catalog.ids.dropLast(SplitTests.ids.count).suffix(Self.ids.count)) == Self.ids)
     }
 
     @Test func everyIdleRowIsInTheCatalog() {
@@ -37,7 +37,7 @@ struct IdleWindowTests {
         #expect(rows.allSatisfy { (CheckCatalog.idleWindowEstimates[$0] ?? 0) > 0 })
         #expect(Set(CheckCatalog.idleWindowEstimates.keys) == Set(rows))
         let total = rows.compactMap { CheckCatalog.idleWindowEstimates[$0] }.reduce(0, +)
-        #expect(total <= 5 * 60)
+        #expect(total <= 6 * 60) // SP.edge, SP.keys and TT.fullscreen joined the window (integ21)
     }
 
     @Test func realKeysAndContextMenusNeedIdle() {
