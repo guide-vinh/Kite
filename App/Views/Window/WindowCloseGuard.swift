@@ -18,6 +18,8 @@ final class WindowCloseGuard: NSObject, NSWindowDelegate {
     private nonisolated(unsafe) weak var original: (any NSWindowDelegate)?
     /// The next close was already confirmed: do not ask again.
     private var isClosingConfirmed = false
+    /// Receives the notification messages the window still sends after `original` is gone (see the sink's comment).
+    private nonisolated let notificationSink = WindowDelegateNotificationSink()
 
     /// Whether the proxy is currently the window's delegate.
     var isInstalled: Bool {
@@ -77,6 +79,9 @@ final class WindowCloseGuard: NSObject, NSWindowDelegate {
     override nonisolated func forwardingTarget(for selector: Selector?) -> Any? {
         if let original, original.responds(to: selector) {
             return original
+        }
+        if notificationSink.responds(to: selector) {
+            return notificationSink
         }
         return super.forwardingTarget(for: selector)
     }

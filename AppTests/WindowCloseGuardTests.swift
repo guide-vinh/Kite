@@ -80,6 +80,27 @@ struct WindowCloseGuardTests {
         #expect(original.keyCalls == 1)
     }
 
+    /// AUDITBASIC crash: the window registered the guard for `windowDidResize:` while SwiftUI's delegate was alive;
+    /// after that delegate is released, a resize must not send an unrecognized selector (SIGABRT before the fix).
+    @Test func resizeAfterTheOriginalDelegateIsGoneDoesNotCrash() throws {
+        let window = makeWindow()
+        let closeGuard = WindowCloseGuard()
+        weak var released: RecordingDelegate?
+        autoreleasepool {
+            let original = RecordingDelegate()
+            released = original
+            window.delegate = original
+            closeGuard.install(on: window)
+            window.setContentSize(NSSize(width: 320, height: 220))
+            #expect(original.resizeCalls == 1)
+        }
+        try #require(released == nil, "SwiftUI's delegate is gone, as when the project closes")
+        #expect(window.delegate === closeGuard)
+        window.setContentSize(NSSize(width: 340, height: 240)) // Posts windowDidResize: to the guard.
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+        #expect(window.frame.width >= 340)
+    }
+
     @Test func uninstallRestoresTheOriginalDelegate() {
         let window = makeWindow()
         let original = RecordingDelegate()
