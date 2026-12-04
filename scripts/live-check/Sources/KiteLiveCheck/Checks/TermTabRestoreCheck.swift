@@ -1,9 +1,9 @@
 import Foundation
 import LiveCheckCore
 
-/// TT.restore (TERMTAB): in-sync, two tabs, the first moved to the editor area with ⌃⌘T. Quit and relaunch: one
-/// terminal tab in the editor area's strip and one pill in the panel again, and the editor area shows that terminal
-/// (its empty state "No file open" is gone, LIVE018).
+/// TT.restore (TERMTAB, terminal layout mode): in-sync, two tabs, the panel header's "Show Terminals as Tabs" button
+/// moves both to the editor strip (the panel hidden). Quit and relaunch: both terminal tabs in the editor strip again,
+/// no panel pill, and the editor area shows a terminal (its empty state "No file open" is gone, LIVE018).
 struct TermTabRestoreCheck: Check {
     let id = "TT.restore"
 
@@ -17,24 +17,34 @@ struct TermTabRestoreCheck: Check {
                 try await driver.terminal.newTab()
             }
             try await driver.l2.t43.select(0)
-            try await driver.pressMove()
-            let moved = try await driver.waitForPlacement(top: 1, panel: Limits.termTabRestoreTabs - 1)
-            verdict.require(moved, "⌃⌘T moves the first tab to the editor area", seen: driver.placement())
+            let pressed = try driver.pressButton(TermTabLabels.showAsTabsButton)
+            verdict.require(pressed, "the panel header shows \"\(TermTabLabels.showAsTabsButton)\"", seen: "\(pressed)")
+            let moved = try await driver.waitForPlacement(top: Limits.termTabRestoreTabs, panel: 0)
+            verdict.require(moved, "the button moves every tab to the editor strip", seen: driver.placement())
+            _ = await driver.context.screenshot()
             guard moved else { return }
             try await driver.workspace.quitCleanly()
             try await context.relaunch()
             try await driver.terminal.waitUntilShown(FixtureContents.inSyncRepo, what: "after the relaunch")
             let restored = try await driver.waitForPlacement(
-                top: 1, panel: Limits.termTabRestoreTabs - 1, timeout: Timing.termTabRestoreWait
+                top: Limits.termTabRestoreTabs, panel: 0, timeout: Timing.termTabRestoreWait
             )
             verdict.require(
-                restored, "after the relaunch: one terminal in the editor area, one in the panel",
+                restored, "after the relaunch: both terminals in the editor strip, none in the panel",
                 seen: driver.placement()
             )
             let shown = try await driver.waitForEditorAreaContent()
             verdict.require(
                 shown, "the editor area shows the restored terminal (not \"\(TermTabLabels.editorEmptyTitle)\")",
                 seen: shown ? "the terminal" : "\"\(TermTabLabels.editorEmptyTitle)\""
+            )
+            // live0110: the saved output, the "Restored" line, then the new shell's prompt (read from the AX text, which
+            // is current while the covered window's grid may not be drawn).
+            _ = try await driver.workspace.waitForText { TermTabReading.promptAfterRestoreMarker(in: $0) == .below }
+            let prompt = TermTabReading.promptAfterRestoreMarker(in: driver.workspace.terminalText)
+            verdict.require(
+                prompt == .below, "the new prompt comes under the \"Restored\" line",
+                seen: prompt.map { "\($0)" } ?? "no Restored line"
             )
             await driver.terminal.captureProjectWindow()
         })

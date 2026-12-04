@@ -3,7 +3,7 @@ import Foundation
 import LiveCheckCore
 
 /// Driving the copy for the TERMTAB checks (`TT.*`), built on `L2TermDriver` → `T43Driver` → `TerminalDriver` →
-/// `V1Workspace`: where the terminals are (editor tabs with the "Move to Terminal Panel" action in the editor strip,
+/// `V1Workspace`: where the terminals are (editor tabs with the "Show Terminals in Panel" action in the editor strip,
 /// pills in the panel), ⌃⌘T (posted to the copy's PID through `InputGate`, the keyboard in the acting terminal), the
 /// shell's PID from its printed line, and whether that PID still descends from the copy.
 @MainActor
@@ -36,6 +36,20 @@ struct TermTabDriver {
         }
     }
 
+    /// The button labelled `label` in the editor strip (`inEditorStrip`) or anywhere in the window; `nil` when none.
+    func button(_ label: String, inEditorStrip: Bool = false) -> AXElement? {
+        guard let window = workspace.frontWindow else { return nil }
+        let scope = inEditorStrip ? AXSearch.first(AXQuery(label: V1Labels.editorTabs), under: window) : window
+        return scope.flatMap { AXSearch.first(AXQuery(role: kAXButtonRole, label: label), under: $0) }
+    }
+
+    /// Presses the button labelled `label` (AXPress, no pointer); `false` when it is not there.
+    func pressButton(_ label: String, inEditorStrip: Bool = false) throws -> Bool {
+        guard let element = button(label, inEditorStrip: inEditorStrip) else { return false }
+        try context.gate.press(element)
+        return true
+    }
+
     /// The panel's pills (`TerminalDriver.pills`: "Close Tab" buttons outside the editor strip).
     func panelPills() -> [AXElement] {
         workspace.frontWindow.map { terminal.pills(in: $0) } ?? []
@@ -53,6 +67,14 @@ struct TermTabDriver {
         }
     }
 
+    /// Whether the Files sidebar shows (its fixture file row is in the window): hidden while a pane is maximized.
+    func showsSidebar() -> Bool {
+        guard let window = workspace.frontWindow else { return false }
+        let name = TermTabLabels.sidebarFileName
+        return [AXQuery(title: name), AXQuery(label: name), AXQuery(value: name)]
+            .contains { AXSearch.first($0, under: window) != nil }
+    }
+
     /// Waits until the editor area shows no empty state ("No file open"): with only terminal tabs in its strip, it
     /// then shows the active terminal. Called once the strip holds its tabs; a draw settle first, so an empty state
     /// that is about to be drawn is not missed.
@@ -66,7 +88,7 @@ struct TermTabDriver {
         }
     }
 
-    /// ⌃⌘T with the keyboard in the shown terminal (the acting one): Move Terminal Tab to Editor Area / to Panel.
+    /// ⌃⌘T with the keyboard in the shown terminal: Show Terminals as Tabs / in Panel (every terminal moves).
     func pressMove() async throws {
         try await workspace.focusTerminal()
         try await context.gate.send(KeyStroke(.t, [.control, .command]))

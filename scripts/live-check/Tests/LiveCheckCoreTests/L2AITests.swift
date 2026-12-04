@@ -115,7 +115,7 @@ struct L2AITests {
         stride(from: 0, to: line.count, by: width).map { offset in
             let start = line.index(line.startIndex, offsetBy: offset)
             let end = line.index(start, offsetBy: min(width, line.count - offset))
-            return String(line[start..<end])
+            return String(line[start ..< end])
         }.joined(separator: "\n")
     }
 

@@ -1,8 +1,10 @@
 import Foundation
 import LiveCheckCore
 
-/// TT.move (TERMTAB): in-sync on the Kite engine, one tab. The shell prints its PID, then a loop prints numbered
-/// lines; while it prints, ⌃⌘T moves the tab to the editor area (output keeps arriving there) and ⌃⌘T moves it back.
+/// TT.move (TERMTAB, terminal layout mode): in-sync on the Kite engine, one tab. The shell prints its PID, then a loop
+/// prints numbered lines; while it prints, ⌃⌘T shows the terminals as tabs (output keeps arriving in the editor area,
+/// the panel hidden), the editor strip's Maximize button fills the window with the editor area and restores it, and
+/// the strip's "Show Terminals in Panel" button moves it back.
 /// The loop ends, the shell prints the same PID (still a descendant of the copy), and ⌘Home shows the loop's line 1
 /// with the prompt above it (scrollback intact).
 struct TermTabMoveCheck: Check {
@@ -31,7 +33,7 @@ struct TermTabMoveCheck: Check {
         })
     }
 
-    /// ⌃⌘T up (output keeps arriving in the editor area), then ⌃⌘T back to the panel.
+    /// ⌃⌘T up (output keeps arriving in the editor area), Maximize and back, then the strip's button to the panel.
     @MainActor
     private func moveUpAndBack(
         _ driver: TermTabDriver, from started: L2ScrollView, _ verdict: inout TerminalVerdict
@@ -49,9 +51,27 @@ struct TermTabMoveCheck: Check {
             seen: flowing.summary
         )
         _ = await driver.context.screenshot()
-        try await driver.pressMove()
+        try await maximizeAndRestore(driver, &verdict)
+        let pressed = try driver.pressButton(TermTabLabels.moveToPanelAction, inEditorStrip: true)
+        verdict.require(pressed, "the editor strip shows \"\(TermTabLabels.moveToPanelAction)\"", seen: "\(pressed)")
         let back = try await driver.waitForPlacement(top: 0, panel: 1)
-        verdict.require(back, "⌃⌘T moves it back to the panel", seen: driver.placement())
+        verdict.require(back, "the strip's button moves it back to the panel", seen: driver.placement())
+        _ = await driver.context.screenshot()
+    }
+
+    /// The editor strip's Maximize button: the editor area alone (the sidebar's Files segment gone), then the same
+    /// button restores the layout (Files back).
+    @MainActor
+    private func maximizeAndRestore(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
+        let pressed = try driver.pressButton(TermTabLabels.maximizeButton, inEditorStrip: true)
+        verdict.require(pressed, "the editor strip shows Maximize for its terminal", seen: "\(pressed)")
+        guard pressed else { return }
+        let alone = try await Waiter.until(timeout: Timing.termTabMoveWait) { !driver.showsSidebar() }
+        verdict.require(alone, "Maximize hides the sidebar (the editor area alone)", seen: alone ? "hidden" : "shown")
+        _ = await driver.context.screenshot()
+        _ = try driver.pressButton(TermTabLabels.maximizeButton, inEditorStrip: true)
+        let restored = try await Waiter.until(timeout: Timing.termTabMoveWait) { driver.showsSidebar() }
+        verdict.require(restored, "the same button restores the layout", seen: restored ? "sidebar back" : "hidden")
     }
 
     /// The loop ended, the PID is the same and descends from the copy, and the scrollback still has line 1.
