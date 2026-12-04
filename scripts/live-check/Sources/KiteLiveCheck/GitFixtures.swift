@@ -47,7 +47,7 @@ struct GitFixtures: Sendable {
     }
 
     /// An empty repository at `folder` (no commit): makes the folder a working tree's root, so a file in it opened from
-    /// the system opens this folder as its project, not the main checkout around the fixtures (ADR
+    /// the system opens this folder as its project, never a repository around the agent folder (ADR
     /// 2026-12-04-document-types).
     func initRepository(at folder: URL) async throws {
         try await git(["init", "-q", "-b", FixtureContents.branch, folder.path])
