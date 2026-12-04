@@ -26,19 +26,27 @@ all you want to see.
 
 **Read a session as a chat.** **Toggle Chat** (⌃⌘C) shows a Claude Code tab's conversation beside its terminal:
 your prompts, the agent's answers with code blocks, each tool call, and the images in the conversation, inline.
-Chat follows the session as it works; you keep typing in the terminal.
+Chat follows the session as it works.
+
+**Send from the Chat view.** Type in the message box under the conversation: ↩ sends it to the tab's Claude Code
+session as one prompt, ⇧↩ adds a line, and **Stop** (⌘.) interrupts Claude. When Claude waits for a choice, a notice
+offers **Show Terminal**.
+
+<img alt="The Chat view of a Claude Code session with a three-line message in the box below the conversation" src="docs/images/chat-send-light.png" width="560">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
   <img alt="A Claude Code session with its Chat beside the terminal: the tool calls, the image the agent read and a code block" src="docs/images/chat-light.png">
 </picture>
 
-**Terminals in the editor area.** **Move Terminal Tab to Editor Area** (⌃⌘T) puts a terminal tab in the editor's
-tab strip, next to the diff you are reviewing; ⌃⌘T again moves it back to the panel.
+**Terminals as tabs or in a panel.** Each project shows its terminals either as tabs in the top strip, next to
+your files and diffs, or split into the bottom panel. **Show Terminals as Tabs or in Panel** (⌃⌘T), the panel's
+header button or the strip's **Show Terminals in Panel** button switch between the two. Kite remembers the choice
+per project, and new terminals and AI sessions open in the current layout.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-terminal-dark.png">
-  <img alt="An agent's terminal as a tab in the editor area beside a diff tab, showing its test run, with two more agent tabs in the panel below" src="docs/images/editor-terminal-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/terminal-tabs-dark.png">
+  <img alt="Tabs layout: a diff and three agent terminals side by side in the top strip, the bottom panel hidden" src="docs/images/terminal-tabs-light.png">
 </picture>
 
 **Every session on one board.** **AI Sessions** (⌃⌥⌘S) lists the agent tabs of all open projects: working, needs
@@ -72,18 +80,27 @@ ones that need you first. Click one to go to its tab.
 
 **More for agent work:**
 
-- **Resume after quit.** A restored tab that ran an agent offers to resume that session.
+- **Resume after quit and after an update.** A restored tab that ran an agent offers to resume that session. After
+  Kite updates itself, Claude Code and Codex sessions come back by themselves (**Settings → General → Resume agent
+  sessions after an update**); **File → Resume All AI Sessions** (⌃⌥⇧⌘T) resumes them by hand.
 - **One worktree per session.** **New AI Session in New Worktree** (⌃⇧⌘T) gives an agent its own git worktree, so
   parallel agents on one repository don't step on each other.
 - **One Coordinator for every project.** The Coordinator (⌃⌥⌘A) is one Claude Code session, an orchestrator for
   your multi-agent work: you tell it the job, it hands tasks to each project's session, follows them and gathers the
   results. **Send to Coordinator** (⌃⌥⌘H) hands a finished task back to it.
+- **Coordinator dashboard.** **Window → Coordinator Dashboard** (⌃⌥⌘D) shows, beside the Coordinator, which
+  project Supervisors need you; start one, or draft an answer in the Coordinator.
 - **Shift-Return makes a new line** in both Claude Code and Codex.
 - **Jump between turns.** ⌥⌘↑ and ⌥⌘↓ move through a long transcript one agent turn at a time.
 - **Many projects, one app.** The project rail keeps your open projects at hand, each with its own app icon or
-  its initials; ⌃⌘P switches between them.
+  its initials. ⌘` and ⇧⌘` step through them in rail order from anywhere, the terminal included, with any
+  keyboard layout; ⌃⌘P opens **Switch Project…**.
+- **Open With Kite.** Kite is listed in Finder's **Open With** menu for code and text files. It never makes itself
+  the default app. The file opens in its project or git repository and is revealed in the file tree.
 
 ![The Coordinator hands tasks to each project's Supervisor; Supervisors report back](docs/images/coordinator-flow.png)
+
+<img alt="The Coordinator dashboard: five projects, one that needs you and one blocked on top, the other Supervisors below" src="docs/images/coordinator-dashboard-light.png" width="400">
 
 Kite also has a file tree and a light editor, kept for reading and quick fixes. Kite speaks English and
 Vietnamese.
