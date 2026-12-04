@@ -108,9 +108,8 @@ jobs:
 
       - name: Bootstrap
         # Installs only what is missing on the image (xcodegen is not on it; swiftformat is); never sudo, never
-        # upgrades an installed tool. Homebrew installs from the image's own tap snapshot (no auto-update). The Metal
-        # Toolchain is only for SwiftTerm's Shaders.metal (Kite has no .metal sources), so it is fetched only while
-        # TerminalKit still depends on SwiftTerm; after TE-MIG-05 (ADR 2026-12-04-remove-swiftterm) it is skipped.
+        # upgrades an installed tool. Homebrew installs from the image's own tap snapshot (no auto-update). No Metal
+        # Toolchain: Kite has no .metal sources and no SwiftTerm since TE-MIG-05 (ADR 2026-12-04-remove-swiftterm).
         shell: bash
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -119,18 +118,6 @@ jobs:
         run: |
           set -uo pipefail
           installed=()
-          if ! grep -qF SwiftTerm Packages/TerminalKit/Package.swift; then
-            echo "Metal Toolchain: not needed (TerminalKit has no SwiftTerm dependency)"
-          elif xcrun metal --version > /dev/null 2>&1; then
-            echo "Metal Toolchain: present"
-          else
-            echo "Metal Toolchain: missing, downloading (SwiftTerm's shaders)"
-            xcodebuild -downloadComponent MetalToolchain \
-              || { echo "::error::gate: xcodebuild -downloadComponent MetalToolchain failed"; exit 1; }
-            xcrun metal --version > /dev/null 2>&1 \
-              || { echo "::error::gate: the Metal Toolchain still does not run after the download"; exit 1; }
-            installed+=(MetalToolchain)
-          fi
           for tool in swiftformat xcodegen; do
             if command -v "$tool" > /dev/null 2>&1; then
               echo "$tool: present"

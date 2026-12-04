@@ -3,9 +3,9 @@
 # Static self-test of .github/workflows/gate.yml (`make test-ci-scripts`, part of `make test`); no network, no run.
 # The optional hosted gate pins one Xcode (XCODE_VERSION) and makes every process see it: sudo xcode-select -s, only
 # on a GitHub-hosted runner, plus DEVELOPER_DIR and TEST_RUNNER_DEVELOPER_DIR, plus a clean-environment git check
-# (the exit-72 failure of run 47027645177). The Metal Toolchain is fetched only while TerminalKit depends on
-# SwiftTerm. The trigger stays workflow_dispatch only. Runs actionlint (with shellcheck on the run blocks) when it is
-# installed; its runner-label list predates the xcode-27 image, so that one finding is ignored.
+# (the exit-72 failure of run 47027645177). No Metal Toolchain step (no SwiftTerm since TE-MIG-05). The trigger
+# stays workflow_dispatch only. Runs actionlint (with shellcheck on the run blocks) when it is installed; its
+# runner-label list predates the xcode-27 image, so that one finding is ignored.
 # Exit status: 0 if every case passes, 1 otherwise.
 set -u
 
@@ -29,7 +29,8 @@ check "xcode-select -s the pinned Xcode" has 'sudo -n xcode-select -s "$develope
 check "DEVELOPER_DIR for later steps" has 'echo "DEVELOPER_DIR=$developer_dir"'
 check "TEST_RUNNER_DEVELOPER_DIR for later steps" has 'echo "TEST_RUNNER_DEVELOPER_DIR=$developer_dir"'
 check "a clean-environment git must resolve into the pinned Xcode" has '"$developer_dir"/*) ;;'
-check "the Metal Toolchain only while SwiftTerm is a dependency" has "grep -qF SwiftTerm Packages/TerminalKit/Package.swift"
+no_metal() { ! grep -qiF "MetalToolchain" "$workflow"; }
+check "no Metal Toolchain step (no SwiftTerm since TE-MIG-05)" no_metal
 check "the gate step runs scripts/gate.sh" has "scripts/gate.sh < /dev/null"
 check "the workflow calls scripts that exist" test -x "$script_dir/gate.sh" -a -x "$script_dir/derived-data-path.sh"
 
