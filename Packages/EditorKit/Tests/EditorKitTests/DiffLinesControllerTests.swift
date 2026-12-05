@@ -213,7 +213,7 @@ struct DiffLinesControllerTests {
         defer { window.close() }
         var flashed: [NSScrollView] = []
         controller.flashScrollers = { flashed.append($0) }
-        window.orderFront(nil) // An off-screen window has nothing to show the scroller in.
+        TestWindowScreen.orderFront(window) // An off-screen window has nothing to show the scroller in.
         handle.document = longLineDocument()
         await runQueuedWork()
         #expect(flashed == [controller.columns[1].scrollView])
@@ -277,7 +277,7 @@ struct DiffLinesControllerTests {
         defer { window.close() }
         var flashed: [NSScrollView] = []
         controller.flashScrollers = { flashed.append($0) }
-        window.orderFront(nil)
+        TestWindowScreen.orderFront(window)
         handle.document = document(hunks: 1, linesPerHunk: 3)
         await runQueuedWork()
         #expect(flashed.isEmpty)

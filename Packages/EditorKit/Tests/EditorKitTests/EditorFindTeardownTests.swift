@@ -24,7 +24,7 @@ struct EditorFindTeardownTests {
         pasteboard.clearContents()
         pasteboard.setString("let", forType: .string)
         let harness = EditorHarness(text: String(repeating: "let a = 1\n", count: 100))
-        harness.window.orderFront(nil)
+        TestWindowScreen.orderFront(harness.window)
         harness.window.makeFirstResponder(harness.textView)
         let jam = WorkerPoolJam(timeout: Self.jamTimeout)
         defer { jam.release() }

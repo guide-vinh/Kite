@@ -44,7 +44,7 @@ final class WheelKiteDriver: WheelEngineDriver {
             height: CGFloat(WheelHarness.rows) * metrics.cellHeight
         ))
         if WheelHarness.isOnScreen {
-            window.orderFrontRegardless() // shown, never made key or activated
+            TestWindowScreen.orderFront(window, regardless: true) // shown, never made key or activated
         }
         window.makeFirstResponder(view)
         view.onInput = { [weak self] bytes in

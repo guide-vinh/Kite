@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 
 /// The app delegate SwiftUI creates (`NSApplicationDelegateAdaptor`): asks before quitting with unsaved changes,
 /// keeps the hidden alias items (the second keys of View > Bigger and of the Changes tool window, `HiddenMenuAlias`)
@@ -64,6 +65,22 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     /// The `userInfo` key of `NSMenu.didAddItemNotification` holding the new item's index (documented by AppKit).
     private static let menuItemIndexKey = "NSMenuItemIndex"
     private var isReinstallScheduled = false
+    #if DEBUG
+    /// TESTHOSTSCREEN: keeps the test host's windows off the main display (`LiveCheckWindowPlacer+TestHost`); `nil`
+    /// outside the test host.
+    private var testHostWindowPlacer: LiveCheckWindowPlacer?
+    #endif
+
+    /// Before any scene's window exists: in the Debug test host only, starts the window placer (once per process).
+    func applicationWillFinishLaunching(_: Notification) {
+        #if DEBUG
+        let subsystem = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
+        testHostWindowPlacer = LiveCheckWindowPlacer.installForTestHost(
+            environment: ProcessInfo.processInfo.environment,
+            logger: LoggerFactory(subsystem: subsystem).logger(for: .app)
+        )
+        #endif
+    }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let terminationGuard else {

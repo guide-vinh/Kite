@@ -66,7 +66,7 @@ struct FoldingRevealTests {
             pasteboard.clearContents()
             pasteboard.setString(saved ?? "", forType: .string)
         }
-        harness.window.orderFront(nil)
+        TestWindowScreen.orderFront(harness.window)
         harness.window.makeFirstResponder(harness.textView)
         perform(.showFindInterface, in: harness)
         try await Task.sleep(for: barOpening)
