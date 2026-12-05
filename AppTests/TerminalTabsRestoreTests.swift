@@ -130,7 +130,7 @@ struct TerminalTabsRestoreTests {
 
     @Test func aiSessionTabComesBackAsAPlainShellWithItsName() async throws {
         let first = await openPanel()
-        #expect(first.openTab(workingDirectory: nil, startupCommand: "claude"))
+        #expect(first.openTab(workingDirectory: nil, startupCommand: "claude") != nil)
         let aiTab = try #require(first.tabs.last)
         first.beginRename(id: aiTab.id)
         first.commitRename(id: aiTab.id, name: "claude")

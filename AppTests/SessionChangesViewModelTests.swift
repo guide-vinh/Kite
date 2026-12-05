@@ -133,7 +133,7 @@ struct SessionChangesViewModelTests {
             current: GitSnapshot(tree: Self.nowTree, excluded: Self.nowExcluded),
             changes: Self.sessionChanges
         )))
-        #expect(workspace.terminal.openTab(workingDirectory: nil))
+        #expect(workspace.terminal.openTab(workingDirectory: nil) != nil)
         let other = try #require(workspace.terminal.selectedTab)
         other.sessionBaseline = Self.baseline(takenAfter: -1)
         let first = try #require(workspace.terminal.tabs.first)

@@ -183,14 +183,16 @@ final class TerminalTabsViewModel {
         await openFirstTabs()
     }
 
-    /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
+    /// Opens a tab and returns it; `nil` while the environment is loading or the workspace is closed. A panel tab is
+    /// selected; an editor-area tab is not (the strip shows it), so callers act on the returned tab, never on
+    /// `selectedTab` (crossmode F1/F2: in Tabs layout `selectedTab` is another tab or none).
     /// - Parameter startupCommand: the line typed at the new shell's first prompt, New AI Session's only.
     /// - Parameter inEditorArea: the tab opens in the editor area's strip (`+Placement`), not in the panel; always
     ///   while the terminals are shown as tabs (`+LayoutMode`).
     @discardableResult
-    func openTab(workingDirectory: URL?, startupCommand: String? = nil, inEditorArea: Bool = false) -> Bool {
+    func openTab(workingDirectory: URL?, startupCommand: String? = nil, inEditorArea: Bool = false) -> TerminalTab? {
         guard let environment, !isClosed else {
-            return false
+            return nil
         }
         let inEditorArea = inEditorArea || showsTerminalsAsTabs
         let tab = makeTab(workingDirectory: workingDirectory)
@@ -205,7 +207,7 @@ final class TerminalTabsViewModel {
         if inEditorArea {
             onEditorAreaTabsAdded?([tab], .opened)
         }
-        return true
+        return tab
     }
 
     /// Sets the panel's selection (`+Placement`, `+Restore`): `nil` or one of `panelTabs`.

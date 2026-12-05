@@ -36,7 +36,7 @@ extension WorkspaceViewModel {
     /// takes the keyboard.
     func insertFromHistory(_ text: String) {
         if terminal.tabs.isEmpty {
-            guard terminal.openTab(workingDirectory: nil) else { return } // The environment is still loading.
+            guard terminal.openTab(workingDirectory: nil) != nil else { return } // The environment is still loading.
         }
         terminal.actingTab?.session?.insert(text: text)
         focusActingTerminal()
