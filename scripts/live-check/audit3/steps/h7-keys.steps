@@ -1,0 +1,36 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+# --- WL5 / KB3: Welcome by keyboard (keyboard navigation on) ---
+windows
+focus
+shotwin KiteAgentCheck
+tabwalk 6
+project a3
+wait 2500
+# --- ST12: search shortcuts by typing (real-pointer click into the field) ---
+key cmd+,
+wait 1500
+press Keymap
+wait 800
+clickat AXTextField:Search shortcuts = 30,10
+wait 400
+focus
+type zzqqxx
+wait 800
+expect-text No matching shortcuts
+texts keymap no match
+shotwin Settings
+key cmd+w
+wait 800
+# --- KB1: Tab walk from the sidebar through a diff and out of it ---
+key cmd+0
+wait 800
+selectrow AppDelegate.swift
+wait 1500
+key cmd+1
+wait 600
+focus
+keys tab 3
+wait 300
+focus
+shot focus on the fourth sidebar stop
+tabwalk 14
