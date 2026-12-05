@@ -8,7 +8,7 @@ import Testing
 struct DiffLinesControllerTests {
     private static let color = TerminalColor(rgb: 0x808080)
 
-    private static var configuration: DiffViewConfiguration {
+    static var configuration: DiffViewConfiguration {
         DiffViewConfiguration(
             fontName: nil, fontSize: 12.5, tabWidth: 4,
             metrics: DiffMetrics(

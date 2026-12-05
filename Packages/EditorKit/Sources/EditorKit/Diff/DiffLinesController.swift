@@ -54,6 +54,7 @@ public final class DiffLinesController: NSObject {
             detach()
             handle = newHandle
             newHandle.observer = self
+            columns.last?.view.accessoryFactory = newHandle.hunkAccessories
             pendingOrigin = newHandle.scrollOrigin
             didFlashScrollers = false
             showDocument()
@@ -122,6 +123,7 @@ public final class DiffLinesController: NSObject {
             )
         }
         container.columns = columns.map(\.scrollView)
+        columns.last?.view.accessoryFactory = handle.hunkAccessories
         showDocument()
     }
 
@@ -169,6 +171,7 @@ public final class DiffLinesController: NSObject {
         for column in columns {
             column.view.updateSize()
             column.view.trailingEdgeMayHaveMoved()
+            column.view.layoutAccessories()
         }
         flashScrollersForCutLines()
         guard let first = columns.first, first.scrollView.contentView.bounds.height > 0 else {
@@ -187,7 +190,9 @@ public final class DiffLinesController: NSObject {
             return
         }
         columns.forEach { $0.gutter.needsDisplay = true }
-        columns.first { $0.scrollView.contentView === clip }?.view.trailingEdgeMayHaveMoved()
+        let scrolled = columns.first { $0.scrollView.contentView === clip }?.view
+        scrolled?.trailingEdgeMayHaveMoved()
+        scrolled?.layoutAccessories()
         guard !isSyncing else {
             return
         }
@@ -258,14 +263,30 @@ extension DiffLinesController: DiffViewHandleObserver {
         applyRequests()
     }
 
+    func handleDidChangeAccessories() {
+        columns.last?.view.accessoryFactory = handle.hunkAccessories
+    }
+
+    func handleCurrentHunk() -> Int? {
+        guard let first = columns.first else {
+            return nil
+        }
+        return DiffHunkNavigator.hunk(containing: currentRow(in: first), hunkRows: first.view.column.hunkRows)
+    }
+
+    /// The row the keyboard acts from: the hunk row ⌥↓ / ⌥↑ went to last while it is on screen, else the top row.
+    private func currentRow(in first: DiffColumnController) -> Int {
+        let visible = first.view.geometry.rows(
+            from: first.scrollOrigin.y, to: first.scrollOrigin.y + first.scrollView.contentView.bounds.height
+        )
+        return lastHunkRow.flatMap { visible.contains($0) ? $0 : nil } ?? first.topRow
+    }
+
     func handle(goToHunk direction: DiffHunkNavigator.Direction) {
         guard let first = columns.first else {
             return
         }
-        let visible = first.view.geometry.rows(
-            from: first.scrollOrigin.y, to: first.scrollOrigin.y + first.scrollView.contentView.bounds.height
-        )
-        let current = lastHunkRow.flatMap { visible.contains($0) ? $0 : nil } ?? first.topRow
+        let current = currentRow(in: first)
         guard let row = DiffHunkNavigator.target(
             hunkRows: first.view.column.hunkRows, from: current, direction: direction
         ) else { return }

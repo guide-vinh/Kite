@@ -36,6 +36,16 @@ final class DiffColumnView: NSView {
         }
     }
 
+    /// Makes the hunk headers' accessories (`+Accessories`); set on the last column only.
+    var accessoryFactory: DiffHunkAccessoryFactory? {
+        didSet {
+            removeAccessories()
+            layoutAccessories()
+        }
+    }
+
+    /// The accessories on screen, by hunk index.
+    var accessories: [Int: any DiffHunkAccessory] = [:]
     /// The trailing edge the fades were last drawn at (`+Fade`).
     var fadeEdge: CGFloat = 0
     private var signFont: NSFont
@@ -95,6 +105,8 @@ final class DiffColumnView: NSView {
         renderer.invalidate()
         drawnRowCount = 0
         updateSize()
+        removeAccessories() // Hunk indexes belong to the old document.
+        layoutAccessories()
         needsDisplay = true
     }
 
@@ -104,6 +116,8 @@ final class DiffColumnView: NSView {
         signFont = Self.signFont(for: configuration)
         geometry = Self.geometry(for: column, configuration: configuration)
         updateSize()
+        removeAccessories() // Their sizes follow the configuration's text size.
+        layoutAccessories()
         needsDisplay = true
     }
 
@@ -141,7 +155,10 @@ final class DiffColumnView: NSView {
         guard row.kind != .filler else {
             return
         }
-        let line = renderer.line(for: row, at: index)
+        var line = renderer.line(for: row, at: index)
+        if row.kind == .hunk {
+            line = headerLine(line, fitting: headerLayout(ofRow: index))
+        }
         let x = row.kind == .hunk ? 0 : codeX
         drawEmphasis(of: row, line: line, x: x, rect: rect)
         drawSign(of: row, rect: rect)
