@@ -59,6 +59,8 @@ struct DiffTabView: View {
             locale: locale
         ) { [weak model] action, index in
             model?.performHunk(action, at: index)
+            // A chip is part of the diff: after its click the keyboard is in the lines, so ⌥S / ⌥↓ act next.
+            model?.handle.requestFocus()
         }.make()
     }
 

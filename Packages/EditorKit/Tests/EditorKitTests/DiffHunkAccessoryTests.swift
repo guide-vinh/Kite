@@ -7,8 +7,15 @@ import Testing
 /// visible trailing edge, glyphs only when the titles would cover the `@@` text.
 @MainActor
 struct DiffHunkAccessoryTests {
+    /// Takes the keyboard, as a chip's button can.
+    final class FocusableView: NSView {
+        override var acceptsFirstResponder: Bool {
+            true
+        }
+    }
+
     final class FakeAccessory: DiffHunkAccessory {
-        let view = NSView()
+        let view: NSView = FocusableView()
         let fullWidth: CGFloat
         let compactWidth: CGFloat = 40
         var isCompact = false
@@ -115,6 +122,34 @@ struct DiffHunkAccessoryTests {
         handle.hunkAccessories = nil
         #expect(view.accessories.isEmpty)
         #expect(view.subviews.isEmpty)
+    }
+
+    /// A chip that had the keyboard goes with its document (the diff reloads after Stage Hunk): the keyboard stays in
+    /// the diff, not on the window.
+    @Test func keyboardInARemovedAccessoryReturnsToTheColumn() throws {
+        let handle = DiffViewHandle()
+        handle.document = document(hunks: 2, linesPerHunk: 3)
+        _ = install(handle, fullWidth: 120)
+        let (controller, window) = hosted(handle, style: .unified)
+        defer { window.close() }
+        let view = try #require(controller.columns.last?.view)
+        let chip = try #require(view.accessories[1]?.view)
+        #expect(window.makeFirstResponder(chip))
+        handle.document = document(hunks: 1, linesPerHunk: 3)
+        #expect(window.firstResponder === view)
+    }
+
+    @Test func keyboardElsewhereIsLeftAlone() {
+        let handle = DiffViewHandle()
+        handle.document = document(hunks: 2, linesPerHunk: 3)
+        _ = install(handle, fullWidth: 120)
+        let (_, window) = hosted(handle, style: .unified)
+        defer { window.close() }
+        let other = FocusableView()
+        window.contentView?.addSubview(other)
+        #expect(window.makeFirstResponder(other))
+        handle.document = document(hunks: 1, linesPerHunk: 3)
+        #expect(window.firstResponder === other)
     }
 
     @Test func currentHunkFollowsNavigation() {

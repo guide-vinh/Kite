@@ -23,14 +23,23 @@ extension DiffColumnView {
             shown.insert(index)
         }
         for index in accessories.keys where !shown.contains(index) {
-            accessories.removeValue(forKey: index)?.view.removeFromSuperview()
+            accessories.removeValue(forKey: index).map { drop($0.view) }
         }
         needsDisplay = true
     }
 
     func removeAccessories() {
-        accessories.values.forEach { $0.view.removeFromSuperview() }
+        accessories.values.forEach { drop($0.view) }
         accessories.removeAll()
+    }
+
+    /// Removes an accessory's view. When the keyboard was inside it (a chip that took focus, then went with the
+    /// document it belonged to), the column takes the keyboard, so the diff keys (⌥S, ⌥↓) keep working.
+    private func drop(_ view: NSView) {
+        if let window, let responder = window.firstResponder as? NSView, responder.isDescendant(of: view) {
+            window.makeFirstResponder(self)
+        }
+        view.removeFromSuperview()
     }
 
     /// The header layout of hunk row `row`; `nil` when no accessory sits on it.
