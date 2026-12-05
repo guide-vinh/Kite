@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The Run segment's Problems of the latest run (step 47, FR-RUN-06…08): the header (its problem count and Run Again),
+/// The Run segment's Problems of the latest run (step 47, FR-RUN-06…08): the header (its problem count and Run Again,
+/// or Stop while the run runs),
 /// a summary row (the task's name, the run's state, error and warning counts, "N more not shown"), then the notice
 /// without shell integration with Read Output, the reading state, "no problems", or the problem rows. Before the first
 /// run it says what will show here.
@@ -23,7 +24,7 @@ struct RunProblemsSection<Row: View>: View {
             RunSectionHeaderView(
                 title: Text("run.problems.title", tableName: "Run"),
                 count: viewModel.latestRun?.problems?.rows.count,
-                button: runAgain
+                button: viewModel.canStop ? stop : runAgain
             )
         }
     }
@@ -46,6 +47,13 @@ struct RunProblemsSection<Row: View>: View {
             ForEach(problems.rows) { problem in
                 row(problem)
             }
+        }
+    }
+
+    /// While the latest run runs (AUDIT3 RN6): Control-C in its tab.
+    private var stop: RunHeaderButton {
+        RunHeaderButton(title: Text("run.problems.stop", tableName: "Run"), systemImage: SymbolName.runStop) {
+            viewModel.stop()
         }
     }
 

@@ -30,6 +30,22 @@ struct RunPanelRunTests {
         #expect(fixture.run.latestRun?.task == Fixture.build)
     }
 
+    /// AUDIT3 RN6: while the run runs, Stop presses Control-C in its tab; once it ended there is nothing to stop.
+    @Test func stopInterruptsTheRunningTaskInItsTab() async {
+        let fixture = await Fixture()
+        let session = fixture.nextSession()
+        #expect(!fixture.run.canStop, "no run yet")
+        fixture.run.run(Fixture.build)
+        #expect(fixture.run.canStop)
+        fixture.run.stop()
+        #expect(session.pressedKeys == [.interrupt])
+        session.simulateShellCommand(Fixture.command("make build", exitStatus: 130))
+        #expect(fixture.run.latestRun?.state == .failed(exitStatus: 130))
+        #expect(!fixture.run.canStop, "an ended run offers Run Again")
+        fixture.run.stop()
+        #expect(session.pressedKeys == [.interrupt], "Stop does nothing after the end")
+    }
+
     @Test func aNestedPackagesTaskRunsInItsFolder() async {
         let nested = ProjectTask(
             kind: .swiftPackage, name: "build (Packages/Core)", commandLine: "swift build", folder: "Packages/Core"

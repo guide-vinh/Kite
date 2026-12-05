@@ -28,8 +28,11 @@ final class TerminalGridView: NSView {
     /// The only way input bytes leave the view (keys, IME text, paste, focus reports); T10 connects it to the
     /// PTY writer. Typed text and bytes are never logged.
     var onInput: ((_ bytes: [UInt8]) -> Void)?
-    /// Which Option key acts as Meta (DECISIONS 2026-11-04 Q3: left by default; T10/Settings set it).
+    /// Which Option key acts as Meta (DECISIONS 2026-11-04 Q3: left by default; T10/Settings set it). `keyOptions`,
+    /// when set, wins.
     var optionAsMeta: OptionAsMeta = .left
+    /// The Settings choices shared by every open tab (AUDIT3 ST11), read at each key; the session provider sets it.
+    var keyOptions: TerminalKeyOptions?
     /// Shift-Return as a new line and copy on select (`+KeyInput`, `+Mouse`), read when they apply so Settings changes
     /// reach open tabs; the session provider sets it.
     var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }

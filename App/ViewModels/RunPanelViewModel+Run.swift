@@ -47,6 +47,19 @@ extension RunPanelViewModel {
         session.typeLine(task.commandLine)
     }
 
+    /// Whether the latest run is still running in an open tab: the Problems header offers Stop instead of Run Again.
+    var canStop: Bool {
+        guard let run = latestRun, run.state.isRunning else { return false }
+        return liveTab(id: run.tabID)?.session != nil
+    }
+
+    /// The Problems header's Stop (AUDIT3 RN6): Control-C in the run's tab, as typed there, so the task's program gets
+    /// SIGINT and the run ends with its exit status. The tab stays open.
+    func stop() {
+        guard canStop, let run = latestRun, let session = liveTab(id: run.tabID)?.session else { return }
+        session.press(.interrupt)
+    }
+
     /// A new latest run of `task` in `tab`: the Problems list is cleared and follows this run from now on.
     func begin(_ task: ProjectTask, in tab: TerminalTab, folder: URL) {
         var record = RunRecord(task: task, tabID: tab.id, folder: folder)

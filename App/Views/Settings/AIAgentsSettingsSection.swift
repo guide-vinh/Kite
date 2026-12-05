@@ -32,13 +32,15 @@ struct AIAgentsSettingsSection: View {
             SettingsSwitchRow(
                 isOn: $viewModel.namesClaudeSessions,
                 title: Text("settings.general.aiAgents.namesSessions", tableName: "Settings"),
-                hint: Text("settings.general.aiAgents.namesSessions.note", tableName: "Settings")
+                hint: Text("settings.general.aiAgents.namesSessions.note", tableName: "Settings"),
+                control: .namesClaudeSessions
             )
             SettingsRowDivider()
             SettingsSwitchRow(
                 isOn: $viewModel.resumesAgentsAfterUpdate,
                 title: Text("settings.general.aiAgents.resumesAfterUpdate", tableName: "Settings"),
-                hint: Text("settings.general.aiAgents.resumesAfterUpdate.note", tableName: "Settings")
+                hint: Text("settings.general.aiAgents.resumesAfterUpdate.note", tableName: "Settings"),
+                control: .resumesAgentsAfterUpdate
             )
             if let behavior {
                 SettingsRowDivider()
@@ -67,6 +69,7 @@ struct AIAgentsSettingsSection: View {
                 title: { Text(verbatim: $0.title(bundle: bundle, locale: locale)) },
                 label: title
             )
+            .settingsControl(.defaultAgent)
         }
     }
 }

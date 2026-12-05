@@ -15,7 +15,8 @@ struct UpdatesSettingsSection: View {
                     title: Text("settings.general.checksForUpdates", tableName: "Settings"),
                     hint: viewModel.isAvailable
                         ? Text("settings.general.checksForUpdates.note", tableName: "Settings")
-                        : Text("settings.general.checksForUpdates.unavailable", tableName: "Settings")
+                        : Text("settings.general.checksForUpdates.unavailable", tableName: "Settings"),
+                    control: .checksForUpdates
                 )
                 .disabled(!viewModel.isSwitchEnabled)
             }

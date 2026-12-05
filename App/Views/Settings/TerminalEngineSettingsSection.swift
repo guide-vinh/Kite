@@ -18,7 +18,8 @@ struct TerminalEngineSettingsSection: View {
                 SettingsSwitchRow(
                     isOn: Bindable(viewModel).scrollsToBottomOnInput,
                     title: Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings"),
-                    hint: kiteOnly
+                    hint: kiteOnly,
+                    control: .scrollsToBottomOnInput
                 )
             }
         }
@@ -33,6 +34,7 @@ struct TerminalEngineSettingsSection: View {
                 title: { Text(Self.title(of: $0), tableName: "Settings") },
                 label: title
             )
+            .settingsControl(.optionAsMeta)
         }
     }
 
@@ -47,7 +49,8 @@ struct TerminalEngineSettingsSection: View {
                 title: title,
                 number: Bindable(viewModel).scrollbackLines,
                 range: viewModel.scrollbackRange,
-                step: Limits.scrollbackStepperStep
+                step: Limits.scrollbackStepperStep,
+                control: .scrollbackLines
             )
         }
     }

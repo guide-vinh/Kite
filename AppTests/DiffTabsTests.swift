@@ -173,6 +173,18 @@ struct DiffTabsTests {
         #expect(EditorTabsFixture(store: store).tabs.diffViewStyle == .split)
     }
 
+    /// AUDIT3 DF4: two windows share the settings model; Split in one is the style of the other's diff tabs at once.
+    @Test func diffStyleChangeReachesTheOtherWindow() {
+        let store = FakeSettingsStore()
+        let appearance = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let first = EditorTabsFixture(store: store, appearance: appearance)
+        let second = EditorTabsFixture(store: store, appearance: appearance)
+        #expect(second.tabs.diffViewStyle == .unified)
+        first.tabs.diffViewStyle = .split
+        #expect(second.tabs.diffViewStyle == .split)
+        #expect(store.value(for: AppSettings.diffViewStyle) == .split)
+    }
+
     @Test func withoutGitNoDiffOpens() async {
         let fixture = EditorTabsFixture()
         await open(fixture, "a.swift")

@@ -39,7 +39,7 @@ struct DiffTabView: View {
             style: tabs.diffViewStyle,
             configuration: DiffConfigurationMapping.configuration(
                 theme: palette.theme, colorScheme: colorScheme, scale: scale, appearance: tabs.appearance,
-                tabWidth: tabs.settings.value(for: AppSettings.editorTabWidth)
+                tabWidth: tabs.appearance.editor.tabWidth
             ),
             keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
                 + DiffKeyCommands.commands(for: diff.handle, keymap: keymap, onHunkKey: hunkKey)

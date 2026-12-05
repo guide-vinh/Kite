@@ -991,6 +991,78 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.chatLayout" : {
+      "comment" : "Search Everywhere: words that also find the chatLayout Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chat view beside in place layout claude"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chế độ chat bên cạnh thay thế bố cục claude"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.checksForUpdates" : {
+      "comment" : "Search Everywhere: words that also find the checksForUpdates Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "updates check automatically sparkle new version"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cập nhật kiểm tra tự động sparkle phiên bản mới"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.commandHistory" : {
+      "comment" : "Search Everywhere: words that also find the commandHistory Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "remember commands history recent commands terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nhớ lệnh lịch sử lệnh gần đây terminal"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.defaultAgent" : {
+      "comment" : "Search Everywhere: words that also find the defaultAgent Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "default agent ai session claude code codex custom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tác tử mặc định phiên ai claude code codex tùy chỉnh"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.editorFontSize" : {
       "comment" : "Search Everywhere: words that also find the editorFontSize Settings control (space-separated).",
       "extractionState" : "manual",
@@ -1005,6 +1077,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cỡ chữ phông trình soạn thảo phóng to"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.editorTabWidth" : {
+      "comment" : "Search Everywhere: words that also find the editorTabWidth Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tab width indent spaces columns editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "độ rộng tab thụt lề khoảng trắng cột trình soạn thảo"
           }
         }
       }
@@ -1045,6 +1135,96 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.longCommandNotification" : {
+      "comment" : "Search Everywhere: words that also find the longCommandNotification Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "long command seconds notify done threshold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lệnh dài giây thông báo xong ngưỡng"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.menuBarSessions" : {
+      "comment" : "Search Everywhere: words that also find the menuBarSessions Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menu bar status item ai sessions icon"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thanh menu biểu tượng trạng thái phiên ai"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.namesClaudeSessions" : {
+      "comment" : "Search Everywhere: words that also find the namesClaudeSessions Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "name sessions claude code session name project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đặt tên phiên claude code tên phiên dự án"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.notifiesInBackground" : {
+      "comment" : "Search Everywhere: words that also find the notifiesInBackground Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notifications notify background tab attention alert"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thông báo tab nền cần chú ý cảnh báo"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.optionAsMeta" : {
+      "comment" : "Search Everywhere: words that also find the optionAsMeta Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "option meta alt key esc terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "option meta alt phím esc terminal"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.respectGitignore" : {
       "comment" : "Search Everywhere: words that also find the respectGitignore Settings control (space-separated).",
       "extractionState" : "manual",
@@ -1059,6 +1239,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gitignore tệp bị bỏ qua cây thư mục"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.restoresTerminalOutput" : {
+      "comment" : "Search Everywhere: words that also find the restoresTerminalOutput Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restore output scrollback history reopen terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "khôi phục đầu ra lịch sử cuộn mở lại terminal"
           }
         }
       }
@@ -1081,6 +1279,78 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.resumesAgentsAfterUpdate" : {
+      "comment" : "Search Everywhere: words that also find the resumesAgentsAfterUpdate Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resume agents after update relaunch restart"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiếp tục tác tử sau cập nhật khởi động lại"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.scrollbackLines" : {
+      "comment" : "Search Everywhere: words that also find the scrollbackLines Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scrollback lines history buffer terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuộn ngược số dòng lịch sử bộ đệm terminal"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.scrollsToBottomOnInput" : {
+      "comment" : "Search Everywhere: words that also find the scrollsToBottomOnInput Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scroll bottom typing input terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuộn xuống cuối khi gõ nhập terminal"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.shellIntegration" : {
+      "comment" : "Search Everywhere: words that also find the shellIntegration Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shell integration zsh bash prompt marks command end"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tích hợp shell zsh bash dấu lời nhắc kết thúc lệnh"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.showHiddenFiles" : {
       "comment" : "Search Everywhere: words that also find the showHiddenFiles Settings control (space-separated).",
       "extractionState" : "manual",
@@ -1095,6 +1365,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tệp ẩn dotfiles cây thư mục"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.showsPathBar" : {
+      "comment" : "Search Everywhere: words that also find the showsPathBar Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "path bar breadcrumb editor file path"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thanh đường dẫn breadcrumb trình soạn thảo đường dẫn tệp"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.showsProjectIcons" : {
+      "comment" : "Search Everywhere: words that also find the showsProjectIcons Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "project icons rail website icon xcode logo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "biểu tượng dự án thanh dự án favicon xcode logo"
           }
         }
       }
@@ -1455,6 +1761,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dòng mới cuối tệp xuống dòng lưu"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.usesTransparency" : {
+      "comment" : "Search Everywhere: words that also find the usesTransparency Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transparency glass translucent window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trong suốt kính mờ phẳng cửa sổ"
           }
         }
       }

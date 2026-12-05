@@ -23,13 +23,15 @@ struct AppearanceSettingsView: View {
                 SettingsSwitchRow(
                     isOn: $appearance.usesTransparency,
                     title: Text("settings.appearance.transparency", tableName: "Settings"),
-                    hint: Text("settings.appearance.transparency.hint", tableName: "Settings")
+                    hint: Text("settings.appearance.transparency.hint", tableName: "Settings"),
+                    control: .usesTransparency
                 )
                 SettingsRowDivider()
                 SettingsSwitchRow(
                     isOn: $appearance.showsPathBar,
                     title: Text("settings.appearance.pathBar", tableName: "Settings"),
-                    hint: Text("settings.appearance.pathBar.hint", tableName: "Settings")
+                    hint: Text("settings.appearance.pathBar.hint", tableName: "Settings"),
+                    control: .showsPathBar
                 )
             }
             SettingsGroup(title: Text("settings.appearance.group.text", tableName: "Settings")) {

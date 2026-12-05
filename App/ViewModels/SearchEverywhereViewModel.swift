@@ -12,7 +12,9 @@ import Observation
 /// - Settings are the settings catalog (`SettingsControl`); choosing one opens Settings on that control.
 /// - `>` as the first character switches to Actions; `name:N` (`name:N:C`) goes to that line of the chosen file.
 /// - All ends with a "Find in Files: <query>" row for a non-blank query (`textSearchItem`); running it opens the Find
-///   in Files popup searching the field's text (`onFindInFiles`).
+///   in Files popup searching the field's text, without a `:N` suffix (`onFindInFiles`).
+/// - Return while the files search of the typed text still runs waits for it, so it never runs a row of an older text
+///   (`confirm()`).
 /// - Ranking is fuzzy (`SearchEverywhereRanking`). An empty query lists recent items first: recent files and, in All,
 ///   only the actions run this app session.
 /// - Keys (`QuickOpenField`): ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs [design choice: IntelliJ's keys], Esc
@@ -41,6 +43,9 @@ final class SearchEverywhereViewModel: QuickOpenFieldModel {
     @ObservationIgnored private let locale: Locale
     /// The latest action run (awaited by tests).
     @ObservationIgnored var runTask: Task<Void, Never>?
+    /// A Return that waits for the files search of the typed text before it runs the top row (AUDIT3 SE12; awaited by
+    /// tests).
+    @ObservationIgnored var confirmTask: Task<Void, Never>?
     /// Opens a file and moves its caret to a line (set by the workspace).
     @ObservationIgnored var onOpenFileAtLine: (@MainActor (URL, LineColumnQuery) -> Void)?
     /// Opens the Find in Files popup searching a text (set by the workspace).
@@ -90,12 +95,15 @@ final class SearchEverywhereViewModel: QuickOpenFieldModel {
         sections.flatMap(\.items)
     }
 
-    /// The All tab's "Find in Files: <query>" row, after the sections: for a query that is not blank.
+    /// The All tab's "Find in Files: <query>" row, after the sections: for a query that is not blank. A `name:N`
+    /// query searches for `name`, as the files above it do (AUDIT3 SE11).
     var textSearchItem: SearchEverywhereItem? {
-        guard tab == .all, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        let parsed = parsedQuery
+        let text = parsed.line == nil ? query : parsed.text
+        guard tab == .all, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
-        return .findInFiles(query: query)
+        return .findInFiles(query: text)
     }
 
     /// Every row in list order (the selection moves over these): the sections' rows, then the Find in Files row.
