@@ -38,18 +38,24 @@ struct ProjectWindowSwitcherTests {
         #expect(await Poll.until { target.isKeyWindow || !NSApp.isActive })
     }
 
-    @Test func bringForwardDeminiaturizesTheTarget() async {
-        let (switcher, source, target) = makeWindows()
+    /// A miniaturized target is deminiaturized, then matched and brought forward. The target only reports itself
+    /// miniaturized (`MiniaturizedStateWindow`): a real miniaturize animates through the Dock on the main screen.
+    @Test func bringForwardDeminiaturizesTheTarget() {
+        let switcher = AppKitProjectWindowSwitcher()
+        let source = HostingWindowFactory.makeWindow(with: Color.clear, size: Self.size)
+        let target = MiniaturizedStateWindow(frame: NSRect(x: 40, y: 60, width: 500, height: 360))
         defer {
             source.close()
             target.close()
         }
+        source.setFrame(NSRect(x: 120, y: 140, width: 640, height: 480), display: false)
+        switcher.register(source, for: Self.source)
+        switcher.register(target, for: Self.target)
         source.orderFront(nil)
-        target.orderFront(nil)
-        target.miniaturize(nil)
-        #expect(await Poll.until(timeout: .seconds(10)) { target.isMiniaturized })
+        target.reportsMiniaturized = true
         switcher.bringForward(Self.target, matchingFrameOf: Self.source)
-        #expect(await Poll.until(timeout: .seconds(10)) { !target.isMiniaturized })
+        #expect(target.deminiaturizeCalls == 1)
+        #expect(!target.isMiniaturized)
         #expect(target.isVisible)
         #expect(target.frame == source.frame)
     }

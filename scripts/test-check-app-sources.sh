@@ -17,11 +17,15 @@ fail() { echo "FAIL $1"; failures=$((failures + 1)); }
 
 chat_package=Packages/ProcessKit/Sources/ProcessKit/ChatTranscript
 
-# A fresh copy of App/, of the chat transcript reader and of every catalog under Packages/ (outside .build/) at <dir>.
+# A fresh copy of App/, of the app tests' Swift sources, of the chat transcript reader and of every catalog and
+# package test source under Packages/ (outside .build/) at <dir>.
 copy_tree() { # <dir>
     mkdir -p "$1/Packages" "$1/$(dirname "$chat_package")"
     cp -Rc "$root/App" "$1/App" 2> /dev/null || cp -R "$root/App" "$1/App"
     cp -R "$root/$chat_package" "$1/$chat_package"
+    (cd "$root" && find AppTests Packages \( -path 'AppTests/*.swift' -o -path 'Packages/*/Tests/*.swift' \) \
+        -not -path '*/.build/*' -print0 \
+        | tar -cf - --null -T -) | tar -xf - -C "$1"
     (cd "$root" && find Packages -name '*.xcstrings' -not -path '*/.build/*' -print0) \
         | while IFS= read -r -d '' catalog; do
             mkdir -p "$1/$(dirname "$catalog")"
@@ -132,6 +136,35 @@ copy_tree "$dir"
 printf '%s\n' '// Never NSApp.activate() here.' > "$dir/App/Views/ZZComment.swift"
 expect "activation in a comment" "$dir" 0 "check-app-sources: ok"
 
+# A package test showing a window itself (TESTHOSTSCREEN: it would open on the main screen) fails; through the kit's
+# TestWindowScreen, or in a comment, it passes; App tests rely on the test host's placer, which must be started.
+kit_tests=Packages/EditorKit/Tests/EditorKitTests
+for call in 'window.orderFront(nil)' 'window.makeKeyAndOrderFront(nil)' 'window.orderFrontRegardless()'; do
+    name=${call#window.}
+    name=${name%%(*}
+    dir="$work/test-window-$name"
+    copy_tree "$dir"
+    printf '%s\n' 'import AppKit' "func f(window: NSWindow) { $call }" > "$dir/$kit_tests/ZZShow.swift"
+    expect "package test $name" "$dir" 1 \
+        "TestWindowScreen: $kit_tests/ZZShow.swift:2 calls $name( (use TestWindowScreen.orderFront)"
+done
+dir="$work/test-window-helper"
+copy_tree "$dir"
+printf '%s\n' 'func f(window: NSWindow) { TestWindowScreen.orderFront(window) } // not window.orderFront(nil)' \
+    > "$dir/$kit_tests/ZZShow.swift"
+expect "package test through the helper" "$dir" 0 "check-app-sources: ok"
+for tests in AppTests "$kit_tests"; do
+    dir="$work/test-window-miniaturize-${tests%%/*}"
+    copy_tree "$dir"
+    printf '%s\n' 'import AppKit' 'func f(window: NSWindow) { window.miniaturize(nil) }' > "$dir/$tests/ZZMini.swift"
+    expect "miniaturize in $tests" "$dir" 1 "TestWindowScreen: $tests/ZZMini.swift:2 calls miniaturize("
+done
+dir="$work/test-window-no-placer"
+copy_tree "$dir"
+sed -i '' 's/LiveCheckWindowPlacer.installForTestHost(/nothing(/' "$dir/App/KiteAppDelegate.swift"
+expect "test host placer not started" "$dir" 1 \
+    "TestWindowScreen: App/KiteAppDelegate.swift does not start the test host's window placer"
+
 # A Vietnamese value that says "Folder" in an App catalog.
 dir="$work/wording"
 copy_tree "$dir"
@@ -199,6 +232,11 @@ expect "no chat log calls" "$work/small" 1 "ChatContentLog: the guard must reall
 expect "no activator" "$work/small" 1 "AppActivation: the guard must really read App/Services/AppActivator.swift"
 expect "no settings views" "$work/small" 1 "SettingsFocusStop: the guard must really read the Settings views"
 expect "no focus stops" "$work/small" 1 "SettingsFocusStop: the guard must really read the focus stops"
+expect "no app tests" "$work/small" 1 "TestWindowScreen: the guard must really read the app tests"
+expect "no package tests" "$work/small" 1 "TestWindowScreen: the guard must really read the package tests"
+expect "no test window helpers" "$work/small" 1 \
+    "TestWindowScreen: the guard must really read the kits' TestWindowScreen.swift"
+expect "no test host placer" "$work/small" 1 "TestWindowScreen: the guard must really read App/Services/LiveCheck/"
 
 # Catalogs under .build/ are not read.
 dir="$work/build-catalog"

@@ -32,6 +32,16 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
   AppActivation        AUDIT3 item 8: only App/Services/AppActivator.swift activates Kite (it does nothing in the test
                        host, whose bundle id is Kite's). No other App/ Swift source calls `NSApp.activate(`,
                        `.activate(ignoringOtherApps`, `orderFrontRegardless` or `NSRunningApplication.current.activate`.
+  TestWindowScreen     TESTHOSTSCREEN (ADR 2026-12-05 test-host-windows-off-the-main-screen): no test window shows on
+                       the person's main screen. A Swift file under Packages/<kit>/Tests/ (outside .build/) calls
+                       `orderFront(`, `makeKeyAndOrderFront(` or `orderFrontRegardless(` only as
+                       `TestWindowScreen.orderFront(` (the kit's TestWindowScreen.swift itself excepted). App tests
+                       run in the test host, whose window placer moves every window it shows: the guard checks that
+                       App/Services/LiveCheck/LiveCheckWindowPlacer+TestHost.swift exists and that
+                       KiteAppDelegate.swift starts it. No Swift file under AppTests/ or Packages/<kit>/Tests/
+                       calls `.miniaturize(` or `.performMiniaturize(`: the Dock's animation of a real miniaturize
+                       crosses the main screen whatever screen the window is on (use a window that reports
+                       `isMiniaturized`, AppTests/Fakes/MiniaturizedStateWindow.swift).
 Each guard also fails when it read too little to mean anything (the "must really read" checks).
 
 Usage: python3 -I scripts/check-app-sources.py [<repository root>]   (default: the checkout this script is in)
@@ -70,6 +80,16 @@ APP_ACTIVATOR = os.path.join("App", "Services", "AppActivator.swift")
 ACTIVATION_FORBIDDEN = (
     "NSApp.activate(", ".activate(ignoringOtherApps", "orderFrontRegardless", "NSRunningApplication.current.activate"
 )
+TEST_WINDOW_HELPER = "TestWindowScreen.swift"
+RAW_ORDER_FRONT = re.compile(r"(?<!TestWindowScreen\.)\b(orderFront|makeKeyAndOrderFront|orderFrontRegardless)\s*\(")
+TEST_HOST_PLACER = os.path.join("App", "Services", "LiveCheck", "LiveCheckWindowPlacer+TestHost.swift")
+APP_DELEGATE = os.path.join("App", "KiteAppDelegate.swift")
+TEST_HOST_START = "LiveCheckWindowPlacer.installForTestHost("
+MINIATURIZE = re.compile(r"\.(miniaturize|performMiniaturize)\s*\(")
+APP_TESTS = "AppTests"
+MIN_APP_TEST_SOURCES = 100
+MIN_PACKAGE_TEST_SOURCES = 100
+MIN_TEST_WINDOW_HELPERS = 2
 SETTINGS_VIEWS = os.path.join("App", "Views", "Settings")
 SETTINGS_FOCUS_STOP_FILE = "SettingsFocusStop.swift"
 MIN_SETTINGS_SOURCES = 10
@@ -344,6 +364,62 @@ def activation_guard(root, sources):
     return issues
 
 
+def package_test_sources(root):
+    """Every Swift file under Packages/<kit>/Tests/, outside .build/."""
+    packages = os.path.join(root, "Packages")
+    found = []
+    for kit in sorted(os.listdir(packages)):
+        tests = os.path.join(packages, kit, "Tests")
+        if os.path.isdir(tests):
+            found += [path for path in files_under(tests, ".swift") if f"{os.sep}.build{os.sep}" not in path]
+    return found
+
+
+def test_window_guard(root):
+    name = "TestWindowScreen"
+    issues = []
+    sources = package_test_sources(root)
+    helpers = [path for path in sources if os.path.basename(path) == TEST_WINDOW_HELPER]
+    if len(sources) <= MIN_PACKAGE_TEST_SOURCES:
+        issues.append(f"{name}: the guard must really read the package tests ({len(sources)} files)")
+    if len(helpers) < MIN_TEST_WINDOW_HELPERS:
+        issues.append(f"{name}: the guard must really read the kits' {TEST_WINDOW_HELPER} ({len(helpers)} files)")
+    for path in sources:
+        if os.path.basename(path) == TEST_WINDOW_HELPER:
+            continue
+        relative = os.path.relpath(path, root)
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        for number, line in enumerate(lines, start=1):
+            match = RAW_ORDER_FRONT.search(line.split("//", 1)[0])
+            if match:
+                issues.append(f"{name}: {relative}:{number} calls {match.group(1)}( (use TestWindowScreen.orderFront)")
+    app_tests = files_under(os.path.join(root, APP_TESTS), ".swift")
+    if len(app_tests) <= MIN_APP_TEST_SOURCES:
+        issues.append(f"{name}: the guard must really read the app tests ({len(app_tests)} files)")
+    for path in app_tests + sources:
+        relative = os.path.relpath(path, root)
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        for number, line in enumerate(lines, start=1):
+            match = MINIATURIZE.search(line.split("//", 1)[0])
+            if match:
+                issues.append(
+                    f"{name}: {relative}:{number} calls {match.group(1)}( (the Dock animates it across the main "
+                    "screen; use MiniaturizedStateWindow)"
+                )
+    if not os.path.isfile(os.path.join(root, TEST_HOST_PLACER)):
+        issues.append(f"{name}: the guard must really read {TEST_HOST_PLACER}")
+    delegate = os.path.join(root, APP_DELEGATE)
+    started = False
+    if os.path.isfile(delegate):
+        with open(delegate, encoding="utf-8") as handle:
+            started = TEST_HOST_START in handle.read()
+    if not started:
+        issues.append(f"{name}: {APP_DELEGATE} does not start the test host's window placer ({TEST_HOST_START})")
+    return issues
+
+
 def main(arguments):
     default_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     root = os.path.abspath(arguments[0] if arguments else default_root)
@@ -360,6 +436,7 @@ def main(arguments):
     issues += chat_log_guard(root, sources)
     issues += settings_focus_guard(root)
     issues += activation_guard(root, sources)
+    issues += test_window_guard(root)
     for issue in issues:
         print(issue)
     if issues:
