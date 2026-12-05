@@ -14,6 +14,8 @@ extension GitError {
             String(
                 localized: "git.error.hunkUnsupported.typeChange", table: "GitErrors", bundle: bundle, locale: locale
             )
+        case .hunkUnsupported(.newFile):
+            String(localized: "git.error.hunkUnsupported.newFile", table: "GitErrors", bundle: bundle, locale: locale)
         case .hunkUnsupported(.undecodableText):
             String(
                 localized: "git.error.hunkUnsupported.undecodableText",

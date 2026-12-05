@@ -52,6 +52,13 @@ struct GitErrorHunkCaseTests {
                 + "tác cho cả tệp."
         ),
         Expectation(
+            error: .hunkUnsupported(.newFile),
+            english: "This file is new, so discarding this part would delete it. Use the file’s Discard, which moves "
+                + "it to the Trash.",
+            vietnamese: "Tệp này là tệp mới nên bỏ phần này sẽ xóa tệp. Hãy dùng Bỏ thay đổi của tệp, thao tác này "
+                + "chuyển tệp vào Thùng rác."
+        ),
+        Expectation(
             error: .hunkUnsupported(.wrongSide),
             english: "This action is not available for this part of the diff.",
             vietnamese: "Thao tác này không dùng được cho phần này của diff."
