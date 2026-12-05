@@ -8,7 +8,7 @@ import LiveCheckCore
 ///
 ///     termtext <label> | expect-term <text> | expect-no-term <text>
 ///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
-///     fullscreen on|off | updaterelaunch
+///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -22,6 +22,7 @@ extension Audit3Steps {
         case "termcmdclick": try await terminalClick(rest, flags: .maskCommand)
         case "fullscreen": try await fullScreen(rest != "off")
         case "updaterelaunch": try await updateRelaunch()
+        case "startstub": try await startStub(rest)
         default: return false
         }
         return true
@@ -37,7 +38,7 @@ extension Audit3Steps {
         }
     }
 
-    static let terminalLabels: Set<String> = ["Terminal", "Thiết bị đầu cuối"]
+    static let terminalLabels: Set<String> = ["Terminal", "Cửa sổ dòng lệnh"]
 
     func terminalTexts() -> [String] {
         terminalAreas().compactMap(\.valueText)
@@ -86,6 +87,16 @@ extension Audit3Steps {
         return rect
     }
 
+    /// `startstub <name> <session id>`: the claude stub `name` in the shown tab, with a Claude pid file naming the
+    /// session id (as AR.relaunch does), so an update relaunch resumes it with `claude --resume <id>`.
+    func startStub(_ rest: String) async throws {
+        let parts = rest.split(separator: " ").map(String.init)
+        guard parts.count == 2 else { throw EditorCheckError.notFound("startstub needs `<name> <session id>`") }
+        let driver = UpdateRelaunchDriver(context: context)
+        let folder = context.paths.fixtures.appending(path: "cm")
+        try await driver.startStub(parts[0], sessionID: parts[1], cwd: folder)
+    }
+
     // MARK: Window and relaunch
 
     /// The focused (else first) window in or out of full screen: ⌃⌘F, else `AXFullScreen` (`TerminalDriver`).
@@ -106,7 +117,7 @@ extension Audit3Steps {
         let reply = try await driver.sendUpdateRelaunch()
         context.log("update relaunch: \(reply.detail)")
         _ = try await Waiter.until(timeout: Timing.updateRelaunchMarkerWait) {
-            try await driver.pref(UpdateRelaunchLabels.markerKey) != nil
+            (try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "").contains("tabIndex")
         }
         context.log("relaunch marker: \(try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "none")")
         guard try await driver.waitForQuit(timeout: Timing.updateRelaunchQuitWait) else {
