@@ -31,6 +31,10 @@ final class TerminalChatViewModel {
     /// Opens a linked file in the editor; shows a row's image in the image viewer (set by the workspace).
     @ObservationIgnored var onOpenFile: (@MainActor (ChatFileLink) -> Void)?
     @ObservationIgnored var onOpenImage: (@MainActor (DecodedImage, String) -> Void)?
+    /// Whether the container that hosts a tab (and its Chat) is on screen, and bringing it there (set by the workspace,
+    /// ADR 2026-12-05 reveal-the-host-container); by default every host is shown.
+    @ObservationIgnored var isHostShown: @MainActor (UUID) -> Bool = { _ in true }
+    @ObservationIgnored var revealHost: @MainActor (UUID) -> Void = { _ in }
     /// The tab's agent process and working folder; replaced in tests and renders (default: the tab's session).
     @ObservationIgnored var agentProcess: @MainActor (TerminalTab) async -> AgentProcessIdentity? = { tab in
         await (tab.session as? any AgentProcessReporting)?.agentProcess()
@@ -100,9 +104,17 @@ final class TerminalChatViewModel {
 
     /// ⌃⌘C and the menu item: the acting tab's Chat on or off (`actingAvailability`).
     func toggleActing() {
-        if let id = terminal.actingTabID {
-            toggle(id)
+        guard let id = terminal.actingTabID else {
+            return
         }
+        guard isHostShown(id) else {
+            // CROSSMODE F8: the tab's container is hidden (panel closed, a pane maximized): it comes on screen with
+            // the Chat open, never toggled out of sight.
+            revealHost(id)
+            open(id)
+            return
+        }
+        toggle(id)
     }
 
     /// Opens the tab's Chat, or closes it when open; nothing when the toggle is not available.
