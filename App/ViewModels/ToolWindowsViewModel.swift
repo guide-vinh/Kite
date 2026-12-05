@@ -38,6 +38,9 @@ final class ToolWindowsViewModel {
     private(set) var terminalFocusRequests = 0
     /// The layout Maximize Terminal replaced; `nil` while the terminal is not maximized.
     private(set) var maximizeSnapshot: TerminalMaximizeSnapshot?
+    /// Whether the editor area was maximized when the project closed (`AppSettings.editorMaximizedProjects`), until
+    /// the restored terminals settle (`applyRememberedEditorMaximize(hasTerminalTab:)`).
+    @ObservationIgnored var pendingEditorMaximize = false
 
     /// Whether the terminal panel has keyboard focus (the workspace's terminal tabs).
     @ObservationIgnored var isTerminalFocused: @MainActor () -> Bool = { false }
@@ -46,7 +49,8 @@ final class ToolWindowsViewModel {
 
     @ObservationIgnored private var takenFocusRequests: [ToolWindow: Int] = [:]
     @ObservationIgnored let store: any SettingsStore
-    /// The window's project (canonical, `Project.url`): its entry in `AppSettings.terminalMaximizedProjects`.
+    /// The window's project (canonical, `Project.url`): its entry in `AppSettings.terminalMaximizedProjects` or
+    /// `.editorMaximizedProjects`.
     @ObservationIgnored let projectURL: URL?
 
     init(store: any SettingsStore, projectURL: URL? = nil) {

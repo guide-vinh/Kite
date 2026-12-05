@@ -256,6 +256,9 @@ enum AppSettings {
     /// The projects (canonical folder URLs, as `Project.url`) whose window has the terminal maximized: added on
     /// maximize, removed on restore; a window opening one of them opens maximized (`ToolWindowsViewModel+Maximize`).
     static let terminalMaximizedProjects = SettingsKey<[URL]>(name: "toolWindows.terminalMaximized", defaultValue: [])
+    /// The projects whose window has the editor area maximized (its terminal tab alone, `+EditorMaximize`): a window
+    /// opening one of them maximizes it again once its restored editor-area terminals are in the strip.
+    static let editorMaximizedProjects = SettingsKey<[URL]>(name: "toolWindows.editorMaximized", defaultValue: [])
     /// Where an opened project goes (Settings → General → Open projects in): the current project window (default,
     /// user decision 2026-11-11) or a window of its own.
     static let projectOpenTarget = SettingsKey<ProjectOpenTarget>(

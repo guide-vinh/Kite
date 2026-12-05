@@ -29,7 +29,7 @@ extension ToolWindowsViewModel {
             isTerminalVisible: isTerminalVisible,
             focusOwner: focusedToolWindow
         ))
-        rememberMaximized(true)
+        remember(.terminal)
         requestFocus(.terminal)
     }
 
@@ -39,7 +39,7 @@ extension ToolWindowsViewModel {
         guard let snapshot = leaveMaximized() else {
             return
         }
-        rememberMaximized(false)
+        remember(nil)
         if restoringFocus {
             restoreFocus(to: snapshot.focusOwner)
         }
@@ -53,9 +53,14 @@ extension ToolWindowsViewModel {
     }
 
     /// Called from `init`: a project listed in `AppSettings.terminalMaximizedProjects` opens maximized, its restore
-    /// layout being the stored one, with the terminal as the focus owner.
+    /// layout being the stored one, with the terminal as the focus owner. One listed in `.editorMaximizedProjects`
+    /// waits for its restored terminals (`pendingEditorMaximize`, `+EditorMaximize`).
     func openMaximizedIfRemembered() {
-        guard let projectURL, store.value(for: AppSettings.terminalMaximizedProjects).contains(projectURL) else {
+        guard let projectURL else {
+            return
+        }
+        pendingEditorMaximize = store.value(for: AppSettings.editorMaximizedProjects).contains(projectURL)
+        guard store.value(for: AppSettings.terminalMaximizedProjects).contains(projectURL) else {
             return
         }
         enterMaximized(replacing: TerminalMaximizeSnapshot(
@@ -77,15 +82,19 @@ extension ToolWindowsViewModel {
         focusFallback()
     }
 
-    /// Adds this window's project to, or removes it from, `AppSettings.terminalMaximizedProjects`.
-    private func rememberMaximized(_ maximized: Bool) {
+    /// Remembers `pane` as this window's maximized pane (`nil`: none) in `AppSettings.terminalMaximizedProjects` and
+    /// `.editorMaximizedProjects`; the project is in at most one of them.
+    func remember(_ pane: MaximizedPane?) {
         guard let projectURL else {
             return
         }
-        var projects = store.value(for: AppSettings.terminalMaximizedProjects).filter { $0 != projectURL }
-        if maximized {
-            projects.append(projectURL)
+        for (key, listed) in [(AppSettings.terminalMaximizedProjects, pane == .terminal),
+                              (AppSettings.editorMaximizedProjects, pane == .editor)] {
+            let others = store.value(for: key).filter { $0 != projectURL }
+            let projects = listed ? others + [projectURL] : others
+            if projects != store.value(for: key) {
+                store.set(projects, for: key)
+            }
         }
-        store.set(projects, for: AppSettings.terminalMaximizedProjects)
     }
 }

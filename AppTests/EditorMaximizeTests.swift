@@ -34,7 +34,8 @@ struct EditorMaximizeTests {
         #expect(toolWindows.isSidebarVisible == sidebar && toolWindows.isTerminalVisible == terminal)
         #expect(toolWindows.sidebarTab == .changes)
         #expect(!store.hasValue(for: AppSettings.sidebarVisible) && !store.hasValue(for: AppSettings.terminalVisible))
-        #expect(store.value(for: AppSettings.terminalMaximizedProjects).isEmpty, "not remembered across launches")
+        #expect(store.value(for: AppSettings.terminalMaximizedProjects).isEmpty, "not the panel's maximize")
+        #expect(store.value(for: AppSettings.editorMaximizedProjects).isEmpty, "restored: forgotten (MAXRESTORE)")
     }
 
     @Test func aToolWindowRestoresTheLayoutFirst() {
