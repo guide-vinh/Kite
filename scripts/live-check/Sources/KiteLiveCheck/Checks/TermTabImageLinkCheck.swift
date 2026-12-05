@@ -2,13 +2,14 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// TT.imagelink (IMGLINK, ADR 2026-12-05 terminal-image-links-in-tabs-mode): editor-sample, one terminal. The shell
-/// fills its screen with stripes.png's absolute path; a ⌘-click on it opens the panel's Image Viewer in Split mode and,
-/// after ⌃⌘T, the image preview as the active editor tab in Tabs mode (the terminal tab stays). Then the terminal's
-/// chip is pressed, the screen filled with `Sample.swift:1`, and a ⌘-click opens Sample.swift as the active tab.
-/// Ends in Split mode. The click lands on a path line because every visible line holds one; in background mode it
-/// goes through the copy's hook to the view under the point (`InputGate.clickThroughHook`), otherwise it is posted
-/// to the copy's PID.
+/// TT.imagelink (IMGLINK, ADR 2026-12-05 terminal-image-links-in-tabs-mode): editor-sample, one terminal. Split mode: a
+/// ⌘-click on stripes.png's printed path opens the panel's Image Viewer. Tabs mode (⌃⌘T): the terminal prints a second
+/// image's path, then stripes.png's; a ⌘-click opens the Image Viewer as the active editor tab ("2 of 2", the pixel
+/// bar), Previous Image steps to the other image ("1 of 2"), Close Image Viewer closes the tab. A ⌘-click on
+/// `Sample.swift:1` opens Sample.swift. A new terminal's Open Last Image (⌥⌘I) shows the "no image" message in the
+/// viewer tab. Ends in Split mode. Every visible line holds the link, so the click lands on one. In background mode the
+/// click goes through the copy's hook to the view under the point (`InputGate.clickThroughHook`); otherwise it is a
+/// real ⌘-click with the pointer (`InputGate.pointerClick`, the idle window and the hosted runner).
 struct TermTabImageLinkCheck: Check {
     let id = "TT.imagelink"
 
@@ -20,9 +21,9 @@ struct TermTabImageLinkCheck: Check {
         }, { verdict in
             await driver.l2.t43.deletePref(TermTabLabels.layoutModePref) // Start in Split mode.
             try await driver.terminal.openKite([FixtureContents.editorSample])
-            try await fill(driver, with: "\"$PWD/\(FixtureContents.stripesFile)\"", marker: FixtureContents.stripesFile)
+            try await fill(driver, with: Self.stripesPath, marker: FixtureContents.stripesFile)
             try await clickLink(driver)
-            let viewer = try await Waiter.until(timeout: Timing.termTabMoveWait) { panelViewer(driver) != nil }
+            let viewer = try await Waiter.until(timeout: Timing.termTabMoveWait) { named(driver, Self.viewer) != nil }
             verdict.require(viewer, "Split: the click opens the panel's Image Viewer", seen: viewer ? "shown" : "none")
             _ = await driver.context.screenshot()
             try await driver.pressMove()
@@ -31,23 +32,30 @@ struct TermTabImageLinkCheck: Check {
             guard up else { return }
             try await tabsImage(driver, &verdict)
             try await tabsFile(driver, &verdict)
+            try await tabsNoImage(driver, &verdict)
             _ = try driver.pressButton(TermTabLabels.moveToPanelAction, inEditorStrip: true)
-            let inPanel = try await driver.waitForPlacement(top: 0, panel: 1)
+            let inPanel = try await driver.waitForPlacement(top: 0, panel: 2)
             verdict.require(inPanel, "the strip's button ends in Split mode", seen: driver.placement())
+            try await driver.workspace.run("rm -f \(Self.otherPath)")
         })
     }
 
-    /// Tabs mode: the click opens stripes.png as the active editor tab with its preview; the terminal tab stays.
+    /// Tabs mode: the click opens the viewer tab on stripes.png (2 of 2); Previous steps; Close closes the tab.
     @MainActor
     private func tabsImage(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
         _ = try await driver.workspace.waitForTerminal()
-        // The taller editor-area terminal shows fewer lines than rows after the move: filled again.
-        try await fill(driver, with: "\"$PWD/\(FixtureContents.stripesFile)\"", marker: FixtureContents.stripesFile)
+        // The taller editor-area terminal shows fewer lines than rows after the move: filled again, after the other
+        // image's path, so the viewer has two printed images to step through.
+        let other = "cp \(FixtureContents.stripesFile) \(Self.otherPath); printf '%s\\n' \(Self.otherPath); "
+        try await fill(driver, with: Self.stripesPath, marker: FixtureContents.stripesFile, first: other)
         try await clickLink(driver)
-        let shown = try await Waiter.until(timeout: Timing.termTabMoveWait) { previewInfo(driver) != nil }
+        let shown = try await Waiter.until(timeout: Timing.termTabMoveWait) {
+            text(driver, Self.pixelSize) != nil && text(driver, Self.position(2)) != nil
+        }
         verdict.require(
-            shown, "Tabs: the click shows stripes.png in the image preview (its bar says \(Self.pixelSize))",
-            seen: previewInfo(driver) ?? "no preview bar"
+            shown, "Tabs: the click shows stripes.png in the Image Viewer tab (\(Self.pixelSize), \(Self.position(2)))",
+            seen: [text(driver, Self.pixelSize), text(driver, Self.position(2))].map { $0 ?? "-" }
+                .joined(separator: ", ")
         )
         let active = selectedChip(driver)
         verdict.require(
@@ -58,20 +66,34 @@ struct TermTabImageLinkCheck: Check {
             driver.editorTerminalTabs().count == 1, "the terminal tab stays in the strip", seen: driver.placement()
         )
         _ = await driver.context.screenshot()
+        try await stepAndClose(driver, &verdict)
     }
 
-    /// Tabs mode, a file link: the terminal's chip pressed, then a ⌘-click on `Sample.swift:1` opens Sample.swift.
+    /// Previous Image shows the other printed image (1 of 2, the chip follows); Close Image Viewer closes the tab.
+    @MainActor
+    private func stepAndClose(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
+        _ = try driver.pressButton(Self.previous)
+        let stepped = try await Waiter.until(timeout: Timing.termTabMoveWait) {
+            text(driver, Self.position(1)) != nil && selectedChip(driver)?.contains(Self.otherName) == true
+        }
+        verdict.require(
+            stepped, "Previous Image steps to \(Self.otherName) (\(Self.position(1)))",
+            seen: selectedChip(driver) ?? "no selected chip"
+        )
+        _ = await driver.context.screenshot()
+        _ = try driver.pressButton(Self.close)
+        let closed = try await Waiter.until(timeout: Timing.termTabMoveWait) {
+            named(driver, Self.viewer) == nil
+                && driver.workspace.frontWindow.flatMap { driver.workspace.terminal(in: $0) } != nil
+        }
+        verdict.require(
+            closed, "Close Image Viewer closes its tab; the terminal shows", seen: selectedChip(driver) ?? "-"
+        )
+    }
+
+    /// Tabs mode, a file link: a ⌘-click on `Sample.swift:1` opens Sample.swift as the active tab with its text.
     @MainActor
     private func tabsFile(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
-        guard let chip = driver.editorTerminalTabs().first else {
-            verdict.require(false, "the terminal's chip is in the strip", seen: driver.placement())
-            return
-        }
-        try driver.context.gate.press(chip)
-        guard try await driver.workspace.waitForTerminal() else {
-            verdict.require(false, "pressing its chip shows the terminal", seen: "no terminal text area")
-            return
-        }
         let sample = Self.sampleFile
         try await fill(driver, with: "\(sample):1", marker: "\(sample):1")
         try await clickLink(driver)
@@ -85,11 +107,28 @@ struct TermTabImageLinkCheck: Check {
         _ = await driver.context.screenshot()
     }
 
-    /// Clears the terminal and prints `argument` on more lines than it has rows; waits until they show.
+    /// Tabs mode: a new terminal (⌘T, nothing printed) and Open Last Image (⌥⌘I): the viewer tab says there is none.
     @MainActor
-    private func fill(_ driver: TermTabDriver, with argument: String, marker: String) async throws {
+    private func tabsNoImage(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
+        try await driver.context.gate.send(KeyStroke(.t, [.command]))
+        let two = try await driver.waitForPlacement(top: 2, panel: 0)
+        verdict.require(two, "⌘T opens a second terminal tab in the strip", seen: driver.placement())
+        try await driver.workspace.focusTerminal()
+        try await driver.context.gate.send(KeyStroke(.i, [.option, .command]))
+        let message = try await Waiter.until(timeout: Timing.termTabMoveWait) { text(driver, Self.noImages) != nil }
+        verdict.require(
+            message && selectedChip(driver)?.contains(Self.viewer) == true,
+            "Open Last Image with no image printed shows \"\(Self.noImages)\" in the Image Viewer tab",
+            seen: selectedChip(driver) ?? "no selected chip"
+        )
+        _ = await driver.context.screenshot()
+    }
+
+    /// Clears the terminal, runs `first`, then prints `argument` on more lines than it has rows; waits until they show.
+    @MainActor
+    private func fill(_ driver: TermTabDriver, with argument: String, marker: String, first: String = "") async throws {
         let count = Self.fillLines
-        try await driver.workspace.run("clear; for i in $(seq \(count)); do printf '%s\\n' \(argument); done")
+        try await driver.workspace.run("clear; \(first)for i in $(seq \(count)); do printf '%s\\n' \(argument); done")
         let filled = try await driver.workspace.waitForText {
             $0.components(separatedBy: marker).count > Self.shownLinesNeeded
         }
@@ -106,22 +145,19 @@ struct TermTabImageLinkCheck: Check {
         if driver.context.gate.mode == .background {
             try await driver.context.gate.clickThroughHook(at: point, modifiers: [.command])
         } else {
-            try await driver.context.gate.click(at: point, modifiers: [.command])
+            try await driver.context.gate.pointerClick(at: point, modifiers: [.command])
         }
     }
 
     @MainActor
-    private func panelViewer(_ driver: TermTabDriver) -> AXElement? {
-        driver.workspace.frontWindow.flatMap { EditorAX.named(Self.viewerLabel, under: $0) }
+    private func named(_ driver: TermTabDriver, _ label: String) -> AXElement? {
+        driver.workspace.frontWindow.flatMap { EditorAX.named(label, under: $0) }
     }
 
-    /// The image preview bar's text naming stripes.png's size, or `nil` while no preview shows it.
+    /// The first text in the window that contains `part`, or `nil`.
     @MainActor
-    private func previewInfo(_ driver: TermTabDriver) -> String? {
-        guard let window = driver.workspace.frontWindow else { return nil }
-        return TerminalAX.texts(under: window).first {
-            EditorImageText.showsPixelSize($0, width: Self.stripesSize.width, height: Self.stripesSize.height)
-        }
+    private func text(_ driver: TermTabDriver, _ part: String) -> String? {
+        driver.workspace.frontWindow.flatMap { TerminalAX.texts(under: $0).first { $0.contains(part) } }
     }
 
     @MainActor
@@ -131,7 +167,7 @@ struct TermTabImageLinkCheck: Check {
         } != nil
     }
 
-    /// The label of the editor strip's selected chip (a file or terminal tab), or `nil`.
+    /// The label of the editor strip's selected chip (a file, viewer or terminal tab), or `nil`.
     @MainActor
     private func selectedChip(_ driver: TermTabDriver) -> String? {
         guard let window = driver.workspace.frontWindow,
@@ -141,13 +177,24 @@ struct TermTabImageLinkCheck: Check {
         return selected.map { TerminalAX.ownTexts($0).compactMap(\.self).joined(separator: " ") }
     }
 
-    /// stripes.png's size in pixels (the Z check's), as the preview bar says it.
-    private static let stripesSize = (width: 640, height: 400)
-    private static let pixelSize = "\(stripesSize.width) × \(stripesSize.height) pixels"
+    /// "1 of 2" (`terminal.imageViewer.position`).
+    private static func position(_ number: Int) -> String {
+        "\(number) of 2"
+    }
+
+    private static let stripesPath = "\"$PWD/\(FixtureContents.stripesFile)\""
+    /// The second printed image: a copy of stripes.png in the shell's temp folder, removed at the end.
+    private static let otherName = "kite-imglink-other.png"
+    private static let otherPath = "\"${TMPDIR%/}/\(otherName)\""
+    /// stripes.png's size as the preview bar says it (the Z check's 640 × 400).
+    private static let pixelSize = "640 × 400 pixels"
     /// The editor-sample's Swift file.
     private static let sampleFile = "Sample.swift"
-    /// The terminal image viewer's label (`terminal.imageViewer.label`).
-    private static let viewerLabel = "Image Viewer"
+    /// The terminal image viewer's texts (`terminal.imageViewer.*`).
+    private static let viewer = "Image Viewer"
+    private static let previous = "Previous Image"
+    private static let close = "Close Image Viewer"
+    private static let noImages = "No image path in this tab’s output yet."
     /// More lines than any terminal of the copy has rows, so every visible line holds a link.
     private static let fillLines = 200
     /// Lines that must show before the click (the screen is full of them).

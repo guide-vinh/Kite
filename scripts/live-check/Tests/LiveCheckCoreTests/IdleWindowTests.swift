@@ -37,7 +37,7 @@ struct IdleWindowTests {
         #expect(rows.allSatisfy { (CheckCatalog.idleWindowEstimates[$0] ?? 0) > 0 })
         #expect(Set(CheckCatalog.idleWindowEstimates.keys) == Set(rows))
         let total = rows.compactMap { CheckCatalog.idleWindowEstimates[$0] }.reduce(0, +)
-        #expect(total <= 6 * 60) // SP.edge, SP.keys and TT.fullscreen joined the window (integ21)
+        #expect(total <= 7 * 60) // SP.edge, SP.keys, TT.fullscreen (integ21) and TT.imagelink joined the window
     }
 
     @Test func realKeysAndContextMenusNeedIdle() {
