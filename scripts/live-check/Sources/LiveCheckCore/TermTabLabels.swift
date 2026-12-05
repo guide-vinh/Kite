@@ -20,8 +20,8 @@ public enum TermTabLabels {
     /// The copy's preference listing the projects whose terminals are tabs (`AppSettings.terminalTabsLayoutProjects`):
     /// deleted after a check that leaves a project in Tabs mode, so the next check starts in Split mode.
     public static let layoutModePref = "terminal.tabsLayoutProjects"
-    /// The copy's preference listing the projects whose editor area is maximized (`AppSettings.editorMaximizedProjects`,
-    /// MAXRESTORE): read by TT.maxrestore and deleted after it.
+    /// The copy's preference listing the projects whose editor area is maximized
+    /// (`AppSettings.editorMaximizedProjects`, MAXRESTORE): read by TT.maxrestore and deleted after it.
     public static let editorMaximizedPref = "toolWindows.editorMaximized"
     /// The editor strip's "»" overflow menu (`EditorTabOverflowMenu.accessibilityID`).
     public static let editorOverflowID = "editor.tabs.overflow"

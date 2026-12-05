@@ -110,7 +110,7 @@ final class TerminalTabsViewModel {
     @ObservationIgnored let projectRoot: URL
     /// Set once the first tabs opened (restored, or one fresh tab); only then are the tabs written (`+Restore`).
     @ObservationIgnored var hasSettledFirstTabs = false
-    /// Called once the first tabs settled without restoring any into the editor area (`+Restore`); set by the workspace.
+    /// Called once the first tabs settled with none restored into the editor area (`+Restore`); set by the workspace.
     @ObservationIgnored var onFirstTabsSettledOutsideEditorArea: (@MainActor () -> Void)?
     @ObservationIgnored var folderRefresh: Task<Void, Never>?
     /// Where ⌘T and "+" start their shell (`+NewTabFolder`); `nil` (tests, renders): always the project root.

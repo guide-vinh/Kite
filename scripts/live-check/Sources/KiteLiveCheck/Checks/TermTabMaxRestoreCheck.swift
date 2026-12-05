@@ -27,7 +27,7 @@ struct TermTabMaxRestoreCheck: Check {
         })
     }
 
-    /// ⌃⌘T up, then the editor strip's Maximize; `true` once the sidebar is gone and the maximize is remembered.
+    /// ⌃⌘T up, then the editor strip's Maximize; `true` once the sidebar is gone (the record is required too).
     @MainActor
     private func maximizeAsTab(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws -> Bool {
         try await driver.pressMove()
@@ -45,7 +45,7 @@ struct TermTabMaxRestoreCheck: Check {
         }
         verdict.require(remembered, "the maximize is remembered for the project", seen: stored.isEmpty ? "-" : stored)
         _ = await driver.context.screenshot()
-        return alone && remembered
+        return alone // A missing record still relaunches: the check then shows what a relaunch brings back.
     }
 
     /// The update relaunch through the hook, the quit answered, the build bumped and the copy launched again.
@@ -75,8 +75,10 @@ struct TermTabMaxRestoreCheck: Check {
         verdict.require(shown, "the editor area shows the restored terminal", seen: shown ? "the terminal" : "empty")
         try await Waiter.pause(EditorTiming.drawSettle)
         let alone = try await Waiter.until(timeout: Timing.termTabRestoreWait) { !driver.showsSidebar() }
-        verdict.require(alone, "still maximized after the update relaunch (no sidebar, no click)",
-                        seen: alone ? "maximized" : "sidebar shown")
+        verdict.require(
+            alone, "still maximized after the update relaunch (no sidebar, no click)",
+            seen: alone ? "maximized" : "sidebar shown"
+        )
         await driver.terminal.captureProjectWindow()
         guard alone else { return }
         let pressed = try driver.pressButton(TermTabLabels.maximizeButton, inEditorStrip: true)

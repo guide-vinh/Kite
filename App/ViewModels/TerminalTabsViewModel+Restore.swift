@@ -47,7 +47,9 @@ extension TerminalTabsViewModel {
                 stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records),
                 secondaryPane: Self.secondaryPane(of: remembered.tabs, records: remembered.records)
             )
-            restoredToEditorArea = remembered.tabs.contains { tab in tab.isInEditorArea && tabs.contains { $0 === tab } }
+            restoredToEditorArea = remembered.tabs.contains { restored in
+                restored.isInEditorArea && tabs.contains { $0 === restored }
+            }
             startUpdateResumes(restored: remembered.tabs) // AUTORESUME: after an update relaunch only.
         } else {
             openTab(workingDirectory: nil)

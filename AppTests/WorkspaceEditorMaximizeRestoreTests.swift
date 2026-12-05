@@ -17,7 +17,9 @@ struct WorkspaceEditorMaximizeRestoreTests {
             loader: loader, sessionProvider: fixture.sessionProvider,
             appearance: AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier()),
             projectRoot: Self.project, logger: WorkspaceFixture.logger, aiSession: .inert(settings: fixture.store),
-            memory: TerminalTabsMemory(store: fixture.store, folderExists: { _ in true }, folderReadTimeout: .seconds(1))
+            memory: TerminalTabsMemory(
+                store: fixture.store, folderExists: { _ in true }, folderReadTimeout: .seconds(1)
+            )
         )
         let workspace = fixture.makeWorkspace(project: Self.project, loader: loader, terminal: terminal)
         await workspace.environmentLoader.load()

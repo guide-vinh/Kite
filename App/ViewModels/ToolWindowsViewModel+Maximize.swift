@@ -88,8 +88,11 @@ extension ToolWindowsViewModel {
         guard let projectURL else {
             return
         }
-        for (key, listed) in [(AppSettings.terminalMaximizedProjects, pane == .terminal),
-                              (AppSettings.editorMaximizedProjects, pane == .editor)] {
+        let keys = [
+            (AppSettings.terminalMaximizedProjects, pane == .terminal),
+            (AppSettings.editorMaximizedProjects, pane == .editor),
+        ]
+        for (key, listed) in keys {
             let others = store.value(for: key).filter { $0 != projectURL }
             let projects = listed ? others + [projectURL] : others
             if projects != store.value(for: key) {
