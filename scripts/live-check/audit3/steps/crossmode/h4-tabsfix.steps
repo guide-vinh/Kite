@@ -1,6 +1,7 @@
 # TABSFIX h4 (hosted, classic: real pointer and keys). CROSSMODE F15 (the first key after a click into an
 # editor-area terminal is lost, seen in h1 after an image link click and a ⌘-click file link) in Tabs layout,
-# bisected: C1 after an image link click only, C2 after a ⌘-click file link only. Then F10 with the real ⌘\ and ⌘T:
+# bisected: C1 after an image link click only, C2 after a ⌘-click file link only. Esc goes only to a shown image
+# viewer (`closeviewer`): an Esc that reached zsh ate the next key, which was F15. Then F10 with the real ⌘\ and ⌘T:
 # the moved terminal's old pane shows another terminal (as in b2), and the new tab must open in the right pane.
 sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
 project cm
@@ -20,7 +21,7 @@ termclick pic.png
 wait 2500
 focus
 outline C1 after image click
-key esc
+closeviewer
 wait 800
 press Running, zsh
 wait 800
@@ -74,3 +75,24 @@ key return
 wait 1000
 termtext D
 expect-term % echo TFD-1
+# ===== D2: right pane: an image link click, the viewer closed (Esc only if it shows), click, type =====
+focusterm last
+wait 400
+type clear; printf 'pic.png\n'
+key return
+wait 1200
+termclick pic.png
+wait 2500
+focus
+outline D2 after image click
+shot D2 image viewer
+closeviewer
+wait 800
+focusterm last
+wait 400
+focus
+type echo TFD2-1
+key return
+wait 1000
+termtext D2
+expect-term % echo TFD2-1

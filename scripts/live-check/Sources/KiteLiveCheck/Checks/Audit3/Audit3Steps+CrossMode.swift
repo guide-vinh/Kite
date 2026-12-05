@@ -9,9 +9,11 @@ import LiveCheckCore
 ///     termtext <label> | expect-term <text> | expect-no-term <text>
 ///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
 ///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
-///     focusterm (real click inside the focused window's first terminal) | realkey <key> (a real HID key stroke)
+///     focusterm [last] (real click inside the focused window's first, or last shown, terminal) | realkey <key> (a real HID key stroke)
 ///     expect-strip <pane> <count> (the focused (else first) window's <pane>th editor tab strip, 1 = left, holds <count> tabs)
 ///     expect-tab <text> (a tab of the focused window's editor strips has a label containing <text>)
+///     closeviewer (Esc only while an image viewer shows; with none shown the Esc would reach the shell, whose
+///     line editor then eats the next key: the TABSFIX finding behind CROSSMODE F15)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -26,7 +28,8 @@ extension Audit3Steps {
         case "fullscreen": try await fullScreen(rest != "off")
         case "updaterelaunch": try await updateRelaunch()
         case "startstub": try await startStub(rest)
-        case "focusterm": try await focusTerminal()
+        case "focusterm": try await focusTerminal(last: rest == "last")
+        case "closeviewer": try await closeViewer()
         case "expect-tab":
             let labels = stripTabs().joined().compactMap(\.label)
             verdict.expect(labels.contains { $0.contains(rest) }, "an editor tab \"\(rest)\" (tabs: \(labels))")
@@ -72,6 +75,21 @@ extension Audit3Steps {
         readoutLines(lines)
     }
 
+    /// Esc to the image viewer, sent only while one shows (its Close Image Viewer button is in a window of the copy).
+    func closeViewer() async throws {
+        let shown = orderedWindows.contains { window in
+            EditorAX.first(under: window) { EditorAX.names($0).contains(Self.closeViewerLabel) } != nil
+        }
+        guard shown else {
+            context.log("closeviewer: no image viewer shows; no Esc sent")
+            return
+        }
+        try await key("esc", times: 1)
+        context.log("closeviewer: Esc sent to the image viewer")
+    }
+
+    static let closeViewerLabel = "Close Image Viewer"
+
     /// The tabs of each "Editor tabs" strip of the focused (else first) window, left pane first: the buttons in the strip's
     /// scroll area (the strip's own buttons, New Tab and the like, sit outside it).
     func stripTabs() -> [[AXElement]] {
@@ -111,8 +129,9 @@ extension Audit3Steps {
 
     /// A real-pointer click near the bottom left of the focused window's first terminal (its prompt line area), so
     /// typing goes to that terminal and not to an editor a link click opened.
-    func focusTerminal() async throws {
-        guard let area = terminalAreas().first, let frame = EditorAX.frame(area) else {
+    func focusTerminal(last: Bool = false) async throws {
+        let areas = terminalAreas()
+        guard let area = last ? areas.last : areas.first, let frame = EditorAX.frame(area) else {
             throw EditorCheckError.notFound("a terminal in the copy's windows")
         }
         try await gate.pointerClick(at: CGPoint(x: frame.minX + frame.width * 0.75, y: frame.maxY - 8))
