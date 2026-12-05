@@ -61,6 +61,9 @@ else
         IDLE_A3_STEPS=$(sed -e '/^#/d' -e '/^$/d' -e "s|^|$HERE/audit3/|" "$A3_LIST" | tr '\n' ' ')
         export IDLE_A3_STEPS
         say "A3 step files: $IDLE_A3_STEPS"
+        # Keyboard navigation (System Settings > Keyboard), on in this throwaway VM only: the AUDIT3 Tab-walk rows
+        # judge which controls take the focus, as a keyboard user sees them.
+        defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
     fi
     IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
         IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"

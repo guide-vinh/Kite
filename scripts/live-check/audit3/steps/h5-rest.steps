@@ -1,0 +1,126 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-c" "${PWD:?}/a3-b" && mkdir -p a3-b && echo b > a3-b/b.txt && cp -R a3 a3-c && cd a3 && seq 1 200 > hunks.txt && git add hunks.txt && git commit -qm hunks && seq 1 200 | sed -e 's/^3$/THREE/' -e 's/^180$/ONE-EIGHTY/' > hunks.txt && echo ok
+# --- KB3 / WL5: Welcome by keyboard (keyboard navigation on for the runner) ---
+windows
+focus
+tabwalk 6
+project a3
+wait 2500
+# --- ST12: Keymap preset popup and search ---
+key cmd+,
+wait 1500
+press Keymap
+wait 800
+press AXPopUpButton:Keymap
+wait 600
+pick Kite classic
+wait 800
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("keymap", "diff", "rail", "projectRail", "general") or "olor" in k or "con" in k})'
+menudump File
+press AXPopUpButton:Keymap
+wait 600
+pick JetBrains (macOS)
+wait 800
+click AXTextField:Search shortcuts
+type zzqqxx
+wait 800
+expect-text No matching shortcuts
+texts keymap no match
+# --- PR5: project icons switch ---
+press General
+wait 800
+press Show project icons in the rail
+wait 600
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("keymap", "diff", "rail", "projectRail", "general") or "olor" in k or "con" in k})'
+press Show project icons in the rail
+wait 300
+key cmd+w
+wait 800
+# --- DF3: hunk navigation in a focused diff ---
+key cmd+0
+wait 1000
+selectrow hunks.txt
+wait 1500
+clickat AXRuler:Line numbers = 200,60
+wait 500
+focus
+dump diff before opt+down
+key opt+down
+wait 800
+focus
+dump diff after opt+down
+shot diff after opt+down
+key opt+up
+wait 800
+dump diff after opt+up
+# --- CM1: context menus with a real right click ---
+press Files
+wait 800
+rightclick AXStaticText:lines.txt
+key esc
+wait 300
+rightclick AXStaticText:src
+key esc
+wait 300
+pressprefix Changes
+wait 800
+rightclick AXStaticText:AppDelegate.swift
+key esc
+wait 300
+rightclick AXButton:hunks.txt
+key esc
+wait 300
+rightclick AXButton:Running, zsh
+key esc
+wait 300
+rightclick AXTextArea:Terminal
+key esc
+wait 300
+# --- KB1: Tab walk from the sidebar with keyboard navigation on ---
+press Files
+key cmd+1
+wait 600
+focus
+tabwalk 10
+# --- PR4: Color persists ---
+project a3-b
+wait 2500
+showmenu AXButton:a3
+pick Color > Violet
+wait 600
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("keymap", "diff", "rail", "projectRail", "general") or "olor" in k or "con" in k})'
+# --- DF4: diff style across two windows ---
+key cmd+,
+wait 1500
+press General
+press New window
+wait 300
+key cmd+w
+wait 600
+project a3
+wait 1500
+key cmd+0
+wait 800
+selectrow lines.txt
+wait 1500
+project a3-c
+wait 3000
+key cmd+0
+wait 800
+selectrow AppDelegate.swift
+wait 1500
+press Split
+wait 1000
+windows
+shotwin AppDelegate.swift — a3-c
+shotwin lines.txt — a3
+press Unified
+wait 800
+shotwin lines.txt — a3
+relaunch light
+wait 3000
+showmenu AXButton:a3
+pick Color
+wait 300
+key esc
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("keymap", "diff", "rail", "projectRail", "general") or "olor" in k or "con" in k})'
