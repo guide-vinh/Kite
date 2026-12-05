@@ -11,6 +11,8 @@ struct RunTasksSection: View {
 
     var body: some View {
         Section {
+            header
+                .runHeaderRow()
             if viewModel.isLoading {
                 RunNoteRow(text: Text("run.tasks.loading", tableName: "Run"), showsSpinner: true)
             } else if viewModel.isEmpty {
@@ -23,8 +25,11 @@ struct RunTasksSection: View {
                     tint: palette.systemRed
                 )
             }
-        } header: {
-            RunSectionHeaderView(
+        }
+    }
+
+    private var header: some View {
+        RunSectionHeaderView(
                 title: Text("run.tasks.title", tableName: "Run"),
                 count: viewModel.detection?.tasks.count,
                 button: RunHeaderButton(
@@ -35,6 +40,5 @@ struct RunTasksSection: View {
                     _ = viewModel.refresh()
                 }
             )
-        }
     }
 }

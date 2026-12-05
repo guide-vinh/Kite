@@ -12,6 +12,8 @@ struct RunProblemsSection<Row: View>: View {
 
     var body: some View {
         Section {
+            RunProblemsHeader(viewModel: viewModel)
+                .runHeaderRow()
             if let record = viewModel.latestRun {
                 RunNoteRow(text: Text(verbatim: RunText.summary(
                     of: record, bundle: LocalizedBundle.bundle(for: locale), locale: locale
@@ -20,8 +22,6 @@ struct RunProblemsSection<Row: View>: View {
             } else {
                 RunNoteRow(text: Text("run.problems.noRun", tableName: "Run"))
             }
-        } header: {
-            RunProblemsHeader(viewModel: viewModel)
         }
     }
 
