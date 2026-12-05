@@ -11,7 +11,7 @@ struct RunLocalizationTests {
         "run.group.make", "run.group.scripts", "run.group.swift",
         "run.problem.severity.error", "run.problem.severity.note", "run.problem.severity.warning",
         "run.problem.unresolved.missing", "run.problem.unresolved.notAFile", "run.problem.unresolved.outsideProject",
-        "run.problems.counts %lld %lld", "run.problems.needsIntegration", "run.problems.noRun", "run.problems.none",
+        "run.problems.counts %lld %lld", "run.problems.needsIntegration", "run.problems.noRun", "run.problems.none", "run.problems.stop",
         "run.problems.omitted %lld", "run.problems.readOutput", "run.problems.reading", "run.problems.runAgain",
         "run.problems.title", "run.state.ended", "run.state.failed %lld", "run.state.readFromOutput",
         "run.state.running", "run.state.succeeded", "run.task.run.help %@", "run.tasks.empty", "run.tasks.loading",

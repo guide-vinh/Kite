@@ -54,11 +54,11 @@ final class EditorTabsViewModel {
         }
     }
 
-    /// Unified or split, for every diff tab of this window (`AppSettings.diffViewStyle`).
+    /// Unified or split, for every diff tab of every window: the shared editor options' (`AppSettings.diffViewStyle`),
+    /// so a change in one window reaches the others at once (AUDIT3 DF4).
     var diffViewStyle: DiffViewStyle {
-        didSet {
-            settings.set(diffViewStyle, for: AppSettings.diffViewStyle)
-        }
+        get { appearance.editor.diffViewStyle }
+        set { appearance.editor.diffViewStyle = newValue }
     }
 
     /// The tab whose editor last reported keyboard focus (`updateEditorFocus(tabID:isFocused:)`, from EditorKit's
@@ -126,7 +126,6 @@ final class EditorTabsViewModel {
         self.prompter = prompter
         self.errors = errors
         self.logger = logger
-        diffViewStyle = settings.value(for: AppSettings.diffViewStyle)
     }
 
     var activeTab: EditorTab? {
@@ -216,7 +215,7 @@ final class EditorTabsViewModel {
 
     func makeEditor() -> EditorViewModel {
         EditorViewModel(
-            service: service, images: previews.images, settings: settings, appearance: appearance, errors: errors,
+            service: service, images: previews.images, appearance: appearance, errors: errors,
             logger: logger, clipboardName: previews.clipboardName
         )
     }

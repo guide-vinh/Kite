@@ -617,6 +617,57 @@
         }
       }
     },
+    "settings.editor.tabWidth" : {
+      "comment" : "Stepper in Settings > Editor: how many columns a tab stop is wide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab width"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Độ rộng tab"
+          }
+        }
+      }
+    },
+    "settings.editor.tabWidth.note" : {
+      "comment" : "Hint of the Tab width stepper.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columns per tab stop in editors and diffs."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số cột cho mỗi điểm dừng tab trong trình soạn thảo và diff."
+          }
+        }
+      }
+    },
+    "settings.editor.tabWidth.value %lld" : {
+      "comment" : "Value of the Tab width stepper. %lld is a number of columns.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld columns"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cột"
+          }
+        }
+      }
+    },
     "settings.editor.trimTrailingWhitespace" : {
       "comment" : "Toggle in Settings > Editor: saving removes spaces and tabs at the end of every line.",
       "localizations" : {

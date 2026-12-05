@@ -24,7 +24,7 @@ struct EditorFixture {
             ?? AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
         self.appearance = appearance
         editor = EditorViewModel(
-            service: service, images: images, settings: store, appearance: appearance, errors: errors,
+            service: service, images: images, appearance: appearance, errors: errors,
             logger: WorkspaceFixture.logger
         )
     }

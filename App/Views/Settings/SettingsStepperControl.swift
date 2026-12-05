@@ -9,6 +9,8 @@ struct SettingsStepperControl: View {
     @Binding var number: Int
     let range: ClosedRange<Int>
     let step: Int
+    /// The Search Everywhere target this stepper is (`SettingsControl`); `nil` for none.
+    var control: SettingsControl?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.isEnabled) private var isEnabled
@@ -23,6 +25,7 @@ struct SettingsStepperControl: View {
                 title
             }
             .labelsHidden()
+            .settingsControl(control)
             .opacity(SettingsControlStyle.systemControlOpacity(isEnabled: isEnabled))
             .accessibilityLabel(title)
             .accessibilityValue(value)

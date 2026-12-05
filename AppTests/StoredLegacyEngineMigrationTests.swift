@@ -40,7 +40,10 @@ struct StoredLegacyEngineMigrationTests {
         let provider = AppEnvironment.terminalSessionProvider(
             store: store, loggers: LoggerFactory(subsystem: "kite.tests"),
             linkRouter: TerminalEditorLinkRouter(logger: logger),
-            scrollback: TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines)),
+            live: (
+                TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines)),
+                TerminalKeyOptions(store: store)
+            ),
             program: nil
         )
         let session = provider.makeSession(configuration: TerminalConfiguration(

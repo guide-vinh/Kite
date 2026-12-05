@@ -12,7 +12,8 @@ struct SettingsLocalizationTests {
         // Settings → Editor (step 44).
         "settings.tab.editor", "settings.editor.editing", "settings.editor.tabs", "settings.editor.onSave",
         "settings.editor.onSave.note", "settings.editor.softWrap", "settings.editor.softWrap.note",
-        "settings.editor.showWhitespace", "settings.editor.showWhitespace.note", "settings.editor.autoClose",
+        "settings.editor.showWhitespace", "settings.editor.showWhitespace.note", "settings.editor.autoClose", "settings.editor.tabWidth", "settings.editor.tabWidth.note",
+        "settings.editor.tabWidth.value %lld",
         "settings.editor.autoClose.note", "settings.editor.trimTrailingWhitespace", "settings.editor.finalNewline",
         "settings.editor.trimTrailingWhitespace.note",
         // Settings → General → Open projects in (brief 42c).

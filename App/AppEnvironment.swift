@@ -160,7 +160,10 @@ final class AppEnvironment {
         projectIcons = icons
         services.projectIcons = icons
         let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
-        terminalEngineSettings = TerminalEngineSettingsViewModel(store: store, scrollback: scrollback)
+        let keyOptions = TerminalKeyOptions(store: store)
+        terminalEngineSettings = TerminalEngineSettingsViewModel(
+            store: store, scrollback: scrollback, keyOptions: keyOptions
+        )
         let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, logger: logger)
         terminalSecureInput = secureInput
         terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
@@ -170,8 +173,9 @@ final class AppEnvironment {
         terminalNotificationSettings = notifications.settings
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
         let sessionProvider = Self.terminalSessionProvider(
-            store: store, loggers: loggerFactory, linkRouter: linkRouter, scrollback: scrollback,
-            program: TerminalProgramIdentity(bundle: bundle), clipboardName: Self.clipboardName(bundle: bundle)
+            store: store, loggers: loggerFactory, linkRouter: linkRouter,
+            live: (scrollback, keyOptions), program: TerminalProgramIdentity(bundle: bundle),
+            clipboardName: Self.clipboardName(bundle: bundle)
         )
         terminalSessionProvider = sessionProvider
         self.appName = appName
@@ -292,19 +296,21 @@ final class AppEnvironment {
     }
 
     /// Kite's own terminal, its options read from `store` at each new tab; the view reads the input behaviour from
-    /// `store` when it applies; sessions follow `scrollback` (the Settings length) also while they run. ⌘-clicked
+    /// `store` when it applies; sessions follow `live` (the Settings scrollback length and key options) while they run. ⌘-clicked
     /// project files go to `linkRouter` (it holds the registry weakly; the provider's closures hold the router). Every
     /// shell gets `program` (step 50 A10). Internal so tests build the provider the way the app does.
     static func terminalSessionProvider(
         store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter,
-        scrollback: TerminalScrollbackLength, program: TerminalProgramIdentity?, clipboardName: String? = nil
+        live: (scrollback: TerminalScrollbackLength, keys: TerminalKeyOptions), program: TerminalProgramIdentity?,
+        clipboardName: String? = nil
     ) -> KiteTerminalSessionProvider {
         KiteTerminalSessionProvider(
             loggerFactory: loggers, foregroundInspector: LibprocForegroundProcessInspector(),
             options: { KiteTerminalOptions(store: store) },
             inputBehavior: { @MainActor in TerminalInputBehavior(store: store) },
             openFileInEditor: { linkRouter.open($0) }, program: program,
-            scrollback: scrollback, openImage: { linkRouter.openImage($0) }, pasteboardName: clipboardName
+            scrollback: live.scrollback, openImage: { linkRouter.openImage($0) }, pasteboardName: clipboardName,
+            keyOptions: live.keys
         )
     }
 

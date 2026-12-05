@@ -45,20 +45,23 @@ struct GeneralSettingsView: View {
                 SettingsSwitchRow(
                     isOn: $viewModel.showsProjectIcons,
                     title: Text("settings.general.showsProjectIcons", tableName: "Settings"),
-                    hint: Text("settings.general.showsProjectIcons.note", tableName: "Settings")
+                    hint: Text("settings.general.showsProjectIcons.note", tableName: "Settings"),
+                    control: .showsProjectIcons
                 )
             }
             SettingsGroup(title: Text("settings.general.terminal", tableName: "Settings")) {
                 SettingsSwitchRow(
                     isOn: $viewModel.shellIntegration,
                     title: Text("settings.general.shellIntegration", tableName: "Settings"),
-                    hint: shellIntegrationHint
+                    hint: shellIntegrationHint,
+                    control: .shellIntegration
                 )
                 SettingsRowDivider()
                 SettingsSwitchRow(
                     isOn: $viewModel.commandHistory,
                     title: Text("settings.general.commandHistory", tableName: "Settings"),
-                    hint: Text("settings.general.commandHistory.note", tableName: "Settings")
+                    hint: Text("settings.general.commandHistory.note", tableName: "Settings"),
+                    control: .commandHistory
                 )
             }
             AIAgentsSettingsSection(viewModel: viewModel)
@@ -86,7 +89,8 @@ struct GeneralSettingsView: View {
         return SettingsSwitchRow(
             isOn: $viewModel.showsTerminalOutputRestored,
             title: Text("settings.general.restoresTerminalOutput", tableName: "Settings"),
-            hint: Text("settings.general.restoresTerminalOutput.note \(lines)", tableName: "Settings")
+            hint: Text("settings.general.restoresTerminalOutput.note \(lines)", tableName: "Settings"),
+            control: .restoresTerminalOutput
         )
         .disabled(!viewModel.restoresTerminalTabs)
     }

@@ -32,17 +32,38 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case autoClosesBrackets
     case trimsTrailingWhitespaceOnSave
     case ensuresFinalNewlineOnSave
+    case restoresTerminalOutput
+    case showsProjectIcons
+    case shellIntegration
+    case commandHistory
+    case defaultAgent
+    case namesClaudeSessions
+    case resumesAgentsAfterUpdate
+    case notifiesInBackground
+    case longCommandNotification
+    case menuBarSessions
+    case chatLayout
+    case checksForUpdates
+    case editorTabWidth
+    case usesTransparency
+    case showsPathBar
+    case optionAsMeta
+    case scrollbackLines
+    case scrollsToBottomOnInput
 
     var tab: SettingsTab {
         switch self {
         case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs,
-             .terminalPastesImagesIntoAgents: .general
+             .terminalPastesImagesIntoAgents, .restoresTerminalOutput, .showsProjectIcons, .shellIntegration,
+             .commandHistory, .defaultAgent, .namesClaudeSessions, .resumesAgentsAfterUpdate, .notifiesInBackground,
+             .longCommandNotification, .menuBarSessions, .chatLayout, .checksForUpdates: .general
         case .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets, .trimsTrailingWhitespaceOnSave,
-             .ensuresFinalNewlineOnSave: .editor
-        case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
+             .ensuresFinalNewlineOnSave, .editorTabWidth: .editor
+        case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize, .usesTransparency,
+             .showsPathBar: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks: .terminal
         case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalOpensImagePathsOnClick,
-             .terminalSecureInput: .shell
+             .terminalSecureInput, .optionAsMeta, .scrollbackLines, .scrollsToBottomOnInput: .shell
         case .keymapPreset, .keymapShortcuts: .keymap
         }
     }
@@ -89,6 +110,24 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .terminalPastesImagesIntoAgents: "settings.terminal.behavior.pasteImages"
         case .keymapPreset: "settings.keymap.preset"
         case .keymapShortcuts: "settings.keymap.shortcuts"
+        case .restoresTerminalOutput: "settings.general.restoresTerminalOutput"
+        case .showsProjectIcons: "settings.general.showsProjectIcons"
+        case .shellIntegration: "settings.general.shellIntegration"
+        case .commandHistory: "settings.general.commandHistory"
+        case .defaultAgent: "settings.general.aiSession.defaultAgent"
+        case .namesClaudeSessions: "settings.general.aiAgents.namesSessions"
+        case .resumesAgentsAfterUpdate: "settings.general.aiAgents.resumesAfterUpdate"
+        case .notifiesInBackground: "settings.shell.notifications.background"
+        case .longCommandNotification: "settings.shell.notifications.longCommand"
+        case .menuBarSessions: "settings.general.aiAgents.menuBar"
+        case .chatLayout: "settings.general.aiAgents.chatView"
+        case .checksForUpdates: "settings.general.checksForUpdates"
+        case .editorTabWidth: "settings.editor.tabWidth"
+        case .usesTransparency: "settings.appearance.transparency"
+        case .showsPathBar: "settings.appearance.pathBar"
+        case .optionAsMeta: "settings.terminal.engine.optionAsMeta"
+        case .scrollbackLines: "settings.terminal.engine.scrollback"
+        case .scrollsToBottomOnInput: "settings.terminal.engine.scrollToBottomOnInput"
         }
     }
 
@@ -122,6 +161,24 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .terminalPastesImagesIntoAgents: "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents"
         case .keymapPreset: "searchEverywhere.settings.keywords.keymapPreset"
         case .keymapShortcuts: "searchEverywhere.settings.keywords.keymapShortcuts"
+        case .restoresTerminalOutput: "searchEverywhere.settings.keywords.restoresTerminalOutput"
+        case .showsProjectIcons: "searchEverywhere.settings.keywords.showsProjectIcons"
+        case .shellIntegration: "searchEverywhere.settings.keywords.shellIntegration"
+        case .commandHistory: "searchEverywhere.settings.keywords.commandHistory"
+        case .defaultAgent: "searchEverywhere.settings.keywords.defaultAgent"
+        case .namesClaudeSessions: "searchEverywhere.settings.keywords.namesClaudeSessions"
+        case .resumesAgentsAfterUpdate: "searchEverywhere.settings.keywords.resumesAgentsAfterUpdate"
+        case .notifiesInBackground: "searchEverywhere.settings.keywords.notifiesInBackground"
+        case .longCommandNotification: "searchEverywhere.settings.keywords.longCommandNotification"
+        case .menuBarSessions: "searchEverywhere.settings.keywords.menuBarSessions"
+        case .chatLayout: "searchEverywhere.settings.keywords.chatLayout"
+        case .checksForUpdates: "searchEverywhere.settings.keywords.checksForUpdates"
+        case .editorTabWidth: "searchEverywhere.settings.keywords.editorTabWidth"
+        case .usesTransparency: "searchEverywhere.settings.keywords.usesTransparency"
+        case .showsPathBar: "searchEverywhere.settings.keywords.showsPathBar"
+        case .optionAsMeta: "searchEverywhere.settings.keywords.optionAsMeta"
+        case .scrollbackLines: "searchEverywhere.settings.keywords.scrollbackLines"
+        case .scrollsToBottomOnInput: "searchEverywhere.settings.keywords.scrollsToBottomOnInput"
         }
     }
 }

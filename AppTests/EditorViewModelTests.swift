@@ -98,7 +98,7 @@ struct EditorViewModelTests {
         let fixture = EditorFixture()
         // Soft wrap by default lives in the shared editor options (live in every window, step 44), like the font.
         fixture.appearance.editor.wrapsLinesByDefault = true
-        fixture.store.set(2, for: AppSettings.editorTabWidth)
+        fixture.appearance.editor.tabWidth = 2 // AUDIT3 ST16: the shared editor options, live in every window.
         // The font comes from the shared appearance settings (live), not from the store.
         fixture.appearance.terminalFontName = "Menlo"
         fixture.appearance.editorFontSize = 15

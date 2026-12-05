@@ -50,6 +50,18 @@ struct TerminalEngineSettingsViewModelTests {
         #expect(!store.hasValue(for: AppSettings.terminalScrollbackLines))
     }
 
+    /// AUDIT3 ST11: Option as Meta and scroll to bottom on input reach the key options open tabs read at each key.
+    @Test func keyChoicesReachTheOptionsOpenTabsRead() {
+        let keyOptions = TerminalKeyOptions(store: store)
+        let viewModel = TerminalEngineSettingsViewModel(store: store, keyOptions: keyOptions)
+        #expect(keyOptions.optionAsMeta == .left)
+        #expect(keyOptions.scrollsToBottomOnInput)
+        viewModel.optionAsMeta = .both
+        viewModel.scrollsToBottomOnInput = false
+        #expect(keyOptions.optionAsMeta == .both)
+        #expect(!keyOptions.scrollsToBottomOnInput)
+    }
+
     @Test func scrollbackWritesItsKeyClampedToTheRange() {
         let range = KiteTerminalOptions.scrollbackLineRange
         let viewModel = TerminalEngineSettingsViewModel(store: store)

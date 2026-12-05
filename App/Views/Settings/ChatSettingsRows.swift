@@ -29,6 +29,7 @@ struct ChatSettingsRows: View {
                 title: { Text(verbatim: $0.title(bundle: bundle, locale: locale)) },
                 label: title
             )
+            .settingsControl(.chatLayout)
         }
     }
 

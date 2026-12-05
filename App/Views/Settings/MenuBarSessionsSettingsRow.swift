@@ -12,7 +12,8 @@ struct MenuBarSessionsSettingsRow: View {
             SettingsSwitchRow(
                 isOn: Bindable(viewModel).isShown,
                 title: Text("settings.general.aiAgents.menuBar", tableName: "Settings"),
-                hint: Text("settings.general.aiAgents.menuBar.note", tableName: "Settings")
+                hint: Text("settings.general.aiAgents.menuBar.note", tableName: "Settings"),
+                control: .menuBarSessions
             )
         }
     }

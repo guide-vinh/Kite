@@ -226,8 +226,37 @@ struct SearchEverywhereViewModelTests {
         harness.viewModel.moveSelection(by: harness.viewModel.items.count)
         #expect(harness.viewModel.selectedItem == .findInFiles(query: "sa"))
         harness.viewModel.confirm()
+        await harness.viewModel.confirmTask?.value // Back on All, the files search runs again first (AUDIT3 SE12).
         #expect(!harness.viewModel.isPresented)
         #expect(harness.events.values == ["restore focus", "find in files sa"])
+    }
+
+    /// AUDIT3 SE11: a `name:N` query hands only `name` to Find in Files, as the file rows search for it.
+    @Test func findInFilesRowDropsTheLineSuffix() async throws {
+        let harness = try await Harness()
+        harness.viewModel.present(.all)
+        await harness.type("foo:12")
+        #expect(harness.viewModel.textSearchItem == .findInFiles(query: "foo"))
+        await harness.type("a:b")
+        #expect(harness.viewModel.textSearchItem == .findInFiles(query: "a:b"), "no line: the text as typed")
+    }
+
+    /// AUDIT3 SE12: Return while the files search of the typed text runs waits for it and opens its top row, not the
+    /// row of the text typed before.
+    @Test func returnDuringAFilesSearchOpensItsResultNotTheStaleRow() async throws {
+        let harness = try await Harness()
+        await harness.index.setResults([Self.match("main.swift", offsets: [0])], for: "m")
+        await harness.index.setResults([Self.match("model.swift", offsets: [0, 1])], for: "mo")
+        harness.viewModel.present(.all)
+        await harness.type("m")
+        await harness.index.hold("mo")
+        harness.viewModel.query = "mo"
+        #expect(Self.titles(harness.viewModel.sectionItems).first == "main.swift", "the older text's row still shows")
+        harness.viewModel.confirm()
+        #expect(harness.events.values.isEmpty, "nothing runs while the search runs")
+        await harness.index.release("mo")
+        await harness.viewModel.confirmTask?.value
+        #expect(harness.events.values == ["restore focus", "open model.swift"])
     }
 
     @Test func escapeClosesAndRestoresTheFocusOnce() async throws {
