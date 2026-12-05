@@ -40,7 +40,7 @@ extension TerminalTabsViewModel {
         guard canCreateTab else {
             return
         }
-        if openTab(workingDirectory: workingDirectory) {
+        if openTab(workingDirectory: workingDirectory) != nil {
             onUserOpenedTab?()
         }
     }
