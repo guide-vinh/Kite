@@ -44,6 +44,10 @@ public struct CLIGitHunkService: GitHunkApplying {
     }
 
     public func discardHunkDestructively(_ selection: GitHunkSelection, in repository: URL) async throws(GitError) {
+        // An intent-to-add file's diff is one "new file" hunk: applied in reverse it deletes the file outright.
+        if selection.request.source == .unstaged, selection.file.change == .added {
+            throw .hunkUnsupported(.newFile)
+        }
         try await apply(selection, sides: [.unstaged], direction: .reverse, toIndex: false, in: repository)
     }
 

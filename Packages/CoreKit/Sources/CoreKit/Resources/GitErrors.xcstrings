@@ -409,6 +409,23 @@
         }
       }
     },
+    "git.error.hunkUnsupported.newFile" : {
+      "comment" : "A hunk discard was refused: the file is new, so discarding its only hunk would delete it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is new, so discarding this part would delete it. Use the file’s Discard, which moves it to the Trash."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này là tệp mới nên bỏ phần này sẽ xóa tệp. Hãy dùng Bỏ thay đổi của tệp, thao tác này chuyển tệp vào Thùng rác."
+          }
+        }
+      }
+    },
     "git.error.hunkUnsupported.typeChange" : {
       "comment" : "A hunk action was refused: the change swaps a file, symlink or submodule.",
       "localizations" : {

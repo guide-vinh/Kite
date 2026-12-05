@@ -15,6 +15,6 @@ public protocol GitHunkApplying: Sendable {
 
     /// DESTRUCTIVE — callers MUST get user confirmation first. Removes the hunk from the worktree file
     /// (`git apply -R`); the index is not touched. The selection's side must be `.unstaged`.
-    /// - Throws: as `stageHunk`.
+    /// - Throws: as `stageHunk`; `.hunkUnsupported(.newFile)` for an intent-to-add file, whose one hunk is the file.
     func discardHunkDestructively(_ selection: GitHunkSelection, in repository: URL) async throws(GitError)
 }
