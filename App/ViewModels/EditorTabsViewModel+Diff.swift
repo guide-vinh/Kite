@@ -23,17 +23,24 @@ extension EditorTabsViewModel {
             await activate(existing.id)
             return
         }
-        guard let diffService else {
+        guard let tab = makeDiffTab(key, url: url, repository: repository, isPreview: mode == .preview) else {
             return
+        }
+        insert(tab)
+        await activate(tab.id)
+    }
+
+    /// A new, unloaded diff tab of `key` (it loads when first shown); `nil` until git is available.
+    func makeDiffTab(_ key: DiffTabKey, url: URL, repository: URL, isPreview: Bool) -> EditorTab? {
+        guard let diffService else {
+            return nil
         }
         let loader = DiffTabLoader(diff: diffService, text: service, repository: repository)
         let model = DiffTabViewModel(key: key, url: url, loader: loader)
         model.onChip = { [weak self] action, path in
             self?.onDiffChip?(action, path)
         }
-        let tab = EditorTab(url: url, isPreview: mode == .preview, editor: makeEditor(), diff: model)
-        insert(tab)
-        await activate(tab.id)
+        return EditorTab(url: url, isPreview: isPreview, editor: makeEditor(), diff: model)
     }
 
     /// The status changed: every diff tab follows its file to the side that now has it, and refreshes.

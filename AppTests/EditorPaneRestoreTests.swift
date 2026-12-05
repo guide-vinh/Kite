@@ -91,7 +91,34 @@ struct EditorPaneRestoreTests {
         #expect(fixture.tabs.pendingSecondaryTabIDs.isEmpty)
     }
 
-    @Test func aPaneOfDiffTabsNeverComesBackAsAnEmptySplit() async throws {
+    @Test func aDiffTabInTheRightPaneComesBackThere() async throws {
+        let store = FakeSettingsStore()
+        let service = FakeGitDiffService()
+        await service.setResult(.success(DiffSample.oneLine))
+        let first = Fixture(store: store)
+        first.tabs.diffService = service
+        await first.open(["a.swift", "b.swift"])
+        let key = DiffTabKey(path: GitRepositoryPath("src/a.swift"), side: .unstaged)
+        await first.tabs.openDiff(key, url: Fixture.file("a.swift"), repository: Fixture.project, mode: .permanent)
+        let diff = try #require(first.tabs.tabs.first { $0.diff != nil })
+        await first.tabs.moveToOtherPane(diff.id)
+        #expect(first.tabs.isSplit)
+
+        let second = Fixture(store: store)
+        second.tabs.diffService = service
+        await second.tabs.restore()
+        #expect(second.tabs.isSplit, "the diff tab fills the right pane again")
+        #expect(names(second, .primary) == ["a.swift", "b.swift"])
+        let restored = second.tabs.tabs(in: .secondary)
+        #expect(restored.count == 1)
+        #expect(restored.first?.diff?.key == key)
+        #expect(restored.first?.diff?.key.side == .unstaged)
+        #expect(restored.first?.diff?.repository == Fixture.project)
+        #expect(second.tabs.activeTab?.diff != nil, "the diff was the active tab: it is again")
+        #expect(second.tabs.panes.focusedPane == .secondary)
+    }
+
+    @Test func withoutGitADiffPaneNeverComesBackAsAnEmptySplit() async throws {
         let store = FakeSettingsStore()
         let first = Fixture(store: store)
         let service = FakeGitDiffService()
@@ -102,12 +129,11 @@ struct EditorPaneRestoreTests {
         await first.tabs.openDiff(key, url: Fixture.file("a.swift"), repository: Fixture.project, mode: .permanent)
         let diff = try #require(first.tabs.tabs.first { $0.diff != nil })
         await first.tabs.moveToOtherPane(diff.id)
-        #expect(first.tabs.isSplit)
-        #expect(first.tabs.tabs(in: .secondary).allSatisfy { $0.diff != nil })
 
         let second = Fixture(store: store)
+        second.tabs.resolveDiffService = { nil } // Not a repository, or git is missing.
         await second.tabs.restore()
-        #expect(!second.tabs.isSplit, "diff tabs are not remembered: one pane, never an empty one")
+        #expect(!second.tabs.isSplit, "no git: the diff is dropped, one pane, never an empty one")
         #expect(second.strip == ["a.swift", "b.swift"])
         #expect(second.tabs.tabs(in: .secondary).isEmpty)
     }

@@ -1,12 +1,12 @@
 import Foundation
 
-/// Remembering the split per project (SPLIT): each file tab's pane is in its record (`EditorTabRecord
+/// Remembering the split per project (SPLIT): each file and diff tab's pane is in its record (`EditorTabRecord
 /// .isInSecondaryPane`), each editor-area terminal's in the terminal's record, and the divider's place in
-/// `AppSettings.editorPaneFractions`. The files come back first (`+Restore`), the terminals after them
-/// (`WorkspaceViewModel+TerminalTabs`); a pane none of whose tabs came back (a diff tab is never remembered, a file
-/// may be gone, terminal restore may be off) leaves the area unsplit.
+/// `AppSettings.editorPaneFractions`. The files and diffs come back first (`+Restore`), the terminals after them
+/// (`WorkspaceViewModel+TerminalTabs`); a pane none of whose tabs came back (a session diff is never remembered, a
+/// file may be gone, git may be unavailable, terminal restore may be off) leaves the area unsplit.
 extension EditorTabsViewModel {
-    /// Puts the restored file tabs (the strip's tabs, in `entries`' order) in their remembered panes and the divider at
+    /// Puts the restored file and diff tabs (the strip's tabs, in `entries`' order) in their remembered panes and the divider at
     /// its remembered place. Called before the remembered active tab is activated, which focuses its pane. When every
     /// restored file was in the secondary pane, they wait in the primary one for the terminals that filled
     /// the primary pane (`pendingSecondaryTabIDs`), so the area never shows an empty pane meanwhile.

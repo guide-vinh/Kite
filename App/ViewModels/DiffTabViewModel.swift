@@ -36,6 +36,11 @@ final class DiffTabViewModel {
         self.loader = loader
     }
 
+    /// The repository the diff is read in (remembered with the tab, DIFFRESTORE).
+    var repository: URL {
+        loader.repository
+    }
+
     var chip: DiffChipAction? {
         switch content.body {
         case .loading, .noChanges, .failed: key.side == .conflicted ? .markResolved : nil
