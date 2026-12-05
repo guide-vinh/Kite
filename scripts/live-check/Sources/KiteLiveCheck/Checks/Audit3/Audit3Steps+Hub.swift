@@ -8,6 +8,7 @@ import LiveCheckCore
 /// with its echo on, so the pointer Kite types shows and a Return would show too).
 ///
 ///     hubsetup | hubcleanup | openfixture <path under the fixtures folder, e.g. hub-dash/alder>
+///     expect-handoffs <count> (files in the hub's handoffs folder)
 ///     quitrelaunch (classic only: a normal quit, its Terminate question answered, then a launch: the windows and
 ///         tabs restore as after a user's ⌘Q; `relaunch` force-quits when a question holds the quit, which restores
 ///         no window)
@@ -31,6 +32,11 @@ extension Audit3Steps {
             try await Waiter.pause(Self.openGap)
             context.log("opened fixture \(rest)")
         case "quitrelaunch": try await quitAndRelaunch()
+        case "expect-handoffs":
+            let folder = setup.hub.appending(path: Self.handoffFolder, directoryHint: .isDirectory)
+            // try?: no folder yet is no handoff file.
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            verdict.expect(names.count == Int(rest), "\(rest) handoff file(s) in the hub (is: \(names.sorted()))")
         default: return false
         }
         return true
@@ -52,6 +58,9 @@ extension Audit3Steps {
         try await Waiter.pause(Self.openGap)
         context.log("quit (question answered) and relaunched")
     }
+
+    /// The hub's handoff folder (`HubHandoffFileName.folderName`).
+    static let handoffFolder = "handoffs"
 
     /// The time an opened project takes to show its window and terminal.
     static let openGap: Duration = .seconds(3)

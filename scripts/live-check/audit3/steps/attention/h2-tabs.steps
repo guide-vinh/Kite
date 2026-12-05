@@ -33,7 +33,9 @@ attention C2 Tabs two waiting
 # A1 / A2: the board lists the waiting first; a row click lands on its tab, focused, its host shown, card closed
 realkey ctrl+opt+cmd+s
 wait 1200
-expect-board gamma=Needs you; beta=Needs you; alpha
+# rows are grouped by project (the menu bar's order: a group with a waiting row first, inside it the waiting
+# rows first), so at1's idle alpha sits between the two waiting rows
+expect-board gamma=Needs you; alpha; beta=Needs you
 shot C2 Tabs board
 clickrow beta
 wait 1200
@@ -66,7 +68,8 @@ wait 1200
 expect-focused-tab --name alpha
 expect-status 3 0
 expect-marks 0 0
-# ===== C2 Tabs A8: board row click → its terminal focused, 3 runs =====
+# ===== C2 Tabs A8: board row click → its terminal focused: 3 runs to another project's tab (the A8 cells), then 3 to
+# a tab of the shown project (for comparison) =====
 realkey ctrl+opt+cmd+s
 wait 1200
 timed-click alpha = --name alpha
@@ -78,6 +81,18 @@ wait 1500
 realkey ctrl+opt+cmd+s
 wait 1200
 timed-click alpha = --name alpha
+wait 1500
+realkey ctrl+opt+cmd+s
+wait 1200
+timed-click gamma = --name gamma
+wait 1500
+realkey ctrl+opt+cmd+s
+wait 1200
+timed-click alpha = --name alpha
+wait 1500
+realkey ctrl+opt+cmd+s
+wait 1200
+timed-click gamma = --name gamma
 wait 1500
 # ===== C3: beta's tab moves to the right editor pane of at2 (a file on the left) =====
 realkey ctrl+opt+cmd+s

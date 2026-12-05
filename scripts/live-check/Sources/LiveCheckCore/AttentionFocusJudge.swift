@@ -51,7 +51,7 @@ public struct AttentionFocusJudge: Sendable, Equatable {
     public func problem(in reading: Reading) -> String? {
         guard !reading.boardShows else { return "the sessions board card still shows" }
         guard reading.focusIsTerminal else { return "the keyboard is not in a terminal" }
-        guard reading.terminalText.contains(marker) else { return "the focused terminal does not show \"\(marker)\"" }
+        guard Self.shows(reading.terminalText, marker) else { return "the focused terminal does not show \"\(marker)\"" }
         guard let terminal = reading.terminalFrame, let window = reading.windowFrame,
               terminal.width >= Self.minimumShownSide, terminal.height >= Self.minimumShownSide,
               window.insetBy(dx: -Self.frameSlack, dy: -Self.frameSlack).contains(terminal)
@@ -63,7 +63,18 @@ public struct AttentionFocusJudge: Sendable, Equatable {
 
     /// The cheap part polled while timing a jump: the keyboard is in the tab's terminal.
     public func keyboardArrived(focusIsTerminal: Bool, terminalText: String) -> Bool {
-        focusIsTerminal && terminalText.contains(marker)
+        focusIsTerminal && Self.shows(terminalText, marker)
+    }
+
+    /// Whether `text` holds `marker` once blanks and line breaks are dropped on both sides: a terminal's AX text has a
+    /// line break at every soft wrap, so a long start line in a narrow tab splits the marker (hosted run 47575512631:
+    /// `--name alder-` / `sup` beside the dashboard).
+    public static func shows(_ text: String, _ marker: String) -> Bool {
+        squeezed(text).contains(squeezed(marker))
+    }
+
+    private static func squeezed(_ text: String) -> String {
+        String(text.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }.map(Character.init))
     }
 
     /// Whether a measured click-to-result time is within `budget` (A8: `Limits.attentionJumpBudget`).

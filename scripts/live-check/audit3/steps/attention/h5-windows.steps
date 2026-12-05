@@ -33,7 +33,9 @@ attention C7 two windows two waiting
 # A1 / A2: the board lists the waiting first; a row click lands on its tab, focused, its host shown, card closed
 realkey ctrl+opt+cmd+s
 wait 1200
-expect-board gamma=Needs you; beta=Needs you; alpha
+# rows are grouped by project (the menu bar's order: a group with a waiting row first, inside it the waiting
+# rows first), so at1's idle alpha sits between the two waiting rows
+expect-board gamma=Needs you; alpha; beta=Needs you
 shot C7 two windows board
 clickrow beta
 wait 1200

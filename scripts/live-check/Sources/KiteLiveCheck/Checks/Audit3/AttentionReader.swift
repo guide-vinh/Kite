@@ -24,14 +24,25 @@ struct AttentionReader {
         let windows = context.app.windows.filter { window in panel.map { !CFEqual($0.raw, window.raw) } ?? true }
         let rows = windows.flatMap { window in
             AXSearch.all(AXQuery(role: kAXButtonRole), under: window).compactMap { element in
-                L2MenuBarRow(label: element.label).map { (element: element, row: $0) }
+                Self.row(element.label).map { (element: element, row: $0) }
             }
         }
         return rows.sorted { (EditorAX.frame($0.element)?.minY ?? 0) < (EditorAX.frame($1.element)?.minY ?? 0) }
     }
 
     func panelRows() -> [(element: AXElement, row: L2MenuBarRow)] {
-        menuBar.rows()
+        guard let panel = menuBar.panel else { return [] }
+        return AXSearch.all(AXQuery(role: kAXButtonRole), under: panel)
+            .compactMap { element in Self.row(element.label).map { (element: element, row: $0) } }
+            .sorted { (EditorAX.frame($0.element)?.minY ?? 0) < (EditorAX.frame($1.element)?.minY ?? 0) }
+    }
+
+    /// A session row's label read in English, else in Vietnamese ("Claude Code trong alder, alder-sup, Đang chờ bạn…":
+    /// the joiner is put back to English; the state stays as shown).
+    static func row(_ label: String?) -> L2MenuBarRow? {
+        L2MenuBarRow(label: label) ?? L2MenuBarRow(label: label?.replacingOccurrences(
+            of: L2MenuBarLabels.rowAgentJoinerVietnamese, with: L2MenuBarLabels.rowAgentJoiner
+        ))
     }
 
     // MARK: Marks
@@ -111,6 +122,12 @@ struct AttentionReader {
             selectedTabs: selected,
             boardShows: !boardRows().isEmpty
         )
+    }
+
+    /// The cheapest reading polled while timing: whether the keyboard is in a terminal (role and label only).
+    func focusIsTerminal() -> Bool {
+        guard let focused = context.app.focusedElement else { return false }
+        return focused.role == kAXTextAreaRole && Audit3Steps.terminalLabels.contains(focused.label ?? "")
     }
 
     /// The cheap reading polled while timing: whether the keyboard is in a terminal and that terminal's text.

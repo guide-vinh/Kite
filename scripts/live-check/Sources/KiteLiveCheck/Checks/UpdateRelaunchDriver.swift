@@ -108,7 +108,12 @@ struct UpdateRelaunchDriver {
                     try await context.gate.pressSheetButton(V1Labels.terminate)
                 } else if let button = workspace.terminateButton {
                     context.log("Terminate / Cancel question shown; Terminate (AXPress, the copy is active)")
-                    try context.gate.press(button)
+                    do {
+                        try context.gate.press(button)
+                    } catch InputGateError.accessibilityFailed(_, let code) where code == -25205 || code == -25204 {
+                        // The copy quits while it answers the press (hosted run 47575512419): the loop sees it gone.
+                        context.log("AXPress on Terminate answered \(code); the copy may be quitting")
+                    }
                 }
                 try await Waiter.pause(Timing.updateQuestionAnswerGap)
             }

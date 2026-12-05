@@ -195,33 +195,56 @@ extension Audit3Steps {
     }
 
     /// `timed-click <name> = <marker>`: the real-pointer click on the board row, then the copy's focus read every
-    /// `Timing.attentionTimingPoll` until the keyboard is in the terminal showing `marker`; the time from the button's
-    /// release goes to the log ("A8 click→focus") and is judged against `Limits.attentionJumpBudget`.
+    /// `Timing.attentionTimingPoll` (the cheap reading: is the focused element a terminal) until a terminal has the
+    /// keyboard and shows `marker`. The time lies between the start of the last read that did not see it and the end
+    /// of the one that did; both go to the log ("A8 click→focus"), with the mean cost of one read measured before the
+    /// click, and the later one is judged against `Limits.attentionJumpBudget`.
     private func timedClick(_ rest: String, _ verdict: inout EditorVerdict) async throws {
         let parts = rest.components(separatedBy: " = ")
         guard parts.count == 2 else { throw EditorCheckError.notFound("timed-click needs `name = marker`") }
         let frame = try frame(of: try boardRow(parts[0]), parts[0])
         let judge = AttentionFocusJudge(marker: parts[1])
         let reader = attention
+        let readCost = Self.meanCost(of: Self.readCostSamples) { _ = reader.focusIsTerminal() }
         let home = gate.pointerLocation
         defer { gate.returnHome(to: home) }
         let released = try await gate.timedPointerClick(at: CGPoint(x: frame.midX, y: frame.midY))
-        var elapsed: Duration?
+        var notYet = released
+        var bounds: (lower: Duration, upper: Duration)?
         while ContinuousClock.now - released < Timing.attentionTimingLimit {
-            let reading = reader.keyboardReading()
-            if judge.keyboardArrived(focusIsTerminal: reading.isTerminal, terminalText: reading.text) {
-                elapsed = ContinuousClock.now - released
-                break
+            let start = ContinuousClock.now
+            if reader.focusIsTerminal() {
+                let end = ContinuousClock.now
+                let reading = reader.keyboardReading()
+                if judge.keyboardArrived(focusIsTerminal: reading.isTerminal, terminalText: reading.text) {
+                    bounds = (notYet - released, end - released)
+                    break
+                }
             }
+            notYet = start
             try await Task.sleep(for: Timing.attentionTimingPoll)
         }
-        let millis = elapsed.map { V1LatencyStats.milliseconds($0) }
-        context.log("A8 click→focus \(parts[0]): \(millis.map { String(format: "%.1f ms", $0) } ?? "no focus")")
+        let text = bounds.map { Self.millis($0.lower) + " to " + Self.millis($0.upper) } ?? "no focus"
+        context.log("A8 click→focus \(parts[0]): \(text) (one AX read: \(Self.millis(readCost)))")
         verdict.expect(
-            elapsed.map { AttentionFocusJudge.withinBudget($0, budget: Limits.attentionJumpBudget) } ?? false,
-            "A8 board row \(parts[0]) click → its terminal focused within \(Limits.attentionJumpBudget) "
-                + "(is: \(millis.map { String(format: "%.1f ms", $0) } ?? "never"))"
+            bounds.map { AttentionFocusJudge.withinBudget($0.upper, budget: Limits.attentionJumpBudget) } ?? false,
+            "A8 board row \(parts[0]) click → its terminal focused within \(Limits.attentionJumpBudget) (is: \(text))"
         )
+    }
+
+    /// AX reads timed before a click, for the cost of one.
+    static let readCostSamples = 5
+
+    static func meanCost(of samples: Int, _ body: () -> Void) -> Duration {
+        let start = ContinuousClock.now
+        for _ in 0 ..< samples {
+            body()
+        }
+        return (ContinuousClock.now - start) / samples
+    }
+
+    static func millis(_ duration: Duration) -> String {
+        String(format: "%.1f ms", V1LatencyStats.milliseconds(duration))
     }
 
     // MARK: Readout

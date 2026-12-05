@@ -74,6 +74,8 @@ struct AttentionFocusJudgeTests {
         #expect(judge.keyboardArrived(focusIsTerminal: true, terminalText: "x --name beta"))
         #expect(!judge.keyboardArrived(focusIsTerminal: false, terminalText: "x --name beta"))
         #expect(!judge.keyboardArrived(focusIsTerminal: true, terminalText: "x --name alpha"))
+        #expect(judge.keyboardArrived(focusIsTerminal: true, terminalText: "x --name be\nta"), "a soft wrap")
+        #expect(!judge.keyboardArrived(focusIsTerminal: true, terminalText: "x --name alp\nha"))
         #expect(AttentionFocusJudge.withinBudget(.milliseconds(100), budget: Limits.attentionJumpBudget))
         #expect(!AttentionFocusJudge.withinBudget(.milliseconds(101), budget: Limits.attentionJumpBudget))
     }

@@ -38,7 +38,7 @@ windows
 termtext C7 two windows coordinator after send
 expect-term Read the handoff file
 expect-no-term [stub read Return]
-sh test $(ls hub-dash/Hub/handoffs | wc -l) -eq 1 && echo handoffs-1
+expect-handoffs 1
 cue alder-sup quit
 cue agent-tong quit
 wait 2000

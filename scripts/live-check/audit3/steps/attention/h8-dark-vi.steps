@@ -14,7 +14,10 @@ wait 4000
 press alder
 wait 2500
 outline C8 alder after relaunch
-stub claude alder-sup
+# the stub verb finds the project window by English labels: type the line (the fixture shell's claude is the stub)
+type claude --name alder-sup
+key return
+wait 2500
 cue alder-sup idle
 wait 1500
 press Hub
@@ -42,7 +45,7 @@ texts C8 handoff sheet vi
 shot C8 handoff sheet vi
 press Hủy
 wait 1500
-sh ls hub-dash/Hub/handoffs 2>/dev/null | wc -l
+expect-handoffs 0
 cue alder-sup quit
 cue agent-tong quit
 wait 2000

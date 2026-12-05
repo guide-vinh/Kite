@@ -15,6 +15,8 @@ public enum L2MenuBarLabels {
     public static let underMinute = "less than a minute"
     /// `MenuBar.xcstrings` `menuBar.row.accessibility` "%1$@ in %2$@, %3$@, %4$@": the joiner of agent and project.
     public static let rowAgentJoiner = " in "
+    /// The same joiner in Vietnamese (`menuBar.row.accessibility`: "%1$@ trong %2$@, …").
+    public static let rowAgentJoinerVietnamese = " trong "
     /// `MenuBar.xcstrings` `menuBar.row.accessibilityBranch` "branch %@".
     public static let branchPrefix = "branch "
     /// `MenuBar.xcstrings` `menuBar.newSession` and `menuBar.openApp` "Open %@": the footer (never pressed).

@@ -35,7 +35,7 @@ wait 2000
 termtext C1 Split coordinator after send
 expect-term Read the handoff file
 expect-no-term [stub read Return]
-sh test $(ls hub-dash/Hub/handoffs | wc -l) -eq 1 && echo handoffs-1
+expect-handoffs 1
 key ctrl+cmd+t
 wait 2500
 press Hub
@@ -50,10 +50,11 @@ wait 2000
 expect-focused-tab --name alder-sup
 windows
 shot C2 Tabs after jump
-# ===== C2 Tabs A6: Send to Coordinator… from the dashboard's alder row =====
-press Hub
-wait 2000
-press Send to Coordinator…
+# ===== C2 Tabs A6: Send to Coordinator… from alder-sup's board row (the dashboard offers Send only on
+# Supervisor rows; alder is a decision card) =====
+realkey ctrl+opt+cmd+s
+wait 1200
+rowaction alder-sup = Send to Coordinator
 wait 2500
 outline C2 Tabs handoff sheet
 press Save and Type Line
@@ -63,7 +64,7 @@ wait 2000
 termtext C2 Tabs coordinator after send
 expect-term Read the handoff file
 expect-no-term [stub read Return]
-sh ls hub-dash/Hub/handoffs; test $(ls hub-dash/Hub/handoffs | wc -l) -eq 2 && echo handoffs-2
+expect-handoffs 2
 cue alder-sup quit
 cue agent-tong quit
 wait 2000
