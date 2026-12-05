@@ -21,11 +21,7 @@ struct RunProblemsSection<Row: View>: View {
                 RunNoteRow(text: Text("run.problems.noRun", tableName: "Run"))
             }
         } header: {
-            RunSectionHeaderView(
-                title: Text("run.problems.title", tableName: "Run"),
-                count: viewModel.latestRun?.problems?.rows.count,
-                button: viewModel.canStop ? stop : runAgain
-            )
+            RunProblemsHeader(viewModel: viewModel)
         }
     }
 
@@ -47,24 +43,6 @@ struct RunProblemsSection<Row: View>: View {
             ForEach(problems.rows) { problem in
                 row(problem)
             }
-        }
-    }
-
-    /// While the latest run runs (AUDIT3 RN6): Control-C in its tab.
-    private var stop: RunHeaderButton {
-        RunHeaderButton(title: Text("run.problems.stop", tableName: "Run"), systemImage: SymbolName.runStop) {
-            viewModel.stop()
-        }
-    }
-
-    private var runAgain: RunHeaderButton? {
-        guard viewModel.latestRun != nil else { return nil }
-        return RunHeaderButton(
-            title: Text("run.problems.runAgain", tableName: "Run"),
-            systemImage: SymbolName.runRefresh,
-            isEnabled: viewModel.canRun
-        ) {
-            Task { await viewModel.runAgain() }
         }
     }
 }
