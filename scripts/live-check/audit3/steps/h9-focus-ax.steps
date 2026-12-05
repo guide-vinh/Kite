@@ -21,5 +21,11 @@ wait 800
 key cmd+1
 wait 600
 focus
-tabwalk 5
+key shift+tab
+wait 400
+focus
 expect-focus Run
+key shift+tab
+wait 400
+focus
+expect-focus Changes
