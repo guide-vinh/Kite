@@ -22,6 +22,21 @@ extension Audit3Steps {
         try gate.tapModifier(virtualKey: Self.shiftKey, flag: .maskShift)
     }
 
+    /// Selects the list or outline row that holds the first element whose name starts with `name` (`AXSelected` on
+    /// the `AXRow`): the background-mode way to pick a row whose content has no AXPress (a Changes row; a selection
+    /// opens the file, as `TerminalDriver.openFromTree` does for the file tree).
+    func selectRow(_ name: String) throws {
+        let element = try require(name, prefix: true)
+        var current: AXElement? = element
+        var steps = 0
+        while let candidate = current, candidate.role != kAXRowRole, steps < EditorLimits.windowSearchDepth {
+            current = candidate.element(kAXParentAttribute)
+            steps += 1
+        }
+        guard let row = current, row.role == kAXRowRole else { throw EditorCheckError.notFound("the row of \(name)") }
+        try gate.setAttribute(kAXSelectedAttribute, to: kCFBooleanTrue, on: row)
+    }
+
     func click(_ name: String) async throws {
         let element = try require(name, prefix: false)
         guard let frame = EditorAX.frame(element) else { throw EditorCheckError.notFound("frame of \(name)") }

@@ -2,19 +2,25 @@ sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.n
 project a3
 wait 2500
 extras
-press Changes
+# Background mode: no keys, so the sidebar's Changes tab (label "Changes (<count>)") instead of cmd+0.
+pressprefix Changes
 wait 1200
-pressprefix AppDelegate.swift
+selectrow AppDelegate.swift
 wait 1500
 texts diff opened
+expect-window AppDelegate.swift
+expect-text AppDelegate.swift, preview, diff
+expect-text Split
 outline diff opened
 press Split
 wait 1000
 texts diff split
-sh defaults read com.kite.app.agentcheck diff.viewStyle
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; print("diff.viewStyle:", plistlib.loads(sys.stdin.buffer.read()).get("diff.viewStyle", b"(unset: default unified)").decode())'
 press Unified
 wait 600
-sh defaults read com.kite.app.agentcheck diff.viewStyle
-pressprefix lines.txt
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; print("diff.viewStyle:", plistlib.loads(sys.stdin.buffer.read()).get("diff.viewStyle", b"(unset: default unified)").decode())'
+selectrow lines.txt
 wait 1200
 texts diff lines
+expect-window lines.txt
+expect-text lines.txt, preview, diff

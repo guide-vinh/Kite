@@ -5,7 +5,8 @@
 # runs that commit's scripts/gate.sh there in a new session without a terminal (as .github/workflows/gate.yml does),
 # tees the output into <log-dir>/gate.log, writes the result record <build>/gate-results/<sha>.txt, then removes the
 # worktree and its DerivedData (the log and the record stay). <build> is the main checkout's build folder (the parent
-# of `git rev-parse --git-common-dir`), shared by every worktree. <log-dir> defaults to <build>/gate-results/<sha>.
+# of `git rev-parse --git-common-dir`), shared by every worktree. <log-dir> defaults to <build>/gate-results/<sha>;
+# a relative <log-dir> is taken from the current directory and made absolute.
 # Record lines: "sha: <full sha>", "ref: <ref>", "date: <UTC ISO 8601>", "exit: <status>", "log: <path>",
 # "summary:" and gate.sh's summary block. scripts/pre-push-gate.sh accepts a push of main only with "exit: 0".
 # Heavy slot: the first free of <build>/heavy.lock and <build>/heavy.lock.2 (a directory made with mkdir, an "owner"
@@ -83,6 +84,8 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 mkdir -p "$build/gate-local" "$results" "$log_dir" || exit 1
+# Absolute from here on: the gate runs in the worktree, so a relative log dir would land inside it (and be lost).
+log_dir=$(cd "$log_dir" && pwd -P) || exit 1
 take_slot
 if [ -e "$worktree" ]; then # left behind by an interrupted run of the same commit
     git worktree remove --force "$worktree" 2> /dev/null || rm -rf "${worktree:?}"

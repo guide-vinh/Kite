@@ -9,6 +9,7 @@ import LiveCheckCore
 ///     project <fixture> | close <fixture> | menu File > New Window | menudump <top menu>
 ///     key cmd+shift+o | keys down 3 | shiftshift | type <text> | wait <ms>
 ///     press <name> | pressprefix <name> | click <name> | showmenu <name> | pick <menu item title>
+///     selectrow <name prefix> (selects the row holding it: AXSelected, no pointer)
 ///     setvalue <name> = <text> | focus | tabwalk <count> | windows
 ///     texts <label> | outline <label> | dump <label> | shot <label> | shotwin <title part>
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
@@ -37,6 +38,7 @@ struct Audit3Steps {
         case "wait": try await Waiter.pause(.milliseconds(Int(rest) ?? 500))
         case "press": try gate.press(try require(rest, prefix: false))
         case "pressprefix": try gate.press(try require(rest, prefix: true))
+        case "selectrow": try selectRow(rest)
         case "click": try await click(rest)
         case "showmenu": try await showMenu(rest)
         case "pick": try pick(rest)

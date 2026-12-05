@@ -4,7 +4,8 @@
 # gate; no build, no network. gate-local: bad usage and a ref that is not a commit exit 2 without a record; a passing
 # gate runs in a detached worktree of that commit, in its own session, holding a heavy slot, writes the log and the
 # record ("exit: 0", the summary), then removes the worktree and its DerivedData and releases the slot; a failing gate
-# exits with its status and records it; a given log dir is used; with both slots taken it waits, then takes the one
+# exits with its status and records it; a given log dir is used; a relative log dir is made absolute (the summary
+# reaches the record); with both slots taken it waits, then takes the one
 # freed; a leftover worktree of the same commit is replaced; SSH_AUTH_SOCK comes from launchctl when unset.
 # pre-push-gate: a push to main passes only with a passing record of that sha; a failing record, a record of another
 # sha, or none refuses it; other refs and deletions pass; one bad line among several refuses. A release commit that
@@ -107,6 +108,14 @@ check "the record has the failing exit" grep -qxF "exit: 3" "$record"
 check "a given log dir is used" grep -qxF "stub gate output" "$work/logs/gate.log"
 check "the record points at that log" grep -qxF "log: $work/logs/gate.log" "$record"
 check "cleaned up after a failure" test ! -e "$build/gate-local/$sha" -a ! -e "$build/heavy.lock"
+
+STUB_GATE_STATUS=0 gate HEAD rel-logs
+expect_status 0 "a relative log dir passes"
+check "a relative log dir is taken from the caller's directory" grep -qxF "stub gate output" "$repo/rel-logs/gate.log"
+check "the summary lands there too" test -s "$repo/rel-logs/gate-summary.txt"
+check "the record has the summary with a relative log dir" grep -qF "GATE | BLOCKING | generate build test | exit 0" "$record"
+check "the record's log path is absolute" grep -qxF "log: $repo/rel-logs/gate.log" "$record"
+rm -rf "${repo:?}/rel-logs"
 
 mkdir -p "$build/heavy.lock" "$build/heavy.lock.2"
 echo other > "$build/heavy.lock/owner"
