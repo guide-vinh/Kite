@@ -67,6 +67,11 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
         GitChangeRowAction.actions(section: section, isSubmodule: isSubmodule)
     }
 
+    /// Review Hunks… (HUNKS): a text file on a side whose hunks can be staged, unstaged or discarded.
+    var offersHunkReview: Bool {
+        !isSubmodule && [.unstaged, .staged, .untracked].contains(section)
+    }
+
     /// The file's location: the repository root plus the row's path (for a rename, the new path). Selecting the row
     /// opens this URL in the main area.
     func url(in repositoryRoot: URL) -> URL {

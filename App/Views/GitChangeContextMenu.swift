@@ -21,6 +21,13 @@ struct GitChangeContextMenu: View {
                 }
             }
         }
+        if row.offersHunkReview {
+            Button {
+                changes.onOpenDiff?(row, repositoryRoot, true)
+            } label: {
+                Text("git.hunk.review", tableName: "Git")
+            }
+        }
         Divider()
         let menu = actions.menu(for: actions.changeTarget(for: row, repositoryRoot: repositoryRoot))
         FileContextMenuContent(menu: menu) { action in

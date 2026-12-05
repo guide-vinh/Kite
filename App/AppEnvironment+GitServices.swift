@@ -43,6 +43,9 @@ extension AppEnvironment {
             worktrees: CLIGitWorktreeService(
                 runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
             ),
+            hunks: CLIGitHunkService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
             trust: RepositoryTrustGate(
                 inspector: CLIRepositoryCodeInspector(
                     runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory

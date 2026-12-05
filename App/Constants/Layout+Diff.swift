@@ -47,4 +47,16 @@ extension Layout {
     static let diffHunkFontSize: ScalableLength = 11.5
     /// The width of the header's rename arrow.
     static let diffRenameArrowSize: ScalableLength = 10
+    /// A hunk header's chip (HUNKS): inside the 24 pt hunk row, 3 pt above and below.
+    static let diffHunkChipHeight: ScalableLength = 18
+    /// Between two hunk chips.
+    static let diffHunkChipGap: ScalableLength = 6
+    /// Between the `@@` text (or its ellipsis) and the first hunk chip.
+    static let diffHunkChipsLead: ScalableLength = 12
+    /// After the last hunk chip, from the column's visible trailing edge.
+    static let diffHunkChipsTrailing: ScalableLength = 8
+    /// Horizontal padding of a glyph-only hunk chip.
+    static let diffHunkCompactChipPadding: ScalableLength = 5
+    /// The hunk discard card's preview strip: one changed line.
+    static let hunkDiscardPreviewRowHeight: ScalableLength = 18
 }

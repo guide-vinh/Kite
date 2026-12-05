@@ -1,3 +1,4 @@
+import CoreKit
 import EditorKit
 
 /// Everything a diff tab shows, as one value built off the main thread.
@@ -10,6 +11,8 @@ struct DiffContent: Sendable, Equatable {
     var renamedFrom: String?
     /// A conflicted file's `<<<<<<<` … `>>>>>>>` regions still in its content; Mark resolved waits for 0 (UX2-42).
     var remainingConflicts = 0
+    /// The parsed diff the lines were built from (hunk actions need it); `nil` for every other body.
+    var fileDiff: GitFileDiff?
 
     static let loading = DiffContent(body: .loading)
 

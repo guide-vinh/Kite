@@ -80,6 +80,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored var onActivateDiff: (@MainActor (DiffTabKey) -> Void)?
     /// Runs a diff header's chip (set by `WorkspaceViewModel`).
     @ObservationIgnored var onDiffChip: (@MainActor (DiffChipAction, GitRepositoryPath) -> Void)?
+    /// Runs a diff tab's hunk action (set by `WorkspaceViewModel`).
+    @ObservationIgnored var onDiffHunk: (@MainActor (GitHunkAction, GitHunkSelection, String) -> Void)?
     /// Builds diff tabs' loaders; `nil` until git is available (set by `WorkspaceViewModel`).
     @ObservationIgnored var diffService: (any GitDiffProviding)?
     /// Waits for git and returns its diff service (set by `WorkspaceViewModel`); restore asks for it only when diff tabs

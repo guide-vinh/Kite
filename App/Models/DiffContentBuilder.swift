@@ -70,6 +70,7 @@ enum DiffContentBuilder {
             let document = document(hunks: diff.hunks, fileName: fileName)
             content.body = .lines(document)
             content.stats = document.stats
+            content.fileDiff = diff
         } else {
             content.body = emptyBody(of: diff)
         }

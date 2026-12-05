@@ -20,6 +20,8 @@ struct GitServices: Sendable {
     var snapshot: (any GitSnapshotting)?
     /// New AI Session in New Worktree… and Remove Worktree… (G5); `nil` (most test fixtures): no worktree service.
     var worktrees: (any GitWorktreeManaging)?
+    /// One hunk's stage, unstage and discard from the diff tab (HUNKS); `nil` (most test fixtures): they do nothing.
+    var hunks: (any GitHunkApplying)?
     /// The trust step before the user's commit, stage, unstage, discard, switch, stash, branch create and worktree add /
     /// remove (GITTRUST); `nil` (most test fixtures): they run without asking.
     var trust: RepositoryTrustGate?
