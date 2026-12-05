@@ -1,0 +1,137 @@
+# CROSSMODE b1 (background): the same feature walk in Split layout, then in Tabs layout (⌃⌘T).
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split: AI session start (stub claude via the fixture shell) =====
+press New AI Session
+wait 5000
+texts Split ai session
+termtext Split ai session
+outline Split ai session
+# ===== Split: Run panel task =====
+press Run
+wait 1500
+dump Split run panel
+selectrow slow
+key return
+wait 5000
+texts Split run after
+termtext Split run after
+press Files
+wait 800
+# ===== Split: bell in a tab that is not in view =====
+key cmd+t
+wait 2500
+type sleep 2; printf '\a'; echo bell-sent
+key return
+key cmd+t
+wait 4500
+texts Split bell
+outline Split bell
+# ===== Split: scrollback =====
+type seq 1 300
+key return
+wait 1500
+key cmd+home
+wait 800
+termtext Split scrollback top
+key cmd+end
+wait 400
+# ===== Split: maximize =====
+press Maximize Terminal
+wait 1200
+outline Split maximized
+shot Split maximized
+texts Split maximized
+press Maximize Terminal
+wait 1000
+outline Split unmaximized
+# ===== Split: diff tab and image preview =====
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 2000
+texts Split diff
+expect-text Split
+press Files
+wait 800
+selectrow pic.png
+wait 2000
+texts Split image
+shot Split image
+# ===== Split: open from tree =====
+selectrow notes.md
+wait 1500
+expect-window notes.md
+texts Split open from tree
+# ===== switch to Tabs layout =====
+key ctrl+cmd+t
+wait 2500
+outline tabs after switch
+# ===== Tabs: AI session start (stub claude via the fixture shell) =====
+press New AI Session
+wait 5000
+texts Tabs ai session
+termtext Tabs ai session
+outline Tabs ai session
+# ===== Tabs: Run panel task =====
+press Run
+wait 1500
+dump Tabs run panel
+selectrow slow
+key return
+wait 5000
+texts Tabs run after
+termtext Tabs run after
+press Files
+wait 800
+# ===== Tabs: bell in a tab that is not in view =====
+key cmd+t
+wait 2500
+type sleep 2; printf '\a'; echo bell-sent
+key return
+key cmd+t
+wait 4500
+texts Tabs bell
+outline Tabs bell
+# ===== Tabs: scrollback =====
+type seq 1 300
+key return
+wait 1500
+key cmd+home
+wait 800
+termtext Tabs scrollback top
+key cmd+end
+wait 400
+# ===== Tabs: maximize =====
+press Maximize Terminal
+wait 1200
+outline Tabs maximized
+shot Tabs maximized
+texts Tabs maximized
+press Maximize Terminal
+wait 1000
+outline Tabs unmaximized
+# ===== Tabs: diff tab and image preview =====
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 2000
+texts Tabs diff
+expect-text Split
+press Files
+wait 800
+selectrow pic.png
+wait 2000
+texts Tabs image
+shot Tabs image
+# ===== Tabs: open from tree =====
+selectrow notes.md
+wait 1500
+expect-window notes.md
+texts Tabs open from tree
+termtext end
+sh cd cm && git log --oneline | head -3
+pressprefix Changes
+wait 1000
+dump git panel
