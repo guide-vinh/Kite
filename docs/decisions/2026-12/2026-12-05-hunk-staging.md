@@ -48,8 +48,16 @@
   - Hunk staging works for new, deleted, renamed, CRLF, no-final-newline and unicode-path files; temp-repo tests in
     `CLIGitHunkServiceTests` / `CLIGitHunkServiceRefusalTests`, pure ones in `HunkPatchBuilderTests` and
     `IndexEntryKindTests`.
-  - Known gaps: intent-to-add files (`git add -N`) are expected to come back as `.hunkStale`; lines that are not valid
-    UTF-8 are refused; a rebase in progress is not tested separately. Scenario matrix:
+  - Intent-to-add files (`git add -N`): Stage Hunk works (tested); Discard Hunk is refused with
+    `.hunkUnsupported(.newFile)`, because `git apply -R` of their one "new file" hunk deletes the file, while the file's
+    own Discard moves it to the Trash. A rebase stopped on a conflict behaves as a merge: clean paths stage, the
+    conflicted path is refused (`CLIGitHunkServiceStateTests`). Lines that are not valid UTF-8 are refused.
+  - Wired (PO chose option A, 2026-12-05): `DiffViewHandle.hunkAccessories` (EditorKit) shows `HunkHeaderChips` on
+    the hunk rows on screen; `DiffHunkHeaderLayout` (pure, tested) drops the chip titles when they would cover the
+    `@@` text and cuts that text with an ellipsis at the chips. ⌥S stages or unstages and ⌥⌫ discards the current
+    hunk (`ShortcutAction.stageHunk` / `.discardHunk`, diff focus only). The Changes row's context menu has Review
+    Hunks…. Each action refreshes the Changes list and the diff tabs; a failure (a stale hunk included) shows in the
+    error banner. Scenario matrix:
     `docs/slp/handoff/work/hunks/MATRIX.md` (main checkout, gitignored).
   - The wiring must run the real-pointer check on the chips before it ships (rule: no pointer feature ships with that
     check "not run").
