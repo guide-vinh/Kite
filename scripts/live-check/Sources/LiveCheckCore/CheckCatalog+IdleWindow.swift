@@ -59,8 +59,9 @@ public extension CheckCatalog {
         """, manualParts: ["the thumbnail in the PNG: judged by a person"]),
         CheckDefinition(id: "IW.hunk", title: "Hunk chips with the real pointer (HUNKS K6)", expected: """
         iw-hunks/f.txt with lines 2 and 18 edited (two hunks). A real click on its Changes row opens the diff with \
-        Stage Hunk on both hunks; a real click on the second one stages line 18 only, once, and the project window \
-        stays focused; a real click on Discard Hunk… asks first and Cancel keeps the file.
+        Stage Hunk on both hunks; a real click on Discard Hunk… asks first and Cancel keeps the file. With the \
+        keyboard in the diff (a real click on its lines), a real click on the second Stage Hunk stages line 18 only, \
+        once, and the keyboard stays in the diff: a real ⌥S right after stages line 2.
         """),
     ]
 }

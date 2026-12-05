@@ -4,9 +4,10 @@ import LiveCheckCore
 
 /// IW.hunk (HUNKS K6, classic mode): the diff tab's hunk chips with the real pointer. iw-hunks/f.txt has twenty lines
 /// with lines 2 and 18 edited, so its unstaged diff has two hunks. A real click on its Changes row opens the diff; a
-/// real click on the second hunk's Stage Hunk stages exactly that hunk, once, and keeps the copy's project window
-/// focused; a real click on Discard Hunk… only asks, and Cancel keeps the file as it was. The sidebar goes back to
-/// Files at the end.
+/// real click on Discard Hunk… only asks, and Cancel keeps the file as it was. Then, with the keyboard in the diff (a
+/// real click on its lines), a real click on the second hunk's Stage Hunk stages exactly that hunk, once, and the
+/// keyboard stays in the diff: a real ⌥S right after stages the remaining hunk. The sidebar goes back to Files at the
+/// end.
 struct IdleHunkCheck: Check {
     let id = "IW.hunk"
     static let repo = "iw-hunks"
@@ -15,6 +16,9 @@ struct IdleHunkCheck: Check {
     static let discardHunk = "Discard Hunk…" // Git git.hunk.discard
     static let cancel = "Cancel"
     static let filesTab = "Files" // Workspace sidebar.files
+    static let diffText = "Diff text" // EditorKit editor.accessibility.diffText
+    /// Below the first hunk header (24 pt) and its first line: a code line of the diff.
+    static let lineOffset: CGFloat = 40
 
     static var original: String {
         (1 ... 20).map { "line \($0)\n" }.joined()
@@ -38,8 +42,9 @@ struct IdleHunkCheck: Check {
         let cleanup = { @MainActor in try await showFiles(kit) }
         return try await kit.driver.session([Self.repo], restore: {}, cleanup: cleanup) { verdict in
             try await idle.step("open diff", &verdict) { try await openDiff(kit, &$0) }
-            try await idle.step("Stage Hunk", &verdict) { try await stage(kit, &$0) }
             try await idle.step("Discard Hunk", &verdict) { try await discard(kit, &$0) }
+            try await idle.step("Stage Hunk", &verdict) { try await stage(kit, &$0) }
+            try await idle.step("⌥S", &verdict) { try await stageByKey(kit, &$0) }
         }
     }
 
@@ -88,13 +93,39 @@ struct IdleHunkCheck: Check {
         verdict.expect(shown, "the diff shows Stage Hunk on both hunks (saw \(chips(Self.stageHunk, kit).count))")
     }
 
+    /// Whether the keyboard is in the diff's lines (a column's text area).
+    @MainActor
+    private func diffHasKeyboard(_ kit: AuditBasicSupport) -> Bool {
+        let focused = IdleWindowSupport(context: kit.context).app.focusedElement
+        return focused?.role == kAXTextAreaRole && focused.map(EditorAX.names)?.contains(Self.diffText) == true
+    }
+
+    /// A real click on a code line of the diff's last column, as a person puts the keyboard there.
+    @MainActor
+    private func focusDiff(_ kit: AuditBasicSupport) async throws {
+        guard let window = kit.driver.projectWindow(Self.repo),
+              let lines = EditorAX.all(under: window, {
+                  $0.role == kAXTextAreaRole && EditorAX.names($0).contains(Self.diffText)
+              }).last,
+              let frame = EditorAX.frame(lines)
+        else { throw EditorCheckError.notFound("the diff's lines") }
+        try await kit.driver.gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.minY + Self.lineOffset))
+        try await kit.pause()
+    }
+
     @MainActor
     private func stage(_ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
+        try await focusDiff(kit)
+        let focusedBefore = diffHasKeyboard(kit)
+        verdict.expect(
+            focusedBefore,
+            "a real click on the diff's lines puts the keyboard there (saw "
+                + "\(IdleWindowSupport(context: kit.context).focusedDescription()))"
+        )
         guard let second = chips(Self.stageHunk, kit).last else {
             verdict.expect(false, "a second Stage Hunk chip")
             return
         }
-        let windowBefore = kit.driver.projectWindow(Self.repo)?.title
         try await click(second, "the second hunk's Stage Hunk", kit)
         let staged = try await Waiter.until(timeout: .seconds(6)) {
             try await kit.git(Self.repo, ["diff", "--cached"]).contains("+EDIT 18")
@@ -107,9 +138,24 @@ struct IdleHunkCheck: Check {
         verdict.expect(!cached.contains("EDIT 2\n"), "the first hunk stays unstaged")
         verdict.expect(unstaged.contains("+EDIT 2"), "the first hunk is still in the unstaged diff")
         verdict.expect(cached.components(separatedBy: "+EDIT 18").count == 2, "the hunk is staged once")
-        let focused = kit.driver.projectWindow(Self.repo)
-        verdict.expect(focused?.title == windowBefore, "the project window keeps its title and stays (no focus steal)")
-        verdict.note("focused element after the click: \(IdleWindowSupport(context: kit.context).focusedDescription())")
+        let focusedAfter = diffHasKeyboard(kit)
+        verdict.expect(
+            focusedAfter,
+            "the keyboard is still in the diff after the chip's click (saw "
+                + "\(IdleWindowSupport(context: kit.context).focusedDescription()))"
+        )
+    }
+
+    /// Right after the chip's click: a real ⌥S stages the hunk the keyboard is on, the first one (the only one left).
+    @MainActor
+    private func stageByKey(_ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
+        try await kit.driver.gate.sendReal(KeyStroke(.s, [.option]), what: "⌥S on the current hunk")
+        let staged = try await Waiter.until(timeout: .seconds(6)) {
+            try await kit.git(Self.repo, ["diff", "--cached"]).contains("+EDIT 2")
+        }
+        await kit.shot("after ⌥S")
+        verdict.expect(staged, "a real ⌥S right after the click stages the remaining hunk (line 2)")
+        await verdict.expect(try kit.git(Self.repo, ["diff"]).isEmpty, "nothing is left unstaged")
     }
 
     @MainActor
