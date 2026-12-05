@@ -72,7 +72,10 @@ struct LiveCheckHookTests {
         for preset in KeymapPreset.allCases {
             let keymap = ShortcutRegistry.keymap(for: preset)
             let actions = LiveCheckKeyActions(keymap: { keymap }, workspaces: { [] })
-            for action in [ShortcutAction.moveTerminalTab, .scrollbackTop, .newTerminalTab, .toggleCoordinatorDashboard] {
+            for action in [
+                ShortcutAction.moveTerminalTab, .scrollbackTop, .newTerminalTab, .toggleCoordinatorDashboard,
+                .showSessionsBoard,
+            ] {
                 guard let shortcut = keymap.shortcut(for: action) else { continue }
                 #expect(
                     actions.action(key: String(shortcut.key), flags: shortcut.modifierFlags) == action,
@@ -88,6 +91,22 @@ struct LiveCheckHookTests {
         let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
         #expect(!actions.perform(.moveTerminalTab, in: window).isDone)
+    }
+
+    /// ATTENTION: ⌃⌥⌘S in background mode opens the sessions board's card in the target window's workspace and closes
+    /// it again (the menu item's toggle), with nothing activated. Before, it had no background route.
+    @Test func sessionsBoardKeyTogglesTheTargetWindowsCard() {
+        let workspace = WorkspaceFixture().makeWorkspace(project: URL(filePath: "/tmp/kite-live-board"))
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let identity = ObjectIdentifier(window)
+        workspace.hostsWindow = { $0 == identity }
+        let keymap = ShortcutRegistry.keymap(for: .jetBrains)
+        let actions = LiveCheckKeyActions(keymap: { keymap }, workspaces: { [workspace] })
+        #expect(actions.perform(.showSessionsBoard, in: window).isDone)
+        #expect(workspace.sessionsBoardCard.isPresented)
+        #expect(actions.perform(.showSessionsBoard, in: window).isDone)
+        #expect(!workspace.sessionsBoardCard.isPresented)
     }
 
     /// AUDITFIX: a helper window in front (the system's Writing Tools button over selected text) is not the target;

@@ -1,0 +1,35 @@
+# ATTENTION bg4 (background): update relaunch (C6). The agents resume on their own (AUTORESUME). A7: marks and counts
+# start at 0 after it; A1: once a resumed session waits, the board lists it first.
+sh rm -rf cm cm2 && for p in cm cm2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+project cm
+wait 3000
+startstub alpha 1a2b3c4d-0000-4000-8000-00000000a001
+project cm2
+wait 3000
+startstub beta 1a2b3c4d-0000-4000-8000-00000000b002
+cue alpha busy
+cue beta wait
+wait 3000
+expect-status 2 1
+expect-marks 1 1
+attention C6 before update relaunch
+updaterelaunch
+wait 8000
+windows
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+attention C6 after update relaunch
+expect-marks 0 0
+expect-dock none
+expect-status 2 0
+cue session wait
+wait 4000
+expect-status 2 2
+key ctrl+opt+cmd+s
+wait 1500
+attention C6 board after the resumed sessions wait
+shot C6 board
+key ctrl+opt+cmd+s
+wait 800
+expect-marks 2 2
+cue session quit
+wait 2000

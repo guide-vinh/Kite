@@ -17,6 +17,8 @@ struct LiveCheckKeyActions {
     /// Window → Next / Previous Project from the project: the rail's step (`ProjectRailViewModel.goToAdjacentProject`);
     /// `false` with fewer than two projects (the item is disabled there).
     var cycleProject: @MainActor (ProjectCycleDirection, URL) -> Bool = { _, _ in false }
+    /// The sessions board's rows (`SessionsBoardViewModel.rows`): Window → AI Sessions opens the card on them.
+    var boardRows: @MainActor () -> [MenuBarSessionRow] = { [] }
 
     /// The keymap action bound to `key` with `flags` (`key` as AppKit reports it without modifiers). The grave key
     /// (`keyCode`) with ⌘ / ⇧⌘ is matched by key code, as `ProjectCycleKeyMonitor` does, whatever its character.
@@ -57,6 +59,8 @@ struct LiveCheckKeyActions {
             guard cycleProject(action == .nextProject ? .next : .previous, workspace.project.url) else {
                 return LiveCheckHookReply(isDone: false, detail: "\(action): fewer than two projects")
             }
+        case .showSessionsBoard: // ATTENTION: the menu item's call; the card opens or closes, nothing is activated.
+            workspace.sessionsBoardCard.toggle(rows: boardRows())
         case .toggleCoordinatorDashboard:
             guard toggleDashboard(workspace.project.url) else {
                 return LiveCheckHookReply(isDone: false, detail: "toggleCoordinatorDashboard: not the hub's window")

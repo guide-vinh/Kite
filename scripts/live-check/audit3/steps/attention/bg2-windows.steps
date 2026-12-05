@@ -1,0 +1,38 @@
+# ATTENTION bg2 (background): A1 in a second window (C7) — Open projects in: New window; at1 and at2 each in its own
+# project window, alpha (busy) in at1, beta (wait) in at2. The board in either window lists both, beta first.
+sh rm -rf at1 at2 && for p in at1 at2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 2500
+project at1
+wait 3000
+stub claude alpha
+project at2
+wait 3000
+stub claude beta
+cue alpha busy
+cue beta wait
+wait 3000
+windows
+expect-status 2 1
+key ctrl+opt+cmd+s
+wait 1500
+expect-board beta=Needs you; alpha=Working
+attention C7 board in at2's window
+shot C7 board
+key ctrl+opt+cmd+s
+wait 1000
+key cmd+grave
+wait 1500
+windows
+key ctrl+opt+cmd+s
+wait 1500
+expect-board beta=Needs you; alpha=Working
+attention C7 board in the other window
+key ctrl+opt+cmd+s
+wait 800
+expect-marks 1 1
+expect-dock 1
+cue alpha quit
+cue beta quit
+wait 2000

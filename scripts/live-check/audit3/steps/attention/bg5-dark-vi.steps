@@ -1,0 +1,37 @@
+# ATTENTION bg5 (background): dark appearance + Vietnamese (C8). A1: the board's texts in Vietnamese with the waiting
+# session first; A4: the menu bar panel's texts (rows, state) in Vietnamese. The panel opens by AXPress on the status
+# item; nothing opens a row.
+sh rm -rf at1 at2 && for p in at1 at2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+relaunch dark vi
+wait 2500
+project at1
+wait 3000
+stub claude alpha
+project at2
+wait 3000
+stub claude beta
+cue alpha busy
+cue beta wait
+wait 4000
+key ctrl+opt+cmd+s
+wait 1500
+expect-text Phiên AI
+expect-label beta, Đang chờ bạn
+expect-label alpha, Đang xử lý
+attention C8 board vi
+texts C8 board vi
+shot C8 board vi
+key ctrl+opt+cmd+s
+wait 1000
+pressextra
+wait 1500
+expect-label beta, Đang chờ bạn
+expect-label trong at2
+attention C8 panel vi
+texts C8 panel vi
+shot C8 panel vi
+key esc
+wait 800
+cue alpha quit
+cue beta quit
+wait 2000

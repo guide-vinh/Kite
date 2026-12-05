@@ -1,0 +1,43 @@
+# ATTENTION bg3 (background): quit + relaunch (C5). A1: after Resume the board lists the resumed sessions, a waiting
+# one first. A7: the needs-you marks and counts start at 0 after the relaunch (by design they do not survive it).
+sh rm -rf cm cm2 && for p in cm cm2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+project cm
+wait 3000
+startstub alpha 1a2b3c4d-0000-4000-8000-00000000a001
+project cm2
+wait 3000
+startstub beta 1a2b3c4d-0000-4000-8000-00000000b002
+cue alpha busy
+cue beta wait
+wait 3000
+expect-status 2 1
+expect-marks 1 1
+attention C5 before relaunch
+relaunch
+wait 6000
+windows
+attention C5 after relaunch
+expect-marks 0 0
+expect-dock none
+expect-board none
+texts C5 after relaunch
+outline C5 after relaunch
+pressprefix Resume
+wait 4000
+project cm
+wait 2500
+pressprefix Resume
+wait 4000
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+attention C5 resumed
+cue session wait
+wait 4000
+expect-status 2 2
+key ctrl+opt+cmd+s
+wait 1500
+attention C5 board after resume
+shot C5 board after resume
+key ctrl+opt+cmd+s
+wait 800
+cue session quit
+wait 2000

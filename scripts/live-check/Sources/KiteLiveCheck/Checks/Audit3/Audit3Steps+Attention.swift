@@ -12,6 +12,7 @@ import LiveCheckCore
 ///     expect-board <rows> | expect-panel <rows>   (rows `beta=Needs you; alpha=Working; gamma`, top to bottom, or
 ///         `none`; the panel is opened by AXPress on the status item when it does not show)
 ///     expect-status <sessions> <needing> | expect-marks <needs-you pills> <needs-you tiles> | expect-dock <badge|none>
+///     expect-label <text> (an element of any window of the copy, the panel included, has a label holding <text>)
 ///     expect-focused-tab <marker> (the keyboard in a shown terminal that shows <marker>, no board card)
 ///     openrow <name> | clickrow <name> | panelrow <name> | rowaction <name> = <action>   (classic only: each
 ///         activates the copy)
@@ -39,6 +40,11 @@ extension Audit3Steps {
             try await gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.midY))
         case "rowaction": try rowAction(rest)
         case "timed-click": try await timedClick(rest, &verdict)
+        case "expect-label":
+            let found = context.app.windows.contains { window in
+                EditorAX.first(under: window) { ($0.label ?? "").contains(rest) } != nil
+            }
+            verdict.expect(found, "an element labelled with \"\(rest)\" (any window, panel included)")
         default: return false
         }
         return true

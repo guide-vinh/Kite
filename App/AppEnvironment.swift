@@ -282,7 +282,7 @@ final class AppEnvironment {
         #if DEBUG
         liveCheckHook = Self.liveCheckHook(
             bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, rail: rail,
-            updates: updates, logger: logger
+            board: board, updates: updates, logger: logger
         )
         liveCheckWindowPlacer = LiveCheckWindowPlacer.installIfRequested(
             bundle: bundle, arguments: ProcessInfo.processInfo.arguments, logger: logger
