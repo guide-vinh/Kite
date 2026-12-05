@@ -17,8 +17,9 @@ struct IdleHunkCheck: Check {
     static let cancel = "Cancel"
     static let filesTab = "Files" // Workspace sidebar.files
     static let diffText = "Diff text" // EditorKit editor.accessibility.diffText
-    /// Below the first hunk header (24 pt) and its first line: a code line of the diff.
-    static let lineOffset: CGFloat = 40
+    /// From a hunk header's chip to the first code line below it: down past the header, left of the chips.
+    static let lineBelowHeader: CGFloat = 12
+    static let lineLeftOfChips: CGFloat = 200
 
     static var original: String {
         (1 ... 20).map { "line \($0)\n" }.joined()
@@ -100,16 +101,16 @@ struct IdleHunkCheck: Check {
         return focused?.role == kAXTextAreaRole && focused.map(EditorAX.names)?.contains(Self.diffText) == true
     }
 
-    /// A real click on a code line of the diff's last column, as a person puts the keyboard there.
+    /// A real click on a code line of the diff, as a person puts the keyboard there: the line under the last hunk's
+    /// header, left of its chips (found by the chips, since a tree search may not reach the lines' text area).
     @MainActor
     private func focusDiff(_ kit: AuditBasicSupport) async throws {
-        guard let window = kit.driver.projectWindow(Self.repo),
-              let lines = EditorAX.all(under: window, {
-                  $0.role == kAXTextAreaRole && EditorAX.names($0).contains(Self.diffText)
-              }).last,
-              let frame = EditorAX.frame(lines)
-        else { throw EditorCheckError.notFound("the diff's lines") }
-        try await kit.driver.gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.minY + Self.lineOffset))
+        guard let chip = chips(Self.stageHunk, kit).last, let frame = EditorAX.frame(chip) else {
+            throw EditorCheckError.notFound("a Stage Hunk chip to find the diff's lines by")
+        }
+        try await kit.driver.gate.pointerClick(at: CGPoint(
+            x: frame.minX - Self.lineLeftOfChips, y: frame.maxY + Self.lineBelowHeader
+        ))
         try await kit.pause()
     }
 
