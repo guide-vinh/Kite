@@ -41,5 +41,20 @@ extension InputGate {
             try postDragPointer(type, at: point, from: point, button: mouse, flags: EventFlags.flags(for: modifiers))
             try await Waiter.pause(Timing.dragEventGap)
         }
+        try releaseModifiers(modifiers)
+    }
+
+    /// `kVK_Command`, `kVK_Shift`, `kVK_Option`, `kVK_Control`.
+    private static let modifierKeyCodes: [(KeyModifiers, CGKeyCode)] = [
+        (.command, 0x37), (.shift, 0x38), (.option, 0x3A), (.control, 0x3B),
+    ]
+
+    /// A click posted at the HID tap with modifier flags leaves the window server's modifier state held, so the keys
+    /// typed next arrive with them (hosted run 47504216474: every later command typed into the terminal was lost).
+    /// Each modifier's release (flagsChanged with no flags) is posted at the HID tap, as a hand lifting the key.
+    private func releaseModifiers(_ modifiers: KeyModifiers) throws {
+        for (modifier, keyCode) in Self.modifierKeyCodes where modifiers.contains(modifier) {
+            try postModifierRelease(keyCode: keyCode)
+        }
     }
 }
