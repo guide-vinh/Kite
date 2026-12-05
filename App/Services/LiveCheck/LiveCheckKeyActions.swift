@@ -43,6 +43,8 @@ struct LiveCheckKeyActions {
             workspace.toggleTerminalLayoutMode()
         case .newTerminalTab:
             workspace.terminal.newTab()
+        case .openLastTerminalImage: // IMGLINK: the menu item's call.
+            workspace.openLastTerminalImage()
         case .splitEditorTab: // SPLIT: the menu items' calls.
             guard workspace.splitActiveEditorTab() != nil else {
                 return LiveCheckHookReply(isDone: false, detail: "splitEditorTab: the active tab cannot move")

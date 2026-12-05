@@ -60,5 +60,16 @@ extension CheckCatalog {
         off, full screen left, Maximize on, full screen entered: still maximized; quit and relaunch: full screen and \
         the maximize back again. Afterwards full screen is left and the project is back in Split mode.
         """),
+        CheckDefinition(id: "TT.imagelink", title: "A clicked image path shows in Split and Tabs mode", expected: """
+        editor-sample, one terminal: it fills its screen with the absolute path of stripes.png. Split mode: a ⌘-click \
+        on a path opens the panel's Image Viewer. ⌃⌘T (Tabs mode): after a second image's path, the terminal fills \
+        its screen with stripes.png's again; a ⌘-click opens the Image Viewer as the active editor tab ("640 × 400 \
+        pixels", "2 of 2") and the terminal tab stays; Previous Image shows the other image ("1 of 2", the chip \
+        follows); Close Image Viewer closes the tab and the terminal shows. A ⌘-click on Sample.swift:1 opens \
+        Sample.swift as the active tab with its text. ⌘T, then Open Last Image (⌥⌘I) in the new terminal: the viewer \
+        tab says "No image path in this tab’s output yet." The strip's "Show Terminals in Panel" ends in Split mode. \
+        Background mode: the click goes through the copy's hook to the view under the point; idle window and hosted \
+        runner: a real ⌘-click with the pointer.
+        """),
     ]
 }

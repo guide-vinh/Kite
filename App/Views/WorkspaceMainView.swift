@@ -55,6 +55,9 @@ struct WorkspaceMainView: View {
         if let diff = tab.diff {
             DiffTabView(viewModel: viewModel, tab: tab, diff: diff)
                 .id(tab.id)
+        } else if let viewer = tab.imageViewer {
+            TerminalImageViewerView(viewer: viewer) // IMGLINK: a Tabs-mode terminal's image viewer.
+                .id(tab.id)
         } else if let document = tab.editor.document {
             if document.language == .markdown {
                 MarkdownSplitView(preview: tab.markdownPreview) {

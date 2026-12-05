@@ -19,6 +19,9 @@ struct LiveCheckHookCommand: Equatable {
         /// CHATIMAGE: pastes the PNG in `characters` (base64) into the Chat composer that has the keyboard, from a
         /// private pasteboard made for it (never the general pasteboard, which is the person's).
         case pasteImage
+        /// IMGLINK: a click at the global point "x,y" in `characters`, with `modifierFlags`, handed to the view under
+        /// it (`LiveCheckViewClick`).
+        case click
     }
 
     enum Key {

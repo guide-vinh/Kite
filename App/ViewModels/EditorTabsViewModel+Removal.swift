@@ -17,6 +17,7 @@ extension EditorTabsViewModel {
         let otherShown = panes.otherActiveTabID.flatMap { ids.contains($0) ? successor(of: $0, excluding: ids) : $0 }
         let activeWasRemoved = activeTabID.map(ids.contains) ?? false
         removed.forEach { $0.diff?.cancel() }
+        removed.forEach { $0.imageViewer?.close() }
         tabs.removeAll { ids.contains($0.id) }
         panes.setOtherActive(otherShown)
         let emptied = panes.normalize(order: tabs.map(\.id))

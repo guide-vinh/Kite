@@ -65,6 +65,20 @@ extension InputGate {
         try await requireDone(hook.send(CopyHook.pasteImageCommand(png: png, id: id, pid: pid), id: id), what: "image")
     }
 
+    /// IMGLINK: a click at `point` (global, top-left origin) with `modifiers`, which the copy hands to the view under
+    /// it (`CopyHook.clickCommand`): the person's pointer is not moved and the copy is not activated. Background mode
+    /// only; in the other modes `click(at:modifiers:)` posts it.
+    func clickThroughHook(at point: CGPoint, modifiers: KeyModifiers) async throws {
+        guard mode == .background else {
+            throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): the view click needs the hook")
+        }
+        try checkFocus()
+        let id = UUID().uuidString
+        stealWatch?.noteStep("view click")
+        let command = CopyHook.clickCommand(at: point, modifiers: modifiers, id: id, pid: pid)
+        try await requireDone(hook.send(command, id: id), what: "click")
+    }
+
     /// A command the copy did not do has no background route: with the copy active the real key would have been used.
     func requireDone(_ reply: HookReply, what: String) throws {
         console.line("hook \(what): \(reply.detail)")
