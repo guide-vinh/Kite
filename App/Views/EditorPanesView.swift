@@ -3,7 +3,7 @@ import SwiftUI
 /// The editor panel's content (SPLIT, ADR 2026-12-04 editor-split-panes): one column per editor pane, each its tab band
 /// (`EditorTabBarView`), the path bar of its tab and its main area (`WorkspaceMainView`); while split, the divider
 /// (`EditorPaneDivider`) between them and an accent line under the focused pane's band. The error banner sits in the
-/// focused pane's column. During a tab drag the edge drop zones (`EditorEdgeDropZones`) lie over the main areas, below
+/// focused pane's column, and so do the terminal's notices while the terminals are editor tabs. During a tab drag the edge drop zones (`EditorEdgeDropZones`) lie over the main areas, below
 /// the bands, so a drop on a band still goes to that band.
 ///
 /// The primary column keeps its place in the view tree whether the area is split or not, so splitting never rebuilds
@@ -83,6 +83,11 @@ struct EditorPanesView<Banner: View>: View {
             pathBar(pane)
             if isFocused {
                 banner
+                // Terminals as tabs (ADR 2026-12-05 terminal-notices-in-the-focused-pane): the hidden panel's notices
+                // here, whatever tab the pane shows, as the panel shows them over any file (CROSSMODE F7).
+                if viewModel.terminal.showsTerminalsAsTabs {
+                    TerminalNoticesView(viewModel: viewModel.terminal)
+                }
             }
             WorkspaceMainView(viewModel: viewModel, pane: pane)
                 // [layout] step 24: the main area takes only the height left under the top row and the banner, even
