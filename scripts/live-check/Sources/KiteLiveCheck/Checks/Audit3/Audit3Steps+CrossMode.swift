@@ -8,7 +8,8 @@ import LiveCheckCore
 ///
 ///     termtext <label> | expect-term <text> | expect-no-term <text>
 ///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
-///     fullscreen on|off | updaterelaunch
+///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
+///     focusterm (real click inside the focused window's first terminal) | realkey <key> (a real HID key stroke)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -22,6 +23,11 @@ extension Audit3Steps {
         case "termcmdclick": try await terminalClick(rest, flags: .maskCommand)
         case "fullscreen": try await fullScreen(rest != "off")
         case "updaterelaunch": try await updateRelaunch()
+        case "startstub": try await startStub(rest)
+        case "focusterm": try await focusTerminal()
+        case "realkey":
+            guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
+            try await gate.sendReal(stroke, what: rest)
         default: return false
         }
         return true
@@ -37,7 +43,7 @@ extension Audit3Steps {
         }
     }
 
-    static let terminalLabels: Set<String> = ["Terminal", "Thiết bị đầu cuối"]
+    static let terminalLabels: Set<String> = ["Terminal", "Cửa sổ dòng lệnh"]
 
     func terminalTexts() -> [String] {
         terminalAreas().compactMap(\.valueText)
@@ -73,6 +79,16 @@ extension Audit3Steps {
         throw EditorCheckError.notFound("a terminal showing \"\(text)\"")
     }
 
+    /// A real-pointer click near the bottom left of the focused window's first terminal (its prompt line area), so
+    /// typing goes to that terminal and not to an editor a link click opened.
+    func focusTerminal() async throws {
+        guard let area = terminalAreas().first, let frame = EditorAX.frame(area) else {
+            throw EditorCheckError.notFound("a terminal in the copy's windows")
+        }
+        try await gate.pointerClick(at: CGPoint(x: frame.minX + frame.width * 0.75, y: frame.maxY - 8))
+        context.log("focus click in the terminal at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))")
+    }
+
     static func bounds(of area: AXElement, location: Int, length: Int) -> CGRect? {
         var range = CFRange(location: location, length: length)
         guard let parameter = AXValueCreate(.cfRange, &range) else { return nil }
@@ -84,6 +100,16 @@ extension Audit3Steps {
         var rect = CGRect.zero
         guard AXValueGetValue(unsafeDowncast(value, to: AXValue.self), .cgRect, &rect) else { return nil }
         return rect
+    }
+
+    /// `startstub <name> <session id>`: the claude stub `name` in the shown tab, with a Claude pid file naming the
+    /// session id (as AR.relaunch does), so an update relaunch resumes it with `claude --resume <id>`.
+    func startStub(_ rest: String) async throws {
+        let parts = rest.split(separator: " ").map(String.init)
+        guard parts.count == 2 else { throw EditorCheckError.notFound("startstub needs `<name> <session id>`") }
+        let driver = UpdateRelaunchDriver(context: context)
+        let folder = context.paths.fixtures.appending(path: "cm")
+        try await driver.startStub(parts[0], sessionID: parts[1], cwd: folder)
     }
 
     // MARK: Window and relaunch
@@ -106,7 +132,7 @@ extension Audit3Steps {
         let reply = try await driver.sendUpdateRelaunch()
         context.log("update relaunch: \(reply.detail)")
         _ = try await Waiter.until(timeout: Timing.updateRelaunchMarkerWait) {
-            try await driver.pref(UpdateRelaunchLabels.markerKey) != nil
+            (try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "").contains("tabIndex")
         }
         context.log("relaunch marker: \(try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "none")")
         guard try await driver.waitForQuit(timeout: Timing.updateRelaunchQuitWait) else {

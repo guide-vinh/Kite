@@ -1,3 +1,4 @@
 # CROSSMODE hosted step files (hosted-pointer.sh with HOSTED_A3_LIST=<this file>)
 scripts/live-check/audit3/steps/crossmode/h1-hosted.steps
 scripts/live-check/audit3/steps/crossmode/h2-hosted.steps
+scripts/live-check/audit3/steps/crossmode/h3-hosted.steps
