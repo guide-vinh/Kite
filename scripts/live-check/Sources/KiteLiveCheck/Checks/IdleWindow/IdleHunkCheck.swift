@@ -94,11 +94,19 @@ struct IdleHunkCheck: Check {
         verdict.expect(shown, "the diff shows Stage Hunk on both hunks (saw \(chips(Self.stageHunk, kit).count))")
     }
 
-    /// Whether the keyboard is in the diff's lines (a column's text area).
+    /// Whether the keyboard is in the diff's lines: Accessibility reports the focused lines as their text area, or
+    /// (hosted run 47516432822) as the scroll area that holds them, the one the hunk chips sit in.
     @MainActor
     private func diffHasKeyboard(_ kit: AuditBasicSupport) -> Bool {
-        let focused = IdleWindowSupport(context: kit.context).app.focusedElement
-        return focused?.role == kAXTextAreaRole && focused.map(EditorAX.names)?.contains(Self.diffText) == true
+        guard let focused = IdleWindowSupport(context: kit.context).app.focusedElement else { return false }
+        if focused.role == kAXTextAreaRole {
+            return EditorAX.names(focused).contains(Self.diffText)
+        }
+        guard focused.role == EditorAX.scrollAreaRole, let area = EditorAX.frame(focused),
+              let chip = chips(Self.stageHunk, kit).last.flatMap(EditorAX.frame) ?? chips(Self.discardHunk, kit).last
+                  .flatMap(EditorAX.frame)
+        else { return false }
+        return area.contains(CGPoint(x: chip.midX, y: chip.midY))
     }
 
     /// A real click on a code line of the diff, as a person puts the keyboard there: the line under the last hunk's
