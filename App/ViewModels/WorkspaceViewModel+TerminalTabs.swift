@@ -135,14 +135,16 @@ extension WorkspaceViewModel {
 
     // MARK: Private
 
-    /// Adds `tabs` to the editor strip in order. Opened ones: the last becomes active with the keyboard. Restored ones
-    /// wait for the editor's own restore (which restores nothing into a strip that already has tabs), follow the
-    /// remembered files, and the remembered active terminal is shown (else the first one when no tab is active), so a
-    /// terminal chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
+    /// Adds `tabs` to the editor strip in order. Both kinds wait for the editor's own restore first, which restores
+    /// nothing into a strip that already has tabs (CROSSMODE F14: the startup's first tab in Tabs layout dropped the
+    /// remembered files). Opened ones: the last becomes active with the keyboard. Restored ones follow the remembered
+    /// files, and the remembered active terminal is shown (else the first one when no tab is active), so a terminal
+    /// chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
     private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
         guard case let .restored(activeID, stripIndexes, secondaryPane) = entry else {
             toolWindows.revealEditorArea()
             Task { [editorTabs, terminal] in
+                await editorTabs.restore() // At once after the first run: it restores once per workspace.
                 for tab in tabs {
                     await editorTabs.insertTerminal(tab, activate: tab === tabs.last)
                 }
