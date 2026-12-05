@@ -7,7 +7,7 @@ import LiveCheckCore
 /// click on text printed in a terminal (a link) with the real pointer, full screen, and the update relaunch.
 ///
 ///     termtext <label> | expect-term <text> | expect-no-term <text>
-///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
+///     termclick <text> | termcmdclick <text>   (real pointer in classic mode; the copy's hook click in background)
 ///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
 ///     focusterm [last] (real click inside the focused window's first, or last shown, terminal) | realkey <key> (a real HID key stroke)
 ///     expect-strip <pane> <count> (the focused (else first) window's <pane>th editor tab strip, 1 = left, holds <count> tabs)
@@ -103,8 +103,9 @@ extension Audit3Steps {
 
     // MARK: Pointer
 
-    /// A real-pointer click on the middle of the last occurrence of `text` in the first terminal that shows it (the
-    /// terminal's `AXBoundsForRange`), with `flags` held (⌘ for a link). The point and the terminal go to the log.
+    /// A click on the middle of the last occurrence of `text` in the first terminal that shows it (the terminal's
+    /// `AXBoundsForRange`), with `flags` held (⌘ for a link): the real pointer in classic mode, the copy's hook click
+    /// in background mode. The point and the terminal go to the log.
     func terminalClick(_ text: String, flags: CGEventFlags) async throws {
         for area in terminalAreas() {
             guard let value = area.valueText, let range = value.range(of: text, options: .backwards) else { continue }
@@ -115,12 +116,14 @@ extension Audit3Steps {
             }
             let point = CGPoint(x: bounds.midX, y: bounds.midY)
             context.log("terminal click on \"\(text)\" at \(Int(point.x)),\(Int(point.y)) (bounds \(bounds)), flags \(flags.rawValue)")
-            if flags.isEmpty {
-                try await gate.pointerClick(at: point)
+            let modifiers: KeyModifiers = flags.isEmpty ? [] : [.command]
+            if gate.mode == .background {
+                try await gate.clickThroughHook(at: point, modifiers: modifiers) // mouseDown on the view at the point.
             } else {
-                // Posted to the copy with ⌘ on the event only: a ⌘ press at the HID tap stayed down in the HID state
-                // and turned every later key into a shortcut (hosted runs 47500106835, 47501573824).
-                try await gate.click(at: point, modifiers: [.command])
+                // The real pointer, ⌘ released after it (`pointerClick`). A ⌘-click posted to the copy's PID never
+                // opened a file link (hosted runs 47503323021 to 47519442830, Split, Tabs and the right pane alike):
+                // AppKit takes a PID-posted click where the HID cursor is, not at the event's point (IDLEWIN).
+                try await gate.pointerClick(at: point, modifiers: modifiers)
             }
             return
         }

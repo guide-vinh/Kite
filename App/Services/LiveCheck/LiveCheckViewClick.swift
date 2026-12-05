@@ -5,7 +5,7 @@ import AppKit
 /// "x,y" in the command's characters) with the command's modifier flags, handed straight to the view under it in the
 /// target window as `mouseDown(with:)` then `mouseUp(with:)`. Nothing goes through the window server or
 /// `NSWindow.sendEvent`, so the app is not activated and the person's pointer is not moved. The reply names the view
-/// type that took the click (never its text).
+/// type that took the click (never its text) and whether ⌘ was on its events.
 @MainActor
 enum LiveCheckViewClick {
     static func click(at spec: String, flags: NSEvent.ModifierFlags, in window: NSWindow) -> LiveCheckHookReply {
@@ -29,7 +29,8 @@ enum LiveCheckViewClick {
                 view.mouseUp(with: event)
             }
         }
-        return LiveCheckHookReply(isDone: true, detail: "clicked \(String(describing: type(of: view)))")
+        let command = flags.contains(.command) ? "with ⌘" : "without ⌘"
+        return LiveCheckHookReply(isDone: true, detail: "clicked \(String(describing: type(of: view))) \(command)")
     }
 }
 #endif

@@ -1,0 +1,34 @@
+# TABSFIX h5 (hosted, classic): a real-pointer ⌘-click on a printed file link opens the file, in the Split panel, a
+# Tabs-layout terminal and the right pane (C2: a ⌘-click posted to the PID never opened one).
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split: a ⌘-click on a file link in the panel terminal =====
+focusterm
+wait 400
+type clear; printf 'src/main.swift:1\nnotes.md:1\n'
+key return
+wait 1200
+termcmdclick src/main.swift:1
+wait 2500
+windows
+expect-window main.swift
+# ===== Tabs: the same in a terminal tab =====
+realkey ctrl+cmd+t
+wait 2500
+press Running, zsh
+wait 800
+termcmdclick notes.md:1
+wait 2500
+windows
+expect-window notes.md
+# ===== right pane: the terminal moved right with ⌘\, the same again =====
+press Running, zsh
+wait 800
+realkey cmd+backslash
+wait 2000
+outline right pane
+termcmdclick src/main.swift:1
+wait 2500
+windows
+expect-window main.swift
