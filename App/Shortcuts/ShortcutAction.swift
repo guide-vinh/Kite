@@ -178,6 +178,11 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// editor's and the terminal's everywhere else.
     case nextDiffHunk
     case previousDiffHunk
+    /// Stage or Unstage the focused diff's current hunk (`DiffKeyCommands`, HUNKS), whichever its side offers. Never a
+    /// menu key equivalent, like the hunk navigation keys.
+    case stageHunk
+    /// Discard… the focused diff's current hunk: asks first (`GitHunkDiscardRequest`).
+    case discardHunk
     /// Git > Review Session Changes (`GitCommands`, G2, FR-GIT-25): the Changes tool window on "This session".
     case reviewSessionChanges
     /// Window > Coordinator (`ProjectRailCommands`, step 52): opens the coordinator hub's project and its coordinator

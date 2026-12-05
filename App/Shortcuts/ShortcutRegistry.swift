@@ -39,7 +39,7 @@ enum ShortcutRegistry {
             .editor // `EditorKeyCommand`s of the focused editor.
         case .stageAll, .unstageAll, .commit:
             .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
-        case .nextDiffHunk, .previousDiffHunk:
+        case .nextDiffHunk, .previousDiffHunk, .stageHunk, .discardHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
         case .jumpToPreviousPrompt, .jumpToNextPrompt, .jumpToPreviousAgentTurn, .jumpToNextAgentTurn, .clearTerminal,
              .copyClean, .scrollbackPageUp, .scrollbackPageDown, .scrollbackTop, .scrollbackBottom,
@@ -179,6 +179,9 @@ enum ShortcutRegistry {
     // ⌥↓ / ⌥↑ (git spec §7, user decision): in both presets, acting only while a diff has focus (`DiffKeyCommands`).
     static let nextDiffHunk = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])
     static let previousDiffHunk = Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])
+    // ⌥S / ⌥⌫ (HUNKS): the current hunk's Stage-or-Unstage and Discard…, acting only while a diff has focus, like ⌥↓.
+    static let stageHunk = Shortcut(key: "s", modifiers: [.option])
+    static let discardHunk = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.option])
     // Space, ⌫ and ↩ (git spec §4): fixed keys of the focused Changes list alone (`ChangesKeyAction`), like ↑↓.
     // They are no actions of the keymap: ⌫ and ↩ also act in the file tree, and a keymap action owns its key.
     static let toggleStaged = Shortcut(key: KeyEquivalent.space.character, modifiers: [])

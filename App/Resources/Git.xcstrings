@@ -2363,6 +2363,24 @@
         }
       }
     },
+    "git.hunk.review" : {
+      "comment" : "Changes row context menu (HUNKS): opens the file's diff tab, focused, to stage or discard it hunk by hunk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Hunks…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem từng đoạn…"
+          }
+        }
+      }
+    },
     "git.hunk.stage" : {
       "comment" : "Diff tab, a hunk header's action (HUNKS): stage only this hunk.",
       "extractionState" : "manual",
