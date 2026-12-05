@@ -19,7 +19,7 @@ wait 2500
 texts FullScreen after image link click
 outline FullScreen after image link click
 shot FullScreen image link
-key esc
+closeviewer
 wait 800
 termcmdclick src/main.swift:1
 wait 2500
@@ -90,7 +90,7 @@ wait 2500
 texts FullScreenTabs after image link click
 outline FullScreenTabs after image link click
 shot FullScreenTabs image link
-key esc
+closeviewer
 wait 800
 termcmdclick src/main.swift:1
 wait 2500
@@ -119,7 +119,7 @@ wait 2500
 texts Relaunch after image link click
 outline Relaunch after image link click
 shot Relaunch image link
-key esc
+closeviewer
 wait 800
 termcmdclick src/main.swift:1
 wait 2500
@@ -144,7 +144,7 @@ wait 2500
 texts Window2 after image link click
 outline Window2 after image link click
 shot Window2 image link
-key esc
+closeviewer
 wait 800
 termcmdclick readme.txt:1
 wait 2500
