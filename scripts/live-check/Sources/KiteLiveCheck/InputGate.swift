@@ -255,17 +255,13 @@ final class InputGate {
     /// one as its delta (AppKit's drag threshold and SwiftUI's drag read the deltas). Posted at the HID tap, so the
     /// cursor follows.
     func postDragPointer(
-        _ type: CGEventType, at point: CGPoint, from previous: CGPoint, button: CGMouseButton = .left,
-        flags: CGEventFlags = []
+        _ type: CGEventType, at point: CGPoint, from previous: CGPoint, button: CGMouseButton = .left
     ) throws {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let event = CGEvent(
             mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button
         ) else { throw InputGateError.eventCreationFailed("pointer drag") }
         event.setIntegerValueField(.mouseEventClickState, value: 1)
-        if !flags.isEmpty {
-            event.flags = flags
-        }
         if type == .leftMouseDragged {
             event.setIntegerValueField(.mouseEventDeltaX, value: Int64((point.x - previous.x).rounded()))
             event.setIntegerValueField(.mouseEventDeltaY, value: Int64((point.y - previous.y).rounded()))
