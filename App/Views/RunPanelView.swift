@@ -21,11 +21,11 @@ struct RunPanelView: View {
             RunTasksSection(viewModel: viewModel)
             ForEach(viewModel.sections) { section in
                 Section {
+                    RunGroupHeaderView(group: section.group)
+                        .runHeaderRow()
                     ForEach(section.tasks) { task in
                         taskRow(task)
                     }
-                } header: {
-                    RunGroupHeaderView(group: section.group)
                 }
             }
             RunProblemsSection(viewModel: viewModel) { row in

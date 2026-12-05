@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The Problems header of the Run segment: its problem count and Stop while the latest run runs, Run Again once it
-/// ended (AUDIT3 RN6). The List's section header is an NSOutlineView group row whose accessibility label SwiftUI kept
-/// from the state before (no Stop while running, no Run Again after, live run 2026-12-05) although the pixels changed;
-/// the header is a new element for each state (`identity`), so assistive apps read the state shown.
+/// ended (AUDIT3 RN6). It is the section's first row (`runHeaderRow()`), not a List section header: a section
+/// header is an NSOutlineView group row whose accessibility label kept the state before, and whose accessibility press
+/// (VoiceOver's VO-Space on the heading) hid the section's rows.
 struct RunProblemsHeader: View {
     let viewModel: RunPanelViewModel
 
@@ -13,13 +13,6 @@ struct RunProblemsHeader: View {
             count: viewModel.latestRun?.problems?.rows.count,
             button: viewModel.canStop ? stop : runAgain
         )
-        .id(identity) // A new state is a new element, so its accessibility label is never the previous state's.
-    }
-
-    /// What the header shows: the run, whether it can stop, its problem count.
-    private var identity: String {
-        let run = viewModel.latestRun
-        return "\(run?.id.uuidString ?? "-") \(viewModel.canStop) \(run?.problems?.rows.count ?? -1)"
     }
 
     /// While the latest run runs: Control-C in its tab.
