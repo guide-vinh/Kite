@@ -30,6 +30,7 @@ struct AutoResumeRelaunchCheck: Check {
             _ = try await driver.t43.terminal.newTab()
             try await driver.startStub(Self.sessions[1].name, sessionID: Self.sessions[1].id, cwd: folder)
             try await beforeRelaunch(driver, &verdict)
+            try driver.clearResumedStubCue()
             let build = try await driver.build()
             originalBuild = build
             try await relaunch(driver, from: build, &verdict)
@@ -95,7 +96,9 @@ struct AutoResumeRelaunchCheck: Check {
 
     @MainActor
     private func cleanup(_ driver: UpdateRelaunchDriver, originalBuild: String?) async {
-        await driver.stubs.quitAll([(.claude, "session")] + Self.sessions.map { (.claude, $0.name) })
+        await driver.stubs.quitAll(
+            [(.claude, UpdateRelaunchDriver.resumedStubName)] + Self.sessions.map { (.claude, $0.name) }
+        )
         await driver.t43.finishClean()
         await driver.t43.terminal.logging("quit, restore the build and relaunch without the fixture shell") {
             if driver.context.copyIsAlive {

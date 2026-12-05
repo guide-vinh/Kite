@@ -42,6 +42,7 @@ struct SparkleInstallCheck: Check {
             verdict.require(claude == stubPath, "claude resolves to the stub in the copy's tabs", seen: claude ?? "-")
             guard claude == stubPath else { return } // Never install into a resume that could reach another claude.
             try await startStubs(relaunch)
+            try relaunch.clearResumedStubCue()
             try await beforeInstall(relaunch, &verdict)
             try await install(driver, &verdict)
             try await afterInstall(driver, next: next, from: build, &verdict)
@@ -189,7 +190,9 @@ struct SparkleInstallCheck: Check {
     @MainActor
     private func cleanup(_ driver: SparkleInstallDriver, originalBuild: String?) async {
         let relaunch = driver.relaunch
-        await relaunch.stubs.quitAll([(.claude, "session")] + Self.sessions.map { (.claude, $0.name) })
+        await relaunch.stubs.quitAll(
+            [(.claude, UpdateRelaunchDriver.resumedStubName)] + Self.sessions.map { (.claude, $0.name) }
+        )
         await relaunch.t43.terminal.logging("quit, restore the copy and close the project") {
             if driver.context.copyIsAlive {
                 try await driver.context.quitCopy()

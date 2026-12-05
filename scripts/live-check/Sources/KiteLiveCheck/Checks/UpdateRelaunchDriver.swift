@@ -60,6 +60,19 @@ struct UpdateRelaunchDriver {
         context.log("stub \(name) pid \(row.pid): Claude pid file with session \(sessionID)")
     }
 
+    /// Removes the quit cue a previous check's cleanup left for the resumed stubs (they run under the default name
+    /// `session`): a stale cue ends a resumed stub at once (AR.sparkle after AR.relaunch, 2026-12-05 run 1).
+    func clearResumedStubCue() throws {
+        let cue = stubs.layout.cueFile(name: Self.resumedStubName)
+        if FileManager.default.fileExists(atPath: cue.path) {
+            try FileManager.default.removeItem(at: cue)
+            context.log("removed a stale quit cue of the resumed stubs")
+        }
+    }
+
+    /// The name the claude stub runs under when Kite resumes it (`claude --resume <id>`, no `--name`).
+    static let resumedStubName = "session"
+
     /// The session ids the claude stubs under the copy were resumed with (`--resume <id>`), in pid order.
     func resumedSessionIDs() async throws -> [String] {
         try await workspace.processTree().descendants(of: context.pid).sorted { $0.pid < $1.pid }
