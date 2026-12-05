@@ -36,8 +36,8 @@ struct GitSectionHeaderView: View {
             }
         }
         .foregroundStyle(palette.secondaryLabel)
-        .padding(.leading, scale.length(Layout.changeHeaderLeadingPadding))
-        .padding(.trailing, scale.length(Layout.changeHeaderTrailingPadding))
+        .padding(.leading, scale.length(Layout.sectionHeaderRowLeadingPadding))
+        .padding(.trailing, scale.length(Layout.sectionHeaderRowTrailingPadding))
         .frame(minHeight: scale.length(Layout.changeSectionHeaderHeight))
         .accessibilityElement(children: .contain)
     }

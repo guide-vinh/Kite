@@ -6,8 +6,8 @@ extension Layout {
     /// Height of a section header (Tasks, a group, Problems): the Changes section header's.
     static let runSectionHeaderHeight: ScalableLength = changeSectionHeaderHeight
     /// Padding before a header's title and after its trailing button.
-    static let runHeaderLeadingPadding: ScalableLength = changeHeaderLeadingPadding
-    static let runHeaderTrailingPadding: ScalableLength = changeHeaderTrailingPadding
+    static let runHeaderLeadingPadding: ScalableLength = sectionHeaderRowLeadingPadding
+    static let runHeaderTrailingPadding: ScalableLength = sectionHeaderRowTrailingPadding
     /// A task row's Run button: the Changes row actions' size.
     static let runRowButtonSize: ScalableLength = changeActionSize
     /// The glyph column before a row's text: the file-type symbol's frame.
