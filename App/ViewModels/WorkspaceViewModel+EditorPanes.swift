@@ -28,6 +28,7 @@ extension WorkspaceViewModel {
             return nil
         }
         toolWindows.revealEditorArea()
+        claimKeyboardForPaneMove(id)
         return Task { [editorTabs, terminal] in
             await editorTabs.moveToOtherPane(id)
             terminal.setEditorAreaOrder(editorTabs.terminalOrder)
@@ -78,6 +79,9 @@ extension WorkspaceViewModel {
     /// Moves `item` to the editor area's `pane` edge (`dropDraggedTab(_:atEdge:payload:)`, and tests without a drag).
     @discardableResult
     func drop(_ item: TabStripDragState.Item, atEdge pane: EditorPane) -> Task<Void, Never>? {
+        if case let .editorTab(id) = item {
+            claimKeyboardForPaneMove(id)
+        }
         let entering: Task<Void, Never>? = switch item {
         case .editorTab: nil
         case let .panelTerminal(id): moveTerminalToEditorArea(id) // Into the editor area first, then to its side.
@@ -93,6 +97,16 @@ extension WorkspaceViewModel {
             }
             await editorTabs.dropAtEdge(stripID, pane: pane)
             terminal.setEditorAreaOrder(editorTabs.terminalOrder)
+        }
+    }
+
+    /// Editor tab `id` is moving to the other pane with the keyboard: when it is a terminal, it claims the keyboard
+    /// (`TerminalTabsViewModel.focusClaimTabID`), so the terminal its old pane shows next does not take it as it is
+    /// shown; that terminal's late focus report gave the old pane the focus while the keys stayed in the moved one,
+    /// and the next ⌘T, New AI Session or Run task opened there (CROSSMODE F10).
+    func claimKeyboardForPaneMove(_ id: UUID) {
+        if let terminalID = editorTabs.tab(withID: id)?.terminal?.id {
+            terminal.focusClaimTabID = terminalID
         }
     }
 }
