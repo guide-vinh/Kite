@@ -130,9 +130,16 @@ final class LiveCheckHook: NSObject {
             ignoring: command.charactersIgnoringModifiers, window: window
         ) else { return LiveCheckHookReply(isDone: false, detail: "no event") }
         if NSApp.isActive {
-            let isTaken = NSApp.mainMenu?.performKeyEquivalent(with: event) == true
-                || window.performKeyEquivalent(with: event)
-            return LiveCheckHookReply(isDone: isTaken, detail: isTaken ? "key equivalent" : "no item took the key")
+            // MAXRESTORE: which of the two took the key, and whether the target window is the key one (a SwiftUI menu
+            // item acts on the key window's focused values), so a key that did nothing can be told apart.
+            let context = "key window \(Self.keyWindowRelation(to: window)), \(Self.describe(window))"
+            if NSApp.mainMenu?.performKeyEquivalent(with: event) == true {
+                return LiveCheckHookReply(isDone: true, detail: "key equivalent: main menu; \(context)")
+            }
+            let isTaken = window.performKeyEquivalent(with: event)
+            return LiveCheckHookReply(
+                isDone: isTaken, detail: (isTaken ? "key equivalent: window" : "no item took the key") + "; \(context)"
+            )
         }
         guard let action = keyActions.action(
             key: command.charactersIgnoringModifiers, keyCode: command.keyCode, flags: flags
@@ -161,6 +168,14 @@ final class LiveCheckHook: NSObject {
             windowNumber: window.windowNumber, context: nil, characters: characters,
             charactersIgnoringModifiers: ignoring, isARepeat: false, keyCode: keyCode
         )
+    }
+
+    /// The app's key window relative to `window`: "is the target", "another window" or "none".
+    private static func keyWindowRelation(to window: NSWindow) -> String {
+        guard let key = NSApp.keyWindow else {
+            return "none"
+        }
+        return key === window ? "is the target" : "another window (\(String(describing: type(of: key))))"
     }
 
     /// Which window took a key and who had the keyboard there (type names only, never titles or text): "KiteWindow,
