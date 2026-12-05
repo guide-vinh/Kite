@@ -63,8 +63,8 @@ extension Audit3Steps {
     }
 
     /// AXShowMenu on the element, then the open menu's items go to the log.
-    func showMenu(_ name: String) async throws {
-        let element = try require(name, prefix: false)
+    func showMenu(_ name: String, prefix: Bool = false) async throws {
+        let element = try require(name, prefix: prefix)
         do {
             try gate.showMenu(element)
         } catch InputGateError.accessibilityFailed(_, let code) where code == -25205 || code == -25204 {
