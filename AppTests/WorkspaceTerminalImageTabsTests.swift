@@ -8,7 +8,8 @@ import Testing
 /// (Tabs mode) opens the terminal's image viewer as the active editor tab of the terminal's pane, with the same ← / →
 /// through the images that terminal printed and the same messages (missing file, no image) as the panel's viewer,
 /// which stays closed. One viewer tab per window; closing the viewer closes its tab and the reverse. A terminal in the
-/// panel still opens the panel's viewer.
+/// panel still opens the panel's viewer, showing the panel first when it is closed or the editor area is maximized;
+/// a Chat image follows the same rule (CROSSMODE F5).
 @MainActor
 final class WorkspaceTerminalImageTabsTests {
     private static let project = URL(filePath: "/projects/alpha", directoryHint: .isDirectory)
@@ -153,5 +154,38 @@ final class WorkspaceTerminalImageTabsTests {
         let tab = try #require(workspace.editorTabs.imageViewerTab)
         _ = await workspace.editorTabs.close(tab.id)
         #expect(!workspace.tabImageViewer.isOpen)
+    }
+
+    @Test func inSplitModeAClosedPanelOrAMaximizedEditorAreaIsShownForTheViewer() async throws {
+        let fixture = WorkspaceFixture()
+        let (workspace, session) = try await launch(fixture)
+        defer { workspace.close() }
+        workspace.toolWindows.hide(.terminal)
+        #expect(!workspace.toolWindows.isVisible(.terminal))
+        await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
+        #expect(workspace.toolWindows.isVisible(.terminal) && workspace.imageViewer.isOpen, "the panel is shown")
+        workspace.imageViewer.close()
+        await workspace.editorTabs.open(Self.readme, mode: .permanent)
+        workspace.toolWindows.maximizeEditor()
+        #expect(workspace.toolWindows.isEditorMaximized)
+        await workspace.showTerminalImage(request(file("c.png"), session: session))?.value
+        #expect(!workspace.toolWindows.isEditorMaximized && workspace.toolWindows.isVisible(.terminal))
+        #expect(workspace.imageViewer.currentURL == file("c.png"))
+    }
+
+    @Test func aChatImageOpensInTheViewerTabInTabsModeAndShowsThePanelInSplitMode() async throws {
+        let fixture = WorkspaceFixture()
+        let (workspace, _) = try await launch(fixture)
+        defer { workspace.close() }
+        let image = try DecodedImage(image: FakeImageFileLoader.image(width: 8, height: 4), fileSize: 1)
+        workspace.toolWindows.hide(.terminal)
+        #expect(workspace.showChatImage(image, name: "shot.png") == nil, "Split: the panel's viewer")
+        #expect(workspace.toolWindows.isVisible(.terminal) && workspace.imageViewer.memoryImageName == "shot.png")
+        workspace.imageViewer.close()
+        await workspace.showTerminalsAsTabs().value
+        await workspace.showChatImage(image, name: "shot.png")?.value
+        let active = try #require(workspace.editorTabs.activeTab)
+        #expect(active.imageViewer === workspace.tabImageViewer && active.fileName == "shot.png")
+        #expect(!workspace.imageViewer.isOpen)
     }
 }

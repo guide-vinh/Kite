@@ -46,8 +46,8 @@ extension WorkspaceViewModel {
             return nil
         }
         let tab = terminal.tabs.first { $0.session?.id == request.sessionID }
-        let inEditorArea = tab?.isInEditorArea == true
-        let viewer = inEditorArea ? tabImageViewer : imageViewer
+        let inEditorArea = tab?.isInEditorArea == true || terminal.showsTerminalsAsTabs
+        let viewer = shownViewer(inEditorArea: inEditorArea)
         viewer.show([request.fileURL], at: 0)
         let session = request.fileExists ? tab?.session : nil
         guard inEditorArea || session != nil else {
@@ -74,8 +74,8 @@ extension WorkspaceViewModel {
         guard let tab = terminal.focusedTab, let session = tab.session else {
             return nil
         }
-        let inEditorArea = tab.isInEditorArea
-        let viewer = inEditorArea ? tabImageViewer : imageViewer
+        let inEditorArea = tab.isInEditorArea || terminal.showsTerminalsAsTabs
+        let viewer = shownViewer(inEditorArea: inEditorArea)
         return Task { [weak self] in
             guard let self else {
                 return
@@ -90,6 +90,34 @@ extension WorkspaceViewModel {
                 await editorTabs.openImageViewer(viewer, url: files.last ?? project.url)
             }
         }
+    }
+
+    /// A Chat row's image (CHATVIEW): in the viewer of the Chat's terminal, the panel's or, in the editor area (Tabs
+    /// mode), the viewer tab's (CROSSMODE F5). Returns the task that opens the tab, `nil` for the panel.
+    @discardableResult
+    func showChatImage(_ image: DecodedImage, name: String) -> Task<Void, Never>? {
+        let inEditorArea = terminal.actingTab?.isInEditorArea == true || terminal.showsTerminalsAsTabs
+        let viewer = shownViewer(inEditorArea: inEditorArea)
+        viewer.showImage(image, name: name)
+        guard inEditorArea else {
+            return nil
+        }
+        return Task { [weak self] in
+            guard let self else {
+                return
+            }
+            await editorTabs.openImageViewer(viewer, url: project.url)
+        }
+    }
+
+    /// The viewer the user sees for a terminal in the editor area (the viewer tab) or in the panel. The panel's viewer
+    /// shows the panel first, and restores a maximized editor area, so it never opens hidden (CROSSMODE F5).
+    private func shownViewer(inEditorArea: Bool) -> TerminalImageViewerViewModel {
+        if inEditorArea {
+            return tabImageViewer
+        }
+        toolWindows.show(.terminal)
+        return imageViewer
     }
 
     /// The existing images `session` printed, oldest first (`TerminalPrintedImages`), within `Limits`.

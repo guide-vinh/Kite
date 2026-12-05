@@ -65,10 +65,12 @@ final class EditorTab: Identifiable {
     }
 
     /// The file name shown in the tab and the window title; a terminal tab's title (`TerminalTab.displayTitle`); an
-    /// image viewer tab's shown image, or the viewer's name while it shows a message without one.
+    /// image viewer tab's shown image (a file's name, a Chat image's name), or the viewer's name while it shows a
+    /// message without one.
     var fileName: String {
         if let imageViewer {
-            return imageViewer.currentURL?.lastPathComponent ?? TerminalImageViewerText.title()
+            return imageViewer.currentURL?.lastPathComponent ?? imageViewer.memoryImageName
+                ?? TerminalImageViewerText.title()
         }
         return terminal?.displayTitle ?? url.lastPathComponent
     }
