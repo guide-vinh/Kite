@@ -66,7 +66,7 @@ struct DiffFindBarTests {
         window.isReleasedWhenClosed = false
         window.contentView = controller.container
         window.contentView?.layoutSubtreeIfNeeded()
-        window.orderFront(nil)
+        TestWindowScreen.orderFront(window)
         defer { window.close() }
         handle.perform(.showFindInterface)
         try await Task.sleep(for: Self.barOpening)
@@ -170,7 +170,7 @@ struct DiffFindBarTests {
         window.isReleasedWhenClosed = false
         window.contentView = controller.container
         window.contentView?.layoutSubtreeIfNeeded()
-        window.orderFront(nil)
+        TestWindowScreen.orderFront(window)
         defer { window.close() }
         let left = try #require(controller.columns.first)
         let right = try #require(controller.columns.last)

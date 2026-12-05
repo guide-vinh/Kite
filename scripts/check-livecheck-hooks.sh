@@ -4,13 +4,14 @@
 # wrong pattern. Scans every Mach-O file under <app>/Contents/MacOS (including Kite.debug.dylib) and
 # <app>/Contents/Frameworks with `nm -a`, demangled, and `strings -a`, for the type prefix LiveCheckHook, the launch
 # argument -KiteLiveCheckHook and the notification suffix liveCheck.command, and (SECONDSCREEN) the window placer's
-# types LiveCheckScreenPolicy and LiveCheckWindowPlacer and its launch argument -KiteLiveCheckScreen.
+# types LiveCheckScreenPolicy and LiveCheckWindowPlacer and its launch argument -KiteLiveCheckScreen, and
+# (TESTHOSTSCREEN) the test host's TestHostScreenPolicy.
 # Usage: scripts/check-livecheck-hooks.sh <path/to/App.app> absent|present
 # Prints file names and hit counts only. Exit status: 0 pass, 1 fail, 2 usage error.
 
 set -u
 
-readonly PATTERN='LiveCheckHook|liveCheck\.command|LiveCheckScreen|LiveCheckWindowPlacer'
+readonly PATTERN='LiveCheckHook|liveCheck\.command|LiveCheckScreen|LiveCheckWindowPlacer|TestHostScreen'
 
 if [ $# -ne 2 ] || { [ "$2" != absent ] && [ "$2" != present ]; }; then
     echo "usage: $0 <app> absent|present" >&2

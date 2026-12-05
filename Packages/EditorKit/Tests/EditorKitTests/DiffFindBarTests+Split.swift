@@ -39,7 +39,7 @@ extension DiffFindBarTests {
         window.isReleasedWhenClosed = false
         window.contentView = controller.container
         window.contentView?.layoutSubtreeIfNeeded()
-        window.orderFront(nil)
+        TestWindowScreen.orderFront(window)
         defer {
             controller.dismantle()
             window.close()

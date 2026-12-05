@@ -8,8 +8,19 @@ import Testing
 struct ProjectWindowFrameMatchTests {
     private static let source = URL(filePath: "/projects/source", directoryHint: .isDirectory)
     private static let target = URL(filePath: "/projects/target", directoryHint: .isDirectory)
-    private static let sourceFrame = NSRect(x: 120, y: 140, width: 640, height: 480)
-    private static let otherFrame = NSRect(x: 40, y: 60, width: 500, height: 360)
+    /// Off the main screen where the test host's window placer puts shown windows (TESTHOSTSCREEN), so it never moves
+    /// the target the switcher orders in.
+    private static let sourceFrame = offMainScreen(NSRect(x: 120, y: 140, width: 640, height: 480))
+    private static let otherFrame = offMainScreen(NSRect(x: 40, y: 60, width: 500, height: 360))
+
+    private static func offMainScreen(_ frame: NSRect) -> NSRect {
+        let screens = NSScreen.screens.map {
+            TestHostScreenPolicy.Screen(frame: $0.frame, visibleFrame: $0.visibleFrame)
+        }
+        let forced = ProcessInfo.processInfo.environment[TestHostScreenPolicy.environmentVariable]
+            == TestHostScreenPolicy.offScreenValue
+        return TestHostScreenPolicy.targetFrame(for: frame, screens: screens, forceOffScreen: forced)
+    }
 
     @Test func equalFramesAreNotSetAgain() {
         let source = FrameRecordingWindow(frame: Self.sourceFrame)
