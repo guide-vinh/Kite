@@ -34,15 +34,17 @@ struct GitChangesListView: View {
         List(selection: listSelection) {
             ForEach(presentation.panelSections) { section in
                 Section {
+                    // The header is the section's first row (AUDIT3 RN6 follow-up, `SectionHeaderRow`): as a List
+                    // section header, VoiceOver's press on it hid the section's rows.
+                    GitSectionHeaderView(section: section) {
+                        changes.performSectionLink(of: section.kind)
+                    }
+                    .sectionHeaderRow()
                     if section.rows.isEmpty {
                         nothingStaged
                     }
                     ForEach(section.rows) { row in
                         rowView(row)
-                    }
-                } header: {
-                    GitSectionHeaderView(section: section) {
-                        changes.performSectionLink(of: section.kind)
                     }
                 }
             }
@@ -65,7 +67,6 @@ struct GitChangesListView: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, typography.changeRowHeight)
-        .environment(\.defaultMinListHeaderHeight, scale.length(Layout.changeSectionHeaderHeight))
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
         .animation(Motion.changeRowMove(reduceMotion: reduceMotion), value: presentation.sections)
         // Rows recheck their hover when rows move under a still pointer (UX1-08).

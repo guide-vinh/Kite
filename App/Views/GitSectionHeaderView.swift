@@ -13,17 +13,7 @@ struct GitSectionHeaderView: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.rowInnerSpacing)) {
-            Text(verbatim: section.kind.title(locale: locale))
-                .uiFont(Typography.changeSectionTitle)
-                .lineLimit(1)
-                .fixedSize() // The name and the count stay whole: the link gives way first.
-                .onGeometryChange(for: CGFloat.self, of: \.size.width) { [probe, kind = section.kind] width in
-                    probe?.measured(title: width, of: kind)
-                }
-            Text(section.rows.count, format: .number)
-                .uiFont(Typography.sectionCount)
-                .monospacedDigit()
-                .fixedSize()
+            heading
             if !section.rows.isEmpty, let link {
                 ViewThatFits(in: .horizontal) {
                     linkButton(link) {
@@ -50,6 +40,25 @@ struct GitSectionHeaderView: View {
         .padding(.trailing, scale.length(Layout.changeHeaderTrailingPadding))
         .frame(minHeight: scale.length(Layout.changeSectionHeaderHeight))
         .accessibilityElement(children: .contain)
+    }
+
+    /// The title and its count: one heading element with no action (AUDIT3 RN6 follow-up); the link beside it is a
+    /// separate button with its own label.
+    private var heading: some View {
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.rowInnerSpacing)) {
+            Text(verbatim: section.kind.title(locale: locale))
+                .uiFont(Typography.changeSectionTitle)
+                .lineLimit(1)
+                .fixedSize() // The name and the count stay whole: the link gives way first.
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { [probe, kind = section.kind] width in
+                    probe?.measured(title: width, of: kind)
+                }
+            Text(section.rows.count, format: .number)
+                .uiFont(Typography.sectionCount)
+                .monospacedDigit()
+                .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 

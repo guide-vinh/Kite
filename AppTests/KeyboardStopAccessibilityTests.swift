@@ -26,7 +26,7 @@ struct KeyboardStopAccessibilityTests {
         defer { window.close() }
         LayoutElementCollector.enableAccessibility()
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        let nodes = Self.nodes(in: window)
+        let nodes = AccessibilityNodeWalker.nodes(in: window)
         #expect(nodes.contains { $0.role == NSAccessibility.Role.button.rawValue && $0.label == "Open Folder…" })
         #expect(nodes.contains { $0.role == NSAccessibility.Role.button.rawValue && $0.label.hasPrefix("alpha") })
         #expect(nodes.contains { $0.label == String(localized: "welcome.recents.more") })
@@ -38,33 +38,9 @@ struct KeyboardStopAccessibilityTests {
         defer { window.close() }
         LayoutElementCollector.enableAccessibility()
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        let buttons = Self.nodes(in: window).filter { $0.role == NSAccessibility.Role.button.rawValue }.map(\.label)
+        let buttons = AccessibilityNodeWalker.nodes(in: window).filter { $0.role == NSAccessibility.Role.button.rawValue }.map(\.label)
         #expect(buttons.contains("Files"))
         #expect(buttons.contains("Changes (2)"), "the selected chip: \(buttons)")
         #expect(buttons.contains("Run"))
-    }
-
-    /// Every SwiftUI accessibility element under the window's content view.
-    private static func nodes(in window: NSWindow) -> [AccessibilityNodeInfo] {
-        var result: [AccessibilityNodeInfo] = []
-        var visited: Set<ObjectIdentifier> = []
-        func walk(_ object: NSObject) {
-            guard visited.insert(ObjectIdentifier(object)).inserted else { return }
-            let children: [Any]
-            if let view = object as? NSView {
-                children = (view.accessibilityChildren() ?? []) + view.subviews
-            } else {
-                let info = AccessibilityNodeInfo(node: object)
-                result.append(info)
-                children = info.children
-            }
-            for case let child as NSObject in children {
-                walk(child)
-            }
-        }
-        if let content = window.contentView {
-            walk(content)
-        }
-        return result
     }
 }

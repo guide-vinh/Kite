@@ -13,7 +13,7 @@ struct RunProblemsSection<Row: View>: View {
     var body: some View {
         Section {
             RunProblemsHeader(viewModel: viewModel)
-                .runHeaderRow()
+                .sectionHeaderRow()
             if let record = viewModel.latestRun {
                 RunNoteRow(text: Text(verbatim: RunText.summary(
                     of: record, bundle: LocalizedBundle.bundle(for: locale), locale: locale

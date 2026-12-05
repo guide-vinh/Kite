@@ -12,7 +12,7 @@ struct RunTasksSection: View {
     var body: some View {
         Section {
             header
-                .runHeaderRow()
+                .sectionHeaderRow()
             if viewModel.isLoading {
                 RunNoteRow(text: Text("run.tasks.loading", tableName: "Run"), showsSpinner: true)
             } else if viewModel.isEmpty {

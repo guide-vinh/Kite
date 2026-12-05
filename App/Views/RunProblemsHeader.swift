@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Problems header of the Run segment: its problem count and Stop while the latest run runs, Run Again once it
-/// ended (AUDIT3 RN6). It is the section's first row (`runHeaderRow()`), not a List section header: a section
+/// ended (AUDIT3 RN6). It is the section's first row (`sectionHeaderRow()`), not a List section header: a section
 /// header is an NSOutlineView group row whose accessibility label kept the state before, and whose accessibility press
 /// (VoiceOver's VO-Space on the heading) hid the section's rows.
 struct RunProblemsHeader: View {
