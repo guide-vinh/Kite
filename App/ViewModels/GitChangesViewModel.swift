@@ -18,6 +18,8 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     var discard = GitDiscardFlow()
     /// "Mark resolved anyway?" while conflict regions remain (`+MarkResolved`); `nil` otherwise.
     var markResolvedQuestion: GitMarkResolvedQuestion?
+    /// The hunk discard card's question (`+Hunks`); `nil`: no card.
+    var hunkDiscard: GitHunkDiscardRequest?
 
     /// The selection was cleared (`nil`), or a file should show; set by `WorkspaceViewModel`.
     @ObservationIgnored var onOpen: (@MainActor (URL?) -> Void)?
@@ -52,6 +54,7 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     @ObservationIgnored var pending: [GitChangesOperation] = []
     @ObservationIgnored var worker: Task<Void, Never>?
     @ObservationIgnored var countsTask: Task<Void, Never>?
+    @ObservationIgnored var hunkWork: Task<Void, Never>?
     /// The section of the row selected last: ⌘A selects in it.
     @ObservationIgnored private var anchorSection: GitSectionKind?
     @ObservationIgnored private var lastPresentation: GitStatusPresentation?

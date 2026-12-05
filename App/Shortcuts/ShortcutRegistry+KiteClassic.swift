@@ -100,6 +100,8 @@ extension ShortcutRegistry {
         case .commit: commit
         case .nextDiffHunk: nextDiffHunk
         case .previousDiffHunk: previousDiffHunk
+        case .stageHunk: stageHunk
+        case .discardHunk: discardHunk
         // ⌃⌥⌘R, Git > Review Session Changes (`GitCommands`), the same in both presets.
         case .reviewSessionChanges: reviewSessionChanges
         // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.

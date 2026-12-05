@@ -36,9 +36,7 @@ extension GitError {
         case .worktreeBaseNotRecorded:
             String(localized: "git.error.worktreeBaseNotRecorded", table: "GitErrors", bundle: bundle, locale: locale)
         default:
-            // Unreachable: every other case is handled by `localizedMessage(bundle:)` or `managementMessage`. Reuse
-            // the parse message rather than trapping.
-            String(localized: "git.error.parseFailed", table: "GitErrors", bundle: bundle, locale: locale)
+            hunkMessage(bundle: bundle, locale: locale)
         }
     }
 }

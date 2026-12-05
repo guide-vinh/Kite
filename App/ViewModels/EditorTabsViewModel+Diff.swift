@@ -40,6 +40,9 @@ extension EditorTabsViewModel {
         model.onChip = { [weak self] action, path in
             self?.onDiffChip?(action, path)
         }
+        model.onHunk = { [weak self] action, selection, fileName in
+            self?.onDiffHunk?(action, selection, fileName)
+        }
         return EditorTab(url: url, isPreview: isPreview, editor: makeEditor(), diff: model)
     }
 

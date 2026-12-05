@@ -40,6 +40,11 @@ extension GitChangesViewModel {
 
     /// Cancel, esc, ↩, a click outside the card, another popup opening.
     func cancelDiscard() {
+        if hunkDiscard != nil {
+            hunkDiscard = nil
+            restoreFocus?()
+            return
+        }
         guard discard.phase != .idle else { return }
         countsTask?.cancel()
         let wasShown = discardRequest != nil
