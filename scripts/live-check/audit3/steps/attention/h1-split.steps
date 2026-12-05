@@ -1,0 +1,94 @@
+# ATTENTION h1 (hosted, classic: real pointer and keys): Split layout (C1) — A1/A2 board row, A3 ⌃⌥⌘N, A4 menu bar
+# row, A7 marks clear on look, A8 click latency. at1: alpha (tab 1), gamma (tab 2); at2: beta; one window (rail).
+sh rm -rf at1 at2 && for p in at1 at2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+project at1
+wait 3000
+stub claude alpha
+key cmd+t
+wait 2000
+stub claude gamma
+project at2
+wait 3000
+stub claude beta
+cue alpha idle
+cue gamma idle
+cue beta idle
+wait 2000
+# show at1's alpha (the board's own row), so gamma (at1 tab 2) and beta (at2) are not seen
+realkey ctrl+opt+cmd+s
+wait 1200
+clickrow alpha
+wait 1500
+expect-focused-tab --name alpha
+# ===== C1 Split: gamma waits, then beta (oldest first: gamma) =====
+cue gamma wait
+wait 2000
+cue beta wait
+wait 3000
+expect-status 3 2
+attention C1 Split two waiting
+# A1 / A2: the board lists the waiting first; a row click lands on its tab, focused, its host shown, card closed
+realkey ctrl+opt+cmd+s
+wait 1200
+expect-board gamma=Needs you; beta=Needs you; alpha
+shot C1 Split board
+clickrow beta
+wait 1200
+expect-focused-tab --name beta
+shot C1 Split after beta row
+# A7: beta is seen now: its marks clear; gamma's stay
+expect-status 3 1
+attention C1 Split after beta seen
+# A3: ⌃⌥⌘N goes to the one still waiting (gamma, the other project); its marks clear
+realkey ctrl+opt+cmd+n
+wait 1200
+expect-focused-tab --name gamma
+expect-status 3 0
+expect-marks 0 0
+# nothing waits: ⌃⌥⌘N does nothing
+realkey ctrl+opt+cmd+n
+wait 1000
+expect-focused-tab --name gamma
+# A3 cycle: beta waits first, then alpha; ⌃⌥⌘N visits beta (older), then alpha
+cue beta wait
+wait 2000
+cue alpha wait
+wait 3000
+expect-status 3 2
+realkey ctrl+opt+cmd+n
+wait 1200
+expect-focused-tab --name beta
+realkey ctrl+opt+cmd+n
+wait 1200
+expect-focused-tab --name alpha
+expect-status 3 0
+expect-marks 0 0
+# ===== C1 Split A4: the menu bar panel's row lands as the board's does =====
+cue beta wait
+wait 3000
+expect-status 3 1
+pressextra
+wait 1200
+expect-panel beta=Needs you; alpha; gamma
+shot C1 Split panel
+panelrow beta
+wait 1200
+expect-focused-tab --name beta
+expect-status 3 0
+# ===== C1 Split A8: board row click → its terminal focused, 3 runs =====
+realkey ctrl+opt+cmd+s
+wait 1200
+timed-click alpha = --name alpha
+wait 1500
+realkey ctrl+opt+cmd+s
+wait 1200
+timed-click beta = --name beta
+wait 1500
+realkey ctrl+opt+cmd+s
+wait 1200
+timed-click alpha = --name alpha
+wait 1500
+cue alpha quit
+cue gamma quit
+cue beta quit
+wait 2000

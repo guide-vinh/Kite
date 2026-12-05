@@ -1,0 +1,45 @@
+# ATTENTION h7 (hosted, classic): the coordinator hub with projects in their own windows (C7) — A5 Jump to Session
+# brings alder's window forward; A6 Send to Coordinator… from alder's window types in the hub window's coordinator tab.
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+hubsetup
+wait 2000
+openfixture hub-dash/alder
+wait 2000
+stub claude alder-sup
+cue alder-sup idle
+wait 1500
+key cmd+grave
+wait 2000
+windows
+# ===== C7 two windows A5: the dashboard's Jump to Session → alder's tab, focused =====
+realkey ctrl+opt+cmd+d
+wait 2500
+outline C7 two windows dashboard
+shot C7 two windows dashboard
+press Jump to Session
+wait 2000
+expect-focused-tab --name alder-sup
+windows
+shot C7 two windows after jump
+# ===== C7 two windows A6: Send to Coordinator… from alder-sup's board row → a handoff file in the hub, the pointer typed at the
+# coordinator's prompt (no Return) =====
+realkey ctrl+opt+cmd+s
+wait 1200
+rowaction alder-sup = Send to Coordinator
+wait 2500
+outline C7 two windows handoff sheet
+shot C7 two windows handoff sheet
+press Save and Type Line
+wait 9000
+sh ls hub-dash/Hub/handoffs | wc -l
+key cmd+grave
+wait 2000
+windows
+termtext C7 two windows coordinator after send
+expect-term Read the handoff file
+expect-no-term [stub read Return]
+sh test $(ls hub-dash/Hub/handoffs | wc -l) -eq 1 && echo handoffs-1
+cue alder-sup quit
+cue agent-tong quit
+wait 2000
+hubcleanup

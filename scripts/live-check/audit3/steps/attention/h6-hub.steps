@@ -1,0 +1,70 @@
+# ATTENTION h6 (hosted, classic): the coordinator hub (HUB.dash fixture) — A5 dashboard Jump to Session and A6 Send to
+# Coordinator… in Split (C1) and Tabs (C2). alder runs the claude stub alder-sup (its projects.md session name).
+hubsetup
+wait 2000
+openfixture hub-dash/alder
+wait 2000
+stub claude alder-sup
+cue alder-sup idle
+wait 1500
+press Hub
+wait 2500
+# ===== C1 Split A5: the dashboard's Jump to Session → alder's tab, focused =====
+realkey ctrl+opt+cmd+d
+wait 2500
+outline C1 Split dashboard
+shot C1 Split dashboard
+press Jump to Session
+wait 2000
+expect-focused-tab --name alder-sup
+windows
+shot C1 Split after jump
+# ===== C1 Split A6: Send to Coordinator… from alder-sup's board row → a handoff file in the hub, the pointer typed at the
+# coordinator's prompt (no Return) =====
+realkey ctrl+opt+cmd+s
+wait 1200
+rowaction alder-sup = Send to Coordinator
+wait 2500
+outline C1 Split handoff sheet
+shot C1 Split handoff sheet
+press Save and Type Line
+wait 9000
+sh ls hub-dash/Hub/handoffs | wc -l
+press Hub
+wait 2000
+termtext C1 Split coordinator after send
+expect-term Read the handoff file
+expect-no-term [stub read Return]
+sh test $(ls hub-dash/Hub/handoffs | wc -l) -eq 1 && echo handoffs-1
+key ctrl+cmd+t
+wait 2500
+press Hub
+wait 2000
+# ===== C2 Tabs A5: the dashboard's Jump to Session → alder's tab, focused =====
+
+wait 500
+outline C2 Tabs dashboard
+shot C2 Tabs dashboard
+press Jump to Session
+wait 2000
+expect-focused-tab --name alder-sup
+windows
+shot C2 Tabs after jump
+# ===== C2 Tabs A6: Send to Coordinator… from the dashboard's alder row =====
+press Hub
+wait 2000
+press Send to Coordinator…
+wait 2500
+outline C2 Tabs handoff sheet
+press Save and Type Line
+wait 6000
+press Hub
+wait 2000
+termtext C2 Tabs coordinator after send
+expect-term Read the handoff file
+expect-no-term [stub read Return]
+sh ls hub-dash/Hub/handoffs; test $(ls hub-dash/Hub/handoffs | wc -l) -eq 2 && echo handoffs-2
+cue alder-sup quit
+cue agent-tong quit
+wait 2000
+hubcleanup

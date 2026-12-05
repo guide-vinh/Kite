@@ -8,6 +8,7 @@ import LiveCheckCore
 /// went after a jump, and how long a board row click takes to put it there.
 ///
 ///     stub <claude|codex> <name> (the stub, by its path, in the shown tab) | cue <name> <busy|idle|wait|quit|echo>
+///     clearcue <name> (removes the stub's cue file)
 ///     attention <label> (board rows, panel rows, status item, marks, Dock badge and focus to the readout)
 ///     expect-board <rows> | expect-panel <rows>   (rows `beta=Needs you; alpha=Working; gamma`, top to bottom, or
 ///         `none`; the panel is opened by AXPress on the status item when it does not show)
@@ -27,6 +28,12 @@ extension Audit3Steps {
         switch verb {
         case "stub": try await startNamedStub(rest)
         case "cue": try cueStub(rest)
+        case "clearcue": // A stale cue would act at once in a stub started (or resumed) later under that name.
+            let file = stubs.layout.cueFile(name: rest)
+            if FileManager.default.fileExists(atPath: file.path) {
+                try FileManager.default.removeItem(at: file)
+            }
+            context.log("cue file of \(rest) cleared")
         case "attention": readoutLines(attentionLines(rest))
         case "expect-board", "expect-panel": try await expectRows(rest, panel: verb == "expect-panel", &verdict)
         case "expect-status": try await expectStatus(rest, &verdict)
