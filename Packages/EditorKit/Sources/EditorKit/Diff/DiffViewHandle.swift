@@ -11,6 +11,14 @@ public final class DiffViewHandle {
         }
     }
 
+    /// Makes the hunk headers' accessories (the App's Stage / Unstage / Discard chips); `nil`: none. Setting it
+    /// rebuilds those on screen.
+    public var hunkAccessories: DiffHunkAccessoryFactory? {
+        didSet {
+            observer?.handleDidChangeAccessories()
+        }
+    }
+
     weak var observer: (any DiffViewHandleObserver)?
     /// Scroll origin stored by the view when it goes away.
     var scrollOrigin: CGPoint = .zero
@@ -32,6 +40,12 @@ public final class DiffViewHandle {
     public func requestFocus() {
         isFocusRequested = true
         observer?.handleDidRequest()
+    }
+
+    /// The hunk the keyboard acts on (the parsed diff's order): the one ⌥↓ / ⌥↑ went to last while it is on screen,
+    /// else the one at the top of the view. `nil` without a view or hunks.
+    public var currentHunk: Int? {
+        observer?.handleCurrentHunk()
     }
 
     /// ⌥↓ / ⌥↑.

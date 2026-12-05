@@ -81,6 +81,8 @@ extension ShortcutAction {
         case .commit: "settings.keymap.action.commit"
         case .nextDiffHunk: "settings.keymap.action.nextDiffHunk"
         case .previousDiffHunk: "settings.keymap.action.previousDiffHunk"
+        case .stageHunk: "settings.keymap.action.stageHunk"
+        case .discardHunk: "settings.keymap.action.discardHunk"
         case .reviewSessionChanges: "settings.keymap.action.reviewSessionChanges"
         case .openCoordinator: "settings.keymap.action.openCoordinator"
         case .toggleCoordinatorDashboard: "settings.keymap.action.toggleCoordinatorDashboard"

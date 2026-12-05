@@ -1197,6 +1197,24 @@
         }
       }
     },
+    "settings.keymap.action.discardHunk" : {
+      "comment" : "Settings → Keymap, an action's name: Discard… the focused diff's current hunk (HUNKS).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Hunk…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ đoạn thay đổi…"
+          }
+        }
+      }
+    },
     "settings.keymap.action.duplicateLine" : {
       "comment" : "Settings → Keymap: name of the duplicateLine action in the shortcut table.",
       "localizations" : {
@@ -2151,6 +2169,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.stageHunk" : {
+      "comment" : "Settings → Keymap, an action's name: Stage or Unstage the focused diff's current hunk (HUNKS).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage or Unstage Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage hoặc bỏ stage đoạn"
           }
         }
       }

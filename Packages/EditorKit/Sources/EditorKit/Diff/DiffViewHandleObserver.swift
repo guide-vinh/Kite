@@ -5,4 +5,6 @@ protocol DiffViewHandleObserver: AnyObject {
     func handleDidRequest()
     func handleFindMatchCount() -> Int
     func handle(goToHunk direction: DiffHunkNavigator.Direction)
+    func handleDidChangeAccessories()
+    func handleCurrentHunk() -> Int?
 }

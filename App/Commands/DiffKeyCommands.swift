@@ -1,16 +1,26 @@
 import EditorKit
 import SwiftUI
 
-/// ⌥↓ / ⌥↑ on a diff: handled by the focused diff itself (EditorKit `EditorKeyCommand`) or, for the active diff tab, by
-/// the Changes list (`direction`), keys from the current keymap. They exist only there, so the editor and the terminal
-/// keep the same keys.
+/// ⌥↓ / ⌥↑, and ⌥S / ⌥⌫ on the current hunk, on a diff: handled by the focused diff itself (EditorKit
+/// `EditorKeyCommand`) or, for the active diff tab, by the Changes list (`direction`), keys from the current keymap.
+/// They exist only there, so the editor and the terminal keep the same keys.
 @MainActor
 enum DiffKeyCommands {
-    static func commands(for handle: DiffViewHandle, keymap: Keymap) -> [EditorKeyCommand] {
-        [
+    /// `onHunkKey` runs ⌥S and ⌥⌫ (HUNKS) on the current hunk; `nil`: a diff without hunk actions.
+    static func commands(
+        for handle: DiffViewHandle,
+        keymap: Keymap,
+        onHunkKey: (@MainActor @Sendable (DiffHunkKey) -> Void)? = nil
+    ) -> [EditorKeyCommand] {
+        var commands = [
             command(.nextDiffHunk, keymap: keymap) { handle.goToHunk(.next) },
             command(.previousDiffHunk, keymap: keymap) { handle.goToHunk(.previous) },
-        ].compactMap(\.self)
+        ]
+        if let onHunkKey {
+            commands.append(command(.stageHunk, keymap: keymap) { onHunkKey(.stageOrUnstage) })
+            commands.append(command(.discardHunk, keymap: keymap) { onHunkKey(.discard) })
+        }
+        return commands.compactMap(\.self)
     }
 
     /// The hunk key `key` and `modifiers` make in `keymap`, as `onKeyPress` reports them; `nil` for any other key.

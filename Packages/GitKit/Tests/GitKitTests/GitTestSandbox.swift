@@ -115,6 +115,13 @@ struct GitTestSandbox {
         )
     }
 
+    func makeHunkService() -> CLIGitHunkService {
+        CLIGitHunkService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem)
+        )
+    }
+
     func makeCommitService() -> CLIGitCommitService {
         CLIGitCommitService(
             runner: runner, locator: PathExecutableLocator(), environment: environment,

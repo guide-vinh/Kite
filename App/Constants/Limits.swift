@@ -68,6 +68,8 @@ enum Limits {
     static let branchNameCompactMinimumCharacters = 7
     /// Conflicting files shown in the refused card before its list scrolls.
     static let switchConflictRows = 5
+    /// Changed lines the hunk discard card shows before it scrolls (HUNKS).
+    static let hunkDiscardPreviewRows = 6
     /// Lines of the hint in the commit field; a hint that needs more drops whole.
     static let commitHintLines = 2
     /// A commit summary's soft limits (git spec §6): the counter's denominator and warning tier…

@@ -13,4 +13,13 @@ public enum DiffHunkNavigator {
         case .previous: hunkRows.last { $0 < current }
         }
     }
+
+    /// The index (in `hunkRows`) of the hunk `row` belongs to: the last header at or above it, else the first hunk
+    /// (a row above every header). `nil` without hunks.
+    public static func hunk(containing row: Int, hunkRows: [Int]) -> Int? {
+        guard !hunkRows.isEmpty else {
+            return nil
+        }
+        return hunkRows.lastIndex { $0 <= row } ?? 0
+    }
 }

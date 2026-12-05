@@ -60,6 +60,12 @@ public enum GitError: Error, LocaleMessageError, Equatable, Sendable {
     case worktreeRemoveFailed(output: String)
     /// The worktree was created, but its base branch could not be recorded; the main worktree's branch is used.
     case worktreeBaseNotRecorded
+    /// The hunk no longer matches the file (it changed after the diff was shown); nothing was changed.
+    case hunkStale
+    /// The file has a merge conflict; hunks of it cannot be staged, unstaged or discarded until it is resolved.
+    case hunkConflicted
+    /// The hunk action was refused before git ran.
+    case hunkUnsupported(GitHunkUnsupportedReason)
 
     public var errorDescription: String? {
         localizedMessage(bundle: .module)

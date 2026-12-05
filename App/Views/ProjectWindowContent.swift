@@ -147,7 +147,7 @@ struct ProjectWindowContent: View {
         .animation(Motion.popupDismiss, value: viewModel.branchPopup.isPresented)
     }
 
-    /// The confirmation of a discard in the Changes panel.
+    /// The confirmation of a discard in the Changes panel, or of one hunk's discard in a diff tab.
     private var discardCard: some View {
         ZStack {
             if let card = viewModel.changes.discardCard(locale: locale) {
@@ -156,9 +156,18 @@ struct ProjectWindowContent: View {
                         changes.discardRequest != nil
                     })
                     .transition(Self.popupTransition)
+            } else if let request = viewModel.changes.hunkDiscard {
+                GitHunkDiscardOverlay(viewModel: viewModel.changes, request: request)
+                    .environment(\.popupScrimBehavior, .modal { [changes = viewModel.changes] in
+                        changes.hunkDiscard != nil
+                    })
+                    .transition(Self.popupTransition)
             }
         }
-        .animation(Motion.popupDismiss, value: viewModel.changes.discardRequest != nil)
+        .animation(
+            Motion.popupDismiss,
+            value: viewModel.changes.discardRequest != nil || viewModel.changes.hunkDiscard != nil
+        )
     }
 
     /// The confirmation of Amend in the commit area.

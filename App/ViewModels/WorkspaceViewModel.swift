@@ -244,6 +244,9 @@ final class WorkspaceViewModel {
         editorTabs.onDiffChip = { [weak self] action, path in
             self?.changes.perform(action, on: path)
         }
+        editorTabs.onDiffHunk = { [weak self] action, selection, fileName in
+            self?.changes.performHunk(action, selection, fileName: fileName)
+        }
         git.onDiffStateChange = { [weak self] state in
             self?.editorTabs.gitStateChanged(state)
             self?.sessionChanges.requestRefresh() // The panel's refresh triggers refresh "This session" too,

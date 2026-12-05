@@ -88,6 +88,8 @@ struct KeymapPresetTableTests {
             (.commit, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])),
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
+            (.stageHunk, Shortcut(key: "s", modifiers: [.option])),
+            (.discardHunk, Shortcut(key: KeyEquivalent.delete.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.nextProject, Shortcut(key: "`", modifiers: [.command])), // CMDBACKTICK.
             (.previousProject, Shortcut(key: "`", modifiers: [.shift, .command])),
@@ -197,6 +199,8 @@ struct KeymapPresetTableTests {
             (.commit, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])),
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
+            (.stageHunk, Shortcut(key: "s", modifiers: [.option])),
+            (.discardHunk, Shortcut(key: KeyEquivalent.delete.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.nextProject, Shortcut(key: "`", modifiers: [.command])), // CMDBACKTICK.
             (.previousProject, Shortcut(key: "`", modifiers: [.shift, .command])),

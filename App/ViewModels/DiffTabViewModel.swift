@@ -22,6 +22,8 @@ final class DiffTabViewModel {
     @ObservationIgnored var isActive = false
     /// Runs the header's chip.
     @ObservationIgnored var onChip: (@MainActor (DiffChipAction, GitRepositoryPath) -> Void)?
+    /// Runs a hunk header's action (`+Hunks`): the action, the hunk as shown, the file's name.
+    @ObservationIgnored var onHunk: (@MainActor (GitHunkAction, GitHunkSelection, String) -> Void)?
 
     @ObservationIgnored private let loader: DiffTabLoader
     @ObservationIgnored private var generation = 0
