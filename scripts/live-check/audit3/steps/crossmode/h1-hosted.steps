@@ -1,0 +1,223 @@
+# CROSSMODE h1 (hosted, classic: real pointer and keys): terminal links, copy/paste, find, Quick Open, Search
+# Everywhere and save in Split layout, Tabs layout, and Tabs with the terminal in the right editor pane.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split: terminal links =====
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
+key return
+wait 1200
+termtext Split links printed
+termclick pic.png
+wait 2500
+texts Split after image link click
+outline Split after image link click
+shot Split image link
+key esc
+wait 800
+termcmdclick src/main.swift:1
+wait 2500
+expect-window main.swift
+outline Split after file link click
+# ===== Split: copy and paste keys =====
+type echo CMCOPY-$((40+2))
+key return
+wait 1000
+menu Edit > Select Output of Last Command
+key cmd+c
+wait 400
+type echo P-
+key cmd+v
+wait 400
+key return
+wait 1200
+expect-term P-CMCOPY-42
+termtext Split after paste
+# ===== Split: find =====
+type seq 1 50; echo needle-Split
+key return
+wait 1000
+key cmd+f
+wait 800
+type needle-Split
+wait 1000
+texts Split find bar
+outline Split find bar
+shot Split find
+key esc
+wait 500
+# ===== Split: Quick Open =====
+key cmd+shift+o
+wait 800
+type notes.md
+wait 900
+key return
+wait 1500
+expect-window notes.md
+outline Split quick open
+# ===== Split: Search Everywhere =====
+shiftshift
+wait 900
+type app.swift
+wait 1200
+key return
+wait 1500
+expect-window app.swift
+outline Split search everywhere
+# ===== Split: save =====
+key cmd+down
+type // saved-Split
+key return
+key cmd+s
+wait 1200
+sh cd cm && grep -c saved-Split app.swift
+# ===== to Tabs layout =====
+key ctrl+cmd+t
+wait 2500
+outline tabs layout
+press Running, zsh
+wait 800
+# ===== Tabs: terminal links =====
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
+key return
+wait 1200
+termtext Tabs links printed
+termclick pic.png
+wait 2500
+texts Tabs after image link click
+outline Tabs after image link click
+shot Tabs image link
+key esc
+wait 800
+termcmdclick src/main.swift:1
+wait 2500
+expect-window main.swift
+outline Tabs after file link click
+# ===== Tabs: copy and paste keys =====
+type echo CMCOPY-$((40+2))
+key return
+wait 1000
+menu Edit > Select Output of Last Command
+key cmd+c
+wait 400
+type echo P-
+key cmd+v
+wait 400
+key return
+wait 1200
+expect-term P-CMCOPY-42
+termtext Tabs after paste
+# ===== Tabs: find =====
+type seq 1 50; echo needle-Tabs
+key return
+wait 1000
+key cmd+f
+wait 800
+type needle-Tabs
+wait 1000
+texts Tabs find bar
+outline Tabs find bar
+shot Tabs find
+key esc
+wait 500
+# ===== Tabs: Quick Open =====
+key cmd+shift+o
+wait 800
+type notes.md
+wait 900
+key return
+wait 1500
+expect-window notes.md
+outline Tabs quick open
+# ===== Tabs: Search Everywhere =====
+shiftshift
+wait 900
+type app.swift
+wait 1200
+key return
+wait 1500
+expect-window app.swift
+outline Tabs search everywhere
+# ===== Tabs: save =====
+key cmd+down
+type // saved-Tabs
+key return
+key cmd+s
+wait 1200
+sh cd cm && grep -c saved-Tabs app.swift
+# ===== terminal into the right pane: activate it, ⌘\ =====
+press Running, zsh
+wait 800
+key cmd+backslash
+wait 2000
+outline right pane
+shot right pane
+# ===== RightPane: terminal links =====
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
+key return
+wait 1200
+termtext RightPane links printed
+termclick pic.png
+wait 2500
+texts RightPane after image link click
+outline RightPane after image link click
+shot RightPane image link
+key esc
+wait 800
+termcmdclick src/main.swift:1
+wait 2500
+expect-window main.swift
+outline RightPane after file link click
+# ===== RightPane: copy and paste keys =====
+type echo CMCOPY-$((40+2))
+key return
+wait 1000
+menu Edit > Select Output of Last Command
+key cmd+c
+wait 400
+type echo P-
+key cmd+v
+wait 400
+key return
+wait 1200
+expect-term P-CMCOPY-42
+termtext RightPane after paste
+# ===== RightPane: find =====
+type seq 1 50; echo needle-RightPane
+key return
+wait 1000
+key cmd+f
+wait 800
+type needle-RightPane
+wait 1000
+texts RightPane find bar
+outline RightPane find bar
+shot RightPane find
+key esc
+wait 500
+# editor rows with the file in the right pane: Quick Open from the right pane's terminal
+# ===== RightPane: Quick Open =====
+key cmd+shift+o
+wait 800
+type notes.md
+wait 900
+key return
+wait 1500
+expect-window notes.md
+outline RightPane quick open
+# ===== RightPane: Search Everywhere =====
+shiftshift
+wait 900
+type app.swift
+wait 1200
+key return
+wait 1500
+expect-window app.swift
+outline RightPane search everywhere
+# ===== RightPane: save =====
+key cmd+down
+type // saved-RightPane
+key return
+key cmd+s
+wait 1200
+sh cd cm && grep -c saved-RightPane app.swift

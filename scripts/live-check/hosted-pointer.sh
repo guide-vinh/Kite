@@ -47,8 +47,15 @@ echo "PROMPT='%1~ %# '" >> "$HOME/.zshrc"
 export KITE_LIVE_CHECK_COPY_PROMPT='%1~ %# '
 export SHELL=/bin/zsh # checks that name the expected shell read the harness's SHELL
 
-IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
-    IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
+# CROSSMODE: HOSTED_A3_LIST (a list of A3.script step files, relative to the checkout) runs those step files in
+# classic mode instead of the idle-window checks (audit3/hosted-a3.sh); unset, the idle-window checks run as before.
+HOSTED_A3_LIST=${HOSTED_A3_LIST:-}
+if [ -n "$HOSTED_A3_LIST" ]; then
+    "$HERE/audit3/hosted-a3.sh" "$WORKTREE/$HOSTED_A3_LIST" 2>&1 | tee "$OUT/idle-window.log"
+else
+    IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
+        IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
+fi
 status=${PIPESTATUS[0]}
 
 # The evidence folder idle-window.sh printed last ("evidence: <folder>").

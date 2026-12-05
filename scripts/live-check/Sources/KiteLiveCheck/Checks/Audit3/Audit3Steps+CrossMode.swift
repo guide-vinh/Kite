@@ -1,0 +1,124 @@
+import ApplicationServices
+import CoreGraphics
+import Foundation
+import LiveCheckCore
+
+/// CROSSMODE (2026-12-05 audit): the steps that walk one feature under another mode — the terminal's own text, a
+/// click on text printed in a terminal (a link) with the real pointer, full screen, and the update relaunch.
+///
+///     termtext <label> | expect-term <text> | expect-no-term <text>
+///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
+///     fullscreen on|off | updaterelaunch
+extension Audit3Steps {
+    /// The verbs of this extension; `false` when `verb` is not one of them.
+    func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
+        switch verb {
+        case "termtext": termText(rest)
+        case "expect-term":
+            verdict.expect(terminalTexts().contains { $0.contains(rest) }, "a terminal shows \"\(rest)\"")
+        case "expect-no-term":
+            verdict.expect(!terminalTexts().contains { $0.contains(rest) }, "no terminal shows \"\(rest)\"")
+        case "termclick": try await terminalClick(rest, flags: [])
+        case "termcmdclick": try await terminalClick(rest, flags: .maskCommand)
+        case "fullscreen": try await fullScreen(rest != "off")
+        case "updaterelaunch": try await updateRelaunch()
+        default: return false
+        }
+        return true
+    }
+
+    // MARK: Terminal text
+
+    /// Every terminal text area of the copy (role AXTextArea, label "Terminal" in English and Vietnamese), focused
+    /// window first.
+    func terminalAreas() -> [AXElement] {
+        orderedWindows.flatMap { window in
+            AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { Self.terminalLabels.contains($0.label ?? "") }
+        }
+    }
+
+    static let terminalLabels: Set<String> = ["Terminal", "Thiết bị đầu cuối"]
+
+    func terminalTexts() -> [String] {
+        terminalAreas().compactMap(\.valueText)
+    }
+
+    func termText(_ label: String) {
+        var lines = ["# terminal texts: \(label)"]
+        for (index, area) in terminalAreas().enumerated() {
+            let frame = EditorAX.frame(area).map { "\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
+            lines.append("## terminal \(index + 1) at \(frame ?? "?")")
+            lines += (area.valueText ?? "").split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        }
+        readoutLines(lines)
+    }
+
+    // MARK: Pointer
+
+    /// A real-pointer click on the middle of the last occurrence of `text` in the first terminal that shows it (the
+    /// terminal's `AXBoundsForRange`), with `flags` held (⌘ for a link). The point and the terminal go to the log.
+    func terminalClick(_ text: String, flags: CGEventFlags) async throws {
+        for area in terminalAreas() {
+            guard let value = area.valueText, let range = value.range(of: text, options: .backwards) else { continue }
+            let location = value.utf16.distance(from: value.utf16.startIndex, to: range.lowerBound)
+            let length = text.utf16.count
+            guard let bounds = Self.bounds(of: area, location: location, length: length) else {
+                throw EditorCheckError.notFound("AXBoundsForRange of \"\(text)\" in a terminal")
+            }
+            let point = CGPoint(x: bounds.midX, y: bounds.midY)
+            context.log("terminal click on \"\(text)\" at \(Int(point.x)),\(Int(point.y)) (bounds \(bounds)), flags \(flags.rawValue)")
+            try await gate.pointerClick(at: point, flags: flags)
+            return
+        }
+        throw EditorCheckError.notFound("a terminal showing \"\(text)\"")
+    }
+
+    static func bounds(of area: AXElement, location: Int, length: Int) -> CGRect? {
+        var range = CFRange(location: location, length: length)
+        guard let parameter = AXValueCreate(.cfRange, &range) else { return nil }
+        var value: CFTypeRef?
+        let error = AXUIElementCopyParameterizedAttributeValue(
+            area.raw, kAXBoundsForRangeParameterizedAttribute as CFString, parameter, &value
+        )
+        guard error == .success, let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
+        var rect = CGRect.zero
+        guard AXValueGetValue(unsafeDowncast(value, to: AXValue.self), .cgRect, &rect) else { return nil }
+        return rect
+    }
+
+    // MARK: Window and relaunch
+
+    /// The focused (else first) window in or out of full screen: ⌃⌘F, else `AXFullScreen` (`TerminalDriver`).
+    func fullScreen(_ on: Bool) async throws {
+        guard let window = focusedWindow ?? context.app.windows.first else {
+            throw EditorCheckError.notFound("a window of the copy")
+        }
+        let route = try await TerminalDriver(context: context).toggleFullScreen(window, to: on)
+        context.log("full screen \(on ? "on" : "off") by \(route)")
+    }
+
+    /// The update relaunch as AR.relaunch does it: the copy's `updateRelaunch` hook command (background mode), the
+    /// quit question answered, the build bumped as an installed update bumps it, and the copy launched again with the
+    /// fixture shell. The marker and the copy's answer go to the log. The copy is deleted at the end of the run, so
+    /// the bumped build does not outlive it.
+    func updateRelaunch() async throws {
+        let driver = UpdateRelaunchDriver(context: context)
+        let reply = try await driver.sendUpdateRelaunch()
+        context.log("update relaunch: \(reply.detail)")
+        _ = try await Waiter.until(timeout: Timing.updateRelaunchMarkerWait) {
+            try await driver.pref(UpdateRelaunchLabels.markerKey) != nil
+        }
+        context.log("relaunch marker: \(try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "none")")
+        guard try await driver.waitForQuit(timeout: Timing.updateRelaunchQuitWait) else {
+            throw EditorCheckError.timedOut("the copy quitting for the update relaunch")
+        }
+        let build = try await driver.build()
+        guard let next = UpdateRelaunchFixture.nextBuild(after: build) else {
+            throw EditorCheckError.notFound("a numeric CFBundleVersion in the copy (\(build))")
+        }
+        try await driver.setBuild(next)
+        try await context.relaunch(environment: driver.fixture.launchEnvironment)
+        try await Waiter.pause(.seconds(3))
+        context.log("update relaunch done: build \(build) → \(next)")
+    }
+}
