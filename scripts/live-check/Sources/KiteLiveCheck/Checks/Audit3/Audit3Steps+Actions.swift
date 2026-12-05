@@ -83,11 +83,44 @@ extension Audit3Steps {
         }
     }
 
-    func pick(_ title: String) throws {
-        guard let menu = openMenu(), let item = menu.children.first(where: { $0.title == title }) else {
-            throw EditorCheckError.notFound("menu item \(title)")
+    /// `pick Title` or `pick Color > Red` (a submenu's item: its items are read from the item's own menu).
+    func pick(_ path: String) throws {
+        var items = openMenu()?.children ?? []
+        var item: AXElement?
+        for title in path.components(separatedBy: " > ") {
+            guard let next = items.first(where: { $0.title == title }) else {
+                throw EditorCheckError.notFound("menu item \(title)")
+            }
+            item = next
+            items = next.children.first { $0.role == kAXMenuRole }?.children ?? []
+        }
+        guard let item else { throw EditorCheckError.notFound("menu item \(path)") }
+        if !items.isEmpty {
+            context.log("submenu \(path): " + items.map(MenuBarDump.describe).joined(separator: " | "))
         }
         try gate.press(item)
+    }
+
+    /// `rightclick <name>`: a real-pointer right click on the element's centre (classic mode), then the open context
+    /// menu's items go to the log (a row's menu that AXShowMenu does not open).
+    func rightClick(_ name: String) async throws {
+        let element = try require(name, prefix: true)
+        guard let frame = EditorAX.frame(element) else { throw EditorCheckError.notFound("frame of \(name)") }
+        try await gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.midY), button: .right)
+        try await Waiter.pause(.milliseconds(500))
+        let items = openMenu().map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
+        context.log("right-click menu of \(name): " + items.joined(separator: " | "))
+    }
+
+    /// `clickat <name> = <dx>,<dy>`: a real-pointer click at that offset from the element's top-left corner (into a
+    /// view with no element of its own, e.g. a diff's text beside its line-number ruler).
+    func clickAt(_ rest: String) async throws {
+        let parts = rest.components(separatedBy: " = ")
+        let offsets = parts.last?.split(separator: ",").compactMap { Double($0) } ?? []
+        guard parts.count == 2, offsets.count == 2 else { throw EditorCheckError.notFound("clickat needs `name = dx,dy`") }
+        let element = try require(parts[0], prefix: false)
+        guard let frame = EditorAX.frame(element) else { throw EditorCheckError.notFound("frame of \(parts[0])") }
+        try await gate.pointerClick(at: CGPoint(x: frame.minX + offsets[0], y: frame.minY + offsets[1]))
     }
 
     /// `axaction <name> = <action>`: a named Accessibility action of the element, e.g. `Name:Close Project`.

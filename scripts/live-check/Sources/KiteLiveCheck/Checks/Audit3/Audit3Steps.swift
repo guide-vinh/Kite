@@ -11,7 +11,8 @@ import LiveCheckCore
 ///     press <name> | pressprefix <name> (the first match with AXPress) | click <name>
 ///     showmenu <name> | showmenuprefix <name prefix> | pick <menu item title>
 ///     selectrow <name prefix> (selects the row holding it: AXSelected, no pointer)
-///     drag <name> -> <target> (real pointer, classic mode only)
+///     drag <name> -> <target> | rightclick <name prefix> | clickat <name> = dx,dy (real pointer, classic only)
+///     pick <title> | pick <submenu> > <title>
 ///     setvalue <name> = <text> | focus | tabwalk <count> | windows | extras | pressextra
 ///     texts <label> | outline <label> | dump <label> | shot <label> | shotwin <title part>
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
@@ -43,6 +44,8 @@ struct Audit3Steps {
         case "selectrow": try selectRow(rest)
         case "click": try await click(rest)
         case "drag": try await dragTo(rest)
+        case "rightclick": try await rightClick(rest)
+        case "clickat": try await clickAt(rest)
         case "showmenu": try await showMenu(rest)
         case "showmenuprefix": try await showMenu(rest, prefix: true)
         case "pick": try pick(rest)
