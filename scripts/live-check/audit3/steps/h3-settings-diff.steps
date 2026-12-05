@@ -1,0 +1,100 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-c" && cp -R a3 a3-c && cd a3 && seq 1 200 > hunks.txt && git add hunks.txt && git commit -qm hunks && seq 1 200 | sed -e 's/^3$/THREE/' -e 's/^180$/ONE-EIGHTY/' > hunks.txt && echo ok
+# --- MB3: the menu bar panel with no project open (Welcome only) ---
+windows
+extras
+pressextra
+wait 1500
+windows
+texts menu bar panel without a project
+shot menu bar panel
+key esc
+wait 600
+project a3
+wait 2500
+# --- ST10: Settings > Terminal, cursor shape and blink ---
+key cmd+,
+wait 1500
+press Terminal
+wait 800
+press Underline
+wait 300
+press Blink cursor
+wait 300
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+dump settings terminal
+press Block
+press Blink cursor
+wait 300
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+# --- ST12: Keymap preset and search ---
+press Keymap
+wait 800
+press AXMenuItem:Kite classic
+wait 800
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+menudump File
+press AXMenuItem:JetBrains (macOS)
+wait 800
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+setvalue AXTextField:Search shortcuts = zzqqxx
+wait 800
+expect-text No matching shortcuts
+texts keymap no match
+setvalue AXTextField:Search shortcuts = Open Folder
+wait 800
+texts keymap filtered
+# --- MB2: the menu bar switch removes the item at once ---
+press General
+wait 800
+extras
+press Show AI sessions in the menu bar
+wait 1000
+extras
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+press Show AI sessions in the menu bar
+wait 1000
+extras
+key cmd+w
+wait 800
+# --- DF3: hunk navigation in a focused diff ---
+key cmd+0
+wait 1000
+selectrow hunks.txt
+wait 1500
+click AXStaticText:THREE
+wait 500
+focus
+shot diff before opt+down
+key opt+down
+wait 600
+shot diff after opt+down
+focus
+key opt+up
+wait 600
+shot diff after opt+up
+# --- DF4: diff style across two windows ---
+key cmd+,
+wait 1500
+press General
+press New window
+wait 300
+key cmd+w
+wait 600
+selectrow AppDelegate.swift
+wait 1500
+project a3-c
+wait 3000
+key cmd+0
+wait 800
+selectrow AppDelegate.swift
+wait 1500
+press Split
+wait 1000
+windows
+shotwin a3-c
+shotwin AppDelegate.swift — a3
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+press Unified
+wait 800
+shotwin AppDelegate.swift — a3
