@@ -4,8 +4,9 @@ import Foundation
 /// Where a click on a terminal notification goes (brief 50-peer-5 item 5): Kite comes forward; when the tab still
 /// exists, its project becomes the active one of its window (brief 42c), the window comes to the front, the container
 /// that hosts the tab shows (the Terminal tool window, or the editor area for an editor-area tab), the tab is selected
-/// and its terminal takes the keyboard (after any open card closes, as for a tool window key). A closed tab or project:
-/// Kite comes forward only.
+/// and its terminal takes the keyboard (after any open card closes, as for a tool window key); the tab counts as looked
+/// at (`TerminalTabsViewModel.noteLookedAt`: its bell mark and "needs you" go). A closed tab or project: Kite comes
+/// forward only.
 ///
 /// The sessions board (G3) also opens its rows here, and reviews them (`review`): the same path up to the tab's
 /// selection, then G2's Review Session Changes on that workspace instead of the terminal's focus.
@@ -76,6 +77,7 @@ final class TerminalNotificationRouter {
         windows.activate(target.project, in: id)
         bringForward(id)
         workspace.terminal.select(id: target.tab)
+        workspace.terminal.noteLookedAt(target.tab) // The jump is a look, also at a tab in view already (F1).
         return workspace
     }
 

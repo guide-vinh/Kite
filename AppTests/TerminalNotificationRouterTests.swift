@@ -1,6 +1,7 @@
 import CoreKit
 import Foundation
 @testable import Kite
+import TerminalKit
 import Testing
 
 /// Step 50 W4: a click on a notification, through the centre to the router (fakes): Kite comes forward; the tab's
@@ -77,6 +78,25 @@ struct TerminalNotificationRouterTests {
         poster.simulateClick(["something": "else"])
         #expect(calls.activations == 2)
         #expect(calls.fronted.isEmpty)
+        withExtendedLifetime(center) {} // The app keeps its centre; the poster's handler holds it weakly.
+        fixture.close()
+    }
+
+    /// ATTENTION F1 (hosted run 47575512631, two windows): a jump to a tab is a look at it, also when the tab counted
+    /// as in view already (a bell there with Reduce Motion leaves "Bell rang", which the board and the menu bar read as
+    /// Needs you). Before, only a tab coming into view lost its marks, so this one kept them after the jump.
+    @Test func aJumpClearsTheMarksOfATabThatWasInViewAlready() async throws {
+        let (fixture, _, _, center, poster) = try await routed()
+        let harborWorkspace = try #require(fixture.workspace(harbor))
+        let tab = try #require(harborWorkspace.terminal.tabs.first)
+        tab.ringBell(visibility: .inView, reduceMotion: true, now: .now)
+        tab.updateAgent(now: .now) { $0.raiseAttention() }
+        #expect(tab.bell.isMarked && tab.agentTracker.needsAttention)
+
+        poster.simulateClick(TerminalNotificationTarget(project: harbor, tab: tab.id).userInfo)
+        #expect(!tab.bell.isMarked, "the bell mark goes")
+        #expect(!tab.agentTracker.needsAttention, "the tab no longer needs the user")
+        #expect(harborWorkspace.terminal.tabsNeedingAttention == 0)
         withExtendedLifetime(center) {} // The app keeps its centre; the poster's handler holds it weakly.
         fixture.close()
     }

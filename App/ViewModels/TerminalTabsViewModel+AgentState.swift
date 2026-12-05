@@ -66,6 +66,24 @@ extension TerminalTabsViewModel {
         }
     }
 
+    /// The user went to tab `id` on purpose (a notification, the sessions board or its menu bar panel, Next Session
+    /// That Needs You, the dashboard's Jump to Session; `TerminalNotificationRouter`): it is looked at now, also when it
+    /// counted as in view already. Its bell mark goes, it no longer needs the user and its notifications go. Only a
+    /// tab coming into view lost them before (`updateViewedTab`), so a tab in view all along (its window behind another
+    /// of the same size still counts as on screen; Reduce Motion marks a bell there "Bell rang") kept "Needs you" on
+    /// the board and the menu bar after the jump, and Next Session That Needs You went back to it (ATTENTION F1).
+    func noteLookedAt(_ id: UUID) {
+        guard let tab = tabs.first(where: { $0.id == id }) else {
+            return
+        }
+        tab.clearBellMark()
+        agentHooks.attention?.tabSeen(id)
+        if tab.agentTracker.needsAttention {
+            tab.updateAgent(now: agentHooks.clock()) { $0.clearAttention() }
+        }
+        agentHooks.attention?.refreshBadge()
+    }
+
     func isSeen(_ tab: TerminalTab) -> Bool {
         agentHooks.isAppActive && bellVisibility(of: tab.id) == .inView
     }
