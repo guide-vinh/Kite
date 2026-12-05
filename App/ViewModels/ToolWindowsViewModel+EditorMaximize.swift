@@ -58,10 +58,9 @@ extension ToolWindowsViewModel {
     }
 
     /// Brings the editor area on screen before an editor-area terminal is shown: a maximized terminal panel restores
-    /// the layout; a maximized editor area stays (it is on screen).
+    /// the layout; a maximized editor area stays (it is on screen). `ContainerReveal`: the terminal layout does not
+    /// change whether the editor area is shown.
     func revealEditorArea() {
-        if isTerminalMaximized {
-            restoreLayout(restoringFocus: false)
-        }
+        reveal(.editorArea, showsTerminalsAsTabs: false)
     }
 }
