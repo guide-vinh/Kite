@@ -24,7 +24,7 @@ struct SidebarNavigatorRow: View {
                     )
                 }
                 .buttonStyle(SidebarNavigatorChipStyle(isSelected: isSelected(item)))
-                .accessibilityLabel(Text(verbatim: accessibilityTitle(item)))
+                .keyboardStopAccessibility(label: Text(verbatim: accessibilityTitle(item)))
                 // The compact row shows only the selected chip's label (step 47): the others name themselves here.
                 .help(isCompact && !isSelected(item) ? Text(verbatim: accessibilityTitle(item)) : Text(verbatim: ""))
                 .accessibilityAddTraits(isSelected(item) ? .isSelected : [])
