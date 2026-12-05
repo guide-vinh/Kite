@@ -1,5 +1,5 @@
 /// One task a project offers, found by reading its manifest files (never by running them).
-public struct ProjectTask: Sendable, Equatable, Hashable, Identifiable {
+public struct ProjectTask: Sendable, Equatable, Hashable, Identifiable, Codable {
     /// Separates the parts of `id`; a control character, so it never occurs in a name `ShellWord` accepts.
     private static let idSeparator = "\u{1F}"
 

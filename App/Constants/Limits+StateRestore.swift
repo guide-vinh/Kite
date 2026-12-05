@@ -8,4 +8,6 @@ extension Limits {
     static let maxRememberedExpandedFolders = 200
     /// Characters of a commit draft remembered per repository (`AppSettings.commitDrafts`); a longer draft is cut.
     static let maxRememberedCommitDraftLength = 20000
+    /// Problems remembered with a project's latest run (`AppSettings.runResults`), the first ones in the list.
+    static let maxRememberedRunProblems = 200
 }

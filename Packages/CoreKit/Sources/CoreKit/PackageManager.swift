@@ -1,5 +1,5 @@
 /// The JavaScript package manager that runs a project's `package.json` scripts, chosen from the lockfile next to it.
-public enum PackageManager: String, Sendable, Equatable, Hashable, CaseIterable {
+public enum PackageManager: String, Sendable, Equatable, Hashable, CaseIterable, Codable {
     case npm
     case pnpm
     case yarn

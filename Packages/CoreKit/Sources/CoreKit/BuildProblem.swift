@@ -1,5 +1,5 @@
 /// One problem printed by a compiler or linter.
-public struct BuildProblem: Sendable, Equatable, Hashable {
+public struct BuildProblem: Sendable, Equatable, Hashable, Codable {
     /// The path exactly as printed (relative or absolute); resolving it against the disk is the caller's job.
     public let path: String
     /// 1-based line.

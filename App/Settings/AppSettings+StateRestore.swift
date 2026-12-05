@@ -9,4 +9,6 @@ extension AppSettings {
     /// The commit message draft per repository root (`CommitViewModel+Draft`); an amend's message and an unedited
     /// merge message are not drafts.
     static let commitDrafts = SettingsKey<[CommitDraftRecord]>(name: "git.commitDrafts", defaultValue: [])
+    /// The Run segment's latest run per project, its result and problems only (`RunPanelViewModel+Remember`).
+    static let runResults = SettingsKey<[RunResultRecord]>(name: "run.latestResults", defaultValue: [])
 }
