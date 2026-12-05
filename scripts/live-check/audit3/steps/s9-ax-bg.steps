@@ -20,7 +20,7 @@ wait 2000
 axaction sleepy = Run
 wait 3000
 outline run headers while running
-axaction AXHeading:Problems = AXPress
+outline problems heading actions
 wait 1500
 texts after pressing the Problems heading
 expect-text sleepy — Running
