@@ -24,6 +24,7 @@ import os
 /// - `checkForUpdates`: Check for Updates… of the real updater (SPARKLEINSTALL; the copy's local feed).
 /// - `pasteImage`: a PNG (base64) pasted into the Chat composer with the keyboard, through a private pasteboard made
 ///   for the command and released after it; the general pasteboard is never read or written.
+/// - `click`: a click at a global point handed to the view under it, without the window server (`LiveCheckViewClick`).
 /// The target window is the app's frontmost visible window, its sheet when one is attached. Nothing typed is
 /// logged (only the command kind and the outcome).
 @MainActor
@@ -83,7 +84,7 @@ final class LiveCheckHook: NSObject {
             return updateRelaunch?.checkForUpdates() ?? LiveCheckHookReply(isDone: false, detail: "no updater view model")
         case .windowButton:
             return Self.pressWindowButton(titled: command.characters)
-        case .key, .text, .sheetButton, .pasteImage:
+        case .key, .text, .sheetButton, .pasteImage, .click:
             break
         }
         guard let window = Self.targetWindow() else {
@@ -98,6 +99,10 @@ final class LiveCheckHook: NSObject {
             return Self.pressSheetButton(titled: command.characters)
         case .pasteImage:
             return Self.pasteImage(base64: command.characters, in: window)
+        case .click:
+            return LiveCheckViewClick.click(
+                at: command.characters, flags: NSEvent.ModifierFlags(rawValue: command.modifierFlags), in: window
+            )
         case .text:
             for character in command.characters {
                 let text = String(character)

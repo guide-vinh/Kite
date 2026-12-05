@@ -1,9 +1,10 @@
+import Foundation
 import LiveCheckCore
 import Testing
 
 /// The TERMTAB checks' catalog entries, typed commands and PID reading (`TT.*`).
 struct TermTabTests {
-    static let ids = ["TT.move", "TT.restore", "TT.modes", "TT.fullscreen"]
+    static let ids = ["TT.move", "TT.restore", "TT.modes", "TT.fullscreen", "TT.imagelink"]
     static let withManualParts = ["TT.move", "TT.modes"]
 
     @Test func catalogHasBothChecksAutomated() throws {
@@ -11,9 +12,18 @@ struct TermTabTests {
         for id in Self.ids {
             let check = try #require(catalog.check(id: id))
             #expect(check.requirement == .automated)
-            #expect(check.expected.contains("in-sync") && check.expected.contains("⌃⌘T"))
+            let fixture = id == "TT.imagelink" ? "editor-sample" : "in-sync"
+            #expect(check.expected.contains(fixture) && check.expected.contains("⌃⌘T"))
         }
         #expect(Timing.termTabLoopWait < Timing.checkTimeout, "the loop ends well inside one run")
+    }
+
+    @Test func theViewClickCommandCarriesThePointAndCommand() {
+        let info = CopyHook.clickCommand(at: CGPoint(x: 120.5, y: 300), modifiers: [.command], id: "k", pid: 7)
+        #expect(info[CopyHook.Field.kind] as? String == "click")
+        #expect(info[CopyHook.Field.characters] as? String == "120.5,300.0")
+        #expect((info[CopyHook.Field.modifierFlags] as? NSNumber)?.uintValue == HookModifierFlags.command)
+        #expect((info[CopyHook.Field.pid] as? NSNumber)?.int32Value == 7)
     }
 
     @Test func pidLinesParseAndTheTypedCommandDoesNot() {
