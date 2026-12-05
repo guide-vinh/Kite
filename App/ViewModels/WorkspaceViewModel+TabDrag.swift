@@ -61,6 +61,7 @@ extension WorkspaceViewModel {
             }
             return nil
         }
+        claimKeyboardForPaneMove(id)
         return Task { [editorTabs, terminal] in
             await editorTabs.move(id, to: pane, atSlot: slot)
             terminal.setEditorAreaOrder(editorTabs.terminalOrder)
