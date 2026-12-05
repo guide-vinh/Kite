@@ -138,6 +138,7 @@ final class InputGate {
                     throw InputGateError.eventCreationFailed("text")
                 }
                 var character = unit
+                event.flags = [] // Never the HID state's modifiers: a held ⌘ would turn the text into shortcuts.
                 event.keyboardSetUnicodeString(stringLength: 1, unicodeString: &character)
                 try post(event)
             }
