@@ -150,9 +150,16 @@ struct Audit3Steps {
         return context.app.windows.flatMap { support.texts(in: $0) }
     }
 
+    /// The app's focused element; when that is a SwiftUI hosting group, also the element inside it that reports
+    /// `AXFocused` (SwiftUI's own keyboard focus, which assistive apps follow by that attribute).
     func describeFocus() -> String {
         guard let focused = context.app.focusedElement else { return "(none)" }
         let frame = EditorAX.frame(focused).map { " frame=\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
-        return AXTreeDump.describe(focused, values: true) + (frame ?? "")
+        var text = AXTreeDump.describe(focused, values: true) + (frame ?? "")
+        if focused.subrole == "AXHostingView" || focused.role == kAXGroupRole,
+           let inner = EditorAX.first(under: focused, { $0.bool(kAXFocusedAttribute) == true && !CFEqual($0.raw, focused.raw) }) {
+            text += " → AXFocused: " + AXTreeDump.describe(inner, values: true)
+        }
+        return text
     }
 }
