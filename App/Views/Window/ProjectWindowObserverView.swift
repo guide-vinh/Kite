@@ -10,6 +10,8 @@ import AppKit
 /// with unsaved changes closes, brings the window forward for a quit question (`bringWindowForward()`) and puts it back
 /// where it was after full screen (`FullScreenFrameKeeper`). It reports full screen entered and left
 /// (`onFullScreenChange`) and puts a restored window back in full screen (`restoresFullScreen`, `FullScreenRestorer`).
+/// It reports the window's frame after a move or resize (`onFrameChange`) and puts a restored window back at its
+/// remembered frame (`restoresFrame`, `WindowFrameRecorder`).
 final class ProjectWindowObserverView: NSView {
     /// Called once per close of the hosting window.
     var onWillClose: (() -> Void)?
@@ -72,7 +74,21 @@ final class ProjectWindowObserverView: NSView {
         }
     }
 
+    /// Called with the window's frame after a move or resize outside full screen.
+    var onFrameChange: (@MainActor (WindowFrame) -> Void)? {
+        get { frameRecorder.onChange }
+        set { frameRecorder.onChange = newValue }
+    }
+
+    /// The window's frame when the app last quit: the window opens there (once).
+    var restoresFrame: WindowFrame? {
+        didSet {
+            restoreFrameIfAsked()
+        }
+    }
+
     let closeGuard = WindowCloseGuard()
+    private let frameRecorder = WindowFrameRecorder()
     /// Puts the window back where it was after full screen (`FullScreenFrameKeeper`).
     private let fullScreenFrame = FullScreenFrameKeeper()
     private let fullScreenRestorer = FullScreenRestorer()
@@ -95,6 +111,7 @@ final class ProjectWindowObserverView: NSView {
             }
             closeGuard.uninstall()
             fullScreenFrame.stop()
+            frameRecorder.stop()
             fullScreenRestorer.cancel()
             self.observedWindow = nil
         }
@@ -110,6 +127,7 @@ final class ProjectWindowObserverView: NSView {
         window.isDocumentEdited = isDocumentEdited
         closeGuard.install(on: window)
         fullScreenFrame.observe(window)
+        frameRecorder.observe(window)
         observedWindow = window
         onWindowAttached?(window)
         NotificationCenter.default.addObserver(
@@ -137,7 +155,15 @@ final class ProjectWindowObserverView: NSView {
         }
         reportOcclusion()
         closeWindowIfRequested()
+        restoreFrameIfAsked()
         restoreFullScreenIfAsked()
+    }
+
+    /// Before full screen is restored, so leaving it returns to the remembered frame.
+    private func restoreFrameIfAsked() {
+        if let restoresFrame, window != nil {
+            frameRecorder.restore(restoresFrame)
+        }
     }
 
     @objc private func windowFullScreenChanged(_ notification: Notification) {

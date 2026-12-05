@@ -85,7 +85,9 @@ struct ProjectWindowView: View {
                     onBecameKey: active == nil ? nil : hooks?.windowBecameKey,
                     onOcclusionChange: hooks?.occlusionChanged,
                     onFullScreenChange: fullScreenChanged,
-                    restoresFullScreen: active != nil && windowID.flatMap(windows.record(for:))?.isFullScreen == true
+                    restoresFullScreen: active != nil && windowID.flatMap(windows.record(for:))?.isFullScreen == true,
+                    onFrameChange: frameChanged,
+                    restoresFrame: windowID.flatMap(windows.record(for:))?.frame
                 )
             }
             .environment(\.projectRail, rail)
@@ -139,6 +141,13 @@ struct ProjectWindowView: View {
     private func fullScreenChanged(_ isFullScreen: Bool) {
         if let windowID {
             windows.setFullScreen(isFullScreen, in: windowID)
+        }
+    }
+
+    /// STATEFIX: the window's frame, remembered for the next launch.
+    private func frameChanged(_ frame: WindowFrame) {
+        if let windowID {
+            windows.setFrame(frame, in: windowID)
         }
     }
 

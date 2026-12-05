@@ -30,6 +30,10 @@ struct ProjectWindowObserver: NSViewRepresentable {
     var onFullScreenChange: (@MainActor (Bool) -> Void)?
     /// The hosting window enters full screen once it is on screen (it was in full screen when the app last quit).
     var restoresFullScreen = false
+    /// Called with the hosting window's frame after a move or resize outside full screen.
+    var onFrameChange: (@MainActor (WindowFrame) -> Void)?
+    /// The hosting window's frame when the app last quit: it opens there (once).
+    var restoresFrame: WindowFrame?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
@@ -59,6 +63,10 @@ struct ProjectWindowObserver: NSViewRepresentable {
         view.onBecameKey = onBecameKey
         view.onOcclusionChange = onOcclusionChange
         view.onFullScreenChange = onFullScreenChange
+        view.onFrameChange = onFrameChange
+        if view.restoresFrame != restoresFrame {
+            view.restoresFrame = restoresFrame
+        }
         if view.restoresFullScreen != restoresFullScreen {
             view.restoresFullScreen = restoresFullScreen
         }
