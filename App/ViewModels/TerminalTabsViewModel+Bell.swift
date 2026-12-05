@@ -18,6 +18,13 @@ extension TerminalTabsViewModel {
         updateViewedTab()
     }
 
+    /// Called with whether the editor area is on screen (`ContainerReveal`: not while Maximize Terminal hides it), one
+    /// way an editor-area terminal comes into view or goes out of it (CROSSMODE F11).
+    func setEditorAreaShown(_ isShown: Bool) {
+        isEditorAreaShown = isShown
+        updateViewedTab()
+    }
+
     /// Called with whether this project is shown in a window on screen: the window is on screen and the project is its
     /// active one (switching back to the project is one way a tab comes into view).
     func setWindowOnScreen(_ isOnScreen: Bool) {
@@ -26,13 +33,16 @@ extension TerminalTabsViewModel {
     }
 
     /// How much of tab `id` the user can see right now. A tab in the editor area (TERMTAB) is in view while it is
-    /// that area's active tab, or the tab the other pane shows (SPLIT); its strip is always shown, so otherwise its
-    /// chip is.
+    /// that area's active tab, or the tab the other pane shows (SPLIT), and the area is shown; its strip shows with the
+    /// area, so otherwise its chip is. Maximize Terminal hides the area, strip and all.
     func bellVisibility(of id: UUID) -> TerminalBellVisibility {
         guard isWindowOnScreen else {
             return .hidden
         }
         if tabs.first(where: { $0.id == id })?.isInEditorArea == true {
+            guard isEditorAreaShown else {
+                return .hidden
+            }
             return id == editorAreaActiveTabID || id == editorAreaOtherPaneTabID ? .inView : .stripVisible
         }
         guard isPanelShown else {

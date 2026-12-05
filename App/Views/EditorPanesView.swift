@@ -81,8 +81,11 @@ struct EditorPanesView<Banner: View>: View {
             }
             .zIndex(1) // Above the content backgrounds that extend into the row (see `WorkspaceView`).
             pathBar(pane)
-            if isFocused {
-                banner
+            if isFocused, ContainerReveal.messageHost(in: viewModel.containerLayout) == .editorArea {
+                banner // Under Maximize Terminal it is the panel's (`WorkspaceView`, CROSSMODE F9).
+            }
+            if isFocused, ContainerReveal.terminalNoticesHost(in: viewModel.containerLayout) == .editorArea {
+                TerminalNoticesView(viewModel: viewModel.terminal) // Tabs layout: the panel is hidden (F7).
             }
             WorkspaceMainView(viewModel: viewModel, pane: pane)
                 // [layout] step 24: the main area takes only the height left under the top row and the banner, even

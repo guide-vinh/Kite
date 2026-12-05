@@ -41,6 +41,9 @@ final class ToolWindowsViewModel {
     /// Whether the editor area was maximized when the project closed (`AppSettings.editorMaximizedProjects`), until
     /// the restored terminals settle (`applyRememberedEditorMaximize(hasTerminalTab:)`).
     @ObservationIgnored var pendingEditorMaximize = false
+    /// Called with the maximized pane (`nil`: none) whenever it changes (the bell's "in view" reads whether the editor
+    /// area is on screen, ADR 2026-12-05 reveal-the-host-container).
+    @ObservationIgnored var onMaximizedPaneChange: (@MainActor (MaximizedPane?) -> Void)?
 
     /// Whether the terminal panel has keyboard focus (the workspace's terminal tabs).
     @ObservationIgnored var isTerminalFocused: @MainActor () -> Bool = { false }
@@ -215,6 +218,7 @@ final class ToolWindowsViewModel {
         maximizeSnapshot = snapshot
         isSidebarVisible = false
         isTerminalVisible = snapshot.pane == .terminal
+        onMaximizedPaneChange?(snapshot.pane)
     }
 
     /// Maximize Terminal off: puts the kept layout back, writing no setting (the keys were never changed by
@@ -227,6 +231,7 @@ final class ToolWindowsViewModel {
         isSidebarVisible = snapshot.isSidebarVisible
         sidebarTab = snapshot.sidebarTab
         isTerminalVisible = snapshot.isTerminalVisible
+        onMaximizedPaneChange?(nil)
         return snapshot
     }
 

@@ -89,8 +89,10 @@ final class TerminalTabsViewModel {
     /// Whether a tab shown on its own (not asked by the user) may take the keyboard: not while a card is open.
     @ObservationIgnored var mayTakeFocusOnShow: @MainActor () -> Bool = { true }
     @ObservationIgnored private(set) var isClosed = false
-    /// Whether the Terminal tool window is shown, and the project window is on screen (`+Bell`).
+    /// Whether the Terminal tool window is shown, the editor area is (not under Maximize Terminal), and the project
+    /// window is on screen (`+Bell`).
     @ObservationIgnored var isPanelShown = true
+    @ObservationIgnored var isEditorAreaShown = true
     @ObservationIgnored var isWindowOnScreen = true
     /// The tabs that were in view at the last `updateViewedTab()` (`+Bell`): the panel's selected one and the editor
     /// area's active terminal.

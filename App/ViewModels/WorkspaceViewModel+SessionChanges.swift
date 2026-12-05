@@ -52,7 +52,7 @@ extension WorkspaceViewModel {
     func openSessionDiff(
         of row: GitChangeRow, trees: SessionDiffTrees, repository: URL, pinned: Bool
     ) -> Task<Void, Never> {
-        toolWindows.restoreLayout(restoringFocus: false) // Nothing opens behind a maximized terminal.
+        reveal(.editorArea) // Nothing opens behind a maximized terminal; a maximized editor area stays (F12).
         let url = row.url(in: repository)
         let key = DiffTabKey(path: row.repositoryPath, originalPath: row.originalRepositoryPath, side: .session(trees))
         let pending = lastSelectTask

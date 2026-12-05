@@ -2,9 +2,10 @@ import AppKit
 import Foundation
 
 /// Where a click on a terminal notification goes (brief 50-peer-5 item 5): Kite comes forward; when the tab still
-/// exists, its project becomes the active one of its window (brief 42c), the window comes to the front, the Terminal
-/// tool window shows, the tab is selected and its terminal takes the keyboard (after any open card closes, as for a
-/// tool window key). A closed tab or project: Kite comes forward only.
+/// exists, its project becomes the active one of its window (brief 42c), the window comes to the front, the container
+/// that hosts the tab shows (the Terminal tool window, or the editor area for an editor-area tab), the tab is selected
+/// and its terminal takes the keyboard (after any open card closes, as for a tool window key). A closed tab or project:
+/// Kite comes forward only.
 ///
 /// The sessions board (G3) also opens its rows here, and reviews them (`review`): the same path up to the tab's
 /// selection, then G2's Review Session Changes on that workspace instead of the terminal's focus.
@@ -31,8 +32,13 @@ final class TerminalNotificationRouter {
         guard let workspace = present(target) else {
             return
         }
+        let tab = target?.tab
         workspace.performToolWindowFocusMove { [weak workspace] in
-            workspace?.toolWindows.showAndFocus(.terminal)
+            // The tab's own host (ContainerReveal): an editor-area tab is shown with the keyboard where it is, never by
+            // forcing the hidden panel open (CROSSMODE F13: that wrote Terminal shown app-wide in Tabs layout and
+            // undid the editor area's maximize).
+            guard let workspace, let tab else { return }
+            workspace.focusTerminal(tab)
         }
     }
 
