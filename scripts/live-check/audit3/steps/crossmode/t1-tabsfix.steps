@@ -1,5 +1,5 @@
-# TABSFIX (background): the CROSSMODE F1, F2, F10, F7 and F14 rows with verdicts, all in Tabs layout. A control run
-# on a build without the fixes must fail each expect line (report 2026-12-05-crossmode).
+# TABSFIX (background): the CROSSMODE F1, F2 and F10 rows with verdicts, all in Tabs layout (F7 and F14: t2). A
+# control run on a build without the fixes must fail each expect line (report 2026-12-05-crossmode).
 sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
 project cm
 wait 3000
@@ -34,21 +34,3 @@ wait 2500
 outline F10 after cmd+t
 shot F10 after cmd+t
 expect-strip 2 2
-# ===== F7: the invalid command notice over a file tab =====
-selectrow notes.md
-wait 1500
-sh defaults write com.kite.app.agentcheck terminal.aiSessionCommand -data $(printf '"sleep\\t1"' | xxd -p) && defaults write com.kite.app.agentcheck terminal.aiLastUsedAgent -data $(printf '"custom"' | xxd -p) && echo ok
-wait 1500
-press New AI Session
-wait 2500
-texts F7 invalid command
-shot F7 invalid command
-expect-text control characters
-# ===== F14: no terminal tab remembered; the remembered files come back with the first tab =====
-sh defaults write com.kite.app.agentcheck terminal.restoresTabs -data $(printf 'false' | xxd -p) && echo ok
-relaunch
-wait 6000
-outline F14 after relaunch
-texts F14 after relaunch
-shot F14 after relaunch
-expect-tab notes.md
