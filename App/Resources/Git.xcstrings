@@ -2255,6 +2255,150 @@
         }
       }
     },
+    "git.hunk.actions" : {
+      "comment" : "Diff tab, VoiceOver label and tooltip of a hunk header's actions menu (HUNKS).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hunk Actions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thao tác với đoạn"
+          }
+        }
+      }
+    },
+    "git.hunk.discard" : {
+      "comment" : "Diff tab, a hunk header's action (HUNKS): asks before discarding only this hunk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Hunk…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ đoạn thay đổi…"
+          }
+        }
+      }
+    },
+    "git.hunk.discard.action" : {
+      "comment" : "Hunk discard card, the destructive button (HUNKS).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ đoạn thay đổi"
+          }
+        }
+      }
+    },
+    "git.hunk.discard.message %lld %lld %@" : {
+      "comment" : "Hunk discard card sentence (HUNKS). %1$lld–%2$lld: the hunk's lines in the file; %3$@: the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines %1$lld–%2$lld of “%3$@” go back to their staged version. Other changes in the file stay. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các dòng %1$lld–%2$lld của “%3$@” sẽ trở về bản đã stage. Các thay đổi khác trong tệp được giữ nguyên. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.hunk.discard.title" : {
+      "comment" : "Hunk discard card title (HUNKS).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this hunk?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ đoạn thay đổi này?"
+          }
+        }
+      }
+    },
+    "git.hunk.position %lld %lld" : {
+      "comment" : "Diff tab header, which hunk has keyboard focus (HUNKS). %1$lld: its number, %2$lld: the hunk count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hunk %1$lld of %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "git.hunk.stage" : {
+      "comment" : "Diff tab, a hunk header's action (HUNKS): stage only this hunk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage đoạn"
+          }
+        }
+      }
+    },
+    "git.hunk.unstage" : {
+      "comment" : "Diff tab, a staged hunk header's action (HUNKS): unstage only this hunk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage đoạn"
+          }
+        }
+      }
+    },
     "git.markResolved.confirm.button" : {
       "comment" : "Button of the Mark resolved question that marks the files.",
       "extractionState" : "manual",
