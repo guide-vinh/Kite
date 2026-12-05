@@ -4,14 +4,16 @@ import Foundation
 import TerminalKit
 import Testing
 
-/// IMGLINK (ADR 2026-12-05 terminal-image-links-in-tabs-mode): a ⌘-clicked image path from a terminal in the editor
-/// area (Tabs mode) opens as the active editor tab of the terminal's pane, the image preview; the panel's viewer, which
-/// the hidden panel would not show, stays closed. A terminal in the panel still opens the viewer. A missing file opens
-/// a tab with the "not found" notice; Open Last Image opens the newest image as a tab.
+/// IMGLINK (ADR 2026-12-05 terminal-image-links-in-tabs-mode): an image path clicked in a terminal in the editor area
+/// (Tabs mode) opens the terminal's image viewer as the active editor tab of the terminal's pane, with the same ← / →
+/// through the images that terminal printed and the same messages (missing file, no image) as the panel's viewer,
+/// which stays closed. One viewer tab per window; closing the viewer closes its tab and the reverse. A terminal in the
+/// panel still opens the panel's viewer.
 @MainActor
 final class WorkspaceTerminalImageTabsTests {
     private static let project = URL(filePath: "/projects/alpha", directoryHint: .isDirectory)
     private static let readme = project.appending(path: "README.md")
+    private static let names = ["a.png", "c.png", "b c ä.png"]
     let folder: URL
 
     init() throws {
@@ -19,7 +21,7 @@ final class WorkspaceTerminalImageTabsTests {
             .appending(path: "kite-imglink-\(UUID().uuidString)", directoryHint: .isDirectory)
             .resolvingSymlinksInPath()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for name in ["a.png", "b c ä.png"] {
+        for name in Self.names {
             try Data([1]).write(to: folder.appending(path: name))
         }
     }
@@ -33,9 +35,9 @@ final class WorkspaceTerminalImageTabsTests {
         folder.appending(path: name)
     }
 
-    /// A workspace with one terminal tab (a fake session) and the fixture's images decodable.
+    /// A workspace with one terminal tab (a fake session that printed a.png then c.png), its images decodable.
     private func launch(_ fixture: WorkspaceFixture) async throws -> (WorkspaceViewModel, FakeTerminalSession) {
-        for name in ["a.png", "b c ä.png"] {
+        for name in Self.names {
             try fixture.images.setImage(width: 8, height: 4, fileSize: 1, for: file(name))
         }
         fixture.textFiles.setText("hello\n", at: Self.readme, fingerprint: FakeTextFileService.fingerprint(1))
@@ -43,7 +45,15 @@ final class WorkspaceTerminalImageTabsTests {
         await workspace.environmentLoader.load()
         await workspace.terminal.activate()
         let session = try #require(workspace.terminal.tabs.first?.session as? FakeTerminalSession)
-        session.scrollbackTextResult = "\(file("a.png").path(percentEncoded: false))\n"
+        let root = folder.path(percentEncoded: false)
+        session.scrollbackTextResult = "\(root)/a.png\n\(root)/c.png\n"
+        return (workspace, session)
+    }
+
+    /// The same workspace in Tabs mode.
+    private func launchAsTabs(_ fixture: WorkspaceFixture) async throws -> (WorkspaceViewModel, FakeTerminalSession) {
+        let (workspace, session) = try await launch(fixture)
+        await workspace.showTerminalsAsTabs().value
         return (workspace, session)
     }
 
@@ -53,43 +63,56 @@ final class WorkspaceTerminalImageTabsTests {
         )
     }
 
-    @Test func inTabsModeTheImageOpensAsTheActiveEditorTab() async throws {
+    @Test func inTabsModeTheViewerOpensAsTheActiveTabAndStepsThroughThePrintedImages() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, session) = try await launch(fixture)
+        let (workspace, session) = try await launchAsTabs(fixture)
         defer { workspace.close() }
-        await workspace.showTerminalsAsTabs().value
-        let image = file("b c ä.png")
-        await workspace.showTerminalImage(request(image, session: session))?.value
+        await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
         let active = try #require(workspace.editorTabs.activeTab)
-        #expect(active.url == image && active.editor.image != nil, "the image preview is the active tab")
+        #expect(active.imageViewer === workspace.tabImageViewer && active.fileName == "a.png")
+        #expect(workspace.tabImageViewer.files == [file("a.png"), file("c.png")], "the terminal's printed images")
         #expect(!workspace.imageViewer.isOpen, "the panel's viewer would be hidden")
-        #expect(workspace.editorTabs.tabs.contains { $0.terminal?.id == workspace.terminal.tabs[0].id })
+        #expect(workspace.editorTabs.tabs.contains { $0.terminal != nil }, "the terminal tab stays")
+        workspace.tabImageViewer.showNext()
+        #expect(active.fileName == "c.png" && active.displayURL == file("c.png"), "→ steps, the chip follows")
+        workspace.tabImageViewer.showPrevious()
+        #expect(workspace.tabImageViewer.currentURL == file("a.png"))
     }
 
-    @Test func inSplitModeTheViewerStillOpens() async throws {
+    @Test func aSecondClickReusesTheViewerTab() async throws {
+        let fixture = WorkspaceFixture()
+        let (workspace, session) = try await launchAsTabs(fixture)
+        defer { workspace.close() }
+        await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
+        await workspace.editorTabs.selectFromStrip(try #require(workspace.editorTabs.tabs.first?.id))
+        let unicode = file("b c ä.png")
+        await workspace.showTerminalImage(request(unicode, session: session))?.value
+        #expect(workspace.editorTabs.tabs.filter { $0.imageViewer != nil }.count == 1)
+        #expect(workspace.editorTabs.activeTab?.imageViewer != nil && workspace.tabImageViewer.currentURL == unicode)
+    }
+
+    @Test func inSplitModeThePanelViewerStillOpens() async throws {
         let fixture = WorkspaceFixture()
         let (workspace, session) = try await launch(fixture)
         defer { workspace.close() }
         await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
         #expect(workspace.imageViewer.isOpen && workspace.imageViewer.currentURL == file("a.png"))
-        #expect(workspace.editorTabs.tabs.isEmpty)
+        #expect(workspace.editorTabs.tabs.isEmpty && !workspace.tabImageViewer.isOpen)
     }
 
-    @Test func aMissingImageOpensATabWithTheNotFoundNotice() async throws {
+    @Test func aMissingImageSaysSoInTheViewerTab() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, session) = try await launch(fixture)
+        let (workspace, session) = try await launchAsTabs(fixture)
         defer { workspace.close() }
-        await workspace.showTerminalsAsTabs().value
         let gone = file("gone.png")
-        fixture.images.setResult(.unreadable, for: gone) // As the real loader reads a missing file.
-        fixture.textFiles.setLoad(.failure(.notFound(path: gone.path(percentEncoded: false))), for: gone)
+        fixture.images.setResult(.unreadable, for: gone)
         await workspace.showTerminalImage(request(gone, session: session, exists: false))?.value
-        #expect(workspace.editorTabs.activeTab?.url == gone)
-        #expect(workspace.editorTabs.activeTab?.editor.notice == .notFound)
-        #expect(!workspace.imageViewer.isOpen)
+        await workspace.tabImageViewer.loadTask?.value
+        #expect(workspace.editorTabs.activeTab?.imageViewer != nil)
+        #expect(workspace.tabImageViewer.message == .missing(name: "gone.png"))
     }
 
-    @Test func withSplitPanesTheImageOpensInTheTerminalsPane() async throws {
+    @Test func withSplitPanesTheViewerOpensInTheTerminalsPane() async throws {
         let fixture = WorkspaceFixture()
         let (workspace, session) = try await launch(fixture)
         defer { workspace.close() }
@@ -99,19 +122,36 @@ final class WorkspaceTerminalImageTabsTests {
         await workspace.drop(.editorTab(terminalTab.id), atEdge: .secondary)?.value
         #expect(workspace.editorTabs.panes.focusedPane == .secondary)
         await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
-        let shown = workspace.editorTabs.activeTab(in: .secondary)
-        #expect(shown?.url == file("a.png") && shown?.editor.image != nil)
+        #expect(workspace.editorTabs.activeTab(in: .secondary)?.imageViewer != nil)
         #expect(workspace.editorTabs.activeTab(in: .primary)?.url == Self.readme, "the other pane keeps its tab")
     }
 
-    @Test func openLastImageFromAnEditorAreaTerminalOpensATab() async throws {
+    @Test func openLastImageInTabsModeShowsTheNewestOrTheNoImageMessage() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, _) = try await launch(fixture)
+        let (workspace, session) = try await launchAsTabs(fixture)
         defer { workspace.close() }
-        await workspace.showTerminalsAsTabs().value
         workspace.terminal.updateFocus(tabID: workspace.terminal.tabs[0].id, isFocused: true)
         await workspace.openLastTerminalImage()?.value
-        #expect(workspace.editorTabs.activeTab?.url == file("a.png"))
+        #expect(workspace.editorTabs.activeTab?.imageViewer != nil)
+        #expect(workspace.tabImageViewer.currentURL == file("c.png"), "the newest")
+        session.scrollbackTextResult = "no images here"
+        await workspace.openLastTerminalImage()?.value
+        #expect(workspace.tabImageViewer.message == .noImages && workspace.tabImageViewer.isOpen)
+        #expect(workspace.editorTabs.activeTab?.fileName == TerminalImageViewerText.title())
         #expect(!workspace.imageViewer.isOpen)
+    }
+
+    @Test func closingTheViewerClosesItsTabAndTheReverse() async throws {
+        let fixture = WorkspaceFixture()
+        let (workspace, session) = try await launchAsTabs(fixture)
+        defer { workspace.close() }
+        await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
+        workspace.tabImageViewer.close()
+        #expect(await Poll.until { workspace.editorTabs.imageViewerTab == nil })
+        #expect(workspace.editorTabs.activeTab?.terminal != nil, "the terminal is shown again")
+        await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
+        let tab = try #require(workspace.editorTabs.imageViewerTab)
+        _ = await workspace.editorTabs.close(tab.id)
+        #expect(!workspace.tabImageViewer.isOpen)
     }
 }

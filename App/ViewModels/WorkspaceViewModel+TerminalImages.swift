@@ -21,62 +21,73 @@ extension WorkspaceViewModel {
         )
     }
 
-    /// Closing the viewer gives the keyboard back to the selected tab's terminal.
+    /// Closing the panel's viewer gives the keyboard back to the selected tab's terminal; closing the tab viewer
+    /// closes its tab, and the tab shown next takes the keyboard.
     func connectImageViewer() {
         imageViewer.onClose = { [weak toolWindows] in
             toolWindows?.requestFocus(.terminal)
         }
+        tabImageViewer.onClose = { [weak editorTabs] in
+            Task { @MainActor in
+                await editorTabs?.imageViewerClosed()
+                editorTabs?.focusActiveEditor()
+            }
+        }
     }
 
-    /// Shows `request`; returns the task that reads the tab's other images (tests wait on it), `nil` when none runs.
-    /// From a terminal in the editor area (Tabs mode, or one moved there) the viewer, a pane over the hidden panel,
-    /// would not show: the image opens as an editor tab instead (ADR 2026-12-05 terminal-image-links-in-tabs-mode).
+    /// Shows `request`; returns the task that opens the viewer's tab and reads the tab's other images (tests wait on
+    /// it), `nil` when none runs. From a terminal in the editor area (Tabs mode, or one moved there) the panel's viewer
+    /// would be hidden: `tabImageViewer` shows it as an editor tab instead, with the same ← / → and messages (ADR
+    /// 2026-12-05 terminal-image-links-in-tabs-mode).
     @discardableResult
     func showTerminalImage(_ request: TerminalImageRequest) -> Task<Void, Never>? {
         if request.action == .quickLook, request.fileExists {
             services.previews.quickLook.preview([request.fileURL], at: 0)
             return nil
         }
-        if terminal.tabs.first(where: { $0.session?.id == request.sessionID })?.isInEditorArea == true {
-            return select(request.fileURL)
-        }
-        imageViewer.show([request.fileURL], at: 0)
-        guard request.fileExists,
-              let session = terminal.tabs.first(where: { $0.session?.id == request.sessionID })?.session
-        else {
+        let tab = terminal.tabs.first { $0.session?.id == request.sessionID }
+        let inEditorArea = tab?.isInEditorArea == true
+        let viewer = inEditorArea ? tabImageViewer : imageViewer
+        viewer.show([request.fileURL], at: 0)
+        let session = request.fileExists ? tab?.session : nil
+        guard inEditorArea || session != nil else {
             return nil
         }
         return Task { [weak self] in
             guard let self else {
                 return
             }
-            let files = await printedImages(of: session)
-            imageViewer.takeFiles(files, around: request.fileURL)
+            if inEditorArea {
+                await editorTabs.openImageViewer(viewer, url: request.fileURL)
+            }
+            if let session {
+                let files = await printedImages(of: session)
+                viewer.takeFiles(files, around: request.fileURL)
+            }
         }
     }
 
     /// Open Last Image in Terminal Output: the newest image the focused tab printed, or the viewer's "no image"
-    /// message. From a terminal in the editor area the newest image opens as an editor tab, like a click on it; with
-    /// none nothing opens (the viewer and its message are in the hidden panel).
+    /// message; for a terminal in the editor area, in the viewer's editor tab.
     @discardableResult
     func openLastTerminalImage() -> Task<Void, Never>? {
         guard let tab = terminal.focusedTab, let session = tab.session else {
             return nil
         }
         let inEditorArea = tab.isInEditorArea
+        let viewer = inEditorArea ? tabImageViewer : imageViewer
         return Task { [weak self] in
             guard let self else {
                 return
             }
             let files = await printedImages(of: session)
-            if inEditorArea {
-                if let newest = files.last {
-                    await select(newest).value
-                }
-            } else if files.isEmpty {
-                imageViewer.showMessage(.noImages)
+            if files.isEmpty {
+                viewer.showMessage(.noImages)
             } else {
-                imageViewer.show(files, at: files.count - 1)
+                viewer.show(files, at: files.count - 1)
+            }
+            if inEditorArea {
+                await editorTabs.openImageViewer(viewer, url: files.last ?? project.url)
             }
         }
     }
