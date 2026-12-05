@@ -94,7 +94,7 @@ struct EditorTabButton: View {
         } else {
             // The file-type table shared with the tree and Changes; only the selected chip shows the type's tint
             // (spec §7).
-            let symbol = FileTypeSymbol.file(named: tab.url.lastPathComponent)
+            let symbol = FileTypeSymbol.file(named: tab.displayURL.lastPathComponent)
             Image(systemName: symbol.symbolName)
                 .uiFont(Typography.editorTabIcon)
                 .foregroundStyle(palette.asset(isActive ? symbol.tint.asset : FileSymbolTint.neutral.asset))

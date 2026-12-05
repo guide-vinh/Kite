@@ -13,6 +13,9 @@ import Observation
 ///
 /// A terminal tab (TERMTAB) has `terminal` set, the same way: its `editor` never opens a document, it is no file's tab,
 /// and the editor's record does not remember it (the terminal's own record does, `TerminalTabsViewModel+Restore`).
+///
+/// An image viewer tab (IMGLINK) has `imageViewer` set, the same way: the terminal's image viewer for an image path
+/// clicked in an editor-area terminal (Tabs mode), with ← / → through the images that terminal printed. Not remembered.
 @MainActor
 @Observable
 final class EditorTab: Identifiable {
@@ -26,6 +29,8 @@ final class EditorTab: Identifiable {
     let diff: DiffTabViewModel?
     /// The terminal this tab shows (TERMTAB); `nil` for a file or diff tab.
     let terminal: TerminalTab?
+    /// The terminal image viewer this tab shows (IMGLINK); `nil` for every other tab.
+    let imageViewer: TerminalImageViewerViewModel?
     /// Whether Get Info applies to the tab's file (the result of loading it); `nil` until loaded.
     private(set) var showsInfo: Bool?
     /// The tab's Markdown preview while View > Markdown Preview is on for it (`EditorTabsViewModel+MarkdownPreview`).
@@ -43,13 +48,15 @@ final class EditorTab: Identifiable {
         editor: EditorViewModel,
         showsInfo: Bool? = nil,
         diff: DiffTabViewModel? = nil,
-        terminal: TerminalTab? = nil
+        terminal: TerminalTab? = nil,
+        imageViewer: TerminalImageViewerViewModel? = nil
     ) {
         self.url = url
         self.isPreview = isPreview
         self.editor = editor
         self.diff = diff
         self.terminal = terminal
+        self.imageViewer = imageViewer
         self.showsInfo = showsInfo
         if let showsInfo {
             loadTask = Task { showsInfo }
@@ -57,14 +64,26 @@ final class EditorTab: Identifiable {
         trackEdits()
     }
 
-    /// The file name shown in the tab and the window title; a terminal tab's title (`TerminalTab.displayTitle`).
+    /// The file name shown in the tab and the window title; a terminal tab's title (`TerminalTab.displayTitle`); an
+    /// image viewer tab's shown image (a file's name, a Chat image's name), or the viewer's name while it shows a
+    /// message without one.
     var fileName: String {
-        terminal?.displayTitle ?? url.lastPathComponent
+        if let imageViewer {
+            return imageViewer.currentURL?.lastPathComponent ?? imageViewer.memoryImageName
+                ?? TerminalImageViewerText.title()
+        }
+        return terminal?.displayTitle ?? url.lastPathComponent
     }
 
-    /// Whether the tab shows a file (not a diff, not a terminal): remembered, listed in Recent Files, follows renames.
+    /// The file the chip names: an image viewer tab's shown image, else `url`.
+    var displayURL: URL {
+        imageViewer?.currentURL ?? url
+    }
+
+    /// Whether the tab shows a file (not a diff, terminal or image viewer): remembered, listed in Recent Files,
+    /// follows renames.
     var isFile: Bool {
-        diff == nil && terminal == nil
+        diff == nil && terminal == nil && imageViewer == nil
     }
 
     /// Whether the tab's file has unsaved changes.
@@ -101,8 +120,8 @@ final class EditorTab: Identifiable {
             showsInfo = exists // A diff tab's Get Info applies while its file exists (a deleted file has none).
             return exists
         }
-        if terminal != nil {
-            showsInfo = false // No Get Info: the terminal is not a file.
+        if terminal != nil || imageViewer != nil {
+            showsInfo = false // No Get Info: the terminal (or its image viewer) is not a file.
             return false
         }
         if let loadTask {
@@ -119,7 +138,7 @@ final class EditorTab: Identifiable {
 
     /// Whether the file was loaded (or its load started).
     var isLoaded: Bool {
-        loadTask != nil || diff != nil || terminal != nil
+        loadTask != nil || diff != nil || terminal != nil || imageViewer != nil
     }
 
     /// `old` (the tab's file or a folder above it) was renamed to `new`: the tab and its document follow (buffer,

@@ -200,8 +200,8 @@ final class EditorTabsViewModel {
             activeTabID = id
             persist()
         }
-        if tab.terminal == nil {
-            onActivate?(tab.url) // A terminal is no file: the tree keeps its selection.
+        if tab.terminal == nil, tab.imageViewer == nil {
+            onActivate?(tab.url) // A terminal (or its image viewer) is no file: the tree keeps its selection.
         }
         if let diff = tab.diff {
             onActivateDiff?(diff.key)
