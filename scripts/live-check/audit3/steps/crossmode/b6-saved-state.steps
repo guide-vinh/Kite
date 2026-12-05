@@ -1,0 +1,57 @@
+# CROSSMODE b6 (background): a quit + relaunch for each piece of UI state the state inventory marks SAVED and the other
+# walks do not cover: rail expanded, sidebar segment, diff view style, editor split with the other pane's active tab,
+# a renamed terminal tab, a second window's project, then sidebar collapsed.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+press Expand Rail
+wait 600
+# diff style Split
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 1500
+press Split
+wait 800
+press Files
+wait 800
+# editor split: left notes.md; right app.swift then Makefile (active), focus back left
+selectrow notes.md
+wait 1200
+selectrow app.swift
+wait 1200
+key cmd+backslash
+wait 1500
+selectrow Makefile
+wait 1200
+key ctrl+cmd+left
+wait 800
+outline before relaunch panes
+shot before relaunch
+# renamed terminal tab
+axaction Running, zsh, Close Tab = Rename
+wait 800
+type renamed-term
+key return
+wait 800
+# sidebar segment Run
+press Run
+wait 1000
+texts before relaunch
+sh defaults read com.kite.app.agentcheck 2>/dev/null | grep -E 'diff.viewStyle|rail|sidebarSegment|segment' | cut -c1-200
+relaunch
+wait 5000
+windows
+outline after relaunch
+texts after relaunch
+shot after relaunch
+expect-text renamed-term
+expect-text Find Tasks Again
+expect-text Collapse Rail
+# sidebar collapsed
+press Sidebar
+wait 800
+relaunch
+wait 5000
+outline after relaunch sidebar collapsed
+shot after relaunch sidebar collapsed

@@ -14,6 +14,7 @@ import LiveCheckCore
 ///     texts <label> | outline <label> | dump <label> | shot <label> | shotwin <title part>
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
 ///     expect-text <text> | expect-no-text <text> | expect-window <title part> | expect-focus <text>
+///     termtext | expect-term | expect-no-term | termclick | termcmdclick | fullscreen | updaterelaunch (`+CrossMode`)
 @MainActor
 struct Audit3Steps {
     let context: CheckContext
@@ -57,7 +58,10 @@ struct Audit3Steps {
         case "shotwin": await shot(rest, window: rest)
         case "relaunch": try await relaunch(rest)
         case "sh": try await shell(rest)
-        default: try expectation(verb, rest, verdict: &verdict)
+        default:
+            if try await !runCrossMode(verb, rest, verdict: &verdict) {
+                try expectation(verb, rest, verdict: &verdict)
+            }
         }
         try await Waiter.pause(Self.stepGap)
     }
