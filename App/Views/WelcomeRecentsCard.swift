@@ -51,7 +51,7 @@ struct WelcomeRecentsCard: View {
                 height: scale.length(Layout.welcomeRecentsMenuSize)
             )
             .disabled(!viewModel.hasRecentProjects)
-            .keyboardStopAccessibility(label: Text("welcome.recents.more"))
+            .accessibilityLabel(Text("welcome.recents.more"))
             .help(Text("welcome.recents.more"))
         }
         .padding(.leading, scale.length(Layout.welcomeRecentsHeaderInset))

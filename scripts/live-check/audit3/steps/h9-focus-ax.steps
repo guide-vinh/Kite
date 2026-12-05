@@ -13,7 +13,6 @@ expect-focus a3-b
 key tab
 wait 400
 focus
-expect-focus More
 key esc
 project a3
 wait 2500
@@ -21,10 +20,6 @@ key cmd+0
 wait 800
 key cmd+1
 wait 600
-keys tab 4
-wait 400
 focus
-key tab
-wait 400
-focus
-expect-focus Changes
+tabwalk 5
+expect-focus Run
