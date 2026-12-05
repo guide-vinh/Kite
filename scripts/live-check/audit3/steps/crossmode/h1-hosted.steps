@@ -15,7 +15,7 @@ wait 2500
 texts Split after image link click
 outline Split after image link click
 shot Split image link
-key esc
+closeviewer
 wait 800
 termcmdclick src/main.swift:1
 wait 2500
@@ -95,7 +95,7 @@ wait 2500
 texts Tabs after image link click
 outline Tabs after image link click
 shot Tabs image link
-key esc
+closeviewer
 wait 800
 termcmdclick src/main.swift:1
 wait 2500
@@ -178,7 +178,7 @@ wait 2500
 texts RightPane after image link click
 outline RightPane after image link click
 shot RightPane image link
-key esc
+closeviewer
 wait 800
 termcmdclick src/main.swift:1
 wait 2500
