@@ -102,10 +102,13 @@ Apple Silicon (not allowed on the PO's Mac).
 ## Verified
 - `make build` clean; `make test` exit 0 (`logs/make-test.log`, TEST SUCCEEDED 1449 s); harness `swift test`
   attention suites pass; `scripts/check-timing-budget-tags.sh`, `scripts/test-decisions.sh`,
-  `scripts/check-app-sources.py` pass. `scripts/gate-local.sh 36e9b7a8`: see the result line at the end of this file.
+  `scripts/check-app-sources.py` pass. `scripts/gate-local.sh 36e9b7a8`: exit 0 (see the end of this file).
 
 ## Not run
 Nothing in the matrix. Dock badge: off by default (`terminal.notifiesInBackground`), so every run checks it stays
 empty; turning it on would post notifications on the PO's Mac, so the badge's count and clearing rest on the unit
 tests (`TerminalAgentStateTests`: the badge counts the tabs needing the user, only while Kite is inactive,
 and drops when they are seen).
+
+## Local gate
+`scripts/gate-local.sh 36e9b7a8` (the tip before this report): exit 0, record `build/gate-results/36e9b7a87906f202923e490c45963b71bfc0fd5a.txt` in the main checkout.
