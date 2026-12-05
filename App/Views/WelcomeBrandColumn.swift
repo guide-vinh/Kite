@@ -80,6 +80,7 @@ struct WelcomeBrandColumn: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(PrimaryButtonStyle(height: Layout.welcomeButtonHeight, cornerRadius: Layout.Radius.group))
+        .keyboardStopAccessibility(label: Text("welcome.openFolder"))
         .focused($isOpenFolderFocused)
     }
 
