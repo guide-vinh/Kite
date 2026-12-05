@@ -35,15 +35,21 @@ extension EditorTabsViewModel {
             panes.focus(panes.pane(of: active), otherActive: nil) // The active tab's pane has the keyboard.
         }
         showOtherPaneTab()
+        rememberedOtherTabID = nil
         persist()
     }
 
-    /// While split, the pane without the keyboard shows its first tab when it shows none.
+    /// While split, the pane without the keyboard shows a tab when it shows none: the one it showed before the quit
+    /// (`rememberedOtherTabID`, F3) while that tab is in it, else its first tab.
     func showOtherPaneTab() {
         guard isSplit, panes.otherActiveTabID == nil else {
             return
         }
-        panes.setOtherActive(tabs(in: panes.focusedPane.other).first?.id)
+        let other = panes.focusedPane.other
+        let remembered = rememberedOtherTabID.flatMap { id in
+            panes.pane(of: id) == other && tab(withID: id) != nil ? id : nil
+        }
+        panes.setOtherActive(remembered ?? tabs(in: other).first?.id)
     }
 
     /// Writes the divider's place for this project.

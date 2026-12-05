@@ -28,7 +28,7 @@ extension Audit3Steps {
         case "realkey":
             guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
             try await gate.sendReal(stroke, what: rest)
-        default: return false
+        default: return try await runState(verb, rest, verdict: &verdict)
         }
         return true
     }

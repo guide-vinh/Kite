@@ -49,7 +49,9 @@ final class EditorTabsViewModel {
         didSet {
             if panes.otherActiveTabID != oldValue.otherActiveTabID {
                 showVisibleTabs()
-                onOtherPaneTabChange?(panes.otherActiveTabID.flatMap(tab(withID:)))
+                let shown = panes.otherActiveTabID.flatMap(tab(withID:))
+                loadIfNeeded(shown)
+                onOtherPaneTabChange?(shown)
             }
         }
     }
@@ -106,6 +108,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored var restoreTask: Task<Void, Never>?
     /// Restored file tabs that wait for the restored terminals to fill the primary pane (`+PaneRestore`).
     @ObservationIgnored var pendingSecondaryTabIDs: Set<UUID> = []
+    /// The restored tab the pane without the keyboard showed before the quit, until the restore placed it (F3).
+    @ObservationIgnored var rememberedOtherTabID: UUID?
     /// The open tabs' IDs, most recently activated first (`EditorTabsViewModel+Recent`); in memory only.
     @ObservationIgnored var activationOrder: [UUID] = []
 
