@@ -13,6 +13,10 @@ struct SessionsBoardHostedTests {
     /// A click on a row until that tab's terminal has the keyboard, in another window: a router jump, a window
     /// forward and a focus move. Measured locally at about 60 to 120 ms; the budget leaves room for a loaded runner.
     private static let clickToFocusBudget: TimeInterval = 0.5
+    /// ATTENTION A8: a click on a row of a project shown in the same window (the Split and Tabs contexts of the live
+    /// matrix: a router jump and a focus move, no other window) until its terminal has the keyboard: the brief's
+    /// 100 ms.
+    private static let sameWindowClickToFocusBudget: TimeInterval = 0.1
 
     private static let up = Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [])
     private static let down = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [])
@@ -117,6 +121,28 @@ struct SessionsBoardHostedTests {
         #expect(focused, "the click landed on meadow's terminal")
         #expect(!card.isPresented, "card \(String(describing: host.cardFrame.frame)), click \(point)")
         #expect(seconds < Self.clickToFocusBudget, "click to focus: \(Int(seconds * 1000)) ms")
+        await host.close()
+    }
+
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func aRowClickInTheSameWindowFocusesItsTerminalWithinTheBudget() async throws {
+        let host = try await SessionsBoardHost.make()
+        host.source.menuBarProjects = [ // Only harbor waits: its row is first; its window holds the card.
+            host.fact(SessionsBoardHost.harbor, state: .needsAttention, minutes: 5),
+            host.fact(SessionsBoardHost.meadow, state: .idle, minutes: 1),
+        ].compactMap(\.self)
+        let card = try await host.openCard()
+        #expect(host.board.rows.first?.projectURL == SessionsBoardHost.harbor)
+        #expect(host.windows[0].firstResponder !== host.terminals[0], "the open card has the keyboard")
+        let point = try host.firstRowPoint()
+        let start = ProcessInfo.processInfo.systemUptime
+        try FirstClickProbe.click(at: point, in: host.windows[0])
+        let focused = await Poll.until(timeout: .seconds(2)) { host.windows[0].firstResponder === host.terminals[0] }
+        let seconds = ProcessInfo.processInfo.systemUptime - start
+        print("[SessionsBoardHostedTests] same-window click to focus: \(Int(seconds * 1000)) ms") // The report's number.
+        #expect(focused, "the click landed on harbor's terminal")
+        #expect(!card.isPresented)
+        #expect(seconds < Self.sameWindowClickToFocusBudget, "click to focus: \(Int(seconds * 1000)) ms")
         await host.close()
     }
 }

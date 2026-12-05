@@ -30,10 +30,12 @@ cue session wait
 wait 4000
 key ctrl+opt+cmd+s
 wait 1500
+expect-board session=Needs you; session=Needs you
 attention C6 board after the resumed sessions wait
 shot C6 board
 key ctrl+opt+cmd+s
 wait 800
-expect-marks 2 2
+# only the shown project's tab strip is in the window; both rail tiles are marked
+expect-marks 1 2
 cue session quit
 wait 2000

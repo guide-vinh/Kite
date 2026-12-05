@@ -5,10 +5,16 @@ relaunch dark vi
 wait 2500
 project at1
 wait 3000
-stub claude alpha
+# the harness's stub verb finds the project window by English labels: type the line instead (the copy's
+# fixture shell resolves claude to the stub)
+type claude --name alpha
+key return
+wait 2500
 project at2
 wait 3000
-stub claude beta
+type claude --name beta
+key return
+wait 2500
 cue alpha busy
 cue beta wait
 wait 4000

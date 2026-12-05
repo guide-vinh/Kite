@@ -37,6 +37,7 @@ cue session wait
 wait 4000
 key ctrl+opt+cmd+s
 wait 1500
+expect-board session=Needs you; session=Needs you
 attention C5 board after resume
 shot C5 board after resume
 key ctrl+opt+cmd+s
