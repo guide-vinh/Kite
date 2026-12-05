@@ -1,0 +1,81 @@
+sh rm -rf "${PWD:?}/a3" && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-b" && mkdir -p a3-b && echo b > a3-b/b.txt && echo ok
+project a3
+wait 2500
+project a3-b
+wait 2500
+windows
+outline rail with two projects
+# --- PR1: rail context menus, Move Up/Down at the ends ---
+showmenu a3
+key esc
+wait 300
+showmenu a3-b
+key esc
+wait 300
+menudump Window
+# --- PR2: Move Up reorders, ⌥⌘1 follows ---
+showmenu a3-b
+pick Move Up
+wait 600
+outline rail after Move Up
+menudump Window
+# --- PR4: Color submenu ---
+showmenu a3
+wait 300
+texts rail menu open
+key esc
+wait 300
+# --- PR6: badges in the tiles' Accessibility values ---
+dump rail badges
+# --- PR7: drag reorder with the real pointer ---
+drag a3 -> a3-b
+wait 1000
+outline rail after drag
+menudump Window
+# --- CM1: context menus ---
+showmenu lines.txt
+key esc
+wait 300
+showmenu src
+key esc
+wait 300
+pressprefix Changes
+wait 1000
+showmenu AppDelegate.swift
+key esc
+wait 300
+key cmd+shift+o
+type lines
+wait 800
+key return
+wait 1200
+showmenu AXRadioButton:lines.txt
+key esc
+wait 300
+showmenu zsh
+key esc
+wait 300
+# --- KB1: Tab walk in a project window ---
+tabwalk 16
+shot after tab walk
+# --- PR3: Close Project (idle: no confirmation), survives relaunch ---
+relaunch light
+wait 3000
+outline rail after relaunch
+showmenu a3-b
+pick Close Project…
+wait 1500
+windows
+texts after close project
+# --- WL4 / WL5 / KB3: Welcome ---
+close a3
+wait 2000
+windows
+texts welcome
+tabwalk 8
+shotwin Welcome
+showmenu a3-b
+pick Remove from Recent Projects
+wait 800
+texts welcome after remove

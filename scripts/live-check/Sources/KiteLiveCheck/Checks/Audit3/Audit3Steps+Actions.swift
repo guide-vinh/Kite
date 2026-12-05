@@ -37,6 +37,25 @@ extension Audit3Steps {
         try gate.setAttribute(kAXSelectedAttribute, to: kCFBooleanTrue, on: row)
     }
 
+    /// `drag <name> -> <target>`: a real-pointer drag (classic mode, Mac idle) from the element's centre to the upper
+    /// quarter of the target's frame, e.g. a rail tile onto the tile above it (AUDIT3 PR7).
+    func dragTo(_ rest: String) async throws {
+        let parts = rest.components(separatedBy: " -> ")
+        guard parts.count == 2 else { throw EditorCheckError.notFound("drag needs `name -> target`") }
+        let source = try require(parts[0], prefix: false)
+        let target = try require(parts[1], prefix: false)
+        guard let from = EditorAX.frame(source), let to = EditorAX.frame(target) else {
+            throw EditorCheckError.notFound("frames of \(parts[0]) and \(parts[1])")
+        }
+        let start = CGPoint(x: from.midX, y: from.midY)
+        let end = CGPoint(x: to.midX, y: to.minY + to.height / 4)
+        if let refusal = gate.pointerDragRefusal(from: start, to: end) {
+            throw EditorCheckError.notFound("drag refused: \(refusal)")
+        }
+        context.log("drag \(Int(start.x)),\(Int(start.y)) -> \(Int(end.x)),\(Int(end.y))")
+        try await gate.pointerDrag(from: start, to: end, steps: Limits.pointerDragSteps)
+    }
+
     func click(_ name: String) async throws {
         let element = try require(name, prefix: false)
         guard let frame = EditorAX.frame(element) else { throw EditorCheckError.notFound("frame of \(name)") }

@@ -22,7 +22,9 @@
 # copy's own named pasteboard (Debug copy only, LiveCheckHookPolicy.clipboardName): the PO's clipboard is untouched.
 # Evidence: <main checkout>/build/evidence/IDLE-<date>/. It sends no input itself and signals
 # no other process. IDLE_TOUCH_WATCH=0 turns the touch watch off (front app, lock and time guards stay). Exit: 0 all
-# passed, 1 a check failed, 2 stopped, 3 setup.
+# passed, 1 a check failed, 2 stopped, 3 setup. IDLE_A3_STEPS="<steps file> ..." runs those AUDIT3 A3.script step
+# files (scripts/live-check/audit3/steps), one classic part each (limit IDLE_A3_LIMIT_S, default 600 s), instead of
+# the checks above.
 set -euo pipefail
 
 COPY_ID=com.kite.app.agentcheck
@@ -203,6 +205,20 @@ until ! screen_locked && [ "$(hid_idle_ms)" -ge "$NEEDED_IDLE_MS" ]; do
     waited=$((waited + 1))
 done
 say "idle: starting (stops at once on a touch); evidence in $EVID"
+
+if [ -n "${IDLE_A3_STEPS:-}" ]; then
+    # AUDIT3 rows (BASICS): instead of the idle-window checks, one A3.script part per step file (classic mode).
+    status=0
+    for steps in $IDLE_A3_STEPS; do
+        [ -f "$steps" ] || die "no step file $steps"
+        A3_SCRIPT=$(cd "$(dirname "$steps")" && pwd)/$(basename "$steps") \
+            run_part "a3-$(basename "$steps" .steps)" A3.script classic "${IDLE_A3_LIMIT_S:-600}" "" || status=$?
+        note_status "$status"; status=0
+        [ -z "$STOPPED" ] || break
+    done
+    summary "$STOPPED"
+    exit "$worst"
+fi
 
 log stream --style compact --predicate "subsystem == \"$COPY_ID\" AND category == \"dragtabs\"" \
     > "$EVID/dragtabs-$STAMP.log" 2> /dev/null &

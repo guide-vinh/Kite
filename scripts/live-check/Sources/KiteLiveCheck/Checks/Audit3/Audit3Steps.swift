@@ -10,6 +10,7 @@ import LiveCheckCore
 ///     key cmd+shift+o | keys down 3 | shiftshift | type <text> | wait <ms>
 ///     press <name> | pressprefix <name> | click <name> | showmenu <name> | pick <menu item title>
 ///     selectrow <name prefix> (selects the row holding it: AXSelected, no pointer)
+///     drag <name> -> <target> (real pointer, classic mode only)
 ///     setvalue <name> = <text> | focus | tabwalk <count> | windows
 ///     texts <label> | outline <label> | dump <label> | shot <label> | shotwin <title part>
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
@@ -40,6 +41,7 @@ struct Audit3Steps {
         case "pressprefix": try gate.press(try require(rest, prefix: true))
         case "selectrow": try selectRow(rest)
         case "click": try await click(rest)
+        case "drag": try await dragTo(rest)
         case "showmenu": try await showMenu(rest)
         case "pick": try pick(rest)
         case "setvalue": try setValue(rest)
