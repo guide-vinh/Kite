@@ -138,6 +138,16 @@ final class CheckContext {
         gate.retarget(pid: newPID)
     }
 
+    /// AR.sparkle: the copy was launched again by someone else (Sparkle's installer); `newPID` is used everywhere from
+    /// now on, as after `relaunch`. That launch has no harness arguments: no hook, so only reading works until the next
+    /// `relaunch`.
+    func adopt(pid newPID: pid_t) throws {
+        try Data("\(newPID)\n".utf8).write(to: paths.pidFile, options: .atomic)
+        log("adopted: pid \(pid) → \(newPID)")
+        pid = newPID
+        gate.retarget(pid: newPID)
+    }
+
     /// While the copy runs: opens fixture URLs with it (no new instance, no activation).
     func openWithCopy(_ urls: [URL]) async throws {
         guard copyIsAlive else { throw HarnessError.copyDied }

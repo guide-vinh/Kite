@@ -17,6 +17,20 @@ struct LiveCheckScreenPolicyTests {
         #expect(LiveCheckScreenPolicy.displayID(bundleID: Self.copy, arguments: ["x"]) == nil)
     }
 
+    /// SPARKLEINSTALL: a launch without arguments (Sparkle's relaunch) takes the display from the environment; the
+    /// argument wins when both are there; Kite itself never reads either.
+    @Test func aLaunchWithoutArgumentsTakesTheDisplayFromTheEnvironment() {
+        let environment = [LiveCheckScreenPolicy.environmentVariable: "7"]
+        #expect(LiveCheckScreenPolicy.displayID(bundleID: Self.copy, arguments: ["x"], environment: environment) == 7)
+        #expect(LiveCheckScreenPolicy.displayID(
+            bundleID: Self.copy, arguments: ["x", Self.argument, "4"], environment: environment
+        ) == 4)
+        #expect(LiveCheckScreenPolicy.displayID(bundleID: "com.kite.app", arguments: [], environment: environment) == nil)
+        #expect(LiveCheckScreenPolicy.displayID(
+            bundleID: Self.copy, arguments: [], environment: [LiveCheckScreenPolicy.environmentVariable: "main"]
+        ) == nil)
+    }
+
     @Test func centresOnTheVisibleFrameAndClampsTheSize() {
         // A secondary screen right of the main one, with a Dock at its bottom (Cocoa coordinates).
         let visible = CGRect(x: 1512, y: 70, width: 2560, height: 1370)

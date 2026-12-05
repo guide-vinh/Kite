@@ -111,6 +111,12 @@ final class AppEnvironment {
     #endif
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
+        #if DEBUG
+        // The live-check copy relaunched by Sparkle keeps the harness's fixture shell (`LiveCheckShellPolicy`).
+        let processEnvironment = LiveCheckShellPolicy.environment(
+            processEnvironment, bundleID: bundle.bundleIdentifier ?? ""
+        )
+        #endif
         let appName = Self.appName(from: bundle)
         let subsystem = bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName
         let loggerFactory = LoggerFactory(subsystem: subsystem)

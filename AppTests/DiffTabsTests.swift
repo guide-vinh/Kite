@@ -94,19 +94,23 @@ struct DiffTabsTests {
         #expect(fixture.tabs.tabs.isEmpty)
     }
 
-    @Test func aDiffIsNotRememberedAndTheFileTabIsActiveAtRelaunch() async throws {
+    /// DIFFRESTORE (ADR 2026-12-05 remember-diff-tabs, superseding ADR 0039's rule): the diff is remembered in its
+    /// place and comes back active, once git is there.
+    @Test func aDiffIsRememberedAndComesBackActiveAtRelaunch() async throws {
         let store = FakeSettingsStore()
-        let (fixture, _) = await fixture(store: store)
+        let (fixture, service) = await fixture(store: store)
         await fixture.open(["a.swift", "b.swift"])
         await open(fixture, "c.swift", mode: .permanent)
         let record = try #require(store.value(for: AppSettings.editorOpenTabs).first)
-        #expect(record.tabs.map(\.url.lastPathComponent) == ["a.swift", "b.swift"])
-        #expect(record.activeIndex == 1)
+        #expect(record.tabs.map(\.url.lastPathComponent) == ["a.swift", "b.swift", "c.swift"])
+        #expect(record.tabs.map { $0.diff != nil } == [false, false, true])
+        #expect(record.activeIndex == 2)
 
         let relaunched = EditorTabsFixture(store: store)
+        relaunched.tabs.diffService = service
         await relaunched.tabs.restore()
-        #expect(relaunched.tabs.tabs.count == 2)
-        #expect(relaunched.tabs.tabs.allSatisfy { $0.diff == nil })
+        #expect(relaunched.tabs.tabs.count == 3)
+        #expect(relaunched.tabs.activeTab?.diff != nil)
     }
 
     @Test func aFileOpensItsOwnTabBesideItsDiff() async {

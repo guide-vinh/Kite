@@ -17,4 +17,11 @@ public extension Timing {
     static let updateQuestionAnswerGap: Duration = .seconds(1)
     /// Longer than the app's poll interval (5 s): "Update When They Finish" has probed again at least once.
     static let updateWaitPollMargin: Duration = .seconds(8)
+    /// AR.sparkle: Sparkle's window shows a button after the hook's request (the check reads the local feed, or the
+    /// download and unarchiving of the local zip end).
+    static let sparkleWindowWait: Duration = .seconds(60)
+    /// AR.sparkle: between two tries of a Sparkle window button.
+    static let sparkleButtonRetry: Duration = .seconds(1)
+    /// AR.sparkle: Sparkle's installer replaced the copy and relaunched it after the copy quit.
+    static let sparkleRelaunchWait: Duration = .seconds(90)
 }

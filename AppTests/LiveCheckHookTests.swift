@@ -50,6 +50,17 @@ struct LiveCheckHookTests {
         #expect(command.kind == .pasteImage && command.characters == "iVBO")
     }
 
+    /// SPARKLEINSTALL: the harness's Check for Updates… and window button commands read as their kinds.
+    @Test func readsTheUpdateInstallCommands() throws {
+        let check: [AnyHashable: Any] = ["id": "c", "pid": NSNumber(value: 4), "kind": "checkForUpdates", "characters": ""]
+        #expect(try #require(LiveCheckHookCommand(userInfo: check)).kind == .checkForUpdates)
+        let button: [AnyHashable: Any] = [
+            "id": "b", "pid": NSNumber(value: 4), "kind": "windowButton", "characters": "Install Update",
+        ]
+        let command = try #require(LiveCheckHookCommand(userInfo: button))
+        #expect(command.kind == .windowButton && command.characters == "Install Update")
+    }
+
     @Test func replyCarriesItsID() {
         let info = LiveCheckHookReply(isDone: true, detail: "ok").userInfo(id: "z")
         #expect(info["id"] as? String == "z")

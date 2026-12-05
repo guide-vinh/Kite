@@ -259,6 +259,9 @@ final class WorkspaceViewModel {
         editorTabs.currentSelection = { [weak self] in
             self?.selection
         }
+        editorTabs.resolveDiffService = { [weak self] in
+            await self?.resolveGitServices()?.diff
+        }
     }
 
     func connectGit() async {
