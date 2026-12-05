@@ -44,7 +44,7 @@ extension EditorTabBarView {
         return EditorTabButton(
             tab: tab,
             isActive: id == paneActiveTabID,
-            help: EditorTabLabel.help(for: tab.url, projectRoot: viewModel.project.url),
+            help: EditorTabLabel.help(for: tab.displayURL, projectRoot: viewModel.project.url),
             chipNamespace: chipNamespace,
             menu: viewModel.editorTabMenu(for: tab)
         ) {

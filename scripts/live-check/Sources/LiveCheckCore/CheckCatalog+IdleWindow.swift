@@ -5,13 +5,14 @@ import Foundation
 /// for (cells marked IDLE / NOROUTE in docs/slp/handoff/work/auditbasic/MATRIX.md); in `--mode background` each stops
 /// at its first real input as NOT RUN "needs idle".
 public extension CheckCatalog {
-    /// `--checks idle` selects the idle window's second part; the first part, `DT.pointer`, `IW.chatdrop` and `SP.edge`,
-    /// runs on its own (they move the real cursor, so the touch watch runs without its cursor guard there).
+    /// `--checks idle` selects the idle window's second part; the first part, `DT.pointer`, `IW.chatdrop`, `SP.edge`
+    /// and `TT.imagelink` (real ⌘-clicks on terminal links), runs on its own (they move the real cursor, so the touch
+    /// watch runs without its cursor guard there).
     static let idleWindowGroup = "idle"
 
     /// Most important first (a stop early on still yields them): drag, then terminal keys, then the rest. The run
     /// itself goes in catalog order, which keeps this order (terminal rows, then LF/IW rows).
-    static let idleWindowPointerRows = ["DT.pointer", "IW.chatdrop", "SP.edge"]
+    static let idleWindowPointerRows = ["DT.pointer", "IW.chatdrop", "SP.edge", "TT.imagelink"]
     /// TT.fullscreen and TT.fsrestore (full screen takes a Space of its own, the copy frontmost) and SP.keys (classic
     /// split keys) join the rest; all stay in catalog order.
     static let idleWindowRows = [
@@ -23,7 +24,7 @@ public extension CheckCatalog {
     static let idleWindowEstimates: [String: Int] = [
         "DT.pointer": 45, "C": 10, "D": 8, "I": 20, "L": 15, "M": 12, "N": 25, "L2.term.keys": 15,
         "IW.cycle": 15, "IW.edit": 30, "IW.ctx": 20, "IW.term": 12, "IW.chatdrop": 30,
-        "SP.edge": 30, "TT.fullscreen": 30, "SP.keys": 20, "TT.fsrestore": 60,
+        "SP.edge": 30, "TT.fullscreen": 30, "SP.keys": 20, "TT.fsrestore": 60, "TT.imagelink": 50,
     ]
 
     internal static let idleWindowChecks: [CheckDefinition] = [

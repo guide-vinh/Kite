@@ -78,6 +78,18 @@ public enum CopyHook {
         ]
     }
 
+    /// IMGLINK: a left click at the global point `point` (Quartz, top-left origin) with `modifiers`, handed by the copy
+    /// to the view under it (the app's `LiveCheckViewClick`): no window server event, no activation.
+    public static func clickCommand(
+        at point: CGPoint, modifiers: KeyModifiers, id: String, pid: Int32
+    ) -> [String: Any] {
+        [
+            Field.id: id, Field.pid: NSNumber(value: pid), Field.kind: "click",
+            Field.modifierFlags: NSNumber(value: HookModifierFlags.raw(modifiers)),
+            Field.characters: "\(Double(point.x)),\(Double(point.y))",
+        ]
+    }
+
     /// The reply to command `id`: `nil` for another command's reply or a malformed one.
     public static func reply(_ userInfo: [AnyHashable: Any]?, id: String) -> HookReply? {
         guard let userInfo, userInfo[Field.id] as? String == id,

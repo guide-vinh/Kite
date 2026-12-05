@@ -67,6 +67,8 @@ final class WorkspaceViewModel {
     let run: RunPanelViewModel
     /// The terminal's image viewer beside the terminal (G11).
     let imageViewer: TerminalImageViewerViewModel
+    /// The same viewer for editor-area terminals (Tabs mode), shown as an editor tab (IMGLINK).
+    let tabImageViewer: TerminalImageViewerViewModel
     /// Each terminal tab's Chat (CHATVIEW); `nil` without Chat services (most tests).
     let chat: TerminalChatViewModel?
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
@@ -154,6 +156,7 @@ final class WorkspaceViewModel {
         commandHistory = Self.makeCommandHistory(project: project, services: services, terminal: terminal)
         run = Self.makeRun(project: project, services: services, terminal: terminal)
         imageViewer = Self.makeImageViewer(services: services)
+        tabImageViewer = Self.makeImageViewer(services: services)
         chat = services.chat.map { TerminalChatViewModel(terminal: terminal, services: $0) }
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,

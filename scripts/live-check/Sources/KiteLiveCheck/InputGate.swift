@@ -255,13 +255,17 @@ final class InputGate {
     /// one as its delta (AppKit's drag threshold and SwiftUI's drag read the deltas). Posted at the HID tap, so the
     /// cursor follows.
     func postDragPointer(
-        _ type: CGEventType, at point: CGPoint, from previous: CGPoint, button: CGMouseButton = .left
+        _ type: CGEventType, at point: CGPoint, from previous: CGPoint, button: CGMouseButton = .left,
+        flags: CGEventFlags = []
     ) throws {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let event = CGEvent(
             mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button
         ) else { throw InputGateError.eventCreationFailed("pointer drag") }
         event.setIntegerValueField(.mouseEventClickState, value: 1)
+        if !flags.isEmpty {
+            event.flags = flags
+        }
         if type == .leftMouseDragged {
             event.setIntegerValueField(.mouseEventDeltaX, value: Int64((point.x - previous.x).rounded()))
             event.setIntegerValueField(.mouseEventDeltaY, value: Int64((point.y - previous.y).rounded()))
@@ -269,15 +273,13 @@ final class InputGate {
         event.post(tap: .cghidEventTap)
     }
 
-    /// IDLEWIN: one tap of a modifier key (flagsChanged down with `flags`, then up with none), posted to the copy.
-    func postModifierTap(keyCode: CGKeyCode, flags: CGEventFlags) throws {
-        for down in [true, false] {
-            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: down)
-            else { throw InputGateError.eventCreationFailed("modifier tap") }
-            event.type = .flagsChanged
-            event.flags = down ? flags : []
-            try post(event)
-        }
+    /// IMGLINK: a modifier's release (flagsChanged, no flags) at the HID tap, after `pointerClick` carried it.
+    func postModifierRelease(keyCode: CGKeyCode) throws {
+        guard let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: false)
+        else { throw InputGateError.eventCreationFailed("modifier release") }
+        event.type = .flagsChanged
+        event.flags = []
+        event.post(tap: .cghidEventTap)
     }
 
     func warpCursor(_ point: CGPoint) {

@@ -12,8 +12,8 @@ extension WorkspaceViewModel {
         chat.onOpenFile = { [weak self] link in
             self?.open(url: link.url, line: link.line ?? 1, column: 1)
         }
-        chat.onOpenImage = { [weak imageViewer] image, name in
-            imageViewer?.showImage(image, name: name)
+        chat.onOpenImage = { [weak self] image, name in
+            self?.showChatImage(image, name: name)
         }
         chat.isHostShown = { [weak self] id in
             self?.isHostShown(ofTerminal: id) ?? true

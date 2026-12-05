@@ -11,7 +11,8 @@
 #   idle-window.sh               the live pass, ONLY in an idle window the PO granted. Keeps the display awake
 #                                (caffeinate -d), waits until the screen is unlocked and the Mac idle 20 s, then runs
 #                                in classic mode: part 1 DT.pointer, IW.chatdrop and SP.edge (real-pointer drags,
-#                                dragtabs trace recorded), part 2 `--checks idle` (terminal rows C D I L M N
+#                                dragtabs trace recorded) and TT.imagelink (real ⌘-clicks on terminal links), part 2
+#                                `--checks idle` (terminal rows C D I L M N
 #                                L2.term.keys, TT.fullscreen, TT.fsrestore, then IW.cycle, IW.edit, IW.ctx, IW.term, SP.keys).
 #                                Most important first, so an early stop still yields them.
 #
@@ -29,7 +30,7 @@ COPY_ID=com.kite.app.agentcheck
 NEEDED_IDLE_MS=${IDLE_NEEDED_MS:-20000}
 WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-1800}
 FRONT_GRACE_S=${IDLE_FRONT_GRACE_S:-4}
-PART1_LIMIT_S=240
+PART1_LIMIT_S=300 # TT.imagelink joined part 1 (IMGLINK)
 PART2_LIMIT_S=600 # TT.fsrestore joined part 2 (MAXRESTORE)
 POLL_S=0.25
 MODE=live
@@ -68,7 +69,7 @@ BIN="$(swift build -c release --package-path "$HERE" --show-bin-path)"
 
 # The ids and seconds of `idleWindowEstimates`, in run order (part 1, then part 2).
 estimate() { grep -o "\"$1\": [0-9]*" "$CATALOG" | head -1 | sed 's/.*: //'; }
-PART1="DT.pointer IW.chatdrop SP.edge"
+PART1="DT.pointer IW.chatdrop SP.edge TT.imagelink"
 PART2="C D I L M N L2.term.keys TT.fullscreen TT.fsrestore IW.cycle IW.edit IW.ctx IW.term SP.keys"
 list_checks() {
     local total=0 id seconds
