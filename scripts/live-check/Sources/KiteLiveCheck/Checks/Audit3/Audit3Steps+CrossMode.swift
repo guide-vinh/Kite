@@ -9,6 +9,7 @@ import LiveCheckCore
 ///     termtext <label> | expect-term <text> | expect-no-term <text>
 ///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
 ///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
+///     focusterm (real click inside the focused window's first terminal) | realkey <key> (a real HID key stroke)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -23,6 +24,10 @@ extension Audit3Steps {
         case "fullscreen": try await fullScreen(rest != "off")
         case "updaterelaunch": try await updateRelaunch()
         case "startstub": try await startStub(rest)
+        case "focusterm": try await focusTerminal()
+        case "realkey":
+            guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
+            try await gate.sendReal(stroke, what: rest)
         default: return false
         }
         return true
@@ -72,6 +77,16 @@ extension Audit3Steps {
             return
         }
         throw EditorCheckError.notFound("a terminal showing \"\(text)\"")
+    }
+
+    /// A real-pointer click near the bottom left of the focused window's first terminal (its prompt line area), so
+    /// typing goes to that terminal and not to an editor a link click opened.
+    func focusTerminal() async throws {
+        guard let area = terminalAreas().first, let frame = EditorAX.frame(area) else {
+            throw EditorCheckError.notFound("a terminal in the copy's windows")
+        }
+        try await gate.pointerClick(at: CGPoint(x: frame.minX + frame.width * 0.75, y: frame.maxY - 8))
+        context.log("focus click in the terminal at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))")
     }
 
     static func bounds(of area: AXElement, location: Int, length: Int) -> CGRect? {
