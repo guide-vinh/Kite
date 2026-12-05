@@ -78,3 +78,18 @@ struct AttentionFocusJudgeTests {
         #expect(!AttentionFocusJudge.withinBudget(.milliseconds(101), budget: Limits.attentionJumpBudget))
     }
 }
+
+struct CopyHookPolicyTests {
+    private let hosted = ["RUNNER_ENVIRONMENT": "github-hosted", "GITHUB_ACTIONS": "true"]
+
+    @Test func backgroundAlwaysUsesTheHook() {
+        #expect(CopyHookPolicy.usesHook(mode: .background, environment: [:]))
+    }
+
+    @Test func classicUsesItOnlyOnAHostedRunner() {
+        #expect(CopyHookPolicy.usesHook(mode: .classic, environment: hosted))
+        #expect(!CopyHookPolicy.usesHook(mode: .classic, environment: [:]))
+        #expect(!CopyHookPolicy.usesHook(mode: .classic, environment: ["RUNNER_ENVIRONMENT": "self-hosted", "GITHUB_ACTIONS": "true"]))
+        #expect(!CopyHookPolicy.usesHook(mode: .classic, environment: ["RUNNER_ENVIRONMENT": "github-hosted"]))
+    }
+}

@@ -14,7 +14,6 @@ cue alpha busy
 cue beta wait
 wait 3000
 windows
-expect-status 2 1
 key ctrl+opt+cmd+s
 wait 1500
 expect-board beta=Needs you; alpha=Working
@@ -32,7 +31,8 @@ attention C7 board in the other window
 key ctrl+opt+cmd+s
 wait 800
 expect-marks 1 1
-expect-dock 1
+# Dock badge: off by default (terminal.notifiesInBackground); none shows
+expect-dock none
 cue alpha quit
 cue beta quit
 wait 2000

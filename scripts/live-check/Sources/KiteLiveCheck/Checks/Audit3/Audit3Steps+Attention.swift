@@ -45,7 +45,7 @@ extension Audit3Steps {
                 EditorAX.first(under: window) { ($0.label ?? "").contains(rest) } != nil
             }
             verdict.expect(found, "an element labelled with \"\(rest)\" (any window, panel included)")
-        default: return false
+        default: return try await runHub(verb, rest, verdict: &verdict)
         }
         return true
     }
@@ -90,15 +90,21 @@ extension Audit3Steps {
         )
     }
 
+    /// `name`, or `name@project` when two rows share a name (resumed stubs all run as `session`).
+    static func rowMatches(_ row: L2MenuBarRow, _ spec: String) -> Bool {
+        let parts = spec.split(separator: "@", maxSplits: 1).map(String.init)
+        return row.name == parts[0] && (parts.count == 1 || row.project == parts[1])
+    }
+
     private func boardRow(_ name: String) throws -> AXElement {
-        guard let row = attention.boardRows().first(where: { $0.row.name == name }) else {
+        guard let row = attention.boardRows().first(where: { Self.rowMatches($0.row, name) }) else {
             throw EditorCheckError.notFound("a sessions board row \(name)")
         }
         return row.element
     }
 
     private func panelRow(_ name: String) throws -> AXElement {
-        guard let row = attention.panelRows().first(where: { $0.row.name == name }) else {
+        guard let row = attention.panelRows().first(where: { Self.rowMatches($0.row, name) }) else {
             throw EditorCheckError.notFound("a menu bar panel row \(name)")
         }
         return row.element

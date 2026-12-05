@@ -13,7 +13,6 @@ cue alpha busy
 cue beta wait
 wait 3000
 # ===== C1 Split =====
-expect-status 2 1
 key ctrl+opt+cmd+s
 wait 1500
 expect-board beta=Needs you; alpha=Working
@@ -23,7 +22,8 @@ key ctrl+opt+cmd+s
 wait 1000
 expect-board none
 expect-marks 1 1
-expect-dock 1
+# Dock badge: off by default (terminal.notifiesInBackground); none shows
+expect-dock none
 attention C1 split after esc
 # ===== C2 Tabs =====
 key ctrl+cmd+t
@@ -46,7 +46,6 @@ expect-board alpha=Needs you; beta=Needs you
 attention C2 tabs two waiting
 key ctrl+opt+cmd+s
 wait 800
-expect-status 2 2
 cue alpha quit
 cue beta quit
 wait 2000

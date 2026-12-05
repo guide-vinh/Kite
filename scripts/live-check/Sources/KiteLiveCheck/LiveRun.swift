@@ -91,7 +91,8 @@ struct LiveRun {
         console.line("mode: \(command.mode.rawValue)" + Self.modeNote(command.mode))
         let background = command.mode == .background
         let pid = try await CopyLauncher(
-            paths: paths, tools: tools, console: console, liveCheckHook: background
+            paths: paths, tools: tools, console: console,
+            liveCheckHook: CopyHookPolicy.usesHook(mode: command.mode, environment: ProcessInfo.processInfo.environment)
         ).launch(options)
         let gate = InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode)
         let stealWatch = background ? FocusStealWatch(identity: paths.identity, console: console) : nil

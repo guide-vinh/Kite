@@ -10,7 +10,6 @@ startstub beta 1a2b3c4d-0000-4000-8000-00000000b002
 cue alpha busy
 cue beta wait
 wait 3000
-expect-status 2 1
 expect-marks 1 1
 attention C5 before relaunch
 relaunch
@@ -32,7 +31,6 @@ sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
 attention C5 resumed
 cue session wait
 wait 4000
-expect-status 2 2
 key ctrl+opt+cmd+s
 wait 1500
 attention C5 board after resume

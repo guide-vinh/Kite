@@ -103,8 +103,13 @@ struct UpdateRelaunchDriver {
                 lastNote = note
             }
             if context.copyIsAlive, workspace.terminateButton != nil {
-                context.log("Terminate / Cancel question shown; Terminate (the copy's hook)")
-                try await context.gate.pressSheetButton(V1Labels.terminate)
+                if context.gate.mode == .background {
+                    context.log("Terminate / Cancel question shown; Terminate (the copy's hook)")
+                    try await context.gate.pressSheetButton(V1Labels.terminate)
+                } else if let button = workspace.terminateButton {
+                    context.log("Terminate / Cancel question shown; Terminate (AXPress, the copy is active)")
+                    try context.gate.press(button)
+                }
                 try await Waiter.pause(Timing.updateQuestionAnswerGap)
             }
             return !context.copyIsAlive
