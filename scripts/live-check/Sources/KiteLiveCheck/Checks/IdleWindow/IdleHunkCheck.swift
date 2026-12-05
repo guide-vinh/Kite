@@ -5,7 +5,8 @@ import LiveCheckCore
 /// IW.hunk (HUNKS K6, classic mode): the diff tab's hunk chips with the real pointer. iw-hunks/f.txt has twenty lines
 /// with lines 2 and 18 edited, so its unstaged diff has two hunks. A real click on its Changes row opens the diff; a
 /// real click on the second hunk's Stage Hunk stages exactly that hunk, once, and keeps the copy's project window
-/// focused; a real click on Discard Hunk… only asks, and Cancel keeps the file as it was.
+/// focused; a real click on Discard Hunk… only asks, and Cancel keeps the file as it was. The sidebar goes back to
+/// Files at the end.
 struct IdleHunkCheck: Check {
     let id = "IW.hunk"
     static let repo = "iw-hunks"
@@ -13,6 +14,7 @@ struct IdleHunkCheck: Check {
     static let stageHunk = "Stage Hunk" // Git git.hunk.stage
     static let discardHunk = "Discard Hunk…" // Git git.hunk.discard
     static let cancel = "Cancel"
+    static let filesTab = "Files" // Workspace sidebar.files
 
     static var original: String {
         (1 ... 20).map { "line \($0)\n" }.joined()
@@ -32,11 +34,22 @@ struct IdleHunkCheck: Check {
         let idle = IdleWindowSupport(context: context)
         try await kit.makeRepo(Self.repo, files: [Self.file: Self.original])
         try kit.write(Self.edited, to: "\(Self.repo)/\(Self.file)")
-        return try await kit.driver.session([Self.repo], restore: {}) { verdict in
+        // The sidebar's tool window is an app setting: put Files back, or the next check opens its project on Changes.
+        let cleanup = { @MainActor in try await showFiles(kit) }
+        return try await kit.driver.session([Self.repo], restore: {}, cleanup: cleanup) { verdict in
             try await idle.step("open diff", &verdict) { try await openDiff(kit, &$0) }
             try await idle.step("Stage Hunk", &verdict) { try await stage(kit, &$0) }
             try await idle.step("Discard Hunk", &verdict) { try await discard(kit, &$0) }
         }
+    }
+
+    @MainActor
+    private func showFiles(_ kit: AuditBasicSupport) async throws {
+        guard let window = kit.driver.projectWindow(Self.repo),
+              let files = EditorAX.named(Self.filesTab, roles: [kAXButtonRole], under: window)
+        else { throw EditorCheckError.notFound("sidebar chip \(Self.filesTab) in \(Self.repo)") }
+        try kit.driver.gate.press(files)
+        try await kit.pause()
     }
 
     @MainActor
