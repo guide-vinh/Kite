@@ -53,16 +53,21 @@ cycle, bell flash, menu bar panel, Review (G2), quit question, full screen.
 Contexts: C1 Split · C2 Tabs · C3 tab in the right editor pane · C4 full screen · C5 quit+relaunch ·
 C6 update relaunch · C7 second window · C8 dark + Vietnamese
 
+Results (Peer, 2026-12-06). Hosted runs: R1 = 47575512419 / 47575512631 (first, before F1), R2 = 47578610191 (Split,
+Tabs, right pane, full screen, relaunches) and 47578610216 (windows, hub, dark+vi), R3 = 47580893572 (relaunches
+again, Split and Tabs again for A8). F1 control run (fix reverted): 47578610143 (h5 fails as R1 did). Background runs: `build/evidence/AUDIT3/<folder>` in the main checkout, logs in
+`logs/`. Step files: `scripts/live-check/audit3/steps/attention/`.
+
 | Row | C1 Split | C2 Tabs | C3 right pane | C4 full screen | C5 relaunch | C6 update relaunch | C7 2nd window | C8 dark+vi |
 |---|---|---|---|---|---|---|---|---|
-| A1 board lists waiting | bg | bg | P2 | H | bg | bg | bg | bg |
-| A2 row click → tab | H | H | H | H | H | H | H | P1 |
-| A3 ⌃⌥⌘N cycle | H | H | H | H | H | H | H | P1 |
-| A4 menu bar row | H | P3 | P3 | H | P4 | P4 | H | bg (texts) |
-| A5 dashboard Jump | H | H | P3 | P5 | P4 | P4 | H | P1 |
-| A6 Send to Coordinator | H | H | P3 | P5 | P4 | P4 | H | H (sheet texts) |
-| A7 marks clear on look | H | H | H | H | bg (start at 0) | bg (start at 0) | H | P1 |
-| A8 click latency | H+U | H+U | P6 | P6 | P6 | P6 | P6 | P6 |
+| A1 board lists waiting | PASS bg1 0509; h1 R2 | PASS bg1 0509; h2 R2 | P2 | PASS h3 R2 | PASS bg3 0522 | PASS bg4 0523 | PASS bg2 0516; h5 R2 | PASS bg5 0524 |
+| A2 row click → tab | PASS h1 R2 | PASS h2 R2 | PASS h2 R2 | PASS h3 R2 | PASS h4 R3 (quitrelaunch, Resume) | PASS h4 R3 | FAIL F1 → PASS h5 R2 | P1 |
+| A3 ⌃⌥⌘N cycle | PASS h1 R2 | PASS h2 R2 | PASS h2 R2 | PASS h3 R2 | PASS h4 R3 | PASS h4 R3 | FAIL F1 → PASS h5 R2 | P1 |
+| A4 menu bar row | PASS h1 R2 | P3 | P3 | PASS h3 R2 | P4 | P4 | PASS h5 R2 | PASS h8 R2 (hosted: status item not readable in bg) |
+| A5 dashboard Jump | PASS h6 R2 | PASS h6 R2 | P3 | P5 | P4 | P4 | PASS h7 R2 | P1 |
+| A6 Send to Coordinator | PASS h6 R2 | PASS h6 R2 | P3 | P5 | P4 | P4 | PASS h7 R2 | PASS h8 R2 (sheet texts) |
+| A7 marks clear on look | PASS h1 R2 | PASS h2 R2 | PASS h2 R2 | PASS h3 R2 | PASS bg3 0522 (start at 0) | PASS bg4 0523 (start at 0) | FAIL F1 → PASS h5 R2 | P1 |
+| A8 click latency | PASS median 72.5 ms (R3: 72.5, 69.9, 103.1); U 27 ms | PASS median 94.0 ms (R3: 31.0, 100.4, 94.0); U 27 ms | P6 | P6 | P6 | P6 | P6 | P6 |
 
 ## Prunes
 - **P1**: language and appearance change only texts and colours; the row's own texts are proven in A1/A4/A6's C8
@@ -77,6 +82,10 @@ C6 update relaunch · C7 second window · C8 dark + Vietnamese
   hub window; A2/A3 C4 cover bringing a full-screen window forward.
 - **P6**: latency is the same code path in every other context (router + focus move); measured in C1 and C2 only,
   where the host differs (panel vs editor area).
+
+## Size (result)
+- 64 cells: 41 run, all PASS (3 after the F1 fix: A2/A3/A7 C7), 23 pruned (P1-P6), 0 not run. A4 C8 moved from bg to
+  hosted (the copy's status item is not readable in background mode on the PO's Mac).
 
 ## Size (planned)
 - Cells: 8 rows x 8 contexts = 64. Planned run: 41 (bg 9, H 32 incl. A8 H+U). Pruned: 23. Not run: 0.
