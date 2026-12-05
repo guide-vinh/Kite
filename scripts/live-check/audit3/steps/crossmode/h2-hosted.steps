@@ -1,0 +1,231 @@
+# CROSSMODE h2 (hosted, classic): the terminal and editor rows in full screen, after a quit and relaunch, in a
+# second project window (⌘` between them), and with the Vietnamese UI.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== C4 full screen =====
+fullscreen on
+wait 1500
+shot full screen
+# ===== FullScreen: terminal links =====
+focusterm
+wait 400
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
+key return
+wait 1200
+termtext FullScreen links printed
+termclick pic.png
+wait 2500
+texts FullScreen after image link click
+outline FullScreen after image link click
+shot FullScreen image link
+key esc
+wait 800
+termcmdclick src/main.swift:1
+wait 2500
+expect-window main.swift
+outline FullScreen after file link click
+# ===== FullScreen: copy and paste keys, find =====
+focusterm
+wait 400
+type echo CMCOPY-$((40+2))
+key return
+wait 1000
+menu Edit > Select Output of Last Command
+realkey cmd+c
+wait 400
+type echo P-
+realkey cmd+v
+wait 400
+key return
+wait 1200
+expect-term P-CMCOPY-42
+focusterm
+wait 400
+type seq 1 50; echo needle-FullScreen
+key return
+wait 1000
+realkey cmd+f
+wait 800
+type needle-FullScreen
+wait 1000
+texts FullScreen find bar
+shot FullScreen find
+key esc
+wait 500
+# ===== FullScreen: Quick Open, Search Everywhere =====
+realkey cmd+shift+o
+wait 800
+type notes.md
+wait 900
+texts FullScreen quick open list
+key return
+wait 1500
+expect-window notes.md
+shiftshift
+wait 900
+type app.swift
+wait 1200
+texts FullScreen search everywhere list
+shot FullScreen search everywhere
+key return
+wait 1500
+expect-window app.swift
+selectrow Makefile
+wait 1200
+expect-window Makefile
+realkey ctrl+cmd+t
+wait 2000
+press Running, zsh
+wait 800
+# ===== FullScreenTabs: terminal links =====
+focusterm
+wait 400
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
+key return
+wait 1200
+termtext FullScreenTabs links printed
+termclick pic.png
+wait 2500
+texts FullScreenTabs after image link click
+outline FullScreenTabs after image link click
+shot FullScreenTabs image link
+key esc
+wait 800
+termcmdclick src/main.swift:1
+wait 2500
+expect-window main.swift
+outline FullScreenTabs after file link click
+press Running, zsh
+wait 800
+realkey ctrl+cmd+t
+wait 2000
+fullscreen off
+wait 1500
+# ===== C5 quit and relaunch =====
+relaunch
+wait 3000
+outline after relaunch
+termtext after relaunch
+# ===== Relaunch: terminal links =====
+focusterm
+wait 400
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
+key return
+wait 1200
+termtext Relaunch links printed
+termclick pic.png
+wait 2500
+texts Relaunch after image link click
+outline Relaunch after image link click
+shot Relaunch image link
+key esc
+wait 800
+termcmdclick src/main.swift:1
+wait 2500
+expect-window main.swift
+outline Relaunch after file link click
+# ===== C7 second window: Open projects in New window =====
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 2500
+project cm2
+wait 3000
+windows
+# ===== Window2: terminal links =====
+focusterm
+wait 400
+type clear; printf 'pic2.png\nreadme.txt:1\n'
+key return
+wait 1200
+termtext Window2 links printed
+termclick pic2.png
+wait 2500
+texts Window2 after image link click
+outline Window2 after image link click
+shot Window2 image link
+key esc
+wait 800
+termcmdclick readme.txt:1
+wait 2500
+expect-window readme.txt
+outline Window2 after file link click
+# ===== Window2: copy and paste keys, find =====
+focusterm
+wait 400
+type echo CMCOPY-$((40+2))
+key return
+wait 1000
+menu Edit > Select Output of Last Command
+realkey cmd+c
+wait 400
+type echo P-
+realkey cmd+v
+wait 400
+key return
+wait 1200
+expect-term P-CMCOPY-42
+focusterm
+wait 400
+type seq 1 50; echo needle-Window2
+key return
+wait 1000
+realkey cmd+f
+wait 800
+type needle-Window2
+wait 1000
+texts Window2 find bar
+shot Window2 find
+key esc
+wait 500
+# ===== Window2: Quick Open, Search Everywhere =====
+realkey cmd+shift+o
+wait 800
+type readme.txt
+wait 900
+texts Window2 quick open list
+key return
+wait 1500
+expect-window readme.txt
+shiftshift
+wait 900
+type pic2.png
+wait 1200
+texts Window2 search everywhere list
+shot Window2 search everywhere
+key return
+wait 1500
+expect-window pic2.png
+realkey cmd+grave
+wait 1000
+windows
+realkey cmd+grave
+wait 1000
+windows
+# ===== C8 Vietnamese UI =====
+relaunch dark vi
+wait 3000
+windows
+realkey cmd+f
+wait 800
+texts vi find bar
+key esc
+# ===== Vietnamese: Quick Open, Search Everywhere =====
+realkey cmd+shift+o
+wait 800
+type notes.md
+wait 900
+texts Vietnamese quick open list
+key return
+wait 1500
+expect-window notes.md
+shiftshift
+wait 900
+type app.swift
+wait 1200
+texts Vietnamese search everywhere list
+shot Vietnamese search everywhere
+key return
+wait 1500
+expect-window app.swift
+shot vi
