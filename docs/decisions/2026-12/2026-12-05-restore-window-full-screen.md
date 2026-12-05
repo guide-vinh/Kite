@@ -11,8 +11,9 @@
   screen as it closes keeps the flag. A restored window whose record says full screen enters it again once it shows its
   project and is on screen (`FullScreenRestorer`: polls `isVisible`, `Timing.fullScreenRestoreRetry` ×
   `Limits.fullScreenRestoreAttempts`, then `toggleFullScreen`), so AppKit uses the screen the window was placed on and
-  `FullScreenFrameKeeper` remembers the frame to come back to as for a user's full screen. Live check `TT.maxrestore`
-  covers it on the secondary screen only.
+  `FullScreenFrameKeeper` remembers the frame to come back to as for a user's full screen. Live check `TT.fsrestore`
+  (Supervisor: idle-window list and hosted runner, since entering full screen activates the copy) covers both orders
+  on a secondary screen, or the hosted runner's only one; `TT.maxrestore` stays in background mode without full screen.
 - **Alternatives considered:** turning AppKit window restoration back on: rejected, a system-restored window has no
   project URL and becomes a duplicate (the reason restoration is off). Entering full screen in `viewDidMoveToWindow`:
   rejected, the window is not ordered in yet and AppKit could pick another screen.
