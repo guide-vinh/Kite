@@ -80,6 +80,10 @@ struct GitChangesPointerTests {
         actions.map { $0.title(locale: Self.english) }
     }
 
+    private var reviewHunks: String {
+        String(localized: "git.hunk.review", table: "Git", bundle: LocalizedBundle.bundle(for: Self.english))
+    }
+
     /// The menu's items before its first separator: the Git ones.
     private func gitItems(of menu: NSMenu) -> [String] {
         Array(menu.items.prefix { !$0.isSeparatorItem }).map(\.title)
@@ -109,8 +113,9 @@ struct GitChangesPointerTests {
 
     @Test func theMenuOffersWhatTheRowOffers() async throws {
         let (harness, table) = try await open()
-        #expect(try gitItems(of: menu(row: Row.staged, in: table)) == titles(.unstage))
-        #expect(try gitItems(of: menu(row: Row.first, in: table)) == titles(.stage, .discard))
+        // Review Hunks… (HUNKS) for tracked changes only: an untracked file's diff is one whole-file hunk.
+        #expect(try gitItems(of: menu(row: Row.staged, in: table)) == titles(.unstage) + [reviewHunks])
+        #expect(try gitItems(of: menu(row: Row.first, in: table)) == titles(.stage, .discard) + [reviewHunks])
         #expect(try gitItems(of: menu(row: Row.untracked, in: table)) == titles(.stage, .discard))
         let items = try menu(row: Row.first, in: table).items
         #expect(items.count > 3, "the file items follow: \(items.map(\.title))")
