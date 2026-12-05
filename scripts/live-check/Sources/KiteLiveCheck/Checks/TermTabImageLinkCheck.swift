@@ -41,13 +41,13 @@ struct TermTabImageLinkCheck: Check {
     @MainActor
     private func tabsImage(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
         _ = try await driver.workspace.waitForTerminal()
+        // The taller editor-area terminal shows fewer lines than rows after the move: filled again.
+        try await fill(driver, with: "\"$PWD/\(FixtureContents.stripesFile)\"", marker: FixtureContents.stripesFile)
         try await clickLink(driver)
-        let shown = try await Waiter.until(timeout: Timing.termTabMoveWait) {
-            imagePreview(driver)?.valueText == FixtureContents.stripesFile
-        }
+        let shown = try await Waiter.until(timeout: Timing.termTabMoveWait) { previewInfo(driver) != nil }
         verdict.require(
-            shown, "Tabs: the click shows stripes.png in the image preview (\(EditorLabels.imagePreview))",
-            seen: imagePreview(driver)?.valueText ?? "no preview"
+            shown, "Tabs: the click shows stripes.png in the image preview (its bar says \(Self.pixelSize))",
+            seen: previewInfo(driver) ?? "no preview bar"
         )
         let active = selectedChip(driver)
         verdict.require(
@@ -115,9 +115,13 @@ struct TermTabImageLinkCheck: Check {
         driver.workspace.frontWindow.flatMap { EditorAX.named(Self.viewerLabel, under: $0) }
     }
 
+    /// The image preview bar's text naming stripes.png's size, or `nil` while no preview shows it.
     @MainActor
-    private func imagePreview(_ driver: TermTabDriver) -> AXElement? {
-        driver.workspace.frontWindow.flatMap { EditorAX.named(EditorLabels.imagePreview, under: $0) }
+    private func previewInfo(_ driver: TermTabDriver) -> String? {
+        guard let window = driver.workspace.frontWindow else { return nil }
+        return TerminalAX.texts(under: window).first {
+            EditorImageText.showsPixelSize($0, width: Self.stripesSize.width, height: Self.stripesSize.height)
+        }
     }
 
     @MainActor
@@ -137,6 +141,9 @@ struct TermTabImageLinkCheck: Check {
         return selected.map { TerminalAX.ownTexts($0).compactMap(\.self).joined(separator: " ") }
     }
 
+    /// stripes.png's size in pixels (the Z check's), as the preview bar says it.
+    private static let stripesSize = (width: 640, height: 400)
+    private static let pixelSize = "\(stripesSize.width) × \(stripesSize.height) pixels"
     /// The editor-sample's Swift file.
     private static let sampleFile = "Sample.swift"
     /// The terminal image viewer's label (`terminal.imageViewer.label`).
@@ -144,7 +151,7 @@ struct TermTabImageLinkCheck: Check {
     /// More lines than any terminal of the copy has rows, so every visible line holds a link.
     private static let fillLines = 200
     /// Lines that must show before the click (the screen is full of them).
-    private static let shownLinesNeeded = 10
+    private static let shownLinesNeeded = 5
     /// Points from the terminal's leading edge to the click: past the padding, inside the path.
     private static let clickInset: CGFloat = 40
 }

@@ -44,7 +44,7 @@ extension CheckCatalog {
         CheckDefinition(id: "TT.imagelink", title: "A clicked image path shows in Split and Tabs mode", expected: """
         editor-sample, one terminal: it fills its screen with the absolute path of stripes.png. Split mode: a ⌘-click \
         on a path opens the panel's Image Viewer. ⌃⌘T (Tabs mode): a ⌘-click on a path opens stripes.png as the \
-        active editor tab, the image preview ("Image preview", value stripes.png) shows, and the terminal tab stays \
+        active editor tab, the image preview shows ("640 × 400 pixels" in its bar), and the terminal tab stays \
         in the strip. Its chip pressed, the terminal fills its screen with Sample.swift:1 and a ⌘-click opens \
         Sample.swift as the active editor tab with its text. The strip's "Show Terminals in Panel" ends in Split \
         mode. In background mode the click goes through the copy's hook to the view under the point (no window \
