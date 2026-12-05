@@ -1,0 +1,63 @@
+# CROSSMODE b3 (background): state across a quit + relaunch (no command running, so the quit asks nothing) and across
+# an update relaunch (the AR.relaunch path, a resumable claude stub running), first in Split layout (maximized
+# terminal, two tabs), then in Tabs layout (editor split: a file left, a terminal right, a diff tab, an image tab).
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split state =====
+key cmd+t
+wait 2000
+type echo split-second-tab
+key return
+press Maximize Terminal
+wait 1200
+outline Split before relaunch
+texts Split before relaunch
+# ===== Split: quit + relaunch =====
+relaunch
+wait 5000
+windows
+outline Split after relaunch
+texts Split after relaunch
+shot Split after relaunch
+# ===== Split: update relaunch with a claude stub =====
+startstub cmone 0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c11
+wait 1500
+outline Split before update relaunch
+updaterelaunch
+wait 6000
+windows
+outline Split after update relaunch
+texts Split after update relaunch
+termtext Split after update relaunch
+shot Split after update relaunch
+sh ps -axo command | grep -c '[-]-resume 0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c11'
+# ===== Tabs state (⌃⌘T while maximized restores the layout first) =====
+key ctrl+cmd+t
+wait 2500
+selectrow app.swift
+wait 1500
+press Running, zsh
+wait 800
+key cmd+backslash
+wait 2000
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 1500
+press Files
+wait 800
+selectrow pic.png
+wait 1500
+outline Tabs before relaunch
+texts Tabs before relaunch
+shot Tabs before relaunch
+# ===== Tabs: quit + relaunch (the resumed claude stub runs; its quit question is answered by the harness) =====
+updaterelaunch
+wait 6000
+windows
+outline Tabs after update relaunch
+texts Tabs after update relaunch
+termtext Tabs after update relaunch
+shot Tabs after update relaunch
+sh ps -axo command | grep -c '[-]-resume'
