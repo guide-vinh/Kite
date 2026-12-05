@@ -10,6 +10,9 @@ import LiveCheckCore
 /// copy is the frontmost one (`flags`: modifiers the press carries, ⌘ for a terminal link, CROSSMODE); every event passes the focus guard, and the cursor is put back where it was. Refused
 /// "needs idle" in background mode.
 extension InputGate {
+    /// `kVK_Command`.
+    static let commandKeyCode: CGKeyCode = 0x37
+
     enum PointerButton: Sendable {
         case left
         case right
@@ -38,6 +41,15 @@ extension InputGate {
             try checkFocus()
             try postDragPointer(type, at: point, from: point, button: mouse, flags: flags)
             try await Waiter.pause(Timing.dragEventGap)
+        }
+        if !flags.isEmpty {
+            // CROSSMODE: a HID-posted press carrying ⌘ leaves ⌘ down in the HID state (every later event then reads
+            // as ⌘ + key, hosted run 47501573824); a flagsChanged with no flags releases it.
+            guard let release = CGEvent(keyboardEventSource: nil, virtualKey: Self.commandKeyCode, keyDown: false)
+            else { throw InputGateError.eventCreationFailed("modifier release") }
+            release.type = .flagsChanged
+            release.flags = []
+            release.post(tap: .cghidEventTap)
         }
     }
 }
