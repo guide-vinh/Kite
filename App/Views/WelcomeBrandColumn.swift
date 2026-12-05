@@ -34,6 +34,13 @@ struct WelcomeBrandColumn: View {
         .padding(.horizontal, scale.length(Layout.welcomeBrandSidePadding))
         .multilineTextAlignment(.center)
         .defaultFocus($isOpenFolderFocused, true)
+        .onAppear {
+            // On the next main-actor turn, as `SettingsControlFocusModifier` does: a focus set while the window first
+            // appears is replaced by the window's own (none here, so Tab went nowhere).
+            Task { @MainActor in
+                isOpenFolderFocused = true
+            }
+        }
     }
 
     private var brand: some View {
