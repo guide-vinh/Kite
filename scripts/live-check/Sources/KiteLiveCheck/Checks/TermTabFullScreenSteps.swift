@@ -53,6 +53,7 @@ struct TermTabFullScreenSteps {
         await driver.terminal.logging("leaving full screen") {
             let window = try driver.terminal.window()
             guard TerminalAX.isFullScreen(window) else { return }
+            driver.context.log("cleanup: leaving full screen (AXFullScreen off)")
             try driver.context.gate.setAttribute("AXFullScreen", to: kCFBooleanFalse, on: window)
             guard try await Waiter.until(timeout: Timing.fullScreenWait, { !TerminalAX.isFullScreen(window) }) else {
                 throw V1CheckError.timedOut("full screen left by AXFullScreen")

@@ -5,7 +5,7 @@ import LiveCheckCore
 /// Maximize hides the sidebar (the editor area alone). The update relaunch through the copy's hook (as AR.relaunch:
 /// the quit answered, the build bumped as an installed update, launched again): the terminal tab is back in the editor
 /// strip and the editor area is still maximized (no sidebar) without any click; the same button then restores the
-/// layout. Full screen (the PO's word): before all that the window enters macOS full screen on the secondary screen
+/// layout. Full screen (the PO's word): once maximized, the window enters macOS full screen on the secondary screen
 /// (`TermTabFullScreenSteps`, never on the main one), and after the relaunch it must be in full screen there again.
 /// The cleanup leaves full screen, restores the build and drops the Tabs mode and the remembered maximize.
 struct TermTabMaxRestoreCheck: Check {
@@ -21,8 +21,9 @@ struct TermTabMaxRestoreCheck: Check {
             await driver.l2.t43.deletePref(TermTabLabels.layoutModePref) // Start in Split mode.
             await driver.l2.t43.deletePref(TermTabLabels.editorMaximizedPref)
             try await driver.terminal.openKite([FixtureContents.inSyncRepo])
-            let fullScreen = try await TermTabFullScreenSteps(driver: driver).enter(&verdict)
-            guard fullScreen, try await maximizeAsTab(driver, &verdict) else { return }
+            // Tabs mode and Maximize first: in full screen the hook's ⌃⌘T did nothing (MAXFS run 1).
+            let maximized = try await maximizeAsTab(driver, &verdict)
+            guard maximized, try await TermTabFullScreenSteps(driver: driver).enter(&verdict) else { return }
             let build = try await update.build()
             originalBuild = build
             try await relaunch(update, from: build, &verdict)
