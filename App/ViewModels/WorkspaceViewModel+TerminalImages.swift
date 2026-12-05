@@ -29,11 +29,16 @@ extension WorkspaceViewModel {
     }
 
     /// Shows `request`; returns the task that reads the tab's other images (tests wait on it), `nil` when none runs.
+    /// From a terminal in the editor area (Tabs mode, or one moved there) the viewer, a pane over the hidden panel,
+    /// would not show: the image opens as an editor tab instead (ADR 2026-12-05 terminal-image-links-in-tabs-mode).
     @discardableResult
     func showTerminalImage(_ request: TerminalImageRequest) -> Task<Void, Never>? {
         if request.action == .quickLook, request.fileExists {
             services.previews.quickLook.preview([request.fileURL], at: 0)
             return nil
+        }
+        if terminal.tabs.first(where: { $0.session?.id == request.sessionID })?.isInEditorArea == true {
+            return select(request.fileURL)
         }
         imageViewer.show([request.fileURL], at: 0)
         guard request.fileExists,
@@ -51,18 +56,24 @@ extension WorkspaceViewModel {
     }
 
     /// Open Last Image in Terminal Output: the newest image the focused tab printed, or the viewer's "no image"
-    /// message.
+    /// message. From a terminal in the editor area the newest image opens as an editor tab, like a click on it; with
+    /// none nothing opens (the viewer and its message are in the hidden panel).
     @discardableResult
     func openLastTerminalImage() -> Task<Void, Never>? {
-        guard let session = terminal.focusedTab?.session else {
+        guard let tab = terminal.focusedTab, let session = tab.session else {
             return nil
         }
+        let inEditorArea = tab.isInEditorArea
         return Task { [weak self] in
             guard let self else {
                 return
             }
             let files = await printedImages(of: session)
-            if files.isEmpty {
+            if inEditorArea {
+                if let newest = files.last {
+                    await select(newest).value
+                }
+            } else if files.isEmpty {
                 imageViewer.showMessage(.noImages)
             } else {
                 imageViewer.show(files, at: files.count - 1)
