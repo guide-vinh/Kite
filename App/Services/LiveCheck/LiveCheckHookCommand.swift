@@ -11,6 +11,11 @@ struct LiveCheckHookCommand: Equatable {
         case updateRelaunch
         /// Clicks the visible sheet's button titled `characters` (AXPress cannot reach it while the app is inactive).
         case sheetButton
+        /// SPARKLEINSTALL: clicks the button titled `characters` in any visible window, sheets first (Sparkle's own
+        /// update windows are not sheets).
+        case windowButton
+        /// SPARKLEINSTALL: Check for Updates… as the menu item runs it (a user-initiated check of the real updater).
+        case checkForUpdates
         /// CHATIMAGE: pastes the PNG in `characters` (base64) into the Chat composer that has the keyboard, from a
         /// private pasteboard made for it (never the general pasteboard, which is the person's).
         case pasteImage

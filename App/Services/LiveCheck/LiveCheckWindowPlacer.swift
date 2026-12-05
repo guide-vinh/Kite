@@ -27,10 +27,12 @@ final class LiveCheckWindowPlacer: NSObject {
         super.init()
     }
 
-    /// The placer when this launch asks for it (copy bundle id and screen argument), `nil` otherwise.
+    /// The placer when this launch asks for it (copy bundle id and screen argument or variable), `nil` otherwise.
     static func installIfRequested(bundle: Bundle, arguments: [String], logger: Logger) -> LiveCheckWindowPlacer? {
         guard let bundleID = bundle.bundleIdentifier,
-              let displayID = LiveCheckScreenPolicy.displayID(bundleID: bundleID, arguments: arguments)
+              let displayID = LiveCheckScreenPolicy.displayID(
+                  bundleID: bundleID, arguments: arguments, environment: ProcessInfo.processInfo.environment
+              )
         else { return nil }
         let placer = LiveCheckWindowPlacer(displayID: displayID, logger: logger)
         // AppKit's own switch for window open/close animations, set in this process's registration domain only (the

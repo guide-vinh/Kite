@@ -19,6 +19,9 @@ import os
 ///   (`LiveCheckUpdateRelaunch`): the app's postpone question (UPDATEWAIT), then the relaunch notice (AUTORESUME) and a
 ///   normal quit; the harness launches the copy again.
 /// - `sheetButton`: clicks the visible sheet's button with the given title (a quit question's Terminate).
+/// - `windowButton`: clicks the button with the given title in any visible window, sheets first (SPARKLEINSTALL:
+///   Sparkle's Install Update and Install and Relaunch).
+/// - `checkForUpdates`: Check for Updates… of the real updater (SPARKLEINSTALL; the copy's local feed).
 /// - `pasteImage`: a PNG (base64) pasted into the Chat composer with the keyboard, through a private pasteboard made
 ///   for the command and released after it; the general pasteboard is never read or written.
 /// The target window is the app's frontmost visible window, its sheet when one is attached. Nothing typed is
@@ -73,8 +76,15 @@ final class LiveCheckHook: NSObject {
     }
 
     private func perform(_ command: LiveCheckHookCommand) -> LiveCheckHookReply {
-        if command.kind == .updateRelaunch {
+        switch command.kind {
+        case .updateRelaunch:
             return updateRelaunch?.run() ?? LiveCheckHookReply(isDone: false, detail: "no updater view model")
+        case .checkForUpdates:
+            return updateRelaunch?.checkForUpdates() ?? LiveCheckHookReply(isDone: false, detail: "no updater view model")
+        case .windowButton:
+            return Self.pressWindowButton(titled: command.characters)
+        case .key, .text, .sheetButton, .pasteImage:
+            break
         }
         guard let window = Self.targetWindow() else {
             return LiveCheckHookReply(isDone: false, detail: "no visible window")
@@ -82,7 +92,7 @@ final class LiveCheckHook: NSObject {
         switch command.kind {
         case .key:
             return sendKey(command, to: window)
-        case .updateRelaunch:
+        case .updateRelaunch, .checkForUpdates, .windowButton:
             return LiveCheckHookReply(isDone: false, detail: "handled before the window")
         case .sheetButton:
             return Self.pressSheetButton(titled: command.characters)
@@ -174,6 +184,18 @@ final class LiveCheckHook: NSObject {
         return LiveCheckHookReply(isDone: true, detail: "sheet button clicked")
     }
 
+    /// `windowButton`: clicks the button titled `title` in the visible windows, sheets first (Sparkle's update windows).
+    private static func pressWindowButton(titled title: String) -> LiveCheckHookReply {
+        let windows = NSApp.windows.filter(\.isVisible).sorted { $0.isSheet && !$1.isSheet }
+        for window in windows {
+            if let button = button(in: window, where: { $0.title == title }) {
+                button.performClick(nil)
+                return LiveCheckHookReply(isDone: true, detail: "window button clicked")
+            }
+        }
+        return LiveCheckHookReply(isDone: false, detail: "no such button in a visible window")
+    }
+
     /// `pasteImage`: the PNG on a pasteboard of its own (`withUniqueName`), pasted by the composer as ⌘V would.
     private static func pasteImage(base64: String, in window: NSWindow) -> LiveCheckHookReply {
         guard let data = Data(base64Encoded: base64) else {
@@ -194,7 +216,7 @@ final class LiveCheckHook: NSObject {
         NSApp.windows.first { $0.isSheet && $0.isVisible }
     }
 
-    /// The first enabled button of `sheet` (its frame view down) that matches.
+    /// The first enabled button of `sheet` (or any window; its frame view down) that matches.
     private static func button(in sheet: NSWindow, where matches: (NSButton) -> Bool) -> NSButton? {
         func search(_ view: NSView) -> NSButton? {
             if let button = view as? NSButton, button.isEnabled, matches(button) {

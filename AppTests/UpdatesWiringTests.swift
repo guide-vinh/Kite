@@ -37,6 +37,31 @@ struct UpdatesWiringTests {
         #expect(!UpdateFeedConfiguration(infoDictionary: Self.info(feed: feed, key: key)).isComplete)
     }
 
+    @Test func aLoopbackFeedIsTakenOnlyWhereAllowed() {
+        let local = "http://127.0.0.1:49152/appcast.xml"
+        let allowed = UpdateFeedConfiguration(
+            infoDictionary: Self.info(feed: local, key: Self.key), allowsLoopbackFeed: true
+        )
+        #expect(allowed.feedURL == URL(string: local))
+        #expect(allowed.isComplete)
+        #expect(!UpdateFeedConfiguration(infoDictionary: Self.info(feed: local, key: Self.key)).isComplete)
+    }
+
+    @Test(arguments: [
+        "http://updates.example.test/appcast.xml", "http://localhost/appcast.xml", "http://10.0.0.2/appcast.xml",
+        "file:///tmp/appcast.xml", "ftp://127.0.0.1/appcast.xml",
+    ])
+    func anAllowedLoopbackFeedStillRefusesOtherFeeds(feed: String) {
+        let configuration = UpdateFeedConfiguration(
+            infoDictionary: Self.info(feed: feed, key: Self.key), allowsLoopbackFeed: true
+        )
+        #expect(!configuration.isComplete)
+    }
+
+    @Test func kiteItselfNeverAllowsALoopbackFeed() {
+        #expect(!AppEnvironment.allowsLoopbackFeed(bundle: Bundle.main), "the test host is Kite, not the live-check copy")
+    }
+
     @Test func aValidFallbackFeedIsReadAndJoinsTheFeeds() throws {
         var info = Self.info(feed: Self.feed, key: Self.key)
         info[UpdateFeedConfiguration.InfoKey.fallbackFeedURL] = " \(Self.fallback)\n"

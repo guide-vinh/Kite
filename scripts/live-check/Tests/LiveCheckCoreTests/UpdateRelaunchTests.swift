@@ -5,7 +5,7 @@ import Testing
 /// AR.relaunch / UW.wait: the catalog rows, the hook command, the fixture's PATH and files, the pid record and the
 /// resume-line reader.
 struct UpdateRelaunchTests {
-    static let ids = ["AR.relaunch", "UW.wait"]
+    static let ids = ["AR.relaunch", "AR.sparkle", "UW.wait"]
     private static let id = "0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c10"
     private let fixture = UpdateRelaunchFixture(layout: AgentStubLayout(root: URL(filePath: "/agent/stubs")))
 

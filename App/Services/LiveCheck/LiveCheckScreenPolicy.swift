@@ -9,11 +9,18 @@ enum LiveCheckScreenPolicy {
     /// The launch argument the harness passes to the copy, followed by the target display id.
     static let launchArgument = "-KiteLiveCheckScreen"
 
-    /// The target display id, `nil` when this launch places nothing.
-    static func displayID(bundleID: String, arguments: [String]) -> UInt32? {
-        guard LiveCheckHookPolicy.isCopy(bundleID: bundleID),
-              let index = arguments.firstIndex(of: launchArgument), index + 1 < arguments.count
-        else { return nil }
+    /// SPARKLEINSTALL: the display id in the environment when the copy was launched without arguments (Sparkle's
+    /// relaunch through Launch Services; the harness writes it into the copy's `LSEnvironment`).
+    static let environmentVariable = "KITE_LIVE_CHECK_DISPLAY"
+
+    /// The target display id: the argument's, else the environment's; `nil` when this launch places nothing.
+    static func displayID(bundleID: String, arguments: [String], environment: [String: String] = [:]) -> UInt32? {
+        guard LiveCheckHookPolicy.isCopy(bundleID: bundleID) else {
+            return nil
+        }
+        guard let index = arguments.firstIndex(of: launchArgument), index + 1 < arguments.count else {
+            return environment[environmentVariable].flatMap { UInt32($0) }
+        }
         return UInt32(arguments[index + 1])
     }
 

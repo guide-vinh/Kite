@@ -10,7 +10,9 @@ extension AppEnvironment {
     static func updates(
         bundle: Bundle, isUnderTest: Bool, store: any SettingsStore, logger: Logger
     ) -> UpdatesViewModel {
-        let configuration = UpdateFeedConfiguration(infoDictionary: bundle.infoDictionary ?? [:])
+        let configuration = UpdateFeedConfiguration(
+            infoDictionary: bundle.infoDictionary ?? [:], allowsLoopbackFeed: allowsLoopbackFeed(bundle: bundle)
+        )
         let checker = updateChecker(
             configuration: configuration,
             isUnderTest: isUnderTest,
@@ -43,5 +45,15 @@ extension AppEnvironment {
             return nil
         }
         return makeChecker(automaticallyChecks)
+    }
+
+    /// A feed on the loopback address is taken only by the live-check copy of a Debug build (ADR 2026-12-05
+    /// local-feed-for-the-copy): the harness serves it on this Mac and installs a real update from it. Never in Release.
+    static func allowsLoopbackFeed(bundle: Bundle) -> Bool {
+        #if DEBUG
+        bundle.bundleIdentifier.map(LiveCheckHookPolicy.isCopy(bundleID:)) ?? false
+        #else
+        false
+        #endif
     }
 }

@@ -13,6 +13,14 @@ extension CheckCatalog {
         bumped (as an installed update) and the copy launched again: both tabs come back and, without input, each \
         runs the claude stub with --resume and its own id (A in the first tab, B in the second); the marker is gone.
         """),
+        CheckDefinition(id: "AR.sparkle", title: "A real Sparkle install resumes every agent tab", expected: """
+        in-sync, three terminal tabs in the panel, each running the claude stub with its own Claude pid file. The \
+        copy's Info.plist names an appcast the harness serves on 127.0.0.1 and a throwaway EdDSA key; the appcast \
+        offers the copy's next build as a signed zip. Check for Updates… (hook), Install Update, Install and Relaunch, Update \
+        Now and Terminate as asked: Sparkle installs the next build and relaunches the copy itself. After it: the \
+        copy's build is the next one, the three tabs are in the panel again, and without input each tab runs the \
+        claude stub with --resume and its own id, in tab order; the marker is gone.
+        """),
         CheckDefinition(id: "UW.wait", title: "An update relaunch waits for a running command", expected: """
         in-sync, an idle claude stub in one tab and a long sleep in a second tab. The update relaunch is held: the \
         window asks "1 terminal is still running a command" with Update When They Finish, Update Now and Later. Later: the copy keeps running \
