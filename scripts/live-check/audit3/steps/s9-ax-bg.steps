@@ -1,0 +1,32 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh cd a3 && printf 'all:\n\techo hi\nsleepy:\n\tsleep 60\n' > Makefile && git add Makefile && git commit -qm make && echo ok
+sh rm -rf "${PWD:?}/a3-b" && mkdir -p a3-b && echo b > a3-b/b.txt && echo ok
+project a3-b
+wait 2000
+close a3-b
+wait 1500
+# --- Welcome: Open Folder, the recent row and More are buttons with their own labels ---
+outline welcome buttons
+expect-text Open Folder…
+project a3
+wait 2500
+# --- sidebar chips: buttons with their own labels, the selected one too ---
+pressprefix Changes
+wait 800
+outline sidebar chips
+# --- Run headers: a heading without a press, the button beside it with its own label ---
+press Run
+wait 2000
+axaction sleepy = Run
+wait 3000
+outline run headers while running
+axaction AXHeading:Problems = AXPress
+wait 1500
+texts after pressing the Problems heading
+expect-text sleepy — Running
+press Stop
+wait 3000
+texts after Stop
+expect-text Run Again
+expect-text Failed
+shot run panel after Stop
