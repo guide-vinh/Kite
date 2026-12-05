@@ -24,18 +24,11 @@ struct EditorAreaTerminalsView: View {
     var onFocused: (UUID) -> Void = { _ in }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // The panel is hidden (ADR 2026-12-04 terminal-layout-mode): its notices over the shown terminal (never
-            // over
-            // a file tab, which this view lies over).
-            if terminal.showsTerminalsAsTabs, activeTerminalID != nil {
-                TerminalNoticesView(viewModel: terminal)
+        // In Tabs layout the panel's notices are over the focused pane (`EditorPanesView`, `ContainerReveal`).
+        tabsContent
+            .task(id: focusRequest) {
+                focusActiveTerminal()
             }
-            tabsContent
-        }
-        .task(id: focusRequest) {
-            focusActiveTerminal()
-        }
     }
 
     private var tabsContent: some View {
