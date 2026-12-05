@@ -26,6 +26,8 @@ public enum GitKitTiming {
     public static let unmergedQueryTimeout: Duration = .seconds(10)
     /// `git add` / `restore` / `reset` / `rm --cached`: may hash many large files (stage all in a big worktree).
     public static let indexUpdateTimeout: Duration = .seconds(60)
+    /// `git apply [--check] [--cached] [-R]` of a one-hunk patch: reads and rewrites one file (or its index entry).
+    public static let applyTimeout: Duration = .seconds(30)
     /// `git clean -f` of one batch: deletes up to `GitKitLimits.cleanMaxPathsPerBatch` files.
     public static let cleanTimeout: Duration = .seconds(60)
     /// `git commit`: the user's pre-commit / commit-msg hooks may run linters or test suites.
