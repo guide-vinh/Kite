@@ -21,7 +21,7 @@ struct RecentProjectRowView: View {
                     content
                 }
                 .buttonStyle(.plain)
-                .keyboardStopAccessibility()
+                .keyboardStopAccessibility(action: onOpen)
             } else {
                 content
                     .accessibilityElement(children: .combine)
