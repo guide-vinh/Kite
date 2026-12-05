@@ -1,6 +1,7 @@
-# TABSFIX h4 (hosted, classic: real pointer and keys): CROSSMODE F15 (the first key after a click into an
-# editor-area terminal) in Tabs layout, bisected by what came before the click (A nothing, B a file tab from the tree,
-# C a ⌘-click file link as in h1), then F10 and F15 in the right pane with the real ⌘\ and ⌘T keys.
+# TABSFIX h4 (hosted, classic: real pointer and keys). CROSSMODE F15 (the first key after a click into an
+# editor-area terminal is lost, seen in h1 after an image link click and a ⌘-click file link) in Tabs layout,
+# bisected: C1 after an image link click only, C2 after a ⌘-click file link only. Then F10 with the real ⌘\ and ⌘T:
+# the moved terminal's old pane shows another terminal (as in b2), and the new tab must open in the right pane.
 sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
 project cm
 wait 3000
@@ -8,52 +9,55 @@ realkey ctrl+cmd+t
 wait 2500
 press Running, zsh
 wait 800
-# ===== A: click, type =====
 focusterm
 wait 400
-focus
-type echo TFA-1
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
 key return
-wait 1000
-termtext A
-expect-term % echo TFA-1
-# ===== B: a file tab from the tree, the terminal chip, click, type =====
-selectrow app.swift
-wait 1500
+wait 1200
+termtext printed
+# ===== C1: an image link click, Esc, the chip, click, type =====
+termclick pic.png
+wait 2500
+focus
+outline C1 after image click
+key esc
+wait 800
 press Running, zsh
 wait 800
 focus
 focusterm
 wait 400
 focus
-type echo TFB-1
+type echo TFC1-1
 key return
 wait 1000
-termtext B
-expect-term % echo TFB-1
-# ===== C: a ⌘-click file link, the terminal chip, click, type =====
-focusterm
-wait 400
-type clear; printf 'src/main.swift:1\n'
+termtext C1
+expect-term % echo TFC1-1
+# ===== C2: a ⌘-click file link, the chip, click, type =====
+type clear; printf 'pic.png\nsrc/main.swift:1\n'
 key return
 wait 1200
 termcmdclick src/main.swift:1
 wait 2500
 expect-window main.swift
+focus
 press Running, zsh
 wait 800
 focus
 focusterm
 wait 400
 focus
-type echo TFC-1
+type echo TFC2-1
 key return
 wait 1000
-termtext C
-expect-term % echo TFC-1
-# ===== D: the real ⌘\ moves the terminal right; the real ⌘T opens there; click, type =====
+termtext C2
+expect-term % echo TFC2-1
+# ===== D: two terminals; the real ⌘\ moves the first right (a terminal stays left); the real ⌘T opens right =====
+realkey cmd+t
+wait 2500
 press Running, zsh
 wait 800
+outline D before split
 realkey cmd+backslash
 wait 2000
 outline D after split
