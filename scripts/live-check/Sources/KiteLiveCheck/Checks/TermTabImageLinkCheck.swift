@@ -7,7 +7,7 @@ import LiveCheckCore
 /// image's path, then stripes.png's; a ⌘-click opens the Image Viewer as the active editor tab ("2 of 2", the pixel
 /// bar), Previous Image steps to the other image ("1 of 2"), Close Image Viewer closes the tab. A ⌘-click on
 /// `Sample.swift:1` opens Sample.swift. A new terminal's Open Last Image (⌥⌘I) shows the "no image" message in the
-/// viewer tab. Ends in Split mode. Every visible line holds the link, so the click lands on one. In background mode the
+/// viewer tab. Ends in Split mode. The lines near the top hold the link. In background mode the
 /// click goes through the copy's hook to the view under the point (`InputGate.clickThroughHook`); otherwise it is a
 /// real ⌘-click with the pointer (`InputGate.pointerClick`, the idle window and the hosted runner).
 struct TermTabImageLinkCheck: Check {
@@ -135,13 +135,14 @@ struct TermTabImageLinkCheck: Check {
         driver.context.log("terminal filled with link lines: \(filled)")
     }
 
-    /// A ⌘-click near the leading edge of the terminal, halfway down: on a link line (every line holds one).
+    /// A ⌘-click near the terminal's top leading corner, a few rows down: on a link line. Not halfway down: after a
+    /// resize the shown lines may end above the middle (hosted run 47501051729).
     @MainActor
     private func clickLink(_ driver: TermTabDriver) async throws {
         guard let window = driver.workspace.frontWindow, let area = driver.workspace.terminal(in: window),
               let frame = TerminalAX.frame(of: area)
         else { throw V1CheckError.notFound("the terminal's frame") }
-        let point = CGPoint(x: frame.minX + Self.clickInset, y: frame.midY)
+        let point = CGPoint(x: frame.minX + Self.clickInset, y: frame.minY + Self.clickTopInset)
         if driver.context.gate.mode == .background {
             try await driver.context.gate.clickThroughHook(at: point, modifiers: [.command])
         } else {
@@ -201,4 +202,6 @@ struct TermTabImageLinkCheck: Check {
     private static let shownLinesNeeded = 5
     /// Points from the terminal's leading edge to the click: past the padding, inside the path.
     private static let clickInset: CGFloat = 40
+    /// Points from the terminal's top edge to the click: past the padding and the first (maybe wrapped) row.
+    private static let clickTopInset: CGFloat = 40
 }
