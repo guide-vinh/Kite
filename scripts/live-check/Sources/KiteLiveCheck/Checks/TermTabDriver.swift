@@ -87,12 +87,19 @@ struct TermTabDriver {
         }
     }
 
-    /// Whether the Files sidebar shows (its fixture file row is in the window): hidden while a pane is maximized.
+    /// Whether the Files sidebar shows (its fixture file row is in the window): hidden while a pane is maximized. A
+    /// README.md editor tab left open by an earlier check is not the sidebar (TT.fsrestore, hosted run 47501737372):
+    /// matches inside the editor strip's frame do not count.
     func showsSidebar() -> Bool {
         guard let window = workspace.frontWindow else { return false }
         let name = TermTabLabels.sidebarFileName
-        return [AXQuery(title: name), AXQuery(label: name), AXQuery(value: name)]
-            .contains { AXSearch.first($0, under: window) != nil }
+        let strip = AXSearch.first(AXQuery(label: V1Labels.editorTabs), under: window).flatMap(TerminalAX.frame(of:))
+        return [AXQuery(title: name), AXQuery(label: name), AXQuery(value: name)].contains { query in
+            AXSearch.all(query, under: window).contains { match in
+                guard let strip, let frame = TerminalAX.frame(of: match) else { return true }
+                return !strip.contains(CGPoint(x: frame.midX, y: frame.midY))
+            }
+        }
     }
 
     /// Waits until the editor area shows no empty state ("No file open"): with only terminal tabs in its strip, it

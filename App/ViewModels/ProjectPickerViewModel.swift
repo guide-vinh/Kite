@@ -193,7 +193,9 @@ final class ProjectPickerViewModel {
                 active = url == record.active ? canonical : active
             }
             if !projects.isEmpty {
-                restored.append(ProjectWindowRecord(id: record.id, projects: projects, active: active))
+                restored.append(ProjectWindowRecord(
+                    id: record.id, projects: projects, active: active, isFullScreen: record.isFullScreen
+                ))
             }
         }
         if restored != stored {

@@ -26,9 +26,13 @@ extension TerminalTabsViewModel {
     /// tab the user opened while the folders were checked wins (nothing is restored then). The saved output is read
     /// (and its files deleted) only once the restore goes ahead (fix round 2, N10): a skipped restore takes no file.
     func openFirstTabs() async {
+        var restoredToEditorArea = false
         defer {
             hasSettledFirstTabs = true
             persistTabs()
+            if !restoredToEditorArea {
+                onFirstTabsSettledOutsideEditorArea?() // MAXRESTORE: else the workspace's strip restore reports.
+            }
         }
         await removeOrphanedScrollback()
         let remembered = await rememberedTabs()
@@ -43,6 +47,9 @@ extension TerminalTabsViewModel {
                 stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records),
                 secondaryPane: Self.secondaryPane(of: remembered.tabs, records: remembered.records)
             )
+            restoredToEditorArea = remembered.tabs.contains { restored in
+                restored.isInEditorArea && tabs.contains { $0 === restored }
+            }
             startUpdateResumes(restored: remembered.tabs) // AUTORESUME: after an update relaunch only.
         } else {
             openTab(workingDirectory: nil)
