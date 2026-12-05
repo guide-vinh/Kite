@@ -82,16 +82,13 @@ extension TerminalTabsViewModel {
             deferUserTab(retry)
             return
         }
-        guard openTab(workingDirectory: nil, startupCommand: command.line) else {
+        guard let tab = openTab(workingDirectory: nil, startupCommand: command.line) else {
             return
         }
-        selectedTab?.claudeSessionName = sessionName
-        selectedTab?.isAwaitingAgent = true
+        tab.claudeSessionName = sessionName
+        tab.isAwaitingAgent = true
         tabsDidChange() // The tab's record carries the session name (step 52) from now on.
         onUserOpenedTab?()
-        guard let tab = selectedTab else {
-            return
-        }
         // The session baseline starts with the tab (FR-GIT-21); the command waits for it up to the hold limit.
         let baseline = startSessionBaseline(for: tab, afterStart: false)
         guard let name = command.toolNameToCheck, let environment, let session = tab.session else {

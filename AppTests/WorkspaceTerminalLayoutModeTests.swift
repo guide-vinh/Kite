@@ -96,7 +96,7 @@ struct WorkspaceTerminalLayoutModeTests {
         }
         #expect(await Poll.until { workspace.editorTabs.tabs.isEmpty })
         #expect(workspace.terminal.layoutMode == .tabs, "closing the last one keeps tabs")
-        #expect(workspace.terminal.openTab(workingDirectory: nil, startupCommand: "claude")) // New AI Session, Run.
+        #expect(workspace.terminal.openTab(workingDirectory: nil, startupCommand: "claude") != nil) // New AI Session, Run.
         #expect(workspace.terminal.panelTabs.isEmpty)
         #expect(await Poll.until { workspace.editorTabs.terminalOrder.count == 1 })
     }

@@ -18,9 +18,7 @@ extension RunPanelViewModel {
             return
         }
         let folder = folder(of: task)
-        guard terminal.openTab(workingDirectory: folder, startupCommand: task.commandLine),
-              let tab = terminal.selectedTab
-        else {
+        guard let tab = terminal.openTab(workingDirectory: folder, startupCommand: task.commandLine) else {
             return // The environment is still loading (the Run buttons are disabled then) or the window closed.
         }
         tab.rename(to: task.name)
