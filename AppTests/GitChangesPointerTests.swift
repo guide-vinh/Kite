@@ -12,14 +12,14 @@ struct GitChangesPointerTests {
     private typealias Factory = GitStatusFactory
     private static let english = Locale(identifier: "en")
 
-    /// The table's rows: a section header, then its files.
+    /// The rows' files: rows are found by name (section header rows are rows of the list too).
     private enum Row {
-        static let staged = 1
-        static let first = 3
-        static let second = 4
-        static let third = 5
-        static let untracked = 7
-        static let conflicted = 1
+        static let staged = "s.txt"
+        static let first = "m.txt"
+        static let second = "n.txt"
+        static let third = "o.txt"
+        static let untracked = "u.txt"
+        static let conflicted = "c.txt"
     }
 
     private static let status = Factory.status(changes: [
@@ -54,10 +54,11 @@ struct GitChangesPointerTests {
 
     private func event(
         _ type: NSEvent.EventType,
-        row: Int,
+        row name: String,
         in table: NSTableView,
         modifiers: NSEvent.ModifierFlags = []
     ) throws -> NSEvent {
+        let row = try #require(AccessibilityNodeWalker.row(named: name, in: table), "the row of \(name)")
         let rect = table.rect(ofRow: row)
         let point = table.convert(NSPoint(x: rect.midX, y: rect.midY), to: nil)
         return try #require(NSEvent.mouseEvent(
@@ -67,12 +68,12 @@ struct GitChangesPointerTests {
     }
 
     /// A click: the table tracks the mouse until the up event already in the queue.
-    private func click(row: Int, in table: NSTableView, modifiers: NSEvent.ModifierFlags = []) throws {
+    private func click(row: String, in table: NSTableView, modifiers: NSEvent.ModifierFlags = []) throws {
         try NSApp.postEvent(event(.leftMouseUp, row: row, in: table, modifiers: modifiers), atStart: false)
         try table.mouseDown(with: event(.leftMouseDown, row: row, in: table, modifiers: modifiers))
     }
 
-    private func menu(row: Int, in table: NSTableView) throws -> NSMenu {
+    private func menu(row: String, in table: NSTableView) throws -> NSMenu {
         try #require(table.menu(for: event(.rightMouseDown, row: row, in: table)), "the table offers a menu")
     }
 

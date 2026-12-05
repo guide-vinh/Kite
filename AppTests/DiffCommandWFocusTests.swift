@@ -12,9 +12,14 @@ import Testing
 @Suite(.serialized)
 struct DiffCommandWFocusTests {
     /// Rows of `GitChangesSample.all` in the table: the Staged header, then its files.
+    /// The staged row of `WordCounter.swift`, found by name (section header rows are rows of the list too), and the
+    /// row after it, another staged file.
     private enum Row {
-        static let wordCounter = 1
-        static let other = 2
+        static let wordCounter = "WordCounter.swift"
+
+        @MainActor static func index(of name: String, in table: NSTableView) throws -> Int {
+            try #require(AccessibilityNodeWalker.row(named: name, in: table), "the row of \(name)")
+        }
     }
 
     private static var lines: GitDiffResult {
@@ -48,7 +53,7 @@ struct DiffCommandWFocusTests {
         func found() -> NSTableView? {
             DiffHostedWindow.descendants(of: content).lazy.compactMap { $0 as? NSTableView }.first
         }
-        #expect(await Poll.until { (found()?.numberOfRows ?? 0) > Row.other })
+        #expect(await Poll.until { (found()?.numberOfRows ?? 0) > 2 })
         return try #require(found())
     }
 
@@ -69,7 +74,8 @@ struct DiffCommandWFocusTests {
         try view.mouseDown(with: mouseEvent(.leftMouseDown, at: location, in: window))
     }
 
-    private func click(row: Int, in table: NSTableView) throws {
+    private func click(row name: String, in table: NSTableView, offset: Int = 0) throws {
+        let row = try Row.index(of: name, in: table) + offset
         let rect = table.rect(ofRow: row)
         try click(table, at: NSPoint(x: rect.midX, y: rect.midY))
     }
@@ -201,7 +207,7 @@ struct DiffCommandWFocusTests {
             try hosted.click(column, at: NSPoint(x: 60, y: 30))
             try await search(hosted, column: column)
             let shown = hosted.tabs.activeTabID
-            try click(row: Row.other, in: table)
+            try click(row: Row.wordCounter, in: table, offset: 1)
             #expect(await Poll.until { hosted.tabs.activeTabID != shown }, "the row opened its diff")
             await expectTabCloses(hosted)
             await hosted.close()

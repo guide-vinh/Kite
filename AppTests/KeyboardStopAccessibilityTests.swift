@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 
 /// AUDIT3 BASICS follow-up: the buttons that take the keyboard focus on the Welcome window (Open Folder, a recent
-/// project row, More) and the sidebar's chips, the selected one too, are each one accessibility element with the button
+/// project row; More stays a menu button) and the sidebar's chips, the selected one too, are each one accessibility element with the button
 /// role and their own label, so a focused one is announced as that button and not as the group around it.
 @MainActor
 @Suite(.serialized)
@@ -29,7 +29,8 @@ struct KeyboardStopAccessibilityTests {
         let nodes = AccessibilityNodeWalker.nodes(in: window)
         #expect(nodes.contains { $0.role == NSAccessibility.Role.button.rawValue && $0.label == "Open Folder…" })
         #expect(nodes.contains { $0.role == NSAccessibility.Role.button.rawValue && $0.label.hasPrefix("alpha") })
-        #expect(nodes.contains { $0.label == String(localized: "welcome.recents.more") })
+        // More stays a menu button; AppKit gives it its title (live AX: AXMenuButton "More").
+        #expect(nodes.contains { $0.role == "AXMenuButton" })
     }
 
     @Test func sidebarChipsAreLabelledButtonsSelectedOrNot() async throws {

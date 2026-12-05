@@ -42,8 +42,8 @@ struct GitSectionHeaderView: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// The title and its count: one heading element with no action (AUDIT3 RN6 follow-up); the link beside it is a
-    /// separate button with its own label.
+    /// The title and its count: one heading element with no action, named by the title with the count as its value
+    /// (AUDIT3 RN6 follow-up); the link beside it is a separate button with its own label.
     private var heading: some View {
         HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.rowInnerSpacing)) {
             Text(verbatim: section.kind.title(locale: locale))
@@ -58,7 +58,9 @@ struct GitSectionHeaderView: View {
                 .monospacedDigit()
                 .fixedSize()
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: section.kind.title(locale: locale)))
+        .accessibilityValue(Text(section.rows.count, format: .number))
         .accessibilityAddTraits(.isHeader)
     }
 
