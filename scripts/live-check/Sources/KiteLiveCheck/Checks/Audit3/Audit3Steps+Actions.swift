@@ -76,10 +76,13 @@ extension Audit3Steps {
         context.log("context menu of \(name): " + items.joined(separator: " | "))
     }
 
+    /// The open context menu: a menu with items, not a menu bar menu, on screen (a frame with a size); the last such
+    /// one, since a menu the copy keeps built (a window's document menu) can come first.
     func openMenu() -> AXElement? {
-        AXSearch.all(AXQuery(role: kAXMenuRole), under: context.app, maxDepth: 30).first { menu in
+        AXSearch.all(AXQuery(role: kAXMenuRole), under: context.app, maxDepth: 30).last { menu in
             menu.children.contains { $0.role == kAXMenuItemRole } && (menu.bool("AXVisible") ?? true)
                 && !(menu.element(kAXParentAttribute)?.role == kAXMenuBarItemRole)
+                && (EditorAX.frame(menu).map { $0.width > 0 && $0.height > 0 } ?? false)
         }
     }
 
