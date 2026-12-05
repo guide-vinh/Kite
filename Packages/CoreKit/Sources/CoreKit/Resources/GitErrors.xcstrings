@@ -341,6 +341,108 @@
         }
       }
     },
+    "git.error.hunkConflicted" : {
+      "comment" : "A hunk action was refused: the file has a merge conflict.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has a merge conflict. Resolve it before staging or discarding parts of it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này đang có xung đột merge. Hãy giải quyết xung đột trước khi stage hoặc hủy từng phần."
+          }
+        }
+      }
+    },
+    "git.error.hunkStale" : {
+      "comment" : "A hunk action was refused: the file changed after the diff was shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This part of the file changed after the diff was shown. Nothing was changed; check the updated diff and try again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần này của tệp đã thay đổi sau khi diff được hiển thị. Chưa có gì bị thay đổi; hãy xem diff mới rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.error.hunkUnsupported" : {
+      "comment" : "A hunk action was refused for another reason (it does not fit the diff's side).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action is not available for this part of the diff."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thao tác này không dùng được cho phần này của diff."
+          }
+        }
+      }
+    },
+    "git.error.hunkUnsupported.binary" : {
+      "comment" : "A hunk action was refused: the file is binary.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary files cannot be staged or discarded in parts. Use the whole-file actions instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể stage hoặc hủy từng phần của tệp nhị phân. Hãy dùng thao tác cho cả tệp."
+          }
+        }
+      }
+    },
+    "git.error.hunkUnsupported.typeChange" : {
+      "comment" : "A hunk action was refused: the change swaps a file, symlink or submodule.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change replaces the whole file entry, so it cannot be split into parts. Use the whole-file actions instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi này thay cả mục tệp nên không thể tách thành từng phần. Hãy dùng thao tác cho cả tệp."
+          }
+        }
+      }
+    },
+    "git.error.hunkUnsupported.undecodableText" : {
+      "comment" : "A hunk action was refused: a line is not valid UTF-8 text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This part holds text Kite cannot read exactly, so it cannot be applied on its own. Use the whole-file actions instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần này có văn bản Kite không đọc chính xác được nên không thể áp dụng riêng. Hãy dùng thao tác cho cả tệp."
+          }
+        }
+      }
+    },
     "git.error.inProgressOperation" : {
       "comment" : "A merge or rebase in progress blocks switching or creating a branch.",
       "localizations" : {
