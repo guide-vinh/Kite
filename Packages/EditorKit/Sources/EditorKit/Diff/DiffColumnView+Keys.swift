@@ -1,7 +1,7 @@
 import AppKit
 
 /// Keyboard: the App's key commands first (⌥↓ / ⌥↑, ⌃Tab), then the system's scrolling keys. There is no caret, so ↑↓
-/// and the page keys scroll.
+/// and the page keys scroll, and Tab / ⇧Tab move to the next / previous control.
 extension DiffColumnView {
     override func keyDown(with event: NSEvent) {
         if performKeyCommand(for: event) {
@@ -31,6 +31,16 @@ extension DiffColumnView {
         if responds(to: selector) {
             super.doCommand(by: selector)
         }
+    }
+
+    /// Tab and ⇧Tab move the keyboard to the next or previous control, as in any read-only view (AUDIT3 KB1: the
+    /// diff kept the keyboard for good).
+    override func insertTab(_: Any?) {
+        window?.selectNextKeyView(self)
+    }
+
+    override func insertBacktab(_: Any?) {
+        window?.selectPreviousKeyView(self)
     }
 
     override func moveDown(_: Any?) {

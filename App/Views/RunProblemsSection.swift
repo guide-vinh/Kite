@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The Run segment's Problems of the latest run (step 47, FR-RUN-06…08): the header (its problem count and Run Again),
+/// The Run segment's Problems of the latest run (step 47, FR-RUN-06…08): the header (its problem count and Run Again,
+/// or Stop while the run runs),
 /// a summary row (the task's name, the run's state, error and warning counts, "N more not shown"), then the notice
 /// without shell integration with Read Output, the reading state, "no problems", or the problem rows. Before the first
 /// run it says what will show here.
@@ -11,6 +12,8 @@ struct RunProblemsSection<Row: View>: View {
 
     var body: some View {
         Section {
+            RunProblemsHeader(viewModel: viewModel)
+                .sectionHeaderRow()
             if let record = viewModel.latestRun {
                 RunNoteRow(text: Text(verbatim: RunText.summary(
                     of: record, bundle: LocalizedBundle.bundle(for: locale), locale: locale
@@ -19,12 +22,6 @@ struct RunProblemsSection<Row: View>: View {
             } else {
                 RunNoteRow(text: Text("run.problems.noRun", tableName: "Run"))
             }
-        } header: {
-            RunSectionHeaderView(
-                title: Text("run.problems.title", tableName: "Run"),
-                count: viewModel.latestRun?.problems?.rows.count,
-                button: runAgain
-            )
         }
     }
 
@@ -46,17 +43,6 @@ struct RunProblemsSection<Row: View>: View {
             ForEach(problems.rows) { problem in
                 row(problem)
             }
-        }
-    }
-
-    private var runAgain: RunHeaderButton? {
-        guard viewModel.latestRun != nil else { return nil }
-        return RunHeaderButton(
-            title: Text("run.problems.runAgain", tableName: "Run"),
-            systemImage: SymbolName.runRefresh,
-            isEnabled: viewModel.canRun
-        ) {
-            Task { await viewModel.runAgain() }
         }
     }
 }

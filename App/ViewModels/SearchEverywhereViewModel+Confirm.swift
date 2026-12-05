@@ -3,12 +3,32 @@ import Foundation
 
 /// Running a Search Everywhere row, and the card's status line.
 extension SearchEverywhereViewModel {
-    /// Return: runs the selected row.
+    /// Return: runs the selected row. While the files search of the typed text still runs, the rows on screen are an
+    /// older text's: Return waits for the search, then runs the selected row of its results (AUDIT3 SE12).
     func confirm() {
+        confirm(waitsLeft: Limits.searchEverywhereConfirmWaits)
+    }
+
+    private func confirm(waitsLeft: Int) {
+        if waitsLeft > 0, isSearchingFiles, let search = files.searchTask {
+            confirmTask = Task { [weak self] in
+                await search.value
+                guard let self, isPresented else {
+                    return
+                }
+                confirm(waitsLeft: waitsLeft - 1) // A newer search (typed meanwhile) is waited for in turn.
+            }
+            return
+        }
         guard let item = selectedItem else {
             return
         }
         confirm(item)
+    }
+
+    /// The files rows of the current tab are not yet the typed text's results.
+    private var isSearchingFiles: Bool {
+        (tab == .all || tab == .files) && files.resultQuery != files.query
     }
 
     /// A click on `item`, or Return on it: closes the card, then opens the file (at the typed line), runs the action

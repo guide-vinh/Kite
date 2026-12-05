@@ -8,9 +8,12 @@ import LiveCheckCore
 ///
 ///     project <fixture> | close <fixture> | menu File > New Window | menudump <top menu>
 ///     key cmd+shift+o | keys down 3 | shiftshift | type <text> | wait <ms>
-///     press <name> | pressprefix <name> | click <name> | showmenu <name> | pick <menu item title>
+///     press <name> | pressprefix <name> (the first match with AXPress) | click <name>
+///     showmenu <name> | showmenuprefix <name prefix> | pick <menu item title>
 ///     selectrow <name prefix> (selects the row holding it: AXSelected, no pointer)
-///     setvalue <name> = <text> | focus | tabwalk <count> | windows
+///     drag <name> -> <target> | rightclick <name prefix> | clickat <name> = dx,dy (real pointer, classic only)
+///     pick <title> | pick <submenu> > <title>
+///     setvalue <name> = <text> | focus | tabwalk <count> | windows | extras | pressextra
 ///     texts <label> | outline <label> | dump <label> | shot <label> | shotwin <title part>
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
 ///     expect-text <text> | expect-no-text <text> | expect-window <title part> | expect-focus <text>
@@ -37,11 +40,15 @@ struct Audit3Steps {
         case "shiftshift": try await shiftShift()
         case "type": try await gate.type(rest)
         case "wait": try await Waiter.pause(.milliseconds(Int(rest) ?? 500))
-        case "press": try gate.press(try require(rest, prefix: false))
-        case "pressprefix": try gate.press(try require(rest, prefix: true))
+        case "press": try gate.press(try require(rest, prefix: false, pressable: true))
+        case "pressprefix": try gate.press(try require(rest, prefix: true, pressable: true))
         case "selectrow": try selectRow(rest)
         case "click": try await click(rest)
+        case "drag": try await dragTo(rest)
+        case "rightclick": try await rightClick(rest)
+        case "clickat": try await clickAt(rest)
         case "showmenu": try await showMenu(rest)
+        case "showmenuprefix": try await showMenu(rest, prefix: true)
         case "pick": try pick(rest)
         case "setvalue": try setValue(rest)
         case "axaction": try axAction(rest)
@@ -51,6 +58,11 @@ struct Audit3Steps {
         case "extras":
             let items = context.app.element("AXExtrasMenuBar")?.children ?? []
             context.log("menu bar extras: " + (items.isEmpty ? "(none)" : items.map { AXTreeDump.describe($0) }.joined(separator: " | ")))
+        case "pressextra": // The copy's menu bar status item (AXPress opens its panel).
+            guard let item = context.app.element("AXExtrasMenuBar")?.children.first else {
+                throw EditorCheckError.notFound("the copy's menu bar status item")
+            }
+            try gate.press(item)
         case "texts": readout(rest, values: true)
         case "outline": context.log(WindowOutline(context: context).record(focusedWindow, reason: rest))
         case "dump": dump(rest)
@@ -106,8 +118,9 @@ struct Audit3Steps {
         return [focused] + windows.filter { !CFEqual($0.raw, focused.raw) }
     }
 
-    /// `name`, or `AXRole:name` to match only elements of that role.
-    func find(_ spec: String, prefix: Bool) -> AXElement? {
+    /// `name`, or `AXRole:name` to match only elements of that role. `pressable`: only an element with AXPress (so a
+    /// switch, not the static text of its title).
+    func find(_ spec: String, prefix: Bool, pressable: Bool = false) -> AXElement? {
         var role: String?
         var name = spec
         if spec.hasPrefix("AX"), let colon = spec.firstIndex(of: ":") {
@@ -117,6 +130,7 @@ struct Audit3Steps {
         for window in orderedWindows {
             let hit = EditorAX.first(under: window) { element in
                 if let role, element.role != role { return false }
+                if pressable, !element.actionNames.contains(kAXPressAction) { return false }
                 let names = [element.title, element.label, element.identifier, element.help, element.valueText]
                 return names.compactMap(\.self).contains { prefix ? $0.hasPrefix(name) : $0 == name }
             }
@@ -127,8 +141,8 @@ struct Audit3Steps {
         return nil
     }
 
-    func require(_ name: String, prefix: Bool) throws -> AXElement {
-        guard let element = find(name, prefix: prefix) else {
+    func require(_ name: String, prefix: Bool, pressable: Bool = false) throws -> AXElement {
+        guard let element = find(name, prefix: prefix, pressable: pressable) else {
             context.log(WindowOutline(context: context).record(focusedWindow, reason: "not found: \(name)"))
             throw EditorCheckError.notFound(name)
         }
@@ -140,9 +154,16 @@ struct Audit3Steps {
         return context.app.windows.flatMap { support.texts(in: $0) }
     }
 
+    /// The app's focused element; when that is a SwiftUI hosting group, also the element inside it that reports
+    /// `AXFocused` (SwiftUI's own keyboard focus, which assistive apps follow by that attribute).
     func describeFocus() -> String {
         guard let focused = context.app.focusedElement else { return "(none)" }
         let frame = EditorAX.frame(focused).map { " frame=\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
-        return AXTreeDump.describe(focused, values: true) + (frame ?? "")
+        var text = AXTreeDump.describe(focused, values: true) + (frame ?? "")
+        if focused.subrole == "AXHostingView" || focused.role == kAXGroupRole,
+           let inner = EditorAX.first(under: focused, { $0.bool(kAXFocusedAttribute) == true && !CFEqual($0.raw, focused.raw) }) {
+            text += " → AXFocused: " + AXTreeDump.describe(inner, values: true)
+        }
+        return text
     }
 }

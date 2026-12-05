@@ -12,6 +12,9 @@ struct WelcomeBrandColumn: View {
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
     @Environment(\.locale) private var locale
+    /// Open Folder… takes the keyboard when the window opens (AUDIT3 WL5/KB3): without a first control the Welcome
+    /// window's Tab went nowhere. Only with keyboard navigation on does a button take focus at all.
+    @FocusState private var isOpenFolderFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,6 +33,14 @@ struct WelcomeBrandColumn: View {
         }
         .padding(.horizontal, scale.length(Layout.welcomeBrandSidePadding))
         .multilineTextAlignment(.center)
+        .defaultFocus($isOpenFolderFocused, true)
+        .onAppear {
+            // On the next main-actor turn, as `SettingsControlFocusModifier` does: a focus set while the window first
+            // appears is replaced by the window's own (none here, so Tab went nowhere).
+            Task { @MainActor in
+                isOpenFolderFocused = true
+            }
+        }
     }
 
     private var brand: some View {
@@ -69,6 +80,8 @@ struct WelcomeBrandColumn: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(PrimaryButtonStyle(height: Layout.welcomeButtonHeight, cornerRadius: Layout.Radius.group))
+        .keyboardStopAccessibility(label: Text("welcome.openFolder"), action: openFolder)
+        .focused($isOpenFolderFocused)
     }
 
     private var hint: some View {

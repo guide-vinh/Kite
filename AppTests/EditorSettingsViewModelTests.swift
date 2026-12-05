@@ -54,12 +54,15 @@ struct EditorSettingsViewModelTests {
         let editorControls = SettingsControl.allCases.filter { $0.tab == .editor }
         #expect(editorControls == [
             .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets,
-            .trimsTrailingWhitespaceOnSave, .ensuresFinalNewlineOnSave,
+            .trimsTrailingWhitespaceOnSave, .ensuresFinalNewlineOnSave, .editorTabWidth,
         ])
         #expect(
             SettingsControl.allCases.filter { $0.tab == .general }
                 == [.showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs,
-                    .terminalPastesImagesIntoAgents] // Step 50 X3c: the ⌘V image switch is in General's AI agents.
+                    .terminalPastesImagesIntoAgents, // Step 50 X3c: the ⌘V image switch is in General's AI agents.
+                    .restoresTerminalOutput, .showsProjectIcons, .shellIntegration, .commandHistory, .defaultAgent,
+                    .namesClaudeSessions, .resumesAgentsAfterUpdate, .notifiesInBackground, .longCommandNotification,
+                    .menuBarSessions, .chatLayout, .checksForUpdates] // AUDIT3 ST17.
         )
     }
 

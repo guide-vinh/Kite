@@ -28,7 +28,6 @@ final class EditorViewModel {
     @ObservationIgnored let images: any ImageFileLoading
     @ObservationIgnored let errors: WorkspaceErrorReporter
     @ObservationIgnored let logger: Logger
-    @ObservationIgnored private let settings: any SettingsStore
     /// The named pasteboard of this editor's Copy and Paste (`EditorConfiguration.pasteboardName`).
     @ObservationIgnored private let clipboardName: String?
     /// The shared code font settings (observed by the view that builds the configuration, so a size change made in
@@ -42,7 +41,6 @@ final class EditorViewModel {
     init(
         service: any TextFileServicing,
         images: any ImageFileLoading,
-        settings: any SettingsStore,
         appearance: AppearanceSettingsViewModel,
         errors: WorkspaceErrorReporter,
         logger: Logger,
@@ -51,7 +49,6 @@ final class EditorViewModel {
         self.clipboardName = clipboardName
         self.service = service
         self.images = images
-        self.settings = settings
         self.appearance = appearance
         self.errors = errors
         self.logger = logger
@@ -139,14 +136,14 @@ final class EditorViewModel {
     }
 
     /// The editor configuration for `document`: font family (the terminal's) and editor size from the shared,
-    /// observable `AppearanceSettingsViewModel` (live in every window), tab width from Settings, soft wrap from this
+    /// observable `AppearanceSettingsViewModel` (live in every window), tab width from the shared editor options, soft wrap from this
     /// tab (`wrapsLines`), Show Whitespace and auto-close from the shared editor options, editability and
     /// highlighting from the document, colors from `palette`.
     func configuration(for document: EditorDocument, palette: SyntaxPalette) -> EditorConfiguration {
         EditorConfiguration(
             fontName: appearance.terminalFontName,
             fontSize: appearance.editorFontSize,
-            tabWidth: settings.value(for: AppSettings.editorTabWidth),
+            tabWidth: appearance.editor.tabWidth,
             wrapsLines: wrapsLines,
             isEditable: !document.isReadOnly,
             language: document.language,

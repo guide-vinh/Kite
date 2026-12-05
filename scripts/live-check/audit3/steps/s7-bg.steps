@@ -1,0 +1,90 @@
+sh rm -rf "${PWD:?}/a3" && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-empty" "${PWD:?}/a3-badjson" "${PWD:?}/a3-gone" "${PWD:?}/a3-b" && mkdir -p a3-empty a3-badjson a3-gone a3-b && echo hi > a3-empty/readme.txt && printf '{"scripts": {"build": ' > a3-badjson/package.json && echo g > a3-gone/g.txt && echo b > a3-b/b.txt && echo ok
+sh cd a3 && printf 'all:\n\techo hi\nsleepy:\n\tsleep 60\n' > Makefile && printf '\x00\x01\x02' > blob.bin && git add Makefile blob.bin && git commit -qm make && printf 'new\n' > added.txt && git add added.txt && git rm -qf lines.txt && git mv src/appModel.swift src/AppModel2.swift && printf '\x00\x09\x09' > blob.bin && echo ok
+# --- WL2: a recent folder deleted on disk shows as "Folder not found" on Welcome ---
+project a3-gone
+wait 1500
+close a3-gone
+wait 1200
+project a3
+wait 2500
+sh rm -rf "${PWD:?}/a3-gone" && echo removed
+close a3
+wait 1500
+windows
+texts welcome with a missing recent
+dump welcome
+expect-text Folder not found
+shotwin Welcome
+# --- MB1: the menu bar status item (setting on by default) ---
+extras
+# --- RN4: empty folder ---
+project a3-empty
+wait 2500
+press Run
+wait 2500
+texts run panel empty folder
+expect-text No tasks found
+# --- RN5: invalid package.json ---
+project a3-badjson
+wait 2500
+press Run
+wait 2500
+texts run panel invalid package.json
+expect-text package.json
+# --- RN6 / RN2: run a long task, Stop it ---
+project a3
+wait 2500
+press Run
+wait 2500
+outline run panel a3
+axaction sleepy = Run
+wait 4000
+texts run panel while sleepy runs
+expect-text Stop
+shot run panel while sleepy runs
+axaction Problems, Stop = Stop
+wait 3000
+texts run panel after Stop
+shot run panel after Stop
+expect-text Run Again
+expect-text Failed
+# --- DF1 / DF2: diff headers (modified, added, deleted, renamed, binary) ---
+pressprefix Changes
+wait 1200
+outline changes
+selectrow AppDelegate.swift
+wait 1500
+texts diff modified
+press Split
+wait 800
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; print("diff.viewStyle:", plistlib.loads(sys.stdin.buffer.read()).get("diff.viewStyle", b"(unset)").decode())'
+press Unified
+wait 600
+selectrow added.txt
+wait 1200
+texts diff added
+selectrow lines.txt
+wait 1200
+texts diff deleted
+selectrow appModel.swift →
+wait 1200
+texts diff renamed
+selectrow blob.bin
+wait 1200
+texts diff binary
+shot diff binary
+# --- MW1 / MW2 / MW6: Open projects in New window (setting written to the copy's own domain) ---
+sh defaults write com.kite.app.agentcheck projects.openTarget -data 226e657757696e646f7722 && echo set
+project a3-b
+wait 3000
+windows
+close a3-b
+wait 1500
+windows
+project a3-b
+wait 3000
+windows
+relaunch light
+wait 3000
+windows

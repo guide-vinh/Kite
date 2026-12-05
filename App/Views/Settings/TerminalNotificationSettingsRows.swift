@@ -34,7 +34,9 @@ struct TerminalNotificationSettingsRows: View {
                     }
                     .buttonStyle(SecondaryChipButtonStyle())
                 }
-                SettingsSwitch(isOn: Bindable(viewModel).notifiesInBackground, title: title, control: nil)
+                SettingsSwitch(
+                    isOn: Bindable(viewModel).notifiesInBackground, title: title, control: .notifiesInBackground
+                )
                     .accessibilityLabel(title)
                     .accessibilityHint(hint)
             }
@@ -54,7 +56,8 @@ struct TerminalNotificationSettingsRows: View {
         ) {
             SettingsStepperControl(
                 value: value, title: title, number: Bindable(viewModel).longCommandSeconds,
-                range: viewModel.longCommandRange, step: Limits.terminalLongCommandStepperStep
+                range: viewModel.longCommandRange, step: Limits.terminalLongCommandStepperStep,
+                control: .longCommandNotification
             )
         }
     }

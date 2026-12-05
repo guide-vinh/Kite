@@ -290,6 +290,23 @@
         }
       }
     },
+    "run.problems.stop" : {
+      "comment" : "Sidebar → Run: help of the button that stops the running task (Control-C in its tab).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng"
+          }
+        }
+      }
+    },
     "run.problems.title" : {
       "comment" : "Sidebar → Run: header of the problems of the last run.",
       "localizations" : {

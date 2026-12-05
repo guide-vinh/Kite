@@ -78,6 +78,83 @@ final class RunPanelAccessibilityPressTests {
         #expect(fixture.fixture.sessionProvider.configurations.count == runs, "a press selects, it runs nothing")
     }
 
+    /// AUDIT3 RN6 (live, background run): the Problems header follows the run in the window: a heading with no press
+    /// and a Stop button of its own while it runs (Control-C; pressing the heading hides no row), then the summary and problem rows and Run Again once it
+    /// ended, without switching the sidebar away and back.
+    @Test func theProblemsHeaderFollowsTheRunningTask() async throws {
+        let fixture = await RunPanelFixture(project: project, sidebarTab: .run)
+        let window = SnapshotRenderer.window(
+            with: ProjectWindowContent(viewModel: fixture.workspace), appearance: .aqua
+        )
+        defer { close(fixture, window) }
+        window.orderFront(nil)
+        #expect(await Poll.until { fixture.run.detection != nil })
+        LayoutElementCollector.enableAccessibility()
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let session = fixture.nextSession()
+        fixture.run.run(RunPanelFixture.build)
+        fixture.workspace.sidebarTab = .run // The run may have shown the terminal.
+        let rowsWhileRunning = try #require(Self.list(in: window)).numberOfRows
+        // The heading is a heading of its own, with no press; pressing it as VO-Space does leaves the rows.
+        let heading = try #require(await element(in: window) { $0 == "Problems" }, "the Problems heading")
+        #expect(AccessibilityNodeInfo(node: heading).role == "AXHeading")
+        if heading.responds(to: NSSelectorFromString(Self.pressSelector)) {
+            _ = heading.perform(NSSelectorFromString(Self.pressSelector)) // What VoiceOver's VO-Space sends.
+        }
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        #expect(try #require(Self.list(in: window)).numberOfRows == rowsWhileRunning, "pressing the heading hid nothing")
+        // Stop is a button of its own beside the heading.
+        let stop = try #require(await element(in: window) { $0 == "Stop" }, "the Stop button while the task runs")
+        #expect(AccessibilityNodeInfo(node: stop).role == NSAccessibility.Role.button.rawValue)
+        press(stop)
+        #expect(session.pressedKeys == [.interrupt], "Stop is Control-C in the run's tab")
+        session.lastOutput = Self.output
+        session.simulateShellCommand(RunPanelFixture.command("make build", exitStatus: 1))
+        await fixture.run.parseTask?.value
+        #expect(await element(in: window) { $0.contains("Run Again") } != nil, "Run Again once it ended")
+        #expect(await element(in: window) { $0.contains("Main.swift 2:9") } != nil, "the problem row")
+        #expect(await element(in: window) { $0.contains("Failed (exit 1)") } != nil, "the run's summary row")
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let rowsAfter = try #require(Self.list(in: window)).numberOfRows
+        #expect(rowsAfter == rowsWhileRunning + 1, "the problem row joined the summary row, the section stays open")
+    }
+
+    /// AUDIT3 RN6 (live): a run that ends with no problems keeps its summary and "No problems" rows on screen: the
+    /// list has as many rows as a fresh one built after switching the sidebar away and back.
+    @Test func anEndedRunWithoutProblemsKeepsItsRows() async throws {
+        let fixture = await RunPanelFixture(project: project, sidebarTab: .run)
+        let window = SnapshotRenderer.window(
+            with: ProjectWindowContent(viewModel: fixture.workspace), appearance: .aqua
+        )
+        defer { close(fixture, window) }
+        window.orderFront(nil)
+        #expect(await Poll.until { fixture.run.detection != nil })
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let session = fixture.nextSession()
+        fixture.run.run(RunPanelFixture.build)
+        fixture.workspace.sidebarTab = .run
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        session.lastOutput = ""
+        session.simulateShellCommand(RunPanelFixture.command("make build", exitStatus: 2))
+        await fixture.run.parseTask?.value
+        #expect(fixture.run.latestRun?.problems?.rows.isEmpty == true)
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let live = try #require(Self.list(in: window)).numberOfRows
+        fixture.workspace.sidebarTab = .files
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        fixture.workspace.sidebarTab = .run
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let fresh = try #require(Self.list(in: window)).numberOfRows
+        #expect(live == fresh, "rows on screen after the run ended: \(live), in a list built fresh: \(fresh)")
+        LayoutElementCollector.enableAccessibility()
+        #expect(await element(in: window) { $0.contains("Failed (exit 2)") } != nil, "the summary row")
+        #expect(await element(in: window) { $0.contains("No problems found") } != nil, "the no-problems row")
+    }
+
+    private static func list(in window: NSWindow) -> NSOutlineView? {
+        FirstClickProbe.view(of: NSOutlineView.self, under: window.contentView) { !$0.isHiddenOrHasHiddenAncestor }
+    }
+
     // MARK: The AX tree
 
     /// The first SwiftUI element under `window` whose label matches, once the tree has it.

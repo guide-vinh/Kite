@@ -1,0 +1,19 @@
+sh rm -rf "${PWD:?}/a3" && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-empty" "${PWD:?}/a3-badjson" "${PWD:?}/a3-gone" "${PWD:?}/a3-b" && mkdir -p a3-empty a3-badjson a3-gone a3-b && echo hi > a3-empty/readme.txt && printf '{"scripts": {"build": ' > a3-badjson/package.json && echo g > a3-gone/g.txt && echo b > a3-b/b.txt && echo ok
+sh cd a3 && printf 'all:\n\techo hi\nsleepy:\n\tsleep 60\n' > Makefile && printf '\x00\x01\x02' > blob.bin && git add Makefile blob.bin && git commit -qm make && printf 'new\n' > added.txt && git add added.txt && git rm -qf lines.txt && git mv src/appModel.swift src/AppModel2.swift && printf '\x00\x09\x09' > blob.bin && echo ok
+project a3
+wait 2500
+press Run
+wait 2500
+axaction sleepy = Run
+wait 3000
+pressprefix Stop
+wait 8000
+shot after stop 8s
+texts after stop 8s
+pressprefix Changes
+wait 1000
+press Run
+wait 1500
+shot after re-render
+texts after re-render

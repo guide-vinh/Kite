@@ -101,6 +101,8 @@ enum Limits {
     /// Search Everywhere (UX2-31): an action or setting matches only when at most this many of its matched runs start
     /// inside a word. "chg" still finds "Changes" (one), "view" no longer finds "Move Line Down" (three).
     static let searchEverywhereMaxMidWordRuns = 1
+    /// How many newer files searches one Return waits for before it runs the selected row anyway (AUDIT3 SE12).
+    static let searchEverywhereConfirmWaits = 8
     /// Matching lines Find in Files keeps per search; beyond it the sidebar shows "Showing first N results".
     static let findInFilesResultLimit = 2000
     /// Characters of a long result line kept before its first match (the rest of the head is replaced by "…").

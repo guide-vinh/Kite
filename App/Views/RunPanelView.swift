@@ -21,11 +21,11 @@ struct RunPanelView: View {
             RunTasksSection(viewModel: viewModel)
             ForEach(viewModel.sections) { section in
                 Section {
+                    RunGroupHeaderView(group: section.group)
+                        .sectionHeaderRow()
                     ForEach(section.tasks) { task in
                         taskRow(task)
                     }
-                } header: {
-                    RunGroupHeaderView(group: section.group)
                 }
             }
             RunProblemsSection(viewModel: viewModel) { row in
@@ -42,7 +42,6 @@ struct RunPanelView: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, typography.changeRowHeight)
-        .environment(\.defaultMinListHeaderHeight, scale.length(Layout.runSectionHeaderHeight))
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
         .onAppear {
             viewModel.viewAppeared()

@@ -54,7 +54,7 @@ extension TerminalGridView {
             applicationCursorKeys: modes.applicationCursorKeys,
             applicationKeypad: modes.applicationKeypad,
             newLineMode: modes.lineFeedNewLine,
-            optionAsMeta: optionAsMeta
+            optionAsMeta: keyOptions?.optionAsMeta.coreValue ?? optionAsMeta
         )
     }
 
@@ -80,7 +80,7 @@ extension TerminalGridView {
         guard !bytes.isEmpty else {
             return
         }
-        if scrollsToBottom, scrollsToBottomOnInput {
+        if scrollsToBottom, keyOptions?.scrollsToBottomOnInput ?? scrollsToBottomOnInput {
             scrollViewportToBottom()
         }
         if scrollsToBottom {

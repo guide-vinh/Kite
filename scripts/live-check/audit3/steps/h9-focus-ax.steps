@@ -1,0 +1,31 @@
+sh rm -rf a3 && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-b" && mkdir -p a3-b && echo b > a3-b/b.txt && echo ok
+project a3-b
+wait 2500
+close a3-b
+wait 2000
+focus
+expect-focus Open Folder
+key tab
+wait 400
+focus
+expect-focus a3-b
+key tab
+wait 400
+focus
+key esc
+project a3
+wait 2500
+key cmd+0
+wait 800
+key cmd+1
+wait 600
+focus
+key shift+tab
+wait 400
+focus
+expect-focus Run
+key shift+tab
+wait 400
+focus
+expect-focus Changes

@@ -21,7 +21,12 @@ struct EditorTabsFixture {
     /// The URLs activated tabs moved the selection to.
     let selections = CallRecorder<URL>()
 
-    init(project: URL = Self.project, store: FakeSettingsStore = FakeSettingsStore()) {
+    /// `appearance`: the shared settings model (a second fixture given the same one is a second window); a new one
+    /// over `store` when `nil`.
+    init(
+        project: URL = Self.project, store: FakeSettingsStore = FakeSettingsStore(),
+        appearance: AppearanceSettingsViewModel? = nil
+    ) {
         self.store = store
         var infos = [Self.folder: FileInfo(url: Self.folder, isDirectory: true, size: 0, modificationDate: nil)]
         for name in Self.names {
@@ -34,7 +39,8 @@ struct EditorTabsFixture {
         tabs = EditorTabsViewModel(
             project: project, service: service,
             previews: EditorPreviewServices(images: images, externalURLs: externalURLs), settings: store,
-            appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
+            appearance: appearance
+                ?? AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
             detail: detail, prompter: prompter, errors: errors, logger: WorkspaceFixture.logger
         )
         let selections = selections

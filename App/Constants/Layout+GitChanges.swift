@@ -10,10 +10,14 @@ extension Layout {
     /// edge: AppKit's own row inset, the same at every text size (`SidebarListContentInsetTests`). A Changes row's
     /// status letter column starts here, and so does the icon of a "This session" notice above the list.
     static let sidebarListContentInset: CGFloat = 16
-    /// A section header's title, after the list's own inset: level with the rows' letters (measured on the renders).
+    /// The "Nothing staged" note's text, after the list's own inset (it was a section header's title padding, level
+    /// with the rows' letters, measured on the renders).
     static let changeHeaderLeadingPadding: ScalableLength = 2
-    /// A section header's link, before the list's own inset: 12 pt inside the row plate's edge, as in G05.
-    static let changeHeaderTrailingPadding: ScalableLength = 18
+    /// A section header shown as its section's first row (`SectionHeaderRow`): its title's and link's padding. A row
+    /// sits 2 pt further in on the leading side and 14 pt further in on the trailing side than a List section header,
+    /// so these keep the title and the link where the section header had them (renders before/after, 2026-12-05).
+    static let sectionHeaderRowLeadingPadding: ScalableLength = 0
+    static let sectionHeaderRowTrailingPadding: ScalableLength = 4
     /// A row action's square (spec: 20).
     static let changeActionSize: ScalableLength = 20
     /// Gap between two row actions.

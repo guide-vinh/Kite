@@ -53,6 +53,28 @@ struct KiteTerminalSessionProviderTests {
         #expect(view === first.gridView)
     }
 
+    /// AUDIT3 ST11: with shared key options, an open session's next key uses the new Option as Meta and scroll to
+    /// bottom on input, not the values its options had when it started.
+    @Test func openSessionsReadTheSharedKeyOptionsAtEachKey() throws {
+        let directory = try TerminalTestSupport.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
+        let configuration = try TerminalTestSupport.isolatedConfiguration(
+            directory: directory, shell: TerminalTestSupport.systemShell()
+        )
+        let keyOptions = TerminalKeyOptions(optionAsMeta: .left, scrollsToBottomOnInput: true)
+        let provider = KiteTerminalSessionProvider(
+            loggerFactory: LoggerFactory(subsystem: "TerminalKitTests"),
+            options: { KiteTerminalOptions(optionAsMeta: .left) },
+            keyOptions: keyOptions
+        )
+        let session = try #require(provider.makeSession(configuration: configuration) as? KiteTerminalSession)
+        #expect(session.gridView.keyEncodingOptions().optionAsMeta == .left)
+        keyOptions.optionAsMeta = .right
+        keyOptions.scrollsToBottomOnInput = false
+        #expect(session.gridView.keyEncodingOptions().optionAsMeta == .right)
+        #expect(session.gridView.keyOptions?.scrollsToBottomOnInput == false)
+    }
+
     /// IDLEWIN: `pasteboardName` reaches every session's grid view (Copy and Paste); without it, the general one.
     @Test func sessionsUseTheNamedPasteboard() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()

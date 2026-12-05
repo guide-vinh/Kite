@@ -49,10 +49,22 @@ export SHELL=/bin/zsh # checks that name the expected shell read the harness's S
 
 # CROSSMODE: HOSTED_A3_LIST (a list of A3.script step files, relative to the checkout) runs those step files in
 # classic mode instead of the idle-window checks (audit3/hosted-a3.sh); unset, the idle-window checks run as before.
+# AUDIT3 rows (BASICS): without HOSTED_A3_LIST, a gate/live-pointer* branch may carry audit3/hosted-steps.txt, one
+# step file per line (paths relative to scripts/live-check/audit3); idle-window.sh then runs those A3.script files
+# instead of its own checks.
 HOSTED_A3_LIST=${HOSTED_A3_LIST:-}
+A3_LIST="$HERE/audit3/hosted-steps.txt"
 if [ -n "$HOSTED_A3_LIST" ]; then
     "$HERE/audit3/hosted-a3.sh" "$WORKTREE/$HOSTED_A3_LIST" 2>&1 | tee "$OUT/idle-window.log"
 else
+    if [ -f "$A3_LIST" ]; then
+        IDLE_A3_STEPS=$(sed -e '/^#/d' -e '/^$/d' -e "s|^|$HERE/audit3/|" "$A3_LIST" | tr '\n' ' ')
+        export IDLE_A3_STEPS
+        say "A3 step files: $IDLE_A3_STEPS"
+        # Keyboard navigation (System Settings > Keyboard), on in this throwaway VM only: the AUDIT3 Tab-walk rows
+        # judge which controls take the focus, as a keyboard user sees them.
+        defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
+    fi
     IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
         IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
 fi
