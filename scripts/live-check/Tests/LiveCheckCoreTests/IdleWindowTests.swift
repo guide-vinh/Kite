@@ -37,7 +37,9 @@ struct IdleWindowTests {
         #expect(rows.allSatisfy { (CheckCatalog.idleWindowEstimates[$0] ?? 0) > 0 })
         #expect(Set(CheckCatalog.idleWindowEstimates.keys) == Set(rows))
         let total = rows.compactMap { CheckCatalog.idleWindowEstimates[$0] }.reduce(0, +)
-        #expect(total <= 7 * 60) // SP.edge, SP.keys and TT.fullscreen (integ21), TT.fsrestore (MAXRESTORE), TT.imagelink joined
+        // SP.edge, SP.keys and TT.fullscreen (integ21), TT.fsrestore (MAXRESTORE, 60 s) and TT.imagelink (IMGLINK, 50 s)
+        // joined; the two together passed 7 min (447 s).
+        #expect(total <= 8 * 60)
     }
 
     @Test func realKeysAndContextMenusNeedIdle() {
