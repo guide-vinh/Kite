@@ -10,6 +10,9 @@ extension WorkspaceViewModel {
         terminal.onEditorAreaTabsAdded = { [weak self] tabs, entry in
             self?.addToEditorStrip(tabs, entry: entry)
         }
+        terminal.onFirstTabsSettledOutsideEditorArea = { [weak toolWindows] in
+            toolWindows?.applyRememberedEditorMaximize(hasTerminalTab: false) // Nothing to show maximized.
+        }
         terminal.onMoveRequest = { [weak self] _ in
             self?.toggleTerminalLayoutMode() // Every terminal moves (`+TerminalLayout`).
         }
@@ -147,7 +150,7 @@ extension WorkspaceViewModel {
             }
             return
         }
-        Task { [editorTabs, terminal] in
+        Task { [editorTabs, terminal, toolWindows] in
             await editorTabs.restore()
             // DRAGTABS: each back at its place among the files, in rising order, so every earlier place stays true.
             for tab in Self.restoreOrder(tabs, stripIndexes: stripIndexes) {
@@ -160,6 +163,7 @@ extension WorkspaceViewModel {
             if let shown, let stripTab = editorTabs.tab(forTerminal: shown.id) {
                 await editorTabs.activate(stripTab.id)
             }
+            toolWindows.applyRememberedEditorMaximize(hasTerminalTab: !editorTabs.terminalOrder.isEmpty)
         }
     }
 

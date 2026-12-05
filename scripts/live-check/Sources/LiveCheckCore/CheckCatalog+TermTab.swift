@@ -41,5 +41,24 @@ extension CheckCatalog {
         band covers the top row); the same with the terminal maximized, and in Tabs mode (⌃⌘T) for the editor \
         strip's terminal tab. A screenshot of each; then ⌃⌘T back to Split mode and ⌃⌘F to leave full screen.
         """),
+        CheckDefinition(id: "TT.maxrestore", title: "An update relaunch keeps a maximized terminal tab", expected: """
+        in-sync, one terminal tab; ⌃⌘T shows it as an editor tab and the editor strip's Maximize hides the sidebar \
+        (the editor area alone); the project is listed as maximized in the copy's preferences. The update relaunch \
+        through the copy's hook (as AR.relaunch: the quit question answered with Terminate, the build bumped as an \
+        installed update, launched again): the terminal is an editor tab again, the editor area shows it and is still \
+        maximized (no sidebar) without any click; the same Maximize button then brings the sidebar back. Background \
+        mode only, no full screen (TT.fsrestore covers it in the idle window). Afterwards the build is restored and \
+        the project is back in Split mode, not maximized.
+        """),
+        CheckDefinition(id: "TT.fsrestore", title: "Full screen and Maximize survive relaunch", expected: """
+        in-sync on a secondary screen (a hosted runner's only screen; never the main one of a person's Mac), classic \
+        mode in the idle window or on the hosted runner (full screen activates the copy). Order 1: the window enters \
+        macOS full screen (AXFullScreen); in full screen a real ⌃⌘T shows the terminal as an editor tab (the File \
+        menu item's state, the window's key state and the copy's hook route for ⌃⌘T are recorded as notes) and the \
+        strip's Maximize turns the maximize on, off and on (no sidebar while on). Quit (Terminate answered if asked) \
+        and relaunch: full screen on the same screen, the terminal an editor tab, still maximized. Order 2: Maximize \
+        off, full screen left, Maximize on, full screen entered: still maximized; quit and relaunch: full screen and \
+        the maximize back again. Afterwards full screen is left and the project is back in Split mode.
+        """),
     ]
 }

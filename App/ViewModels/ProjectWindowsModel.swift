@@ -121,7 +121,9 @@ final class ProjectWindowsModel {
         for record in restored where self.record(for: record.id) == nil {
             let free = record.projects.filter { window(containing: $0) == nil }
             if !free.isEmpty {
-                records.append(ProjectWindowRecord(id: record.id, projects: free, active: record.active))
+                records.append(ProjectWindowRecord(
+                    id: record.id, projects: free, active: record.active, isFullScreen: record.isFullScreen
+                ))
                 restoredIDs.insert(record.id)
             }
         }
@@ -165,6 +167,16 @@ final class ProjectWindowsModel {
             return
         }
         records[index].active = url
+        persist()
+    }
+
+    /// Window `id` entered (`true`) or left macOS full screen: remembered for the next launch (MAXRESTORE). Not
+    /// written while the app quits (`persist()`), so a window that leaves full screen as it closes keeps the flag.
+    func setFullScreen(_ isFullScreen: Bool, in id: ProjectWindowID) {
+        guard let index = index(of: id), records[index].isFullScreen != isFullScreen else {
+            return
+        }
+        records[index].isFullScreen = isFullScreen
         persist()
     }
 
