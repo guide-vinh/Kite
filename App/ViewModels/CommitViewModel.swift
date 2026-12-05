@@ -12,8 +12,14 @@ import os
 @MainActor
 @Observable
 final class CommitViewModel: QuickOpenFieldModel {
-    /// The field's text.
-    var draft = ""
+    /// The field's text; remembered per repository (`+Draft`).
+    var draft = "" {
+        didSet {
+            if draft != oldValue {
+                persistDraft()
+            }
+        }
+    }
     /// The field has the keyboard (its ring, ⌘↩).
     var isFieldFocused = false
     private(set) var isCommitting = false
@@ -50,15 +56,21 @@ final class CommitViewModel: QuickOpenFieldModel {
     @ObservationIgnored var hasSeenMerge = false
     /// The text the merge message put in the field.
     @ObservationIgnored var prefilledMessage: String?
+    /// Where the draft is remembered (`+Draft`); `nil`: nowhere.
+    @ObservationIgnored let drafts: (any SettingsStore)?
+    /// The repository the draft belongs to, from its first status.
+    @ObservationIgnored var draftRepository: URL?
 
     init(
         git: GitPanelViewModel,
         pasteboard: any PasteboardWriting,
         announcer: any ProjectRailAnnouncing,
         logger: Logger,
+        drafts: (any SettingsStore)? = nil,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.git = git
+        self.drafts = drafts
         self.pasteboard = pasteboard
         self.announcer = announcer
         self.sleep = sleep
@@ -235,6 +247,7 @@ final class CommitViewModel: QuickOpenFieldModel {
 
     private func statusChanged(_ state: GitPanelState) {
         guard case let .ready(presentation) = state else { return }
+        restoreDraft(in: presentation.repositoryRoot)
         reconcileAmend(with: presentation)
         reconcileMerge(with: presentation)
     }

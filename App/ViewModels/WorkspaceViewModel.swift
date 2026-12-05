@@ -131,7 +131,7 @@ final class WorkspaceViewModel {
         )
         commit = CommitViewModel(
             git: git, pasteboard: services.fileActions.pasteboard, announcer: services.announcer,
-            logger: services.logger
+            logger: services.logger, drafts: services.settings
         )
         sessionChanges = SessionChangesViewModel(
             terminal: terminal, git: git, errors: errors, logger: services.logger

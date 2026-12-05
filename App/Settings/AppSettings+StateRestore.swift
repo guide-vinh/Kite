@@ -6,4 +6,7 @@ import Foundation
 extension AppSettings {
     /// The file tree's expanded folders per project (`FileTreeViewModel+Expansion`).
     static let treeExpandedFolders = SettingsKey<[TreeExpansionRecord]>(name: "tree.expandedFolders", defaultValue: [])
+    /// The commit message draft per repository root (`CommitViewModel+Draft`); an amend's message and an unedited
+    /// merge message are not drafts.
+    static let commitDrafts = SettingsKey<[CommitDraftRecord]>(name: "git.commitDrafts", defaultValue: [])
 }

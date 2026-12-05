@@ -6,4 +6,6 @@ extension Limits {
     /// Expanded folders remembered per project's file tree (`AppSettings.treeExpandedFolders`); the deepest beyond this
     /// are dropped, so a launch lists at most this many folders to bring the tree back.
     static let maxRememberedExpandedFolders = 200
+    /// Characters of a commit draft remembered per repository (`AppSettings.commitDrafts`); a longer draft is cut.
+    static let maxRememberedCommitDraftLength = 20000
 }

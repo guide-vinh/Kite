@@ -26,8 +26,8 @@ extension CommitViewModel {
 
     private func prefill(_ message: String?) {
         guard hasSeenMerge, draft.isEmpty, let message, !message.isEmpty else { return }
+        prefilledMessage = message // First: the draft's write sees a merge message, not a draft (`+Draft`).
         draft = message
-        prefilledMessage = message
     }
 
     /// A merge that ended without a commit from here (aborted, or concluded in the terminal) leaves no text of its own
