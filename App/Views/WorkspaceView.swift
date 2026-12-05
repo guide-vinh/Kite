@@ -112,8 +112,19 @@ struct WorkspaceView<Banner: View>: View {
     }
 
     /// The bottom panel: the terminal, with its header's Maximize button (and, maximized, the bell button for another
-    /// project of the window that rang).
+    /// project of the window that rang). While it is shown alone (Maximize Terminal hides the editor area) the error
+    /// banner is here, under the terminal (`ContainerReveal.messageHost`, CROSSMODE F9): at the top it would sit in the
+    /// title row beside the traffic lights.
     private var terminalPanel: some View {
+        VStack(spacing: 0) {
+            terminalPanelContent
+            if ContainerReveal.messageHost(in: viewModel.containerLayout) == .terminalPanel {
+                banner
+            }
+        }
+    }
+
+    private var terminalPanelContent: some View {
         let isMaximized = viewModel.toolWindows.isTerminalMaximized
         return TerminalPanelView(
             viewModel: viewModel.terminal,
