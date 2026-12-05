@@ -1,4 +1,4 @@
-# ATTENTION bg3 (background): quit + relaunch (C5). A1: after Resume the board lists the resumed sessions, a waiting
+# ATTENTION bg3 (background): quit + relaunch (C5), the quit forced. A1: after Resume the board lists the resumed sessions, a waiting
 # one first. A7: the needs-you marks and counts start at 0 after the relaunch (by design they do not survive it).
 sh rm -rf cm cm2 && for p in cm cm2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
 project cm
@@ -21,10 +21,14 @@ expect-dock none
 expect-board none
 texts C5 after relaunch
 outline C5 after relaunch
+# the relaunch force-quits (the quit question holds a normal quit; answering it would activate the copy here), so
+# no window is restored: open both projects again; each restored tab offers Resume
+project cm
+wait 3000
 pressprefix Resume
 wait 4000
-project cm
-wait 2500
+project cm2
+wait 3000
 pressprefix Resume
 wait 4000
 sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'

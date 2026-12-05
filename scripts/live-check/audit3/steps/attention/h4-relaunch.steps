@@ -10,12 +10,14 @@ startstub beta 1a2b3c4d-0000-4000-8000-00000000b002
 cue beta wait
 wait 2000
 attention C5 before relaunch
-# ===== C5: quit + relaunch; Resume in each tab =====
-relaunch
+# ===== C5: quit (Terminate answered) + relaunch; Resume in each tab =====
+quitrelaunch
 wait 6000
 windows
 expect-marks 0 0
 expect-status 0 0
+press cm2
+wait 3000
 pressprefix Resume
 wait 4000
 press cm
@@ -61,7 +63,10 @@ wait 8000
 windows
 sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
 expect-marks 0 0
-expect-status 2 0
+# cm2 restores (and resumes) when shown
+press cm2
+wait 6000
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
 press cm
 wait 2500
 # the resumed stubs all run as `session` (one cue file): cm's is shown (seen), cm2's is not

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import LiveCheckCore
 
@@ -7,6 +8,9 @@ import LiveCheckCore
 /// with its echo on, so the pointer Kite types shows and a Return would show too).
 ///
 ///     hubsetup | hubcleanup | openfixture <path under the fixtures folder, e.g. hub-dash/alder>
+///     quitrelaunch (classic only: a normal quit, its Terminate question answered, then a launch: the windows and
+///         tabs restore as after a user's ⌘Q; `relaunch` force-quits when a question holds the quit, which restores
+///         no window)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runHub(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -26,9 +30,27 @@ extension Audit3Steps {
             try await context.openWithCopy([url])
             try await Waiter.pause(Self.openGap)
             context.log("opened fixture \(rest)")
+        case "quitrelaunch": try await quitAndRelaunch()
         default: return false
         }
         return true
+    }
+
+    private func quitAndRelaunch() async throws {
+        guard gate.mode != .background else {
+            throw InputGateError.needsIdle("quitrelaunch: the quit question activates the copy; hosted (classic) only")
+        }
+        guard let app = NSRunningApplication(processIdentifier: context.pid),
+              context.identity.isCopy(bundleID: app.bundleIdentifier)
+        else { throw EditorCheckError.notFound("the copy's running app (pid \(context.pid))") }
+        app.terminate()
+        let driver = UpdateRelaunchDriver(context: context)
+        guard try await driver.waitForQuit(timeout: Timing.updateRelaunchQuitWait) else {
+            throw EditorCheckError.timedOut("the copy quitting after its Terminate question")
+        }
+        try await context.relaunch()
+        try await Waiter.pause(Self.openGap)
+        context.log("quit (question answered) and relaunched")
     }
 
     /// The time an opened project takes to show its window and terminal.

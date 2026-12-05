@@ -30,7 +30,8 @@ expect-board beta=Needs you; alpha=Working
 attention C7 board in the other window
 key ctrl+opt+cmd+s
 wait 800
-expect-marks 1 1
+# each window's rail lists every open project: at2's tile is marked in both rails
+expect-marks 1 2
 # Dock badge: off by default (terminal.notifiesInBackground); none shows
 expect-dock none
 cue alpha quit
