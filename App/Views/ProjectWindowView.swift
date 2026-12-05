@@ -83,7 +83,9 @@ struct ProjectWindowView: View {
                     installWindowMatcher: hooks?.installWindowMatcher,
                     onWindowAttached: active == nil ? nil : windowAttached,
                     onBecameKey: active == nil ? nil : hooks?.windowBecameKey,
-                    onOcclusionChange: hooks?.occlusionChanged
+                    onOcclusionChange: hooks?.occlusionChanged,
+                    onFullScreenChange: fullScreenChanged,
+                    restoresFullScreen: active != nil && windowID.flatMap(windows.record(for:))?.isFullScreen == true
                 )
             }
             .environment(\.projectRail, rail)
@@ -130,6 +132,13 @@ struct ProjectWindowView: View {
                         )
                 }
             }
+        }
+    }
+
+    /// MAXRESTORE: the window's full screen, remembered for the next launch.
+    private func fullScreenChanged(_ isFullScreen: Bool) {
+        if let windowID {
+            windows.setFullScreen(isFullScreen, in: windowID)
         }
     }
 

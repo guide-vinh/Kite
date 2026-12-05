@@ -8,7 +8,8 @@ import AppKit
 /// (`NSWindow.willCloseNotification`; a real close, unlike SwiftUI's `onDisappear`, which may also run without one),
 /// mirrors `isDocumentEdited` (the close button's dot), installs the `WindowCloseGuard` that asks before a window
 /// with unsaved changes closes, brings the window forward for a quit question (`bringWindowForward()`) and puts it back
-/// where it was after full screen (`FullScreenFrameKeeper`).
+/// where it was after full screen (`FullScreenFrameKeeper`). It reports full screen entered and left
+/// (`onFullScreenChange`) and puts a restored window back in full screen (`restoresFullScreen`, `FullScreenRestorer`).
 final class ProjectWindowObserverView: NSView {
     /// Called once per close of the hosting window.
     var onWillClose: (() -> Void)?
@@ -61,9 +62,20 @@ final class ProjectWindowObserverView: NSView {
         }
     }
 
+    /// Called with `true` when the hosting window entered full screen and `false` when it left it.
+    var onFullScreenChange: (@MainActor (Bool) -> Void)?
+
+    /// The hosting window was in full screen when the app last quit: it enters it again once on screen (once).
+    var restoresFullScreen = false {
+        didSet {
+            restoreFullScreenIfAsked()
+        }
+    }
+
     let closeGuard = WindowCloseGuard()
     /// Puts the window back where it was after full screen (`FullScreenFrameKeeper`).
     private let fullScreenFrame = FullScreenFrameKeeper()
+    private let fullScreenRestorer = FullScreenRestorer()
     private weak var observedWindow: NSWindow?
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -78,8 +90,12 @@ final class ProjectWindowObserverView: NSView {
             NotificationCenter.default.removeObserver(
                 self, name: NSWindow.didChangeOcclusionStateNotification, object: observedWindow
             )
+            for name in [NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+                NotificationCenter.default.removeObserver(self, name: name, object: observedWindow)
+            }
             closeGuard.uninstall()
             fullScreenFrame.stop()
+            fullScreenRestorer.cancel()
             self.observedWindow = nil
         }
     }
@@ -114,8 +130,24 @@ final class ProjectWindowObserverView: NSView {
             name: NSWindow.didChangeOcclusionStateNotification,
             object: window
         )
+        for name in [NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(windowFullScreenChanged(_:)), name: name, object: window
+            )
+        }
         reportOcclusion()
         closeWindowIfRequested()
+        restoreFullScreenIfAsked()
+    }
+
+    @objc private func windowFullScreenChanged(_ notification: Notification) {
+        onFullScreenChange?(notification.name == NSWindow.didEnterFullScreenNotification)
+    }
+
+    private func restoreFullScreenIfAsked() {
+        if restoresFullScreen, let window {
+            fullScreenRestorer.restore(window)
+        }
     }
 
     @objc private func windowDidChangeOcclusion(_: Notification) {
