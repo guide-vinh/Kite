@@ -40,16 +40,30 @@ extension WorkspaceViewModel {
         }
     }
 
-    /// Maximize Terminal's menu item and key: restores while a pane is maximized; maximizes the editor area when the
-    /// acting terminal is its active tab (the terminal the user is in lives there), else the terminal panel.
+    /// Maximize Terminal's menu item and key: restores while a pane is maximized; else maximizes the container that
+    /// hosts the acting terminal (`ContainerReveal.maximizeTarget`): the panel for a panel terminal, the editor area
+    /// for an editor-area one and for every terminal in Tabs layout, where the panel is hidden (CROSSMODE F6: it
+    /// maximized the hidden panel over an empty window). An editor-area terminal that is not the active tab (a file
+    /// is) is shown first; in Tabs layout without a terminal, one opens (as the Terminal key does).
     func toggleMaximizeForActingTerminal() {
-        if !toolWindows.isMaximized, terminal.actingTab?.isInEditorArea == true,
-           editorTabs.activeTab?.terminal != nil
-        {
-            toggleEditorMaximized()
-        } else {
-            toggleTerminalMaximized()
+        guard !toolWindows.isMaximized else {
+            toggleTerminalMaximized() // Restores whichever pane is maximized.
+            return
         }
+        let acting = terminal.actingTab
+        let target = ContainerReveal.maximizeTarget(actingInEditorArea: acting?.isInEditorArea, layout: containerLayout)
+        guard target == .editor else {
+            toggleTerminalMaximized()
+            return
+        }
+        if editorTabs.activeTab?.terminal == nil {
+            if let acting, acting.isInEditorArea {
+                showTerminalInEditorArea(acting.id)
+            } else {
+                focusTerminalAsTab()
+            }
+        }
+        toggleEditorMaximized()
     }
 
     /// Wires the tool windows to the editor and the terminal (called once from `init`).
@@ -65,6 +79,10 @@ extension WorkspaceViewModel {
             editorTabs.focusActiveEditor()
             return true
         }
+        toolWindows.onMaximizedPaneChange = { [weak self] _ in
+            self?.updateEditorAreaShown()
+        }
+        updateEditorAreaShown()
         commit.focusFallback = { [weak self] in
             self?.toolWindows.focusFallback() // A commit that succeeded, its field's previous owner gone (UX1-17).
         }
@@ -75,5 +93,10 @@ extension WorkspaceViewModel {
             toolWindows.showAndFocus(.terminal) // ⌘T or Open Terminal Here with the panel hidden.
         }
         connectCardYield()
+    }
+
+    /// The bell's "in view" for editor-area terminals follows whether the editor area is on screen (CROSSMODE F11).
+    private func updateEditorAreaShown() {
+        terminal.setEditorAreaShown(ContainerReveal.isShown(.editorArea, in: containerLayout))
     }
 }

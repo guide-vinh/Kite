@@ -1,0 +1,21 @@
+# HIDDENFIX s1 (background; ADR 2026-12-05 reveal-the-host-container): F9, a git error (the index made unreadable)
+# while Maximize Terminal hides the editor area: the error banner must show (under the maximized panel).
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+press Maximize Terminal
+wait 1200
+outline F9 maximized
+expect-text Restore Layout
+sh printf 'not an index' > cm/.git/index && echo broken
+wait 6000
+outline F9 maximized with a git error
+texts F9 maximized with a git error
+shot F9 maximized with a git error
+expect-text Git command failed
+expect-text Dismiss
+sh cd cm && rm -f .git/index && git reset -q && echo repaired
+press Maximize Terminal
+wait 1500
+outline F9 restored
+expect-text Git command failed

@@ -180,11 +180,13 @@ final class WorkspaceViewModel {
 
     /// Selects `url` (tree, Changes) and shows it in the main area like a single click (`openFromSelection`: a
     /// permanent or the preview tab; an open file is only activated), or a folder's Get Info; `nil` keeps the tabs.
-    /// The editor choke point: a maximized terminal restores the layout first. Returns the task (awaited by tests).
+    /// The editor choke point: the editor area is brought on screen first (`ContainerReveal`): a maximized terminal
+    /// restores the layout; a maximized editor area stays, the file opening in it (CROSSMODE F12). Returns the task
+    /// (awaited by tests).
     @discardableResult
     func select(_ url: URL?) -> Task<Void, Never> {
         if url != nil {
-            toolWindows.restoreLayout(restoringFocus: false)
+            reveal(.editorArea)
         }
         selection = url
         let task = Task { [editorTabs] in

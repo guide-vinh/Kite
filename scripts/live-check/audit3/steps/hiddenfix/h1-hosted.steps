@@ -1,0 +1,115 @@
+# HIDDENFIX h1 (hosted, classic: the copy active, real keys, JetBrains keymap; ADR 2026-12-05
+# reveal-the-host-container): F8 ⌃⌘C with the panel closed; F12 Quick Open (⇧⌘O) while the editor area is maximized;
+# F6 Maximize Terminal (menu item, then ⇧⌘') in Tabs layout with a file tab active; F13 a sessions-board click while
+# the editor area is maximized; F11 a bell in an editor-area terminal under Maximize Terminal (readout only: a running
+# Claude Code stub's "needs you" outranks the bell on the rail tile). The sidebar's "Changes (1)" segment shows only
+# while the sidebar does; "hf-marker" is printed in the first terminal. ⌃⌘T twice resets Tabs layout between rows
+# (back to the panel restores any maximize; back to tabs shows the terminal).
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+type echo hf-marker
+key return
+wait 800
+# ===== F8 (Split): ⌃⌘C on a Claude Code tab with the panel closed =====
+startstub hfchat 6c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f
+wait 5000
+menu View > Tool Windows > Terminal
+wait 1200
+outline F8 panel closed
+expect-no-term hf-marker
+realkey ctrl+cmd+c
+wait 2500
+outline F8 after the key
+shot F8 after the key
+expect-text Close Chat
+expect-term hf-marker
+press Close Chat
+wait 800
+# ===== F12 (Tabs): Quick Open while the editor area is maximized =====
+realkey ctrl+cmd+t
+wait 2500
+press Maximize Terminal
+wait 1200
+outline F12 editor area maximized
+expect-no-text Changes (1)
+realkey cmd+shift+o
+wait 900
+type notes.md
+wait 900
+key return
+wait 1500
+outline F12 after Quick Open while maximized
+shot F12 after Quick Open while maximized
+expect-text notes.md
+expect-no-text Changes (1)
+# ===== F6 (Tabs): Maximize Terminal's menu item with a file tab active =====
+realkey ctrl+cmd+t
+wait 2500
+realkey ctrl+cmd+t
+wait 2500
+realkey cmd+shift+o
+wait 900
+type notes.md
+wait 900
+key return
+wait 1500
+outline F6 menu, before: file active
+expect-text Changes (1)
+menu View > Tool Windows > Maximize Terminal
+wait 2000
+outline F6 after the menu item
+shot F6 after the menu item
+expect-term hf-marker
+expect-no-text Changes (1)
+# ===== F6 (Tabs): its key, ⇧⌘' =====
+realkey ctrl+cmd+t
+wait 2500
+realkey ctrl+cmd+t
+wait 2500
+realkey cmd+shift+o
+wait 900
+type notes.md
+wait 900
+key return
+wait 1500
+expect-text Changes (1)
+realkey cmd+shift+quote
+wait 2000
+outline F6 after the key
+shot F6 after the key
+expect-term hf-marker
+expect-no-text Changes (1)
+# ===== F13 (Tabs): a board click on the Claude Code tab while the editor area is maximized =====
+realkey ctrl+cmd+t
+wait 2500
+realkey ctrl+cmd+t
+wait 2500
+press Maximize Terminal
+wait 1200
+outline F13 editor area maximized
+expect-no-text Changes (1)
+realkey ctrl+opt+cmd+s
+wait 3000
+dump F13 board
+pressprefix Claude Code in cm
+wait 2500
+outline F13 after the board click
+shot F13 after the board click
+expect-no-text Changes (1)
+expect-term hf-marker
+# ===== F11 (Split): a bell in an editor-area terminal while the panel is maximized (readout) =====
+realkey ctrl+cmd+t
+wait 2500
+menu File > New Terminal in Editor Area
+wait 2500
+type sleep 9; printf '\a\a'; echo bell-sent
+key return
+wait 500
+menu View > Tool Windows > Terminal
+wait 800
+menu View > Tool Windows > Maximize Terminal
+wait 12000
+outline F11 maximized after the bell
+texts F11 maximized after the bell
+shot F11 maximized after the bell
