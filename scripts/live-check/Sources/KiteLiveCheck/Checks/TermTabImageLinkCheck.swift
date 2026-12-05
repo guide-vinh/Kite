@@ -36,7 +36,6 @@ struct TermTabImageLinkCheck: Check {
             _ = try driver.pressButton(TermTabLabels.moveToPanelAction, inEditorStrip: true)
             let inPanel = try await driver.waitForPlacement(top: 0, panel: 2)
             verdict.require(inPanel, "the strip's button ends in Split mode", seen: driver.placement())
-            try await driver.workspace.run("rm -f \(Self.otherPath)")
         })
     }
 
@@ -96,6 +95,7 @@ struct TermTabImageLinkCheck: Check {
     private func tabsFile(_ driver: TermTabDriver, _ verdict: inout TerminalVerdict) async throws {
         let sample = Self.sampleFile
         try await fill(driver, with: "\(sample):1", marker: "\(sample):1")
+        _ = await driver.context.screenshot() // The filled terminal, for a click that opens nothing.
         try await clickLink(driver)
         let opened = try await Waiter.until(timeout: Timing.termTabMoveWait) {
             selectedChip(driver)?.contains(sample) == true && editorShown(driver)
@@ -184,9 +184,10 @@ struct TermTabImageLinkCheck: Check {
     }
 
     private static let stripesPath = "\"$PWD/\(FixtureContents.stripesFile)\""
-    /// The second printed image: a copy of stripes.png in the shell's temp folder, removed at the end.
+    /// The second printed image: a copy of stripes.png in the shell's temp folder (overwritten by the next run).
     private static let otherName = "kite-imglink-other.png"
-    private static let otherPath = "\"${TMPDIR%/}/\(otherName)\""
+    /// The fixture shell is zsh (nested expansion); TMPDIR is unset on the hosted runner.
+    private static let otherPath = "\"${${TMPDIR:-/tmp}%/}/\(otherName)\""
     /// stripes.png's size as the preview bar says it (the Z check's 640 × 400).
     private static let pixelSize = "640 × 400 pixels"
     /// The editor-sample's Swift file.
