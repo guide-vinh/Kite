@@ -1,5 +1,5 @@
 /// Where a detected project task comes from.
-public enum ProjectTaskKind: Sendable, Equatable, Hashable {
+public enum ProjectTaskKind: Sendable, Equatable, Hashable, Codable {
     /// A target of the root Makefile.
     case make
     /// A `scripts` entry of the root `package.json`, run by `PackageManager`.

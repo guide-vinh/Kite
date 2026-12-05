@@ -145,6 +145,17 @@ extension EditorTabsViewModel {
         tabs.forEach { $0.diff?.isActive = visible.contains($0.id) }
     }
 
+    /// Starts loading `tab` when a pane shows it before it was ever activated (a restored tab in the pane without the
+    /// keyboard, F3), so the pane draws its file instead of the window's Get Info.
+    func loadIfNeeded(_ tab: EditorTab?) {
+        guard let tab, !tab.isLoaded else {
+            return
+        }
+        Task {
+            _ = await tab.load() // The pane shows the file; Get Info follows the focused pane's tab only.
+        }
+    }
+
     // MARK: Private
 
     /// Shows moved tab `id` as the active tab (loading it on its first activation) and writes the strip.

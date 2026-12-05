@@ -194,7 +194,8 @@ final class ProjectPickerViewModel {
             }
             if !projects.isEmpty {
                 restored.append(ProjectWindowRecord(
-                    id: record.id, projects: projects, active: active, isFullScreen: record.isFullScreen
+                    id: record.id, projects: projects, active: active, isFullScreen: record.isFullScreen,
+                    frame: record.frame
                 ))
             }
         }

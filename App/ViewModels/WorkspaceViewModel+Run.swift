@@ -7,7 +7,10 @@ extension WorkspaceViewModel {
     static func makeRun(project: Project, services: WorkspaceServices, terminal: TerminalTabsViewModel)
         -> RunPanelViewModel
     {
-        RunPanelViewModel(projectRoot: project.url, services: services.run, terminal: terminal, logger: services.logger)
+        RunPanelViewModel(
+            projectRoot: project.url, services: services.run, terminal: terminal, logger: services.logger,
+            store: services.settings
+        )
     }
 
     /// Wires the Run segment to the tool windows and the editor (called once from `init`).

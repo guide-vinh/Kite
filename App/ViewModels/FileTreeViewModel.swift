@@ -26,9 +26,12 @@ final class FileTreeViewModel {
     /// Called when "Show hidden files" or "Respect .gitignore" changes (the workspace rebuilds the Quick Open index
     /// and repeats a Find in Files search with the new scope).
     @ObservationIgnored var onOptionsChange: (@MainActor () -> Void)?
-    @ObservationIgnored private let rootKey: DirectoryKey
-    @ObservationIgnored private var loaded: [DirectoryKey: LoadedDirectory] = [:]
-    @ObservationIgnored private var expanded: Set<DirectoryKey> = []
+    @ObservationIgnored let rootKey: DirectoryKey
+    /// The listed folders and the expanded ones; changed only by this type and its extensions (`+Expansion`).
+    @ObservationIgnored var loaded: [DirectoryKey: LoadedDirectory] = [:]
+    @ObservationIgnored var expanded: Set<DirectoryKey> = []
+    /// The remembered expansion (`+Expansion`): restored once, then written whenever it changes.
+    @ObservationIgnored var expansionMemory = TreeExpansionMemory()
     /// Incremented per listing of a folder; only the newest listing's result is applied.
     @ObservationIgnored private var generations: [DirectoryKey: Int] = [:]
     /// Folders whose newest listing has not finished (first listings included). An option or repository change
@@ -38,7 +41,7 @@ final class FileTreeViewModel {
     @ObservationIgnored private let waiters = FolderListingWaiters()
     @ObservationIgnored private var repository: TreeRepositoryContext?
     @ObservationIgnored private let lister: any DirectoryListing
-    @ObservationIgnored private let store: any SettingsStore
+    @ObservationIgnored let store: any SettingsStore
     @ObservationIgnored private let errors: WorkspaceErrorReporter
     @ObservationIgnored private let logger: Logger
 
@@ -59,9 +62,10 @@ final class FileTreeViewModel {
         respectGitignore = store.value(for: AppSettings.respectGitignore)
     }
 
-    /// Lists the project root.
+    /// Lists the project root, then expands the folders remembered from the last run (once).
     func loadRoot() async {
         await reload(root)
+        await restoreExpansion()
     }
 
     func isExpanded(_ url: URL) -> Bool {
@@ -167,7 +171,7 @@ final class FileTreeViewModel {
         await reload(Array(folders.values))
     }
 
-    private func reload(_ urls: [URL]) async {
+    func reload(_ urls: [URL]) async {
         await withTaskGroup(of: Void.self) { group in
             for url in urls {
                 group.addTask { await self.reload(url) }
@@ -273,10 +277,11 @@ final class FileTreeViewModel {
     // MARK: Rows
 
     /// Recomputes the flat visible rows: depth-first over loaded children of expanded folders, in lister order.
-    private func rebuildRows() {
+    func rebuildRows() {
         var result: [FileTreeRow] = []
         appendRows(of: rootKey, depth: 0, into: &result)
         rows = result
+        persistExpansion()
     }
 
     private func appendRows(of key: DirectoryKey, depth: Int, into result: inout [FileTreeRow]) {

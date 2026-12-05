@@ -16,8 +16,14 @@ final class RunPanelViewModel {
     private(set) var detection: ProjectTaskDetection?
     /// A detection is running (the first one shows the loading state; later ones keep the list).
     private(set) var isDetecting = false
-    /// The latest started run; `nil` before the first.
-    var latestRun: RunRecord?
+    /// The latest started run; `nil` before the first. Remembered per project (`+Remember`).
+    var latestRun: RunRecord? {
+        didSet {
+            if latestRun != oldValue {
+                persistLatestRun()
+            }
+        }
+    }
     /// The list's selected row (arrows move it, Return runs or opens it).
     var selection: RunRowID?
 
@@ -27,6 +33,10 @@ final class RunPanelViewModel {
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let debounce: Duration
     @ObservationIgnored let integrationGrace: Duration
+    /// Where the latest run is remembered (`+Remember`); `nil`: nowhere.
+    @ObservationIgnored let store: (any SettingsStore)?
+    /// The remembered run being brought back, not written again until its problems are resolved.
+    @ObservationIgnored var restoringRunID: UUID?
     /// Gives the run's tab (by id) the keyboard after a run started: the panel shown and focused, or, for a tab in the
     /// editor area (TERMTAB), that tab activated there (`WorkspaceViewModel.focusTerminal(_:)`).
     @ObservationIgnored var showTerminal: @MainActor (UUID) -> Void = { _ in }
@@ -49,6 +59,7 @@ final class RunPanelViewModel {
         services: RunServices,
         terminal: TerminalTabsViewModel,
         logger: Logger,
+        store: (any SettingsStore)? = nil,
         debounce: Duration = Timing.runManifestDebounce,
         integrationGrace: Duration = Timing.runShellIntegrationGrace
     ) {
@@ -58,6 +69,8 @@ final class RunPanelViewModel {
         self.logger = logger
         self.debounce = debounce
         self.integrationGrace = integrationGrace
+        self.store = store
+        restoreLatestRun()
     }
 
     /// The tasks grouped Make / Scripts / Swift.

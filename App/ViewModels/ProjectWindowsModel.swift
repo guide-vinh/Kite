@@ -122,7 +122,8 @@ final class ProjectWindowsModel {
             let free = record.projects.filter { window(containing: $0) == nil }
             if !free.isEmpty {
                 records.append(ProjectWindowRecord(
-                    id: record.id, projects: free, active: record.active, isFullScreen: record.isFullScreen
+                    id: record.id, projects: free, active: record.active, isFullScreen: record.isFullScreen,
+                    frame: record.frame
                 ))
                 restoredIDs.insert(record.id)
             }
@@ -177,6 +178,16 @@ final class ProjectWindowsModel {
             return
         }
         records[index].isFullScreen = isFullScreen
+        persist()
+    }
+
+    /// Window `id` was moved or resized outside full screen: its frame is remembered for the next launch (STATEFIX).
+    /// Not written while the app quits (`persist()`), so the frames of windows closing then are kept.
+    func setFrame(_ frame: WindowFrame, in id: ProjectWindowID) {
+        guard let index = index(of: id), records[index].frame != frame else {
+            return
+        }
+        records[index].frame = frame
         persist()
     }
 

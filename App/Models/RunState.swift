@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where the latest run of a project task is (step 47, FR-RUN-06): shown in the Problems header.
-enum RunState: Sendable, Equatable {
+enum RunState: Sendable, Equatable, Codable {
     /// The command was typed and has not ended yet (or, without shell integration, its end is not known).
     case running
     /// The command ended with exit status 0.

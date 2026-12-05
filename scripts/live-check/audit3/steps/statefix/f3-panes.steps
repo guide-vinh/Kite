@@ -1,0 +1,39 @@
+# STATEFIX F3 (background): an editor split, the right pane showing its second tab (Makefile) while the left pane has
+# the keyboard (notes.md). After a quit + relaunch and after an update relaunch each pane shows its own active tab's
+# file in its body: Makefile on the right ("echo hi"), not the window selection's Get Info card ("Size").
+sh rm -rf sf && mkdir -p sf && cd sf && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\n' > app.swift && printf 'notes-left\n' > notes.md && printf 'all:\n\techo hi-makefile\n' > Makefile && git add -A && git commit -qm init && echo ok
+project sf
+wait 3000
+selectrow notes.md
+wait 1200
+selectrow app.swift
+wait 1200
+key cmd+backslash
+wait 1500
+selectrow Makefile
+wait 1200
+key ctrl+cmd+left
+wait 800
+outline before relaunch panes
+editortext before relaunch
+expect-editor hi-makefile
+expect-editor notes-left
+# ===== quit + relaunch =====
+relaunch
+wait 5000
+outline after relaunch
+editortext after relaunch
+texts after relaunch
+shot after relaunch
+expect-editor hi-makefile
+expect-editor notes-left
+expect-no-text Size
+# ===== update relaunch =====
+updaterelaunch
+wait 6000
+outline after update relaunch
+editortext after update relaunch
+shot after update relaunch
+expect-editor hi-makefile
+expect-editor notes-left
+expect-no-text Size
