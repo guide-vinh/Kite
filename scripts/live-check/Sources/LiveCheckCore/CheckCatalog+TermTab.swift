@@ -41,5 +41,13 @@ extension CheckCatalog {
         band covers the top row); the same with the terminal maximized, and in Tabs mode (⌃⌘T) for the editor \
         strip's terminal tab. A screenshot of each; then ⌃⌘T back to Split mode and ⌃⌘F to leave full screen.
         """),
+        CheckDefinition(id: "TT.maxrestore", title: "An update relaunch keeps a maximized terminal tab", expected: """
+        in-sync, one terminal tab; ⌃⌘T shows it as an editor tab and the editor strip's Maximize hides the sidebar \
+        (the editor area alone); the project is listed as maximized in the copy's preferences. The update relaunch \
+        through the copy's hook (as AR.relaunch: the quit question answered with Terminate, the build bumped as an \
+        installed update, launched again): the terminal is an editor tab again, the editor area shows it and is still \
+        maximized (no sidebar) without any click; the same Maximize button then brings the sidebar back. Background \
+        mode only. Afterwards the build is restored and the project is back in Split mode, not maximized.
+        """),
     ]
 }
