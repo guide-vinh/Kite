@@ -16,13 +16,13 @@ public extension CheckCatalog {
     /// the rest; both stay in catalog order.
     static let idleWindowRows = [
         "C", "D", "I", "L", "M", "N", "L2.term.keys", "TT.fullscreen", "IW.cycle", "IW.edit", "IW.ctx", "IW.term",
-        "SP.keys",
+        "IW.hunk", "SP.keys",
     ]
 
     /// Rough seconds per check in classic mode, launch and clean-up included (TEMIG05 and DTMOVE run logs).
     static let idleWindowEstimates: [String: Int] = [
         "DT.pointer": 45, "C": 10, "D": 8, "I": 20, "L": 15, "M": 12, "N": 25, "L2.term.keys": 15,
-        "IW.cycle": 15, "IW.edit": 30, "IW.ctx": 20, "IW.term": 12, "IW.chatdrop": 30,
+        "IW.cycle": 15, "IW.edit": 30, "IW.ctx": 20, "IW.term": 12, "IW.chatdrop": 30, "IW.hunk": 20,
         "SP.edge": 30, "TT.fullscreen": 30, "SP.keys": 20,
     ]
 
@@ -57,5 +57,10 @@ public extension CheckCatalog {
         button; Describe this image typed and sent with ↩ empties the thumbnails, and the stub reads one bracketed \
         paste: the message, a blank line, then the file's own path. Background mode: NOT RUN "needs idle" at the drag.
         """, manualParts: ["the thumbnail in the PNG: judged by a person"]),
+        CheckDefinition(id: "IW.hunk", title: "Hunk chips with the real pointer (HUNKS K6)", expected: """
+        iw-hunks/f.txt with lines 2 and 18 edited (two hunks). A real click on its Changes row opens the diff with \
+        Stage Hunk on both hunks; a real click on the second one stages line 18 only, once, and the project window \
+        stays focused; a real click on Discard Hunk… asks first and Cancel keeps the file.
+        """),
     ]
 }

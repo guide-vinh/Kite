@@ -3,7 +3,7 @@ import Testing
 
 /// IDLEWIN: the idle window's check list, its order and estimates, the "needs idle" steps and the touch watch.
 struct IdleWindowTests {
-    static let ids = ["IW.cycle", "IW.edit", "IW.ctx", "IW.term", "IW.chatdrop"]
+    static let ids = ["IW.cycle", "IW.edit", "IW.ctx", "IW.term", "IW.chatdrop", "IW.hunk"]
     static let withManualParts = ["IW.edit", "IW.chatdrop"]
 
     let catalog = CheckCatalog()
