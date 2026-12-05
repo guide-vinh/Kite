@@ -38,7 +38,10 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
                        `TestWindowScreen.orderFront(` (the kit's TestWindowScreen.swift itself excepted). App tests
                        run in the test host, whose window placer moves every window it shows: the guard checks that
                        App/Services/LiveCheck/LiveCheckWindowPlacer+TestHost.swift exists and that
-                       KiteAppDelegate.swift starts it.
+                       KiteAppDelegate.swift starts it. No Swift file under AppTests/ or Packages/<kit>/Tests/
+                       calls `.miniaturize(` or `.performMiniaturize(`: the Dock's animation of a real miniaturize
+                       crosses the main screen whatever screen the window is on (use a window that reports
+                       `isMiniaturized`, AppTests/Fakes/MiniaturizedStateWindow.swift).
 Each guard also fails when it read too little to mean anything (the "must really read" checks).
 
 Usage: python3 -I scripts/check-app-sources.py [<repository root>]   (default: the checkout this script is in)
@@ -82,6 +85,9 @@ RAW_ORDER_FRONT = re.compile(r"(?<!TestWindowScreen\.)\b(orderFront|makeKeyAndOr
 TEST_HOST_PLACER = os.path.join("App", "Services", "LiveCheck", "LiveCheckWindowPlacer+TestHost.swift")
 APP_DELEGATE = os.path.join("App", "KiteAppDelegate.swift")
 TEST_HOST_START = "LiveCheckWindowPlacer.installForTestHost("
+MINIATURIZE = re.compile(r"\.(miniaturize|performMiniaturize)\s*\(")
+APP_TESTS = "AppTests"
+MIN_APP_TEST_SOURCES = 100
 MIN_PACKAGE_TEST_SOURCES = 100
 MIN_TEST_WINDOW_HELPERS = 2
 SETTINGS_VIEWS = os.path.join("App", "Views", "Settings")
@@ -388,6 +394,20 @@ def test_window_guard(root):
             match = RAW_ORDER_FRONT.search(line.split("//", 1)[0])
             if match:
                 issues.append(f"{name}: {relative}:{number} calls {match.group(1)}( (use TestWindowScreen.orderFront)")
+    app_tests = files_under(os.path.join(root, APP_TESTS), ".swift")
+    if len(app_tests) <= MIN_APP_TEST_SOURCES:
+        issues.append(f"{name}: the guard must really read the app tests ({len(app_tests)} files)")
+    for path in app_tests + sources:
+        relative = os.path.relpath(path, root)
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        for number, line in enumerate(lines, start=1):
+            match = MINIATURIZE.search(line.split("//", 1)[0])
+            if match:
+                issues.append(
+                    f"{name}: {relative}:{number} calls {match.group(1)}( (the Dock animates it across the main "
+                    "screen; use MiniaturizedStateWindow)"
+                )
     if not os.path.isfile(os.path.join(root, TEST_HOST_PLACER)):
         issues.append(f"{name}: the guard must really read {TEST_HOST_PLACER}")
     delegate = os.path.join(root, APP_DELEGATE)

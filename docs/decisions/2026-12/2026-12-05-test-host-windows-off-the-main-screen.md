@@ -42,6 +42,12 @@
     tests goes through it; `TestWindowScreenTests` pins each copy.
   - `ProjectWindowFrameMatchTests` counts `setFrame` calls on a window it shows; its frames now start where the
     placer puts shown windows, so the placer adds no call.
+  - A real `miniaturize(_:)` cannot be kept off the main screen: the Dock animates the window between its screen
+    and the Dock, which sits on the main screen (sampled every 50 ms: 8 frames from 1393,499 down to 53×46 at
+    1342,914). `ProjectWindowSwitcherTests` uses `MiniaturizedStateWindow`, which only reports `isMiniaturized` and
+    records `deminiaturize(_:)`; `check-app-sources.py` (TestWindowScreen) fails any `.miniaturize(` or
+    `.performMiniaturize(` in AppTests/ or a kit's tests, and any raw `orderFront`, `makeKeyAndOrderFront` or
+    `orderFrontRegardless` in a kit's tests.
 - **Alternatives considered:**
   - Leaving the test host's windows unordered with one display: tests that check visibility, key state, occlusion or
     hit testing need ordered windows. Rejected.
@@ -55,4 +61,4 @@
   display they open off screen, where `window.screen` is `nil` and occlusion reports not visible. A test that needs a
   window at a fixed spot on the primary screen must set it after showing it or use a hidden window. If the DELL is
   unplugged during a run the rule switches to off screen at the next placement. A new package test that shows a window
-  must call `TestWindowScreen.orderFront`, not `orderFront` itself; nothing enforces that yet.
+  must call `TestWindowScreen.orderFront`, not `orderFront` itself (enforced by `check-app-sources.py`).
