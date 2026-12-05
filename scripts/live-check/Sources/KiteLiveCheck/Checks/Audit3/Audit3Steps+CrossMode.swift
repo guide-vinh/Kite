@@ -10,7 +10,7 @@ import LiveCheckCore
 ///     termclick <text> | termcmdclick <text>   (real pointer; classic mode only, refused "needs idle" in background)
 ///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
 ///     focusterm (real click inside the focused window's first terminal) | realkey <key> (a real HID key stroke)
-///     expect-strip <pane> <count> (the focused window's <pane>th editor tab strip, 1 = left, holds <count> tabs)
+///     expect-strip <pane> <count> (the focused (else first) window's <pane>th editor tab strip, 1 = left, holds <count> tabs)
 ///     expect-tab <text> (a tab of the focused window's editor strips has a label containing <text>)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
@@ -72,10 +72,10 @@ extension Audit3Steps {
         readoutLines(lines)
     }
 
-    /// The tabs of each "Editor tabs" strip of the focused window, left pane first: the buttons in the strip's
+    /// The tabs of each "Editor tabs" strip of the focused (else first) window, left pane first: the buttons in the strip's
     /// scroll area (the strip's own buttons, New Tab and the like, sit outside it).
     func stripTabs() -> [[AXElement]] {
-        guard let window = focusedWindow else { return [] }
+        guard let window = focusedWindow ?? context.app.windows.first else { return [] }
         let strips = EditorAX.all(under: window) { $0.role == kAXGroupRole && $0.label == "Editor tabs" }
         return strips.map { strip in
             let areas = strip.children.filter { $0.role == EditorAX.scrollAreaRole }
