@@ -1,0 +1,65 @@
+# STATEFIX rows (background): the window frame, the file tree's expanded folders, the commit draft and the Run panel's
+# latest run (result and Problems, never run again) survive a quit + relaunch and an update relaunch.
+sh rm -rf sf2 && mkdir -p sf2/src/deep && cd sf2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'int main(void) { return 0; }\n' > main.c && printf 'leaf\n' > src/deep/leaf-note.txt && printf 'fails:\n\t@printf "main.c:1:1: error: boom-problem\\n"; exit 1\n' > Makefile && git add -A && git commit -qm init && printf 'changed\n' >> main.c && git add main.c && echo ok
+project sf2
+wait 3000
+# ===== window frame =====
+setframe 40 30 1000 640
+wait 800
+windows
+expect-frame 40 30 1000 640
+# ===== file tree: src, then src/deep =====
+press Expand folder
+wait 1200
+press Expand folder
+wait 1200
+expect-text leaf-note.txt
+# ===== Run: the failing task, its problem =====
+press Run
+wait 1500
+axaction fails = Run “fails” in a new terminal tab
+wait 5000
+texts run before relaunch
+expect-text boom-problem
+# ===== commit draft =====
+pressprefix Changes
+wait 1200
+setvalue AXTextArea:Commit message = draft-msg-statefix
+wait 1000
+expect-area Commit message = draft-msg-statefix
+press Files
+wait 1000
+outline before relaunch
+shot before relaunch
+# ===== quit + relaunch =====
+relaunch
+wait 6000
+windows
+outline after relaunch
+shot after relaunch
+expect-frame 40 30 1000 640
+expect-text leaf-note.txt
+press Run
+wait 1500
+texts run after relaunch
+expect-text boom-problem
+pressprefix Changes
+wait 1500
+expect-area Commit message = draft-msg-statefix
+press Files
+wait 1000
+# ===== update relaunch =====
+updaterelaunch
+wait 7000
+windows
+outline after update relaunch
+shot after update relaunch
+expect-frame 40 30 1000 640
+expect-text leaf-note.txt
+press Run
+wait 1500
+texts run after update relaunch
+expect-text boom-problem
+pressprefix Changes
+wait 1500
+expect-area Commit message = draft-msg-statefix
