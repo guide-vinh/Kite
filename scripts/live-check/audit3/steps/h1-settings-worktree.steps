@@ -1,0 +1,195 @@
+sh rm -rf "${PWD:?}/a3" && mkdir -p a3 && cd a3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs "Thư mục" && printf 'struct AppDelegate {}\n' > src/AppDelegate.swift && printf 'let model = 1\nlet needle = 2\nlet needle2 = 3\n' > src/appModel.swift && printf 'xin chào\n' > "Thư mục/Việt Nam.txt" && printf 'notes\n' > "docs/😀 notes.md" && printf 'all:\n\techo hi\ntest:\n\techo test\n' > Makefile && printf '{"scripts":{"build":"echo b","lint":"echo l"}}' > package.json && printf 'one\ntwo\nthree\nfour\n' > lines.txt && git add -A && git commit -qm init && printf 'struct AppDelegate { let a = 1 }\n' > src/AppDelegate.swift && printf 'one\nTWO\nthree\nfour\nfive\n' > lines.txt && echo ok
+sh rm -rf "${PWD:?}/a3-b" "${PWD:?}/a3-c" "${PWD:?}/a3-plain" "${PWD:?}/a3-worktrees" && mkdir -p a3-b a3-plain && echo b > a3-b/b.txt && echo p > a3-plain/p.txt && cp -R a3 a3-c && cd a3 && seq 1 30 > hunks.txt && git add hunks.txt && git commit -qm hunks && seq 1 30 | sed -e 's/^3$/THREE/' -e 's/^27$/TWENTY-SEVEN/' > hunks.txt && echo ok
+project a3
+wait 2500
+# --- ST10: Settings > Terminal ---
+key cmd+,
+wait 1500
+windows
+press Terminal
+wait 800
+texts settings terminal
+press Bar
+wait 300
+press Blink cursor
+wait 300
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+shotwin Terminal
+press Block
+press Blink cursor
+# --- ST11: Settings > Shell, Option as Meta ---
+press Shell
+wait 800
+texts settings shell
+press Right Option
+wait 300
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+press Left Option
+# --- ST12: Settings > Keymap ---
+press Keymap
+wait 800
+texts settings keymap
+press Kite classic
+wait 600
+menudump File
+press JetBrains (macOS)
+wait 600
+menudump File
+dump keymap
+setvalue AXTextField:Search actions or shortcuts = zzqqxx
+wait 800
+expect-text No matching shortcuts
+texts keymap no match
+setvalue AXTextField:Search actions or shortcuts = 
+# --- MB1-MB3: menu bar item ---
+press General
+wait 800
+extras
+press Show AI sessions in the menu bar
+wait 1000
+extras
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+press Show AI sessions in the menu bar
+wait 1000
+extras
+# --- a custom agent, so no AI CLI starts (worktree sessions) ---
+press Custom
+wait 500
+setvalue AXTextField:Custom command = sleep 120
+key return
+wait 500
+texts custom agent set
+require-text sleep 120
+key cmd+w
+wait 800
+# --- DF3: hunk navigation ---
+key cmd+0
+wait 1000
+selectrow hunks.txt
+wait 1500
+texts diff hunks
+key opt+down
+wait 400
+focus
+dump diff after opt+down
+key opt+down
+wait 400
+focus
+key opt+up
+wait 400
+focus
+# --- WT2: not a repo ---
+project a3-plain
+wait 2500
+menudump File
+menudump Git
+project a3
+wait 1500
+# --- WT1/KB4: worktree sheet, Esc cancels, Return creates ---
+menu File > New AI Session in New Worktree…
+wait 1500
+texts worktree sheet
+key esc
+wait 800
+windows
+sh cd a3 && git worktree list
+menu File > New AI Session in New Worktree…
+wait 1500
+setvalue AXTextField:ai-session-1 = qa-wt
+wait 300
+texts worktree sheet filled
+key return
+wait 6000
+windows
+outline after worktree create
+sh cd a3 && git worktree list
+# --- WT4: Remove Worktree on a clean worktree: Esc and Return keep it ---
+menudump Git
+menu Git > Remove Worktree…
+wait 1500
+texts remove worktree dialog
+shot remove worktree dialog
+key esc
+wait 1000
+sh cd a3 && git worktree list
+menu Git > Remove Worktree…
+wait 1500
+key return
+wait 1500
+sh cd a3 && git worktree list
+# --- WT5: a dirty worktree asks twice ---
+sh cd a3 && wt=$(git worktree list --porcelain | awk '/^worktree /{print $2}' | sed -n 2p) && echo dirty > "$wt/dirty.txt" && echo "$wt"
+wait 1500
+menu Git > Remove Worktree…
+wait 1500
+texts remove dirty worktree dialog
+shot remove dirty worktree
+pressprefix Remove Anyway
+wait 1500
+texts second dialog
+shot remove anyway second dialog
+press Cancel
+wait 1000
+sh cd a3 && git worktree list
+# --- WT6: the main worktree ---
+project a3
+wait 1500
+menu Git > Remove Worktree…
+wait 1500
+texts remove main worktree
+shot remove main worktree
+key esc
+wait 800
+# --- HB1/HB2: Coordinator first use, Cancel twice (never Start) ---
+menu Window > Coordinator
+wait 2000
+texts coordinator intro
+shot coordinator intro
+press Cancel
+wait 1000
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+menu Window > Coordinator
+wait 2000
+texts coordinator intro again
+press Cancel
+wait 800
+# --- DF4 / MW1: Open projects in New window; diff style across windows ---
+key cmd+,
+wait 1500
+press General
+press New window
+wait 300
+key cmd+w
+wait 600
+key cmd+0
+wait 800
+selectrow AppDelegate.swift
+wait 1500
+project a3-c
+wait 3000
+windows
+key cmd+0
+wait 800
+selectrow AppDelegate.swift
+wait 1500
+press Split
+wait 800
+dump diff style in both windows
+sh defaults export com.kite.app.agentcheck - | python3 -I -c 'import plistlib, sys; d = plistlib.loads(sys.stdin.buffer.read()); print({k: (v.decode() if isinstance(v, bytes) else v) for k, v in d.items() if k.split(".")[0] in ("terminal", "keymap", "menuBar", "diff", "projects", "ai", "coordinator", "hub", "aiSession")})'
+press Unified
+wait 600
+# --- MW2 / MW3 / MW6 ---
+project a3-b
+wait 3000
+windows
+close a3-b
+wait 1500
+windows
+menudump File > Open Recent
+menu File > Open Recent > a3-b
+wait 3000
+windows
+relaunch light
+wait 3000
+windows
+shot after relaunch
