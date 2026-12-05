@@ -49,7 +49,7 @@ export SHELL=/bin/zsh # checks that name the expected shell read the harness's S
 
 # CROSSMODE: HOSTED_A3_LIST (a list of A3.script step files, relative to the checkout) runs those step files in
 # classic mode instead of the idle-window checks (audit3/hosted-a3.sh); unset, the idle-window checks run as before.
-HOSTED_A3_LIST=${HOSTED_A3_LIST:-}
+HOSTED_A3_LIST=${HOSTED_A3_LIST:-scripts/live-check/audit3/steps/crossmode/hosted.list} # gate/live-pointer-crossmode only
 if [ -n "$HOSTED_A3_LIST" ]; then
     "$HERE/audit3/hosted-a3.sh" "$WORKTREE/$HOSTED_A3_LIST" 2>&1 | tee "$OUT/idle-window.log"
 else
