@@ -73,7 +73,13 @@ extension Audit3Steps {
             }
             let point = CGPoint(x: bounds.midX, y: bounds.midY)
             context.log("terminal click on \"\(text)\" at \(Int(point.x)),\(Int(point.y)) (bounds \(bounds)), flags \(flags.rawValue)")
-            try await gate.pointerClick(at: point, flags: flags)
+            if flags.isEmpty {
+                try await gate.pointerClick(at: point)
+            } else {
+                // Posted to the copy with ⌘ on the event only: a ⌘ press at the HID tap stayed down in the HID state
+                // and turned every later key into a shortcut (hosted runs 47500106835, 47501573824).
+                try await gate.click(at: point, modifiers: [.command])
+            }
             return
         }
         throw EditorCheckError.notFound("a terminal showing \"\(text)\"")
