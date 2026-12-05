@@ -12,6 +12,15 @@ public enum CopyHook {
     /// `LiveCheckScreenPolicy`). Passed in every mode when the target is not the main screen (`ScreenSelection`).
     public static let screenArgument = "-KiteLiveCheckScreen"
 
+    /// The copy's live-check arguments: `screen` (`screenArgument` and its display id, or none) first, then
+    /// `launchArgument` when `hook`. `launchArgument` takes no value, so it goes last: before `screenArgument` it took
+    /// that flag as its value (argument domain pairs) and left the display id alone on the command line, where AppKit
+    /// takes it as a file to open at launch, so SwiftUI opened no Welcome window and a relaunch with nothing to
+    /// restore showed no window at all (TT.restore, AR.relaunch, LF.terms, SP.relaunch on 2026-12-05).
+    public static func copyArguments(screen: [String], hook: Bool) -> [String] {
+        screen + (hook ? [launchArgument] : [])
+    }
+
     public static func commandName(bundleID: String) -> String {
         "\(bundleID).liveCheck.command"
     }

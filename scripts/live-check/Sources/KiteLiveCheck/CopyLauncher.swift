@@ -39,7 +39,7 @@ struct CopyLauncher {
         console.line(screen.note)
         configuration.arguments = LaunchArguments.build(
             appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
-            extra: options.extraArguments + (liveCheckHook ? [CopyHook.launchArgument] : []) + screen.arguments
+            extra: options.extraArguments + CopyHook.copyArguments(screen: screen.arguments, hook: liveCheckHook)
         )
         let app = try await open(options.urls, configuration: configuration)
         let pid = app.processIdentifier
