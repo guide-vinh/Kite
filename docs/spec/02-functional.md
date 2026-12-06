@@ -3414,7 +3414,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
 ### FR-TERM-91 · The sessions board lists every AI session of every open project
 - **Statement:** Window → AI Sessions (⌃⌥⌘S, both presets) shall open a card over the key project window (closed by
   the same key, Esc or a click outside) listing every terminal tab that runs Claude Code or Codex in every open project,
-  in the menu bar's order (the ones that need the user first, then rail and tab order). Each row shows the agent's
+  flat, with no project groups: every row that needs the user (Needs you, Error) first, then the rest, each part in
+  the menu bar's order (rail and tab order; ADR 2026-12-06-board-flat-waiting-order). Each row shows the agent's
   mark, the tab's name, the state chip (Working, Needs you, Idle, Error) and the wait reason when known, the context
   ("62% · 124k/200k", or tokens only) when known, the model's short name and the running tool, the project with its
   branch (none for a folder that is not a repository), the time of the last activity and a Review button that is
@@ -3426,15 +3427,17 @@ OSC 52 clipboard handling and title reports are security requirements: see
   activity, branch) and Review as its own button and as the row's action. EN and VI.
 - **Rationale:** ADE roadmap G3 (Supervisor, PO full authority 2026-11-24); DECISIONS 2026-11-25 "the sessions board is
   an overlay card".
-- **Acceptance:** (1) the rows and their order equal the menu bar's; (2) ↑/↓ move the selection and stop at the ends;
+- **Acceptance:** (1) the rows equal the menu bar's, every waiting row first and no row that does not wait between
+  two waiting rows, each part in the menu bar's order, while the menu bar keeps its groups; (2) ↑/↓ move the selection and stop at the ends;
   (3) ↩ and a click jump to the tab in another window with its terminal focused; (4) Esc closes and the terminal gets
   the keyboard back; (5) updates never move the keyboard; (6) click to focus within `clickToFocusBudget`; (7) the
   renders (Medium light, Extra Large dark, empty); (8) a live check in the running app with real agents.
 - **Source:** brief G3-B; `App/Views/Sessions/`, `App/ViewModels/SessionsBoardCardViewModel.swift`,
   `App/ViewModels/SessionsBoardViewModel.swift`, `App/Commands/SessionsBoardCommands.swift`.
 - **Verification hint:** `AppTests/SessionsBoardHostedTests.swift`, `AppTests/SessionsBoardCardViewModelTests.swift`,
-  `AppTests/SessionsBoardViewModelTests.swift`, `AppTests/SessionsBoardShortcutTests.swift`,
-  `AppTests/Snapshots/SessionsBoardSnapshotTests.swift`; live check of (8) pending.
+  `AppTests/SessionsBoardViewModelTests.swift`, `AppTests/SessionsBoardOrderTests.swift`,
+  `AppTests/SessionsBoardShortcutTests.swift`, `AppTests/Snapshots/SessionsBoardSnapshotTests.swift`; live check of
+  (8) pending.
 
 ### FR-TERM-92 · Next Session That Needs You jumps to the waiting sessions, oldest first
 - **Statement:** Window → Next Session That Needs You (⌃⌥⌘N, both presets) shall jump to the next AI session that needs

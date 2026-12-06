@@ -63,6 +63,20 @@ struct SessionsBoardViewModelTests {
         #expect(model.rows.map(\.name) == ["waiting", "idle"], "needing first")
     }
 
+    @Test func theRowsAreFlatWithEveryWaitingRowFirstWhileTheMenuBarKeepsItsGroups() {
+        let harness = Harness()
+        let model = harness.make()
+        let meadow = URL(filePath: "/Developer/meadow", directoryHint: .isDirectory)
+        harness.source.menuBarProjects = [
+            MenuBarProjectFacts(url: harbor, name: "harbor", agentTabs: [
+                tab("alpha", .idle, since: nil), tab("gamma", .needsAttention, since: nil),
+            ]),
+            MenuBarProjectFacts(url: meadow, name: "meadow", agentTabs: [tab("beta", .needsAttention, since: nil)]),
+        ]
+        #expect(model.rows.map(\.name) == ["gamma", "beta", "alpha"], "D1: flat, waiting first")
+        #expect(model.snapshot.rows.map(\.name) == ["gamma", "alpha", "beta"], "the menu bar's groups unchanged")
+    }
+
     @Test func theVisibilityCountStartsDetectionAndTheTickAndNeverGoesNegative() {
         let harness = Harness()
         let model = harness.make()
