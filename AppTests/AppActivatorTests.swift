@@ -18,4 +18,12 @@ struct AppActivatorTests {
         #expect(!AppActivator.isTestHost([:]))
         #expect(!AppActivator.isTestHost([LaunchEnvironment.underTestKey: "0"]))
     }
+
+    @Test func theBackgroundCopyIsNeverActivated() {
+        let copy = "com.kite.app" + LiveCheckHookPolicy.copySuffix
+        let background = [LiveCheckHookPolicy.backgroundArgument]
+        #expect(LiveCheckHookPolicy.isBackgroundCopy(bundleID: copy, arguments: background))
+        #expect(!LiveCheckHookPolicy.isBackgroundCopy(bundleID: "com.kite.app", arguments: background))
+        #expect(!LiveCheckHookPolicy.isBackgroundCopy(bundleID: copy, arguments: [LiveCheckHookPolicy.launchArgument]))
+    }
 }

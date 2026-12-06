@@ -34,4 +34,11 @@ struct CopyArgumentsTests {
         #expect(CopyHook.copyArguments(screen: [], hook: false).isEmpty)
         #expect(CopyHook.copyArguments(screen: [], hook: true) == [CopyHook.launchArgument])
     }
+
+    /// BOARDCLICK: background mode adds its flag before the hook's, which stays last.
+    @Test func backgroundAddsItsFlagBeforeTheHook() {
+        let arguments = CopyHook.copyArguments(screen: [CopyHook.screenArgument, "2"], hook: true, background: true)
+        #expect(arguments == [CopyHook.screenArgument, "2", CopyHook.backgroundArgument, CopyHook.launchArgument])
+        #expect(CopyHook.backgroundArgument == "-KiteLiveCheckBackground", "the app's LiveCheckHookPolicy name")
+    }
 }

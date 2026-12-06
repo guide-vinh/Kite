@@ -25,5 +25,14 @@ enum LiveCheckHookPolicy {
     static func isEnabled(bundleID: String, arguments: [String]) -> Bool {
         isCopy(bundleID: bundleID) && arguments.contains(launchArgument)
     }
+
+    /// The argument the harness adds in background mode, where the person keeps using the Mac.
+    static let backgroundArgument = "-KiteLiveCheckBackground"
+
+    /// BOARDCLICK: the copy launched for a background run never makes itself the active app (`AppActivator`): a row
+    /// opened there (the A8 timing) would take the person's focus.
+    static func isBackgroundCopy(bundleID: String, arguments: [String]) -> Bool {
+        isCopy(bundleID: bundleID) && arguments.contains(backgroundArgument)
+    }
 }
 #endif

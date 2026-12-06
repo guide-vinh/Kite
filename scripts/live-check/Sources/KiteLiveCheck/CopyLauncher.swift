@@ -16,6 +16,8 @@ struct CopyLauncher {
     /// Background mode (LIVEFREE): every launch adds `CopyHook.launchArgument`, so the copy's Debug build opens its
     /// command channel.
     var liveCheckHook = false
+    /// Background mode: the copy never activates itself (`CopyHook.backgroundArgument`).
+    var background = false
 
     func launch(appearance: Appearance, extraArguments: [String] = []) async throws -> pid_t {
         try await launch(LaunchOptions(appearance: appearance, extraArguments: extraArguments))
@@ -39,7 +41,9 @@ struct CopyLauncher {
         console.line(screen.note)
         configuration.arguments = LaunchArguments.build(
             appearance: options.appearance, language: options.language, acceptsTerms: options.acceptsTerms,
-            extra: options.extraArguments + CopyHook.copyArguments(screen: screen.arguments, hook: liveCheckHook)
+            extra: options.extraArguments + CopyHook.copyArguments(
+                screen: screen.arguments, hook: liveCheckHook, background: background
+            )
         )
         let app = try await open(options.urls, configuration: configuration)
         let pid = app.processIdentifier

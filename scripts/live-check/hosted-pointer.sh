@@ -82,6 +82,12 @@ if [ "$status" -ne 0 ]; then
     screencapture -x "$OUT/screen-at-end.png" || say "screencapture failed"
 fi
 
+# BOARDCLICK: the copy's own timing of each jump to a terminal tab (FocusJumpTimer, Debug: numbers only), to set
+# beside the A8 lines the harness measured from outside.
+/usr/bin/log show --last 2h --style compact \
+    --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Focus jump"' \
+    > "$OUT/focus-jumps.txt" 2>&1 || say "log show failed"
+
 # Public artifact: drop any file that names another home folder (a build path from a developer's Mac would).
 own_home="/Users/$(id -un)"
 {

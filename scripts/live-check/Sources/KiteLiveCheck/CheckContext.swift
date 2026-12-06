@@ -90,7 +90,8 @@ final class CheckContext {
     private var launcher: CopyLauncher {
         CopyLauncher(
             paths: paths, tools: tools, console: console,
-            liveCheckHook: CopyHookPolicy.usesHook(mode: gate.mode, environment: ProcessInfo.processInfo.environment)
+            liveCheckHook: CopyHookPolicy.usesHook(mode: gate.mode, environment: ProcessInfo.processInfo.environment),
+            background: gate.mode == .background
         )
     }
 
