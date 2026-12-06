@@ -45,6 +45,14 @@ struct ProjectSlotHost: NSViewRepresentable {
         host.isHidden = hides
     }
 
+    /// Takes the size SwiftUI proposes (the window's content area; the minimum comes from `ProjectWindowSlot`), as
+    /// `sizingOptions = []` promises. Without it SwiftUI measured the host with Auto Layout (`fittingSize`), which
+    /// loaded the constraints of every view of the project into a fitting engine on each layout of the window: most
+    /// of a board row's jump to its terminal (BOARDCLICK, A8 `Limits.attentionJumpBudget`).
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView _: NSHostingView<AnyView>, context _: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions(by: .zero)
+    }
+
     private func content(in environment: EnvironmentValues) -> AnyView {
         AnyView(
             ProjectWindowContent(viewModel: workspace, standsAlone: false)

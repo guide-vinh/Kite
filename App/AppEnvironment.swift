@@ -263,7 +263,9 @@ final class AppEnvironment {
             announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
         projectRail = rail
-        let board = Self.sessionsBoard(registry: registry, windows: windows, switcher: switcher, rail: rail)
+        let board = Self.sessionsBoard(
+            registry: registry, windows: windows, switcher: switcher, rail: rail, timer: FocusJumpTimer(logger: logger)
+        )
         sessionsBoard = board
         hubDashboard = Self.hubDashboard(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, picker: picker,

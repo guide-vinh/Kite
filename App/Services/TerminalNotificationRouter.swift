@@ -16,30 +16,38 @@ final class TerminalNotificationRouter {
     private let workspaces: WorkspaceRegistry
     private let bringForward: @MainActor (ProjectWindowID) -> Void
     private let activateApp: @MainActor () -> Void
+    /// Times each `open` (A8, `FocusJumpTimer`); `nil`: not timed.
+    private let timer: FocusJumpTimer?
 
     init(
         windows: ProjectWindowsModel,
         workspaces: WorkspaceRegistry,
         bringForward: @escaping @MainActor (ProjectWindowID) -> Void,
-        activateApp: @escaping @MainActor () -> Void = { AppActivator.activate() }
+        activateApp: @escaping @MainActor () -> Void = { AppActivator.activate() },
+        timer: FocusJumpTimer? = nil
     ) {
         self.windows = windows
         self.workspaces = workspaces
         self.bringForward = bringForward
         self.activateApp = activateApp
+        self.timer = timer
     }
 
     func open(_ target: TerminalNotificationTarget?) {
+        timer?.begin()
         guard let workspace = present(target) else {
             return
         }
+        timer?.mark("present")
         let tab = target?.tab
-        workspace.performToolWindowFocusMove { [weak workspace] in
+        workspace.performToolWindowFocusMove { [weak workspace, timer] in
             // The tab's own host (ContainerReveal): an editor-area tab is shown with the keyboard where it is, never by
             // forcing the hidden panel open (CROSSMODE F13: that wrote Terminal shown app-wide in Tabs layout and
             // undid the editor area's maximize).
             guard let workspace, let tab else { return }
             workspace.focusTerminal(tab)
+            timer?.mark("focusMove")
+            timer?.expect(workspace.terminal.tabs.first { $0.id == tab }?.hostedView)
         }
     }
 

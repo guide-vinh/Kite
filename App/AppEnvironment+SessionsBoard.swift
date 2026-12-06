@@ -6,11 +6,11 @@ import Foundation
 extension AppEnvironment {
     static func sessionsBoard(
         registry: WorkspaceRegistry, windows: ProjectWindowsModel, switcher: AppKitProjectWindowSwitcher,
-        rail: ProjectRailViewModel
+        rail: ProjectRailViewModel, timer: FocusJumpTimer
     ) -> SessionsBoardViewModel {
-        let router = TerminalNotificationRouter(windows: windows, workspaces: registry) {
-            switcher.bringForward(window: $0)
-        }
+        let router = TerminalNotificationRouter(
+            windows: windows, workspaces: registry, bringForward: { switcher.bringForward(window: $0) }, timer: timer
+        )
         let routing = SessionsBoardRouting(
             open: { router.open($0) },
             review: { router.review($0) },

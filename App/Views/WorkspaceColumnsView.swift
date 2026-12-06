@@ -30,6 +30,13 @@ struct WorkspaceColumnsView<Sidebar: View, Main: View, Bottom: View>: NSViewRepr
         return splitView
     }
 
+    /// Takes the size SwiftUI proposes: the split view fills the workspace's area. Without it SwiftUI measured the
+    /// split view with Auto Layout (`fittingSize`), loading the constraints of every pane's views into a fitting engine
+    /// on each layout of the window (BOARDCLICK: a board row's jump to its terminal, A8).
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView _: NSSplitView, context _: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions(by: .zero)
+    }
+
     func updateNSView(_: NSSplitView, context: Context) {
         let columns = context.coordinator
         columns.update(sidebar: AnyView(sidebar))
