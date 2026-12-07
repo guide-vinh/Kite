@@ -41,8 +41,9 @@ Branch `usage`, from main 571bed8f. Matrix: `MATRIX.md`. The gate on the final t
 ## Visible defects and limits
 - The typed line is long (about 100 characters of path) and wraps in a narrow terminal.
 - With no status line configured, Claude Code's documentation says it hides some hints such as "? for shortcuts".
-- A session that works 30 minutes without moving the percentage shows "~".
-- With macOS keyboard navigation on and no sessions, the focus ring of New AI Session is cut at the panel's sides.
+- "~" can show beside a current value when Kite cannot find the session's files, or while only subagents work for 30
+  minutes. (Branch `usagefix` fixed the two defects listed here before: "~" while a session works, the cut focus ring.)
+- With macOS keyboard navigation, each session row in the panel takes two Tab presses (older than this branch).
 - A `claude` alias or function that names a path, or has its own `--settings`, gets the plain line: no Claude data.
 
 ## Decisions for the Supervisor
