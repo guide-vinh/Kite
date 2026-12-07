@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The look of a `MenuBarItemButtonStyle` item: its hover (or keyboard focus) and pressed plates.
+/// The look of a `MenuBarItemButtonStyle` item: its hover (or keyboard focus) and pressed plates, and the focus
+/// ring on the plate's edge. The ring lies inside the item, so neither the panel's edge nor the list cuts it.
 struct MenuBarItemButtonBody<Label: View>: View {
     let label: Label
     let isPressed: Bool
@@ -16,9 +17,18 @@ struct MenuBarItemButtonBody<Label: View>: View {
             .contentShape(Rectangle())
             .background {
                 if let fill {
-                    RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
+                    plate
                         .fill(palette.asset(fill))
                         .padding(.horizontal, scale.length(Layout.popupRowInset))
+                }
+            }
+            .overlay {
+                if isFocused, isEnabled {
+                    plate
+                        .strokeBorder(palette.accent, lineWidth: Layout.menuBarFocusRingWidth)
+                        .padding(.horizontal, scale.length(Layout.popupRowInset))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
             .rechecksHover($isHovered)
@@ -27,6 +37,10 @@ struct MenuBarItemButtonBody<Label: View>: View {
                     isHovered = hovering
                 }
             }
+    }
+
+    private var plate: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
     }
 
     private var fill: ColorAssetName? {

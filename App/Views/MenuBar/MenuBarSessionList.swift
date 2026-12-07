@@ -9,8 +9,8 @@ import SwiftUI
 /// take a click or a hover.
 ///
 /// **Keyboard:** the list takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows
-/// (`MenuBarRowNavigation`, the focused row shows the hover plate and scrolls into view) and Return opens the focused
-/// row. Esc is the panel's (`MenuBarSessionsPanel`).
+/// (`MenuBarRowNavigation`; the focused row shows the hover plate with its ring and scrolls to the middle, clear of the
+/// fades) and Return opens the focused row. Esc is the panel's (`MenuBarSessionsPanel`).
 struct MenuBarSessionList: View {
     let snapshot: MenuBarSessionsSnapshot
     let now: ContinuousClock.Instant
@@ -46,7 +46,7 @@ struct MenuBarSessionList: View {
             .mask { fadeMask(cue) }
             .onChange(of: focusedRow) { _, id in
                 if let id {
-                    proxy.scrollTo(id)
+                    proxy.scrollTo(id, anchor: .center)
                 }
             }
         }

@@ -16,7 +16,7 @@ struct MenuBarSessionRowView: View {
     /// The branch for line 2 (`MenuBarSessionGroup.rowBranch`); `nil` when the group's header shows it.
     var branch: String?
     let now: ContinuousClock.Instant
-    /// The row has the keyboard's focus (↑↓ in the list): it shows the hover plate.
+    /// The row has the keyboard's focus (↑↓ in the list): it shows the hover plate and the ring.
     var isFocused = false
     let onOpen: () -> Void
     @Environment(\.uiScale) private var scale

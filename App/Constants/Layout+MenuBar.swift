@@ -59,6 +59,8 @@ extension Layout {
     static let menuBarFooterItemVerticalPadding: ScalableLength = 5
     /// Point size of a footer item's symbol.
     static let menuBarFooterGlyphSize: ScalableLength = 12
+    /// The ring on the edge of the plate of the item with the keyboard's focus, in points.
+    static let menuBarFocusRingWidth: CGFloat = 2
     /// How far a scrolling list's edge fades (the cue that it scrolls, `MenuBarScrollCue`): most of a row's first
     /// line, so a row cut at the edge reads as more to come.
     static let menuBarScrollFadeHeight: ScalableLength = 28

@@ -2,11 +2,17 @@ import SwiftUI
 
 /// The menu bar panel's footer (step 51): New AI Session (in the front project; disabled with no project window, its
 /// hint then on a second line under it, no tooltip) and Open Kite. Each item is a whole-width button with the hover
-/// plate (`MenuBarItemButtonStyle`).
+/// plate (`MenuBarItemButtonStyle`), and the panel's own focus ring when macOS keyboard navigation moves there.
 struct MenuBarSessionsFooter: View {
+    private enum Item: Hashable {
+        case newSession
+        case openApp
+    }
+
     let canStartNewSession: Bool
     let appName: String
     let actions: MenuBarSessionsActions
+    @FocusState private var focusedItem: Item?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
@@ -21,6 +27,8 @@ struct MenuBarSessionsFooter: View {
                     hint: canStartNewSession ? nil : MenuBarSessionText.noProjectHint(bundle: bundle, locale: locale)
                 )
             }
+            .buttonStyle(MenuBarItemButtonStyle(isFocused: focusedItem == .newSession))
+            .focused($focusedItem, equals: .newSession)
             .disabled(!canStartNewSession)
             Button(action: actions.openApp) {
                 item(
@@ -29,8 +37,10 @@ struct MenuBarSessionsFooter: View {
                     hint: nil
                 )
             }
+            .buttonStyle(MenuBarItemButtonStyle(isFocused: focusedItem == .openApp))
+            .focused($focusedItem, equals: .openApp)
         }
-        .buttonStyle(MenuBarItemButtonStyle())
+        .focusEffectDisabled()
         .padding(.vertical, scale.length(Layout.menuBarSectionInset))
     }
 
