@@ -37,6 +37,7 @@ extension Audit3Steps {
             // try?: no folder yet is no handoff file.
             let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
             verdict.expect(names.count == Int(rest), "\(rest) handoff file(s) in the hub (is: \(names.sorted()))")
+        case "tab-ring": try await tabRing(rest, verdict: &verdict)
         default: return try await runUsage(verb, rest, verdict: &verdict)
         }
         return true
