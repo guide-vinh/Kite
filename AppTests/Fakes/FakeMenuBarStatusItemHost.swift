@@ -7,6 +7,7 @@ import SwiftUI
 final class FakeMenuBarStatusItemHost: MenuBarStatusItemHosting {
     private(set) var isItemInstalled = false
     private(set) var isPanelShown = false
+    private(set) var content: MenuBarStatusItemContent?
     private(set) var image: ImageAssetName?
     private(set) var accessibilityLabel: String?
     private(set) var installs = 0
@@ -29,9 +30,10 @@ final class FakeMenuBarStatusItemHost: MenuBarStatusItemHosting {
         image = nil
     }
 
-    func showIcon(_ image: ImageAssetName, accessibilityLabel: String) {
-        self.image = image
-        self.accessibilityLabel = accessibilityLabel
+    func show(_ content: MenuBarStatusItemContent) {
+        self.content = content
+        image = content.image
+        accessibilityLabel = content.accessibilityLabel
     }
 
     func showPanel(_: AnyView, onDismiss: @escaping @MainActor () -> Void) {

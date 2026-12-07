@@ -18,6 +18,8 @@ extension AppEnvironment {
         let appearance: AppearanceSettingsViewModel
         /// Reads the AI tool's own session files (FR-TERM-89).
         let factsReader: any AgentSessionFactsReading
+        /// Reads the AI tools' account usage; `nil` under tests.
+        let usageReader: (any AccountUsageReading)?
         /// Whether a sessions board is on screen (G3): the facts are wanted then too.
         let boardIsVisible: @MainActor () -> Bool
     }
@@ -35,6 +37,7 @@ extension AppEnvironment {
         }
         let viewModel = MenuBarSessionsViewModel(
             source: parts.registry, store: parts.store,
+            usage: AccountUsageViewModel(store: parts.store, reader: parts.usageReader),
             frontProject: { windows.frontProject },
             openTarget: { router.open($0) },
             openApp: { openKite(windows: windows, switcher: switcher) },

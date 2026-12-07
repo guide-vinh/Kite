@@ -12,11 +12,11 @@ struct MenuBarSessionMark: View {
 
     var body: some View {
         Image(systemName: agent.markSymbol)
-            .uiFont(Typography.terminalPillClaude)
+            .uiFont(agent == .codex ? Typography.menuBarCodexMark : Typography.terminalPillClaude)
             .foregroundStyle(palette.agentMark(agent))
             .overlay {
                 if case let .working(progress) = state {
-                    TerminalPillWorkingRing(progress: progress)
+                    TerminalPillWorkingRing(progress: progress, size: Layout.menuBarMarkRingSize)
                 }
             }
             .frame(width: scale.length(Layout.menuBarMarkColumnWidth))

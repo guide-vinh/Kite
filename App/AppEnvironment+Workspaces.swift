@@ -24,7 +24,8 @@ extension AppEnvironment {
         secureInput: TerminalSecureInputCoordinator,
         scrollback: (any TerminalScrollbackStoring)?,
         openProjects: OpenProjectsLookup,
-        updateResumes: UpdateRelaunchResumes? = nil
+        updateResumes: UpdateRelaunchResumes? = nil,
+        claudeLaunch: (any ClaudeLaunchSettingsProviding)? = nil
     ) -> WorkspaceRegistry {
         WorkspaceRegistry(store: store, logger: logger) { project in
             WorkspaceViewModel(
@@ -37,7 +38,7 @@ extension AppEnvironment {
                     projectRoot: project.url, logger: logger,
                     aiSession: AISessionServices(
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer,
-                        openProjects: { openProjects.urls }
+                        openProjects: { openProjects.urls }, claudeLaunch: claudeLaunch
                     ),
                     memory: .live(store: store, scrollback: scrollback, updateResumes: updateResumes),
                     newTabPlacement: .live(store: store),

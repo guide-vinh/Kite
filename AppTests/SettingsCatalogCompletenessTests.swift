@@ -11,7 +11,8 @@ struct SettingsCatalogCompletenessTests {
         .restoresTerminalOutput: .general, .showsProjectIcons: .general, .shellIntegration: .general,
         .commandHistory: .general, .defaultAgent: .general, .namesClaudeSessions: .general,
         .resumesAgentsAfterUpdate: .general, .notifiesInBackground: .general, .longCommandNotification: .general,
-        .menuBarSessions: .general, .chatLayout: .general, .checksForUpdates: .general, .editorTabWidth: .editor,
+        .menuBarSessions: .general, .menuBarUsage: .general, .chatLayout: .general, .checksForUpdates: .general,
+        .editorTabWidth: .editor,
         .usesTransparency: .appearance, .showsPathBar: .appearance, .optionAsMeta: .shell, .scrollbackLines: .shell,
         .scrollsToBottomOnInput: .shell,
     ]

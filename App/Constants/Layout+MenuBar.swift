@@ -48,6 +48,9 @@ extension Layout {
     static let menuBarRowLineGap: ScalableLength = 2
     /// The column of a row's leading mark (the sparkle with its "working" ring) and of a footer item's symbol.
     static let menuBarMarkColumnWidth: ScalableLength = 18
+    /// The "working" ring around a row's mark, and Codex's glyph inside it (`Typography.menuBarCodexMark`).
+    static let menuBarMarkRingSize: ScalableLength = 18
+    static let menuBarCodexGlyphSize: ScalableLength = 8
     /// Gap between the mark column and the text.
     static let menuBarMarkGap: ScalableLength = 8
     /// A footer item's least height (New AI Session, Open Kite); the disabled one grows by its hint line.
@@ -61,6 +64,17 @@ extension Layout {
     static let menuBarScrollFadeHeight: ScalableLength = 28
     /// The empty state's height.
     static let menuBarEmptyHeight: ScalableLength = 64
+    /// The panel's account usage: a limit window's row and its fixed columns (the bar takes the rest).
+    static let menuBarUsageRowHeight: ScalableLength = 22
+    static let menuBarUsageTitleWidth: ScalableLength = 48
+    static let menuBarUsagePercentWidth: ScalableLength = 50
+    static let menuBarUsageResetWidth: ScalableLength = 124
+    /// The usage beside the menu bar icon, in points (the menu bar has one text size): its gap to the icon, its font
+    /// size, and its opacity, also while a session needs the user. Near a limit it is fully opaque.
+    static let menuBarUsageGap: CGFloat = 3
+    static let menuBarUsageFontSize: CGFloat = 12
+    static let menuBarUsageOpacity: CGFloat = 0.85
+    static let menuBarUsageDimmedOpacity: CGFloat = 0.68
     /// Gap between the menu bar (the icon's bottom edge) and the panel's top edge, in points.
     static let menuBarPanelGap: CGFloat = 4
     /// Least distance between the panel and the screen's side edges, in points.

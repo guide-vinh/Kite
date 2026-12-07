@@ -42,6 +42,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case notifiesInBackground
     case longCommandNotification
     case menuBarSessions
+    case menuBarUsage
     case chatLayout
     case checksForUpdates
     case editorTabWidth
@@ -56,7 +57,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs,
              .terminalPastesImagesIntoAgents, .restoresTerminalOutput, .showsProjectIcons, .shellIntegration,
              .commandHistory, .defaultAgent, .namesClaudeSessions, .resumesAgentsAfterUpdate, .notifiesInBackground,
-             .longCommandNotification, .menuBarSessions, .chatLayout, .checksForUpdates: .general
+             .longCommandNotification, .menuBarSessions, .menuBarUsage, .chatLayout, .checksForUpdates: .general
         case .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets, .trimsTrailingWhitespaceOnSave,
              .ensuresFinalNewlineOnSave, .editorTabWidth: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize, .usesTransparency,
@@ -120,6 +121,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .notifiesInBackground: "settings.shell.notifications.background"
         case .longCommandNotification: "settings.shell.notifications.longCommand"
         case .menuBarSessions: "settings.general.aiAgents.menuBar"
+        case .menuBarUsage: "settings.general.aiAgents.menuBarUsage"
         case .chatLayout: "settings.general.aiAgents.chatView"
         case .checksForUpdates: "settings.general.checksForUpdates"
         case .editorTabWidth: "settings.editor.tabWidth"
@@ -171,6 +173,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .notifiesInBackground: "searchEverywhere.settings.keywords.notifiesInBackground"
         case .longCommandNotification: "searchEverywhere.settings.keywords.longCommandNotification"
         case .menuBarSessions: "searchEverywhere.settings.keywords.menuBarSessions"
+        case .menuBarUsage: "searchEverywhere.settings.keywords.menuBarUsage"
         case .chatLayout: "searchEverywhere.settings.keywords.chatLayout"
         case .checksForUpdates: "searchEverywhere.settings.keywords.checksForUpdates"
         case .editorTabWidth: "searchEverywhere.settings.keywords.editorTabWidth"

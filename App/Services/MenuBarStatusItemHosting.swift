@@ -13,8 +13,8 @@ protocol MenuBarStatusItemHosting: AnyObject {
     func installItem(onClick: @escaping @MainActor () -> Void)
     /// Takes the status item out of the menu bar (closing the panel first); nothing when it is not there.
     func removeItem()
-    /// The item's template image and its VoiceOver label.
-    func showIcon(_ image: ImageAssetName, accessibilityLabel: String)
+    /// The item's picture (the icon, and the usage beside it) and its VoiceOver label.
+    func show(_ content: MenuBarStatusItemContent)
     /// Opens the panel under the item with `content`, without activating Kite. `onDismiss` hears a close the host
     /// makes itself (Esc, a click outside), not one asked for with `closePanel()`.
     func showPanel(_ content: AnyView, onDismiss: @escaping @MainActor () -> Void)

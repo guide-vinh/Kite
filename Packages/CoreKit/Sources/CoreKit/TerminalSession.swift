@@ -69,6 +69,9 @@ public protocol TerminalSession: AnyObject {
     /// Keeps `TerminalConfiguration.startupCommand` from being typed until `releaseStartupCommand(typing:)`: New AI
     /// Session opens its tab at once and checks its tool meanwhile. Does nothing once the command was typed or dropped.
     func holdStartupCommand()
+    /// Puts `line` in place of the startup command that waits (New AI Session learns its options while the tab opens).
+    /// Does nothing once the command was typed or dropped. The text is never logged.
+    func replaceStartupCommand(with line: String)
     /// Ends `holdStartupCommand()`: `typing` types the command now if its first prompt has already come (else at its
     /// usual time); `false` forgets it, so nothing is typed.
     func releaseStartupCommand(typing: Bool)

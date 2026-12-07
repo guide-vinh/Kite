@@ -12,16 +12,20 @@ struct AISessionServices: Sendable {
     /// The rail's open projects, read at each trigger: two projects whose folders share a name get distinct Claude Code
     /// session names (`ClaudeSessionName.base(project:among:)`, HUB-C).
     let openProjects: @MainActor @Sendable () -> [URL]
+    /// The settings file Kite's own Claude Code lines start with (`+ClaudeLaunch`); `nil`: the plain lines.
+    let claudeLaunch: (any ClaudeLaunchSettingsProviding)?
 
     init(
         toolLocator: any AIToolLocating,
         settings: any SettingsStore,
         announcer: any ProjectRailAnnouncing,
-        openProjects: @escaping @MainActor @Sendable () -> [URL] = { [] }
+        openProjects: @escaping @MainActor @Sendable () -> [URL] = { [] },
+        claudeLaunch: (any ClaudeLaunchSettingsProviding)? = nil
     ) {
         self.toolLocator = toolLocator
         self.settings = settings
         self.announcer = announcer
         self.openProjects = openProjects
+        self.claudeLaunch = claudeLaunch
     }
 }

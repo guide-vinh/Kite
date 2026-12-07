@@ -24,11 +24,15 @@ final class MenuBarSessionsViewModel {
                 return
             }
             store.set(isShown, for: AppSettings.menuBarShowsSessions)
+            usage.setReading(isShown)
             if isShown {
                 startDetection()
             }
         }
     }
+
+    /// The AI tools' account usage, read while the icon is shown.
+    let usage: AccountUsageViewModel
 
     /// The time the rows' durations are measured to.
     var now: ContinuousClock.Instant {
@@ -50,6 +54,7 @@ final class MenuBarSessionsViewModel {
     @ObservationIgnored private let startDetection: @MainActor () -> Void
 
     /// - Parameters:
+    ///   - usage: the account usage; `nil`: one that reads nothing.
     ///   - frontProject: the active project of the front project window (`ProjectWindowsModel.frontProject`).
     ///   - openTarget: brings Kite forward on a project and tab (`TerminalNotificationRouter.open`).
     ///   - openApp: brings Kite and its current window forward (Open Kite).
@@ -57,6 +62,7 @@ final class MenuBarSessionsViewModel {
     init(
         source: any MenuBarSessionSource,
         store: any SettingsStore,
+        usage: AccountUsageViewModel? = nil,
         clock: @escaping @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now },
         wallClock: @escaping @MainActor () -> Date = { Date() },
         frontProject: @escaping @MainActor () -> URL?,
@@ -66,12 +72,14 @@ final class MenuBarSessionsViewModel {
     ) {
         self.source = source
         self.store = store
+        self.usage = usage ?? AccountUsageViewModel(store: store, reader: nil)
         time = SessionsClock(clock: clock, wallClock: wallClock)
         self.frontProject = frontProject
         self.openTarget = openTarget
         self.openApp = openApp
         self.startDetection = startDetection
         isShown = store.value(for: AppSettings.menuBarShowsSessions)
+        self.usage.setReading(isShown)
         if isShown {
             startDetection()
         }
@@ -100,6 +108,7 @@ final class MenuBarSessionsViewModel {
     func refresh() {
         time.advance()
         if isShown {
+            Task { [usage] in await usage.refresh() }
             startDetection()
         }
     }

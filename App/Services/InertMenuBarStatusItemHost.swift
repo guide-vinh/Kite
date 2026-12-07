@@ -16,7 +16,7 @@ final class InertMenuBarStatusItemHost: MenuBarStatusItemHosting {
 
     func removeItem() {}
 
-    func showIcon(_: ImageAssetName, accessibilityLabel _: String) {}
+    func show(_: MenuBarStatusItemContent) {}
 
     func showPanel(_: AnyView, onDismiss _: @escaping @MainActor () -> Void) {}
 

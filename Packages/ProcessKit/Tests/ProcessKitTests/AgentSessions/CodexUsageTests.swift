@@ -6,7 +6,7 @@ import Testing
 /// Codex's account usage from its rollouts: the newest report wins over several files, windows are told apart by their
 /// length, and a file without one is passed over.
 struct CodexUsageTests {
-    private static let now = Date(timeIntervalSince1970: 1_795_170_000) // 2026-11-20 10:20 UTC.
+    private static let readAt = Date(timeIntervalSince1970: 1_795_170_000) // 2026-11-20 10:20 UTC.
 
     private static func event(at time: String, limits: String) -> String {
         """
@@ -34,9 +34,9 @@ struct CodexUsageTests {
         let sandbox = try AgentSessionSandbox()
         defer { sandbox.root.remove() }
         for file in files {
-            try sandbox.installRollout(lines: file.lines, named: file.name, modified: Self.now - file.age)
+            try sandbox.installRollout(lines: file.lines, named: file.name, modified: Self.readAt - file.age)
         }
-        return await sandbox.reader().codexUsage(now: Self.now)
+        return await sandbox.reader().codexUsage(now: Self.readAt)
     }
 
     @Test func theNewestReportOfAnyFileWins() async throws {

@@ -41,6 +41,25 @@ struct TerminalStartupCommandGateHoldTests {
         #expect(sent.deliveries.count == 1, "once")
     }
 
+    @Test func aReplacedCommandIsTypedInsteadAndOnlyWhileOneWaits() {
+        let (gate, clock, sent) = makeGate()
+        gate.hold()
+        gate.shellStarted()
+        gate.outputReceived()
+        clock.advance(by: Self.quiet)
+        gate.replace(command: "other --option")
+        gate.release(typing: true)
+        #expect(sent.deliveries == [Array("other --option\r".utf8)])
+        gate.replace(command: "late")
+        #expect(!gate.isPending)
+        let (dropped, _, none) = makeGate()
+        dropped.cancel()
+        dropped.replace(command: "late")
+        dropped.shellStarted()
+        dropped.release(typing: true)
+        #expect(!dropped.isPending && none.deliveries.isEmpty)
+    }
+
     @Test func aReleaseBeforeThePromptTypesAtTheUsualTime() {
         let (gate, clock, sent) = makeGate()
         gate.hold()

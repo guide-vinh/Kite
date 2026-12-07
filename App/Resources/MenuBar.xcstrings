@@ -80,13 +80,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "context near the limit"
+            "value" : "context nearly full"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ngữ cảnh gần giới hạn"
+            "value" : "ngữ cảnh sắp đầy"
           }
         }
       }
@@ -116,13 +116,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Near limit"
+            "value" : "Context nearly full"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gần giới hạn"
+            "value" : "Ngữ cảnh sắp đầy"
           }
         }
       }
@@ -645,6 +645,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@k"
+          }
+        }
+      }
+    },
+    "menuBar.usage.accessibility" : {
+      "comment" : "VoiceOver: one window of a tool's usage. %1$@: e.g. Claude usage, %2$@: e.g. 5 hours, %3$@: e.g. 62%.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.accessibility.near" : {
+      "comment" : "VoiceOver: a usage window is near its limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "near the limit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gần giới hạn"
+          }
+        }
+      }
+    },
+    "menuBar.usage.accessibility.unknown" : {
+      "comment" : "VoiceOver: a usage window that has reset has no current percentage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not known"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chưa rõ"
+          }
+        }
+      }
+    },
+    "menuBar.usage.fiveHours" : {
+      "comment" : "Menu bar panel, account usage: the name of the 5-hour limit window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 hours"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 giờ"
+          }
+        }
+      }
+    },
+    "menuBar.usage.hasReset" : {
+      "comment" : "Menu bar panel, account usage: a window that started anew since its last report. %@: that time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã đặt lại %@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.header" : {
+      "comment" : "Menu bar panel, account usage: a tool's header. %@: Claude or Codex.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ usage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mức dùng %@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.noData" : {
+      "comment" : "Menu bar panel, account usage: shown while no tool has reported any.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet. Shows once an AI session reports it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có dữ liệu. Sẽ hiện khi phiên AI báo về."
+          }
+        }
+      }
+    },
+    "menuBar.usage.noData.title" : {
+      "comment" : "Menu bar panel, account usage: the header while no tool has reported any.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mức dùng"
+          }
+        }
+      }
+    },
+    "menuBar.usage.resets" : {
+      "comment" : "Menu bar panel, account usage: when a window starts anew. %@: a time, with the weekday for the weekly window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resets %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt lại %@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.status.separator" : {
+      "comment" : "Menu bar icon: between the 5-hour and the weekly percentage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        }
+      }
+    },
+    "menuBar.usage.status.stale" : {
+      "comment" : "Menu bar icon: an old 5-hour or weekly percentage. %@: the percentage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.status.week" : {
+      "comment" : "Menu bar icon: the weekly percentage, shown only near the weekly limit. %@: e.g. 92%. Keep it short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuần %@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.tool.claude" : {
+      "comment" : "Menu bar panel, account usage: the Claude account in a header.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude"
+          }
+        }
+      }
+    },
+    "menuBar.usage.tool.codex" : {
+      "comment" : "Menu bar panel, account usage: the Codex account in a header.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        }
+      }
+    },
+    "menuBar.usage.unknown" : {
+      "comment" : "Menu bar panel, account usage: in place of the percentage of a window that has reset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        }
+      }
+    },
+    "menuBar.usage.updated" : {
+      "comment" : "Menu bar panel, account usage: when an old value was reported. %@: a time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated at %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật lúc %@"
+          }
+        }
+      }
+    },
+    "menuBar.usage.week" : {
+      "comment" : "Menu bar panel, account usage: the name of the weekly limit window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuần"
+          }
+        }
+      }
+    },
+    "menuBar.usage.weekdayTime" : {
+      "comment" : "Menu bar panel, account usage: a weekday and a time, e.g. Thu 10:00 AM. %1$@: the weekday, %2$@: the time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
           }
         }
       }

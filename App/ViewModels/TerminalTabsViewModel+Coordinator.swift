@@ -40,7 +40,7 @@ extension TerminalTabsViewModel {
             return
         }
         aiSessionNotice = nil
-        await runAISession(command, sessionName: CoordinatorHub.sessionName) { [weak self] in
+        await runAISession(command, sessionName: CoordinatorHub.sessionName, recordsUsage: true) { [weak self] in
             Task { await self?.startCoordinatorSession(line: line) }
         }
     }

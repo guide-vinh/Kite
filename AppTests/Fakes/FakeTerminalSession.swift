@@ -40,6 +40,8 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored private(set) var insertedTexts: [String] = []
     /// `holdStartupCommand()` is in effect.
     @ObservationIgnored private(set) var isStartupCommandHeld = false
+    /// The last `replaceStartupCommand(with:)`.
+    @ObservationIgnored private(set) var replacedStartupCommand: String?
     /// Every `releaseStartupCommand(typing:)`, in order.
     @ObservationIgnored private(set) var startupCommandReleases: [Bool] = []
     /// Every line passed to `typeLine(_:)`, in order.
@@ -167,6 +169,10 @@ final class FakeTerminalSession: TerminalSession {
 
     func holdStartupCommand() {
         isStartupCommandHeld = true
+    }
+
+    func replaceStartupCommand(with line: String) {
+        replacedStartupCommand = line
     }
 
     func releaseStartupCommand(typing: Bool) {

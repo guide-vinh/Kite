@@ -6,6 +6,10 @@ public extension KiteTerminalSession {
         startupCommandGate.hold()
     }
 
+    func replaceStartupCommand(with line: String) {
+        startupCommandGate.replace(command: line)
+    }
+
     func releaseStartupCommand(typing: Bool) {
         startupCommandGate.release(typing: typing)
     }

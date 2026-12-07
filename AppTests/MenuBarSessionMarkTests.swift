@@ -16,4 +16,17 @@ struct MenuBarSessionMarkTests {
             #expect(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, "\(symbol)")
         }
     }
+
+    /// The "working" ring goes around each mark, never through it: the glyph's corners are inside the ring's line.
+    @Test(arguments: [
+        (TerminalAgentKind.claude, Layout.terminalPillClaudeGlyphSize), (.codex, Layout.menuBarCodexGlyphSize),
+    ])
+    func theRingClearsTheMark(agent: TerminalAgentKind, size: ScalableLength) throws {
+        let symbol = try #require(NSImage(systemSymbolName: agent.markSymbol, accessibilityDescription: nil))
+        let configuration = NSImage.SymbolConfiguration(pointSize: size.base, weight: .regular)
+        let glyph = try #require(symbol.withSymbolConfiguration(configuration)).alignmentRect
+        let inner = (Layout.menuBarMarkRingSize.base - Layout.terminalPillWorkingRingLineWidth.base) / 2
+        #expect(glyph.width / 2 < inner, "\(agent): \(glyph.size)")
+        #expect(Layout.menuBarMarkRingSize.base <= Layout.menuBarMarkColumnWidth.base)
+    }
 }

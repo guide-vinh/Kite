@@ -76,7 +76,7 @@ enum MenuBarRowText {
         )
     }
 
-    /// The near-the-window warning beside a row's context (G6, with its glyph): "Near limit".
+    /// The near-the-window warning beside a row's context (G6, with its glyph): "Context nearly full".
     static func nearWindow(bundle: Bundle = .main, locale: Locale = .current) -> String {
         text("menuBar.context.nearWindow", bundle, locale)
     }

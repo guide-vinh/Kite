@@ -84,7 +84,7 @@ extension TerminalTabsViewModel {
         }
     }
 
-    private func folder(of tab: TerminalTab, session: any TerminalSession) async -> URL {
+    func folder(of tab: TerminalTab, session: any TerminalSession) async -> URL {
         await session.shellWorkingDirectory() ?? tab.lastKnownFolder ?? tab.workingDirectory ?? projectRoot
     }
 }

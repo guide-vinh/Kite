@@ -4,18 +4,23 @@ import Foundation
 public struct UsageWindow: Sendable, Equatable {
     private static let fullPercent = 100.0
 
-    /// The share used, 0…1.
-    public let fraction: Double
-    /// When the window starts anew: from then on `fraction` says nothing about the current usage.
+    /// The share used, 0…100.
+    public let usedPercent: Double
+    /// When the window starts anew: from then on `usedPercent` says nothing about the current usage.
     public let resetsAt: Date
     /// When this value was first reported.
     public let seenAt: Date
 
     /// `usedPercent` is 0…100; a value outside is cut to that range.
     public init(usedPercent: Double, resetsAt: Date, seenAt: Date) {
-        fraction = min(max(usedPercent / Self.fullPercent, 0), 1)
+        self.usedPercent = min(max(usedPercent, 0), Self.fullPercent)
         self.resetsAt = resetsAt
         self.seenAt = seenAt
+    }
+
+    /// The share used, 0…1.
+    public var fraction: Double {
+        usedPercent / Self.fullPercent
     }
 
     /// The newer of two reports of the same window; seen at the same time, the higher one (usage only grows).
@@ -24,7 +29,7 @@ public struct UsageWindow: Sendable, Equatable {
             return first ?? second
         }
         if first.seenAt == second.seenAt {
-            return first.fraction >= second.fraction ? first : second
+            return first.usedPercent >= second.usedPercent ? first : second
         }
         return first.seenAt > second.seenAt ? first : second
     }

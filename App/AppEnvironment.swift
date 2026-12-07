@@ -207,7 +207,11 @@ final class AppEnvironment {
                 bundle: bundle,
                 isUnderTest: isUnderTest,
                 logger: logger
-            ), openProjects: openProjects, updateResumes: Self.updateRelaunchResumes(store: store, bundle: bundle)
+            ), openProjects: openProjects, updateResumes: Self.updateRelaunchResumes(store: store, bundle: bundle),
+            claudeLaunch: Self.claudeLaunchSettings(
+                bundle: bundle, isUnderTest: isUnderTest, runner: runner, store: store,
+                logger: loggerFactory.logger(for: .processKit)
+            )
         )
         openProjects.registry = registry
         Self.recordUpdateResumes(on: updates, registry: registry, store: store, bundle: bundle)
@@ -275,6 +279,9 @@ final class AppEnvironment {
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
             factsReader: agentSessions.facts,
+            usageReader: Self.accountUsageReader(
+                bundle: bundle, isUnderTest: isUnderTest, facts: agentSessions.facts
+            ),
             boardIsVisible: { [weak board] in board?.isVisible ?? false }
         ), appName: appName, isUnderTest: isUnderTest, logger: logger)
         let projectSwitcher = ProjectSwitcherViewModel(

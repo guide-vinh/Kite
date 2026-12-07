@@ -2,8 +2,9 @@ import AppKit
 import os
 import SwiftUI
 
-/// The menu bar's status item and its AI sessions panel in AppKit (step 51). The item is a square `NSStatusItem` with a
-/// template image (it follows the menu bar's tint, light and dark). The panel is a `MenuBarSessionsPanel`
+/// The menu bar's status item and its AI sessions panel in AppKit (step 51). The item is an `NSStatusItem` with a
+/// template image (it follows the menu bar's tint, light and dark): square with the icon alone, as wide as its picture
+/// with the usage beside it (`MenuBarStatusItemImage`). The panel is a `MenuBarSessionsPanel`
 /// (non-activating): showing it makes it key without activating Kite, so the front app keeps its place and gets the
 /// keyboard back on close. It closes on Esc (the panel), on a click in another app (a global mouse-down monitor; no
 /// permission needed for mouse events) and when it stops being key (a click in one of Kite's windows); a click on the
@@ -13,6 +14,8 @@ import SwiftUI
 final class AppKitMenuBarStatusItemHost: NSObject, MenuBarStatusItemHosting {
     private let logger: Logger
     private var item: NSStatusItem?
+    /// What the item shows now: drawn again only when it changes.
+    private var content: MenuBarStatusItemContent?
     private var onClick: (@MainActor () -> Void)?
     private var panel: MenuBarSessionsPanel?
     private var hostingView: MenuBarSessionsHostingView?
@@ -49,18 +52,21 @@ final class AppKitMenuBarStatusItemHost: NSObject, MenuBarStatusItemHosting {
             NSStatusBar.system.removeStatusItem(item)
         }
         item = nil
+        content = nil
     }
 
-    func showIcon(_ image: ImageAssetName, accessibilityLabel: String) {
-        guard let button = item?.button else {
+    func show(_ content: MenuBarStatusItemContent) {
+        guard let item, let button = item.button, content != self.content else {
             return
         }
-        if let picture = NSImage(named: image.rawValue) {
+        self.content = content
+        if let picture = MenuBarStatusItemImage.make(content) {
             button.image = picture
+            item.length = content.segments.isEmpty ? NSStatusItem.squareLength : NSStatusItem.variableLength
         } else {
-            logger.error("Menu bar image \(image.rawValue, privacy: .public) is missing from the asset catalog")
+            logger.error("Menu bar image \(content.image.rawValue, privacy: .public) is missing from the asset catalog")
         }
-        button.setAccessibilityLabel(accessibilityLabel)
+        button.setAccessibilityLabel(content.accessibilityLabel)
     }
 
     func showPanel(_ content: AnyView, onDismiss: @escaping @MainActor () -> Void) {

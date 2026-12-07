@@ -3548,8 +3548,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
   session row in the menu bar and on the sessions board (FR-TERM-91) shall show, after its context bar, a sparkline of
   the samples ending at the current value (fixed scale: no context at the bottom, the full window at the top; at least
   `Limits.agentContextSparklineMinPoints` points), and from `Limits.agentContextNearWindowFraction` of the window a
-  warning: a triangle glyph and "Near limit" (VI "Gần giới hạn") in the bar's level colour, never colour alone.
-  VoiceOver reads "context near the limit" in the row's label. When the usage or its window is unknown the row shows
+  warning: a triangle glyph and "Context nearly full" (VI "Ngữ cảnh sắp đầy") in the bar's level colour, never colour
+  alone.
+  VoiceOver reads "context nearly full" in the row's label. When the usage or its window is unknown the row shows
   neither, never a zero. No money or cost is shown anywhere. Light and dark; EN and VI.
 - **Rationale:** ADE roadmap G6: know when to `/compact` or restart before quality drops; no price table (it would be
   hardcoded and stale).
@@ -3729,6 +3730,42 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (the keys reach their items, never the program); `TerminalCoreTests/Shell/TerminalAgentTurnRuleTests.swift` (2);
   `TerminalKitTests/AgentFixtures/AgentTurnFixtureTests.swift::previousAndNextMoveTheViewShowTheCueAndKeepTheFocus` (3);
   `AppTests/TerminalAgentTurnJumpHostedTests.swift` (4); `AppTests/Snapshots/TerminalAgentTurnCueSnapshotTests.swift` (5).
+
+### FR-TERM-105 · The menu bar shows the AI accounts' usage
+- **Statement:** While the menu bar icon is shown (FR-TERM-86), Kite shall show beside it the highest current 5-hour usage
+  percentage of Claude Code and Codex, bold from `Limits.accountUsageNearPercent`, with "~" when older than
+  `Timing.accountUsageStaleAfter`, dimmed while a session needs the user, and nothing without data. Near a weekly limit the
+  item shall show that percentage named as the week ("Week 92%"), in place of a 5-hour number that is not near its limit
+  and beside one that is. The panel shall show per tool "5 hours" and "Week" with a bar, the percentage and the reset
+  time, "Updated at" for an old value, and "No data yet" without any. From its reset time on a window shall never be shown
+  as current usage. Settings → General shall have "Show account usage beside the menu bar icon"
+  (`AppSettings.menuBarShowsUsage`, on by default), which hides the number only. VoiceOver reads the tool, the window, the
+  percentage, "near the limit" and the times. Light and dark; EN and VI.
+- **Rationale:** PO, 2026-12-07: see the account's usage without opening a tool.
+- **Acceptance:** (1) the item's text in each state, EN and VI; (2) the reset moment; (3) the switch, remembered; (4) renders
+  of the item and the panel; (5) a real-pointer click opens the panel (hosted).
+- **Source:** ADR 2026-12-07 account-usage-display-rules; `App/Models/MenuBarUsage*.swift`,
+  `App/ViewModels/AccountUsageViewModel.swift`, `App/Services/MenuBarStatusItemImage.swift`,
+  `App/Views/MenuBar/MenuBarUsageSection.swift`.
+- **Verification hint:** `AppTests/MenuBarUsageTests.swift`, `AppTests/AccountUsageViewModelTests.swift`,
+  `AppTests/MenuBarStatusItemImageTests.swift`, `AppTests/Snapshots/MenuBarUsageSnapshotTests.swift`,
+  `scripts/live-check/audit3/steps/usage/`.
+
+### FR-TERM-106 · Claude Code sessions Kite starts record usage, the user's status line unchanged
+- **Statement:** Claude Code lines Kite types (New AI Session, the coordinator, Resume) shall carry `--settings <file>` whose
+  status line records the 5-hour and weekly percentages and reset times, and then becomes the user's own effective status
+  line (project local, shared project, user) with the same input, output, exit status, environment, folder and process
+  id. With none configured it prints nothing. Whenever anything is in doubt (ADR), the plain line shall be typed. Kite
+  shall store only percentages, reset times and the time seen, and write nothing under `~/.claude` or `~/.codex`. Codex
+  usage shall come from its rollouts (FR-TERM-89), the newest report first.
+- **Rationale:** the only documented local source of these numbers, without network or credentials.
+- **Acceptance:** (1) the same bytes with and without the recorder for slow, failing, multi-line, coloured, missing and
+  quoted commands; (2) the precedence, and a change while a session runs; (3) many sessions writing at once; (4) every case
+  that keeps the plain line; (5) the decoders declare nothing else; (6) one check with the real Claude Code CLI.
+- **Source:** ADR 2026-12-07 claude-status-line-recorder; `Packages/ProcessKit/Sources/ClaudeStatusLine/`,
+  `Packages/ProcessKit/Sources/ProcessKit/AccountUsage/`, `App/ViewModels/TerminalTabsViewModel+ClaudeLaunch.swift`.
+- **Verification hint:** `Packages/ProcessKit/Tests/ProcessKitTests/AccountUsage/`,
+  `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/CodexUsageTests.swift`, `AppTests/TerminalClaudeLaunchTests.swift`.
 
 ## ENV — Shell environment
 

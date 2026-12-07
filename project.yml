@@ -63,6 +63,13 @@ targets:
         product: TerminalUI
       - package: EditorKit
       - package: Sparkle
+      # The status line recorder (ADR 2026-12-07 claude-status-line-recorder), in Contents/Helpers.
+      - target: KiteStatusLine
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
     info:
       path: build/generated/Info.plist
       properties:
@@ -165,6 +172,23 @@ targets:
           # for example while the Kite repo is private (ADR 2026-12-03 update-feed-fallback).
           KITE_SPARKLE_FALLBACK_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
           KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
+
+  # What a Claude Code session started by Kite runs as its status line: it records the account usage and becomes the
+  # user's own status line. The package's main file; ClaudeStatusLine only, no App sources.
+  KiteStatusLine:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Packages/ProcessKit/Sources/KiteStatusLine
+    dependencies:
+      - package: ProcessKit
+        product: ClaudeStatusLine
+    settings:
+      base:
+        PRODUCT_NAME: kite-statusline
+        PRODUCT_BUNDLE_IDENTIFIER: com.kite.app.statusline
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
 
   KiteTests:
     type: bundle.unit-test

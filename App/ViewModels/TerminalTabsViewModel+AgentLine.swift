@@ -42,6 +42,9 @@ extension TerminalTabsViewModel {
             showAISessionNotice(.toolNotFound(name: name))
             return .toolNotFound
         }
+        let launched = await recordingUsage(
+            command, folder: folder(of: tab, session: session), environment: environment
+        )
         let baseline = takesBaseline ? startSessionBaseline(for: tab, afterStart: false) : nil
         await waitForSessionBaseline(baseline)
         guard isLive(tab, session: session), await session.foregroundActivity() == .idle, isLive(tab, session: session)
@@ -51,7 +54,7 @@ extension TerminalTabsViewModel {
             return .unavailable
         }
         aiSessionNotice = nil
-        session.typeLine(command.line)
+        session.typeLine(launched.line)
         return .typed
     }
 

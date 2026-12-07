@@ -2,7 +2,7 @@ import CoreKit
 import Foundation
 
 /// A menu bar session row's VoiceOver label (steps 51, 52): "Claude Code in harbor, fix the login, Needs you, 4 min,
-/// context 62%, 124k of 200k tokens[, context near the limit], Opus 5.5, Waiting: permission, branch main". Parts that
+/// context 62%, 124k of 200k tokens[, context nearly full], Opus 5.5, Waiting: permission, branch main". Parts that
 /// are unknown are left
 /// out. Pure; `bundle` selects the table, `locale` formats the numbers.
 enum MenuBarRowAccessibility {
@@ -49,7 +49,7 @@ enum MenuBarRowAccessibility {
         )
     }
 
-    /// "context near the limit" (G6).
+    /// "context nearly full" (G6).
     static func nearWindow(bundle: Bundle = .main, locale: Locale = .current) -> String {
         MenuBarSessionText.text("menuBar.context.accessibilityNearWindow", bundle: bundle, locale: locale)
     }

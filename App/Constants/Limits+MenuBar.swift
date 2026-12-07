@@ -12,6 +12,9 @@ extension Limits {
     /// in the critical colour (`MenuBarContextLevel`).
     static let menuBarContextWarningFraction = 0.8
     static let menuBarContextCriticalFraction = 0.95
+    /// The percentage from which a usage window is near its limit: bold beside the icon, the warning glyph in the
+    /// panel, and the week beside the icon. Where the bar turns to the warning colour.
+    static let accountUsageNearPercent = Int(menuBarContextWarningFraction * 100)
     /// The most context samples kept per AI session, in memory (G6, `AgentContextSampler`): an hour of changes at one
     /// per `Timing.agentContextSampleInterval`.
     static let agentContextSampleCap = 120

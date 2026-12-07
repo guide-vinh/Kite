@@ -62,7 +62,7 @@ struct EditorSettingsViewModelTests {
                     .terminalPastesImagesIntoAgents, // Step 50 X3c: the ⌘V image switch is in General's AI agents.
                     .restoresTerminalOutput, .showsProjectIcons, .shellIntegration, .commandHistory, .defaultAgent,
                     .namesClaudeSessions, .resumesAgentsAfterUpdate, .notifiesInBackground, .longCommandNotification,
-                    .menuBarSessions, .chatLayout, .checksForUpdates] // AUDIT3 ST17.
+                    .menuBarSessions, .menuBarUsage, .chatLayout, .checksForUpdates] // AUDIT3 ST17.
         )
     }
 

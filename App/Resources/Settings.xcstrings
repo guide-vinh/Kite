@@ -719,6 +719,40 @@
         }
       }
     },
+    "settings.general.aiAgents.menuBarUsage" : {
+      "comment" : "Settings > General > AI agents: switch that shows the account usage percentage beside the menu bar icon.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show account usage beside the menu bar icon"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện mức dùng tài khoản cạnh biểu tượng trên thanh menu"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.menuBarUsage.note" : {
+      "comment" : "Hint under the account usage switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The share of the 5-hour limit used, or of the week's when that is nearly used up. The panel always shows both."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần đã dùng của giới hạn 5 giờ, hoặc của tuần khi sắp hết. Bảng khi bấm vào luôn hiện cả hai."
+          }
+        }
+      }
+    },
     "settings.general.aiSession.defaultAgent" : {
       "comment" : "Settings → General → AI agents: the row choosing which agent the sparkle starts by default.",
       "extractionState" : "manual",

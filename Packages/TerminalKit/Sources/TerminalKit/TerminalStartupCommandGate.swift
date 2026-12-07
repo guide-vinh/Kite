@@ -51,7 +51,7 @@ final class TerminalStartupCommandGate {
         maximumWait: Duration = TerminalKitTiming.startupCommandMaximumWait,
         schedule: @escaping Scheduler = taskScheduler
     ) {
-        pendingBytes = command.map { Array($0.utf8) + [TerminalKitDefaults.returnKeyByte] }
+        pendingBytes = command.map(Self.bytes)
         self.quietInterval = quietInterval
         self.maximumWait = maximumWait
         self.schedule = schedule
@@ -107,6 +107,13 @@ final class TerminalStartupCommandGate {
         isHeld = true
     }
 
+    /// Puts `command` in place of the one still waiting; nothing once it was delivered or cancelled.
+    func replace(command: String) {
+        if isPending {
+            pendingBytes = Self.bytes(of: command)
+        }
+    }
+
     /// Ends `hold()`: `typing` types a command that is already due now (else at its usual time); `false` forgets it.
     func release(typing: Bool) {
         guard typing else {
@@ -117,6 +124,10 @@ final class TerminalStartupCommandGate {
         if isDue {
             deliver()
         }
+    }
+
+    private static func bytes(of command: String) -> [UInt8] {
+        Array(command.utf8) + [TerminalKitDefaults.returnKeyByte]
     }
 
     private func deliver() {

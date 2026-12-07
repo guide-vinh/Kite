@@ -78,6 +78,7 @@ final class SurfaceFakeSession: TerminalSession {
 
     func insert(text _: String) {}
     func holdStartupCommand() {}
+    func replaceStartupCommand(with _: String) {}
     func releaseStartupCommand(typing _: Bool) {}
     func typeLine(_: String) {}
     func press(_: TerminalSessionKey) {}

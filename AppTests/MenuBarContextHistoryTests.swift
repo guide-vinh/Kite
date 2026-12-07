@@ -72,14 +72,14 @@ struct MenuBarContextHistoryTests {
 
     @Test(arguments: [
         (
-            "en", "Near limit", "context near the limit",
-            "Claude Code in harbor, fix the login, Idle, context 90%, 180k of 200k tokens, context near the limit, "
+            "en", "Context nearly full", "context nearly full",
+            "Claude Code in harbor, fix the login, Idle, context 90%, 180k of 200k tokens, context nearly full, "
                 + "Opus 5.5"
         ),
         (
-            "vi", "Gần giới hạn", "ngữ cảnh gần giới hạn",
+            "vi", "Ngữ cảnh sắp đầy", "ngữ cảnh sắp đầy",
             "Claude Code trong harbor, fix the login, Đang nghỉ, ngữ cảnh 90%, 180k trên 200k token, "
-                + "ngữ cảnh gần giới hạn, Opus 5.5"
+                + "ngữ cảnh sắp đầy, Opus 5.5"
         ),
     ])
     func theWarningReadsAndIsSpoken(language: String, text: String, spoken: String, label: String) throws {

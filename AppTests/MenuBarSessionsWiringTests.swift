@@ -14,6 +14,8 @@ struct MenuBarSessionsWiringTests {
     nonisolated static let localizationKeys: Set<String> = [
         "settings.general.aiAgents.menuBar",
         "settings.general.aiAgents.menuBar.note",
+        "settings.general.aiAgents.menuBarUsage",
+        "settings.general.aiAgents.menuBarUsage.note",
     ]
 
     private let underTest = [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]

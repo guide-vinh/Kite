@@ -13,6 +13,8 @@ struct TerminalTestFixture {
     let settings = FakeSettingsStore()
     let aiToolLocator = FakeAIToolLocator()
     let announcer = FakeProjectRailAnnouncer()
+    /// No settings file by default: Claude Code's plain lines.
+    let claudeLaunch = FakeClaudeLaunchSettings()
     let sessionProvider = FakeTerminalSessionProvider()
     let environmentProvider: FakeShellEnvironmentProvider
     let loader: ShellEnvironmentLoader
@@ -46,7 +48,8 @@ struct TerminalTestFixture {
             projectRoot: projectRoot,
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests"),
             aiSession: AISessionServices(
-                toolLocator: aiToolLocator, settings: settings, announcer: announcer, openProjects: { openProjects }
+                toolLocator: aiToolLocator, settings: settings, announcer: announcer, openProjects: { openProjects },
+                claudeLaunch: claudeLaunch
             ),
             memory: memory,
             newTabPlacement: newTabPlacement

@@ -65,6 +65,19 @@ struct UsageRecordTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: records.path).isEmpty)
     }
 
+    /// A reader that opened the file before a write still reads the whole old record.
+    @Test func aWriteReplacesTheFileInsteadOfChangingIt() throws {
+        let root = try TemporaryDirectory()
+        defer { root.remove() }
+        let folder = UsageRecordFolder(url: root.url)
+        folder.record(Self.limits(62, 38), process: 1, now: Self.start)
+        let open = try FileHandle(forReadingFrom: root.url.appending(path: "1.json"))
+        folder.record(Self.limits(63, 38), process: 1, now: Self.start + 1)
+        let old = try JSONDecoder().decode(UsageRecord.self, from: #require(try open.readToEnd()))
+        #expect(old.fiveHour?.usedPercent == 62)
+        #expect(folder.records().first?.fiveHour?.usedPercent == 63)
+    }
+
     /// Real recorder processes of several sessions, and of one session at once; a reader never sees part of a record.
     @Test func manySessionsWriteAtOnce() async throws {
         let sandbox = try StatusLineSandbox()

@@ -1171,6 +1171,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.menuBarUsage" : {
+      "comment" : "Search Everywhere: words that also find the menuBarUsage Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menu bar usage limit percentage account week 5 hours quota"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thanh menu mức dùng giới hạn phần trăm tài khoản tuần 5 giờ"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.namesClaudeSessions" : {
       "comment" : "Search Everywhere: words that also find the namesClaudeSessions Settings control (space-separated).",
       "extractionState" : "manual",

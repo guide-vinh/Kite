@@ -63,7 +63,7 @@ extension TerminalTabsViewModel {
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }
-        await runAISession(command, sessionName: name) { [weak self] in
+        await runAISession(command, sessionName: name, recordsUsage: chosen != .custom) { [weak self] in
             self?.newAISession(agent: agent, sessionName: requested)
         }
     }
@@ -75,8 +75,10 @@ extension TerminalTabsViewModel {
     /// The hold / tool check / type flow of every AI session (New AI Session, and the coordinator's `+Coordinator`):
     /// opens the tab with `command` held, tagged `sessionName`, checks the tool alongside, then types or drops the
     /// line. While git runs, `retry` runs when it ends (UX1-18). Reads and writes no agent choice.
+    /// `recordsUsage`: one of Kite's own lines, which may get the status line recorder (`+ClaudeLaunch`), prepared
+    /// beside the tool check.
     func runAISession(
-        _ command: AISessionCommand, sessionName: String?, retry: @escaping @MainActor () -> Void
+        _ command: AISessionCommand, sessionName: String?, recordsUsage: Bool, retry: @escaping @MainActor () -> Void
     ) async {
         guard makeRoomForUserTab() else {
             deferUserTab(retry)
@@ -102,9 +104,12 @@ extension TerminalTabsViewModel {
         }
         // Same main-actor turn as the start: no prompt can have been seen yet, so nothing is typed before the answer.
         session.holdStartupCommand()
+        async let launched = recordsUsage
+            ? recordingUsage(command, folder: projectRoot, environment: environment) : command
         let isFound = await toolAvailability(of: name, in: environment) != .notFound
         if isFound {
             await waitForSessionBaseline(baseline)
+            await session.replaceStartupCommand(with: launched.line)
         }
         session.releaseStartupCommand(typing: isFound)
         if !isFound {

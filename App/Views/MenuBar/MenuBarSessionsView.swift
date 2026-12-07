@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The menu bar's AI sessions panel (step 51): one group per project (its name as a header, then its sessions,
+/// The menu bar's AI sessions panel (step 51): the account usage (`MenuBarUsageSection`); one group per project (its
+/// name as a header, then its sessions,
 /// `MenuBarSessionList`), or "No AI sessions running"; a separator; the footer (`MenuBarSessionsFooter`). The list
 /// scrolls past `Layout.menuBarListMaxHeight` and shows it with fades; its height comes from the fixed row and header
 /// heights, so the panel has its size before it draws. A popup card's look: `ContentBackground`, radius
@@ -21,14 +22,14 @@ struct MenuBarSessionsView: View {
     var body: some View {
         let snapshot = viewModel.snapshot
         VStack(spacing: 0) {
+            MenuBarUsageSection(accounts: viewModel.usage.accounts, now: viewModel.usage.now)
+            separator
             if snapshot.isEmpty {
                 empty
             } else {
                 MenuBarSessionList(snapshot: snapshot, now: viewModel.now, actions: actions)
             }
-            Rectangle()
-                .fill(palette.separator)
-                .frame(height: Layout.panelStrokeWidth)
+            separator
             MenuBarSessionsFooter(
                 canStartNewSession: viewModel.canStartNewSession, appName: appName, actions: actions
             )
@@ -40,6 +41,12 @@ struct MenuBarSessionsView: View {
             shape.strokeBorder(palette.panelStroke, lineWidth: Layout.panelStrokeWidth)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private var separator: some View {
+        Rectangle()
+            .fill(palette.separator)
+            .frame(height: Layout.panelStrokeWidth)
     }
 
     private var empty: some View {

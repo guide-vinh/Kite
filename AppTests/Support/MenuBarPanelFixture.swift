@@ -15,14 +15,15 @@ struct MenuBarPanelFixture {
     private static let wall = Date(timeIntervalSinceReferenceDate: 800_000_000)
     static let longBranch = "feature/typed-settings-keys-and-a-migration-for-old-values"
 
-    init(state: MenuBarPanelSnapshotTests.State) {
+    /// - Parameter usage: the account usage; `nil`: none reported.
+    init(state: MenuBarPanelSnapshotTests.State, usage: AccountUsageViewModel? = nil) {
         let now = ContinuousClock.now
         let source = FakeMenuBarSessionSource()
         source.menuBarProjects = Self.projects(state, now: now)
         let front: URL? = state == .empty ? nil : Self.harbor
         source.startable = [Self.harbor]
         viewModel = MenuBarSessionsViewModel(
-            source: source, store: FakeSettingsStore(), clock: { now }, wallClock: { Self.wall },
+            source: source, store: FakeSettingsStore(), usage: usage, clock: { now }, wallClock: { Self.wall },
             frontProject: { front }, openTarget: { _ in }, openApp: {}, startDetection: {}
         )
     }

@@ -6,8 +6,9 @@ import SwiftUI
 /// by the composition root; `start()` begins following the view model.
 ///
 /// - The status item is in the menu bar only while `viewModel.isShown` (Settings → General); turning it off removes
-///   it at once. Its template image follows `viewModel.iconState`, its VoiceOver label the counts
-///   (`MenuBarSessionText.iconLabel`). Both are followed with `withObservationTracking`, so no timer runs.
+///   it at once. Its template image follows `viewModel.iconState` and the account usage, its VoiceOver label the counts
+///   (`MenuBarSessionText.iconLabel`) and the usage shown. Both are followed with `withObservationTracking`; only the
+///   usage has a timer of its own (`AccountUsageViewModel`).
 /// - A click on the item opens or closes the panel. Opening refreshes the view model's clock and starts the
 ///   `Timing.menuBarSessionsRefresh` tick, which stops when the panel closes, however it closes.
 /// - Each action of the panel (`actions`) closes it first, then acts: a row brings Kite forward on its project and tab.
@@ -116,10 +117,17 @@ final class MenuBarStatusItemController {
         host.installItem { [weak self] in
             self?.togglePanel()
         }
-        host.showIcon(
-            ImageAssetName(menuBar: snapshot.iconState),
-            accessibilityLabel: MenuBarSessionText.iconLabel(snapshot, appName: appName)
-        )
+        let usage = viewModel.usage
+        let numbers = usage.numbers
+        let text = MenuBarUsageText()
+        host.show(MenuBarStatusItemContent(
+            state: snapshot.iconState, numbers: numbers,
+            accessibilityLabel: text.iconLabel(
+                sessions: MenuBarSessionText.iconLabel(snapshot, appName: appName), numbers: numbers,
+                accounts: usage.accounts, now: usage.now
+            ),
+            text: text
+        ))
         if host.isPanelShown {
             host.panelContentDidChange()
         }
