@@ -39,20 +39,13 @@ struct SysctlProcessEnvironmentReader: ProcessEnvironmentReading {
     /// The owner's uid of the process, when it runs and started within the tolerance of `process.startedAt` (a
     /// reused pid does not).
     private static func owner(of process: AgentProcessIdentity) -> uid_t? {
-        guard process.pid > 0 else {
-            return nil
-        }
-        var info = proc_bsdinfo()
-        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
-        guard proc_pidinfo(process.pid, PROC_PIDTBSDINFO, 0, &info, size) == size else {
-            return nil
-        }
-        let started = TimeInterval(info.pbi_start_tvsec) + TimeInterval(info.pbi_start_tvusec) / microsecondsPerSecond
         let tolerance = ProcessKitTiming.agentStartTimeTolerance / .seconds(1)
-        guard abs(started - process.startedAt.timeIntervalSince1970) <= tolerance else {
+        guard let info = ProcessBSDInfo(pid: process.pid),
+              abs(info.startedAt.timeIntervalSince(process.startedAt)) <= tolerance
+        else {
             return nil
         }
-        return info.pbi_uid
+        return info.owner
     }
 
     /// `kern.argmax`, the largest arguments + environment buffer, when it is usable.
@@ -70,6 +63,4 @@ struct SysctlProcessEnvironmentReader: ProcessEnvironmentReading {
         }
         return Int(value)
     }
-
-    private static let microsecondsPerSecond: TimeInterval = 1_000_000
 }

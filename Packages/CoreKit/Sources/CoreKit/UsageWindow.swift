@@ -8,7 +8,7 @@ public struct UsageWindow: Sendable, Equatable {
     public let usedPercent: Double
     /// When the window starts anew: from then on `usedPercent` says nothing about the current usage.
     public let resetsAt: Date
-    /// When this value was first reported.
+    /// When the tool last got this value from its service (not when it last showed it).
     public let seenAt: Date
 
     /// `usedPercent` is 0…100; a value outside is cut to that range.
@@ -21,6 +21,11 @@ public struct UsageWindow: Sendable, Equatable {
     /// The share used, 0…1.
     public var fraction: Double {
         usedPercent / Self.fullPercent
+    }
+
+    /// The same value, seen again at `date`; an earlier date changes nothing.
+    public func seen(at date: Date) -> UsageWindow {
+        UsageWindow(usedPercent: usedPercent, resetsAt: resetsAt, seenAt: max(seenAt, date))
     }
 
     /// The newer of two reports of the same window; seen at the same time, the higher one (usage only grows).

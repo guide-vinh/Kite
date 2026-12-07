@@ -16,11 +16,11 @@ extension AppEnvironment {
     static func accountUsageReader(
         bundle: Bundle, isUnderTest: Bool, facts: any AgentSessionFactsReading
     ) -> (any AccountUsageReading)? {
-        guard !isUnderTest, let codex = facts as? AgentSessionFactsReader else {
+        guard !isUnderTest, let sessions = facts as? AgentSessionFactsReader else {
             return nil
         }
         let records = statusLineFolder(bundle: bundle).map(ClaudeStatusLineLauncher.recordsFolder)
-        return AccountUsageReader(records: records, codex: codex)
+        return AccountUsageReader(records: records, sessions: sessions)
     }
 
     /// `nil` under tests, or when the app has no folder: every session then starts with the plain line.

@@ -1,3 +1,5 @@
+import Foundation
+
 /// Folds transcript entries, oldest first, into a `ClaudeTranscriptSummary` (step 52). Pure.
 ///
 /// - Sidechain entries (subagents) are skipped; Kite reads only the main file, so this is a defensive check.
@@ -36,7 +38,7 @@ struct ClaudeTranscriptSummarizer {
         switch entry.type {
         case Self.assistantType:
             summary.failed = false
-            addAssistant(entry.message)
+            addAssistant(entry.message, at: entry.timestamp?.date)
         case Self.userType:
             summary.failed = false
             closeTools(entry.message?.content?.blocks ?? [])
@@ -50,13 +52,16 @@ struct ClaudeTranscriptSummarizer {
         entry.isApiErrorMessage == true || (entry.type == systemType && entry.subtype == apiErrorSubtype)
     }
 
-    private mutating func addAssistant(_ message: ClaudeTranscriptMessage?) {
+    private mutating func addAssistant(_ message: ClaudeTranscriptMessage?, at time: Date?) {
         guard let message, message.model != Self.syntheticModel else {
             return
         }
         if let usage = message.usage {
             summary.contextTokens = usage.contextTokens
             summary.model = message.model
+            if let time, time > (summary.lastResponse ?? .distantPast) {
+                summary.lastResponse = time
+            }
         }
         for block in message.content?.blocks ?? [] where block.type == ClaudeContentBlock.toolUseType {
             if let id = block.id, let name = block.name, !openTools.contains(where: { $0.id == id }) {

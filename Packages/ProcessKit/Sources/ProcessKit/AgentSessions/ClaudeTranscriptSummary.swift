@@ -13,6 +13,8 @@ struct ClaudeTranscriptSummary: Sendable, Equatable {
     /// The last main entry is an API error (`isApiErrorMessage` or `system/api_error`) and no reply came after it.
     var failed = false
     var lastActivity: Date?
+    /// When the last API response arrived: the newest assistant entry with a usage, neither synthetic nor an error.
+    var lastResponse: Date?
 
     /// Whether the tail held an assistant usage line (the tail reader grows the tail until it does).
     var hasUsage: Bool {

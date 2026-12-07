@@ -44,7 +44,7 @@ struct UsageRecordTests {
         folder.record(Self.limits(62, 38), process: 1, now: Self.start)
         folder.record(Self.limits(70, 39), process: 2, now: Self.start + 60)
         folder.record(Self.limits(62, 38), process: 1, now: Self.start + 120) // The idle one's timer.
-        let reader = AccountUsageReader(records: records, codex: sandbox.reader())
+        let reader = AccountUsageReader(records: records, sessions: sandbox.reader())
         let usage = try #require(await reader.usage()[.claude])
         #expect(usage.fiveHours?.fraction == 0.7)
         #expect(usage.week?.fraction == 0.39)
@@ -60,7 +60,9 @@ struct UsageRecordTests {
         try Data("{\"fiveHour\":".utf8).write(to: records.appending(path: "2.json"))
         #expect(folder.records().count == 1)
         let later = Date().addingTimeInterval(9 * 24 * 60 * 60)
-        let reader = AccountUsageReader(records: records, codex: sandbox.reader()) { later }
+        let reader = AccountUsageReader(
+            records: records, sessions: sandbox.reader(), processStart: { _ in nil }, now: { later }
+        )
         #expect(await reader.usage().isEmpty)
         #expect(try FileManager.default.contentsOfDirectory(atPath: records.path).isEmpty)
     }
@@ -75,7 +77,7 @@ struct UsageRecordTests {
         folder.record(Self.limits(63, 38), process: 1, now: Self.start + 1)
         let old = try JSONDecoder().decode(UsageRecord.self, from: #require(try open.readToEnd()))
         #expect(old.fiveHour?.usedPercent == 62)
-        #expect(folder.records().first?.fiveHour?.usedPercent == 63)
+        #expect(folder.records()[1]?.fiveHour?.usedPercent == 63)
     }
 
     /// Real recorder processes of several sessions, and of one session at once; a reader never sees part of a record.
@@ -105,7 +107,7 @@ struct UsageRecordTests {
             }
             try await group.waitForAll()
         }
-        let values = Set(folder.records().compactMap(\.fiveHour?.usedPercent))
+        let values = Set(folder.records().values.compactMap(\.fiveHour?.usedPercent))
         #expect(values == Set((1 ... sessions).map(Double.init)))
         let names = try FileManager.default.contentsOfDirectory(atPath: sandbox.records.path)
         #expect(names.allSatisfy { !$0.hasSuffix(".tmp") }, "no temporary file is left")

@@ -34,6 +34,12 @@
     was first seen. One file per process and a rename per write, so sessions never overwrite each other and no lock can
     delay a status line. A value that did not change keeps its time (an idle session's `refreshInterval` must not make an
     old value the newest); the newest change of any session wins. Files older than 8 days are deleted.
+  - **Age.** The app, not the recorder, finds how old the shown value is: the later of its first time and the last API
+    response (an assistant entry with a usage, no error) in the transcript of a session that reports that same value.
+    The record's pid leads to the session through the reader of the session files (ADR 2026-11-21
+    menu-bar-reads-ai-session-files-read-only), only when that process already ran when the record was written. A
+    response never decides which value is shown: a long one is written down after another session's newer report.
+    No match: the first time, as recorded. The record has no new field, and the status line does no more work.
   - **Codex.** The session files' reader (ADR 2026-11-21 menu-bar-reads-ai-session-files-read-only) also decodes
     `rate_limits` of `token_count` events: `limit_id`, and per window `used_percent`, `window_minutes`, `resets_at`. Windows
     are told apart by their length; only the account's own limit (`codex`, or no id) counts; the newest report wins.
@@ -43,6 +49,7 @@
   - Only the command found at launch: `/statusline` would do nothing in a session Kite started.
   - Writing the recorder into `~/.claude/settings.json`: changes the user's files and every session outside Kite.
   - The usage endpoint with the user's token: a network call and a credential.
+  - A repeated report counts as new: an idle session's timer would keep an old value current, and put it before a newer one.
   - A copy of the recorder in Application Support: outlives the app and can be older than it.
 - **Consequences:**
   - Kite reads one more key of the user's and the project's Claude Code settings, and runs `claude --version` and the

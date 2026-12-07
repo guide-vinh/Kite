@@ -53,6 +53,19 @@ struct CodexUsageTests {
         #expect(usage.week?.seenAt == AgentRecordedTime.date(fromISO8601: "2026-11-20T09:30:00.000Z"))
     }
 
+    /// Codex writes a report per response: the same percentage again is a new report, with the event's own time. The
+    /// file's date says nothing (another event was written since).
+    @Test func anUnchangedValueIsAsOldAsItsLastReport() async throws {
+        let usage = try await usage([("rollout-a.jsonl", [
+            Self.event(at: "09:00:00", limits: Self.limits(24, 83)),
+            Self.event(at: "10:10:00", limits: Self.limits(24, 83)),
+            Self.event(at: "10:19:00", limits: "null"),
+        ], 60)])
+        let last = AgentRecordedTime.date(fromISO8601: "2026-11-20T10:10:00.000Z")
+        #expect(usage.fiveHours?.seenAt == last)
+        #expect(usage.week?.seenAt == last)
+    }
+
     @Test func windowsAreToldApartByTheirLength() async throws {
         let usage = try await usage([
             ("rollout-a.jsonl", [Self.event(at: "09:00:00", limits: Self.limits(24, 83, swapped: true))], 60),

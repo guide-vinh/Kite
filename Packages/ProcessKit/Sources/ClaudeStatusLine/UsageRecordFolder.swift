@@ -34,9 +34,15 @@ public struct UsageRecordFolder: Sendable {
         return write(data, to: file)
     }
 
-    /// Every readable record.
-    public func records() -> [UsageRecord] {
-        files().compactMap(Self.read)
+    /// Every readable record, by the pid of the Claude Code process that reported it.
+    public func records() -> [Int32: UsageRecord] {
+        var records: [Int32: UsageRecord] = [:]
+        for file in files() {
+            if let process = Int32(file.deletingPathExtension().lastPathComponent) {
+                records[process] = Self.read(file)
+            }
+        }
+        return records
     }
 
     /// Deletes the records not written since `date` (their windows are over; the processes may be gone).

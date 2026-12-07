@@ -34,6 +34,16 @@ extension AgentSessionFactsReader {
         return facts
     }
 
+    /// When `process`'s session last got an API response, from its transcript; `nil` when its files are not found.
+    func claudeLastResponse(of process: AgentProcessIdentity) async -> Date? {
+        guard case let .found(found) = await claudeLocator.outcome(for: process, findsTranscript: true),
+              let file = found.transcript
+        else {
+            return nil
+        }
+        return transcriptSummary(file)?.lastResponse
+    }
+
     /// The transcript's summary: the cached one while the file is unchanged, else a fresh tail read that grows until
     /// it holds an assistant usage line (or reaches the cap).
     private func transcriptSummary(_ file: URL) -> ClaudeTranscriptSummary? {
