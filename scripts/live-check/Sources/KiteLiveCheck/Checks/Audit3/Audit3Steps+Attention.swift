@@ -137,7 +137,7 @@ extension Audit3Steps {
         try body()
     }
 
-    private func frame(of element: AXElement, _ name: String) throws -> CGRect {
+    func frame(of element: AXElement, _ name: String) throws -> CGRect {
         guard let frame = EditorAX.frame(element) else { throw EditorCheckError.notFound("frame of \(name)") }
         return frame
     }

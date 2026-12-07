@@ -1,0 +1,78 @@
+# USAGE h1 (hosted, classic): account usage in the menu bar. New AI Session starts the stub with Kite's recorder; the
+# user's own status line still shows its own output; a real-pointer click on the status item opens the panel.
+sh rm -rf us1 && mkdir -p us1/.claude && (cd us1 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add a.txt && git commit -qm init) && echo ok
+sh printf '%s' '{"statusLine":{"type":"command","command":"input=$(cat); echo \"MINE ${#input}\"; echo second line","padding":1}}' > us1/.claude/settings.json && cat us1/.claude/settings.json
+project us1
+wait 3000
+expect-status-label no AI sessions
+expect-no-status-label usage
+expect-status-width 16 40
+# No data: the panel says so (real pointer opens and closes it)
+clickstatus
+expect-panel-open
+expect-panel-label No data yet
+shotscreen no data
+clickstatus
+expect-panel-closed
+# New AI Session: the line carries the settings file, the stub runs
+press New AI Session
+wait-term --settings
+wait-term Kite live-check stub
+wait-term --name us1
+expect-status 1 0
+# Kite's recorder passes the user's own two lines through and records
+cue us1 usage
+wait-term [stub status line] MINE
+wait-term second line
+expect-no-term no settings file
+expect-status-label Claude usage, 5 hours: 62%
+expect-status-width 40 75
+shotscreen normal 62%
+clickstatus
+expect-panel-open
+expect-panel-label Claude usage, 5 hours: 62%
+expect-panel-label Claude usage, Week: 38%
+shotscreen panel normal
+# Esc closes, one click opens again
+key esc
+expect-panel-closed
+clickstatus
+expect-panel-open
+clickstatus
+expect-panel-closed
+# Near the 5-hour limit
+cue us1 usageNear
+expect-status-label 5 hours: 91%, near the limit
+shotscreen near 5 hours
+# Near the weekly limit: the item names the week; the 5-hour number stays in the panel
+cue us1 usageWeek
+expect-status-label Week: 92%, near the limit
+expect-no-status-label 5 hours
+expect-status-width 70 110
+shotscreen near the week
+clickstatus
+expect-panel-open
+expect-panel-label 5 hours: 34%
+expect-panel-label Week: 92%, near the limit
+shotscreen panel near the week
+clickstatus
+expect-panel-closed
+# Attention and near limit together
+key cmd+t
+wait 2000
+cue us1 wait
+expect-status 1 1
+expect-status-label Week: 92%
+shotscreen attention near the week
+# A window that resets is gone at its reset time
+cue us1 usageReset
+expect-status-label 5 hours: 77%
+expect-no-status-label 5 hours
+clickstatus
+expect-panel-open
+expect-panel-label 5 hours: not known
+shotscreen panel after the reset
+clickstatus
+expect-panel-closed
+cue us1 quit
+wait 2000

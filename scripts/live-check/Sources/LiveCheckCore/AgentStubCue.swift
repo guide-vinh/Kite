@@ -18,6 +18,13 @@ public enum AgentStubCue: String, CaseIterable, Sendable {
     /// it reads, and marks a paste's start and end, each line break inside it and a Return after it
     /// (`AgentStubScript.pasteStartMark` …); an Escape that starts no paste marker still ends the stub.
     case paste
+    /// Account usage, as Claude Code does it after an API response: the stub runs the status line command of its
+    /// `--settings` file with the JSON on standard input and prints what it shows (`AgentStubUsage`).
+    case usage
+    case usageNear
+    case usageWeek
+    /// A 5-hour window that resets `AgentStubUsage.shortWindowSeconds` later.
+    case usageReset
 
     /// The cue file's whole text for `sequence`.
     public func fileText(sequence: Int) -> String {

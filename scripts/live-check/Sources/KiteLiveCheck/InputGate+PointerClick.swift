@@ -16,11 +16,12 @@ extension InputGate {
     }
 
     func pointerClick(
-        at point: CGPoint, button: PointerButton = .left, modifiers: KeyModifiers = []
+        at point: CGPoint, button: PointerButton = .left, modifiers: KeyModifiers = [],
+        isStatusItem: Bool = false
     ) async throws {
         let what = button == .left ? "real-pointer click" : "real-pointer right click"
         try checkBackground(button == .left ? .pointer(what) : .contextMenu, name: what)
-        guard Self.windowOwner(at: point) == pid else {
+        guard isStatusItem || Self.windowOwner(at: point) == pid else {
             throw InputGateError.elementNotInCopy("\(what): no window of the copy is in front at \(point)")
         }
         let home = CGEvent(source: nil)?.location
