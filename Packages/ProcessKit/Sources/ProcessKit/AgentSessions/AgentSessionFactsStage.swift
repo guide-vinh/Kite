@@ -5,4 +5,5 @@ enum AgentSessionFactsStage: String, Sendable, Equatable {
     case claudeModelCatalog
     case codexRollouts
     case codexRolloutTail
+    case codexUsage
 }

@@ -52,7 +52,7 @@ extension AgentSessionFactsReader {
     }
 
     /// The rollout files of one date folder; a missing folder has none.
-    private func rollouts(in day: URL) -> [URL] {
+    func rollouts(in day: URL) -> [URL] {
         do throws(AgentSessionFactsError) {
             return try fileReader.contents(ofDirectory: day, limit: ProcessKitLimits.codexRolloutsPerDayFolder)
                 .filter(CodexDayFolders.isRollout)

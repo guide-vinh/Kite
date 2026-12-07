@@ -27,10 +27,18 @@ struct AgentSessionFactsGuardTests {
             ("CodexRolloutPayload", Self.keys(CodexRolloutPayload.CodingKeys.self)),
             ("CodexTokenInfo", Self.keys(CodexTokenInfo.CodingKeys.self)),
             ("CodexTokenUsage", Self.keys(CodexTokenUsage.CodingKeys.self)),
+            ("CodexRateLimits", Self.keys(CodexRateLimits.CodingKeys.self)),
+            ("CodexRateLimitWindow", Self.keys(CodexRateLimitWindow.CodingKeys.self)),
         ]
         for (name, keys) in lineDecoders {
             #expect(keys.isDisjoint(with: Self.contentKeys), "\(name) declares \(keys.intersection(Self.contentKeys))")
         }
+    }
+
+    /// The account usage: percentages, window lengths, reset times and the limit's id, nothing of the plan or credits.
+    @Test func theUsageDecodersDeclareOnlyTheWindows() {
+        #expect(Self.keys(CodexRateLimits.CodingKeys.self) == ["limit_id", "primary", "secondary"])
+        #expect(Self.keys(CodexRateLimitWindow.CodingKeys.self) == ["used_percent", "window_minutes", "resets_at"])
     }
 
     /// `message.content` is the one `content` key: it decodes only the blocks' kind, tool name and ids

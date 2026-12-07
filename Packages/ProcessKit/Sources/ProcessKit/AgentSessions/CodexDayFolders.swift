@@ -11,9 +11,18 @@ enum CodexDayFolders {
     private static let dayDigits = 2
 
     static func folders(codexHome: URL, around start: Date, calendar: Calendar) -> [URL] {
-        let sessions = codexHome.appending(path: sessionsFolder, directoryHint: .isDirectory)
-        let startDay = calendar.startOfDay(for: start)
         let offsets = -ProcessKitLimits.codexDayFoldersBeforeStart ... ProcessKitLimits.codexDayFoldersAfterStart
+        return folders(codexHome: codexHome, day: start, offsets: offsets, calendar: calendar)
+    }
+
+    /// The `count` date folders up to the one after `end`'s day (a time zone ahead of the calendar's).
+    static func folders(codexHome: URL, endingAt end: Date, count: Int, calendar: Calendar) -> [URL] {
+        folders(codexHome: codexHome, day: end, offsets: 2 - count ... 1, calendar: calendar)
+    }
+
+    private static func folders(codexHome: URL, day: Date, offsets: ClosedRange<Int>, calendar: Calendar) -> [URL] {
+        let sessions = codexHome.appending(path: sessionsFolder, directoryHint: .isDirectory)
+        let startDay = calendar.startOfDay(for: day)
         return offsets.compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: startDay) else {
                 return nil

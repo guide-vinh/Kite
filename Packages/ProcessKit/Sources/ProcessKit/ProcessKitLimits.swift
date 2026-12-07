@@ -39,4 +39,15 @@ public enum ProcessKitLimits {
     public static let agentSessionIDMaxLength = 128
     /// The largest `KERN_PROCARGS2` buffer read for a process's `CLAUDE_CONFIG_DIR` (`kern.argmax` is 1 MiB today).
     public static let processArgumentsMaxBytes = 4 * 1024 * 1024
+    /// Codex date folders looked at for its account usage, the weekly window and a day on each side for time zones.
+    public static let codexUsageDayFolders = 10
+    /// At most this many of the newest rollouts are looked at for the account usage (not every rollout has it).
+    public static let codexUsageRollouts = 24
+    /// The most of a rollout's end read for its last usage report.
+    public static let codexUsageMaxTailBytes = 1024 * 1024
+    /// Days after which a usage record file is deleted: every window in it is over.
+    public static let usageRecordDays = 8
+    /// The most output read of `claude --version`, and of the shell's alias and function for `claude`.
+    public static let claudeVersionOutputBytes = 4096
+    public static let claudeDefinitionOutputBytes = 1024 * 1024
 }

@@ -7,6 +7,8 @@ public enum ClaudeLaunchLine {
     public static let nameOption = "--name"
     /// Claude Code's option for one more folder the session may read.
     public static let addDirectoryOption = "--add-dir"
+    /// Claude Code's option for one session's settings.
+    public static let settingsOption = "--settings"
     private static let separator = " "
     private static let pathSeparator = "/"
 
@@ -23,6 +25,18 @@ public enum ClaudeLaunchLine {
             }
         }
         return words.joined(separator: separator)
+    }
+
+    /// `line`, one of Kite's own Claude Code lines, with `--settings <file>` right after `claude` (before `--resume`,
+    /// whose value is optional). `line` itself when `ShellWord` cannot type the path or the line starts otherwise.
+    public static func adding(settingsFile: URL, to line: String) -> String {
+        let command = AISessionCommand.defaultCommand
+        guard line == command || line.hasPrefix(command + separator),
+              let word = ShellWord.quoted(settingsFile.path(percentEncoded: false))
+        else {
+            return line
+        }
+        return [command, settingsOption, word].joined(separator: separator) + line.dropFirst(command.count)
     }
 
     /// The folder's path without the trailing `/` a directory URL carries (the root stays `/`).

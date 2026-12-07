@@ -43,4 +43,23 @@ struct ClaudeLaunchLineTests {
         #expect(command.line == line)
         #expect(command.toolNameToCheck == "claude")
     }
+
+    @Test func theSettingsFileFollowsTheCommand() throws {
+        let file = URL(filePath: "/Users/sam/Library/Application Support/kite/StatusLine/0a1b.json")
+        let option = "--settings '/Users/sam/Library/Application Support/kite/StatusLine/0a1b.json'"
+        let lines = ["claude": "claude \(option)", "claude --name 'My App'": "claude \(option) --name 'My App'",
+                     "claude --resume": "claude \(option) --resume"]
+        for (line, expected) in lines {
+            let typed = ClaudeLaunchLine.adding(settingsFile: file, to: line)
+            #expect(typed == expected)
+            #expect(try AISessionCommand(settingsValue: typed).line == expected)
+        }
+    }
+
+    @Test func aLineOrAPathThatCannotTakeItStaysAsItIs() {
+        let file = URL(filePath: "/tmp/a.json")
+        #expect(ClaudeLaunchLine.adding(settingsFile: file, to: "claudette") == "claudette")
+        #expect(ClaudeLaunchLine.adding(settingsFile: file, to: "codex resume") == "codex resume")
+        #expect(ClaudeLaunchLine.adding(settingsFile: URL(filePath: "/tmp/a\\b.json"), to: "claude") == "claude")
+    }
 }

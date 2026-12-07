@@ -78,6 +78,15 @@ struct AgentSessionSandbox {
         try Data(text.utf8).write(to: folder.appending(path: name))
     }
 
+    /// A rollout of `lines` in the same folder, last written at `modified`.
+    func installRollout(lines: [String], named name: String, modified: Date) throws {
+        let folder = Self.codexDay.reduce(codex.appending(path: "sessions")) { $0.appending(path: $1) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appending(path: name)
+        try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: file)
+        try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: file.path)
+    }
+
     func reader(
         fileReader: any AgentSessionFileReading = FileHandleAgentSessionFileReader(),
         log: any AgentSessionFactsLogging = RecordingFactsLog()

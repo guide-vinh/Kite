@@ -29,6 +29,9 @@ public actor AgentSessionFactsReader: AgentSessionFactsReading {
     /// Rollout `session_meta` by path (that first line never changes), with its folder already resolved.
     var rolloutMetas: [String: CodexSessionMeta] = [:]
 
+    /// The account usage in each rollout's tail, by path (`+CodexUsage`).
+    var rolloutUsages: [String: AgentStampedValue<AccountUsage>] = [:]
+
     /// `configDirectories` is asked on each read, so it follows the login-shell environment once resolved; its Codex
     /// folder is used here, Claude Code's folders come from `claudeLocator`.
     public init(
