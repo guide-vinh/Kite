@@ -10,6 +10,7 @@ expect-status-width 16 40
 # No data: the panel says so (real pointer opens and closes it)
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label No data yet
 shotscreen no data
 clickstatus
@@ -30,6 +31,7 @@ expect-status-width 40 75
 shotscreen normal 62%
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label Claude usage, 5 hours: 62%
 expect-panel-label Claude usage, Week: 38%
 shotscreen panel normal
@@ -38,6 +40,7 @@ key esc
 expect-panel-closed
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 clickstatus
 expect-panel-closed
 # Near the 5-hour limit
@@ -52,6 +55,7 @@ expect-status-width 70 110
 shotscreen near the week
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label 5 hours: 34%
 expect-panel-label Week: 92%, near the limit
 shotscreen panel near the week
@@ -70,6 +74,7 @@ expect-status-label 5 hours: 77%
 expect-no-status-label 5 hours
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label 5 hours: not known
 shotscreen panel after the reset
 clickstatus

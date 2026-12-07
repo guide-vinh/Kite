@@ -75,7 +75,6 @@ final class AppKitMenuBarStatusItemHost: NSObject, MenuBarStatusItemHosting {
         }
         let panel = panel ?? makePanel()
         let host = MenuBarSessionsHostingView(rootView: content)
-        host.sizingOptions = []
         panel.contentView = host
         self.panel = panel
         hostingView = host
@@ -119,13 +118,10 @@ final class AppKitMenuBarStatusItemHost: NSObject, MenuBarStatusItemHosting {
 
     /// Sizes the panel to its content and puts it under the item, inside the item's screen.
     private func fit() {
-        guard let panel, panel.contentView != nil, let host = hostingView, let button = item?.button,
-              let window = button.window
-        else {
+        guard let panel, panel.contentView != nil, let host = hostingView, let anchor = itemFrame else {
             return
         }
-        let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
-        let screen = (window.screen ?? NSScreen.main)?.frame ?? anchor
+        let screen = (item?.button?.window?.screen ?? NSScreen.main)?.frame ?? anchor
         let frame = MenuBarPanelPlacement.frame(size: host.fittingSize, below: anchor, screen: screen)
         if panel.frame != frame {
             panel.setFrame(frame, display: true)
@@ -133,11 +129,19 @@ final class AppKitMenuBarStatusItemHost: NSObject, MenuBarStatusItemHosting {
         }
     }
 
+    /// The status item's place on the screen.
+    private var itemFrame: CGRect? {
+        guard let button = item?.button, let window = button.window else {
+            return nil
+        }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
     private func installDismissal(of panel: MenuBarSessionsPanel) {
         let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         mouseMonitor = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.dismiss()
+                self?.clickedElsewhere()
             }
         }
         resignObserver = NotificationCenter.default.addObserver(
@@ -160,8 +164,21 @@ final class AppKitMenuBarStatusItemHost: NSObject, MenuBarStatusItemHosting {
         resignObserver = nil
     }
 
+    /// A mouse-down outside Kite's windows. The menu bar may draw the item in another process, so a click on the item
+    /// is heard here too: it is left to the item's action, which toggles (closed here, it would open again).
+    private func clickedElsewhere() {
+        if !MenuBarPanelPlacement.isOnItem(NSEvent.mouseLocation, item: itemFrame) {
+            dismiss()
+        }
+    }
+
     /// A click on the item takes the key away too: its action toggles, so that click is left to it.
     private func panelResignedKey() {
+        if NSEvent.pressedMouseButtons != 0,
+           MenuBarPanelPlacement.isOnItem(NSEvent.mouseLocation, item: itemFrame)
+        {
+            return
+        }
         let event = NSApp.currentEvent
         let isMouseDown = event?.type == .leftMouseDown || event?.type == .rightMouseDown
         if isMouseDown, let itemWindow = item?.button?.window, event?.window === itemWindow {

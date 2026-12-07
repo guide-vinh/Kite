@@ -162,4 +162,23 @@ struct MenuBarStatusItemControllerTests {
         )
         #expect(nearEdge.maxX == screen.maxX - Layout.menuBarPanelScreenMargin)
     }
+
+    /// The size the panel is placed by: zero once put it half off the screen.
+    @Test func thePanelsContentReportsItsSize() {
+        let content = EmptyView().frame(width: Layout.menuBarPanelWidth.base, height: 200)
+        let host = MenuBarSessionsHostingView(rootView: AnyView(content))
+        #expect(host.fittingSize == CGSize(width: Layout.menuBarPanelWidth.base, height: 200))
+        let panel = MenuBarSessionsPanel()
+        panel.contentView = host
+        #expect(host.fittingSize.width == Layout.menuBarPanelWidth.base)
+    }
+
+    @Test func aClickOnTheItemIsToldFromOneElsewhere() {
+        let item = CGRect(x: 700, y: 876, width: 60, height: 24)
+        #expect(MenuBarPanelPlacement.isOnItem(CGPoint(x: 730, y: 900), item: item), "at the screen's top edge")
+        #expect(MenuBarPanelPlacement.isOnItem(CGPoint(x: 700, y: 880), item: item))
+        #expect(!MenuBarPanelPlacement.isOnItem(CGPoint(x: 761, y: 880), item: item))
+        #expect(!MenuBarPanelPlacement.isOnItem(CGPoint(x: 730, y: 870), item: item))
+        #expect(!MenuBarPanelPlacement.isOnItem(CGPoint(x: 730, y: 880), item: nil))
+    }
 }

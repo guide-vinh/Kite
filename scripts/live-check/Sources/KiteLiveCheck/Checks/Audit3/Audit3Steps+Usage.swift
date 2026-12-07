@@ -9,6 +9,7 @@ import LiveCheckCore
 ///     expect-status-label <text> | expect-no-status-label <text> (the item's VoiceOver label; waits a usage round)
 ///     expect-panel-open | expect-panel-closed | expect-panel-label <text> | expect-no-panel-label <text>
 ///     expect-status-width <least> <most> (points) | wait-term <text> (until a terminal shows it)
+///     expect-panel-on-screen (classic: the main display)
 ///     shotscreen <label> (the whole screen, menu bar included; GitHub-hosted runner only)
 extension Audit3Steps {
     func runUsage(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -45,6 +46,11 @@ extension Audit3Steps {
                 width >= limits[0] && width <= limits[1],
                 "the status item is \(rest) pt wide (is: \(width))"
             )
+        case "expect-panel-on-screen":
+            guard let panel = menuBar.panel else { throw EditorCheckError.notFound("the menu bar panel") }
+            let frame = try frame(of: panel, "the panel")
+            let screen = CGDisplayBounds(CGMainDisplayID())
+            verdict.expect(screen.contains(frame), "the panel \(frame) is inside the screen \(screen)")
         case "wait-term":
             let shown = try await Waiter.until(timeout: Timing.attentionStateWait) {
                 terminalTexts().contains { $0.contains(rest) }

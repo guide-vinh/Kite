@@ -24,6 +24,7 @@ expect-status-label 5 hours: 91%, near the limit
 expect-status 2 0
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label Claude usage, 5 hours: 91%
 clickstatus
 expect-panel-closed
@@ -41,6 +42,7 @@ expect-no-status-label usage
 expect-status-width 16 40
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label Claude usage, 5 hours: 91%
 shotscreen switch off
 clickstatus
@@ -64,6 +66,7 @@ wait 4000
 expect-status-label Mức dùng Claude, 5 giờ: 91%, gần giới hạn
 clickstatus
 expect-panel-open
+expect-panel-on-screen
 expect-panel-label Mức dùng Claude, Tuần: 57%
 shotscreen dark vi panel
 clickstatus

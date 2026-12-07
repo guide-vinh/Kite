@@ -12,4 +12,13 @@ enum MenuBarPanelPlacement {
         let y = item.minY - Layout.menuBarPanelGap - size.height
         return CGRect(x: x, y: y, width: size.width, height: size.height)
     }
+
+    /// Whether a click at `point` is on the status item, its edges included (the pointer stops at the screen's top
+    /// edge).
+    static func isOnItem(_ point: CGPoint, item: CGRect?) -> Bool {
+        guard let item else {
+            return false
+        }
+        return (item.minX ... item.maxX).contains(point.x) && (item.minY ... item.maxY).contains(point.y)
+    }
 }
