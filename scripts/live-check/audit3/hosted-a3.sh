@@ -26,7 +26,9 @@ say() { echo "hosted-a3: $*"; }
 
 make generate > /dev/null || { say "make generate failed"; exit 3; }
 make build > /dev/null || { tail -n 60 build/logs/build.log 2> /dev/null; say "make build failed"; exit 3; }
-APP="$(scripts/derived-data-path.sh)/Build/Products/Debug/Kite.app"
+make release-build > "$EVID/release-build.out" 2>&1 || { tail -n 60 "$EVID/release-build.out"; say "release-build failed"; exit 3; }
+APP="$WORKTREE/build/release/Kite.app"
+{ plutil -p "$APP/Contents/Info.plist" | grep -E "ShortVersion|BundleVersion"; ls "$APP/Contents/MacOS"; codesign -dv "$APP" 2>&1 | grep -E "flags|Signature"; sw_vers; } > "$EVID/app.txt"
 swift build -c release --package-path scripts/live-check > /dev/null || { say "harness build failed"; exit 3; }
 BIN="$(swift build -c release --package-path scripts/live-check --show-bin-path)"
 
@@ -38,11 +40,19 @@ echo "$OWNER" > "$LOCK/owner"
 cleanup() { rm -f "$LOCK/owner"; rmdir "$LOCK" 2> /dev/null || true; }
 trap cleanup EXIT
 
+# The name of a step file: its path below audit3/steps, so equal file names stay apart.
+step_name() { local name=${1##*audit3/steps/}; echo "${name%.steps}"; }
+# Every row this run owes, before the first one runs (pointer-verdict.py).
+while IFS= read -r step; do
+    case "$step" in "" | \#*) continue ;; esac
+    printf '%s\tA3.script\t%s\n' "$(step_name "$step" | tr '/' '-')" "$(step_name "$step")"
+done < "$LIST" > "$EVID/requested.txt"
+
 worst=0
 ROWS=()
 while IFS= read -r step; do
     case "$step" in "" | \#*) continue ;; esac
-    name=$(basename "$step" .steps)
+    name=$(step_name "$step" | tr '/' '-')
     say "step file $step"
     set -m
     A3_SCRIPT="$WORKTREE/$step" "$BIN/kite-live-check" run --app "$APP" --lock-owner "$OWNER" --checks A3.script \

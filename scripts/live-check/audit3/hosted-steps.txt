@@ -1,0 +1,5 @@
+steps/compare/rowout1.steps
+steps/compare/rowout2.steps
+steps/compare/rowout3.steps
+steps/compare/rowout4.steps
+steps/compare/rowout5.steps
