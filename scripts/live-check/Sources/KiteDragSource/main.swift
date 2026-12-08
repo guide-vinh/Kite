@@ -11,6 +11,10 @@ let panelSide: CGFloat = 60
 /// The longest one drag step may take before the helper ends on its own.
 let lifeLimit: TimeInterval = 60
 
+func say(_ line: String) {
+    FileHandle.standardOutput.write(Data("\(line)\n".utf8))
+}
+
 final class DragSourceView: NSView, NSDraggingSource {
     var files: [URL] = []
 
@@ -39,8 +43,7 @@ final class DragSourceView: NSView, NSDraggingSource {
     }
 
     func draggingSession(_: NSDraggingSession, endedAt _: NSPoint, operation: NSDragOperation) {
-        print("dropped \(operation.rawValue)")
-        fflush(stdout)
+        say("dropped \(operation.rawValue)")
     }
 }
 
@@ -65,8 +68,7 @@ panel.hidesOnDeactivate = false
 panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary] // Also over the app under test in full screen.
 panel.orderFrontRegardless()
 DispatchQueue.main.async {
-    print("ready")
-    fflush(stdout)
+    say("ready")
 }
 
 DispatchQueue.main.asyncAfter(deadline: .now() + lifeLimit) {
