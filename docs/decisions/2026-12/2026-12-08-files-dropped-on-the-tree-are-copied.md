@@ -18,6 +18,10 @@
     option to change.
   - Service: `FileImporting` (CoreKit), `FileManagerFileImporter` (FileSystemKit). The drop area is an AppKit view behind
     the list (`TreeDropView`) (Peer).
+  - The copy starts when the drag has ended, not at the drop (Peer). Started at the drop, Kite died in 5 of 22 hosted
+    step files on macOS 27.0.1 ("memory corruption of free block", in three crash reports always in system code). What
+    writes to the freed memory was not found: AddressSanitizer and Guard Malloc runs did not crash. Thirty-one file
+    drops onto a terminal, which open no editor tab, did not crash either.
 - **Alternatives considered:**
   - SwiftUI's `onDrop`: gives no list row, no drag source and no scrolling at the edges.
   - Copying straight to the final name: a half-finished copy would show, and Replace would trash the old item first.

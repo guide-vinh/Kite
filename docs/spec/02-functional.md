@@ -823,8 +823,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`.
 
 ### FR-TREE-25 · Drop files from Finder: the copy
-- **Statement:** On a drop Kite shall copy each item into the highlighted folder, off the main thread, and leave the
-  source unchanged. A copy appears under its name only once it is complete. When the name is taken Kite asks Replace
+- **Statement:** After a drop, once the drag has ended, Kite shall copy each item into the highlighted folder, off the
+  main thread, and leave the source unchanged. A copy appears under its name only once it is complete. When the name is taken Kite asks Replace
   (the old item goes to the Trash, after the copy is complete), Keep Both (the next free name, "notes 2.txt") or Cancel
   (ends the drop), with "Apply to all" while more items follow. Kite never copies a folder into itself or a folder
   inside it, never replaces an item that holds the one being copied, and leaves an item dropped on its own folder as it

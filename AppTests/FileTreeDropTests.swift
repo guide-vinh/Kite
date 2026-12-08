@@ -100,21 +100,13 @@ struct FileTreeDropTests {
 
     @Test func aDropCopiesOpensTheFolderAndSelectsTheFirstCopy() async {
         let workspace = await workspace()
-        workspace.actions.drops.hover(overRow: 0)
-        await workspace.actions.drops.drop(dropped("a.txt", "b.txt"))?.value
+        await workspace.actions.drops.drop(dropped("a.txt", "b.txt"), into: src).value
         #expect(await fixture.importer.calls == [
             .init(name: "a.txt", folder: src, policy: .refuse), .init(name: "b.txt", folder: src, policy: .refuse),
         ])
         #expect(names(workspace) == ["src", "main.swift", "a.txt", "b.txt", "README.md"])
         #expect(workspace.selection?.lastPathComponent == "a.txt")
         #expect(workspace.errorMessage == nil)
-        #expect(workspace.actions.drops.target == nil)
-    }
-
-    @Test func nothingIsCopiedWithoutATarget() async {
-        let workspace = await workspace()
-        #expect(workspace.actions.drops.drop(dropped("a.txt")) == nil)
-        #expect(await fixture.importer.calls.isEmpty)
     }
 
     @Test(arguments: [(FileImportChoice.replace, FileImportPolicy.replace), (.keepBoth, .keepBoth)])
@@ -122,14 +114,13 @@ struct FileTreeDropTests {
         let workspace = await workspace()
         await fixture.importer.setTaken(["a.txt"])
         let drops = workspace.actions.drops
-        drops.hover(overRow: nil)
-        let drop = drops.drop(dropped("a.txt", "b.txt"))
+        let drop = drops.drop(dropped("a.txt", "b.txt"), into: root)
         #expect(await Poll.until { drops.prompter.question != nil })
         #expect(drops.prompter.question?.name == "a.txt")
         #expect(drops.prompter.question?.folderName == "project")
         #expect(drops.prompter.question?.hasMore == true)
         drops.prompter.answer(choice)
-        await drop?.value
+        await drop.value
         #expect(await fixture.importer.calls.map(\.policy) == [.refuse, policy, .refuse])
         #expect(workspace.errorMessage == nil)
     }
@@ -138,12 +129,11 @@ struct FileTreeDropTests {
         let workspace = await workspace()
         await fixture.importer.setTaken(["a.txt", "b.txt"])
         let drops = workspace.actions.drops
-        drops.hover(overRow: nil)
-        let drop = drops.drop(dropped("a.txt", "b.txt"))
+        let drop = drops.drop(dropped("a.txt", "b.txt"), into: root)
         #expect(await Poll.until { drops.prompter.question != nil })
         drops.prompter.appliesToAll = true
         drops.prompter.answer(.keepBoth)
-        await drop?.value
+        await drop.value
         #expect(await fixture.importer.calls.map(\.policy) == [.refuse, .keepBoth, .keepBoth])
     }
 
@@ -151,11 +141,10 @@ struct FileTreeDropTests {
         let workspace = await workspace()
         await fixture.importer.setTaken(["b.txt"])
         let drops = workspace.actions.drops
-        drops.hover(overRow: nil)
-        let drop = drops.drop(dropped("a.txt", "b.txt", "c.txt"))
+        let drop = drops.drop(dropped("a.txt", "b.txt", "c.txt"), into: root)
         #expect(await Poll.until { drops.prompter.question != nil })
         drops.prompter.dismissed(drops.prompter.question?.id)
-        await drop?.value
+        await drop.value
         #expect(await fixture.importer.calls.map(\.name) == ["a.txt", "b.txt"])
         #expect(workspace.errors.error as? FileImportReport == FileImportReport(total: 3, copied: 1, failure: nil))
         #expect(workspace.errors.isNotice)
@@ -167,16 +156,14 @@ struct FileTreeDropTests {
         let failed = URL(filePath: "/elsewhere/a.txt")
         await fixture.importer.setFailure(.permissionDenied(failed), for: "a.txt")
         let drops = workspace.actions.drops
-        drops.hover(overRow: nil)
-        await drops.drop(dropped("a.txt", "b.txt"))?.value
+        await drops.drop(dropped("a.txt", "b.txt"), into: root).value
         #expect(workspace.errors.error as? FileImportReport == FileImportReport(
             total: 2, copied: 1, failure: .permissionDenied(failed)
         ))
         #expect(!workspace.errors.isNotice)
         #expect(workspace.selection?.lastPathComponent == "b.txt")
 
-        drops.hover(overRow: nil)
-        await drops.drop(dropped("c.txt"))?.value
+        await drops.drop(dropped("c.txt"), into: root).value
         #expect(!(workspace.errors.error is FileImportReport), "the next drop takes the old report away")
     }
 
@@ -187,8 +174,7 @@ struct FileTreeDropTests {
         let checker = FakeIgnoreChecker(ignored: [copy])
         await workspace.tree.setRepository(TreeRepositoryContext(root: root, ignoreChecker: checker))
         let drops = workspace.actions.drops
-        drops.hover(overRow: nil)
-        await drops.drop(dropped("data.csv", "b.txt"))?.value
+        await drops.drop(dropped("data.csv", "b.txt"), into: root).value
         #expect(workspace.errors.error as? FileImportReport == FileImportReport(
             total: 2, copied: 2, failure: nil, hiddenNames: ["data.csv"], hidingRules: [.gitignore]
         ))
@@ -199,8 +185,7 @@ struct FileTreeDropTests {
     /// A file with the hidden flag has no dot in front; only Show Hidden Files can hide it.
     @Test func aCopyThatIsNotIgnoredIsAHiddenFile() async {
         let workspace = await workspace(hiding: ["flagged.txt"])
-        workspace.actions.drops.hover(overRow: nil)
-        await workspace.actions.drops.drop(dropped("flagged.txt"))?.value
+        await workspace.actions.drops.drop(dropped("flagged.txt"), into: root).value
         #expect((workspace.errors.error as? FileImportReport)?.hidingRules == [.hiddenFiles])
     }
 
@@ -210,8 +195,7 @@ struct FileTreeDropTests {
         let checker = FakeIgnoreChecker(ignored: [copy])
         await workspace.tree.setRepository(TreeRepositoryContext(root: root, ignoreChecker: checker))
         let drops = workspace.actions.drops
-        drops.hover(overRow: nil)
-        await drops.drop(dropped(".env"))?.value
+        await drops.drop(dropped(".env"), into: root).value
         let report = workspace.errors.error as? FileImportReport
         #expect(report?.hidingRules == [.hiddenFiles, .gitignore])
         #expect(workspace.selection == nil)

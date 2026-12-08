@@ -63,5 +63,7 @@ dropfiles 300 tf-in/n38.txt -> docs
 wait 700
 dropfiles 300 tf-in/n39.txt -> docs
 wait 700
-expect-tree n39.txt
+sh test $(ls tf-drop/docs | wc -l) -eq 31 && echo ok > tf-drop/all-there.txt
+tree-toggle docs
+expect-tree all-there.txt
 shot end

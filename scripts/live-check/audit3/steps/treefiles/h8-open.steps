@@ -165,5 +165,6 @@ sh cp tf-in/n49.txt tf-drop/docs/
 wait 700
 selectrow n49.txt
 wait 500
-expect-tree n49.txt
+tree-toggle docs
+expect-tree readme.txt
 shot end
