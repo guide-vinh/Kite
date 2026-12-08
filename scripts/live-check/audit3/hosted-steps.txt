@@ -1,0 +1,2 @@
+steps/termhide/h1-buttons.steps
+steps/termhide/h2-dark-vi.steps
