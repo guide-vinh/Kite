@@ -1,0 +1,98 @@
+# ATTENTION h4 (hosted, classic): quit + relaunch (C5) and update relaunch (C6, the copy's hook on the hosted runner)
+# — A2 board row and A3 ⌃⌥⌘N land on the resumed sessions' tabs (live targets after restore), A7 marks clear.
+sh rm -rf cm cm2 cm3 && for p in cm cm2 cm3; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+project cm
+wait 3000
+startstub alpha 1a2b3c4d-0000-4000-8000-00000000a001
+project cm2
+wait 3000
+startstub beta 1a2b3c4d-0000-4000-8000-00000000b002
+project cm3
+wait 3000
+press cm2
+wait 2000
+cue beta wait
+wait 2000
+attention C5 before relaunch
+# ===== C5: quit (Terminate answered) + relaunch; Resume in each tab =====
+quitrelaunch
+wait 6000
+windows
+expect-marks 0 0
+expect-status 0 0
+press cm2
+wait 3000
+pressprefix Resume
+wait 4000
+press cm
+wait 2500
+pressprefix Resume
+wait 4000
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+# the resumed stubs all run as `session` (one cue file): cm3 (no agent) is shown, so neither tab is in view when they
+# wait (a bell in a tab in view leaves "Bell rang" under Reduce Motion, which the board reads as Needs you)
+attention C5 resumed
+press cm3
+wait 2500
+cue session wait
+wait 3000
+expect-status 2 2
+realkey ctrl+opt+cmd+s
+wait 1200
+expect-board session=Needs you; session=Needs you
+shot C5 board
+clickrow session@cm2
+wait 1500
+expect-focused-tab --resume 1a2b3c4d-0000-4000-8000-00000000b002
+expect-status 2 1
+# A3: ⌃⌥⌘N goes to cm's, the other one waiting
+realkey ctrl+opt+cmd+n
+wait 1500
+expect-focused-tab --resume 1a2b3c4d-0000-4000-8000-00000000a001
+expect-status 2 0
+expect-marks 0 0
+cue session quit
+wait 2500
+clearcue session
+# ===== C6: two new stubs with pid files, then the update relaunch (they resume on their own) =====
+startstub gamma 1a2b3c4d-0000-4000-8000-00000000c003
+press cm2
+wait 2500
+startstub delta 1a2b3c4d-0000-4000-8000-00000000d004
+press cm
+wait 2500
+updaterelaunch
+wait 8000
+windows
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+expect-marks 0 0
+# cm2 restores (and resumes) when shown
+press cm2
+wait 6000
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+press cm
+wait 2500
+# the resumed stubs all run as `session` (one cue file): cm3 (no agent) is shown, so neither tab is in view when they
+# wait (a bell in a tab in view leaves "Bell rang" under Reduce Motion, which the board reads as Needs you)
+attention C6 resumed
+press cm3
+wait 2500
+cue session wait
+wait 3000
+expect-status 2 2
+realkey ctrl+opt+cmd+s
+wait 1200
+expect-board session=Needs you; session=Needs you
+shot C6 board
+clickrow session@cm2
+wait 1500
+expect-focused-tab --resume 1a2b3c4d-0000-4000-8000-00000000d004
+expect-status 2 1
+# A3: ⌃⌥⌘N goes to cm's, the other one waiting
+realkey ctrl+opt+cmd+n
+wait 1500
+expect-focused-tab --resume 1a2b3c4d-0000-4000-8000-00000000c003
+expect-status 2 0
+expect-marks 0 0
+cue session quit
+wait 2000

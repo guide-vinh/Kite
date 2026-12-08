@@ -1,0 +1,51 @@
+# ATTENTION bg1 (background): A1 — the sessions board lists the waiting session first, across projects — in Split (C1)
+# and in Tabs layout (C2). Two fixture projects in one window (rail): at1 runs the claude stub alpha (busy), at2 the
+# claude stub beta (wait: permission question + bell). The copy is never active in background mode, so beta's tab is
+# not seen: "Needs you". Nothing here opens a row (that activates the copy).
+sh rm -rf at1 at2 && for p in at1 at2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+project at1
+wait 3000
+stub claude alpha
+project at2
+wait 3000
+stub claude beta
+cue alpha busy
+cue beta wait
+wait 3000
+# ===== C1 Split =====
+key ctrl+opt+cmd+s
+wait 1500
+expect-board beta=Needs you; alpha=Working
+attention C1 split board
+shot C1 split board
+key ctrl+opt+cmd+s
+wait 1000
+expect-board none
+expect-marks 1 1
+# Dock badge: off by default (terminal.notifiesInBackground); none shows
+expect-dock none
+attention C1 split after esc
+# ===== C2 Tabs =====
+key ctrl+cmd+t
+wait 2500
+outline C2 tabs layout
+key ctrl+opt+cmd+s
+wait 1500
+expect-board beta=Needs you; alpha=Working
+attention C2 tabs board
+shot C2 tabs board
+key ctrl+opt+cmd+s
+wait 1000
+expect-board none
+# alpha waits too: two rows need the user, both first, in rail order
+cue alpha wait
+wait 3000
+key ctrl+opt+cmd+s
+wait 1500
+expect-board alpha=Needs you; beta=Needs you
+attention C2 tabs two waiting
+key ctrl+opt+cmd+s
+wait 800
+cue alpha quit
+cue beta quit
+wait 2000

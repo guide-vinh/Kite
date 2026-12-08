@@ -4,8 +4,9 @@ import Foundation
 /// second (`read -t 1`, a builtin) until the time limit: Escape quits (as Claude's trust question does), ⌃C once warns
 /// and twice quits (as the real tools do), and a new line in its cue file acts (`echo`: every key read is printed;
 /// `paste`: bracketed paste on, with its start, end and line breaks marked).
-/// It runs only shell builtins, plus `sleep 1` when its input is closed (so it never spins); it opens no socket, runs
-/// no other program and writes nothing. `read -s -n 1` sets the tty non-canonical, so it never reads as a password
+/// `--version` prints a version and ends. It runs only shell builtins, plus `sleep 1` when its input is closed (so it
+/// never spins) and, for a usage cue, the status line Kite gave it (`AgentStubUsage`: `plutil`, `date`, `sh`); it opens
+/// no socket and writes nothing itself. `read -s -n 1` sets the tty non-canonical, so it never reads as a password
 /// prompt (FR-TERM-88).
 public enum AgentStubScript {
     /// Printed when the stub ends (quit cue, Escape, second ⌃C).
@@ -40,6 +41,9 @@ public enum AgentStubScript {
         return [
             "#!\(layout.interpreter(kind).path)",
             "# Kite live-check stub of `\(kind.program)` (brief LC2-p1). Not the real tool: builtins only, no network.",
+            "if [ \"$1\" = \"--version\" ]; then printf '%s\\n' '\(AgentStubUsage.version)'; exit 0; fi",
+            "settings=",
+            "if [ \"$1\" = \"--settings\" ]; then settings=$2; shift 2; fi",
             "name=session",
             "if [ \"$1\" = \"--name\" ] && [ -n \"$2\" ]; then name=$2; fi",
             "cue_file='\(layout.control.path)'/\"$name\".\(AgentStubLayout.cueExtension)",
@@ -57,6 +61,7 @@ public enum AgentStubScript {
             "  printf '\\n%s\\n' '\(interruptLine)'",
             "}",
             "trap on_interrupt INT",
+        ] + AgentStubUsage.function + [
             "printf '%s\\n' \(banner)",
             "title \"\(titleWord(kind, busy: false))\"",
             "started=$SECONDS",
@@ -84,6 +89,7 @@ public enum AgentStubScript {
             "        \(AgentStubCue.echo.rawValue)) echoing=1 ;;",
             "        \(AgentStubCue.paste.rawValue)) echoing=1; pasting=1; printf '\\033[?2004h'; "
                 + "printf '%s\\n' '\(pasteModeLine)' ;;",
+        ] + AgentStubUsage.cueLines + [
             "      esac",
             "    fi",
             "  fi",

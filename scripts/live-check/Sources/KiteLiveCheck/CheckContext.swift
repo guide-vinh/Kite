@@ -88,7 +88,11 @@ final class CheckContext {
     // MARK: Relaunch hook (R, V1.restore, appearance changes)
 
     private var launcher: CopyLauncher {
-        CopyLauncher(paths: paths, tools: tools, console: console, liveCheckHook: gate.mode == .background)
+        CopyLauncher(
+            paths: paths, tools: tools, console: console,
+            liveCheckHook: CopyHookPolicy.usesHook(mode: gate.mode, environment: ProcessInfo.processInfo.environment),
+            background: gate.mode == .background
+        )
     }
 
     /// Quits the copy normally (`terminate()`, so it saves its state), waits, and force-quits only if it does not

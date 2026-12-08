@@ -14,6 +14,17 @@ enum WindowLocator {
         list([.optionAll, .excludeDesktopElements], pid: pid)
     }
 
+    /// Whether `pid` has an on-screen window of any layer over `point` (global top-left coordinates): a floating panel.
+    static func hasWindow(pid: pid_t, over point: CGPoint) -> Bool {
+        let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        return (info as? [[String: Any]] ?? []).contains { entry in
+            guard (entry[kCGWindowOwnerPID as String] as? Int).map({ pid_t($0) }) == pid,
+                  let bounds = entry[kCGWindowBounds as String] as? [String: CGFloat],
+                  let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return false }
+            return frame.contains(point)
+        }
+    }
+
     /// By title when given (titles need Screen Recording permission to be readable), else the largest window.
     static func window(pid: pid_t, title: String? = nil) -> CopyWindow? {
         let all = windows(pid: pid)

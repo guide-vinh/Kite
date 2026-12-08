@@ -1,0 +1,42 @@
+# TERMHIDE h2, hosted (classic, real pointer), dark, Vietnamese: both buttons, shown, hidden and maximized.
+sh rm -rf th && mkdir -p th && cd th && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && for n in a b c d e f; do echo "text $n" > $n.txt; done && git add -A && git commit -qm init && echo ok
+relaunch dark vi
+wait 2500
+openfixture th
+wait 3000
+selectrow a.txt
+wait 1200
+shot shown
+clickat Khung Terminal = 12,12
+wait 1200
+focus
+expect-no-label Ẩn Terminal
+expect-label Khung Terminal
+shot toggle hidden
+clickat Khung Terminal = 12,12
+wait 1200
+focus
+expect-label Ẩn Terminal
+clickat Ẩn Terminal = 12,12
+wait 1200
+focus
+expect-no-label Ẩn Terminal
+expect-label Khung Terminal
+shot header hidden
+clickat Khung Terminal = 12,12
+wait 1200
+focus
+expect-label Ẩn Terminal
+press Phóng to Terminal
+wait 1500
+shot maximized
+clickat Ẩn Terminal = 12,12
+wait 1200
+focus
+expect-no-label Ẩn Terminal
+expect-label Khung Terminal
+shot from maximized hidden
+clickat Khung Terminal = 12,12
+wait 1200
+focus
+expect-label Ẩn Terminal

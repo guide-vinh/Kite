@@ -27,7 +27,8 @@ extension InputGate {
     /// after `pointerDragRefusal` returned `nil`. Before the release the pointer rests at `end` for `hold`, then
     /// `whileHolding` runs (SP.edge captures the drop highlight), then the cursor is checked once more.
     func pointerDrag(
-        from start: CGPoint, to end: CGPoint, steps: Int, hold: Duration = Timing.pointerDragHold,
+        from start: CGPoint, by middle: CGPoint? = nil, to end: CGPoint, steps: Int,
+        hold: Duration = Timing.pointerDragHold,
         whileHolding: (@MainActor () async -> Void)? = nil
     ) async throws {
         let home = CGEvent(source: nil)?.location
@@ -37,14 +38,17 @@ extension InputGate {
             }
         }
         var last = start
-        for step in DragPath.events(from: start, to: end, steps: steps) {
+        let path = middle.map { DragPath.events(from: start, by: $0, to: end, steps: steps) }
+            ?? DragPath.events(from: start, to: end, steps: steps)
+        for step in path {
             if step.phase == .up {
                 try await Waiter.pause(hold)
                 await whileHolding?()
             }
             try checkFocus()
             if step.phase != .down, let now = CGEvent(source: nil)?.location,
-               PointerDragPolicy.wasTaken(expected: last, actual: now) {
+               PointerDragPolicy.wasTaken(expected: last, actual: now)
+            {
                 try postPointer(.leftMouseUp, at: now)
                 throw InputGateError.pointerTaken("the cursor moved to \(now) away from \(last)")
             }

@@ -1,0 +1,81 @@
+# TREEFILES B, hosted (classic, real pointer): Replace, Keep Both and Cancel again and again. Run 48027409800 lost the
+# copy (it was no longer running) right after a click on Replace; hosted-pointer.sh now keeps its crash report.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+project tf-drop
+wait 3000
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1200
+sh echo round-1 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-1
+sh echo round-2 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-2
+sh echo round-3 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-3
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Cancel = 40,12
+wait 800
+sh echo round-4 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-4
+sh echo round-5 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-5
+sh echo round-6 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-6
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Cancel = 40,12
+wait 800
+sh echo round-7 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-7
+sh echo round-8 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-8
+sh echo round-9 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-9
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Cancel = 40,12
+wait 800
+sh echo round-10 > tf-in/e.txt
+dropfiles 300 tf-in/e.txt -> readme.txt
+wait 1000
+clickat Replace = 40,12
+wait 1200
+expect-editor round-10
+sh cat tf-drop/e.txt
+shot end

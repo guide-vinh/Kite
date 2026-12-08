@@ -1,0 +1,31 @@
+# TREEFILES A, the PO's setting (hidden files shown), an empty project, the Files tool window hidden, a submodule, a
+# symlinked folder, a folder whose outer repository ignores it.
+sh rm -rf tf-in tf-hid tf-void tf-sub tf-subsrc && mkdir -p tf-in tf-hid/src tf-void && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && cd tf-hid && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && echo s > src/s.txt && printf '.DS_Store\n' > .gitignore && git add . && git commit -qm init && mkdir ../tf-elsewhere; ln -s ../tf-elsewhere linked; cd .. && git init -q -b main tf-subsrc && cd tf-subsrc && git config user.name QA && git config user.email qa@example.invalid && echo x > x.txt && git add . && git commit -qm init && cd ../tf-hid && git -c protocol.file.allow=always submodule add -q ../tf-subsrc module && git commit -qm sub && echo ok
+sh defaults write com.kite.app.agentcheck fileTree.showHiddenFiles -data 74727565
+relaunch
+wait 2500
+openfixture tf-hid
+wait 3000
+tree hidden shown
+tree-toggle src
+tree-add 1000 a.txt = cp tf-in/a.txt tf-hid/
+tree-add 1000 b.txt = cp tf-in/b.txt tf-hid/src/ && echo d > tf-hid/src/.DS_Store && echo d > tf-hid/.DS_Store
+tree-toggle module
+wait 800
+tree submodule open
+texts submodule open
+tree-add 1000 c.txt = cp tf-in/c.txt tf-hid/module/
+tree-toggle .git
+wait 800
+texts git folder open
+tree-add 1000 d.txt = cp tf-in/d.txt tf-hid/
+tree-toggle .git
+# an empty project
+openfixture tf-void
+wait 2500
+tree empty
+tree-add 1000 e.txt = cp tf-in/e.txt tf-void/
+sh rm tf-void/e.txt
+wait 1000
+tree-add 1000 f.txt = cp tf-in/f.txt tf-void/
+shot end

@@ -1,0 +1,39 @@
+# TREEFILES A, the identity of the project folder: a symlinked root, another letter case, a root with an accented name
+# (NFC and NFD on disk), a root moved away and replaced, a root inside an ignoring repository.
+sh rm -rf tf-in tf-real tf-link TF-Case "Dự án" tf-swap tf-swap-old tf-outer && mkdir -p tf-in tf-real/sub TF-Case/Sub "Dự án/con" tf-swap/sub tf-outer/inner/sub && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && ln -s tf-real tf-link && for d in tf-real/sub TF-Case/Sub "Dự án/con" tf-swap/sub tf-outer/inner/sub; do echo s > "$d/s.txt"; done && python3 -c "import os,unicodedata,shutil; p=unicodedata.normalize('NFD','Bản vẽ'); shutil.rmtree(p,True); os.makedirs(p+'/con'); open(p+'/con/s.txt','w').write('s')" && cd tf-outer && git init -q -b main && printf 'inner/\n' > .gitignore && echo ok
+openfixture tf-link
+wait 2500
+tree-toggle sub
+tree-add 1000 a.txt = cp tf-in/a.txt tf-real/
+tree-add 1000 b.txt = cp tf-in/b.txt tf-real/sub/
+tree-add 1000 c.txt = cp tf-in/c.txt tf-link/
+openfixture tf-case
+wait 2500
+tree-toggle Sub
+tree-add 1000 d.txt = cp tf-in/d.txt TF-Case/
+tree-add 1000 e.txt = cp tf-in/e.txt TF-Case/Sub/
+openfixture Dự án
+wait 2500
+tree-toggle con
+tree-add 1000 f.txt = cp tf-in/f.txt "Dự án/"
+tree-add 1000 g.txt = cp tf-in/g.txt "Dự án/con/"
+openfixture Bản vẽ
+wait 2500
+tree-toggle con
+tree-add 1000 h.txt = cp tf-in/h.txt "Bản vẽ/"
+tree-add 1000 i.txt = cp tf-in/i.txt "Bản vẽ/con/"
+openfixture tf-outer/inner
+wait 3000
+tree inner of an ignoring repository
+sh cp tf-in/j.txt tf-outer/inner/
+wait 1200
+tree inner after a copy
+openfixture tf-swap
+wait 2500
+tree-toggle sub
+sh mv tf-swap tf-swap-old && mkdir -p tf-swap/sub && echo n > tf-swap/new.txt
+wait 1500
+tree after the root was replaced
+tree-add 1000 k.txt = cp tf-in/k.txt tf-swap/
+tree-add 1000 l.txt = cp tf-in/l.txt tf-swap/
+shot end

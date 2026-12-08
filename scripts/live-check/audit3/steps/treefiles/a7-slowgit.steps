@@ -1,0 +1,26 @@
+# TREEFILES A, the ignore check is slow (a git on the copy's PATH that waits before `check-ignore`, as a very large
+# repository or a busy disk does): a file copied in while its folder opens, and files copied in while a program keeps
+# writing. The wrapper lives in the copy's own stub folder and is removed at the end.
+sh rm -rf tf-in tf-slow && mkdir -p tf-in tf-slow/src tf-slow/other && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && cd tf-slow && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && echo s > src/s.txt && echo o > other/o.txt && git add . && git commit -qm init && echo ok
+sh echo 0 > tf-in/delay && printf '#!/bin/sh\ncase "$*" in *check-ignore*) sleep $(cat "%s/tf-in/delay");; esac\nexec /usr/bin/git "$@"\n' "$PWD" > ../stubs/bin/git && chmod +x ../stubs/bin/git && echo ok
+openfixture tf-slow
+wait 3000
+tree-add 1000 a.txt = cp tf-in/a.txt tf-slow/
+# 1: the folder is opening (its first listing waits for git) when the file arrives
+sh echo 1 > tf-in/delay
+tree-toggle src
+tree-add 3000 b.txt = cp tf-in/b.txt tf-slow/src/
+tree one: b.txt was copied into src while src was opening
+sh echo 0 > tf-in/delay
+tree-toggle other
+expect-tree o.txt
+tree-add 1000 c.txt = cp tf-in/c.txt tf-slow/other/
+# 2: continuous writes into an open folder for 15 s, each refresh takes 1 s
+sh echo 1 > tf-in/delay
+sh printf 'import time\nend=time.time()+15\nk=0\nwhile time.time()<end:\n  k+=1\n  open("tf-slow/other/w.txt","w").write(str(k))\n  time.sleep(0.1)\n' > tf-in/writer.py && (python3 tf-in/writer.py > /dev/null 2>&1 &)
+wait 2000
+tree-add 3000 d.txt = cp tf-in/d.txt tf-slow/
+wait 10500
+tree-add 3000 e.txt = cp tf-in/e.txt tf-slow/
+sh rm ../stubs/bin/git; echo removed
+shot end

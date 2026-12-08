@@ -1,0 +1,78 @@
+# HUBICON b2 (background): the session started by hand in the new hub is found from another tab in Split (panel shown,
+# hidden, maximized) and Tabs; the tile follows the new hub; a subfolder and Codex do not count; after the session quit
+# the line is typed in that same tab.
+sh defaults write com.kite.app.agentcheck coordinator.hasIntroduced -data $(printf 'true' | xxd -p)
+hubsetup
+sh cp -R hub-dash/Hub hub-dash/Hub2 && mkdir -p hub-dash/Hub2/sub && echo ok
+press AXButton:Coordinator
+wait 4000
+expect-coordinator Claude running
+hubfolder hub-dash/Hub2
+openfixture hub-dash/Hub2
+wait 2000
+type echo by-hand-tab; claude --continue
+key return
+wait 3000
+# ===== Split, another tab selected =====
+key cmd+t
+wait 2500
+expect-no-term by-hand-tab
+press AXButton:Coordinator
+wait 3000
+expect-term by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+expect-coordinator Claude running
+shot Split
+# ===== Split, the panel hidden with another tab selected =====
+key cmd+t
+wait 2500
+press Hide Terminal
+wait 1200
+expect-no-label Hide Terminal
+press AXButton:Coordinator
+wait 3000
+expect-label Hide Terminal
+expect-term by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+shot Split after hidden
+# ===== Split, maximized with another tab selected =====
+press Maximize Terminal
+wait 1500
+key cmd+t
+wait 2500
+expect-no-term by-hand-tab
+press AXButton:Coordinator
+wait 3000
+expect-term by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+shot Split maximized
+press Maximize Terminal
+wait 1500
+# ===== Tabs =====
+key ctrl+cmd+t
+wait 2500
+key cmd+t
+wait 2500
+expect-no-term by-hand-tab
+press AXButton:Coordinator
+wait 3000
+expect-term by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+shot Tabs
+# ===== Tabs: the session quits; the next press types the line in its tab =====
+cue session quit
+wait 4000
+expect-claudes 0 hub-dash/Hub2
+expect-coordinator none
+press AXButton:Coordinator
+wait 5000
+expect-term by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+expect-claudes 1 hub-dash/Hub
+# Not "Claude running" here: the session that ended was a long command, which marks its tab until Kite is active, and the
+# background copy never is. h1 expects "Claude running" in the active app.
+expect-coordinator Needs you
+shot Tabs typed again
+cue agent-tong quit
+wait 3000
+hubcleanup

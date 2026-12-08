@@ -31,9 +31,10 @@ extension InputGate {
     }
 
     /// AR.relaunch / UW.wait: the update relaunch as Sparkle runs it (the copy's `updateRelaunch` hook command); the
-    /// copy's answer says whether it held the relaunch. Background mode only.
+    /// copy's answer says whether it held the relaunch. Background mode, or classic mode on a GitHub-hosted runner
+    /// (`CopyHookPolicy`: the copy has its hook there too).
     func sendUpdateRelaunch() async throws -> HookReply {
-        guard mode == .background else {
+        guard CopyHookPolicy.usesHook(mode: mode, environment: ProcessInfo.processInfo.environment) else {
             throw InputGateError.needsIdle("\(BackgroundInput.needsIdlePrefix): the update relaunch needs the hook")
         }
         let id = UUID().uuidString

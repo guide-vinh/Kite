@@ -1,0 +1,55 @@
+# TREEFILES A, a folder that is not a repository: every way a file gets in x root, expanded, collapsed, empty folder,
+# non-ASCII folder name (created NFC and NFD); the app stays inactive (background mode).
+sh rm -rf tf-in tf-plain && mkdir -p tf-in/pack/inner tf-plain/open tf-plain/shut tf-plain/empty "tf-plain/Thư mục" && python3 -c "import os,unicodedata; os.mkdir('tf-plain/'+unicodedata.normalize('NFD','Ảnh cũ'))" && for n in a b c d e f g h i j k l m n o p q r s t u v w x y z; do echo $n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo one > tf-plain/open/one.txt && echo two > tf-plain/shut/two.txt && echo r > tf-plain/readme.txt && echo ok
+openfixture tf-plain
+wait 2500
+tree start
+# root
+tree-add 1000 a.txt = cp tf-in/a.txt tf-plain/
+tree-add 1000 b.txt = cp -c tf-in/b.txt tf-plain/
+tree-add 1000 c.txt = ditto tf-in/c.txt tf-plain/c.txt
+tree-add 1000 d.txt = mv tf-in/d.txt tf-plain/
+tree-add 1000 pack = cp -R tf-in/pack tf-plain/
+tree-add 1000 pack2 = cp -cR tf-in/pack tf-plain/pack2
+# expanded folder
+tree-toggle open
+expect-tree one.txt
+tree-add 1000 e.txt = cp tf-in/e.txt tf-plain/open/
+tree-add 1000 f.txt = cp -c tf-in/f.txt tf-plain/open/
+tree-add 1000 g.txt = mv tf-in/g.txt tf-plain/open/
+# collapsed, never opened: the file shows when the folder opens
+sh cp tf-in/h.txt tf-plain/shut/
+wait 600
+tree-toggle shut
+expect-tree h.txt
+# collapsed after it was opened
+tree-toggle shut
+expect-no-tree h.txt
+sh cp tf-in/i.txt tf-plain/shut/
+wait 900
+tree-toggle shut
+expect-tree i.txt
+# empty folder, open while empty
+tree-toggle empty
+wait 400
+tree-add 1000 j.txt = cp tf-in/j.txt tf-plain/empty/
+# non-ASCII folders
+tree-toggle Thư mục
+wait 400
+tree-add 1000 k.txt = cp tf-in/k.txt "tf-plain/Thư mục/"
+tree-toggle Ảnh cũ
+wait 400
+tree-add 1000 l.txt = cp tf-in/l.txt "tf-plain/Ảnh cũ/"
+# a deleted and made again folder
+tree-toggle open
+sh rm -rf tf-plain/open && mkdir tf-plain/open && cp tf-in/m.txt tf-plain/open/
+wait 900
+tree-toggle open
+expect-tree m.txt
+# 500 at once
+sh mkdir tf-in/many && for i in $(seq 1 500); do echo $i > tf-in/many/zz$i.txt; done
+tree after singles
+tree-toggle empty
+tree-add 1500 zz001.txt = cp tf-in/many/* tf-plain/open/ && echo x > tf-plain/open/zz001.txt
+tree-add 1000 n.txt = cp tf-in/n.txt tf-plain/open/
+shot end

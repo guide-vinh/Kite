@@ -1,0 +1,25 @@
+# USAGE h3 (hosted, classic): the update relaunch. A session that ran before resumes on its own with the recorder of the
+# app as it is then, and its reports count.
+sh rm -rf cm && mkdir -p cm && (cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add a.txt && git commit -qm init) && echo ok
+project cm
+wait 3000
+startstub alpha 1a2b3c4d-0000-4000-8000-00000000a001
+wait 2000
+updaterelaunch
+wait 8000
+wait-term --resume 1a2b3c4d
+wait-term --settings
+wait 3000
+cue session usageWeek
+wait-term [stub status line]
+expect-status-label Week: 92%, near the limit
+clickstatus
+expect-panel-open
+expect-panel-on-screen
+expect-panel-label Week: 92%
+shotscreen after the update
+clickstatus
+expect-panel-closed
+cue session quit
+wait 2000
+clearcue session
