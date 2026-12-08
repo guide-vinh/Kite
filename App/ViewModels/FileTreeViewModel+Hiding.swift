@@ -9,34 +9,23 @@ extension FileTreeViewModel {
         return rows.first { DirectoryKey($0.node.url) == key }
     }
 
-    /// The options that keep `urls` out of the tree; empty when neither does.
+    /// The options that keep `urls`, which are on disk but have no row, out of the tree; empty when neither can. An
+    /// item
+    /// git does not ignore can only be a hidden file (a dotfile, or one with the hidden flag), so nothing is read here.
     func hidingRules(of urls: [URL]) async -> Set<TreeHidingRule> {
         guard !urls.isEmpty else { return [] }
-        var rules: Set<TreeHidingRule> = []
-        if !showHiddenFiles, urls.contains(where: isHiddenFile) {
-            rules.insert(.hiddenFiles)
-        }
+        var ignored: Set<URL> = []
         if respectGitignore, let repository {
             do {
-                let ignored = try await repository.ignoreChecker.ignoredPaths(urls, repositoryRoot: repository.root)
-                if !ignored.isEmpty {
-                    rules.insert(.gitignore)
-                }
+                ignored = try await repository.ignoreChecker.ignoredPaths(urls, repositoryRoot: repository.root)
             } catch {
-                return rules // The listing's own check failed too then: it showed the folder unfiltered and said so.
+                logger.error("Ignore check failed after a drop") // The listing's own check failed too and said so.
             }
         }
+        var rules: Set<TreeHidingRule> = ignored.isEmpty ? [] : [.gitignore]
+        if !showHiddenFiles, urls.contains(where: { $0.lastPathComponent.hasPrefix(".") || !ignored.contains($0) }) {
+            rules.insert(.hiddenFiles)
+        }
         return rules
-    }
-
-    private func isHiddenFile(_ url: URL) -> Bool {
-        if url.lastPathComponent.hasPrefix(".") {
-            return true
-        }
-        do {
-            return try url.resourceValues(forKeys: [.isHiddenKey]).isHidden == true
-        } catch {
-            return false // Gone already: nothing to explain.
-        }
     }
 }

@@ -196,6 +196,14 @@ struct FileTreeDropTests {
         #expect(workspace.selection?.lastPathComponent == "b.txt")
     }
 
+    /// A file with the hidden flag has no dot in front; only Show Hidden Files can hide it.
+    @Test func aCopyThatIsNotIgnoredIsAHiddenFile() async {
+        let workspace = await workspace(hiding: ["flagged.txt"])
+        workspace.actions.drops.hover(overRow: nil)
+        await workspace.actions.drops.drop(dropped("flagged.txt"))?.value
+        #expect((workspace.errors.error as? FileImportReport)?.hidingRules == [.hiddenFiles])
+    }
+
     @Test func aHiddenAndIgnoredCopyNamesBothOptions() async {
         let workspace = await workspace(hiding: [".env"])
         let copy = root.appending(path: ".env", directoryHint: .notDirectory)

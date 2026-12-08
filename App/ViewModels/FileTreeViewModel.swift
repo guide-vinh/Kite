@@ -43,7 +43,7 @@ final class FileTreeViewModel {
     @ObservationIgnored private let lister: any DirectoryListing
     @ObservationIgnored let store: any SettingsStore
     @ObservationIgnored private let errors: WorkspaceErrorReporter
-    @ObservationIgnored private let logger: Logger
+    @ObservationIgnored let logger: Logger
 
     init(
         root: URL,
