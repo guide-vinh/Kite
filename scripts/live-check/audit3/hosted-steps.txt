@@ -1,0 +1,6 @@
+steps/treefiles/h4-rows.steps
+steps/defects0116/h1-rowdrag-split.steps
+steps/compare/rowout1.steps
+steps/compare/rowout2.steps
+steps/compare/rowout3.steps
+steps/compare/rowout4.steps
