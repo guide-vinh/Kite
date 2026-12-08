@@ -37,6 +37,11 @@ who | grep -q console || { echo "hosted-pointer: no console GUI session on this 
 say "display: $(system_profiler SPDisplaysDataType 2> /dev/null | grep -m1 Resolution || echo 'not reported')"
 say "macOS $(sw_vers -productVersion), user $(id -un)"
 
+# GitHub's images can have the crash reporter off; on, in this throwaway VM, so a copy that dies leaves a report.
+launchctl enable "gui/$(id -u)/com.apple.ReportCrash" 2> /dev/null || true
+launchctl bootstrap "gui/$(id -u)" /System/Library/LaunchAgents/com.apple.ReportCrash.plist 2> /dev/null || true
+say "crash reporter: $(launchctl print "gui/$(id -u)/com.apple.ReportCrash" 2> /dev/null | grep -m1 state || echo 'not loaded')"
+
 # The runner account's shell is bash 3.2 (deprecation banner, no Kite shell integration), the PO's and the default
 # macOS shell is zsh. Since AUDIT3 every launch of the copy runs the harness's fixture shell (the system zsh with its
 # own ZDOTDIR, CopyShellGuard), which replaced the earlier SHELL=/bin/zsh override (run 47370449177). zsh's default
@@ -88,13 +93,18 @@ fi
     --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Focus jump"' \
     > "$OUT/focus-jumps.txt" 2>&1 || say "log show failed"
 
-# A copy that died leaves a crash report (the reporter writes it a few seconds later).
-sleep 5
-for report in "$HOME/Library/Logs/DiagnosticReports"/KiteAgentCheck*; do
-    [ -f "$report" ] || continue
-    cp "$report" "$OUT/"
-    say "CRASH REPORT: $(basename "$report")"
-done
+# A copy that died: its crash report (the reporter writes it some seconds later) and what the system logged about it.
+if [ "$status" -ne 0 ]; then
+    sleep 20
+    for report in "$HOME/Library/Logs/DiagnosticReports"/KiteAgentCheck* /Library/Logs/DiagnosticReports/KiteAgentCheck*; do
+        [ -f "$report" ] || continue
+        cp "$report" "$OUT/"
+        say "CRASH REPORT: $(basename "$report")"
+    done
+    /usr/bin/log show --last 15m --style compact --predicate '(eventMessage CONTAINS "agentcheck" AND
+        (process == "launchd" OR process == "ReportCrash" OR process == "runningboardd" OR process == "kernel")) OR
+        (process == "KiteAgentCheck" AND messageType >= 16)' > "$OUT/copy-system-log.txt" 2>&1 || say "log show failed"
+fi
 
 # Public artifact: drop any file that names another home folder (a build path from a developer's Mac would).
 own_home="/Users/$(id -un)"
