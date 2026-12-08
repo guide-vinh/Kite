@@ -49,7 +49,7 @@ struct FileTreeView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(TreeDropArea(drops: actions.drops, tree: viewModel, rowCount: viewModel.rows.count))
+        .background(TreeDropArea(drops: actions.drops, tree: viewModel))
         .overlay {
             if actions.drops.target?.isRoot(viewModel.root) == true {
                 TreeDropHighlight(isWholeTree: true)
@@ -91,8 +91,7 @@ struct FileTreeView: View {
                     accessibilityActions(for: row)
                 }
                 .tag(row.id)
-                // Step 50 W2: onto a terminal. The list drags its rows itself (not `onDrag`, see `FileTreeDragItem`).
-                .itemProvider { FileTreeDragItem.provider(for: row.node.url) }
+                .onDrag { FileTreeDragItem.provider(for: row.node.url) } // Step 50 W2: onto a terminal.
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     if !row.node.isExpandable {
                         onOpenPermanently(row.node.url)

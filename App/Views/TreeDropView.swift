@@ -25,18 +25,6 @@ final class TreeDropView: NSView {
         nil
     }
 
-    override func layout() {
-        super.layout()
-        offerRowsAsCopies()
-    }
-
-    /// The list's table drags its rows (`FileTreeDragItem`) and offers them inside the app as a move only, which a
-    /// terminal, asking for a copy, could not take. Nothing in Kite moves a dragged row.
-    func offerRowsAsCopies() {
-        table(at: convert(NSPoint(x: bounds.midX, y: bounds.midY), to: nil))?
-            .setDraggingSourceOperationMask(.copy, forLocal: true)
-    }
-
     // MARK: NSDraggingDestination
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {

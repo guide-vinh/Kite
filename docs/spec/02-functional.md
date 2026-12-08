@@ -822,15 +822,13 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   area the project folder. The target folder's row and the rows inside it get an accent plate; for the project folder
   the whole tree gets a border. A collapsed folder opens after the drag rested on it for `Timing.treeSpringOpenDelay`
   (700 ms). Near the top or bottom edge the tree scrolls. A drag that started in Kite, or that may not be copied, is
-  refused; a tree row dragged onto a terminal works as in FR-TERM-45. A row dragged and released inside the tree changes
-  nothing, whatever its direction: no highlight or selection stays, and the next row drag starts as usual.
+  refused; a tree row dragged onto a terminal works as in FR-TERM-45.
 - **Rationale:** PO 2026-12-08; ADR 2026-12-08 files-dropped-on-the-tree-are-copied.
 - **Acceptance:** As in the statement.
 - **Source:** `App/Views/TreeDropView.swift`, `App/Models/TreeDropTarget.swift`,
   `App/ViewModels/FileTreeDropViewModel.swift`, `App/Views/TreeDropHighlight.swift`.
 - **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all); real pointer: live-check steps
-  `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`; the tree's own rows: `FileTreeRowDragHostedTests.swift`, steps
-  `defects0116/h1-rowdrag-split`, `h2-rowdrag-tabs`.
+  `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`.
 
 ### FR-TREE-25 · Drop files from Finder: the copy
 - **Statement:** After a drop, once the drag has ended, Kite shall copy each item into the highlighted folder, off the
