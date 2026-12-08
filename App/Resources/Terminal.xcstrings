@@ -1260,6 +1260,91 @@
         }
       }
     },
+    "terminal.panel.hide" : {
+      "comment" : "Tooltip without a key and VoiceOver label of the button that hides the terminal panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn Terminal"
+          }
+        }
+      }
+    },
+    "terminal.panel.hide.help" : {
+      "comment" : "Tooltip of the buttons that hide the terminal panel. %@ is the keyboard shortcut, e.g. ⌥F12.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Terminal (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn Terminal (%@)"
+          }
+        }
+      }
+    },
+    "terminal.panel.show" : {
+      "comment" : "Tooltip without a key of the button that shows the hidden terminal panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Terminal"
+          }
+        }
+      }
+    },
+    "terminal.panel.show.help" : {
+      "comment" : "Tooltip of the button that shows the hidden terminal panel. %@ is the keyboard shortcut, e.g. ⌥F12.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminal (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Terminal (%@)"
+          }
+        }
+      }
+    },
+    "terminal.panel.toggle" : {
+      "comment" : "VoiceOver label of the editor strip's toggle of the terminal panel (selected while the panel shows).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Panel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khung Terminal"
+          }
+        }
+      }
+    },
     "terminal.menu.clearTerminal" : {
       "comment" : "Edit menu item (⌘K, terminal focused): clears the terminal's scrollback and screen, keeping the prompt line.",
       "localizations" : {

@@ -52,6 +52,18 @@ extension ToolWindowsViewModel {
         showAndFocus(toolWindow)
     }
 
+    /// The terminal panel's buttons (the editor strip's toggle, the header's Hide): one click hides the shown panel,
+    /// whoever has the keyboard, which then goes to `focusFallback()`; from maximized the layout is restored first.
+    /// One click shows and focuses the hidden panel, as its key does.
+    func setTerminalPanelShown(_ isShown: Bool) {
+        guard !isShown else {
+            showAndFocus(.terminal)
+            return
+        }
+        hide(.terminal)
+        focusFallback()
+    }
+
     /// Called from `init`: a project listed in `AppSettings.terminalMaximizedProjects` opens maximized, its restore
     /// layout being the stored one, with the terminal as the focus owner. One listed in `.editorMaximizedProjects`
     /// waits for its restored terminals (`pendingEditorMaximize`, `+EditorMaximize`).

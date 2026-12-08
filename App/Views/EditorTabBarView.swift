@@ -9,7 +9,7 @@ import SwiftUI
 /// the still pointer, and nothing re-flows until the pointer leaves. The selected chip's raised plate moves to the new
 /// tab over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The Info button (Get Info popover)
 /// sits at the trailing end while the active tab shows a text file; the Chat control (`ChatToggleControl`) while it
-/// is a terminal.
+/// is a terminal. The terminal panel's toggle (`TerminalPanelToggleButton`) is last, so it never moves with them.
 ///
 /// Empty band space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
 /// chips and a `WindowDragStrip` fills the rest of the band up to the Info button; dragging it moves the window and a
@@ -19,8 +19,8 @@ import SwiftUI
 /// terminal panel's strip, and a terminal pill from the panel drops in here; the insertion line shows the slot.
 ///
 /// SPLIT: each editor pane has its own band showing that pane's tabs (`pane`); a chip dropped on the other pane's band
-/// moves there. Only the trailing band holds the window's buttons (`showsWindowButtons`: the terminals' buttons and
-/// Maximize), and only the focused pane's band the Info button (Get Info is the focused tab's).
+/// moves there. Only the trailing band holds the window's buttons (`showsWindowButtons`: the terminals' buttons,
+/// Maximize and the panel's toggle), and only the focused pane's band the Info button (Get Info is the focused tab's).
 struct EditorTabBarView: View {
     let viewModel: WorkspaceViewModel
     /// The band's height (`Layout.editorTabBandHeight`).
@@ -105,6 +105,11 @@ struct EditorTabBarView: View {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
                     .background(WindowMoveBlocker()) // A drag on it does not move the window (title-bar row).
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
+            }
+            if showsWindowButtons, !viewModel.terminal.showsTerminalsAsTabs { // As editor tabs there is no panel.
+                let isShown = viewModel.toolWindows.isTerminalVisible
+                TerminalPanelToggleButton(isShown: isShown) { viewModel.setTerminalPanelShown(!isShown) }
+                    .padding(.trailing, scale.length(Layout.editorTabBandTrailingInset))
             }
         }
         .tabStripDropZone(

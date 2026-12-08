@@ -63,7 +63,8 @@ extension TerminalTabBarView {
     func buttonsWidth(compact: Bool) -> CGFloat {
         let bell = maximize?.bellJump == nil ? 0 : scale.length(Layout.terminalHeaderBellButtonWidth)
         let layout = maximize?.showAsTabs == nil ? 0 : scale.length(Layout.terminalHeaderLayoutButtonWidth)
+        let hide = maximize?.hide == nil ? 0 : scale.length(Layout.terminalHeaderHideButtonWidth)
         let buttons = compact ? Layout.terminalHeaderCompactButtonsWidth : Layout.terminalHeaderButtonsWidth
-        return scale.length(buttons) + bell + layout
+        return scale.length(buttons) + bell + layout + hide
     }
 }

@@ -20,6 +20,10 @@ enum SymbolName {
     static let terminalsAsTabs = "rectangle.topthird.inset.filled"
     /// Show Terminals in Panel (the editor strip): a window whose bottom band is filled, the terminals in the panel.
     static let terminalsInPanel = "rectangle.bottomthird.inset.filled"
+    /// The terminal panel's toggle (the editor strip, split layout): a window with its bottom panel filled.
+    static let terminalPanel = "square.bottomthird.inset.filled"
+    /// Hide Terminal (the panel header): down out of view. Not a minus, which beside "+" reads as Remove Tab.
+    static let hideTerminal = "arrow.down.to.line"
     /// A terminal tab whose bell rang while the tab was not in view.
     static let terminalBell = "bell.fill"
     /// A terminal tab whose password prompt has secure input on (FR-TERM-88).

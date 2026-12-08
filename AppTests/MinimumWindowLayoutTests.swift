@@ -100,7 +100,9 @@ struct MinimumWindowLayoutTests {
         #expect(isInside(errorText, bounds), "\(context): error message \(errorText) outside \(bounds)")
 
         let stripBottom = bounds.maxY - strip.minY // From the window's top edge.
-        let sampled = strip.minX ... strip.minX + strip.width * Self.sampledWidthFraction
+        // Of the column, not of the strip: the strip ends before the top row's buttons (TERMHIDE: in the narrower part
+        // one pixel row of the error message's text covered more samples than the banner and split its run).
+        let sampled = strip.minX ... strip.minX + (bounds.maxX - strip.minX) * Self.sampledWidthFraction
         let runs = harness.rowRuns(columnX: sampled, from: stripBottom)
             .filter { $0.height > Layout.hairlineWidth + Self.tolerance } // Not the hairlines and rounding rows.
         #expect(runs.count >= 3, "\(context): runs under the tab strip \(runs)")

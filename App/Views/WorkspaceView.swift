@@ -136,7 +136,8 @@ struct WorkspaceView<Banner: View>: View {
                 isMaximized: isMaximized,
                 toggle: { [viewModel] in viewModel.toggleTerminalMaximized() },
                 bellJump: TerminalBellJump.shown(bellJump, isMaximized: isMaximized, windowHasRail: projectRail != nil),
-                showAsTabs: { [viewModel] in viewModel.showTerminalsAsTabs() }
+                showAsTabs: { [viewModel] in viewModel.showTerminalsAsTabs() },
+                hide: { [viewModel] in viewModel.setTerminalPanelShown(false) }
             ),
             headerLeadingInset: isMaximized ? topRowInset : 0,
             imageViewer: viewModel.imageViewer,

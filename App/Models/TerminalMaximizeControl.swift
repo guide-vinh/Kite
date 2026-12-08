@@ -7,11 +7,13 @@ struct TerminalMaximizeControl {
     let isMaximized: Bool
     let toggle: @MainActor () -> Void
     /// While maximized: the bell button for another project of the window that rang (`TerminalBellJump`), shown
-    /// right after this button; `nil`: none.
+    /// after this button and Hide; `nil`: none.
     var bellJump: TerminalBellJump?
     /// Show Terminals as Tabs (ADR 2026-12-04 terminal-layout-mode), shown right before this button; `nil`: none (a
     /// panel on its own, or the editor strip's control).
     var showAsTabs: (@MainActor () -> Void)?
+    /// Hide Terminal, shown right after this button, also while maximized; `nil`: none (as `showAsTabs`).
+    var hide: (@MainActor () -> Void)?
 
     /// Arrows pointing out (maximize) or, while maximized, in (restore).
     var symbolName: String {

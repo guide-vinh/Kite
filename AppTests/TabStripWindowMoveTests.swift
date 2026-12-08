@@ -77,15 +77,16 @@ struct TabStripWindowMoveTests {
         await harness.close()
     }
 
-    @Test func theInfoButtonIsOutOfTheDragRegion() async throws {
+    @Test func theInfoButtonAndTheTerminalPanelToggleAreOutOfTheDragRegion() async throws {
         let harness = try await TopRowHarness.make(opensFile: true)
         let window = try await shown(harness)
         let blockers = try rowBlockers(in: harness)
-        try #require(blockers.count == 2, "the file chip and the Info button")
-        let info = blockers[1]
-        #expect(try info.frame.minX > harness.editorFrame().midX, "the trailing one is the Info button")
-        let point = try centre(info.frame, row: harness.topRowPoint(x: 0))
-        #expect(try WindowDragRegionProbe.blocksMove(at: point, in: window))
+        try #require(blockers.count == 3, "the file chip, the Info button and the terminal panel's toggle")
+        for button in blockers.dropFirst() {
+            #expect(try button.frame.minX > harness.editorFrame().midX, "the trailing ones are the buttons")
+            let point = try centre(button.frame, row: harness.topRowPoint(x: 0))
+            #expect(try WindowDragRegionProbe.blocksMove(at: point, in: window))
+        }
         await harness.close()
     }
 

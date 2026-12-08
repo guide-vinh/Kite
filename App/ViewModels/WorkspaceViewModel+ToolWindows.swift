@@ -32,6 +32,15 @@ extension WorkspaceViewModel {
         }
     }
 
+    /// The terminal panel's two buttons (`ToolWindowsViewModel.setTerminalPanelShown`). They move the keyboard, so
+    /// like the Terminal key they first close the open card. Nothing as editor tabs: there is no panel.
+    func setTerminalPanelShown(_ isShown: Bool) {
+        performToolWindowFocusMove { [weak self] in
+            guard let self, !terminal.showsTerminalsAsTabs else { return }
+            toolWindows.setTerminalPanelShown(isShown)
+        }
+    }
+
     /// The editor strip's maximize button while its active tab is a terminal (TERMTAB, live0110 item 6): the editor
     /// area alone, or the layout back. Like Maximize Terminal it first closes the open card.
     func toggleEditorMaximized() {

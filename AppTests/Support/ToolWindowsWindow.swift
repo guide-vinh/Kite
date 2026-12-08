@@ -10,6 +10,10 @@ import Testing
 @MainActor
 struct ToolWindowsWindow {
     static let swiftFile = SnapshotProject.root.appending(path: "Sample.swift", directoryHint: .notDirectory)
+    /// Enough files to overflow the editor tab strip of the minimum window.
+    static let manyFiles = (1 ... 8).map {
+        SnapshotProject.root.appending(path: "Sample\($0).swift", directoryHint: .notDirectory)
+    }
 
     let project: SnapshotProject
     let workspace: WorkspaceViewModel
@@ -50,6 +54,14 @@ struct ToolWindowsWindow {
             await workspace.editorTabs.open(file, mode: .permanent)
         }
         return ToolWindowsWindow(project: project, workspace: workspace, window: window)
+    }
+
+    /// Splits the editor area with half of the open tabs in each pane.
+    func splitTabsInHalf() async {
+        let ids = workspace.editorTabs.tabs.map(\.id)
+        for id in ids.suffix(ids.count / 2) {
+            await workspace.moveEditorTabToOtherPane(id)?.value
+        }
     }
 
     func close() async {

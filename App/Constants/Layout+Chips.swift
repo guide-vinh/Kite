@@ -82,6 +82,8 @@ extension Layout {
     static let terminalHeaderBellButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
     /// The extra room the header's Show Terminals as Tabs button (`TerminalLayoutButton`) takes, with its gap.
     static let terminalHeaderLayoutButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
+    /// The extra room the header's Hide button (`TerminalHideButton`) takes, with its gap.
+    static let terminalHeaderHideButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
     /// Width of the fade at an edge of the overflowing terminal strip past which pills are hidden
     /// (`TerminalStripEdgeFade`).
     static let terminalStripFadeWidth: ScalableLength = 24
