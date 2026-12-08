@@ -1,6 +1,9 @@
 # DROPOPEN, hosted (classic, real pointer): the Files tree's own pointer actions since DEFECTS0116 (the list's table drags the
 # rows): double click, rename, the wheel, each also after a row drag, and a row dragged to another app.
 sh rm -rf do-tree && mkdir -p do-tree && cd do-tree && for n in $(seq -w 10 79); do echo t$n > t$n.txt; done && echo ok
+sh defaults write com.kite.app.agentcheck editor.usesPreviewTab -data $(printf true | xxd -p)
+relaunch
+wait 2500
 project do-tree
 wait 3000
 # a double click: a permanent tab; a click: the preview tab, which the next click replaces
@@ -18,8 +21,10 @@ expect-strip 1 2
 expect-editor t12
 expect-tab t10.txt
 # rename
-key return
+rightclick AXStaticText:t12.txt
 wait 1000
+pick Rename…
+wait 1200
 shot rename
 key cmd+a
 type first.txt
@@ -31,9 +36,11 @@ expect-tree a-proof1.txt
 clickat AXStaticText:t14.txt = 10,6
 wait 1500
 rowdrag-straight 500 t14.txt -> t17.txt
-wait 800
-key return
+wait 300
+rightclick AXStaticText:t14.txt
 wait 1000
+pick Rename…
+wait 1200
 shot rename after a row drag
 key cmd+a
 type later.txt
