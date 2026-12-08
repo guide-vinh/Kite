@@ -36,7 +36,6 @@ struct MenuBarSessionRowView: View {
             .frame(height: scale.length(Layout.menuBarRowHeight))
         }
         .buttonStyle(MenuBarItemButtonStyle(isFocused: isFocused))
-        .focusable(false) // The list focuses the row around it: one Tab stop, not two.
         .accessibilityLabel(Text(verbatim: MenuBarRowAccessibility.label(
             of: row, now: now, bundle: bundle, locale: locale
         )))

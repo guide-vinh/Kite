@@ -10,8 +10,7 @@ import SwiftUI
 ///
 /// **Keyboard:** the list takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows
 /// (`MenuBarRowNavigation`; the focused row shows the hover plate with its ring and scrolls to the middle, clear of the
-/// fades), Return and Space open the focused row. With macOS keyboard navigation Tab and ⇧Tab also move by one row: the
-/// row is the one Tab stop, its button takes no focus of its own. Esc is the panel's (`MenuBarSessionsPanel`).
+/// fades) and Return opens the focused row. Esc is the panel's (`MenuBarSessionsPanel`).
 struct MenuBarSessionList: View {
     let snapshot: MenuBarSessionsSnapshot
     let now: ContinuousClock.Instant
@@ -57,7 +56,7 @@ struct MenuBarSessionList: View {
         .onAppear { isListFocused = true }
         .onKeyPress(.downArrow) { move(.down) }
         .onKeyPress(.upArrow) { move(.up) }
-        .onKeyPress(keys: [.return, .space]) { _ in openFocusedRow() }
+        .onKeyPress(.return) { openFocusedRow() }
     }
 
     private var rows: some View {
