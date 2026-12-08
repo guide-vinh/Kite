@@ -57,7 +57,7 @@ extension Audit3Steps {
             }
             verdict.expect(shown, "a terminal shows \"\(rest)\"")
         case "shotscreen": try await shotScreen(rest)
-        default: return false
+        default: return try await runTree(verb, rest, verdict: &verdict)
         }
         return true
     }

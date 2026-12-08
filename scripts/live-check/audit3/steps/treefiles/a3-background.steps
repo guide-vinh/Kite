@@ -1,0 +1,46 @@
+# TREEFILES A, the project is not the one shown: files arrive while another project or the Changes tab is shown, after
+# the window was closed and opened again, and after a relaunch.
+sh rm -rf tf-in tf-one tf-two && mkdir -p tf-in tf-one/sub tf-two && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && echo 1 > tf-one/one.txt && echo s > tf-one/sub/s.txt && echo 2 > tf-two/two.txt && echo ok
+openfixture tf-one
+wait 2500
+tree-toggle sub
+expect-tree s.txt
+openfixture tf-two
+wait 2500
+expect-tree two.txt
+windows
+sh cp tf-in/a.txt tf-one/ && cp tf-in/b.txt tf-one/sub/
+wait 1000
+openfixture tf-one
+wait 1500
+expect-tree a.txt
+expect-tree b.txt
+tree-add 1000 c.txt = cp tf-in/c.txt tf-one/
+# Files hidden behind Changes
+pressprefix Changes
+wait 600
+sh cp tf-in/d.txt tf-one/ && cp tf-in/e.txt tf-one/sub/
+wait 1000
+press Files
+wait 600
+expect-tree d.txt
+expect-tree e.txt
+tree-add 1000 f.txt = cp tf-in/f.txt tf-one/
+# the project closed and opened again
+close tf-one
+wait 1500
+sh cp tf-in/g.txt tf-one/
+openfixture tf-one
+wait 2500
+expect-tree g.txt
+tree-add 1000 h.txt = cp tf-in/h.txt tf-one/
+tree-add 1000 i.txt = cp tf-in/i.txt tf-one/sub/
+# relaunch
+relaunch
+wait 4000
+openfixture tf-one
+wait 1500
+tree after relaunch
+tree-add 1000 j.txt = cp tf-in/j.txt tf-one/
+tree-add 1000 k.txt = cp tf-in/k.txt tf-one/sub/
+shot end
