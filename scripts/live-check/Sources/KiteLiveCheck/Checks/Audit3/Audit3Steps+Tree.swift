@@ -10,6 +10,7 @@ import LiveCheckCore
 ///     tree-toggle <folder name> (its disclosure button, AXPress) | tree-count <rows>
 ///     expect-tree <row name> | expect-no-tree <row name> (exact names; both wait `Timing.treeWait` for it)
 ///     expect-tree-selected <row name> | dropfiles … | rowdrag … (`+TreeDrop`)
+///     rowout … | doubleclick … | treewheel … | textdrag … (`+OpenDrop`)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runTree(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -35,7 +36,11 @@ extension Audit3Steps {
             }
             verdict.expect(matched, "the tree row \"\(rest)\" is selected")
         case "dropfiles": try await dropFiles(rest, &verdict)
-        case "rowdrag": try await dragRow(rest)
+        case "rowdrag", "rowdrag-straight": try await dragRow(rest, straight: verb != "rowdrag")
+        case "rowout": try await dragRowOut(rest, &verdict)
+        case "doubleclick": try await doubleClickRow(rest)
+        case "treewheel": try await wheelOverTree(rest, &verdict)
+        case "textdrag": try await dragText(rest)
         default: return try await runDock(verb, rest, verdict: &verdict)
         }
         return true
