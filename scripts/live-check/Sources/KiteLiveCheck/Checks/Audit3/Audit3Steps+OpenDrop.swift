@@ -16,6 +16,8 @@ extension Audit3Steps {
     private static let paneDepth: CGFloat = 150
     /// How far behind the last tab a strip is hit.
     private static let stripGap: CGFloat = 24
+    /// How far inside the window the right edge zone is hit.
+    private static let edgeInset: CGFloat = 70
     private static let wheelSettle: Duration = .milliseconds(700)
 
     /// `(pane n)`, `(strip n)`, `(window)`; `nil` for any other name.
@@ -40,6 +42,13 @@ extension Audit3Steps {
         let tabs = areas.flatMap { EditorAX.all(under: $0) { $0.role == kAXButtonRole } }
         let last = tabs.compactMap(EditorAX.frame).map(\.maxX).max()
         return CGPoint(x: last.map { min($0 + Self.stripGap, strip.maxX - 1) } ?? strip.midX, y: strip.midY)
+    }
+
+    /// The drop zone at the right edge of the first pane's content.
+    func editorEdge() throws -> CGRect? {
+        guard let middle = try openDropPoint("(pane 1)"), let strip = try openDropPoint("(strip 1)") else { return nil }
+        let window = (focusedWindow ?? context.app.windows.first).flatMap(EditorAX.frame)
+        return window.map { CGRect(x: $0.maxX - Self.edgeInset, y: strip.y, width: 0, height: (middle.y - strip.y) * 4) }
     }
 
     func dragRowOut(_ name: String, _ verdict: inout EditorVerdict) async throws {
