@@ -1,0 +1,3 @@
+steps/dropopen/h6-edge.steps
+steps/dropopen/h5-tree.steps
+steps/dropopen/h7-rowdrags.steps
