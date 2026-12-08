@@ -1,6 +1,8 @@
 # HUBICON h1 (hosted, classic): real clicks on the Coordinator icon after the hub folder changed, in Split (C1) and Tabs
 # (C2). The keyboard ends in the session typed by hand; Send to Coordinator… types its line there, without Return; after
 # a normal quit and relaunch that tab is still the coordinator's.
+# From the send on, that tab is known by the text that went only there (the handoff line, then the stub's last line): the
+# first marker scrolls out of view. The stub may show the handoff line twice (the tty echoes it while the stub sleeps).
 sh defaults write com.kite.app.agentcheck coordinator.hasIntroduced -data $(printf 'true' | xxd -p)
 hubsetup
 sh cp -R hub-dash/Hub hub-dash/Hub2 && echo ok
@@ -53,7 +55,7 @@ press Save and Type Line
 wait 9000
 clickat AXButton:Coordinator = 12,12
 wait 3000
-expect-term by-hand-tab
+expect-focused-tab Read the handoff file
 expect-term Read the handoff file
 expect-no-term [stub read Return]
 expect-claudes 1 hub-dash/Hub2
@@ -65,7 +67,7 @@ key cmd+t
 wait 2500
 clickat AXButton:Coordinator = 12,12
 wait 4000
-expect-focused-tab by-hand-tab
+expect-focused-tab Read the handoff file
 expect-claudes 1 hub-dash/Hub2
 clickat AXButton:Coordinator = 12,12
 clickat AXButton:Coordinator = 12,12
@@ -79,7 +81,7 @@ wait 4000
 expect-claudes 0 hub-dash/Hub2
 clickat AXButton:Coordinator = 12,12
 wait 5000
-expect-focused-tab by-hand-tab
+expect-focused-tab Stub session ended.
 expect-claudes 1 hub-dash/Hub2
 expect-coordinator Claude running
 # ===== C2 Tabs: the session ended before the relaunch, its tab stays the coordinator's =====
