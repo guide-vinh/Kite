@@ -1,0 +1,5 @@
+steps/dropopen/h1-split.steps
+steps/dropopen/h2-kinds.steps
+steps/dropopen/h3-modes.steps
+steps/dropopen/h4-dark-vi.steps
+steps/dropopen/h5-tree.steps
