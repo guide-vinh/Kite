@@ -93,6 +93,7 @@ fi
     --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Focus jump"' \
     > "$OUT/focus-jumps.txt" 2>&1 || say "log show failed"
 
+cp /tmp/asan-kite* "$OUT/" 2> /dev/null || say "no sanitizer log"
 # A copy that died: its crash report (the reporter writes it some seconds later) and what the system logged about it.
 if [ "$status" -ne 0 ]; then
     sleep 20

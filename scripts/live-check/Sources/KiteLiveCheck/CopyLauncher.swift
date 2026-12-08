@@ -108,7 +108,7 @@ struct CopyLauncher {
             throw HarnessError.safetyRefusal("a launch asked for its own shell variables: \(extra.keys.sorted())")
         }
         try await CopyShellProbe(paths: paths, tools: tools, console: console).require(environment: environment)
-        return environment
+        return environment.merging(["ASAN_OPTIONS": "log_path=/tmp/asan-kite:abort_on_error=1:detect_container_overflow=0"]) { _, new in new }
     }
 
     private func requirePreparedCopy() throws {
