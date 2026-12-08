@@ -3322,7 +3322,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   cannot open a tab. **Open Kite** brings Kite and its current window forward. **Keyboard (step 52):** the list
   takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows in the order shown (from none, ↓
   goes to the first and ↑ to the last; the ends stay put), the focused row scrolls to the middle of the list,
-  and Return opens it as a click does. The item with the focus, also a footer item under macOS keyboard navigation,
+  and Return or Space opens it as a click does. With macOS keyboard navigation one Tab (⇧Tab) moves by one row
+  (`AppTests/MenuBarTabStopTests.swift`). The item with the focus, also a footer item under macOS keyboard navigation,
   shows the hover plate with a whole ring inside the panel (`AppTests/MenuBarFocusRingTests.swift`).
 - **Rationale:** Step 51; DECISIONS 2026-11-20 (focus rules).
 - **Acceptance:** (1) a row hands its project and tab to the router; (2) New AI Session goes to the front project,
