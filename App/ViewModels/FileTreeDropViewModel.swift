@@ -143,7 +143,7 @@ final class FileTreeDropViewModel {
                 if shown.node.url != first {
                     await tree.reveal(shown.node.url)
                 }
-                onSelect?(shown.node.url)
+                // diagnosis: no selection
             }
         }
         let rules = await tree.hidingRules(of: hidden)
