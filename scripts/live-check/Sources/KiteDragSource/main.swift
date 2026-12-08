@@ -1,0 +1,76 @@
+import AppKit
+
+// TREEFILES: stands in for Finder in a live check. `kite-drag-source <x> <y> <file>...` shows a small panel with its
+// top-left corner at (x, y) (global top-left coordinates); a mouse drag that starts on it carries the files, as a
+// Finder
+// drag does (copy, move, link and generic offered outside). The panel never activates this process, so the app under
+// test stays frontmost. It prints "ready", then "dropped <operation>" after each drag, and ends after its time limit.
+
+/// The panel's size; the harness starts its drag at the centre.
+let panelSide: CGFloat = 60
+/// The longest one drag step may take before the helper ends on its own.
+let lifeLimit: TimeInterval = 60
+
+final class DragSourceView: NSView, NSDraggingSource {
+    var files: [URL] = []
+
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
+        true
+    }
+
+    override func mouseDown(with _: NSEvent) {}
+
+    override func mouseDragged(with event: NSEvent) {
+        let items = files.map { file in
+            let item = NSDraggingItem(pasteboardWriter: file as NSURL)
+            item.setDraggingFrame(bounds.insetBy(dx: 14, dy: 14), contents: NSWorkspace.shared.icon(forFile: file.path))
+            return item
+        }
+        beginDraggingSession(with: items, event: event, source: self)
+    }
+
+    override func draw(_: NSRect) {
+        NSColor.systemOrange.setFill()
+        bounds.fill()
+    }
+
+    func draggingSession(_: NSDraggingSession, sourceOperationMaskFor _: NSDraggingContext) -> NSDragOperation {
+        [.copy, .move, .link, .generic]
+    }
+
+    func draggingSession(_: NSDraggingSession, endedAt _: NSPoint, operation: NSDragOperation) {
+        print("dropped \(operation.rawValue)")
+        fflush(stdout)
+    }
+}
+
+let arguments = CommandLine.arguments
+guard arguments.count > 3, let left = Double(arguments[1]), let top = Double(arguments[2]) else {
+    FileHandle.standardError.write(Data("usage: kite-drag-source <x> <y> <file>...\n".utf8))
+    exit(3)
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let mainHeight = NSScreen.screens.first?.frame.height ?? 0
+let panel = NSPanel(
+    contentRect: NSRect(x: left, y: mainHeight - top - panelSide, width: panelSide, height: panelSide),
+    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
+)
+let view = DragSourceView(frame: NSRect(x: 0, y: 0, width: panelSide, height: panelSide))
+view.files = arguments.dropFirst(3).map { URL(fileURLWithPath: $0) }
+panel.contentView = view
+panel.level = .floating
+panel.hidesOnDeactivate = false
+panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary] // Also over the app under test in full screen.
+panel.orderFrontRegardless()
+DispatchQueue.main.async {
+    print("ready")
+    fflush(stdout)
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now() + lifeLimit) {
+    exit(0)
+}
+
+app.run()

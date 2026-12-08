@@ -9,7 +9,7 @@ import LiveCheckCore
 ///         shows; FAIL when it takes longer than <ms>, or never shows)
 ///     tree-toggle <folder name> (its disclosure button, AXPress) | tree-count <rows>
 ///     expect-tree <row name> | expect-no-tree <row name> (exact names; both wait `Timing.treeWait` for it)
-///     expect-tree-selected <row name>
+///     expect-tree-selected <row name> | dropfiles … (`+TreeDrop`)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runTree(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -34,6 +34,7 @@ extension Audit3Steps {
                 treeRow(rest)?.bool(kAXSelectedAttribute) == true
             }
             verdict.expect(matched, "the tree row \"\(rest)\" is selected")
+        case "dropfiles": try await dropFiles(rest, &verdict)
         default: return false
         }
         return true
