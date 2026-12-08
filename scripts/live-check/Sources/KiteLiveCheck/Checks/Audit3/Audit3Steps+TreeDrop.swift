@@ -17,6 +17,8 @@ extension Audit3Steps {
     private static let panelSide: CGFloat = 60
 
     private static let terminal = "(terminal)"
+    /// How far a row is dragged to the side first.
+    private static let sideways: CGFloat = 200
 
     private func requireHosted(_ verb: String) throws {
         guard ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted", gate.mode != .background
@@ -44,10 +46,18 @@ extension Audit3Steps {
             throw EditorCheckError.notFound("the copy's window under \(start) and \(end)")
         }
         context.log("rowdrag \(head[1]) \(start) -> \(end)")
+        // Out to the side first, as a hand does to take a row out of the list (`DragPath`).
+        let side = CGPoint(x: start.x + Self.sideways, y: start.y)
         try await gate.pointerDrag(
-            from: start, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
+            from: start, by: side, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
         ) {
             await shot("row \(head[1]) held over \(sides[1])", window: nil)
+            // The whole screen shows the dragged row's picture: a drag really is under way.
+            do {
+                try await shotScreen("the same, whole screen")
+            } catch {
+                context.log("whole-screen shot failed: \(error.localizedDescription)")
+            }
         }
     }
 

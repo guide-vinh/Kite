@@ -69,7 +69,7 @@ extension Audit3Steps {
     }
 
     /// Never on a person's Mac: the whole screen holds their windows.
-    private func shotScreen(_ label: String) async throws {
+    func shotScreen(_ label: String) async throws {
         guard ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted" else {
             context.log("shotscreen skipped, not a hosted runner: \(label)")
             return

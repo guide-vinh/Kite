@@ -17,6 +17,7 @@ wait 1200
 expect-tree c.txt
 tree-add 1000 d.txt = cp tf-in/d.txt tf-drop/
 shot full screen
+shotscreen full screen, whole screen
 fullscreen off
 wait 3000
 quitrelaunch
