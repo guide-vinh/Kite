@@ -18,7 +18,12 @@ final class FileTreeActionsViewModel {
     private(set) var pendingTrash: TrashRequest?
 
     /// Selects a URL in the workspace (set by `WorkspaceViewModel`, which owns the selection).
-    @ObservationIgnored var onSelect: (@MainActor (URL?) -> Void)?
+    @ObservationIgnored var onSelect: (@MainActor (URL?) -> Void)? {
+        didSet { drops.onSelect = onSelect }
+    }
+
+    /// Files dropped on the tree.
+    let drops: FileTreeDropViewModel
     /// The workspace's current selection (set by `WorkspaceViewModel`).
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
     /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: every editor tab at or
@@ -53,6 +58,9 @@ final class FileTreeActionsViewModel {
         self.services = services
         self.errors = errors
         self.logger = logger
+        drops = FileTreeDropViewModel(
+            root: projectRoot, tree: tree, importer: services.importer, errors: errors, logger: logger
+        )
     }
 
     // MARK: Menus

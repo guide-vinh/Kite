@@ -13,6 +13,9 @@ public enum FileSystemLimits {
     /// Task detection looks for `Package.swift` at the project root and this many folder levels below it.
     public static let swiftPackageSearchDepth = 2
 
+    /// Keep Both tries names up to this number ("notes 999.txt") before it gives up.
+    static let maxKeepBothNumber = 999
+
     /// The project icon search looks for an `.xcassets` catalog in folders down to this many levels below the root
     /// (`ios/Runner/Assets.xcassets`, `App/Resources/Assets.xcassets`: the catalog itself 3 levels down).
     public static let projectIconCatalogSearchDepth = 3

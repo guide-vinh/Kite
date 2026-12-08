@@ -17,6 +17,10 @@ struct FileSystemErrorLocalizationTests {
         .projectRootNotModifiable(url),
         .writeFailed(url, code: code),
         .trashFailed(url, code: code),
+        .copyFailed(url, code: code),
+        .copyIntoItself(url),
+        .alreadyInFolder(url),
+        .replacesSource(url),
     ]
 
     static func bundle(for language: String) throws -> Bundle {
@@ -66,6 +70,7 @@ struct FileSystemErrorLocalizationTests {
         FileSystemError.readFailed(url, code: code),
         .writeFailed(url, code: code),
         .trashFailed(url, code: code),
+        .copyFailed(url, code: code),
     ])
     func codedErrorsIncludePathAndCode(fileSystemError error: FileSystemError) throws {
         for language in ["en", "vi"] {

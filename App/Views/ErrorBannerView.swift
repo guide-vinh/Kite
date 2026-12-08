@@ -6,6 +6,8 @@ import SwiftUI
 /// that could not start, FR-TREE-10).
 struct ErrorBannerView: View {
     let message: String?
+    /// The message is only something to know: the calm notice look.
+    var isNotice = false
     var retry: LabeledAction?
     let dismiss: () -> Void
     @Environment(\.palette) private var palette
@@ -13,7 +15,7 @@ struct ErrorBannerView: View {
     var body: some View {
         if let message {
             BannerView(
-                style: .error(palette),
+                style: isNotice ? .notice(palette) : .error(palette),
                 message: Text(verbatim: message),
                 isSelectable: true,
                 action: retry,

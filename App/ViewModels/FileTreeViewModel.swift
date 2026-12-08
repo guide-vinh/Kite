@@ -39,7 +39,7 @@ final class FileTreeViewModel {
     @ObservationIgnored private var inFlight: [DirectoryKey: URL] = [:]
     /// Superseded listings waiting for their folder's newest listing to settle.
     @ObservationIgnored private let waiters = FolderListingWaiters()
-    @ObservationIgnored private var repository: TreeRepositoryContext?
+    @ObservationIgnored private(set) var repository: TreeRepositoryContext?
     @ObservationIgnored private let lister: any DirectoryListing
     @ObservationIgnored let store: any SettingsStore
     @ObservationIgnored private let errors: WorkspaceErrorReporter

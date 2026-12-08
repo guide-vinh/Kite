@@ -14,6 +14,7 @@ public struct FileChangeEvent: Sendable, Equatable {
         self.gitMetadataChanged = gitMetadataChanged
         self.requiresRescan = requiresRescan
     }
+
     /// One event that stands for this one and `later`.
     public func merged(with later: FileChangeEvent) -> FileChangeEvent {
         FileChangeEvent(

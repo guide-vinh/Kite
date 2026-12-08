@@ -52,6 +52,7 @@ struct ProjectWindowContent: View {
             WorkspaceView(viewModel: viewModel, publishesToMenus: standsAlone) {
                 ErrorBannerView(
                     message: viewModel.bannerMessage(bundle: LocalizedBundle.bundle(for: locale), locale: locale),
+                    isNotice: viewModel.errors.isNotice,
                     retry: retry,
                     dismiss: viewModel.dismissError
                 )
@@ -62,6 +63,7 @@ struct ProjectWindowContent: View {
         .background {
             CommandHistoryDialogs(viewModel: viewModel.commandHistory, projectName: viewModel.projectName)
             GitMarkResolvedDialog(changes: viewModel.changes)
+            FileImportDialog(prompter: viewModel.actions.drops.prompter)
             if let worktreeActions {
                 WorktreeDialogs(actions: worktreeActions, project: viewModel.project.url)
             }

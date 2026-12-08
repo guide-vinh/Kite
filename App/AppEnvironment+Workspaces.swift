@@ -72,6 +72,7 @@ extension AppEnvironment {
             settings: store,
             fileActions: FileActionServices(
                 fileOperations: fileOperations(isUnderTest: isUnderTest, loggerFactory: loggerFactory),
+                importer: fileImporter(isUnderTest: isUnderTest, loggerFactory: loggerFactory),
                 revealer: WorkspaceFileRevealer(),
                 opener: WorkspaceDefaultAppOpener(),
                 pasteboard: GeneralPasteboardWriter()
