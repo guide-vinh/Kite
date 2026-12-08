@@ -26,6 +26,8 @@ struct FileTreeRowDragHostedTests {
         }
         let inKite = outline.draggingSession(NSDraggingSession(), sourceOperationMaskFor: .withinApplication)
         #expect(inKite == .copy, "a terminal takes a row as a copy")
+        let outside = outline.draggingSession(NSDraggingSession(), sourceOperationMaskFor: .outsideApplication)
+        #expect(outside == .copy, "Finder and other apps copy a row's file, never move it (is: \(outside.rawValue))")
         await shot.close()
     }
 }
