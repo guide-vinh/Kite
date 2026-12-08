@@ -88,6 +88,14 @@ fi
     --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Focus jump"' \
     > "$OUT/focus-jumps.txt" 2>&1 || say "log show failed"
 
+# A copy that died leaves a crash report (the reporter writes it a few seconds later).
+sleep 5
+for report in "$HOME/Library/Logs/DiagnosticReports"/KiteAgentCheck*; do
+    [ -f "$report" ] || continue
+    cp "$report" "$OUT/"
+    say "CRASH REPORT: $(basename "$report")"
+done
+
 # Public artifact: drop any file that names another home folder (a build path from a developer's Mac would).
 own_home="/Users/$(id -un)"
 {
