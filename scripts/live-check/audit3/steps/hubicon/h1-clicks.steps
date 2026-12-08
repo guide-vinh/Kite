@@ -9,7 +9,7 @@ wait 2000
 stub claude alder-sup
 cue alder-sup idle
 wait 1500
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 5000
 expect-claudes 1 hub-dash/Hub
 hubfolder hub-dash/Hub2
@@ -22,7 +22,7 @@ cue session echo
 # ===== C1 Split: from another tab =====
 key cmd+t
 wait 2500
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 4000
 expect-focused-tab by-hand-tab
 expect-claudes 1 hub-dash/Hub2
@@ -31,9 +31,9 @@ shot C1 Split click
 # ===== C1 Split: the panel hidden =====
 key cmd+t
 wait 2500
-click Hide Terminal
+clickat Hide Terminal = 12,12
 wait 1200
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 4000
 expect-focused-tab by-hand-tab
 expect-claudes 1 hub-dash/Hub2
@@ -51,7 +51,7 @@ rowaction alder-sup = Send to Coordinator
 wait 2500
 press Save and Type Line
 wait 9000
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 3000
 expect-term by-hand-tab
 expect-term Read the handoff file
@@ -63,12 +63,12 @@ key ctrl+cmd+t
 wait 2500
 key cmd+t
 wait 2500
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 4000
 expect-focused-tab by-hand-tab
 expect-claudes 1 hub-dash/Hub2
-click AXButton:Coordinator
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
+clickat AXButton:Coordinator = 12,12
 wait 4000
 expect-claudes 1 hub-dash/Hub2
 expect-claudes 1 hub-dash/Hub
@@ -77,7 +77,7 @@ shot C2 Tabs click
 cue session quit
 wait 4000
 expect-claudes 0 hub-dash/Hub2
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 5000
 expect-focused-tab by-hand-tab
 expect-claudes 1 hub-dash/Hub2
@@ -89,7 +89,7 @@ wait 4000
 clearcue agent-tong
 quitrelaunch
 wait 3000
-click AXButton:Coordinator
+clickat AXButton:Coordinator = 12,12
 wait 6000
 expect-claudes 1 hub-dash/Hub2
 expect-claudes 0 hub-dash/Hub
