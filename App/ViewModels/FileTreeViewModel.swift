@@ -94,7 +94,7 @@ final class FileTreeViewModel {
         showHiddenFiles = value
         store.set(value, for: AppSettings.showHiddenFiles)
         onOptionsChange?()
-        await reloadForChangedOptions()
+        await reloadKnownFolders()
     }
 
     /// "Respect .gitignore": persisted, then every loaded or in-flight folder is listed again (expansion kept).
@@ -103,7 +103,7 @@ final class FileTreeViewModel {
         respectGitignore = value
         store.set(value, for: AppSettings.respectGitignore)
         onOptionsChange?()
-        await reloadForChangedOptions()
+        await reloadKnownFolders()
     }
 
     /// The repository context arrived or changed (`nil`: not a repository, or git unavailable). When filtering is
@@ -113,17 +113,21 @@ final class FileTreeViewModel {
         repository = context
         isGitignoreAvailable = context != nil
         if respectGitignore {
-            await reloadForChangedOptions()
+            await reloadKnownFolders()
         }
     }
 
-    /// Applies a file system event: lists again only loaded folders named by the event (all of them on rescan).
+    /// Applies a file system event: lists again only the folders named by the event (all of them on rescan) that are
+    /// loaded or being listed: a first listing in flight may have read the folder before the change.
     func handle(_ event: FileChangeEvent) async {
         if event.requiresRescan {
-            await reloadLoadedFolders()
+            await reloadKnownFolders()
             return
         }
-        await reload(event.directories.compactMap { loaded[DirectoryKey($0)]?.url })
+        await reload(event.directories.compactMap { url in
+            let key = DirectoryKey(url)
+            return loaded[key]?.url ?? inFlight[key]
+        })
     }
 
     /// Makes `url` visible right after a create or rename, without waiting for the file system event: expands every
@@ -160,12 +164,8 @@ final class FileTreeViewModel {
 
     // MARK: Listing
 
-    private func reloadLoadedFolders() async {
-        await reload(loaded.values.map(\.url))
-    }
-
     /// Lists again every loaded folder and every folder whose listing is in flight; the newer listing wins.
-    private func reloadForChangedOptions() async {
+    private func reloadKnownFolders() async {
         var folders = loaded.mapValues(\.url)
         folders.merge(inFlight) { loadedURL, _ in loadedURL }
         await reload(Array(folders.values))

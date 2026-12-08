@@ -66,9 +66,23 @@ extension WorkspaceViewModel {
         return errors.message(locale: locale) ?? settingsErrors.message(locale: locale)
     }
 
+    /// Applies `events` in order until the stream ends; those that arrive while one is applied are applied together.
     func consume(_ events: AsyncStream<FileChangeEvent>) async {
-        for await event in events {
-            await handle(event)
+        let backlog = FileEventBacklog()
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask {
+                for await event in events {
+                    await backlog.add(event)
+                }
+                await backlog.finish()
+            }
+            group.addTask {
+                for await _ in backlog.arrivals {
+                    if let event = await backlog.take() {
+                        await self.handle(event)
+                    }
+                }
+            }
         }
     }
 }
