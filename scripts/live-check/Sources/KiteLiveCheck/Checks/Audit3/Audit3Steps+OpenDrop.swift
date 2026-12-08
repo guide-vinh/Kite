@@ -95,7 +95,7 @@ extension Audit3Steps {
         try requireHosted("treewheel")
         guard let lines = Int32(rest), let outline = treeRows().first?.element(kAXParentAttribute),
               let area = outline.element(kAXParentAttribute).flatMap(EditorAX.frame),
-              let before = EditorAX.frame(outline)?.minY
+              let before = treeRows().first.flatMap(EditorAX.frame)?.minY
         else { throw EditorCheckError.notFound("treewheel needs a number of lines and a tree with rows") }
         let point = CGPoint(x: area.midX, y: area.midY)
         guard InputGate.windowOwner(at: point) == context.pid else {
@@ -109,7 +109,7 @@ extension Audit3Steps {
         ) else { throw InputGateError.eventCreationFailed("wheel") }
         event.post(tap: .cghidEventTap)
         try await Waiter.pause(Self.wheelSettle)
-        let moved = (EditorAX.frame(outline)?.minY ?? before) - before
+        let moved = (treeRows().first.flatMap(EditorAX.frame)?.minY ?? before) - before
         verdict.expect(lines < 0 ? moved < 0 : moved > 0, "the wheel (\(lines)) scrolls the tree (moved \(moved) pt)")
     }
 
@@ -129,8 +129,11 @@ extension Audit3Steps {
         let start = CGPoint(x: from.midX, y: from.midY)
         try await doubleClick(at: start)
         try await Waiter.pause(Self.wheelSettle) // Past the double click time: the next press is a press of its own.
+        context.log("textdrag \(start) -> \(to), selected: \(area.string(kAXSelectedTextAttribute) ?? "nothing")")
         try await gate.pointerDrag(
             from: start, to: CGPoint(x: to.minX + 1, y: to.midY), steps: Limits.pointerDragSteps
-        )
+        ) {
+            await shot("text held over \(words[1])", window: nil)
+        }
     }
 }
