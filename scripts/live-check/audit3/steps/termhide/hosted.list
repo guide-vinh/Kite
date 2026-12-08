@@ -1,0 +1,3 @@
+# TERMHIDE hosted step files (hosted-pointer.sh with HOSTED_A3_LIST=<this file>)
+scripts/live-check/audit3/steps/termhide/h1-buttons.steps
+scripts/live-check/audit3/steps/termhide/h2-dark-vi.steps

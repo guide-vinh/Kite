@@ -1,0 +1,133 @@
+# TERMHIDE b1 (background): the two buttons that hide and show the terminal panel, pressed through Accessibility.
+sh rm -rf th && mkdir -p th && cd th && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && for n in a b c d e f; do echo "text $n" > $n.txt; done && git add -A && git commit -qm init && echo ok
+project th
+wait 3000
+# ===== Split layout, no file open: the toggle is there; a job runs on while the panel is hidden =====
+type (sleep 3; echo th-$((40+2))-done) &
+key return
+wait 500
+press Terminal Panel
+wait 4000
+expect-no-label Hide Terminal
+focus
+shot no file open hidden
+press Terminal Panel
+wait 1200
+expect-label Hide Terminal
+expect-term th-42-done
+# ===== a file open; the keyboard in the terminal, in the editor, in Files =====
+selectrow a.txt
+wait 1200
+press Hide Terminal
+wait 1200
+focus
+expect-focus Editor
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+shot by Hide Terminal hidden
+press Terminal Panel
+wait 1200
+focus
+expect-label Hide Terminal
+# typing after the show goes to the terminal
+type echo th-typed-1
+key return
+wait 800
+expect-term th-typed-1
+press Terminal Panel
+wait 1200
+focus
+expect-focus Editor
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+shot by Terminal Panel hidden
+press Terminal Panel
+wait 1200
+focus
+expect-label Hide Terminal
+# typing after the show goes to the terminal
+type echo th-typed-2
+key return
+wait 800
+expect-term th-typed-2
+selectrow b.txt
+wait 1200
+press Hide Terminal
+wait 1200
+focus
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+shot keyboard in Files hidden
+press Terminal Panel
+wait 1200
+focus
+expect-label Hide Terminal
+# ===== maximized: Hide restores the layout without the panel =====
+press Maximize Terminal
+wait 1500
+expect-no-label Terminal Panel
+press Hide Terminal
+wait 1200
+focus
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+expect-label Files
+expect-focus Editor
+shot from maximized hidden
+press Terminal Panel
+wait 1200
+focus
+expect-label Hide Terminal
+# ===== split panes: one toggle, in the right pane =====
+selectrow c.txt
+wait 900
+selectrow d.txt
+wait 900
+selectrow e.txt
+wait 900
+selectrow f.txt
+wait 900
+key cmd+backslash
+wait 1500
+outline split panes
+press Terminal Panel
+wait 1200
+focus
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+shot split panes hidden
+press Terminal Panel
+wait 1200
+focus
+expect-label Hide Terminal
+press Hide Terminal
+wait 1200
+focus
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+shot split panes by Hide hidden
+press Terminal Panel
+wait 1200
+focus
+expect-label Hide Terminal
+# ===== hidden stays hidden across a relaunch =====
+press Hide Terminal
+wait 1200
+relaunch
+wait 4000
+expect-no-label Hide Terminal
+expect-label Terminal Panel
+shot relaunched hidden
+press Terminal Panel
+wait 1500
+expect-label Hide Terminal
+# ===== Tabs layout: neither button =====
+key ctrl+cmd+t
+wait 2500
+expect-no-label Terminal Panel
+expect-no-label Hide Terminal
+shot tabs layout
+key ctrl+cmd+t
+wait 2500
+expect-label Terminal Panel
+expect-label Hide Terminal
