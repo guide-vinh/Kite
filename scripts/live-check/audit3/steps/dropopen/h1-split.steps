@@ -17,7 +17,7 @@ shot after a drop on code
 expect-tab b.txt
 expect-editor out-b
 expect-no-editor b.txt
-clickat AXStaticText:one.txt = 10,6
+clickat AXButton:one.txt = 30,10
 wait 1500
 editortext the document that was under the drop
 expect-editor alpha beta gamma
@@ -32,7 +32,7 @@ expect-tab d.txt
 expect-tab e.txt
 expect-editor out-e
 # text dragged inside the editor still moves
-clickat AXStaticText:one.txt = 10,6
+clickat AXButton:one.txt = 30,10
 wait 1500
 textdrag gamma -> second
 wait 1000
