@@ -79,12 +79,9 @@ final class FileTreeDropViewModel {
 
     // MARK: Drop
 
-    /// Copies `items` into the highlighted folder, after any earlier drop. Returns the work (awaited by tests); `nil`
-    /// without a target.
+    /// Copies `items` into `folder`, after any earlier drop. Returns the work (awaited by tests).
     @discardableResult
-    func drop(_ items: [URL]) -> Task<Void, Never>? {
-        guard let folder = target?.folder else { return nil }
-        endHover()
+    func drop(_ items: [URL], into folder: URL) -> Task<Void, Never> {
         let earlier = lastDrop
         let task = Task {
             await earlier?.value
