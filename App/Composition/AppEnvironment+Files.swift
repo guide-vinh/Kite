@@ -40,4 +40,20 @@ extension AppEnvironment {
             await fileOpener.open(items.files, presenter: nil, outside: .ownProject)
         }
     }
+
+    /// Opens what is dropped on a window (FR-PRJ-13).
+    static func droppedItemsOpener(
+        windows: ProjectWindowsModel,
+        picker: ProjectPickerViewModel,
+        registry: WorkspaceRegistry,
+        router: ProjectWindowRouter,
+        files: FileOpenRouter
+    ) -> DroppedItemsOpener {
+        let folders = SystemFolderOpener(windows: windows, picker: picker, workspaces: registry, router: router)
+        return DroppedItemsOpener(
+            classifier: FileManagerOpenedItemClassifier(), windows: windows, picker: picker, files: files
+        ) { urls in
+            await folders.open(urls)
+        }
+    }
 }

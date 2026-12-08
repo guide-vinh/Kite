@@ -96,6 +96,10 @@ struct EditorPanesView<Banner: View>: View {
                 .mask { Rectangle().ignoresSafeArea() }
         }
         .accessibilityElement(children: .contain)
+        .modifier(EditorPaneFileDrop(
+            project: viewModel.project.url, pane: pane, bandHeight: bandHeight,
+            showsTerminal: viewModel.editorTabs.activeTab(in: pane)?.terminal != nil
+        ))
     }
 
     /// The pane's tab's breadcrumb under its band, unless Settings > Appearance > Show path bar is off; a diff tab's
