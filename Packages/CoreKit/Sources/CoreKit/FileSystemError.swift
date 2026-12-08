@@ -1,6 +1,6 @@
 import Foundation
 
-/// Errors from directory listing, file watching and file operations (create, rename, move to Trash, copy).
+/// Errors from directory listing, file watching and file operations (create, rename, move to Trash).
 public enum FileSystemError: Error, LocaleMessageError, Equatable, Sendable {
     case notFound(URL)
     case permissionDenied(URL)
@@ -21,22 +21,13 @@ public enum FileSystemError: Error, LocaleMessageError, Equatable, Sendable {
     case writeFailed(URL, code: Int)
     /// Moving to the Trash failed for another reason; `code` is the `NSError` code.
     case trashFailed(URL, code: Int)
-    /// Copying an item into the project failed for another reason; `code` is the `NSError` code.
-    case copyFailed(URL, code: Int)
-    /// A folder can't be copied into itself or a folder inside it.
-    case copyIntoItself(URL)
-    /// The item to copy is already in the destination folder.
-    case alreadyInFolder(URL)
-    /// Replacing this item would move the item being copied to the Trash with it.
-    case replacesSource(URL)
 
     /// The text shown in the message: the path, or the rejected name for `invalidName`.
     var displayPath: String {
         switch self {
         case let .notFound(url), let .permissionDenied(url), let .notADirectory(url),
              let .readFailed(url, _), let .watchFailed(url), let .nameTaken(url), let .outsideProject(url),
-             let .projectRootNotModifiable(url), let .writeFailed(url, _), let .trashFailed(url, _),
-             let .copyFailed(url, _), let .copyIntoItself(url), let .alreadyInFolder(url), let .replacesSource(url):
+             let .projectRootNotModifiable(url), let .writeFailed(url, _), let .trashFailed(url, _):
             url.path(percentEncoded: false)
         case let .invalidName(name):
             name
@@ -58,10 +49,6 @@ public enum FileSystemError: Error, LocaleMessageError, Equatable, Sendable {
         case .projectRootNotModifiable: "fileSystem.error.projectRootNotModifiable %@"
         case .writeFailed: "fileSystem.error.writeFailed %@ %lld"
         case .trashFailed: "fileSystem.error.trashFailed %@ %lld"
-        case .copyFailed: "fileSystem.error.copyFailed %@ %lld"
-        case .copyIntoItself: "fileSystem.error.copyIntoItself %@"
-        case .alreadyInFolder: "fileSystem.error.alreadyInFolder %@"
-        case .replacesSource: "fileSystem.error.replacesSource %@"
         }
     }
 
@@ -145,34 +132,6 @@ public enum FileSystemError: Error, LocaleMessageError, Equatable, Sendable {
                 table: "FileSystemErrors",
                 bundle: bundle,
                 locale: locale
-            )
-        default:
-            copyMessage(path: path, bundle: bundle, locale: locale)
-        }
-    }
-
-    /// Messages of the copy cases.
-    private func copyMessage(path: String, bundle: Bundle, locale: Locale) -> String {
-        switch self {
-        case let .copyFailed(_, code):
-            String(
-                localized: "fileSystem.error.copyFailed \(path) \(code)",
-                table: "FileSystemErrors", bundle: bundle, locale: locale
-            )
-        case .copyIntoItself:
-            String(
-                localized: "fileSystem.error.copyIntoItself \(path)",
-                table: "FileSystemErrors", bundle: bundle, locale: locale
-            )
-        case .alreadyInFolder:
-            String(
-                localized: "fileSystem.error.alreadyInFolder \(path)",
-                table: "FileSystemErrors", bundle: bundle, locale: locale
-            )
-        case .replacesSource:
-            String(
-                localized: "fileSystem.error.replacesSource \(path)",
-                table: "FileSystemErrors", bundle: bundle, locale: locale
             )
         default:
             // Unreachable: the listing and watching cases are handled by `message(bundle:locale:)`. Reuse the

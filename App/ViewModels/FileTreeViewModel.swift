@@ -39,11 +39,11 @@ final class FileTreeViewModel {
     @ObservationIgnored private var inFlight: [DirectoryKey: URL] = [:]
     /// Superseded listings waiting for their folder's newest listing to settle.
     @ObservationIgnored private let waiters = FolderListingWaiters()
-    @ObservationIgnored private(set) var repository: TreeRepositoryContext?
+    @ObservationIgnored private var repository: TreeRepositoryContext?
     @ObservationIgnored private let lister: any DirectoryListing
     @ObservationIgnored let store: any SettingsStore
     @ObservationIgnored private let errors: WorkspaceErrorReporter
-    @ObservationIgnored let logger: Logger
+    @ObservationIgnored private let logger: Logger
 
     init(
         root: URL,
@@ -94,7 +94,7 @@ final class FileTreeViewModel {
         showHiddenFiles = value
         store.set(value, for: AppSettings.showHiddenFiles)
         onOptionsChange?()
-        await reloadKnownFolders()
+        await reloadForChangedOptions()
     }
 
     /// "Respect .gitignore": persisted, then every loaded or in-flight folder is listed again (expansion kept).
@@ -103,7 +103,7 @@ final class FileTreeViewModel {
         respectGitignore = value
         store.set(value, for: AppSettings.respectGitignore)
         onOptionsChange?()
-        await reloadKnownFolders()
+        await reloadForChangedOptions()
     }
 
     /// The repository context arrived or changed (`nil`: not a repository, or git unavailable). When filtering is
@@ -113,21 +113,17 @@ final class FileTreeViewModel {
         repository = context
         isGitignoreAvailable = context != nil
         if respectGitignore {
-            await reloadKnownFolders()
+            await reloadForChangedOptions()
         }
     }
 
-    /// Applies a file system event: lists again only the folders named by the event (all of them on rescan) that are
-    /// loaded or being listed: a first listing in flight may have read the folder before the change.
+    /// Applies a file system event: lists again only loaded folders named by the event (all of them on rescan).
     func handle(_ event: FileChangeEvent) async {
         if event.requiresRescan {
-            await reloadKnownFolders()
+            await reloadLoadedFolders()
             return
         }
-        await reload(event.directories.compactMap { url in
-            let key = DirectoryKey(url)
-            return loaded[key]?.url ?? inFlight[key]
-        })
+        await reload(event.directories.compactMap { loaded[DirectoryKey($0)]?.url })
     }
 
     /// Makes `url` visible right after a create or rename, without waiting for the file system event: expands every
@@ -164,8 +160,12 @@ final class FileTreeViewModel {
 
     // MARK: Listing
 
+    private func reloadLoadedFolders() async {
+        await reload(loaded.values.map(\.url))
+    }
+
     /// Lists again every loaded folder and every folder whose listing is in flight; the newer listing wins.
-    private func reloadKnownFolders() async {
+    private func reloadForChangedOptions() async {
         var folders = loaded.mapValues(\.url)
         folders.merge(inFlight) { loadedURL, _ in loadedURL }
         await reload(Array(folders.values))

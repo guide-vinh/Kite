@@ -56,9 +56,6 @@ struct LiveWorkspace {
             settings: store,
             fileActions: FileActionServices(
                 fileOperations: files,
-                importer: FileManagerFileImporter(loggerFactory: loggerFactory) { _ in
-                    throw CocoaError(.fileWriteNoPermission) // No test on this workspace reaches the real Trash.
-                },
                 revealer: FakeFileRevealer(),
                 opener: FakeDefaultAppOpener(),
                 pasteboard: FakePasteboardWriter()

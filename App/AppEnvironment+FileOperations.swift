@@ -10,14 +10,4 @@ extension AppEnvironment {
         let fileOperator = FileManagerFileOperator(loggerFactory: loggerFactory)
         return isUnderTest ? InertTrashFileOperator(base: fileOperator) : fileOperator
     }
-
-    /// Copies dropped files into a project. Under test its Trash refuses too.
-    static func fileImporter(isUnderTest: Bool, loggerFactory: LoggerFactory) -> any FileImporting {
-        guard isUnderTest else {
-            return FileManagerFileImporter(loggerFactory: loggerFactory)
-        }
-        return FileManagerFileImporter(loggerFactory: loggerFactory) { _ in
-            throw CocoaError(.fileWriteNoPermission)
-        }
-    }
 }
