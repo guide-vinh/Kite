@@ -1,7 +1,7 @@
 #!/bin/bash
 # HOSTEDPTR: the idle-window live checks (idle-window.sh: DT.pointer IW.chatdrop SP.edge TT.imagelink, then C D I L M N
 # L2.term.keys TT.fullscreen TT.fsrestore IW.cycle IW.edit IW.ctx IW.term IW.hunk SP.keys, classic mode, real pointer and real keys) on a GitHub-hosted macOS runner, for
-# .github/workflows/live-pointer.yml (ADR 2026-12-05-hosted-real-pointer-checks). Report-only: nothing blocks on it.
+# .github/workflows/live-pointer.yml (ADR 2026-12-05-hosted-real-pointer-checks). Nothing else blocks on it.
 #
 # The runner is a throwaway VM with a console GUI session that nobody touches (docs/slp probe 2026-12-05), so the
 # PO-idle guards are off: no touch watch, no 20 s idle wait. The time limits per part, the front-app guard and the
@@ -15,8 +15,9 @@
 # and listed in summary.txt.
 #
 # Refuses to run anywhere but a GitHub-hosted runner (RUNNER_ENVIRONMENT=github-hosted): on a person's Mac the real
-# pointer would move under their hand; use idle-window.sh there. Exit: idle-window.sh's (0 all passed, 1 a check
-# failed, 2 stopped, 3 setup).
+# pointer would move under their hand; use idle-window.sh there. Exit: pointer-verdict.py's (ADR
+# 2026-12-09-live-pointer-job-is-red-on-a-failed-row): 0 every requested row passed or needs a person, 1 a row is FAIL
+# or NOT RUN or the harness stopped; 3 refused or no console session.
 set -uo pipefail
 
 say() { echo "hosted-pointer: $*"; }
@@ -82,7 +83,11 @@ if [ -n "$EVID" ] && [ -d "$EVID" ]; then
 else
     say "no evidence folder from idle-window.sh"
 fi
-if [ "$status" -ne 0 ]; then
+# Before the scrub below, which may remove a results.txt. No evidence: no requested rows, which is red.
+verdict=0
+python3 -I "$HERE/pointer-verdict.py" "$OUT" "$status" > "$OUT/verdict.txt" || verdict=$?
+cat "$OUT/verdict.txt"
+if [ "$verdict" -ne 0 ]; then
     # The runner's own desktop (no person's content), to see what was on screen when a check failed or a part stopped.
     screencapture -x "$OUT/screen-at-end.png" || say "screencapture failed"
 fi
@@ -94,7 +99,7 @@ fi
     > "$OUT/focus-jumps.txt" 2>&1 || say "log show failed"
 
 # A copy that died: its crash report (the reporter writes it some seconds later) and what the system logged about it.
-if [ "$status" -ne 0 ]; then
+if [ "$verdict" -ne 0 ]; then
     sleep 20
     for report in "$HOME/Library/Logs/DiagnosticReports"/KiteAgentCheck* /Library/Logs/DiagnosticReports/KiteAgentCheck*; do
         [ -f "$report" ] || continue
@@ -109,7 +114,8 @@ fi
 # Public artifact: drop any file that names another home folder (a build path from a developer's Mac would).
 own_home="/Users/$(id -un)"
 {
-    echo "exit: $status (0 all passed, 1 a check failed, 2 stopped, 3 setup)"
+    cat "$OUT/verdict.txt"
+    echo "harness exit: $status (0 no check failed, 1 a check failed, 2 stopped, 3 setup)"
     sed -n '/^================ IDLE WINDOW/,$p' "$OUT/idle-window.log"
 } > "$OUT/summary.txt"
 while IFS= read -r file; do
@@ -117,6 +123,6 @@ while IFS= read -r file; do
         rm -f "$file"
         echo "scrubbed (names another home folder): ${file#"$OUT"/}" >> "$OUT/summary.txt"
     fi
-done < <(find "$OUT" -type f ! -name summary.txt ! -name '*.png')
+done < <(find "$OUT" -type f ! -name summary.txt ! -name verdict.txt ! -name '*.png')
 say "main checkout $MAIN; evidence copied to $OUT"
-exit "$status"
+exit "$verdict"

@@ -1,0 +1,99 @@
+#!/bin/bash
+# Self-test of the live-pointer job's result (`make test-ci-scripts`, part of `make test`; ADR
+# 2026-12-09-live-pointer-job-is-red-on-a-failed-row): scripts/live-check/pointer-verdict.py on fixture evidence folders
+# (pass, fail, not run, person, no results file, stopped), and that the workflow hands its result on unchanged.
+# Exit status: 0 if every case passes, 1 otherwise.
+set -uo pipefail
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+verdict=(python3 -I "$script_dir/live-check/pointer-verdict.py")
+workflow="$script_dir/../.github/workflows/live-pointer.yml"
+work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-pointer-verdict: mktemp failed" >&2; exit 1; }
+trap 'rm -rf "${work:?}"' EXIT
+failures=0
+pass() { echo "PASS $1"; }
+fail() { echo "FAIL $1 ($2)"; failures=$((failures + 1)); }
+
+# evidence <name> [<step> <results.txt status or ->]...: a folder with one requested A3 row per step; "-": no results.txt.
+evidence() {
+    local folder="$work/$1" step part
+    mkdir -p "$folder"
+    shift
+    while [ $# -ge 2 ]; do
+        step=$1 part="a3-${1//\//-}"
+        printf '%s\tA3.script\t%s\n' "$part" "$step" >> "$folder/requested.txt"
+        mkdir -p "$folder/$part"
+        if [ "$2" != - ]; then
+            printf 'mode: classic\n%s | A3.script | scripted walk | detail of %s | shot.png\nPASS 0, FAIL 0; exit 0\n' \
+                "$2" "$step" > "$folder/$part/results.txt"
+        fi
+        shift 2
+    done
+}
+
+# expect <name> <folder> <harness exit> <wanted exit> <wanted line start>
+expect() {
+    local output status=0
+    output=$("${verdict[@]}" "$work/$2" "$3") || status=$?
+    if [ "$status" -ne "$4" ]; then
+        fail "$1" "exit $status, wanted $4: $output"
+    elif ! tr -s ' ' <<< "$output" | grep -qF -- "$5"; then
+        fail "$1" "no \"$5\" in: $output"
+    else
+        pass "$1"
+    fi
+}
+
+evidence pass hubicon/h1 PASS hubicon/h2 PASS
+evidence fail hubicon/h1 PASS attention/h1-split FAIL
+evidence notrun hubicon/h1 PASS hubicon/h2 "NOT RUN"
+evidence queued hubicon/h1 QUEUED
+evidence person hubicon/h1 PASS hubicon/h2 PERSON
+evidence noresults hubicon/h1 PASS hubicon/h2 -
+evidence samename attention/h1-split FAIL crossmode/h1-split PASS
+evidence norow hubicon/h1 PASS
+printf 'a3-hubicon-h1\tIW.term\tIW.term\n' >> "$work/norow/requested.txt"
+evidence extra hubicon/h1 PASS
+printf 'FAIL | IW.term | terminal | /Users/someone/x is wrong | -\n' >> "$work/extra/a3-hubicon-h1/results.txt"
+evidence empty
+
+expect "every row passed: green" pass 0 0 "verdict: green"
+expect "a failed row: red" fail 1 1 "verdict: red: 1 FAIL"
+expect "the failed step file is named" fail 1 1 "FAIL attention/h1-split detail of attention/h1-split"
+expect "a failed row is red whatever the harness exit" fail 0 1 "verdict: red: 1 FAIL"
+expect "a requested row NOT RUN: red although the harness exits 0" notrun 0 1 "verdict: red: 1 NOT RUN"
+expect "a queued row counts as NOT RUN" queued 2 1 "NOT RUN hubicon/h1"
+expect "a PERSON row does not count" person 0 0 "verdict: green"
+expect "no results file: its row is NOT RUN" noresults 0 1 "NOT RUN hubicon/h2 no results.txt"
+expect "a requested row missing from results.txt: NOT RUN" norow 0 1 "NOT RUN IW.term no row in results.txt"
+expect "equal file names stay apart" samename 1 1 "rows: PASS 1, FAIL 1, NOT RUN 0, PERSON 0"
+expect "an unrequested FAIL row counts, without the home folder" extra 0 1 "FAIL IW.term ~/x is wrong"
+expect "nothing requested: red" empty 0 1 "verdict: red: no requested rows"
+expect "no evidence folder: red" missing 3 1 "no requested rows, harness exit 3 (setup)"
+expect "the harness stopped after its rows: red" pass 2 1 "harness exit 2 (stopped)"
+
+# The workflow: the checks' step is the bare script call, nothing swallows its status, summary and upload always run.
+if grep -qx '        run: scripts/live-check/hosted-pointer.sh' "$workflow" && ! grep -q 'continue-on-error' "$workflow"; then
+    pass "the workflow step ends with the script's status"
+else
+    fail "the workflow step ends with the script's status" "changed"
+fi
+for step in Summary "Upload evidence"; do
+    if grep -A1 -x "      - name: $step" "$workflow" | grep -qx '        if: always()'; then
+        pass "$step runs on red too"
+    else
+        fail "$step runs on red too" "no if: always()"
+    fi
+done
+# shellcheck disable=SC2016 # the script's own text
+if [ "$(tail -1 "$script_dir/live-check/hosted-pointer.sh")" = 'exit "$verdict"' ]; then
+    pass "the hosted script ends with the verdict"
+else
+    fail "the hosted script ends with the verdict" "changed"
+fi
+
+if command -v shellcheck > /dev/null 2>&1; then
+    if shellcheck "$script_dir/test-pointer-verdict.sh"; then pass shellcheck; else fail shellcheck "findings"; fi
+fi
+[ "$failures" -eq 0 ] || { echo "test-pointer-verdict: $failures case(s) failed"; exit 1; }
+echo "test-pointer-verdict: all cases passed"
