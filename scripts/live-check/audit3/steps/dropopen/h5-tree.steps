@@ -1,0 +1,62 @@
+# DROPOPEN, hosted (classic, real pointer): the Files tree's own pointer actions since DEFECTS0116 (the list's table drags the
+# rows): double click, rename, the wheel, each also after a row drag, and a row dragged to another app.
+sh rm -rf do-tree && mkdir -p do-tree && cd do-tree && for n in $(seq -w 10 79); do echo t$n > t$n.txt; done && echo ok
+project do-tree
+wait 3000
+# a double click: a permanent tab; a click: the preview tab, which the next click replaces
+doubleclick t10.txt
+wait 1500
+expect-strip 1 1
+expect-editor t10
+clickat AXStaticText:t11.txt = 10,6
+wait 1500
+expect-strip 1 2
+expect-editor t11
+clickat AXStaticText:t12.txt = 10,6
+wait 1500
+expect-strip 1 2
+expect-editor t12
+expect-tab t10.txt
+# rename
+key return
+wait 1000
+shot rename
+key cmd+a
+type first.txt
+key return
+wait 1500
+sh test ! -e do-tree/t12.txt && test "$(cat do-tree/first.txt)" = t12 && echo ok > do-tree/a-proof1.txt
+expect-tree a-proof1.txt
+# rename right after a row drag
+clickat AXStaticText:t14.txt = 10,6
+wait 1500
+rowdrag-straight 500 t14.txt -> t17.txt
+wait 800
+key return
+wait 1000
+shot rename after a row drag
+key cmd+a
+type later.txt
+key return
+wait 1500
+sh test ! -e do-tree/t14.txt && test "$(cat do-tree/later.txt)" = t14 && echo ok > do-tree/a-proof2.txt
+expect-tree a-proof2.txt
+# double click right after a row drag
+rowdrag-straight 500 t16.txt -> t18.txt
+wait 300
+doubleclick t19.txt
+wait 1500
+expect-tab t19.txt
+expect-editor t19
+# to another app
+rowout t20.txt
+wait 800
+sh test "$(cat do-tree/t20.txt)" = t20 && echo ok > do-tree/a-proof3.txt
+expect-tree a-proof3.txt
+# the wheel
+treewheel -10
+treewheel 10
+rowdrag-straight 500 t16.txt -> t18.txt
+wait 300
+treewheel -10
+shot end
