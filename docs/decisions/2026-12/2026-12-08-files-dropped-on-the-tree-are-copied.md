@@ -20,7 +20,7 @@
     the list (`TreeDropView`) (Peer).
   - The copy starts when the drag has ended, not at the drop (Peer). Started at the drop, Kite died in 5 of 22
     hosted step files on macOS 27.0.1 ("memory corruption of free block", in three crash reports always in system
-    code); started at the end of the drag, in none of 35. What writes to the freed memory was not found:
+    code); started at the end of the drag, in none of 19. What writes to the freed memory was not found:
     AddressSanitizer and Guard Malloc runs did not crash. Thirty-one file drops onto a terminal, which open no
     editor tab, did not crash either.
 - **Alternatives considered:**
