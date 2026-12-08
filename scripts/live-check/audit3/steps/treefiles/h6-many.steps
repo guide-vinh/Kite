@@ -1,0 +1,67 @@
+# TREEFILES B, hosted (classic, real pointer): thirty drops without a question, onto the tree.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+sh for i in $(seq 10 39); do echo $i > tf-in/n$i.txt; done
+project tf-drop
+wait 3000
+dropfiles 300 tf-in/n10.txt -> docs
+wait 700
+dropfiles 300 tf-in/n11.txt -> docs
+wait 700
+dropfiles 300 tf-in/n12.txt -> docs
+wait 700
+dropfiles 300 tf-in/n13.txt -> docs
+wait 700
+dropfiles 300 tf-in/n14.txt -> docs
+wait 700
+dropfiles 300 tf-in/n15.txt -> docs
+wait 700
+dropfiles 300 tf-in/n16.txt -> docs
+wait 700
+dropfiles 300 tf-in/n17.txt -> docs
+wait 700
+dropfiles 300 tf-in/n18.txt -> docs
+wait 700
+dropfiles 300 tf-in/n19.txt -> docs
+wait 700
+dropfiles 300 tf-in/n20.txt -> docs
+wait 700
+dropfiles 300 tf-in/n21.txt -> docs
+wait 700
+dropfiles 300 tf-in/n22.txt -> docs
+wait 700
+dropfiles 300 tf-in/n23.txt -> docs
+wait 700
+dropfiles 300 tf-in/n24.txt -> docs
+wait 700
+dropfiles 300 tf-in/n25.txt -> docs
+wait 700
+dropfiles 300 tf-in/n26.txt -> docs
+wait 700
+dropfiles 300 tf-in/n27.txt -> docs
+wait 700
+dropfiles 300 tf-in/n28.txt -> docs
+wait 700
+dropfiles 300 tf-in/n29.txt -> docs
+wait 700
+dropfiles 300 tf-in/n30.txt -> docs
+wait 700
+dropfiles 300 tf-in/n31.txt -> docs
+wait 700
+dropfiles 300 tf-in/n32.txt -> docs
+wait 700
+dropfiles 300 tf-in/n33.txt -> docs
+wait 700
+dropfiles 300 tf-in/n34.txt -> docs
+wait 700
+dropfiles 300 tf-in/n35.txt -> docs
+wait 700
+dropfiles 300 tf-in/n36.txt -> docs
+wait 700
+dropfiles 300 tf-in/n37.txt -> docs
+wait 700
+dropfiles 300 tf-in/n38.txt -> docs
+wait 700
+dropfiles 300 tf-in/n39.txt -> docs
+wait 700
+expect-tree n39.txt
+shot end

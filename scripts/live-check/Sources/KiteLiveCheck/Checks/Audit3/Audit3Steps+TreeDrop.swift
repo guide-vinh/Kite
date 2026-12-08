@@ -6,7 +6,7 @@ import LiveCheckCore
 /// TREEFILES: files dragged from another process (`kite-drag-source`, in Finder's place) onto the Files tree with the
 /// real pointer. GitHub-hosted runner only: the drag would move a person's cursor.
 ///
-///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty)>
+///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty) | (terminal)>
 ///         (paths under the fixtures folder; `(empty)`: below the last row; rests there <hold ms>, takes a screenshot,
 ///         then releases; FAIL when no file drag ended)
 ///     rowdrag <hold ms> <row name> -> <row name | (terminal)> (a drag of one of the tree's own rows)
@@ -33,15 +33,7 @@ extension Audit3Steps {
             throw EditorCheckError.notFound("rowdrag needs `<hold ms> <row> -> <target>` (\(rest))")
         }
         let start = try dropPoint(head[1])
-        let end: CGPoint
-        if sides[1] == Self.terminal {
-            guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {
-                throw EditorCheckError.notFound("a terminal")
-            }
-            end = CGPoint(x: frame.midX, y: frame.midY)
-        } else {
-            end = try dropPoint(sides[1])
-        }
+        let end = try dropPoint(sides[1])
         guard InputGate.windowOwner(at: start) == context.pid, InputGate.windowOwner(at: end) == context.pid else {
             throw EditorCheckError.notFound("the copy's window under \(start) and \(end)")
         }
@@ -99,6 +91,12 @@ extension Audit3Steps {
     }
 
     private func dropPoint(_ name: String) throws -> CGPoint {
+        if name == Self.terminal {
+            guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {
+                throw EditorCheckError.notFound("a terminal")
+            }
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
         if name == Self.emptyArea {
             guard let window = focusedWindow ?? context.app.windows.first,
                   let outline = AXSearch.first(AXQuery(role: kAXOutlineRole), under: window),
