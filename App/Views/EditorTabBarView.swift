@@ -159,11 +159,17 @@ struct EditorTabBarView: View {
         return tab.diff == nil ? tab.editor.document != nil || tab.editor.image != nil : tab.showsInfo == true
     }
 
+    /// `Layout.editorTabMinWidth`, or less in a strip too narrow for one such chip beside the "»" button (split panes
+    /// at the minimum window): the active chip then still shows whole, with its "×".
+    private func minimumChipWidth(available: CGFloat) -> CGFloat {
+        min(scale.length(Layout.editorTabMinWidth), max(0, available - scale.length(Layout.iconButtonSize)))
+    }
+
     private func stripLayout(available: CGFloat) -> TerminalTabStripLayout {
         TerminalTabStripLayout(
             available: available,
             count: paneTabs.count,
-            minimumTabWidth: scale.length(Layout.editorTabMinWidth),
+            minimumTabWidth: minimumChipWidth(available: available),
             maximumTabWidth: scale.length(Layout.editorTabMaxWidth),
             newTabWidth: Layout.editorTabStripNewTabWidth,
             spacing: scale.length(Layout.editorTabChipSpacing)
@@ -187,6 +193,7 @@ struct EditorTabBarView: View {
         ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
                 tabRow(
+                    minimum: layout.tabMinimumWidth,
                     maxWidth: layout.tabMaximumWidth,
                     frozen: layout.tabsOverflow ? nil : frozenWidths(room: available)
                 )
@@ -225,14 +232,13 @@ struct EditorTabBarView: View {
             count: paneTabs.count,
             room: room - Layout.editorTabStripNewTabWidth,
             spacing: scale.length(Layout.editorTabChipSpacing),
-            minimumWidth: scale.length(Layout.editorTabMinWidth)
+            minimumWidth: minimumChipWidth(available: room)
         )
     }
 
     /// The chips; `frozen` holds the kept width of each slot (`nil`: its natural width).
-    private func tabRow(maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
-        let minimum = scale.length(Layout.editorTabMinWidth)
-        return HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
+    private func tabRow(minimum: CGFloat, maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
+        HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
             ForEach(Array(paneTabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 button(for: tab)

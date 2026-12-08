@@ -89,7 +89,9 @@ struct EditorTopRowTests {
         let drag = try #require(harness.dragViews().first)
         #expect(drag.frame.maxY == window.frame.height - Self.panelTop)
         #expect(drag.frame.height == geometry.rowHeight)
-        #expect(drag.frame.maxX == window.frame.width - Self.panelRight) // The whole main panel's row.
+        // Up to the terminal panel's toggle (TERMHIDE), the row's only button without a tab.
+        let toggle = Layout.iconButtonSize.base + Layout.editorTabBandTrailingInset.base
+        #expect(drag.frame.maxX == window.frame.width - Self.panelRight - toggle)
         let zoomButton = try #require(window.standardWindowButton(.zoomButton))
         #expect(zoomButton.convert(zoomButton.bounds, to: nil).maxX < drag.frame.minX)
         // The project summary's background reaches up into the row, but the row is on top: the drag view is hit.

@@ -136,6 +136,20 @@ struct TerminalPanelButtonsHostedTests {
         await harness.close()
     }
 
+    /// The right pane's strip, the narrowest one, shows a whole chip (its "×" too) before its "»" button. `others`: the
+    /// top row's buttons before the toggle, which are the left "»", the right "»" and Info.
+    private func expectAWholeChipBeforeTheRightOverflowButton(others: [NSRect], in harness: ToolWindowsWindow) {
+        #expect(others.count == 3, "\(others)")
+        guard others.count == 3 else { return }
+        let chips = FirstClickProbe.views(of: WindowMoveBlockerView.self, under: harness.window.contentView)
+            .filter { $0.dragSource != nil && !$0.isHiddenOrHasHiddenAncestor }
+            .map { $0.convert($0.bounds, to: nil) }
+        #expect(
+            chips.contains { $0.minX >= others[0].maxX && $0.maxX <= others[1].minX + 1 },
+            "\(chips) between \(others[0]) and \(others[1])"
+        )
+    }
+
     /// Minimum window, split panes, every strip overflowing: one toggle, at the same place, over no other button, and
     /// it
     /// takes the click in both states.
@@ -152,6 +166,9 @@ struct TerminalPanelButtonsHostedTests {
         for shown in [false, true] {
             let frame = try toggle(in: harness)
             let others = buttons(in: harness, topRow: true).dropLast()
+            if isSplit {
+                expectAWholeChipBeforeTheRightOverflowButton(others: Array(others), in: harness)
+            }
             #expect(others.allSatisfy { !$0.intersects(frame) }, "\(others) clear of \(frame)")
             try click(frame, in: harness)
             #expect(await isShown(shown, in: harness))

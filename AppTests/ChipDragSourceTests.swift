@@ -97,7 +97,7 @@ struct ChipDragSourceTests {
         let blockers = harness.views(of: WindowMoveBlockerView.self)
             .filter { $0.frame.minY <= row && row <= $0.frame.maxY && $0.frame.width > 0 }
             .sorted { $0.frame.minX < $1.frame.minX }
-        try #require(blockers.count == 2, "the file chip and the Info button")
+        try #require(blockers.count == 3, "the chip, Info and the terminal panel's toggle")
         #expect(blockers[0].view.dragSource?.item == .editorTab(id))
         #expect(blockers[1].view.dragSource == nil)
         await harness.close()
