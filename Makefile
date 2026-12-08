@@ -36,7 +36,7 @@ SPARKLE_VERSION   := 2.9.1
 XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
 	-destination 'platform=macOS' -derivedDataPath $(DERIVED_DATA) \
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-	-disableAutomaticPackageResolution
+	-disableAutomaticPackageResolution -enableAddressSanitizer YES
 
 # How many Swift Testing tests run at once in `make test` (packages and app): the machine's active CPU count.
 # Unbounded, every test starts at once; a real-shell session test's 60 s time limit then runs while it waits behind
