@@ -74,10 +74,13 @@ extension Audit3Steps {
         let corner = CGPoint(x: window.maxX - Self.panelInset, y: window.maxY - Self.panelInset)
         let source = try startSource(at: corner, files: files)
         defer { source.process.terminate() }
-        guard try await Waiter.until(timeout: Timing.dragSourceStart, { source.output.contains("ready") }) else {
-            throw EditorCheckError.timedOut("the drag source's panel")
-        }
         let start = CGPoint(x: corner.x + Self.panelSide / 2, y: corner.y + Self.panelSide / 2)
+        // Its "ready" is too early: the panel may not be on screen yet, and the press would go to the copy under it.
+        let isUp = try await Waiter.until(timeout: Timing.dragSourceStart) {
+            WindowLocator.hasWindow(pid: source.process.processIdentifier, over: start)
+        }
+        guard isUp else { throw EditorCheckError.timedOut("the drag source's panel") }
+        try await Waiter.pause(Timing.pointerDragHold)
         context.log("dropfiles \(files.map(\.lastPathComponent)) \(start) -> \(end)")
         try await gate.pointerDrag(
             from: start, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
