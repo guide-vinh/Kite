@@ -3446,18 +3446,29 @@ OSC 52 clipboard handling and title reports are security requirements: see
   that and a successful open is the folder stored and the coordinator started. A stored folder that was replaced (a
   project, left untouched, or a folder that is gone) is named once in the hub window's banner (EN, VI), not an alert.
   A folder that cannot be created, or no free name, shows the readable error and stores nothing. Settings → General →
-  Choose… still picks another folder and still turns down a project.
+  Choose… still picks another folder and still turns down a project. In the hub's project the trigger takes the first
+  that exists: the coordinator's tab while Claude Code runs in it; another tab in which Claude Code (not Codex) runs in
+  the hub folder itself, however it was started, asked at the trigger (the tab in use, else the most recently used),
+  which becomes the project's one coordinator tab, also after a relaunch; the coordinator's tab, where the line is typed
+  when its shell is idle; a new tab. Nothing is typed into a running session, and a session in a hub folder used before
+  is neither ended nor focused. The tile's state is that of the stored hub folder's coordinator tab.
 - **Rationale:** PO 2026-11-21: when the click finds no hub folder set, create a default folder and write the
-  template files into it (DECISIONS 2026-11-21).
+  template files into it (DECISIONS 2026-11-21). PO 2026-12-08: the icon started a second session in a changed hub
+  (ADR 2026-12-08-coordinator-icon-finds-the-running-session).
 - **Acceptance:** (1) nothing stored: `Kite Hub` created, every template file written, stored, coordinator started;
   (2) an existing default hub is reused byte for byte; (3) a project named `Kite Hub` is untouched and `Kite Hub 2` is
   used; (4) a stored folder that is gone falls back to the default; (5) a stored project is untouched, the default is
   used, one notice; (6) a template file the user edited is not overwritten; (7) a create failure shows the error and
-  stores nothing; (8) the notice in the hub window, EN and VI, in the running app.
+  stores nothing; (8) the notice in the hub window, EN and VI, in the running app; (9) the order above, with the hub
+  folder changed while the old session runs, a subfolder, Codex, two triggers at once, a relaunch, and a session that
+  ends during the search; (10) the tile follows the stored hub folder.
 - **Source:** brief S53; `App/Services/CoordinatorLauncher.swift`, `App/Services/CoordinatorDefaultHubLocator.swift`,
-  `App/Models/CoordinatorHubNotice.swift`, `App/Models/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`.
+  `App/Models/CoordinatorHubNotice.swift`, `App/Models/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`,
+  `App/ViewModels/TerminalTabsViewModel+CoordinatorSearch.swift`, `App/ViewModels/WorkspaceRegistry+Coordinator.swift`.
 - **Verification hint:** `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: 1–7);
-  `AppTests/CoordinatorLauncherTests.swift` (all); live check of (8) pending.
+  `AppTests/CoordinatorLauncherTests.swift` (all); `AppTests/TerminalCoordinatorSearchTests.swift` (9);
+  `AppTests/WorkspaceRegistryTests.swift` and `AppTests/CoordinatorIntroViewModelTests.swift` (10); step files
+  `scripts/live-check/audit3/steps/hubicon` (9, 10); live check of (8) pending.
 
 ### FR-TERM-91 · The sessions board lists every AI session of every open project
 - **Statement:** Window → AI Sessions (⌃⌥⌘S, both presets) shall open a card over the key project window (closed by
@@ -3622,7 +3633,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   writes nothing. "Save and Type Line" (an explicit click; no key) writes the file, never over an existing one, as
   `<hub>/handoffs/<UTC time>-<project slug>[-n].md` (the hub: `AppSettings.aiCoordinatorFolder`, when it is the hub or
   may become it); then it opens or focuses the coordinator through Window → Coordinator's path (FR-TERM-90; the
-  shell-ready and tool check of `runAISession`), and once Claude Code runs in the coordinator's tab, types the line
+  shell-ready and tool check of `runAISession`; a session already running in the hub folder is taken, whoever started
+  it), and once Claude Code runs in the coordinator's tab, types the line
   `Read the handoff file <path> and take over that task.` (EN or VI; the path through `ShellWord`) as a paste, **without
   Return**. The file holds facts Kite already has, and nothing else: the project path, the branch, the agent, the resume
   id (FR-TERM-94, only a UUID), the state and the waiting reason, the context percentage when known, the session's
