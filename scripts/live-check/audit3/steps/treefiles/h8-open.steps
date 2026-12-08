@@ -1,0 +1,169 @@
+# TREEFILES control: forty files copied in by cp and opened one after another, no drag.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+sh for i in $(seq 10 49); do echo $i > tf-in/n$i.txt; done
+project tf-drop
+wait 3000
+tree-toggle docs
+wait 800
+sh cp tf-in/n10.txt tf-drop/docs/
+wait 700
+selectrow n10.txt
+wait 500
+sh cp tf-in/n11.txt tf-drop/docs/
+wait 700
+selectrow n11.txt
+wait 500
+sh cp tf-in/n12.txt tf-drop/docs/
+wait 700
+selectrow n12.txt
+wait 500
+sh cp tf-in/n13.txt tf-drop/docs/
+wait 700
+selectrow n13.txt
+wait 500
+sh cp tf-in/n14.txt tf-drop/docs/
+wait 700
+selectrow n14.txt
+wait 500
+sh cp tf-in/n15.txt tf-drop/docs/
+wait 700
+selectrow n15.txt
+wait 500
+sh cp tf-in/n16.txt tf-drop/docs/
+wait 700
+selectrow n16.txt
+wait 500
+sh cp tf-in/n17.txt tf-drop/docs/
+wait 700
+selectrow n17.txt
+wait 500
+sh cp tf-in/n18.txt tf-drop/docs/
+wait 700
+selectrow n18.txt
+wait 500
+sh cp tf-in/n19.txt tf-drop/docs/
+wait 700
+selectrow n19.txt
+wait 500
+sh cp tf-in/n20.txt tf-drop/docs/
+wait 700
+selectrow n20.txt
+wait 500
+sh cp tf-in/n21.txt tf-drop/docs/
+wait 700
+selectrow n21.txt
+wait 500
+sh cp tf-in/n22.txt tf-drop/docs/
+wait 700
+selectrow n22.txt
+wait 500
+sh cp tf-in/n23.txt tf-drop/docs/
+wait 700
+selectrow n23.txt
+wait 500
+sh cp tf-in/n24.txt tf-drop/docs/
+wait 700
+selectrow n24.txt
+wait 500
+sh cp tf-in/n25.txt tf-drop/docs/
+wait 700
+selectrow n25.txt
+wait 500
+sh cp tf-in/n26.txt tf-drop/docs/
+wait 700
+selectrow n26.txt
+wait 500
+sh cp tf-in/n27.txt tf-drop/docs/
+wait 700
+selectrow n27.txt
+wait 500
+sh cp tf-in/n28.txt tf-drop/docs/
+wait 700
+selectrow n28.txt
+wait 500
+sh cp tf-in/n29.txt tf-drop/docs/
+wait 700
+selectrow n29.txt
+wait 500
+sh cp tf-in/n30.txt tf-drop/docs/
+wait 700
+selectrow n30.txt
+wait 500
+sh cp tf-in/n31.txt tf-drop/docs/
+wait 700
+selectrow n31.txt
+wait 500
+sh cp tf-in/n32.txt tf-drop/docs/
+wait 700
+selectrow n32.txt
+wait 500
+sh cp tf-in/n33.txt tf-drop/docs/
+wait 700
+selectrow n33.txt
+wait 500
+sh cp tf-in/n34.txt tf-drop/docs/
+wait 700
+selectrow n34.txt
+wait 500
+sh cp tf-in/n35.txt tf-drop/docs/
+wait 700
+selectrow n35.txt
+wait 500
+sh cp tf-in/n36.txt tf-drop/docs/
+wait 700
+selectrow n36.txt
+wait 500
+sh cp tf-in/n37.txt tf-drop/docs/
+wait 700
+selectrow n37.txt
+wait 500
+sh cp tf-in/n38.txt tf-drop/docs/
+wait 700
+selectrow n38.txt
+wait 500
+sh cp tf-in/n39.txt tf-drop/docs/
+wait 700
+selectrow n39.txt
+wait 500
+sh cp tf-in/n40.txt tf-drop/docs/
+wait 700
+selectrow n40.txt
+wait 500
+sh cp tf-in/n41.txt tf-drop/docs/
+wait 700
+selectrow n41.txt
+wait 500
+sh cp tf-in/n42.txt tf-drop/docs/
+wait 700
+selectrow n42.txt
+wait 500
+sh cp tf-in/n43.txt tf-drop/docs/
+wait 700
+selectrow n43.txt
+wait 500
+sh cp tf-in/n44.txt tf-drop/docs/
+wait 700
+selectrow n44.txt
+wait 500
+sh cp tf-in/n45.txt tf-drop/docs/
+wait 700
+selectrow n45.txt
+wait 500
+sh cp tf-in/n46.txt tf-drop/docs/
+wait 700
+selectrow n46.txt
+wait 500
+sh cp tf-in/n47.txt tf-drop/docs/
+wait 700
+selectrow n47.txt
+wait 500
+sh cp tf-in/n48.txt tf-drop/docs/
+wait 700
+selectrow n48.txt
+wait 500
+sh cp tf-in/n49.txt tf-drop/docs/
+wait 700
+selectrow n49.txt
+wait 500
+expect-tree n49.txt
+shot end
