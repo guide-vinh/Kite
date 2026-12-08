@@ -50,7 +50,10 @@ extension Audit3Steps {
         }
         let start = CGPoint(x: from.midX, y: from.midY)
         let end = CGPoint(x: to.midX, y: to.minY + to.height / 4)
-        if let refusal = gate.pointerDragRefusal(from: start, to: end) {
+        // Nobody uses a hosted runner: the last input there was the check's own.
+        let isHosted = ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
+        let idle = isHosted ? Duration.zero : Timing.pointerDragMinimumIdle
+        if let refusal = gate.pointerDragRefusal(from: start, to: end, minimumIdle: idle) {
             throw EditorCheckError.notFound("drag refused: \(refusal)")
         }
         context.log("drag \(Int(start.x)),\(Int(start.y)) -> \(Int(end.x)),\(Int(end.y))")

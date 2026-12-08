@@ -48,6 +48,9 @@ wait 3000
 quitrelaunch
 wait 3500
 expect-tab f.txt
+# the left pane may come back with its terminal in front, which would take the path
+clickat AXButton:a.txt = 30,10
+wait 1000
 dropfiles 500 do-out/g.txt -> (pane 1)
 wait 1500
 expect-tab g.txt

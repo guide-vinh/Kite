@@ -10,6 +10,15 @@ expect-editor out-a
 clickat AXStaticText:one.txt = 10,6
 wait 1500
 expect-editor alpha beta gamma
+# text dragged inside the editor still moves
+textdrag gamma -> second
+wait 1000
+editortext after the text drag
+expect-no-editor alpha beta gamma
+expect-editor gammasecond line
+key cmd+z
+wait 800
+expect-editor alpha beta gamma
 dropfiles 900 do-out/b.txt -> (pane 1)
 wait 1500
 editortext after a drop on code
@@ -31,17 +40,6 @@ wait 1500
 expect-tab d.txt
 expect-tab e.txt
 expect-editor out-e
-# text dragged inside the editor still moves
-clickat AXButton:one.txt = 30,10
-wait 1500
-textdrag gamma -> second
-wait 1000
-editortext after the text drag
-expect-no-editor alpha beta gamma
-expect-editor gammasecond line
-key cmd+z
-wait 800
-expect-editor alpha beta gamma
 rowdrag 500 two.txt -> (pane 1)
 wait 1500
 expect-tab two.txt
