@@ -6,26 +6,30 @@ import LiveCheckCore
 /// TREEFILES: files dragged from another process (`kite-drag-source`, in Finder's place) onto the Files tree with the
 /// real pointer. GitHub-hosted runner only: the drag would move a person's cursor.
 ///
-///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty) | (terminal)>
+///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty) | (terminal) | (pane n) | (strip n) |
+///         (window)>
 ///         (paths under the fixtures folder; `(empty)`: below the last row; rests there <hold ms>, takes a screenshot,
 ///         then releases; FAIL unless the drag ended as a copy)
-///     rowdrag <hold ms> <row name> -> <row name | (terminal)> (a drag of one of the tree's own rows)
+///         (`(pane n)`, `(strip n)`: the nth editor pane's content, the free end of its tab strip, `+OpenDrop`;
+///         `(window)`: the middle of the focused window, for Welcome)
+///     rowdrag <hold ms> <row name> -> <any target of dropfiles> (a drag of one of the tree's own rows)
+///     rowdrag-straight … (the same on the straight line: without the first move to the side)
 extension Audit3Steps {
     private static let emptyArea = "(empty)"
     /// Where the panel goes, from the focused window's bottom right corner.
-    private static let panelInset: CGFloat = 120
-    private static let panelSide: CGFloat = 60
+    static let panelInset: CGFloat = 120
+    static let panelSide: CGFloat = 60
 
     private static let terminal = "(terminal)"
     /// How far a row is dragged to the side first.
     private static let sideways: CGFloat = 200
 
-    private func requireHosted(_ verb: String) throws {
+    func requireHosted(_ verb: String) throws {
         guard ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted", gate.mode != .background
         else { throw InputGateError.needsIdle("\(verb): a real-pointer drag; hosted only") }
     }
 
-    func dragRow(_ rest: String) async throws {
+    func dragRow(_ rest: String, straight: Bool = false) async throws {
         try requireHosted("rowdrag")
         let sides = rest.components(separatedBy: " -> ")
         let head = (sides.first ?? "").split(separator: " ", maxSplits: 1).map(String.init)
@@ -41,7 +45,7 @@ extension Audit3Steps {
         // Out to the side first, as a hand does to take a row out of the list (`DragPath`).
         let side = CGPoint(x: start.x + Self.sideways, y: start.y)
         try await gate.pointerDrag(
-            from: start, by: side, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
+            from: start, by: straight ? nil : side, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
         ) {
             await shot("row \(head[1]) held over \(sides[1])", window: nil)
             // The whole screen shows the dragged row's picture: a drag really is under way.
@@ -96,7 +100,10 @@ extension Audit3Steps {
         )
     }
 
-    private func dropPoint(_ name: String) throws -> CGPoint {
+    func dropPoint(_ name: String) throws -> CGPoint {
+        if let point = try openDropPoint(name) {
+            return point
+        }
         if name == Self.terminal {
             guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {
                 throw EditorCheckError.notFound("a terminal")
@@ -118,13 +125,17 @@ extension Audit3Steps {
         return CGPoint(x: frame.midX, y: frame.midY)
     }
 
-    private func startSource(at corner: CGPoint, files: [URL]) throws -> DragSourceProcess {
+    func startSource(at corner: CGPoint, files: [URL]) throws -> DragSourceProcess {
+        try startHelper(at: corner, files.map(\.path))
+    }
+
+    func startHelper(at corner: CGPoint, _ rest: [String]) throws -> DragSourceProcess {
         guard let folder = Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent() else {
             throw EditorCheckError.notFound("the harness's folder")
         }
         return try DragSourceProcess(
             executable: folder.appending(path: "kite-drag-source"),
-            arguments: ["\(Int(corner.x))", "\(Int(corner.y))"] + files.map(\.path)
+            arguments: ["\(Int(corner.x))", "\(Int(corner.y))"] + rest
         )
     }
 }
