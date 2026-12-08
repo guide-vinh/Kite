@@ -7,8 +7,9 @@ final class TreeDropView: NSView {
     var drops: FileTreeDropViewModel?
     /// How many rows the tree has; while the table shows another number it is being updated and no row is certain.
     var rowCount: @MainActor () -> Int = { 0 }
-    /// Holds the dropped files until their drag is over.
-    private let afterDrag = WorkAfterDrag()
+    /// Files that were dropped and wait for the end of their drag (`startPendingDrop`).
+    private var pending: (items: [URL], folder: URL)?
+    private var settling: Task<Void, Never>?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -61,20 +62,38 @@ final class TreeDropView: NSView {
 
     override func draggingEnded(_: any NSDraggingInfo) {
         drops?.endHover()
-        afterDrag.dragEnded()
+        startPendingDrop()
     }
 
     /// The files go where the highlight was. They are read here and copied once the drag is over.
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        let items = sender.draggingPasteboard.droppedFileURLs()
+        let items = Self.fileURLs(in: sender.draggingPasteboard)
         guard let drops, let folder = drops.target?.folder, Self.accepts(sender), !items.isEmpty else { return false }
         drops.endHover()
-        afterDrag.hold { drops.drop(items, into: folder) }
+        pending = (items, folder)
         return true
     }
 
     override func concludeDragOperation(_: (any NSDraggingInfo)?) {
-        afterDrag.dropConcluded()
+        settling = Task { [weak self] in
+            do {
+                try await Task.sleep(for: Timing.treeDropSettle)
+            } catch {
+                return // The end of the drag came first.
+            }
+            self?.startPendingDrop()
+        }
+    }
+
+    /// Copies the dropped files: at the end of the drag, or `Timing.treeDropSettle` after the drop when no end is
+    /// reported. Not earlier: a copy takes milliseconds, so its editor tab opened while AppKit was still finishing the
+    /// drag, and Kite sometimes died with a corrupted heap (ADR 2026-12-08 files-dropped-on-the-tree-are-copied).
+    private func startPendingDrop() {
+        settling?.cancel()
+        settling = nil
+        guard let (items, folder) = pending else { return }
+        pending = nil
+        drops?.drop(items, into: folder)
     }
 
     // MARK: Private
@@ -84,6 +103,12 @@ final class TreeDropView: NSView {
     private static func accepts(_ info: any NSDraggingInfo) -> Bool {
         info.draggingSource == nil && info.draggingSourceOperationMask.contains(.copy)
             && info.draggingPasteboard.availableType(from: [.fileURL]) != nil
+    }
+
+    private static func fileURLs(in pasteboard: NSPasteboard) -> [URL] {
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL] ?? []
+        return urls.map { ($0 as NSURL).filePathURL ?? $0 } // Finder may hand over file reference URLs.
     }
 
     private static func row(in table: NSTableView, at location: NSPoint) -> Int? {

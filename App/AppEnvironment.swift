@@ -91,7 +91,6 @@ final class AppEnvironment {
     let sessionsBoard: SessionsBoardViewModel
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
     let fileOpener: FileOpenRouter
-    let droppedItems: DroppedItemsOpener
     /// New AI Session in New Worktree… and Remove Worktree… (G5, `+Worktrees`).
     let worktrees: WorktreeActions
     /// The trust step before user-started git actions in a repository with code of its own (GITTRUST).
@@ -250,9 +249,6 @@ final class AppEnvironment {
         ))
         fileOpener = Self.fileOpenRouter(
             windows: windows, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
-        )
-        droppedItems = Self.droppedItemsOpener(
-            windows: windows, picker: picker, registry: registry, router: projectWindowRouter, files: fileOpener
         )
         Self.routeTerminalNotifications(
             of: notifications.center,

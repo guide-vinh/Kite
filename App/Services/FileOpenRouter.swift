@@ -71,17 +71,6 @@ final class FileOpenRouter {
         }
     }
 
-    /// Opens `urls` in turn in `project`, in the editor pane they were dropped on (`DroppedItemsOpener`), also a file
-    /// of
-    /// another open project: the person chose the place.
-    func open(_ urls: [URL], droppedOn project: URL, pane: EditorPane) async {
-        for url in urls {
-            guard let file = await inspect(url) else { continue }
-            let isInside = ProjectRootMatch.deepest(containing: file.url, among: [project]) != nil
-            await deliver(FileOpenDelivery(file: file.url, selects: isInside, pane: pane), to: project, presenter: nil)
-        }
-    }
-
     /// The registry made the workspace of `url`: the files waiting for it open there, in order. Returns that work
     /// (awaited by tests), or `nil` when nothing waited.
     @discardableResult
@@ -99,19 +88,15 @@ final class FileOpenRouter {
 
     // MARK: Private
 
-    /// The file at `url`, or `nil` after a reported error.
-    private func inspect(_ url: URL) async -> OpenedFile? {
+    private func open(_ url: URL, presenter: (any ProjectPresenting)?, outside: OutsideFilePlacement) async {
+        let file: OpenedFile
         do throws(FileOpenError) {
-            return try await inspector.inspect(url)
+            file = try await inspector.inspect(url)
         } catch {
             logger.error("Could not open file \(url.path(percentEncoded: false), privacy: .private)")
             report(error)
-            return nil
+            return
         }
-    }
-
-    private func open(_ url: URL, presenter: (any ProjectPresenting)?, outside: OutsideFilePlacement) async {
-        guard let file = await inspect(url) else { return }
         let roots = windows.records.flatMap(\.projects)
         if let root = ProjectRootMatch.deepest(containing: file.url, among: roots) {
             await deliver(FileOpenDelivery(file: file.url, selects: true), to: root, presenter: presenter)
@@ -160,11 +145,7 @@ final class FileOpenRouter {
         if delivery.selects {
             await workspace.revealInTree(delivery.file)
         }
-        if let pane = delivery.pane {
-            await workspace.editorTabs.focus(pane)
-        }
         await workspace.openPermanently(delivery.file).value
-        await workspace.editorTabs.moveActiveTab(showing: delivery.file, to: delivery.pane)
     }
 
     private func report(_ error: FileOpenError) {
