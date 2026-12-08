@@ -1,0 +1,6 @@
+steps/hubicon/h1-clicks.steps
+steps/attention/h6-hub.steps
+steps/attention/h7-hub-windows.steps
+steps/attention/h8-dark-vi.steps
+steps/attention/h1-split.steps
+steps/attention/h2-tabs.steps
