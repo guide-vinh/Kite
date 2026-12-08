@@ -13,6 +13,7 @@ struct KiteApp: App {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
             RootView(viewModel: environment.projectPicker)
                 .environment(\.projectWindowRouter, environment.projectWindowRouter)
+                .environment(\.droppedItems, environment.droppedItems)
                 .environment(\.coordinatorIntro, environment.coordinatorIntro)
                 .environment(\.projectIcons, environment.projectIcons)
                 .environment(\.terms, environment.terms)
@@ -73,6 +74,7 @@ struct KiteApp: App {
                 windowSwitcher: environment.projectWindowSwitcher, projectSwitcher: environment.projectSwitcher
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
+            .environment(\.droppedItems, environment.droppedItems)
             .environment(\.coordinatorIntro, environment.coordinatorIntro)
             .environment(\.worktreeActions, environment.worktrees)
             .environment(\.repositoryTrust, environment.repositoryTrust)

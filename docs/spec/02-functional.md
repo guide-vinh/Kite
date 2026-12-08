@@ -362,6 +362,23 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ## LAY — Layout
 
+### FR-PRJ-15 · Drop files on a window to open them
+- **Statement:** Kite shall open files dragged from another app, or a row dragged from the Files tree, onto an editor
+  pane (code, Markdown, image, diff, the empty state) or its tab strip: each in a permanent tab of the project shown
+  there, in the pane under the pointer, the last one active, wherever the file lies (also inside another open project). A
+  file that already has its tab in the other pane moves to the pane it was dropped on. A folder opens as a project
+  (FR-PRJ-10), after the files. Nothing is copied or moved, and the open document's text does not change. While files
+  hover, the pane is highlighted (with a terminal tab shown: its strip). A terminal keeps inserting the path
+  (FR-TERM-45), the Files tree keeps copying (FR-TREE-24), and text and tab drags work as before. Welcome takes files as
+  well as folders: each file opens in the open project that holds it, else in its own project (FR-PRJ-11 case 3). The
+  files open when the drag has ended, never during it. The window dropped on becomes the current one; errors show in it.
+- **Rationale:** ADR 2026-12-09 files-dropped-on-the-editor-open.
+- **Acceptance:** As in the statement, in Split and Tabs layouts, split panes, full screen and a second window.
+- **Source:** `App/Views/FileOpenDropView.swift`, `App/Views/EditorPaneFileDrop.swift`,
+  `App/Services/DroppedItemsOpener.swift`, `App/Services/FileOpenRouter.swift`, `App/Views/WorkAfterDrag.swift`.
+- **Verification hint:** `AppTests/FileOpenDropViewTests.swift`, `AppTests/DroppedItemsOpenerTests.swift` (all); real
+  drags: `scripts/live-check/audit3/steps/dropopen/`, hosted run only.
+
 ### FR-LAY-01 · Three areas
 - **Statement:** With a project open, Kite shall show three areas: the sidebar on the left, and on the right the
   main area above the bottom (terminal) panel.

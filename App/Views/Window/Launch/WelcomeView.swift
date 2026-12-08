@@ -3,9 +3,10 @@ import SwiftUI
 
 /// The Welcome window's content (Floating Glass spec §2, handoff item 11), 740 × 460 under a hidden title bar, on the
 /// glass shell (`ShellGlassBackground`, with the glow): the 424 pt brand column (app icon, app name, the subtitle, the
-/// version, Open Folder… with its ⌘O key cap and the drop hint) beside the recent projects as a floating card. A folder
-/// dropped anywhere on the window opens through the same path as Open Folder… (`ProjectPickerViewModel.openDropped`);
-/// while one is dragged over the window an accent ring shows it will be accepted. Open errors show in the banner at
+/// version, Open Folder… with its ⌘O key cap and the drop hint) beside the recent projects as a floating card. Files
+/// and
+/// folders dropped anywhere on the window open (`DroppedItemsOpener.openOnWelcome`, `FileOpenDropView`); while they
+/// are dragged over the window an accent ring shows they will be accepted. Open errors show in the banner at
 /// the top of the brand column.
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
@@ -18,6 +19,7 @@ struct WelcomeView: View {
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.projectWindowRouter) private var router
     @Environment(\.palette) private var palette
+    @Environment(\.droppedItems) private var droppedItems
     @Environment(\.coordinatorIntro) private var coordinatorIntro
 
     /// - Parameter showsDropRing: starts with the drop ring shown, as while a folder is dragged over the window
@@ -67,10 +69,10 @@ struct WelcomeView: View {
                     .allowsHitTesting(false)
             }
         }
-        .dropDestination(for: URL.self) { urls, _ in
-            openDropped(urls)
-        } isTargeted: { targeted in
-            isDropTargeted = targeted
+        .overlay {
+            FileOpenDropArea(onHover: { isDropTargeted = $0 }, onDrop: openDropped)
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
         }
         .task(id: viewModel.recentURLs) {
             await viewModel.refreshAvailability()
@@ -97,16 +99,12 @@ struct WelcomeView: View {
         }
     }
 
-    /// Accepts the drop when it holds a file URL; the folder check and its error happen in the open path.
-    private func openDropped(_ urls: [URL]) -> Bool {
-        guard FolderDrop.candidate(from: urls) != nil else {
-            return false
+    /// `nil` without an opener (renders): the window takes no drops then.
+    private var openDropped: (@MainActor ([URL]) -> Void)? {
+        guard let droppedItems else { return nil }
+        let presenter = presenter
+        return { urls in
+            Task { await droppedItems.openOnWelcome(urls, presenter: presenter) }
         }
-        Task {
-            if let project = await viewModel.openDropped(urls).project {
-                presenter.present(project)
-            }
-        }
-        return true
     }
 }
