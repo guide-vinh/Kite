@@ -41,7 +41,7 @@ struct CoordinatorIntroAccessibilityHostedTests {
             plannedHub: { _ in Self.hub },
             chooseFolder: { nil },
             currentProject: { nil },
-            tileState: { .none }
+            tileState: { _ in .none }
         ))
         let window = SnapshotRenderer.window(
             with: ZStack {

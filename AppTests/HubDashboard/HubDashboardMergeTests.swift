@@ -91,6 +91,15 @@ struct HubDashboardMergeTests {
         #expect(rows["orchard"]?.session == nil)
     }
 
+    @Test func aPickedCoordinatorTabIsNeverASupervisor() {
+        let tab = MenuBarTabFacts(
+            tabID: UUID(), title: "harbor-sup", agent: .claude, agentState: .idle, bellMarked: false,
+            stateSince: nil, seenSince: nil, isCoordinator: true
+        )
+        let snapshot = Self.snapshot(live: [MenuBarProjectFacts(url: Self.harbor, name: "harbor", agentTabs: [tab])])
+        #expect(snapshot.rows.first { $0.name == "harbor" }?.session == nil)
+    }
+
     @Test func theCoordinatorsOwnTabIsNeverASupervisor() {
         let text = "| project | session name | path |\n|---|---|---|\n| hub | \(CoordinatorHub.sessionName) | /tmp/h |\n"
         let hub = HubDashboardFixtures.hub

@@ -241,7 +241,7 @@ final class AppEnvironment {
         )
         coordinatorIntro = Self.coordinatorIntro(.init(
             store: store, launcher: coordinator, chooser: hubChooser, registry: registry, windows: windows,
-            terms: terms
+            terms: terms, generalSettings: generalSettings
         ))
         hubHandoff = Self.hubHandoff(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, launcher: coordinator,

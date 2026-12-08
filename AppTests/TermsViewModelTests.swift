@@ -182,7 +182,7 @@ struct TermsViewModelTests {
             plannedHub: { _ in nil },
             chooseFolder: { nil },
             currentProject: { nil },
-            tileState: { .none },
+            tileState: { _ in .none },
             isAllowed: { terms.isAccepted }
         ))
         #expect(await intro.trigger(presenter: nil, errors: nil, from: nil) == nil)

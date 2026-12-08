@@ -39,13 +39,13 @@ struct TerminalTestFixture {
     /// - Parameter openProjects: the rail's projects New AI Session names sessions among (HUB-C); none by default.
     func makeViewModel(
         appearance: AppearanceSettingsViewModel? = nil, memory: TerminalTabsMemory? = nil,
-        newTabPlacement: TerminalNewTabPlacement? = nil, openProjects: [URL] = []
+        newTabPlacement: TerminalNewTabPlacement? = nil, openProjects: [URL] = [], projectRoot: URL? = nil
     ) -> TerminalTabsViewModel {
         TerminalTabsViewModel(
             loader: loader,
             sessionProvider: sessionProvider,
             appearance: appearance ?? makeAppearanceSettings(),
-            projectRoot: projectRoot,
+            projectRoot: projectRoot ?? self.projectRoot,
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests"),
             aiSession: AISessionServices(
                 toolLocator: aiToolLocator, settings: settings, announcer: announcer, openProjects: { openProjects },

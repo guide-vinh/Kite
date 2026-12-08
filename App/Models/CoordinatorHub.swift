@@ -34,6 +34,12 @@ enum CoordinatorHub {
         }
     }
 
+    /// Whether both are the same folder: a trailing `/` and the Unicode form of the name do not matter. The caller
+    /// resolves symlinks first (`CoordinatorFolderResolver`).
+    static func isSameFolder(_ lhs: URL, _ rhs: URL) -> Bool {
+        comparablePath(lhs) == comparablePath(rhs)
+    }
+
     /// The standardized path without a trailing `/`, so `/a/hub` and `/a/hub/` are the same folder.
     private static func comparablePath(_ url: URL) -> String {
         let path = url.standardizedFileURL.path(percentEncoded: false)

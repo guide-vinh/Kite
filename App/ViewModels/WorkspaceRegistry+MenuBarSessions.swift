@@ -26,7 +26,8 @@ extension WorkspaceRegistry: MenuBarSessionSource {
     }
 
     private static func agentTabs(of terminal: TerminalTabsViewModel) -> [MenuBarTabFacts] {
-        terminal.tabs.compactMap { tab in
+        let coordinator = terminal.coordinatorTab
+        return terminal.tabs.compactMap { tab in
             guard tab.isRunning, let agent = terminal.agentKind(ofTab: tab.id) else {
                 return nil
             }
@@ -35,7 +36,7 @@ extension WorkspaceRegistry: MenuBarSessionSource {
                 customName: tab.customName, sessionName: tab.claudeSessionName, agent: agent,
                 agentState: tab.agentState, bellMarked: tab.bell.isMarked, stateSince: tab.agentStateSince,
                 seenSince: tab.agentSeenSince, lastOutputAt: tab.lastOutputAt, facts: tab.agentFacts,
-                contextSamples: tab.contextSamples
+                contextSamples: tab.contextSamples, isCoordinator: tab === coordinator
             )
         }
     }

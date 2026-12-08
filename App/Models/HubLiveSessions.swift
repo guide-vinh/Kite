@@ -39,7 +39,7 @@ struct HubLiveSessions: Sendable, Equatable {
         where matches: (MenuBarProjectFacts, MenuBarTabFacts, MenuBarSessionRow) -> Bool
     ) -> Session? {
         for project in projects {
-            for tab in project.agentTabs where tab.sessionName != CoordinatorHub.sessionName {
+            for tab in project.agentTabs where !tab.isCoordinator && tab.sessionName != CoordinatorHub.sessionName {
                 guard let row = rows.first(where: { $0.tabID == tab.tabID }), matches(project, tab, row) else {
                     continue
                 }

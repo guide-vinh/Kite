@@ -25,6 +25,11 @@ final class TerminalTabsViewModel {
     private(set) var focusedTabID: UUID?
     /// The terminal that last had the keyboard, in the panel or the editor area (`+Placement`'s `actingTabID`).
     private(set) var lastFocusedTabID: UUID?
+    /// The tab that became the coordinator's because Claude Code already ran in it (HUBICON, `+CoordinatorSearch`): a
+    /// mark of its own, since that session was not started under the coordinator's name.
+    var adoptedCoordinatorTabID: UUID?
+    /// The tabs shown or focused so far, the latest first (`+CoordinatorSearch`).
+    @ObservationIgnored var recentTabIDs: [UUID] = []
     /// The editor area's active tab when it is a terminal (`+Placement`'s `editorAreaActivated`); `nil` otherwise.
     var editorAreaActiveTabID: UUID?
     /// The terminal the unfocused editor pane shows (SPLIT, `+Placement`); `nil` unsplit or for a file there.
@@ -232,6 +237,7 @@ final class TerminalTabsViewModel {
         }
         let isSwitch = selectedTabID != id
         selectedTabID = id
+        noteTabUsed(id)
         updateViewedTab()
         if isSwitch {
             tabsDidChange()
@@ -284,6 +290,7 @@ final class TerminalTabsViewModel {
         if isFocused {
             focusedTabID = tabID
             lastFocusedTabID = tabID
+            noteTabUsed(tabID)
             focusClaimTabID = nil
         } else if focusedTabID == tabID {
             focusedTabID = nil

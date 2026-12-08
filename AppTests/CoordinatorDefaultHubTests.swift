@@ -203,7 +203,7 @@ struct CoordinatorDefaultHubTests {
             plannedHub: { await launcher.plannedHubFolder(choice: $0) },
             chooseFolder: { choice },
             currentProject: { nil },
-            tileState: { .none }
+            tileState: { _ in .none }
         ))
     }
 

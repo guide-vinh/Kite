@@ -42,14 +42,15 @@ extension AppEnvironment {
         var registry: WorkspaceRegistry
         var windows: ProjectWindowsModel
         var terms: TermsViewModel
+        var generalSettings: GeneralSettingsViewModel
     }
 
     /// The introduction (HUBINTRO) over the launcher, Settings' chooser, the frontmost window's project and the
-    /// coordinator tab of any open workspace (the hub's).
+    /// coordinator tab of the stored hub folder's workspace.
     static func coordinatorIntro(_ parts: CoordinatorIntroParts) -> CoordinatorIntroViewModel {
         let (launcher, registry, windows) = (parts.launcher, parts.registry, parts.windows)
         let (chooser, terms) = (parts.chooser, parts.terms)
-        return CoordinatorIntroViewModel(.init(
+        let intro = CoordinatorIntroViewModel(.init(
             store: parts.store,
             launch: { [weak launcher] presenter, errors, folder in
                 await launcher?.launch(presenter: presenter, errors: errors, folder: folder) ?? false
@@ -59,11 +60,16 @@ extension AppEnvironment {
             currentProject: { [weak windows] in
                 windows.flatMap { model in model.currentWindow.flatMap(model.activeProject(in:)) }
             },
-            tileState: { [weak registry] in
-                registry?.openWorkspaces.lazy.compactMap(\.terminal.coordinatorTileState).first ?? .none
-            },
+            tileState: { [weak registry] in registry?.coordinatorTileState(ofHub: $0) ?? .none },
             isAllowed: { [weak terms] in terms?.isAccepted ?? true }
         ))
+        let refresh: @MainActor () -> Void = { [weak intro] in
+            Task { await intro?.refreshHubFolder() }
+        }
+        launcher.onHubStored = refresh // Send to Coordinator… and the dashboard chain theirs after it.
+        parts.generalSettings.onCoordinatorFolderChange = refresh
+        refresh()
+        return intro
     }
 
     /// The hub folder's chooser for Settings' Choose…: its panel opens in the folder holding the current window's

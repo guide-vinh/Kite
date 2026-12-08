@@ -24,8 +24,9 @@ final class CoordinatorIntroViewModel {
         var chooseFolder: @MainActor () async -> URL?
         /// The project shown in the frontmost project window, for a trigger from outside one; `nil`: none.
         var currentProject: @MainActor () -> URL?
-        /// The coordinator tab's state (the hub's workspace, `TerminalTabsViewModel.coordinatorTileState`).
-        var tileState: @MainActor () -> CoordinatorTileState
+        /// The coordinator tab's state in the open workspace of that hub folder
+        /// (`TerminalTabsViewModel.coordinatorTileState`).
+        var tileState: @MainActor (URL) -> CoordinatorTileState
         /// Whether a trigger may do anything: `false` while the launch's Terms & Conditions are not accepted (TERMS),
         /// so neither the introduction nor the coordinator appears before them.
         var isAllowed: @MainActor () -> Bool = { true }
@@ -33,6 +34,9 @@ final class CoordinatorIntroViewModel {
 
     /// The introduction on screen; `nil` while none is.
     private(set) var request: CoordinatorIntroRequest?
+    /// The stored hub folder, its symlinks resolved by `refreshHubFolder`, so the tile never shows the hub used before
+    /// it (HUBICON); `nil`: none stored.
+    private(set) var hubFolder: URL?
     @ObservationIgnored private let dependencies: Dependencies
     /// The trigger's window, kept for Start.
     @ObservationIgnored private var presenter: (any ProjectPresenting)?
@@ -40,11 +44,24 @@ final class CoordinatorIntroViewModel {
 
     init(_ dependencies: Dependencies) {
         self.dependencies = dependencies
+        let path = dependencies.store.value(for: AppSettings.aiCoordinatorFolder)
+        hubFolder = path.isEmpty ? nil : URL(filePath: path, directoryHint: .isDirectory)
     }
 
     /// What the tile shows of the coordinator.
     var tileState: CoordinatorTileState {
-        dependencies.tileState()
+        hubFolder.map(dependencies.tileState) ?? .none
+    }
+
+    /// Reads the stored hub folder again (at launch, and when Settings or the launcher stored one).
+    func refreshHubFolder() async {
+        let path = dependencies.store.value(for: AppSettings.aiCoordinatorFolder)
+        let folder = path.isEmpty
+            ? nil : await CoordinatorFolderResolver.resolved(URL(filePath: path, directoryHint: .isDirectory))
+        guard path == dependencies.store.value(for: AppSettings.aiCoordinatorFolder), folder != hubFolder else {
+            return // Stored again meanwhile (that change reads it), or the same folder.
+        }
+        hubFolder = folder
     }
 
     /// Whether a trigger launches at once.

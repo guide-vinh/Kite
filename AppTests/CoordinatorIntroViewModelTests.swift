@@ -1,6 +1,7 @@
 import CoreKit
 import Foundation
 @testable import Kite
+import os
 import Testing
 
 /// HUBINTRO, `CoordinatorIntroViewModel` over fakes: the first trigger shows the introduction and starts nothing; Start
@@ -19,6 +20,7 @@ struct CoordinatorIntroViewModelTests {
         var planned: [URL?] = []
         var current: URL?
         var tileState = CoordinatorTileState.none
+        var tileHubs: [URL] = []
     }
 
     private let store = FakeSettingsStore()
@@ -44,7 +46,10 @@ struct CoordinatorIntroViewModelTests {
             },
             chooseFolder: { await chooser.pickFolder() },
             currentProject: { recorder.current },
-            tileState: { recorder.tileState }
+            tileState: { hub in
+                recorder.tileHubs.append(hub)
+                return recorder.tileState
+            }
         ))
     }
 
@@ -154,10 +159,27 @@ struct CoordinatorIntroViewModelTests {
         #expect(await intro.trigger(presenter: nil, errors: nil, from: nil) == .welcome)
     }
 
-    @Test func theTileStateComesFromTheCoordinatorTab() {
+    @Test func theTileStateComesFromTheStoredHubFolder() async {
         let intro = intro()
-        #expect(intro.tileState == .none)
         recorder.tileState = .working(progress: nil)
+        await intro.refreshHubFolder()
+        #expect(intro.tileState == .none, "no hub folder is stored")
+        #expect(recorder.tileHubs.isEmpty)
+        store.set("/hubs/first", for: AppSettings.aiCoordinatorFolder)
+        await intro.refreshHubFolder()
         #expect(intro.tileState == .working(progress: nil))
+        store.set("/hubs/second", for: AppSettings.aiCoordinatorFolder)
+        await intro.refreshHubFolder()
+        _ = intro.tileState
+        #expect(recorder.tileHubs.map { $0.path(percentEncoded: false) } == ["/hubs/first/", "/hubs/second/"])
+    }
+
+    @Test func aChangedHubFolderRedrawsTheTile() async {
+        let intro = intro()
+        let changed = OSAllocatedUnfairLock(initialState: false)
+        withObservationTracking { _ = intro.tileState } onChange: { changed.withLock { $0 = true } }
+        store.set("/hubs/second", for: AppSettings.aiCoordinatorFolder)
+        await intro.refreshHubFolder()
+        #expect(changed.withLock { $0 })
     }
 }

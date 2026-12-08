@@ -35,10 +35,15 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// primary pane, or the panel. Added within version 4 like `isInEditorArea`: an older build ignores the key.
     let isInSecondaryPane: Bool?
 
+    /// `true` when the tab was the project's coordinator tab without the coordinator's session name (HUBICON); `nil`
+    /// (never written `false`): not. Added within version 4 like `isInEditorArea`.
+    let isAdoptedCoordinator: Bool?
+
     init(
         customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
         agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false,
-        isEditorAreaActive: Bool = false, editorStripIndex: Int? = nil, isInSecondaryPane: Bool = false
+        isEditorAreaActive: Bool = false, editorStripIndex: Int? = nil, isInSecondaryPane: Bool = false,
+        isAdoptedCoordinator: Bool = false
     ) {
         self.customName = customName
         self.folder = folder
@@ -50,6 +55,7 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
         self.isEditorAreaActive = isInEditorArea && isEditorAreaActive ? true : nil
         self.editorStripIndex = isInEditorArea ? editorStripIndex : nil
         self.isInSecondaryPane = isInEditorArea && isInSecondaryPane ? true : nil
+        self.isAdoptedCoordinator = isAdoptedCoordinator ? true : nil
     }
 
     /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.

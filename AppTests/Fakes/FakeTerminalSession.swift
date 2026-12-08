@@ -71,6 +71,8 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var onApplyFont: ((String, Double) -> Void)?
     /// What `foregroundActivity()` reports (scripted by the test).
     @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
+    /// Runs inside `foregroundActivity()`, once the answer is taken: what changes between a probe and its use.
+    @ObservationIgnored var onForegroundProbe: (@MainActor () -> Void)?
     /// How often `foregroundActivity()` was asked.
     @ObservationIgnored private(set) var foregroundProbeCount = 0
     /// What `agentProcess()` reports (`AgentProcessReporting`, step 52; scripted by the test, `nil`: none).
@@ -110,7 +112,9 @@ final class FakeTerminalSession: TerminalSession {
 
     func foregroundActivity() async -> TerminalForegroundActivity {
         foregroundProbeCount += 1
-        return foregroundActivityResult
+        let answer = foregroundActivityResult
+        onForegroundProbe?()
+        return answer
     }
 
     /// What `shellWorkingDirectory()` reports (scripted by the test; `nil`: unreadable).

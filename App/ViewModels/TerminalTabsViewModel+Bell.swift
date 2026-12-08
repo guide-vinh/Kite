@@ -65,6 +65,7 @@ extension TerminalTabsViewModel {
         }
         for id in newcomers {
             tabs.first { $0.id == id }?.clearBellMark()
+            noteTabUsed(id)
         }
         noteViewedTabSeen() // Seen only while Kite is active (`+AgentState`).
     }

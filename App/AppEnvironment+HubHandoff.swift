@@ -34,7 +34,7 @@ extension AppEnvironment {
                 return terminal.agentKind(ofTab: target.tab) != nil
             },
             isCoordinatorTab: { target in
-                tab(of: target, in: registry)?.claudeSessionName == CoordinatorHub.sessionName
+                terminal(of: target, in: registry)?.coordinatorTab?.id == target.tab
             },
             session: { handoffSession(of: $0, in: registry) },
             changes: { target in
@@ -47,8 +47,9 @@ extension AppEnvironment {
                 await launcher?.launch(presenter: nil, errors: registry.existingWorkspace(for: project)?.errors)
             },
             typePointer: { hub, line in
-                await wait.type {
-                    await registry.existingWorkspace(for: hub)?.terminal.typeCoordinatorPointer(line) ?? false
+                let folder = await CoordinatorFolderResolver.resolved(hub) // As the launch opened it.
+                return await wait.type {
+                    await registry.openWorkspace(ofHub: folder)?.terminal.typeCoordinatorPointer(line) ?? false
                 }
             },
             report: { project, error in
@@ -60,8 +61,15 @@ extension AppEnvironment {
             },
             logger: parts.logger
         ))
-        launcher.onHubStored = { [weak handoff] in handoff?.refreshHubFolder() }
-        parts.generalSettings.onCoordinatorFolderChange = { [weak handoff] in handoff?.refreshHubFolder() }
+        let (hubStored, folderChanged) = (launcher.onHubStored, parts.generalSettings.onCoordinatorFolderChange)
+        launcher.onHubStored = { [weak handoff] in
+            hubStored?()
+            handoff?.refreshHubFolder()
+        }
+        parts.generalSettings.onCoordinatorFolderChange = { [weak handoff] in
+            folderChanged?()
+            handoff?.refreshHubFolder()
+        }
         return handoff
     }
 

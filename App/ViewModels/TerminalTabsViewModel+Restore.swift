@@ -120,7 +120,9 @@ extension TerminalTabsViewModel {
             tabs: isEnabled ? tabs.map { tab in
                 Self.record(
                     of: tab, isEditorAreaActive: tab.id == editorAreaActiveTabID,
-                    editorStripIndex: editorStripIndex(tab.id), isInSecondaryPane: editorStripPane(tab.id) == .secondary
+                    editorStripIndex: editorStripIndex(tab.id),
+                    isInSecondaryPane: editorStripPane(tab.id) == .secondary,
+                    isAdoptedCoordinator: tab.id == adoptedCoordinatorTabID
                 )
             } : [],
             selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
@@ -137,7 +139,8 @@ extension TerminalTabsViewModel {
     // MARK: Private
 
     private static func record(
-        of tab: TerminalTab, isEditorAreaActive: Bool, editorStripIndex: Int?, isInSecondaryPane: Bool
+        of tab: TerminalTab, isEditorAreaActive: Bool, editorStripIndex: Int?, isInSecondaryPane: Bool,
+        isAdoptedCoordinator: Bool
     ) -> TerminalTabRecord {
         TerminalTabRecord(
             customName: tab.customName,
@@ -148,7 +151,8 @@ extension TerminalTabsViewModel {
             isInEditorArea: tab.isInEditorArea,
             isEditorAreaActive: isEditorAreaActive,
             editorStripIndex: editorStripIndex,
-            isInSecondaryPane: isInSecondaryPane
+            isInSecondaryPane: isInSecondaryPane,
+            isAdoptedCoordinator: isAdoptedCoordinator
         )
     }
 
@@ -211,6 +215,9 @@ extension TerminalTabsViewModel {
             tab.lastKnownFolder = folder
             tab.rename(to: entry.customName ?? "")
             tab.claudeSessionName = entry.claudeSessionName
+            if entry.isAdoptedCoordinator == true {
+                adoptedCoordinatorTabID = tab.id
+            }
             tab.resumeOffer = entry.agent // G4: offered, never started (`+Resume`).
             tab.isInEditorArea = entry.isInEditorArea == true || showsTerminalsAsTabs // TERMTAB: back where it was.
             restored.append(tab)

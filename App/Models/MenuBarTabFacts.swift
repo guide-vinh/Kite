@@ -25,12 +25,15 @@ struct MenuBarTabFacts: Sendable, Equatable {
     /// The agent's context over time (`TerminalTab.contextSamples`, G6); empty when none was sampled.
     let contextSamples: [AgentContextSample]
 
+    /// Whether this is its project's coordinator tab (`TerminalTabsViewModel.coordinatorTab`): never a Supervisor.
+    let isCoordinator: Bool
+
     init(
         tabID: UUID, title: String, customName: String? = nil, sessionName: String? = nil,
         agent: TerminalAgentKind, agentState: TerminalAgentState, bellMarked: Bool,
         stateSince: ContinuousClock.Instant?, seenSince: ContinuousClock.Instant?,
         lastOutputAt: ContinuousClock.Instant? = nil, facts: AgentSessionFacts? = nil,
-        contextSamples: [AgentContextSample] = []
+        contextSamples: [AgentContextSample] = [], isCoordinator: Bool = false
     ) {
         self.tabID = tabID
         self.title = title
@@ -44,5 +47,6 @@ struct MenuBarTabFacts: Sendable, Equatable {
         self.lastOutputAt = lastOutputAt
         self.facts = facts
         self.contextSamples = contextSamples
+        self.isCoordinator = isCoordinator
     }
 }

@@ -39,6 +39,23 @@ struct WorkspaceRegistryTests {
         return (workspace, session)
     }
 
+    /// HUBICON: after the hub folder changed, the tile follows the new hub while the old one's session still runs.
+    @Test func theCoordinatorTileFollowsTheGivenHubOnly() async throws {
+        await loader.load()
+        let registry = makeRegistry()
+        let (old, _) = try await openWithTerminal(projectA, in: registry)
+        let tab = try #require(old.terminal.tabs.first)
+        tab.claudeSessionName = CoordinatorHub.sessionName
+        old.terminal.noteForegroundActivity([
+            TerminalBusyTab(tabID: tab.id, title: "", processNames: ["claude"], includesClaude: true),
+        ])
+        #expect(registry.coordinatorTileState(ofHub: projectA.url) == .running)
+        #expect(registry.coordinatorTileState(ofHub: projectB.url) == .none, "not open")
+        let (new, _) = try await openWithTerminal(projectB, in: registry)
+        #expect(registry.coordinatorTileState(ofHub: projectB.url) == .none, "no session yet")
+        #expect(registry.openWorkspace(ofHub: projectB.url) === new)
+    }
+
     @Test func sameURLTwiceReturnsTheSameWorkspaceWithOneEntry() {
         let registry = makeRegistry()
         let first = registry.workspace(for: projectA)

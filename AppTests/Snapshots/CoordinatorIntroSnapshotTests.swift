@@ -80,13 +80,15 @@ struct CoordinatorIntroSnapshotTests {
 
     /// The tile over an introduction whose coordinator tab is in `state`.
     private func tile(_ state: CoordinatorTileState, isExpanded: Bool) -> some View {
+        let store = FakeSettingsStore()
+        store.set("/hubs/hub", for: AppSettings.aiCoordinatorFolder)
         let intro = CoordinatorIntroViewModel(.init(
-            store: FakeSettingsStore(),
+            store: store,
             launch: { _, _, _ in false },
             plannedHub: { _ in nil },
             chooseFolder: { nil },
             currentProject: { nil },
-            tileState: { state }
+            tileState: { _ in state }
         ))
         return ProjectRailCoordinatorTile(isExpanded: isExpanded, errors: nil)
             .environment(\.coordinatorIntro, intro)
