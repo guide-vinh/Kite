@@ -1,0 +1,4 @@
+steps/treefiles/h1-drop.steps
+steps/treefiles/h2-modes.steps
+steps/treefiles/h3-dark-vi.steps
+steps/treefiles/h4-rows.steps
