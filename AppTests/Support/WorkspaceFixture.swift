@@ -38,8 +38,6 @@ struct WorkspaceFixture {
     let quickLook = FakeQuickLookPresenter()
     let fileIcons: any FileIconProviding
     let fileOperator = FakeFileOperator()
-    /// What a drop on the file tree copies with.
-    let importer = FakeFileImporter()
     let revealer = FakeFileRevealer()
     let opener = FakeDefaultAppOpener()
     let pasteboard = FakePasteboardWriter()
@@ -97,8 +95,7 @@ struct WorkspaceFixture {
             fileIcons: fileIcons,
             settings: store,
             fileActions: FileActionServices(
-                fileOperations: fileOperator, importer: importer, revealer: revealer, opener: opener,
-                pasteboard: pasteboard
+                fileOperations: fileOperator, revealer: revealer, opener: opener, pasteboard: pasteboard
             ),
             search: search ?? fakeSearchServices,
             makeGitServices: { _ in gitServices },

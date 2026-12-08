@@ -18,57 +18,6 @@
         }
       }
     },
-    "fileSystem.error.alreadyInFolder %@" : {
-      "comment" : "The dropped item is already in the folder it was dropped on. %@ = its path.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is already in this folder."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” đã có sẵn trong thư mục này."
-          }
-        }
-      }
-    },
-    "fileSystem.error.copyFailed %@ %lld" : {
-      "comment" : "Copying an item into the project failed. %1$@ = path, %2$lld = error code.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” could not be copied (error %2$lld)."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không thể sao chép “%1$@” (lỗi %2$lld)."
-          }
-        }
-      }
-    },
-    "fileSystem.error.copyIntoItself %@" : {
-      "comment" : "A folder was dropped on itself or a folder inside it. %@ = the folder's path.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” can’t be copied into itself."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không thể sao chép “%@” vào chính nó."
-          }
-        }
-      }
-    },
     "fileSystem.error.invalidName %@" : {
       "comment" : "A typed file or folder name can't be used. %@ = the rejected name.",
       "localizations" : {
@@ -201,23 +150,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không thể đọc “%1$@” (lỗi %2$lld)."
-          }
-        }
-      }
-    },
-    "fileSystem.error.replacesSource %@" : {
-      "comment" : "Replace was chosen for a folder that contains the item being copied. %@ = the folder's path.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” can’t be replaced because it contains the item being copied."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không thể thay thế “%@” vì mục đang sao chép nằm trong đó."
           }
         }
       }

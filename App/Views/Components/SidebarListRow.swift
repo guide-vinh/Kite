@@ -7,8 +7,6 @@ struct SidebarListRow<Content: View>: View {
     let style: RowSelectionStyle
     /// Shows the hover plate without a pointer (snapshot evidence).
     var isForcedHover = false
-    /// Files dragged over the tree would go into this row's folder (`TreeDropHighlight`).
-    var isDropTarget = false
     @ViewBuilder let content: Content
     @State private var isHovered = false
 
@@ -17,13 +15,6 @@ struct SidebarListRow<Content: View>: View {
             .environment(\.backgroundProminence, style.prominence)
             .onHover { isHovered = $0 }
             .listRowInsets(Layout.sidebarRowInsets)
-            .listRowBackground(
-                SelectionBackgroundView(style: style, isHovered: isHovered || isForcedHover)
-                    .overlay {
-                        if isDropTarget {
-                            TreeDropHighlight()
-                        }
-                    }
-            )
+            .listRowBackground(SelectionBackgroundView(style: style, isHovered: isHovered || isForcedHover))
     }
 }

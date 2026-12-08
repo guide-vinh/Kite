@@ -11,8 +11,6 @@ import Observation
 final class WorkspaceErrorReporter {
     /// The reported error; `nil` while the slot is empty or holds a watcher failure.
     private(set) var error: (any Error)?
-    /// Whether `error` is only something to know (a drop the tree does not fully show): the banner is calm, not red.
-    private(set) var isNotice = false
     /// The watcher failure the banner shows (with Retry); `nil` when the message is about something else.
     private(set) var watchFailure: WatchFailure?
 
@@ -33,16 +31,14 @@ final class WorkspaceErrorReporter {
         return error.map { ErrorMessage.text($0, locale: locale) }
     }
 
-    func report(_ error: any Error, isNotice: Bool = false) {
+    func report(_ error: any Error) {
         self.error = error
-        self.isNotice = isNotice
         watchFailure = nil
     }
 
     /// The watcher could not start: replaces the message (a failed Retry reports again, so the banner stays).
     func report(_ failure: WatchFailure) {
         error = nil
-        isNotice = false
         watchFailure = failure
     }
 
@@ -55,7 +51,6 @@ final class WorkspaceErrorReporter {
 
     func dismiss() {
         error = nil
-        isNotice = false
         watchFailure = nil
     }
 }

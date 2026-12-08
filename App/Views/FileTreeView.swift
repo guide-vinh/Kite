@@ -14,8 +14,6 @@ import SwiftUI
 /// permanent tab (`onOpenPermanently`). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
 /// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
 /// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path.
-///
-/// Files dragged in from another app are copied into the folder under the pointer (`TreeDropArea`, behind the list).
 struct FileTreeView: View {
     let viewModel: FileTreeViewModel
     let selection: Binding<URL?>
@@ -48,13 +46,6 @@ struct FileTreeView: View {
                 list
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(TreeDropArea(drops: actions.drops, tree: viewModel))
-        .overlay {
-            if actions.drops.target?.isRoot(viewModel.root) == true {
-                TreeDropHighlight(isWholeTree: true)
-            }
-        }
         .modifier(FileActionsPresenter(actions: actions))
     }
 
@@ -79,7 +70,7 @@ struct FileTreeView: View {
     private var rowsList: some View {
         List(selection: selection) {
             ForEach(viewModel.rows) { row in
-                SidebarListRow(style: selectionStyle(of: row), isDropTarget: isDropTarget(row)) {
+                SidebarListRow(style: selectionStyle(of: row)) {
                     FileTreeRowView(row: row, status: statusLetters.status(
                         for: row.node.url, isDirectory: row.node.isDirectory
                     )) {
@@ -140,10 +131,6 @@ struct FileTreeView: View {
                 Text(item.action.title, tableName: "Workspace")
             }
         }
-    }
-
-    private func isDropTarget(_ row: FileTreeRow) -> Bool {
-        actions.drops.target?.covers(row, root: viewModel.root) ?? false
     }
 
     private func selectionStyle(of row: FileTreeRow) -> RowSelectionStyle {
