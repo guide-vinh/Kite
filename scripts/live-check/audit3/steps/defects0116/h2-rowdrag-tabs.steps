@@ -1,0 +1,47 @@
+# DEFECTS0116, hosted (classic, real pointer), Tabs layout: a tree row dragged straight up or down inside the tree leaves no
+# highlight, the next row drag starts (onto the terminal: its path), and clicks and the context menu still work.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+project tf-drop
+wait 3000
+key ctrl+cmd+t
+wait 2500
+outline tabs layout
+tree-toggle src
+wait 800
+rowdrag-straight 1200 readme.txt -> main.txt
+wait 1500
+expect-tree-selected (none)
+expect-no-tree inner
+shot after a row went straight up
+rowdrag-straight 800 main.txt -> (terminal)
+wait 1500
+expect-term src/main.txt
+expect-tree-selected (none)
+shot the next row on the terminal
+rowdrag-straight 600 docs -> readme.txt
+wait 1500
+expect-tree-selected (none)
+rowdrag-straight 600 main.txt -> docs
+wait 1500
+expect-tree-selected (none)
+tree-toggle docs
+wait 800
+rowdrag 800 guide.txt -> (terminal)
+wait 1500
+expect-term docs/guide.txt
+sh test -e tf-drop/readme.txt && test -e tf-drop/src/main.txt && test -e tf-drop/docs/guide.txt && echo ok > tf-drop/proof-own.txt
+expect-tree proof-own.txt
+clickat AXStaticText:readme.txt = 10,6
+wait 1500
+expect-tree-selected readme.txt
+expect-tab readme.txt
+rowdrag-straight 600 readme.txt -> docs
+wait 1200
+expect-tree-selected readme.txt
+clickat AXStaticText:main.txt = 10,6
+wait 1500
+expect-tree-selected main.txt
+rightclick AXStaticText:readme.txt
+wait 1000
+shot context menu
+key esc
