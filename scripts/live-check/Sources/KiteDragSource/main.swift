@@ -4,7 +4,8 @@ import AppKit
 // top-left corner at (x, y) (global top-left coordinates); a mouse drag that starts on it carries the files, as a
 // Finder
 // drag does (copy, move, link and generic offered outside). The panel never activates this process, so the app under
-// test stays frontmost. It prints "ready", then "dropped <operation>" after each drag, and ends after its time limit.
+// test stays frontmost. `kite-drag-source <x> <y> --receive` shows the same panel as a drop target instead (another app
+// that takes files); it prints "received <offered operations> <URL>" for each file. It prints "ready", then "dropped <operation>" after each drag, and ends after its time limit.
 
 /// The panel's size; the harness starts its drag at the centre.
 let panelSide: CGFloat = 60
@@ -47,6 +48,26 @@ final class DragSourceView: NSView, NSDraggingSource {
     }
 }
 
+final class DropTargetView: NSView {
+    override func draw(_: NSRect) {
+        NSColor.systemTeal.setFill()
+        bounds.fill()
+    }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        sender.draggingSourceOperationMask.intersection(.copy)
+    }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+        let files = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL] ?? []
+        for file in files {
+            say("received \(sender.draggingSourceOperationMask.rawValue) \(file.path)")
+        }
+        return !files.isEmpty
+    }
+}
+
 let arguments = CommandLine.arguments
 guard arguments.count > 3, let left = Double(arguments[1]), let top = Double(arguments[2]) else {
     FileHandle.standardError.write(Data("usage: kite-drag-source <x> <y> <file>...\n".utf8))
@@ -60,9 +81,16 @@ let panel = NSPanel(
     contentRect: NSRect(x: left, y: mainHeight - top - panelSide, width: panelSide, height: panelSide),
     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
 )
-let view = DragSourceView(frame: NSRect(x: 0, y: 0, width: panelSide, height: panelSide))
-view.files = arguments.dropFirst(3).map { URL(fileURLWithPath: $0) }
-panel.contentView = view
+let area = NSRect(x: 0, y: 0, width: panelSide, height: panelSide)
+if arguments[3] == "--receive" {
+    let target = DropTargetView(frame: area)
+    target.registerForDraggedTypes([.fileURL])
+    panel.contentView = target
+} else {
+    let source = DragSourceView(frame: area)
+    source.files = arguments.dropFirst(3).map { URL(fileURLWithPath: $0) }
+    panel.contentView = source
+}
 panel.level = .floating
 panel.hidesOnDeactivate = false
 panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary] // Also over the app under test in full screen.
