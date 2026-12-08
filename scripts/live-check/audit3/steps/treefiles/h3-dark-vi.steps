@@ -14,7 +14,7 @@ dropfiles 300 tf-in/b.txt;tf-in/c.txt -> readme.txt
 wait 1000
 expect-text “b.txt” đã có trong “tf-drop”.
 shot question
-press Giữ cả hai
+clickat Giữ cả hai = 40,12
 wait 1200
 expect-tree b 2.txt
 expect-tree c.txt

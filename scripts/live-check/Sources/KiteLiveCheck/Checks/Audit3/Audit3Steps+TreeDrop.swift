@@ -9,15 +9,50 @@ import LiveCheckCore
 ///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty)>
 ///         (paths under the fixtures folder; `(empty)`: below the last row; rests there <hold ms>, takes a screenshot,
 ///         then releases; FAIL when no file drag ended)
+///     rowdrag <hold ms> <row name> -> <row name | (terminal)> (a drag of one of the tree's own rows)
 extension Audit3Steps {
     private static let emptyArea = "(empty)"
     /// Where the panel goes, from the focused window's bottom right corner.
     private static let panelInset: CGFloat = 120
     private static let panelSide: CGFloat = 60
 
-    func dropFiles(_ rest: String, _ verdict: inout EditorVerdict) async throws {
+    private static let terminal = "(terminal)"
+
+    private func requireHosted(_ verb: String) throws {
         guard ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted", gate.mode != .background
-        else { throw InputGateError.needsIdle("dropfiles: a real-pointer drag from another process; hosted only") }
+        else { throw InputGateError.needsIdle("\(verb): a real-pointer drag; hosted only") }
+    }
+
+    func dragRow(_ rest: String) async throws {
+        try requireHosted("rowdrag")
+        let sides = rest.components(separatedBy: " -> ")
+        let head = (sides.first ?? "").split(separator: " ", maxSplits: 1).map(String.init)
+        guard sides.count == 2, head.count == 2, let hold = Int(head[0]) else {
+            throw EditorCheckError.notFound("rowdrag needs `<hold ms> <row> -> <target>` (\(rest))")
+        }
+        let start = try dropPoint(head[1])
+        let end: CGPoint
+        if sides[1] == Self.terminal {
+            guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {
+                throw EditorCheckError.notFound("a terminal")
+            }
+            end = CGPoint(x: frame.midX, y: frame.midY)
+        } else {
+            end = try dropPoint(sides[1])
+        }
+        guard InputGate.windowOwner(at: start) == context.pid, InputGate.windowOwner(at: end) == context.pid else {
+            throw EditorCheckError.notFound("the copy's window under \(start) and \(end)")
+        }
+        context.log("rowdrag \(head[1]) \(start) -> \(end)")
+        try await gate.pointerDrag(
+            from: start, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
+        ) {
+            await shot("row \(head[1]) held over \(sides[1])", window: nil)
+        }
+    }
+
+    func dropFiles(_ rest: String, _ verdict: inout EditorVerdict) async throws {
+        try requireHosted("dropfiles")
         let sides = rest.components(separatedBy: " -> ")
         let head = (sides.first ?? "").split(separator: " ", maxSplits: 1).map(String.init)
         guard sides.count == 2, head.count == 2, let hold = Int(head[0]) else {

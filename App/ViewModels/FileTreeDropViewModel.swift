@@ -96,6 +96,9 @@ final class FileTreeDropViewModel {
 
     private func copy(_ items: [URL], into folder: URL) async {
         prompter.appliesToAll = false
+        if errors.error is FileImportReport {
+            errors.dismiss() // About an earlier drop.
+        }
         var copies: [URL] = []
         var failure: FileSystemError?
         var standing: FileImportPolicy?

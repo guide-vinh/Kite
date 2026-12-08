@@ -9,7 +9,7 @@ import LiveCheckCore
 ///         shows; FAIL when it takes longer than <ms>, or never shows)
 ///     tree-toggle <folder name> (its disclosure button, AXPress) | tree-count <rows>
 ///     expect-tree <row name> | expect-no-tree <row name> (exact names; both wait `Timing.treeWait` for it)
-///     expect-tree-selected <row name> | dropfiles … (`+TreeDrop`)
+///     expect-tree-selected <row name> | dropfiles … | rowdrag … (`+TreeDrop`)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runTree(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -35,6 +35,7 @@ extension Audit3Steps {
             }
             verdict.expect(matched, "the tree row \"\(rest)\" is selected")
         case "dropfiles": try await dropFiles(rest, &verdict)
+        case "rowdrag": try await dragRow(rest)
         default: return false
         }
         return true
@@ -42,10 +43,12 @@ extension Audit3Steps {
 
     /// The rows of the focused (else first) window's Files tree.
     func treeRows() -> [AXElement] {
-        guard let window = focusedWindow ?? context.app.windows.first,
-              let outline = AXSearch.first(AXQuery(role: kAXOutlineRole), under: window)
-        else { return [] }
-        return outline.children.filter { $0.role == kAXRowRole }
+        (treeOutline()?.children ?? []).filter { $0.role == kAXRowRole }
+    }
+
+    private func treeOutline() -> AXElement? {
+        (focusedWindow ?? context.app.windows.first)
+            .flatMap { AXSearch.first(AXQuery(role: kAXOutlineRole), under: $0) }
     }
 
     func treeNames() -> [String] {
@@ -70,10 +73,20 @@ extension Audit3Steps {
         }
         let name = head[1]
         guard treeRow(name) == nil else { throw EditorCheckError.notFound("a tree without \(name) before the command") }
+        // Reading every row's name takes up to half a second in a long tree, so the clock stops when the number of rows
+        // changes (one call); the name is read after that.
+        let outline = treeOutline()
+        var count = outline?.children.count ?? 0
         try await shell(halves[1])
         let started = ContinuousClock.now
-        let shown = try await Waiter.until(timeout: Timing.treeWait, poll: Timing.treePoll) { treeRow(name) != nil }
-        let elapsed = started.duration(to: .now)
+        var elapsed = Duration.zero
+        let shown = try await Waiter.until(timeout: Timing.treeWait, poll: Timing.treePoll) {
+            let rows = (outline ?? treeOutline())?.children.count ?? 0
+            elapsed = started.duration(to: .now)
+            guard rows != count else { return false }
+            count = rows
+            return treeRow(name) != nil
+        } || treeRow(name) != nil
         let milliseconds = Int(elapsed / .milliseconds(1))
         context.log("tree-add \(name): \(shown ? "shown after \(milliseconds) ms" : "NOT shown in \(milliseconds) ms")")
         verdict.expect(

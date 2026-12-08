@@ -18,6 +18,7 @@ struct TreeDropHighlight: View {
                 }
             }
             .padding(.horizontal, Layout.selectionHorizontalInset)
+            .padding(.bottom, isWholeTree ? Layout.panelGutter : 0) // Off the window's edge, level with the panels.
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

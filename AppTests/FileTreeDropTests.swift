@@ -174,6 +174,10 @@ struct FileTreeDropTests {
         ))
         #expect(!workspace.errors.isNotice)
         #expect(workspace.selection?.lastPathComponent == "b.txt")
+
+        drops.hover(overRow: nil)
+        await drops.drop(dropped("c.txt"))?.value
+        #expect(!(workspace.errors.error is FileImportReport), "the next drop takes the old report away")
     }
 
     /// The copy is on disk but has no row: the banner says which option hides it.

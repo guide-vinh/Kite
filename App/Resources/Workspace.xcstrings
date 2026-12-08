@@ -1130,7 +1130,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To see it, turn on “Show Hidden Files” and turn off “Respect .gitignore” in View Options."
+            "value" : "To show such files, turn on “Show Hidden Files” and turn off “Respect .gitignore” in View Options."
           }
         },
         "vi" : {
@@ -1147,7 +1147,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To see it, turn off “Respect .gitignore” in View Options."
+            "value" : "To show such files, turn off “Respect .gitignore” in View Options."
           }
         },
         "vi" : {
@@ -1164,7 +1164,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To see it, turn on “Show Hidden Files” in View Options."
+            "value" : "To show such files, turn on “Show Hidden Files” in View Options."
           }
         },
         "vi" : {

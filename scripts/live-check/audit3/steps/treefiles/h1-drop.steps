@@ -33,13 +33,13 @@ dropfiles 300 tf-in/e.txt -> readme.txt
 wait 1000
 texts keep both question
 shot keep both question
-press Keep Both
+clickat Keep Both = 40,12
 wait 1200
 expect-tree e 2.txt
 sh echo changed > tf-in/e.txt
 dropfiles 300 tf-in/e.txt -> readme.txt
 wait 1000
-press Replace
+clickat Replace = 40,12
 wait 1200
 sh echo "e: $(cat tf-drop/e.txt), e 2: $(cat 'tf-drop/e 2.txt')"
 sh test "$(cat tf-drop/e.txt)" = changed && echo replaced > tf-drop/proof-replaced.txt
@@ -47,7 +47,7 @@ expect-tree proof-replaced.txt
 dropfiles 300 tf-in/f.txt;tf-in/e.txt;tf-in/g.txt -> readme.txt
 wait 1000
 shot cancel question with more to come
-press Cancel
+clickat Cancel = 40,12
 wait 1000
 expect-tree f.txt
 expect-no-tree g.txt
@@ -66,11 +66,11 @@ wait 1000
 expect-text can’t be copied into itself
 shot into itself
 # Kite's own rows: refused on the tree, typed into a terminal as before (FR-TERM-45)
-drag readme.txt -> main.txt
+rowdrag 1200 readme.txt -> main.txt
 wait 1500
 sh test ! -e tf-drop/src/readme.txt && test -e tf-drop/readme.txt && echo ok > tf-drop/proof-own.txt
 expect-tree proof-own.txt
-drag readme.txt -> AXTextArea:Terminal
+rowdrag 600 readme.txt -> (terminal)
 wait 1500
 expect-term tf-drop/readme.txt
 shot row dropped on the terminal
