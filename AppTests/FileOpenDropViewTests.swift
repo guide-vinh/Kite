@@ -74,9 +74,9 @@ struct FileOpenDropViewTests {
         #expect(record.hovers.isEmpty && record.drops.isEmpty)
     }
 
-    /// In the real project window: the pane's area lies in front of the editor's text view (which takes files as text
-    /// itself) and over all of it, and clicks go through it to the text.
-    @Test func theAreaCoversTheEditorAndClicksReachTheText() async throws {
+    /// In the real project window: the pane's area lies in front of everything that would take the files before it, the
+    /// editor's text view and the strip's `onDrop`, and clicks go through it to the text and the strip.
+    @Test func theAreaCoversTheStripAndTheEditorAndClicksGoThroughIt() async throws {
         let shot = try #require(await BranchSnapshotWindow(BranchSnapshotWindow.Options()))
         let file = shot.workspace.project.url.appending(path: "one.txt")
         shot.project.fixture.textFiles.setText("alpha", at: file, fingerprint: FakeTextFileService.fingerprint(1))
@@ -88,13 +88,23 @@ struct FileOpenDropViewTests {
         let text = try #require(views.firstIndex { ($0 as? NSTextView)?.string == "alpha" })
         let scroll = try #require(views[text].enclosingScrollView)
         let editor = scroll.convert(scroll.bounds, to: nil)
+        let area = try #require(views.firstIndex { $0 is FileOpenDropView })
+        let frame = views[area].convert(views[area].bounds, to: nil)
+        #expect(frame.contains(editor.insetBy(dx: 1, dy: 1)))
+        #expect(frame.maxY - editor.maxY >= Layout.editorTabBandHeight.base, "the strip above it too")
+        let rivals = views.indices.filter { index in
+            let other = views[index].convert(views[index].bounds, to: nil)
+            return index != area && !views[index].registeredDraggedTypes.isEmpty && frame.insetBy(dx: 1, dy: 1).intersects(other)
+        }
+        #expect(rivals.contains { views[$0].registeredDraggedTypes.contains(.init("public.item")) }, "the strip's onDrop")
+        #expect((rivals + [text]).allSatisfy { $0 < area }, "in front: later in the view tree")
+        for point in [NSPoint(x: editor.midX, y: editor.midY), NSPoint(x: frame.midX, y: frame.maxY - 1)] {
+            let hit = content.hitTest(content.superview?.convert(point, from: nil) ?? point)
+            #expect(hit != nil && !(hit is FileOpenDropView), "a click at \(point)")
+        }
         let centre = NSPoint(x: editor.midX, y: editor.midY)
-        let area = try #require(views.lastIndex {
-            $0 is FileOpenDropView && $0.convert($0.bounds, to: nil).contains(editor.insetBy(dx: 1, dy: 1))
-        })
-        #expect(area > text, "in front: later in the view tree")
-        let hit = try #require(content.hitTest(content.superview?.convert(centre, from: nil) ?? centre))
-        #expect(hit.isDescendant(of: scroll), "a click at the centre goes to \(type(of: hit))")
+        let hit = content.hitTest(content.superview?.convert(centre, from: nil) ?? centre)
+        #expect(hit?.isDescendant(of: scroll) == true, "a click on the text")
         await shot.close()
     }
 

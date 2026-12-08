@@ -17,9 +17,9 @@
     project, as from Finder (Peer).
   - Opening waits for the end of the drag, with the tree's mechanism, now shared (`WorkAfterDrag`; ADR 2026-12-08
     files-dropped-on-the-tree-are-copied).
-  - The area is an AppKit view that clicks pass through. It lies in front of a pane's content, because the editor's text
-    view takes files itself, and behind the tab strip, whose chips and window-drag region stay as they are. Over a
-    terminal tab there is none (Peer).
+  - The area is an AppKit view that clicks pass through, in front of the whole pane: the editor's text view takes files
+    itself, and SwiftUI registers the strip's `onDrop` for every kind of item, so an area behind the strip never got the
+    files (hosted run 48138146656). Over a terminal tab it covers the strip only (Peer).
 - **Alternatives considered:**
   - SwiftUI's `onDrop`: reports no end of the drag.
   - Taking file types away from the editor's text view: the diff, preview and empty views would still need an area.
