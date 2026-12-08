@@ -9,8 +9,10 @@ import LiveCheckCore
 ///         shows; FAIL when it takes longer than <ms>, or never shows)
 ///     tree-toggle <folder name> (its disclosure button, AXPress) | tree-count <rows>
 ///     expect-tree <row name> | expect-no-tree <row name> (exact names; both wait `Timing.treeWait` for it)
-///     expect-tree-selected <row name> | dropfiles … | rowdrag … (`+TreeDrop`)
+///     expect-tree-selected <row name | (none)> | dropfiles … | rowdrag … (`+TreeDrop`)
 extension Audit3Steps {
+    private static let noRow = "(none)"
+
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runTree(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
         switch verb {
@@ -30,12 +32,11 @@ extension Audit3Steps {
             let matched = try await Waiter.until(timeout: Timing.treeWait) { (treeRow(rest) != nil) == wanted }
             verdict.expect(matched, "the tree \(wanted ? "shows" : "does not show") \"\(rest)\" (is: \(treeNames()))")
         case "expect-tree-selected":
-            let matched = try await Waiter.until(timeout: Timing.treeWait) {
-                treeRow(rest)?.bool(kAXSelectedAttribute) == true
-            }
-            verdict.expect(matched, "the tree row \"\(rest)\" is selected")
+            let wanted = rest == Self.noRow ? [] : [rest]
+            let matched = try await Waiter.until(timeout: Timing.treeWait) { selectedTreeNames() == wanted }
+            verdict.expect(matched, "the tree's selection is \(wanted) (is: \(selectedTreeNames()))")
         case "dropfiles": try await dropFiles(rest, &verdict)
-        case "rowdrag": try await dragRow(rest)
+        case "rowdrag", "rowdrag-straight": try await dragRow(rest, straight: verb != "rowdrag")
         default: return false
         }
         return true
@@ -53,6 +54,10 @@ extension Audit3Steps {
 
     func treeNames() -> [String] {
         treeRows().map { Self.treeName($0) ?? "?" }
+    }
+
+    private func selectedTreeNames() -> [String] {
+        treeRows().filter { $0.bool(kAXSelectedAttribute) == true }.map { Self.treeName($0) ?? "?" }
     }
 
     func treeRow(_ name: String) -> AXElement? {

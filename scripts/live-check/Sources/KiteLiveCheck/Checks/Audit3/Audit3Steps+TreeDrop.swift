@@ -10,6 +10,7 @@ import LiveCheckCore
 ///         (paths under the fixtures folder; `(empty)`: below the last row; rests there <hold ms>, takes a screenshot,
 ///         then releases; FAIL unless the drag ended as a copy)
 ///     rowdrag <hold ms> <row name> -> <row name | (terminal)> (a drag of one of the tree's own rows)
+///     rowdrag-straight … (the same on the straight line: without the first move to the side)
 extension Audit3Steps {
     private static let emptyArea = "(empty)"
     /// Where the panel goes, from the focused window's bottom right corner.
@@ -25,7 +26,7 @@ extension Audit3Steps {
         else { throw InputGateError.needsIdle("\(verb): a real-pointer drag; hosted only") }
     }
 
-    func dragRow(_ rest: String) async throws {
+    func dragRow(_ rest: String, straight: Bool = false) async throws {
         try requireHosted("rowdrag")
         let sides = rest.components(separatedBy: " -> ")
         let head = (sides.first ?? "").split(separator: " ", maxSplits: 1).map(String.init)
@@ -41,7 +42,7 @@ extension Audit3Steps {
         // Out to the side first, as a hand does to take a row out of the list (`DragPath`).
         let side = CGPoint(x: start.x + Self.sideways, y: start.y)
         try await gate.pointerDrag(
-            from: start, by: side, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
+            from: start, by: straight ? nil : side, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
         ) {
             await shot("row \(head[1]) held over \(sides[1])", window: nil)
             // The whole screen shows the dragged row's picture: a drag really is under way.
