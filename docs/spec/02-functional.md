@@ -574,8 +574,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-TREE-07 · Live updates, debounced, affected folders only
 - **Statement:** Kite shall watch the project with FSEvents and apply changes after a trailing debounce of
   `Timing.fileEventDebounce` (200 ms), capped at `FileSystemTiming.maxCoalescingDelay` (800 ms) from the first
-  pending event. Only the loaded folders named by an event are listed again. An event that requires a rescan lists
-  every loaded folder again. Expansion is kept.
+  pending event. Only the loaded folders named by an event are listed again, and those whose first listing is still
+  running (it may have read the folder before the change). An event that requires a rescan lists all of them again.
+  Events that arrive while one is being applied are applied together, so a slow refresh builds no queue. Expansion is
+  kept.
 - **Rationale:** `CLAUDE.md §7` ("FSEvents changes debounced, refresh only affected subtrees"); PROMPT acceptance
   ("within ~1s, without full reloads").
 - **Acceptance:** (1) A create, delete or rename in a folder reports that folder (for delete and rename, the parent).
@@ -588,7 +590,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::continuousBatchesFlushAtTheMaximumCoalescingDelay` (manual clock, the 800 ms cap included);
   `FileTreeViewModelTests.swift::eventForOneLoadedFolderListsOnlyThatFolder`,
   `::eventForAFolderThatIsNotLoadedListsNothing`, `::eventURLWithTrailingSlashMatchesFolderWithout`,
-  `::rescanListsEveryLoadedFolderOnceAndKeepsExpansion`; `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`.
+  `::rescanListsEveryLoadedFolderOnceAndKeepsExpansion`; `FileTreeArrivalTests.swift` (all); `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`.
 
 ### FR-TREE-08 · Removed folders
 - **Statement:** When a loaded folder disappears, Kite shall drop it from the tree, together with the expansion
@@ -805,6 +807,43 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::renameReadsReturnGlyph`; `ShortcutRegistryTests.swift::returnRenamesAndCommandDeleteTrashes`;
   `FileTreeActionsNameSheetTests.swift::returnRenamesTheSelectedRow`; `FileTreeActionsViewModelTests.swift::commandDeleteOnlyAsksForTheSelectedRow`.
   Live key handling (Return in the list, ⌘⌫ with terminal focus): manual (pending).
+
+### FR-TREE-24 · Drop files from Finder: the target
+- **Statement:** Kite shall accept files and folders dragged from another app over the Files tree and show where they
+  would go: a folder row means that folder, a file row (also a package or a symlink) the folder that holds it, the empty
+  area the project folder. The target folder's row and the rows inside it get an accent plate; for the project folder
+  the whole tree gets a border. A collapsed folder opens after the drag rested on it for `Timing.treeSpringOpenDelay`
+  (700 ms). Near the top or bottom edge the tree scrolls. A drag that started in Kite, or that may not be copied, is
+  refused; a tree row dragged onto a terminal works as in FR-TERM-45.
+- **Rationale:** PO 2026-12-08; ADR 2026-12-08 files-dropped-on-the-tree-are-copied.
+- **Acceptance:** As in the statement.
+- **Source:** `App/Views/TreeDropView.swift`, `App/Models/TreeDropTarget.swift`,
+  `App/ViewModels/FileTreeDropViewModel.swift`, `App/Views/TreeDropHighlight.swift`.
+- **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all); real pointer: live-check steps
+  `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`.
+
+### FR-TREE-25 · Drop files from Finder: the copy
+- **Statement:** On a drop Kite shall copy each item into the highlighted folder, off the main thread, and leave the
+  source unchanged. A copy appears under its name only once it is complete. When the name is taken Kite asks Replace
+  (the old item goes to the Trash, after the copy is complete), Keep Both (the next free name, "notes 2.txt") or Cancel
+  (ends the drop), with "Apply to all" while more items follow. Kite never copies a folder into itself or a folder
+  inside it, never replaces an item that holds the one being copied, and leaves an item dropped on its own folder as it
+  is. Nothing is copied outside the project (FR-TREE-19).
+- **Rationale:** As FR-TREE-24; `CLAUDE.md §5` (nothing destructive without a question).
+- **Acceptance:** As in the statement.
+- **Source:** `Packages/CoreKit/Sources/CoreKit/FileImporting.swift`,
+  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileImporter.swift`, `App/Views/FileImportDialog.swift`.
+- **Verification hint:** `FileManagerFileImporterTests.swift`, `FileTreeDropTests.swift` (all).
+
+### FR-TREE-26 · Drop files from Finder: the result
+- **Statement:** After a drop Kite shall open the target folder and select the first copy that has a row. The banner
+  says what the tree does not show: the first error and, for several items, how many were copied; a drop cancelled half
+  way; and copies hidden by "Respect .gitignore" or "Show Hidden Files", with the option to change. Without an error the
+  banner has the calm notice look. EN and VI.
+- **Rationale:** As FR-TREE-24: a dropped file never vanishes without a word.
+- **Acceptance:** As in the statement.
+- **Source:** `App/Models/FileImportReport.swift`, `App/ViewModels/FileTreeViewModel+Hiding.swift`.
+- **Verification hint:** `FileImportReportTests.swift`, `FileTreeDropTests.swift` (all).
 
 ---
 
@@ -5016,7 +5055,7 @@ the `unavailable` state (FR-GIT-09).
   `::statusNonZeroExitIsMapped`, `::runnerErrorsAreWrapped`, `::checkIgnoreFailuresAreMapped`.
 
 ### FR-ERR-04 · `FileSystemError` (CoreKit)
-Table `FileSystemErrors`. Shown in the banner (FR-TREE-09, FR-TREE-10, FR-TREE-16 to FR-TREE-19). The message
+Table `FileSystemErrors`. Shown in the banner (FR-TREE-09, FR-TREE-10, FR-TREE-16 to FR-TREE-19, FR-TREE-25). The message
 includes the full path (the name for `invalidName`). A write without permission maps to `permissionDenied`, whose
 text says "read" (case kept unchanged; see `docs/slp/reports/14-tree-context-menu.md`).
 
@@ -5033,6 +5072,10 @@ text says "read" (case kept unchanged; see `docs/slp/reports/14-tree-context-men
 | `projectRootNotModifiable(URL)` | rename or trash of the project root itself | `fileSystem.error.projectRootNotModifiable %@` |
 | `writeFailed(URL, code:)` | any other create / rename error | `fileSystem.error.writeFailed %@ %lld` |
 | `trashFailed(URL, code:)` | any other Move to Trash error | `fileSystem.error.trashFailed %@ %lld` |
+| `copyFailed(URL, code:)` | copying a dropped item failed for another reason (FR-TREE-25) | `fileSystem.error.copyFailed %@ %lld` |
+| `copyIntoItself(URL)` | a folder was dropped on itself or a folder inside it (FR-TREE-25) | `fileSystem.error.copyIntoItself %@` |
+| `alreadyInFolder(URL)` | the dropped item is already in the target folder (FR-TREE-25) | `fileSystem.error.alreadyInFolder %@` |
+| `replacesSource(URL)` | the item to replace holds the one being copied (FR-TREE-25) | `fileSystem.error.replacesSource %@` |
 
 - **Statement:** Kite shall map listing, watching and file operation failures to these cases.
 - **Rationale:** `CLAUDE.md §6`. **Source:** `Packages/CoreKit/Sources/CoreKit/FileSystemError.swift`, `Packages/FileSystemKit/Sources/FileSystemKit/FileSystemErrorMapping.swift`.
