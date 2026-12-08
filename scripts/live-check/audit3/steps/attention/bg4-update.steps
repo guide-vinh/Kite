@@ -1,0 +1,41 @@
+# ATTENTION bg4 (background): update relaunch (C6). The agents resume on their own (AUTORESUME). A7: marks and counts
+# start at 0 after it; A1: once a resumed session waits, the board lists it first.
+sh rm -rf cm cm2 && for p in cm cm2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add -A && git commit -qm init); done && echo ok
+project cm
+wait 3000
+startstub alpha 1a2b3c4d-0000-4000-8000-00000000a001
+project cm2
+wait 3000
+startstub beta 1a2b3c4d-0000-4000-8000-00000000b002
+cue alpha busy
+cue beta wait
+wait 3000
+expect-marks 1 1
+attention C6 before update relaunch
+updaterelaunch
+wait 8000
+windows
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+attention C6 after update relaunch
+expect-marks 0 0
+expect-dock none
+# cm2 (not shown at the relaunch) restores its tab when shown: its agent must resume then too
+press cm2
+wait 6000
+sh ps -axo command | grep -c '[-]-resume 1a2b3c4d'
+attention C6 after cm2 shown
+press cm
+wait 2500
+cue session wait
+wait 4000
+key ctrl+opt+cmd+s
+wait 1500
+expect-board session=Needs you; session=Needs you
+attention C6 board after the resumed sessions wait
+shot C6 board
+key ctrl+opt+cmd+s
+wait 800
+# only the shown project's tab strip is in the window; both rail tiles are marked
+expect-marks 1 2
+cue session quit
+wait 2000

@@ -18,6 +18,8 @@ import LiveCheckCore
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
 ///     expect-text <text> | expect-no-text <text> | expect-window <title part> | expect-focus <text>
 ///     termtext | expect-term | expect-no-term | termclick | termcmdclick | fullscreen | updaterelaunch (`+CrossMode`)
+///     stub | cue | attention | expect-board | expect-panel | expect-status | expect-marks | expect-dock
+///     expect-focused-tab | openrow | clickrow | panelrow | rowaction | timed-click (`+Attention`)
 @MainActor
 struct Audit3Steps {
     let context: CheckContext

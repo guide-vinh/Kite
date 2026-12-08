@@ -1,0 +1,34 @@
+# USAGE h4 (hosted, classic, macOS keyboard navigation on): Tab reaches every item of the menu bar panel, and each shows
+# a whole focus ring, without and with a session, light English and dark Vietnamese.
+sh rm -rf us4 && mkdir -p us4 && (cd us4 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add a.txt && git commit -qm init) && echo ok
+project us4
+wait 3000
+clickstatus
+expect-panel-open
+tab-ring New AI Session
+tab-ring Open Kite
+clickstatus
+expect-panel-closed
+press New AI Session
+wait-term --name us4
+wait-term Kite live-check stub
+expect-status 1 0
+clickstatus
+expect-panel-open
+tab-ring us4
+tab-ring New AI Session
+tab-ring Open Kite
+clickstatus
+expect-panel-closed
+cue us4 quit
+wait 2000
+relaunch dark vi
+wait 4000
+clickstatus
+expect-panel-open
+tab-ring Phiên AI mới
+tab-ring Mở Kite
+clickstatus
+expect-panel-closed
+relaunch light en
+wait 4000

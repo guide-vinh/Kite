@@ -1,0 +1,43 @@
+# TREEFILES A and B, hosted (classic, real pointer): Tabs layout, full screen, after a relaunch, a second window.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+project tf-drop
+wait 3000
+key ctrl+cmd+t
+wait 2500
+outline tabs layout
+dropfiles 900 tf-in/a.txt -> docs
+wait 1200
+expect-tree a.txt
+shot tabs after the drop
+tree-add 1000 b.txt = cp tf-in/b.txt tf-drop/
+fullscreen on
+wait 3000
+dropfiles 900 tf-in/c.txt -> src
+wait 1200
+expect-tree c.txt
+tree-add 1000 d.txt = cp tf-in/d.txt tf-drop/
+shot full screen
+shotscreen full screen, whole screen
+fullscreen off
+wait 3000
+quitrelaunch
+wait 3000
+windows
+expect-tree guide.txt
+dropfiles 300 tf-in/e.txt -> guide.txt
+wait 1200
+expect-tree e.txt
+tree-add 1000 f.txt = cp tf-in/f.txt tf-drop/
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+sh rm -rf tf-second && mkdir -p tf-second/box && echo t > tf-second/two.txt && echo ok
+relaunch
+wait 3000
+project tf-second
+wait 3000
+windows
+dropfiles 900 tf-in/g.txt -> box
+wait 1200
+expect-tree g.txt
+tree-add 1000 h.txt = cp tf-in/h.txt tf-second/
+sh ls tf-second/box tf-drop
+shot second window

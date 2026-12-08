@@ -39,7 +39,7 @@ extension Audit3Steps {
             let frame = relativeFrame()
             let matches = frame.map { Self.close($0, wanted) } ?? false
             verdict.expect(matches, "window frame \(Self.describe(wanted)) (is: \(frame.map(Self.describe) ?? "?"))")
-        default: return false
+        default: return try await runAttention(verb, rest, verdict: &verdict)
         }
         return true
     }

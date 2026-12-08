@@ -1,0 +1,25 @@
+# TREEFILES B, hosted (classic, real pointer), dark, Vietnamese: the highlight, the question and the banners.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+relaunch dark vi
+wait 2500
+openfixture tf-drop
+wait 3000
+dropfiles 900 tf-in/a.txt -> docs
+wait 1200
+expect-tree a.txt
+dropfiles 600 tf-in/b.txt -> (empty)
+wait 1200
+expect-tree b.txt
+dropfiles 300 tf-in/b.txt;tf-in/c.txt -> readme.txt
+wait 1000
+expect-text “b.txt” đã có trong “tf-drop”.
+shot question
+clickat Giữ cả hai = 40,12
+wait 1200
+expect-tree b 2.txt
+expect-tree c.txt
+dropfiles 300 tf-in/data.csv;tf-in/.env -> readme.txt
+wait 1500
+expect-text đang bị ẩn trong cây thư mục
+shot hidden copies
+tree-add 1000 d.txt = cp tf-in/d.txt tf-drop/

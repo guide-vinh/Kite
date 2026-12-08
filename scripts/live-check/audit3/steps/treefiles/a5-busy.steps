@@ -1,0 +1,52 @@
+# TREEFILES A, a busy project: a repository with 30 open folders while a program keeps writing into all of them (an agent
+# or a build), then the same with large files being written and a slow git (a wrapper cannot be used: big index).
+sh rm -rf tf-in tf-busy && mkdir -p tf-in tf-busy && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && cd tf-busy && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && for i in $(seq 10 39); do mkdir d$i && echo s > d$i/s$i.txt; done && mkdir bulk && python3 -c "[open('bulk/f%05d.txt'%i,'w').write(str(i)) for i in range(20000)]" && git add . && git commit -qm init && echo ok
+openfixture tf-busy
+wait 4000
+tree-toggle d10
+tree-toggle d11
+tree-toggle d12
+tree-toggle d13
+tree-toggle d14
+tree-toggle d15
+tree-toggle d16
+tree-toggle d17
+tree-toggle d18
+tree-toggle d19
+tree-toggle d20
+tree-toggle d21
+tree-toggle d22
+tree-toggle d23
+tree-toggle d24
+tree-toggle d25
+tree-toggle d26
+tree-toggle d27
+tree-toggle d28
+tree-toggle d29
+tree-toggle d30
+tree-toggle d31
+tree-toggle d32
+tree-toggle d33
+tree-toggle d34
+tree-toggle d35
+tree-toggle d36
+tree-toggle d37
+tree-toggle d38
+tree-toggle d39
+wait 1000
+tree-add 1000 a.txt = cp tf-in/a.txt tf-busy/
+# the writer: 25 s, every folder about ten times a second
+sh printf 'import time\nend=time.time()+25\nk=0\nwhile time.time()<end:\n  k+=1\n  for i in range(10,40): open("tf-busy/d"+str(i)+"/w.txt","w").write(str(k))\n  time.sleep(0.1)\n' > tf-in/writer.py && (python3 tf-in/writer.py > /dev/null 2>&1 &)
+wait 2000
+tree-add 1500 b.txt = cp tf-in/b.txt tf-busy/
+wait 4000
+tree-add 1500 c.txt = cp tf-in/c.txt tf-busy/
+wait 4000
+tree-add 1500 d.txt = cp tf-in/d.txt tf-busy/
+wait 4000
+tree-add 1500 e.txt = cp tf-in/e.txt tf-busy/
+wait 2000
+tree-add 1500 f.txt = cp tf-in/f.txt tf-busy/
+wait 8000
+tree-add 1000 g.txt = cp tf-in/g.txt tf-busy/
+shot end

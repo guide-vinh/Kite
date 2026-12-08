@@ -1,0 +1,27 @@
+# TREEFILES A, the watch itself: the project's parent folder renamed and back, the project deleted and cloned again,
+# and the project on a volume (a small disk image mounted inside the fixtures folder) that goes away and comes back.
+sh rm -rf tf-in tf-par tf-par2 && mkdir -p tf-in tf-par/proj/sub tf-vol && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && echo s > tf-par/proj/sub/s.txt && hdiutil create -quiet -size 20m -fs APFS -volname tfvol -ov tf-in/vol.dmg && hdiutil attach -quiet -nobrowse -mountpoint tf-vol tf-in/vol.dmg && mkdir -p tf-vol/proj/sub && echo s > tf-vol/proj/sub/s.txt && echo ok
+openfixture tf-par/proj
+wait 2500
+tree-add 1000 a.txt = cp tf-in/a.txt tf-par/proj/
+sh mv tf-par tf-par2 && sleep 1 && cp tf-in/b.txt tf-par2/proj/ && mv tf-par2 tf-par
+wait 1500
+tree parent renamed and back
+expect-tree b.txt
+tree-add 1000 c.txt = cp tf-in/c.txt tf-par/proj/
+sh rm -rf tf-par/proj && sleep 2 && mkdir -p tf-par/proj/sub && cp tf-in/d.txt tf-par/proj/
+wait 1500
+expect-tree d.txt
+tree-add 1000 e.txt = cp tf-in/e.txt tf-par/proj/
+openfixture tf-vol/proj
+wait 2500
+tree-add 1000 f.txt = cp tf-in/f.txt tf-vol/proj/
+sh hdiutil detach -force tf-vol && sleep 2 && hdiutil attach -quiet -nobrowse -mountpoint tf-vol tf-in/vol.dmg && ls tf-vol/proj
+wait 2000
+tree volume back
+texts volume back
+tree-add 1000 g.txt = cp tf-in/g.txt tf-vol/proj/
+tree-add 1000 h.txt = cp tf-in/h.txt tf-vol/proj/
+shot end
+close tf-vol/proj
+sh hdiutil detach -force tf-vol; echo detached

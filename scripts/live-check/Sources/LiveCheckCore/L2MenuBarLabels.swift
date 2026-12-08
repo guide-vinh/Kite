@@ -15,6 +15,8 @@ public enum L2MenuBarLabels {
     public static let underMinute = "less than a minute"
     /// `MenuBar.xcstrings` `menuBar.row.accessibility` "%1$@ in %2$@, %3$@, %4$@": the joiner of agent and project.
     public static let rowAgentJoiner = " in "
+    /// The same joiner in Vietnamese (`menuBar.row.accessibility`: "%1$@ trong %2$@, …").
+    public static let rowAgentJoinerVietnamese = " trong "
     /// `MenuBar.xcstrings` `menuBar.row.accessibilityBranch` "branch %@".
     public static let branchPrefix = "branch "
     /// `MenuBar.xcstrings` `menuBar.newSession` and `menuBar.openApp` "Open %@": the footer (never pressed).
@@ -38,13 +40,16 @@ public enum L2MenuBarLabels {
         return count + ", " + (needing == 1 ? "1 needs you" : "\(needing) need you")
     }
 
-    /// Whether `label` is "<non-empty app name>: <tail>" for those counts.
+    /// What follows the counts while account usage shows beside the icon (`menuBar.usage.header` per tool).
+    public static let usageParts = [", Claude usage, ", ", Codex usage, "]
+
+    /// Whether `label` is "<non-empty app name>: <tail>" for those counts, with or without the account usage after it.
     public static func iconLabelMatches(_ label: String?, sessions: Int, needing: Int) -> Bool {
         guard let label, let range = label.range(of: ": ") else { return false }
-        return !label[..<range.lowerBound].isEmpty && label[range.upperBound...] == iconTail(
-            sessions: sessions,
-            needing: needing
-        )
+        let tail = iconTail(sessions: sessions, needing: needing)
+        let shown = label[range.upperBound...]
+        let matches = shown == tail || usageParts.contains { shown.hasPrefix(tail + $0) }
+        return !label[..<range.lowerBound].isEmpty && matches
     }
 
     /// A time part of a row's label: "now", "less than a minute", "4 min", "2 h", "1 h 5 min".

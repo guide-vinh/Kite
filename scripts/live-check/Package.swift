@@ -9,6 +9,7 @@ let package = Package(
     products: [
         .executable(name: "kite-live-check", targets: ["KiteLiveCheck"]),
         .executable(name: "kite-touch-watch", targets: ["KiteTouchWatch"]),
+        .executable(name: "kite-drag-source", targets: ["KiteDragSource"]),
         .library(name: "LiveCheckCore", targets: ["LiveCheckCore"]),
     ],
     targets: [
@@ -18,6 +19,8 @@ let package = Package(
         .executableTarget(name: "KiteLiveCheck", dependencies: ["LiveCheckCore"]),
         // IDLEWIN: reads the HID state and the cursor only (sends nothing); exits when the person touches the Mac.
         .executableTarget(name: "KiteTouchWatch", dependencies: ["LiveCheckCore"]),
+        // TREEFILES: a panel to drag files from, in Finder's place (hosted runs only).
+        .executableTarget(name: "KiteDragSource"),
         .testTarget(name: "LiveCheckCoreTests", dependencies: ["LiveCheckCore"]),
     ],
     swiftLanguageModes: [.v6]

@@ -1,0 +1,49 @@
+# HUBICON b3 (background): the old and the new hub in their own windows. Claude Code in a subfolder of the hub and Codex
+# do not count, so the first press starts the coordinator; once only a session typed by hand runs, the press finds it.
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+sh defaults write com.kite.app.agentcheck coordinator.hasIntroduced -data $(printf 'true' | xxd -p)
+hubsetup
+sh cp -R hub-dash/Hub hub-dash/Hub2 && mkdir -p hub-dash/Hub2/sub && echo ok
+press AXButton:Coordinator
+wait 4000
+hubfolder hub-dash/Hub2
+openfixture hub-dash/Hub2
+wait 2500
+windows
+type cd sub; claude --continue
+key return
+wait 2500
+key cmd+t
+wait 2500
+type codex
+key return
+wait 2500
+expect-claudes 1 hub-dash/Hub2/sub
+expect-claudes 0 hub-dash/Hub2
+press AXButton:Coordinator
+wait 5000
+expect-claudes 1 hub-dash/Hub2
+expect-claudes 1 hub-dash/Hub2/sub
+# ===== the coordinator quits (both hubs' stubs share its cue), a session typed by hand takes its place =====
+cue agent-tong quit
+wait 4000
+expect-claudes 0 hub-dash/Hub2
+clearcue agent-tong
+key cmd+t
+wait 2500
+type echo by-hand-tab; claude --resume
+key return
+wait 3000
+key cmd+t
+wait 2500
+press AXButton:Coordinator
+wait 4000
+windows
+expect-term by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+expect-claudes 0 hub-dash/Hub
+expect-coordinator Claude running
+shot Two windows
+cue session quit
+wait 3000
+hubcleanup

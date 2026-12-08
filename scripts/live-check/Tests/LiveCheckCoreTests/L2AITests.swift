@@ -68,9 +68,21 @@ struct L2AITests {
         #expect(V1ClaudeScreen.classify(AgentStubScript.waitLine) == .unknown)
     }
 
+    /// USAGE: Kite asks the stub for its version, and puts `--settings` before `--name`.
+    @Test func scriptAnswersTheVersionAndReportsUsage() {
+        let text = AgentStubScript.text(kind: .claude, layout: layout, limitSeconds: 600)
+        #expect(text
+            .contains("if [ \"$1\" = \"--version\" ]; then printf '%s\\n' '2.1.332 (Claude Code stub)'; exit 0; fi"))
+        #expect(text.contains("then settings=$2; shift 2; fi\nname=session"))
+        #expect(text.contains("        usage) report 62 38 7200 ;;") && text
+            .contains("usageWeek) report 34 92 7200 ;;"))
+        #expect(AgentStubUsage.report(.wait) == nil)
+    }
+
     @Test func cueFileHoldsSequenceAndCue() {
         #expect(AgentStubCue.wait.fileText(sequence: 7) == "7 wait\n")
-        #expect(AgentStubCue.allCases.map(\.rawValue) == ["busy", "idle", "wait", "quit", "echo", "paste"])
+        #expect(AgentStubCue.allCases.map(\.rawValue) == ["busy", "idle", "wait", "quit", "echo", "paste",
+                                                          "usage", "usageNear", "usageWeek", "usageReset"])
         #expect(AgentStubKind.claude.title(name: "beta", busy: false) == "✳ beta")
         #expect(AgentStubKind.codex.title(name: "gamma", busy: false) == "gamma")
     }
@@ -129,6 +141,10 @@ struct L2AITests {
         #expect(L2MenuBarLabels.iconTail(sessions: 3, needing: 1) == "3 AI sessions, 1 needs you")
         #expect(L2MenuBarLabels.iconTail(sessions: 3, needing: 2) == "3 AI sessions, 2 need you")
         #expect(L2MenuBarLabels.iconLabelMatches("KiteAgentCheck: 1 AI session", sessions: 1, needing: 0))
+        let usage = ", Claude usage, 5 hours: 62%, Resets 4:40 PM"
+        #expect(L2MenuBarLabels.iconLabelMatches("Kite: 1 AI session" + usage, sessions: 1, needing: 0))
+        #expect(L2MenuBarLabels.iconLabelMatches("Kite: 2 AI sessions, 1 needs you" + usage, sessions: 2, needing: 1))
+        #expect(!L2MenuBarLabels.iconLabelMatches("Kite: 2 AI sessions, 1 needs you" + usage, sessions: 2, needing: 0))
         #expect(!L2MenuBarLabels.iconLabelMatches(": 1 AI session", sessions: 1, needing: 0))
         #expect(!L2MenuBarLabels.iconLabelMatches("Kite: 1 AI session, 1 needs you", sessions: 1, needing: 0))
         #expect(!L2MenuBarLabels.iconLabelMatches(nil, sessions: 0, needing: 0))

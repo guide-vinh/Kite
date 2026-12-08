@@ -1,0 +1,26 @@
+# TREEFILES A, a git repository: root, expanded, nested repository, ignored names, hidden files on and off.
+sh rm -rf tf-in tf-repo && mkdir -p tf-in tf-repo && for n in a b c d e f g h i j k l m n o p; do echo $n > tf-in/$n.txt; done && cd tf-repo && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p src docs build && echo s > src/s.txt && echo d > docs/d.txt && printf 'build/\n*.log\n*.csv\n' > .gitignore && git add . && git commit -qm init && git init -q -b main nested && cd nested && git config user.name QA && git config user.email qa@example.invalid && echo n > inside.txt && git add . && git commit -qm init && echo ok
+openfixture tf-repo
+wait 3000
+tree start
+tree-add 1000 a.txt = cp tf-in/a.txt tf-repo/
+tree-add 1000 b.txt = cp -c tf-in/b.txt tf-repo/
+tree-add 1000 c.txt = mv tf-in/c.txt tf-repo/
+tree-toggle src
+expect-tree s.txt
+tree-add 1000 d.txt2 = cp tf-in/d.txt tf-repo/src/d.txt2
+tree-toggle nested
+expect-tree inside.txt
+tree-add 1000 e.txt = cp tf-in/e.txt tf-repo/nested/
+tree-add 1000 f.txt = mv tf-in/f.txt tf-repo/nested/
+# ignored: the known silent filter, a control that must not show
+sh cp tf-in/g.txt tf-repo/data.csv
+wait 1500
+expect-no-tree data.csv
+texts after an ignored file was copied in
+shot ignored
+# while git works on the index
+tree-add 1000 h.txt = cp tf-in/h.txt tf-repo/ && cd tf-repo && git add a.txt b.txt && git commit -qm more
+# a rescan of the whole tree after many files
+tree-add 1500 i.txt = mkdir tf-repo/docs/many && for i in $(seq 1 500); do echo $i > tf-repo/docs/many/$i.txt; done && cp tf-in/i.txt tf-repo/
+shot end

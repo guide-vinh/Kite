@@ -17,9 +17,14 @@ public enum CopyHook {
     /// that flag as its value (argument domain pairs) and left the display id alone on the command line, where AppKit
     /// takes it as a file to open at launch, so SwiftUI opened no Welcome window and a relaunch with nothing to
     /// restore showed no window at all (TT.restore, AR.relaunch, LF.terms, SP.relaunch on 2026-12-05).
-    public static func copyArguments(screen: [String], hook: Bool) -> [String] {
-        screen + (hook ? [launchArgument] : [])
+    public static func copyArguments(screen: [String], hook: Bool, background: Bool = false) -> [String] {
+        screen + (background ? [backgroundArgument] : []) + (hook ? [launchArgument] : [])
     }
+
+    /// BOARDCLICK: background mode only; the copy then never makes itself the active app (the app's
+    /// `LiveCheckHookPolicy.isBackgroundCopy`), so a row it opens (the A8 timing) takes nobody's focus. Takes no value
+    /// and goes before `launchArgument`, which must stay last (see `copyArguments`): a flag followed by a flag is safe.
+    public static let backgroundArgument = "-KiteLiveCheckBackground"
 
     public static func commandName(bundleID: String) -> String {
         "\(bundleID).liveCheck.command"

@@ -1,0 +1,20 @@
+# TREEFILES B, hosted (classic, real pointer): Kite's own rows. Onto a terminal they type their path as before
+# (FR-TERM-45); onto the tree nothing happens. Also the control for a build without the drop area.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+project tf-drop
+wait 3000
+rowdrag 800 readme.txt -> (terminal)
+wait 1500
+expect-term tf-drop/readme.txt
+shot row dropped on the terminal
+tree-toggle src
+wait 800
+rowdrag 1200 readme.txt -> main.txt
+wait 1500
+sh test ! -e tf-drop/src/readme.txt && test -e tf-drop/readme.txt && echo ok > tf-drop/proof-own.txt
+expect-tree proof-own.txt
+shot row dropped on the tree
+rowdrag 800 main.txt -> (terminal)
+wait 1500
+expect-term src/main.txt
+shot second row dropped on the terminal

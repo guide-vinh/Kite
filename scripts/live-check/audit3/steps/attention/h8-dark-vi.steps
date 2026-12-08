@@ -1,0 +1,52 @@
+# ATTENTION h8 (hosted, classic): dark + Vietnamese (C8) — A4 the menu bar panel's row texts, A6 the Send to
+# Coordinator sheet's texts (cancelled, nothing sent).
+hubsetup
+wait 2000
+openfixture hub-dash/alder
+wait 2000
+stub claude alder-sup
+cue alder-sup idle
+wait 1500
+press Hub
+wait 2500
+relaunch dark vi
+wait 4000
+press alder
+wait 2500
+outline C8 alder after relaunch
+# the stub verb finds the project window by English labels: type the line (the fixture shell's claude is the stub)
+type claude --name alder-sup
+key return
+wait 2500
+cue alder-sup idle
+wait 1500
+press Hub
+wait 2500
+cue alder-sup wait
+wait 3000
+pressextra
+wait 1500
+expect-label alder-sup, Đang chờ bạn
+expect-label trong alder
+attention C8 panel vi
+texts C8 panel vi
+shot C8 panel vi
+key esc
+wait 1000
+realkey ctrl+opt+cmd+s
+wait 1200
+expect-label alder-sup, Đang chờ bạn
+rowaction alder-sup = Gửi cho agent tổng
+wait 2500
+expect-text Gửi cho agent tổng
+expect-text Lưu và gõ dòng
+expect-text File ghi vào hub
+texts C8 handoff sheet vi
+shot C8 handoff sheet vi
+press Hủy
+wait 1500
+expect-handoffs 0
+cue alder-sup quit
+cue agent-tong quit
+wait 2000
+hubcleanup

@@ -1,0 +1,42 @@
+# TREEFILES B, hosted (classic, real pointer): sixteen drops without a question, onto one folder (more would scroll the
+# folder's row out of view).
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+sh for i in $(seq 10 25); do echo $i > tf-in/n$i.txt; done
+project tf-drop
+wait 3000
+dropfiles 300 tf-in/n10.txt -> docs
+wait 900
+dropfiles 300 tf-in/n11.txt -> docs
+wait 900
+dropfiles 300 tf-in/n12.txt -> docs
+wait 900
+dropfiles 300 tf-in/n13.txt -> docs
+wait 900
+dropfiles 300 tf-in/n14.txt -> docs
+wait 900
+dropfiles 300 tf-in/n15.txt -> docs
+wait 900
+dropfiles 300 tf-in/n16.txt -> docs
+wait 900
+dropfiles 300 tf-in/n17.txt -> docs
+wait 900
+dropfiles 300 tf-in/n18.txt -> docs
+wait 900
+dropfiles 300 tf-in/n19.txt -> docs
+wait 900
+dropfiles 300 tf-in/n20.txt -> docs
+wait 900
+dropfiles 300 tf-in/n21.txt -> docs
+wait 900
+dropfiles 300 tf-in/n22.txt -> docs
+wait 900
+dropfiles 300 tf-in/n23.txt -> docs
+wait 900
+dropfiles 300 tf-in/n24.txt -> docs
+wait 900
+dropfiles 300 tf-in/n25.txt -> docs
+wait 900
+sh test $(ls tf-drop/docs | wc -l) -eq 17 && echo ok > tf-drop/all-there.txt
+tree-toggle docs
+expect-tree all-there.txt
+shot end

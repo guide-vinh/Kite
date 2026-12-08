@@ -1,0 +1,76 @@
+# USAGE h2 (hosted, classic): several sessions, a second window, full screen, the Settings switch, relaunch, update
+# relaunch (the resumed session records again), dark and Vietnamese.
+sh for p in us2 us3; do rm -rf $p && mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add a.txt && git commit -qm init); done && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 2500
+project us2
+wait 3000
+press New AI Session
+wait-term --name us2
+wait-term Kite live-check stub
+cue us2 usage
+# No status line of the user: nothing is shown, the usage is recorded
+wait-term [stub status line]
+expect-status-label 5 hours: 62%
+# Second window, second session: the newest report wins
+project us3
+wait 3000
+press New AI Session
+wait-term --name us3
+wait 3000
+cue us3 usageNear
+expect-status-label 5 hours: 91%, near the limit
+expect-status 2 0
+clickstatus
+expect-panel-open
+expect-panel-on-screen
+expect-panel-label Claude usage, 5 hours: 91%
+clickstatus
+expect-panel-closed
+# Full screen
+fullscreen on
+wait 3000
+expect-status-label 5 hours: 91%
+fullscreen off
+wait 3000
+# Settings: the switch hides the number, the panel keeps it
+key cmd+,
+wait 2000
+press Show account usage beside the menu bar icon
+expect-no-status-label usage
+expect-status-width 16 40
+clickstatus
+expect-panel-open
+expect-panel-on-screen
+expect-panel-label Claude usage, 5 hours: 91%
+shotscreen switch off
+clickstatus
+expect-panel-closed
+# Quit and relaunch: the switch is remembered off, then on again; the usage is there without a session
+key cmd+w
+quitrelaunch
+wait 6000
+expect-no-status-label usage
+key cmd+,
+wait 2000
+press Show account usage beside the menu bar icon
+expect-status-label 5 hours: 91%
+key cmd+w
+quitrelaunch
+wait 6000
+expect-status-label 5 hours: 91%
+# Dark and Vietnamese
+relaunch dark vi
+wait 4000
+expect-status-label Mức dùng Claude, 5 giờ: 91%, gần giới hạn
+clickstatus
+expect-panel-open
+expect-panel-on-screen
+expect-panel-label Mức dùng Claude, Tuần: 57%
+shotscreen dark vi panel
+clickstatus
+expect-panel-closed
+relaunch light en
+wait 4000
+sh defaults delete com.kite.app.agentcheck projects.openTarget; echo ok

@@ -1,0 +1,31 @@
+# HUBICON b1 (background): the PO's report. Hub A runs the coordinator, the hub folder becomes B, `claude --continue` is
+# typed by hand in a tab of B, then the Coordinator icon is pressed: it must show that session, not start a second one.
+sh defaults write com.kite.app.agentcheck coordinator.hasIntroduced -data $(printf 'true' | xxd -p)
+hubsetup
+sh cp -R hub-dash/Hub hub-dash/Hub2 && echo ok
+press AXButton:Coordinator
+wait 4000
+expect-claudes 1 hub-dash/Hub
+expect-claudes 0 hub-dash/Hub2
+hubfolder hub-dash/Hub2
+openfixture hub-dash/Hub2
+wait 2000
+type claude --continue
+key return
+wait 3000
+expect-claudes 1 hub-dash/Hub2
+shot B before the press
+press AXButton:Coordinator
+wait 5000
+termtext B after the press
+shot B after the press
+expect-claudes 1 hub-dash/Hub2
+expect-claudes 1 hub-dash/Hub
+# a second press
+press AXButton:Coordinator
+wait 4000
+expect-claudes 1 hub-dash/Hub2
+cue session quit
+cue agent-tong quit
+wait 2000
+hubcleanup

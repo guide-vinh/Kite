@@ -1,0 +1,99 @@
+# TREEFILES control, hosted (classic, real pointer): thirty file drops from another process onto a terminal, which
+# Kite took before the tree did.
+sh rm -rf tf-in tf-drop && mkdir -p tf-in/pack/inner tf-drop && for n in a b c d e f g h i j k l m n; do echo in-$n > tf-in/$n.txt; done && echo deep > tf-in/pack/inner/deep.txt && echo 1,2 > tf-in/data.csv && echo S=1 > tf-in/.env && cd tf-drop && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && mkdir -p docs src && echo d > docs/guide.txt && echo s > src/main.txt && echo r > readme.txt && printf "*.csv\n.env\n" > .gitignore && git add . && git commit -qm init && echo ok
+project tf-drop
+wait 3000
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/a.txt -> (terminal)
+wait 700
+key ctrl+c
+dropfiles 300 tf-in/b.txt -> (terminal)
+wait 900
+expect-term tf-in/b.txt
+shot end
