@@ -69,4 +69,27 @@ struct TreeDropViewHostedTests {
         }
         await parts.shot.close()
     }
+
+    /// Nothing is copied while the drag is still under way; its end, or the settle time without one, starts the copy.
+    @Test(arguments: [true, false])
+    func theCopyWaitsForTheEndOfTheDrag(reportsEnd: Bool) async throws {
+        let parts = try await parts()
+        let importer = parts.shot.project.fixture.importer
+        let drag = FakeFileDrag([file], at: FirstClickProbe.centre(ofRow: 0, in: parts.outline))
+        defer { drag.release() }
+        _ = parts.area.draggingEntered(drag)
+        let folder = try #require(parts.drops.target?.folder)
+        #expect(parts.area.performDragOperation(drag))
+        #expect(parts.drops.target == nil)
+        parts.area.concludeDragOperation(drag)
+        await Task.yield()
+        #expect(await importer.calls.isEmpty)
+        if reportsEnd {
+            parts.area.draggingEnded(drag)
+        }
+        #expect(await Poll.until { await importer.calls.count == 1 })
+        try await Task.sleep(for: Timing.treeDropSettle * 1.5)
+        #expect(await importer.calls == [.init(name: "a.txt", folder: folder, policy: .refuse)], "copied once")
+        await parts.shot.close()
+    }
 }

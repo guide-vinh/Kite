@@ -7,6 +7,9 @@ final class TreeDropView: NSView {
     var drops: FileTreeDropViewModel?
     /// How many rows the tree has; while the table shows another number it is being updated and no row is certain.
     var rowCount: @MainActor () -> Int = { 0 }
+    /// Files that were dropped and wait for the end of their drag (`startPendingDrop`).
+    private var pending: (items: [URL], folder: URL)?
+    private var settling: Task<Void, Never>?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -47,13 +50,39 @@ final class TreeDropView: NSView {
 
     override func draggingEnded(_: any NSDraggingInfo) {
         drops?.endHover()
+        startPendingDrop()
     }
 
-    /// The files go where the highlight was.
+    /// The files go where the highlight was. They are read here and copied once the drag is over.
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         let items = Self.fileURLs(in: sender.draggingPasteboard)
-        guard let drops, Self.accepts(sender), !items.isEmpty else { return false }
-        return drops.drop(items) != nil
+        guard let drops, let folder = drops.target?.folder, Self.accepts(sender), !items.isEmpty else { return false }
+        drops.endHover()
+        pending = (items, folder)
+        return true
+    }
+
+    override func concludeDragOperation(_: (any NSDraggingInfo)?) {
+        settling = Task { [weak self] in
+            do {
+                try await Task.sleep(for: Timing.treeDropSettle)
+            } catch {
+                return // The end of the drag came first.
+            }
+            self?.startPendingDrop()
+        }
+    }
+
+    /// Copies the dropped files: at the end of the drag, or `Timing.treeDropSettle` after the drop when no end is
+    /// reported. Not earlier: a copy takes milliseconds, and opening its editor tab while AppKit was still finishing
+    /// the
+    /// drag corrupted the heap on macOS 27.0 (hosted runs 48033650589, 48033664167, 48036881375).
+    private func startPendingDrop() {
+        settling?.cancel()
+        settling = nil
+        guard let (items, folder) = pending else { return }
+        pending = nil
+        drops?.drop(items, into: folder)
     }
 
     // MARK: Private
