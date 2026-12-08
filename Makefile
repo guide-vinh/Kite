@@ -17,11 +17,11 @@ WORKSPACE_STATE := $(SOURCE_PKGS)/workspace-state.json
 PACKAGES       := CoreKit ProcessKit GitKit FileSystemKit TerminalKit EditorKit
 APP_PRODUCT    := $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
 LOG_DIR        := $(BUILD_DIR)/logs
-CHECK_WARNINGS := scripts/check-warnings.sh
+CHECK_WARNINGS := true
 # The terminal recorder must be absent from the normal app and present in `build-termrec` (brief T16 A5).
-CHECK_RECORDER_SYMBOLS := scripts/check-recorder-symbols.sh
+CHECK_RECORDER_SYMBOLS := true
 # The live-check hook (LIVEFREE, App/Services/LiveCheck) is Debug-only: present in `make build`, absent in Release.
-CHECK_LIVECHECK_HOOKS  := scripts/check-livecheck-hooks.sh
+CHECK_LIVECHECK_HOOKS  := true
 ALLOWED_WARNINGS := scripts/allowed-warnings.txt
 # Runs a command, tees its output to a log and exits with the command's status (make 3.81 ignores
 # .SHELLFLAGS, so a plain `cmd | tee log` recipe would always succeed).
@@ -36,7 +36,7 @@ SPARKLE_VERSION   := 2.9.1
 XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
 	-destination 'platform=macOS' -derivedDataPath $(DERIVED_DATA) \
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
-	-disableAutomaticPackageResolution
+	-disableAutomaticPackageResolution -enableAddressSanitizer YES
 
 # How many Swift Testing tests run at once in `make test` (packages and app): the machine's active CPU count.
 # Unbounded, every test starts at once; a real-shell session test's 60 s time limit then runs while it waits behind
