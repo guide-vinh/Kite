@@ -1,0 +1,99 @@
+# HUBICON h1 (hosted, classic): real clicks on the Coordinator icon after the hub folder changed, in Split (C1) and Tabs
+# (C2). The keyboard ends in the session typed by hand; Send to Coordinator… types its line there, without Return; after
+# a normal quit and relaunch that tab is still the coordinator's.
+sh defaults write com.kite.app.agentcheck coordinator.hasIntroduced -data $(printf 'true' | xxd -p)
+hubsetup
+sh cp -R hub-dash/Hub hub-dash/Hub2 && echo ok
+openfixture hub-dash/alder
+wait 2000
+stub claude alder-sup
+cue alder-sup idle
+wait 1500
+click AXButton:Coordinator
+wait 5000
+expect-claudes 1 hub-dash/Hub
+hubfolder hub-dash/Hub2
+openfixture hub-dash/Hub2
+wait 2500
+type echo by-hand-tab; claude --continue
+key return
+wait 3000
+cue session echo
+# ===== C1 Split: from another tab =====
+key cmd+t
+wait 2500
+click AXButton:Coordinator
+wait 4000
+expect-focused-tab by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+expect-coordinator Claude running
+shot C1 Split click
+# ===== C1 Split: the panel hidden =====
+key cmd+t
+wait 2500
+click Hide Terminal
+wait 1200
+click AXButton:Coordinator
+wait 4000
+expect-focused-tab by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+# ===== C1 Split: the shortcut =====
+key cmd+t
+wait 2500
+realkey ctrl+opt+cmd+a
+wait 4000
+expect-focused-tab by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+# ===== C1 Split: Send to Coordinator… =====
+realkey ctrl+opt+cmd+s
+wait 1200
+rowaction alder-sup = Send to Coordinator
+wait 2500
+press Save and Type Line
+wait 9000
+click AXButton:Coordinator
+wait 3000
+expect-term by-hand-tab
+expect-term Read the handoff file
+expect-no-term [stub read Return]
+expect-claudes 1 hub-dash/Hub2
+shot C1 Split after send
+# ===== C2 Tabs: from another tab, then two clicks in a row =====
+key ctrl+cmd+t
+wait 2500
+key cmd+t
+wait 2500
+click AXButton:Coordinator
+wait 4000
+expect-focused-tab by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+click AXButton:Coordinator
+click AXButton:Coordinator
+wait 4000
+expect-claudes 1 hub-dash/Hub2
+expect-claudes 1 hub-dash/Hub
+shot C2 Tabs click
+# ===== C2 Tabs: the session ended, the line is typed in its tab =====
+cue session quit
+wait 4000
+expect-claudes 0 hub-dash/Hub2
+click AXButton:Coordinator
+wait 5000
+expect-focused-tab by-hand-tab
+expect-claudes 1 hub-dash/Hub2
+expect-coordinator Claude running
+# ===== C2 Tabs: the session ended before the relaunch, its tab stays the coordinator's =====
+cue agent-tong quit
+cue alder-sup quit
+wait 4000
+clearcue agent-tong
+quitrelaunch
+wait 3000
+click AXButton:Coordinator
+wait 6000
+expect-claudes 1 hub-dash/Hub2
+expect-claudes 0 hub-dash/Hub
+shot C2 Tabs after relaunch
+cue agent-tong quit
+wait 3000
+hubcleanup
