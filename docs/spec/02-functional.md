@@ -417,12 +417,20 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   whole content area under the main column's top row. Hiding never stores a pane size; showing again restores the
   stored sidebar width and terminal height. A tab the user opens (⌘T, Open Terminal Here) shows a hidden terminal; the
   panel's own first tab does not. Segment clicks and Reveal in File Tree show their tool window. Find in Files is not
-  a tool window since step 25 round C2: it opens a popup (FR-SEARCH-14) and shows no sidebar segment.
-- **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows); round C2 item 2 (Search segment removed).
+  a tool window since step 25 round C2: it opens a popup (FR-SEARCH-14) and shows no sidebar segment. Two buttons hide
+  the terminal with one click, whoever has the keyboard: a toggle at the trailing end of the editor area's top row (on
+  while the panel shows, there in both states and with no file open, only in the right one of split panes) and Hide
+  Terminal in the panel's header after Maximize. After a hide the keyboard goes to the editor, else to the shown sidebar
+  tool window; from Maximize Terminal the layout is restored without the panel. One click on the toggle shows the panel
+  and focuses the terminal. Both tooltips name the Terminal key. The Tabs layout has no panel and neither button.
+- **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows); round C2 item 2 (Search segment removed);
+  brief TERMHIDE (ADR 2026-12-08 terminal-panel-buttons).
 - **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
 - **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
-  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033.
-- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `SidebarHiddenMainLayoutTests.swift` (all),
+  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033;
+  `App/Views/TerminalPanelToggleButton.swift`, `App/Views/TerminalHideButton.swift`.
+- **Verification hint:** `TerminalPanelButtonsTests.swift`, `TerminalPanelButtonsHostedTests.swift` (all), live-check
+  steps `termhide/*`; `ToolWindowsLayoutTests.swift` (all); `SidebarHiddenMainLayoutTests.swift` (all),
   `SidebarHiddenWindowButtonsGapTests.swift` (all, window frames); `MinimumWindowLayoutTests.swift::
   tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden`; `WorkspaceSplitCoordinatorVisibilityTests.swift` (all);
   `ToolWindowsWorkspaceTests.swift::choosingASegmentShowsItsToolWindowWithoutAFocusRequest`,
@@ -462,7 +470,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   relaunch: `toolWindows.terminalMaximized` lists the canonical project URLs; a window opening a listed project opens
   maximized over the stored layout, the terminal focused. macOS full screen is independent of it. While maximized the
   rail is hidden, so when another project of the same window has a bell mark the header shows a 24 pt bell button
-  (`AccentText`) right after Restore Layout, for the first such project in rail order (tooltip and VoiceOver
+  (`AccentText`) right after Hide Terminal, for the first such project in rail order (tooltip and VoiceOver
   "Terminal bell in <project>"); clicking it makes that project active, as its rail tile does; it disappears when no
   other project of the window has a mark. Maximize is per project: switching to another project and back keeps it.
 - **Rationale:** Brief 42 A (user, 2026-11-11: mostly terminal work).
