@@ -4,7 +4,7 @@ import SwiftUI
 /// The Welcome window's brand column (Floating Glass spec §2): under the traffic lights the error banner, then the app
 /// icon (104 pt, no shadow: it rests on the shell's glow), the app name (30 bold), the subtitle (13), the version
 /// (11), and at the bottom the full-width Open Folder… button (36 pt, `PrimaryButtonFill`) over the ⌘O key cap with
-/// "or drop a folder on this window".
+/// "or drop a folder or file here".
 struct WelcomeBrandColumn: View {
     let viewModel: ProjectPickerViewModel
     let openFolder: () -> Void

@@ -791,13 +791,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "or drop a folder on this window"
+            "value" : "or drop a folder or file here"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hoặc thả một thư mục vào cửa sổ này"
+            "value" : "hoặc thả thư mục hay tệp vào đây"
           }
         }
       }
