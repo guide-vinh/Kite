@@ -8,7 +8,7 @@ import LiveCheckCore
 ///
 ///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty) | (terminal)>
 ///         (paths under the fixtures folder; `(empty)`: below the last row; rests there <hold ms>, takes a screenshot,
-///         then releases; FAIL when no file drag ended)
+///         then releases; FAIL unless the drag ended as a copy)
 ///     rowdrag <hold ms> <row name> -> <row name | (terminal)> (a drag of one of the tree's own rows)
 extension Audit3Steps {
     private static let emptyArea = "(empty)"
@@ -90,7 +90,10 @@ extension Audit3Steps {
         }
         let ended = try await Waiter.until(timeout: Timing.dragSourceStart) { source.output.contains("dropped") }
         context.log("drag source: \(source.output.split(separator: "\n").joined(separator: ", "))")
-        verdict.expect(ended, "the file drag ended on \(sides[1])")
+        verdict.expect(
+            ended && source.output.contains("dropped \(NSDragOperation.copy.rawValue)"),
+            "the files were dropped on \(sides[1]) as a copy"
+        )
     }
 
     private func dropPoint(_ name: String) throws -> CGPoint {
