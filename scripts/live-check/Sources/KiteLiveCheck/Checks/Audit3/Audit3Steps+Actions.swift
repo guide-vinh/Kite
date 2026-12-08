@@ -38,13 +38,14 @@ extension Audit3Steps {
     }
 
     /// `drag <name> -> <target>`: a real-pointer drag (classic mode, Mac idle) from the element's centre to the upper
-    /// quarter of the target's frame, e.g. a rail tile onto the tile above it (AUDIT3 PR7).
+    /// quarter of the target's frame, e.g. a rail tile onto the tile above it (AUDIT3 PR7). `(edge)`: the right edge
+    /// of the editor area, where a tab splits it.
     func dragTo(_ rest: String) async throws {
         let parts = rest.components(separatedBy: " -> ")
         guard parts.count == 2 else { throw EditorCheckError.notFound("drag needs `name -> target`") }
         let source = try require(parts[0], prefix: false)
-        let target = try require(parts[1], prefix: false)
-        guard let from = EditorAX.frame(source), let to = EditorAX.frame(target) else {
+        let target = parts[1] == "(edge)" ? try editorEdge() : try EditorAX.frame(require(parts[1], prefix: false))
+        guard let from = EditorAX.frame(source), let to = target else {
             throw EditorCheckError.notFound("frames of \(parts[0]) and \(parts[1])")
         }
         let start = CGPoint(x: from.midX, y: from.midY)
