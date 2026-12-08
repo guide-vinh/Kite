@@ -1,6 +1,6 @@
 # DROPOPEN, hosted (classic, real pointer), Split layout: files from another process, and a tree row, dropped on the
 # empty editor area, on code and on the tab strip open in permanent tabs; the open text, the terminal and the tree stay.
-sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && echo "alpha beta gamma" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
+sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf "alpha beta gamma\n\n\n\nsecond line\n" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
 project do-main
 wait 3000
 dropfiles 500 do-out/a.txt -> (pane 1)
@@ -34,11 +34,11 @@ expect-editor out-e
 # text dragged inside the editor still moves
 clickat AXStaticText:one.txt = 10,6
 wait 1500
-textdrag gamma -> alpha
+textdrag gamma -> second
 wait 1000
 editortext after the text drag
 expect-no-editor alpha beta gamma
-expect-editor gamma
+expect-editor gammasecond line
 key cmd+z
 wait 800
 expect-editor alpha beta gamma
@@ -54,6 +54,6 @@ dropfiles 500 do-out/g.txt -> (empty)
 wait 1500
 expect-tree g.txt
 sh cat do-out/*.txt | tr "\n" " "; ls do-main do-out; cat do-main/one.txt
-sh test ! -e do-main/b.txt && test -e do-out/b.txt && test "$(cat do-main/one.txt)" = "alpha beta gamma" && echo ok > do-main/proof.txt
+sh test ! -e do-main/b.txt && test -e do-out/b.txt && test "$(head -1 do-main/one.txt)" = "alpha beta gamma" && echo ok > do-main/proof.txt
 expect-tree proof.txt
 shot end

@@ -1,6 +1,6 @@
 # DROPOPEN, hosted (classic, real pointer): Tabs layout, split panes (the pane under the pointer), a tab dragged
 # between the panes, full screen, after a relaunch, a second window.
-sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && echo "alpha beta gamma" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
+sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf "alpha beta gamma\n\n\n\nsecond line\n" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
 project do-main
 wait 3000
 key ctrl+cmd+t
