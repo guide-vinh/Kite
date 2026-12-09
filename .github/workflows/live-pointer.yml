@@ -1,11 +1,5 @@
-# REPORT-ONLY, NOT THE GATE (ADR 2026-12-05-hosted-real-pointer-checks): the idle-window live checks (real pointer,
-# real keys, frontmost copy) of Kite's Debug build on a GitHub-hosted macOS runner, so a release no longer needs the
-# PO's Mac to sit idle. The job passes or fails; no branch protection and no other workflow depends on it. The PO-idle
-# window (scripts/live-check/idle-window.sh on the dev Mac) stays as the fallback and for Retina-only questions.
-# Artifacts of this public repo are public: the evidence holds fixture content only (scripts/live-check/hosted-pointer.sh
-# scrubs it). No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full
-# commit SHAs as in gate.yml.
-name: live-pointer
+# DRAGCRASH diagnosis, gate/live-pointer-diag-* only. Green: the measurement finished, crash or not.
+name: diagnose
 
 on:
   workflow_dispatch:
@@ -26,12 +20,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  live-pointer:
+  diagnose:
     # The image the hosted pointer probe measured (2026-12-05): console GUI session of user `runner`, 1024×768 at
     # scale 1, Accessibility, PostEvent and ScreenCapture pre-granted to /bin/bash. A versioned label, never
     # macos-latest.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - name: Check out
         # actions/checkout v7.0.1
@@ -113,65 +107,23 @@ jobs:
           fi
           echo "xcodegen $(xcodegen --version)"
 
-      - name: Build Debug app and harness
-        shell: bash
-        run: |
-          set -euo pipefail
-          make generate
-          make build || { tail -n 80 build/logs/build.log 2> /dev/null; exit 1; }
-          swift build -c release --package-path scripts/live-check
-
-      - name: Live checks (real pointer and keys, report-only)
-        # Report-only (ADR 2026-12-05-hosted-real-pointer-checks): a check that ran and failed (exit 1) leaves the job
-        # green, its row goes to the summary and a warning annotation; only a harness that could not run its checks
-        # (2 stopped, 3 setup) fails the job.
+      - name: Measure
         shell: bash
         env:
-          HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
-        run: |
-          set -uo pipefail
-          status=0
-          scripts/live-check/hosted-pointer.sh || status=$?
-          case "$status" in
-            0) echo "live-pointer: every check passed" ;;
-            1) echo "::warning::live-pointer: some checks failed; see the summary (report-only, the job stays green)" ;;
-            *) echo "::error::live-pointer: the harness could not run the checks (exit $status: 2 stopped, 3 setup)"
-               exit 1 ;;
-          esac
+          DIAG_OUT: ${{ runner.temp }}/diag
+        run: scripts/live-check/diag/diagnose.sh
 
       - name: Summary
         if: always()
         shell: bash
-        env:
-          HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
         run: |
-          summary="$HOSTED_EVIDENCE_DIR/summary.txt"
-          if [ -f "$summary" ]; then
-            {
-              echo '| Result | Check | Detail |'
-              echo '| --- | --- | --- |'
-              awk '/^(PASS|FAIL|NOT RUN|PERSON) / { split($0, f, /  +/); gsub(/\|/, "/", f[3]); printf "| %s | %s | %s |\n", f[1], f[2], f[3] }' \
-                "$summary"
-              echo
-              echo '<details><summary>summary.txt</summary>'
-              echo
-              echo '```'
-              cat "$summary"
-              echo '```'
-              echo '</details>'
-            } >> "$GITHUB_STEP_SUMMARY"
-            awk '/^(FAIL|NOT RUN) / { split($0, f, /  +/); printf "::warning::live-pointer: %s %s: %s\n", f[1], f[2], f[3] }' \
-              "$summary"
-          else
-            echo "::warning::live-pointer: no summary (stopped before the checks)"
-          fi
+          d="${{ runner.temp }}/diag"
+          { cat "$d/summary.md" || echo "Nothing was measured."; echo; echo '```'; cat "$d/apps.txt" "$d/os.txt" "$d/crashes.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" 2> /dev/null || true
 
-      - name: Upload evidence
+      - name: Upload
         if: always()
-        # actions/upload-artifact v7.0.2
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: live-pointer-${{ github.run_id }}
-          path: ${{ runner.temp }}/live-pointer-evidence
+          name: diag-${{ github.run_id }}
+          path: ${{ runner.temp }}/diag
           if-no-files-found: warn
-          retention-days: 14
