@@ -14,6 +14,7 @@ extension AppEnvironment {
         let registry: WorkspaceRegistry
         let windows: ProjectWindowsModel
         let switcher: AppKitProjectWindowSwitcher
+        let projectRouter: ProjectWindowRouter
         let rail: ProjectRailViewModel
         let appearance: AppearanceSettingsViewModel
         /// Reads the AI tool's own session files (FR-TERM-89).
@@ -24,14 +25,15 @@ extension AppEnvironment {
         let boardIsVisible: @MainActor () -> Bool
     }
 
-    /// A row goes where a notification click goes (`TerminalNotificationRouter`); Open Kite brings Kite and its
-    /// current window forward; detection is the rail's one poller.
+    /// A row goes where a notification click goes (`TerminalNotificationRouter`); Open Kite brings Kite and a
+    /// project window forward as a Dock click does (`ProjectWindowRouter.reopenApp`); detection is the rail's one poller.
     static func menuBarSessions(
         _ parts: MenuBarSessionsParts, appName: String, isUnderTest: Bool, logger: Logger
     ) -> MenuBarStatusItemController {
         let windows = parts.windows
         let switcher = parts.switcher
         let rail = parts.rail
+        let projectRouter = parts.projectRouter
         let router = TerminalNotificationRouter(windows: windows, workspaces: parts.registry) {
             switcher.bringForward(window: $0)
         }
@@ -40,7 +42,7 @@ extension AppEnvironment {
             usage: AccountUsageViewModel(store: parts.store, reader: parts.usageReader),
             frontProject: { windows.frontProject },
             openTarget: { router.open($0) },
-            openApp: { openKite(windows: windows, switcher: switcher) },
+            openApp: { openKite(projectRouter) },
             startDetection: { rail.startPolling() }
         )
         let boardIsVisible = parts.boardIsVisible
@@ -100,10 +102,8 @@ extension AppEnvironment {
 
     private static let absolutePathPrefix = "/"
 
-    private static func openKite(windows: ProjectWindowsModel, switcher: AppKitProjectWindowSwitcher) {
+    private static func openKite(_ router: ProjectWindowRouter) {
         AppActivator.activate()
-        if let window = windows.currentWindow {
-            switcher.bringForward(window: window)
-        }
+        router.reopenApp(frontsWindow: true)
     }
 }

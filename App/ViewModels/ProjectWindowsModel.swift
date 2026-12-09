@@ -26,6 +26,10 @@ final class ProjectWindowsModel {
     @ObservationIgnored private let store: (any SettingsStore)?
     @ObservationIgnored let logger: Logger
     @ObservationIgnored var restoreTask: Task<Void, Never>?
+    /// The launch restore is done (`restoreIfNeeded()`).
+    @ObservationIgnored var hasRestored = false
+    /// The project window closed last in this run, as it was (FR-PRJ-13); `nil` when it was left without projects.
+    @ObservationIgnored private(set) var lastClosed: ProjectWindowRecord?
     /// The ids of the windows the launch restore added (`addRestored(_:)`).
     @ObservationIgnored private var restoredIDs: Set<ProjectWindowID> = []
     /// The windows of the previous run, validated (`ProjectPickerViewModel.windowsToRestore()`).
@@ -67,6 +71,11 @@ final class ProjectWindowsModel {
     /// The window opened projects join: the project window that was key last, while it has a view.
     var currentWindow: ProjectWindowID? {
         keyOrder.first
+    }
+
+    /// The windows with a view, most recently key first.
+    var windowsByLastUse: [ProjectWindowID] {
+        keyOrder
     }
 
     /// At a cold launch, after the restore and before any window has a view: the first restored window still
@@ -141,9 +150,16 @@ final class ProjectWindowsModel {
         views[id] = nil
         keyOrder.removeAll { $0 == id }
         let projects = projects(in: id)
+        lastClosed = projects.isEmpty ? nil : record(for: id)
         records.removeAll { $0.id == id }
         persist()
         return projects
+    }
+
+    /// Hands out `lastClosed` and forgets it.
+    func takeLastClosed() -> ProjectWindowRecord? {
+        defer { lastClosed = nil }
+        return lastClosed
     }
 
     // MARK: Projects

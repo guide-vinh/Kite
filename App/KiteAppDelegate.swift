@@ -37,6 +37,10 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// A click on the Dock icon (`ProjectWindowRouter.reopenApp`): returns whether Kite handled it; `nil` until the first
+    /// window started.
+    var reopenApp: (@MainActor () -> Bool)?
+
     /// Splits the system's URLs into folders and files, off the main actor (a fake in tests).
     var classifier: any OpenedItemClassifying = FileManagerOpenedItemClassifier()
     private var pendingItems = OpenedItems()
@@ -89,6 +93,15 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         return terminationGuard.shouldTerminate { [weak sender] shouldQuit in
             sender?.reply(toApplicationShouldTerminate: shouldQuit)
         }
+    }
+
+    /// A click on the Dock icon, or `open -a` without a file (FR-PRJ-13). `true` lets the system do what it does by
+    /// default: nothing while any window is on screen, Settings included, else a minimised window or Welcome.
+    func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
+        guard let reopenApp else {
+            return true
+        }
+        return !reopenApp()
     }
 
     /// From the first window on, Kite answers "open documents" Apple events itself (`handleOpenDocuments`) instead of

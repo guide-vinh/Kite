@@ -50,6 +50,7 @@ struct ProjectWindowPresenter {
             openWindow(id: AppEnvironment.projectWindowID, value: id)
             dismissWindow(id: AppEnvironment.welcomeWindowID)
         }
+        router?.welcomeOpener = { openWindow(id: AppEnvironment.welcomeWindowID) }
     }
 
     /// Opens (or focuses) the Welcome window.

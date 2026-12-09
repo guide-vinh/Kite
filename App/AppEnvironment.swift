@@ -234,6 +234,7 @@ final class AppEnvironment {
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
+        projectWindowRouter.isMinimized = { switcher.isMinimized(window: $0) }
         Self.holdOpens(of: projectWindowRouter, until: terms)
         coordinator = Self.coordinatorLauncher(
             store: store, picker: picker, registry: registry, router: projectWindowRouter,
@@ -277,7 +278,8 @@ final class AppEnvironment {
             generalSettings: generalSettings, watcher: services.watcher, logger: logger
         ))
         menuBar = Self.menuBarSessions(.init(
-            store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
+            store: store, registry: registry, windows: windows, switcher: switcher,
+            projectRouter: projectWindowRouter, rail: rail, appearance: appearance,
             factsReader: agentSessions.facts,
             usageReader: Self.accountUsageReader(
                 bundle: bundle, isUnderTest: isUnderTest, facts: agentSessions.facts

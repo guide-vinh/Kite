@@ -26,6 +26,11 @@ final class AppKitProjectWindowSwitcher: ProjectWindowSwitching {
         window.makeKeyAndOrderFront(nil)
     }
 
+    /// Whether the project window `id` is minimised to the Dock.
+    func isMinimized(window id: ProjectWindowID) -> Bool {
+        windowsByID.object(forKey: id.rawValue.uuidString as NSString)?.isMiniaturized ?? false
+    }
+
     /// `window` shows the project at `url` (repeated registration of the same pair is harmless).
     func register(_ window: NSWindow, for url: URL) {
         windows.setObject(window, forKey: Self.key(url))

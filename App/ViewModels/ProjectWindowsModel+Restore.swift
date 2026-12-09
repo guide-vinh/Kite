@@ -16,10 +16,24 @@ extension ProjectWindowsModel {
             }
             let restored = await loadRestorable()
             addRestored(restored)
+            hasRestored = true
             logger.info("Restored \(restored.count, privacy: .public) project windows")
         }
         restoreTask = task
         await task.value
+    }
+
+    /// Plans the project window closed last again, with its projects, its active one and its frame, and returns its new
+    /// id (FR-PRJ-13); `nil` when there is none, or when other windows hold all its projects by now.
+    func planLastClosedWindow() -> ProjectWindowID? {
+        guard let closed = takeLastClosed() else {
+            return nil
+        }
+        let planned = ProjectWindowRecord(
+            projects: closed.projects, active: closed.active, isFullScreen: closed.isFullScreen, frame: closed.frame
+        )
+        addRestored([planned])
+        return record(for: planned.id)?.id
     }
 
     /// The windows that have a record but no view yet (to open after the launch restore), in order.

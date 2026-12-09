@@ -14,10 +14,14 @@ final class ProjectWindowRouter {
     let windows: ProjectWindowsModel
     private let settings: any SettingsStore
     /// Brings a project window with a view forward (`AppKitProjectWindowSwitcher`; a recorder in tests).
-    private let bringForward: @MainActor (ProjectWindowID) -> Void
+    let bringForward: @MainActor (ProjectWindowID) -> Void
     /// Opens the project window scene for an id, for opens that come from outside any view (the Dock). Installed by
     /// the windows' views from their `openWindow` action; `nil` until one appeared.
     var windowOpener: (@MainActor (ProjectWindowID) -> Void)?
+    /// Opens (or focuses) the Welcome window from outside any view; installed with `windowOpener`.
+    var welcomeOpener: (@MainActor () -> Void)?
+    /// Whether a project window is minimised to the Dock (`AppKitProjectWindowSwitcher`).
+    var isMinimized: @MainActor (ProjectWindowID) -> Bool = { _ in false }
     /// Whether a project may open: `false` while the launch's Terms & Conditions are not accepted (TERMS), so no
     /// project window appears before them. While it is, `placeFromSystem(_:)` and `ProjectWindowPresenter.present(_:)`
     /// hold the project (`heldOpens`) until `releaseHeldOpens()` (Accept) or `discardHeldOpens()` (Quit Kite).

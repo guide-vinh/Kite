@@ -131,6 +131,10 @@ struct KiteApp: App {
                 }
             }
         }
+        if appDelegate.reopenApp == nil {
+            let router = environment.projectWindowRouter
+            appDelegate.reopenApp = { router.reopenApp() }
+        }
         if appDelegate.menuAliases.isEmpty {
             let keymapSettings = environment.keymapSettings
             appDelegate.menuAliases = [

@@ -323,6 +323,24 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `AppTests/Snapshots/ProjectRailWorktreeSnapshotTests.swift`.
 ---
 
+### FR-PRJ-13 · A click on the Dock icon brings the project window back
+- **Statement:** A click on the Dock icon (and `open -a Kite` without a file) shall bring Kite to the front and: (a) with
+  a project window on screen, hidden with the app (⌘H) or on another Space, open and restore nothing; (b) with every
+  project window minimised, restore the one used last; (c) with no project window left, bring back the one closed last
+  in this run, with its projects, its active project and its frame, and dismiss Welcome; (d) with none closed in this
+  run, or the last one left without projects, show Welcome. Settings, the terms window, Welcome and the menu bar panel
+  are not project windows. Until the terms are accepted and the launch restore is done, and while Kite quits, Kite
+  opens nothing of its own. The menu bar's Open Kite (FR-TERM-85) does the same and also brings a project window that
+  is on screen forward.
+- **Rationale:** PO report on 0.1.14: the click did not bring the window back. The system's default does nothing while
+  any window is on screen, Settings included, and shows Welcome after the project window was closed.
+- **Acceptance:** (1) to (4): (a) to (d), also with Settings open. (5) Two clicks in a row open one window. (6) Nothing
+  opens before the terms and the restore. (7) The reopened window opens as any project does: no command is typed.
+- **Source:** ADR 2026-12-09-dock-click-brings-the-project-window-back; `App/Models/AppReopenAction.swift`,
+  `App/Services/ProjectWindowRouter+Reopen.swift`, `App/KiteAppDelegate.swift`.
+- **Verification hint:** `AppReopenActionTests.swift`, `ProjectWindowRouterReopenTests.swift` (all); hosted real clicks:
+  `scripts/live-check/audit3/steps/dockreopen/hosted.list`.
+
 ## LAY — Layout
 
 ### FR-LAY-01 · Three areas
@@ -3317,7 +3335,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   click's path, `TerminalNotificationRouter.open`, FR-TERM-38). The footer's **New AI Session** starts one
   (`newAISession()`) in the active project of the project window that was key last, then brings Kite forward; it is
   disabled with a hint ("Open a project to start an AI session") when no project window is open or its terminal
-  cannot open a tab. **Open Kite** brings Kite and its current window forward. **Keyboard (step 52):** the list
+  cannot open a tab. **Open Kite** brings Kite and a project window forward (FR-PRJ-13). **Keyboard (step 52):** the list
   takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows in the order shown (from none, ↓
   goes to the first and ↑ to the last; the ends stay put), the focused row scrolls to the middle of the list,
   and Return opens it as a click does. The item with the focus, also a footer item under macOS keyboard navigation,
