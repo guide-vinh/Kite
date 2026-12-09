@@ -1,0 +1,84 @@
+# TITLEZOOM4 diag: the copy logs each title-band double click (TitlebarDoubleClickTrace, Debug) and who resized or
+# minimized the window after it (title-double-clicks.txt). Global None and Minimize, live and after a relaunch, at the
+# gutter (win:420,8) and the sidebar top (win:150,30), and the f01 path (Welcome, then the project again).
+sh rm -rf tz && mkdir -p tz && echo one > tz/one.txt && echo ok
+sh defaults read -g AppleActionOnDoubleClick > tzsaved.txt 2> /dev/null; echo saved "$(wc -c < tzsaved.txt)"
+project tz
+wait 2500
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row D1 None live, click after 0.4 s at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+row D2 None live, click after 10 s at win:150,30
+setframe 40 40 800 520
+wait 10000
+markframe
+hclick 2 win:150,30
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row M1 Minimize live at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-minimized tz
+relaunch
+wait 3000
+project tz
+wait 2500
+row M2 Minimize before a relaunch at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1500
+expect-minimized tz
+relaunch
+wait 3000
+project tz
+wait 2500
+row M3 Minimize before a relaunch at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-minimized tz
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+relaunch
+wait 3000
+project tz
+wait 2500
+row D3 None before a relaunch at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+row D4 None before a relaunch at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1500
+expect-unmoved
+windowbutton close tz
+wait 2000
+windows
+project tz
+wait 2500
+row D5 None, project reopened from Welcome (the f01 Z30 path) at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
