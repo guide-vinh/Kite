@@ -1,0 +1,58 @@
+diff --git a/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+OpenDrop.swift b/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+OpenDrop.swift
+index ee0ace4b..0691246f 100644
+--- a/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+OpenDrop.swift
++++ b/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+OpenDrop.swift
+@@ -77,6 +77,7 @@ extension Audit3Steps {
+             offered.contains(.copy) && words.last?.hasSuffix("/\(name)") == true,
+             "another app got \(name) as a file it may copy (got: \(words))"
+         )
++        try await receiver.finish()
+     }
+ 
+     func doubleClickRow(_ name: String) async throws {
+diff --git a/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+TreeDrop.swift b/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+TreeDrop.swift
+index 943a1865..7738b3d4 100644
+--- a/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+TreeDrop.swift
++++ b/scripts/live-check/Sources/KiteLiveCheck/Checks/Audit3/Audit3Steps+TreeDrop.swift
+@@ -98,6 +98,7 @@ extension Audit3Steps {
+             ended && source.output.contains("dropped \(NSDragOperation.copy.rawValue)"),
+             "the files were dropped on \(sides[1]) as a copy"
+         )
++        try await source.finish()
+     }
+ 
+     func dropPoint(_ name: String) throws -> CGPoint {
+diff --git a/scripts/live-check/Sources/KiteLiveCheck/DragSourceProcess.swift b/scripts/live-check/Sources/KiteLiveCheck/DragSourceProcess.swift
+index 2c9485bd..9bcea8c9 100644
+--- a/scripts/live-check/Sources/KiteLiveCheck/DragSourceProcess.swift
++++ b/scripts/live-check/Sources/KiteLiveCheck/DragSourceProcess.swift
+@@ -1,4 +1,5 @@
+ import Foundation
++import LiveCheckCore
+ import os
+ 
+ /// A running `kite-drag-source` and what it printed so far.
+@@ -27,4 +28,12 @@ final class DragSourceProcess: Sendable {
+         }
+         try process.run()
+     }
++
++    /// Ends the helper after a drag, not right away: macOS 27.0.1 ends a drag twice when the app on its other side goes
++    /// away at the drop, and the app under test dies of a corrupted heap (ADR
++    /// 2026-12-09-the-drag-helper-outlives-its-drag).
++    func finish() async throws {
++        defer { process.terminate() }
++        try await Waiter.pause(Timing.dragHelperLinger)
++    }
+ }
+diff --git a/scripts/live-check/Sources/LiveCheckCore/Timing+Tree.swift b/scripts/live-check/Sources/LiveCheckCore/Timing+Tree.swift
+index 0fe89b55..ebdac5e8 100644
+--- a/scripts/live-check/Sources/LiveCheckCore/Timing+Tree.swift
++++ b/scripts/live-check/Sources/LiveCheckCore/Timing+Tree.swift
+@@ -8,4 +8,6 @@ public extension Timing {
+     static let treePoll: Duration = .milliseconds(20)
+     /// How long the drag source's panel may take to show, and to hear that its drag ended.
+     static let dragSourceStart: Duration = .seconds(5)
++    /// How long `kite-drag-source` lives on after its drag (`DragSourceProcess.finish`).
++    static let dragHelperLinger: Duration = .seconds(2)
+ }

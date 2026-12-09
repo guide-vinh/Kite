@@ -94,7 +94,7 @@ extension Audit3Steps {
     /// scroll area (the strip's own buttons, New Tab and the like, sit outside it).
     func stripTabs() -> [[AXElement]] {
         guard let window = focusedWindow ?? context.app.windows.first else { return [] }
-        let strips = EditorAX.all(under: window) { $0.role == kAXGroupRole && $0.label == "Editor tabs" }
+        let strips = EditorAX.all(under: window) { $0.role == kAXGroupRole && Self.stripLabels.contains($0.label ?? "") }
         return strips.map { strip in
             let areas = strip.children.filter { $0.role == EditorAX.scrollAreaRole }
             return areas.flatMap { EditorAX.all(under: $0) { $0.role == kAXButtonRole } }
