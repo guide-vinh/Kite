@@ -1,4 +1,5 @@
 # The live-pointer job is red when a row fails or a requested row did not run
+- **Superseded** the same day by 2026-12-09-live-pointer-job-green-when-it-measured.md (the colour rule only).
 - **Date:** 2026-12-09
 - **Author:** Supervisor, PO full authority 2026-11-24; recorded by the DEFECTS0116 Peer
 

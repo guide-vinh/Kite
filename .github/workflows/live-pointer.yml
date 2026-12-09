@@ -1,6 +1,6 @@
-# NOT THE GATE (ADR 2026-12-05-hosted-real-pointer-checks, 2026-12-09-live-pointer-job-is-red-on-a-failed-row): the idle-window live checks (real pointer,
+# NOT THE GATE (ADR 2026-12-05-hosted-real-pointer-checks, 2026-12-09-live-pointer-job-green-when-it-measured): the idle-window live checks (real pointer,
 # real keys, frontmost copy) of Kite's Debug build on a GitHub-hosted macOS runner, so a release no longer needs the
-# PO's Mac to sit idle. The job is red when a row is FAIL or a requested row is NOT RUN; no branch protection and no other workflow depends on it. The PO-idle
+# PO's Mac to sit idle. The job is green when the checks ran and red only when they could not; the rows are in its artifact; no branch protection and no other workflow depends on it. The PO-idle
 # window (scripts/live-check/idle-window.sh on the dev Mac) stays as the fallback and for Retina-only questions.
 # Artifacts of this public repo are public: the evidence holds fixture content only (scripts/live-check/hosted-pointer.sh
 # scrubs it). No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full
@@ -122,8 +122,9 @@ jobs:
           swift build -c release --package-path scripts/live-check
 
       - name: Live checks (real pointer and keys)
-        # Red when a row is FAIL or a requested row is NOT RUN (PERSON rows do not count), or when the harness stopped:
-        # scripts/live-check/pointer-verdict.py decides, its exit status is the script's. The steps below run on red too.
+        # Green when the checks ran, whatever the rows say: the rows are in the summary and in the evidence artifact
+        # (verdict.txt, failures.txt), and scripts/handover-check.sh refuses FAIL and NOT RUN rows from there. Red only when
+        # the harness could not set up; a part that stopped leaves NOT RUN rows. ADR 2026-12-09-live-pointer-job-green-when-it-measured.
         shell: bash
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
@@ -153,7 +154,7 @@ jobs:
               echo '```'
               echo '</details>'
             } >> "$GITHUB_STEP_SUMMARY"
-            awk '/^(FAIL|NOT RUN) / { split($0, f, /  +/); printf "::error::live-pointer: %s %s: %s\n", f[1], f[2], f[3] }' \
+            awk '/^(FAIL|NOT RUN) / { split($0, f, /  +/); printf "::warning::live-pointer: %s %s: %s\n", f[1], f[2], f[3] }' \
               "$verdict"
           else
             echo "::error::live-pointer: no summary (stopped before the checks)"

@@ -15,9 +15,8 @@
 # and listed in summary.txt.
 #
 # Refuses to run anywhere but a GitHub-hosted runner (RUNNER_ENVIRONMENT=github-hosted): on a person's Mac the real
-# pointer would move under their hand; use idle-window.sh there. Exit: pointer-verdict.py's (ADR
-# 2026-12-09-live-pointer-job-is-red-on-a-failed-row): 0 every requested row passed or needs a person, 1 a row is FAIL
-# or NOT RUN or the harness stopped; 3 refused or no console session.
+# pointer would move under their hand; use idle-window.sh there. Exit: 0 the checks ran, also when rows failed or a part
+# stopped (verdict.txt and failures.txt hold them); 3 refused, no console session or no setup.
 set -uo pipefail
 
 say() { echo "hosted-pointer: $*"; }
@@ -125,4 +124,12 @@ while IFS= read -r file; do
     fi
 done < <(find "$OUT" -type f ! -name summary.txt ! -name verdict.txt ! -name '*.png')
 say "main checkout $MAIN; evidence copied to $OUT"
-exit "$verdict"
+# The rows are the result, not the job's colour (PO 2026-12-09, ADR 2026-12-09-live-pointer-job-green-when-it-measured):
+# failures.txt lists every FAIL and NOT RUN row for the reader and for scripts/handover-check.sh, which refuses them.
+# A check that failed (1) or a part that stopped on the way (2, its rows NOT RUN) is a result, logged there. The job is red
+# only when nothing could be measured: no setup (3) or another error of the harness itself.
+grep -E '^(FAIL|NOT RUN) ' "$OUT/verdict.txt" > "$OUT/failures.txt" || true
+case "$status" in
+    0 | 1 | 2) exit 0 ;;
+    *) exit "$status" ;;
+esac

@@ -85,11 +85,25 @@ for step in Summary "Upload evidence"; do
         fail "$step runs on red too" "no if: always()"
     fi
 done
+# ADR 2026-12-09-live-pointer-job-green-when-it-measured: the job's colour follows the harness only (0, 1 and 2 green, 3 and
+# others red), and every FAIL and NOT RUN row of the verdict lands in failures.txt.
+hosted="$script_dir/live-check/hosted-pointer.sh"
 # shellcheck disable=SC2016 # the script's own text
-if [ "$(tail -1 "$script_dir/live-check/hosted-pointer.sh")" = 'exit "$verdict"' ]; then
-    pass "the hosted script ends with the verdict"
+ending=$(sed -n '/^case "\$status" in$/,/^esac$/p' "$hosted" | tr -s ' ')
+# shellcheck disable=SC2016,SC1010 # the script's own text
+expected=$(printf '%s\n' 'case "$status" in' ' 0 | 1 | 2) exit 0 ;;' ' *) exit "$status" ;;' 'esac')
+if [ "$ending" = "$expected" ] && [ "$(tail -1 "$hosted")" = "esac" ]; then
+    pass "the hosted script is green when the harness ran, red only without a setup"
 else
-    fail "the hosted script ends with the verdict" "changed"
+    fail "the hosted script is green when the harness ran, red only without a setup" "changed: $ending"
+fi
+mkdir -p "$work/fail"; printf 'PASS      a  ok\nFAIL      b  no\nNOT RUN   c  none\nPERSON    d  eyes\nrows: x\n' > "$work/fail/verdict.txt"
+line=$(grep -F 'failures.txt' "$hosted" | grep -v '^#')
+OUT="$work/fail" bash -c "$line"
+if [ "$(awk '{print $NF}' "$work/fail/failures.txt" | tr '\n' ,)" = "no,none," ]; then
+    pass "failures.txt lists the FAIL and NOT RUN rows only"
+else
+    fail "failures.txt lists the FAIL and NOT RUN rows only" "$(tr '\n' '|' < "$work/fail/failures.txt")"
 fi
 
 if command -v shellcheck > /dev/null 2>&1; then
