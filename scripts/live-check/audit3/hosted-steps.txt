@@ -1,0 +1,17 @@
+basics2/r01-cmdw.steps
+basics2/r02-cmdwterm.steps
+basics2/r03-quitred.steps
+basics2/r04-tree.steps
+basics2/r05-misc.steps
+basics2/w03-closelast.steps
+basics2/e03-save.steps
+basics2/e04-find.steps
+basics2/e06-special.steps
+basics2/f01-tree.steps
+basics2/f03-finder.steps
+basics2/t02-keys.steps
+basics2/t03-close.steps
+basics2/w01-window.steps
+fixbasics/a01-jobs.steps
+fixbasics/a02-cmdw.steps
+fixbasics/a03-keys.steps
