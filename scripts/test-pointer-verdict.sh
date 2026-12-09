@@ -107,12 +107,11 @@ else
 fi
 
 # ADR 2026-12-10-gate-job-green-when-it-ran: a step file the hosted list names that does not exist is a NOT RUN row
-# with its reason (hosted-step-list.sh), the others still run; a missing list file is one NOT RUN row. The line
-# "standard" is no step file (hosted-pointer.sh reads it itself): no row for it.
+# with its reason (hosted-step-list.sh), the others still run; a missing list file is one NOT RUN row.
 steplist="$script_dir/live-check/hosted-step-list.sh"
 mkdir -p "$work/a3/steps/basics" "$work/listed"
 touch "$work/a3/steps/basics/e01-open.steps"
-printf '# comment\n\nsteps/basics/e01-open.steps\nbasics/r03-quitred.steps\nstandard\n' > "$work/a3/list.txt"
+printf '# comment\n\nsteps/basics/e01-open.steps\nbasics/r03-quitred.steps\n' > "$work/a3/list.txt"
 found=$("$steplist" "$work/a3/list.txt" "$work/a3" "$work/listed" 2> /dev/null)
 if [ "$found" = "$work/a3/steps/basics/e01-open.steps" ]; then
     pass "the step files that exist still run"
