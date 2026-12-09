@@ -124,6 +124,18 @@ struct KiteApp: App {
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
+        installDelegateHandlers()
+        environment.terminalAttention.startObservingActivation() // Once: later calls do nothing.
+        environment.terminalSecureInput.startObserving() // Once: later calls do nothing.
+        environment.menuBar.start() // The menu bar icon (step 51). Once: later calls do nothing.
+        environment.recentsAvailability.start() // Open Recent follows deleted folders (AUDIT3 WL3). Once.
+        installKeyMonitors()
+        await environment.start()
+    }
+
+    /// The handler of folders and files from the system, the Dock reopen, the hidden alias items and the keymap menu
+    /// refresher, installed on the app delegate once.
+    private func installDelegateHandlers() {
         if appDelegate.openItems == nil {
             let environment = environment
             appDelegate.openItems = { items in
@@ -152,10 +164,10 @@ struct KiteApp: App {
                 didRefresh: { [weak delegate] menu in delegate?.installAliases(in: menu) }
             )
         }
-        environment.terminalAttention.startObservingActivation() // Once: later calls do nothing.
-        environment.terminalSecureInput.startObserving() // Once: later calls do nothing.
-        environment.menuBar.start() // The menu bar icon (step 51). Once: later calls do nothing.
-        environment.recentsAvailability.start() // Open Recent follows deleted folders (AUDIT3 WL3). Once.
+    }
+
+    /// The double-⇧, project cycle and close key monitors, installed on the app delegate once.
+    private func installKeyMonitors() {
         if appDelegate.doubleShiftMonitor == nil {
             appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor
         }
@@ -165,6 +177,5 @@ struct KiteApp: App {
         if appDelegate.closeKeyMonitor == nil {
             appDelegate.closeKeyMonitor = environment.makeCloseKeyMonitor()
         }
-        await environment.start()
     }
 }

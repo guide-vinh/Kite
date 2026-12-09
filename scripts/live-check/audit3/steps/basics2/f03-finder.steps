@@ -9,10 +9,14 @@ hkey right
 wait 800
 focus
 tree after the right arrow
+row F23 control: a copy and paste in the scratch file (the paste path itself)
+copytext control-paste
+expect-paste control-paste
 row F23 copy path, copy relative path
 hright tree:a b.txt
 pick Copy Relative Path
 expect-paste my docs/a b.txt
+shotscreen after the relative path paste
 hright tree:a b.txt
 pick Copy Path
 notepaste

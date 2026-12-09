@@ -72,6 +72,7 @@ wait 1500
 windows
 expect-minimized b2
 dockclick
+shotscreen after the Dock click
 expect-shown b2
 row W14 the Window menu
 menudump Window
