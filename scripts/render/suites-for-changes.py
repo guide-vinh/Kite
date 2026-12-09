@@ -40,10 +40,13 @@ NO_RENDER_PATTERNS = ("docs/*", "*.md", "Packages/*/Tests/*", "scripts/render/*"
 RENDER_DOCS_PATTERNS = ("docs/design/*.json",)
 # Shared chrome (brief RV1 item 6): a change here asks for the full variant matrix.
 SHARED_CHROME_PATTERNS = (
-    "App/Views/TerminalTabBarView.swift", "App/Views/TerminalTabButton.swift", "App/Views/TerminalHeaderButtons.swift",
+    "App/Views/Terminal/TabStrip/TerminalTabBarView.swift", "App/Views/Terminal/TabStrip/TerminalTabButton.swift", "App/Views/Terminal/TerminalHeaderButtons.swift",
     "App/Models/Terminal/TabStrip/TerminalTabStrip*.swift", "App/Models/Terminal/TabStrip/TerminalPill*.swift", "App/Models/Terminal/TabStrip/TerminalTabWidth.swift",
-    "App/Constants/Layout+Chips.swift", "App/Views/ProjectRail/*", "App/Constants/*ProjectRail.swift",
-    "App/Views/Window/*", "App/Constants/Layout+Chrome.swift", "App/Constants/Layout+Tokens.swift",
+    "App/Constants/Layout+Chips.swift", "App/Views/Projects/Rail/*", "App/Constants/*ProjectRail.swift",
+    "App/Views/Window/Chrome/*", "App/Views/Window/EnvironmentValues+*.swift", "App/Views/Window/FullScreen*.swift",
+    "App/Views/Window/NonRestorable*.swift", "App/Views/Window/Project*.swift", "App/Views/Window/Window*.swift",
+    "App/Views/Window/TerminalTabsPublisher.swift", "App/Views/Window/WorkspacePublisher.swift",
+    "App/Constants/Layout+Chrome.swift", "App/Constants/Layout+Tokens.swift",
     "App/Constants/Typography*.swift", "App/Constants/TypeRamp.swift", "App/Constants/TextScale.swift",
     "App/Constants/SidebarTypography.swift", "App/Theme/*", "App/Constants/Palette.swift",
     "App/Constants/ColorAssetName.swift", "App/Resources/Assets.xcassets/*", "docs/design/themes/*",

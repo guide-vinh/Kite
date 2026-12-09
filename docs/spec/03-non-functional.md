@@ -381,7 +381,7 @@ set only in [06-traceability.md](06-traceability.md).
   chevron (label only).
 - **Rationale:** VoiceOver users must be able to identify every control.
 - **Acceptance:** Each control has `.accessibilityLabel` (localized), and `.help` where listed.
-- **Source:** as built (`App/Views/ErrorBannerView.swift`, `TerminalTabBarView.swift`, `TerminalTabButton.swift`,
+- **Source:** as built (`App/Views/Shared/Notices/ErrorBannerView.swift`, `TerminalTabBarView.swift`, `TerminalTabButton.swift`,
   `TerminalFallbackNoticeView.swift`, `FileTreeOptionsBar.swift`, `FileTreeRowView.swift`).
 - **Verification hint:** code review (grep `accessibilityLabel`, `.help(`). The tree options menu uses a
   `Label` with an icon-only style plus `.help`, but no explicit `.accessibilityLabel`.
@@ -392,7 +392,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Rationale:** Avoid noise and invisible content for VoiceOver.
 - **Acceptance:** Decorative images use `.accessibilityHidden(true)`; non-selected tab content uses
   `.accessibilityHidden(!isSelected)`.
-- **Source:** as built (`App/Views/TerminalPanelView.swift`, `ErrorBannerView.swift`, `WelcomeView.swift`,
+- **Source:** as built (`App/Views/Terminal/TerminalPanelView.swift`, `ErrorBannerView.swift`, `WelcomeView.swift`,
   `FileDetailView.swift`, `FileTreeRowView.swift`, `TerminalFallbackNoticeView.swift`).
 - **Verification hint:** code review.
 
@@ -402,7 +402,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Rationale:** Tabs must be operable without a pointer.
 - **Acceptance:** `TerminalTabButton` combines its children, adds `.isButton` (+ `.isSelected`), and has the two
   actions.
-- **Source:** as built (`App/Views/TerminalTabButton.swift`).
+- **Source:** as built (`App/Views/Terminal/TabStrip/TerminalTabButton.swift`).
 - **Verification hint:** code review.
 
 ### NFR-A11Y-04 · VoiceOver walk-through
