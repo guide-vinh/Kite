@@ -160,6 +160,9 @@ struct KiteApp: App {
         if appDelegate.projectCycleKeyMonitor == nil {
             appDelegate.projectCycleKeyMonitor = environment.makeProjectCycleKeyMonitor()
         }
+        if appDelegate.titlebarDoubleClickMonitor == nil {
+            appDelegate.titlebarDoubleClickMonitor = environment.makeTitlebarDoubleClickMonitor()
+        }
         await environment.start()
     }
 }

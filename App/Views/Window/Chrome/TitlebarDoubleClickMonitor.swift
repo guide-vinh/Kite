@@ -1,0 +1,104 @@
+import AppKit
+
+/// A double click on the empty top band of any Kite window does what System Settings says for a title bar (TITLEZOOM):
+/// an app-wide local monitor for left mouse-downs. Kite's windows run their content under a transparent title bar
+/// (`fullSizeContentView`), so the band is SwiftUI content (the sidebar's top row, the panel gutter, the editor tab
+/// strip): AppKit's own title-bar double click did not reach it (hosted control H22, 2026-12-09: no point of the band
+/// zoomed, in any window).
+///
+/// A plain double click whose point lies in the band (`TitlebarDoubleClickTarget`) and whose accessibility element is
+/// no control (buttons, tabs, pills, fields keep their own clicks) runs the action read at that click
+/// (`TitlebarDoubleClickAction`) and is consumed, so AppKit never runs the action a second time. Every other event goes
+/// on unchanged. Full screen, sheets and panels are left alone. Installed by `KiteApp` once a window appears and
+/// removed when the app terminates (`KiteAppDelegate`), as `DoubleShiftMonitor`.
+@MainActor
+final class TitlebarDoubleClickMonitor {
+    static let eventMask: NSEvent.EventTypeMask = [.leftMouseDown]
+
+    private let installer: any EventMonitorInstalling
+    private let action: @MainActor () -> TitlebarDoubleClickAction
+    private var token: Any?
+
+    init(installer: any EventMonitorInstalling, action: @escaping @MainActor () -> TitlebarDoubleClickAction) {
+        self.installer = installer
+        self.action = action
+    }
+
+    var isInstalled: Bool {
+        token != nil
+    }
+
+    /// Installs the monitor (once; a second call does nothing).
+    func install() {
+        guard token == nil else {
+            return
+        }
+        token = installer.addLocalMonitor(matching: Self.eventMask) { [weak self] event in
+            let isHandled = MainActor.assumeIsolated {
+                self?.handle(event) ?? false
+            }
+            return isHandled ? nil : event
+        }
+    }
+
+    func remove() {
+        guard let token else {
+            return
+        }
+        installer.removeMonitor(token)
+        self.token = nil
+    }
+
+    /// Whether the event was a double click on the empty band, handled here (the monitor then consumes it).
+    func handle(_ event: NSEvent) -> Bool {
+        guard event.type == .leftMouseDown,
+              TitlebarDoubleClickTarget.isPlainDoubleClick(clickCount: event.clickCount, modifiers: event.modifierFlags),
+              let window = event.window, isEmptyBand(event.locationInWindow, in: window)
+        else {
+            return false
+        }
+        perform(action(), on: window)
+        return true
+    }
+
+    private func isEmptyBand(_ point: NSPoint, in window: NSWindow) -> Bool {
+        guard window.styleMask.contains(.titled), !window.styleMask.contains(.fullScreen), !(window is NSPanel),
+              window.attachedSheet == nil, let contentView = window.contentView
+        else {
+            return false
+        }
+        let titlebarHeight = contentView.bounds.height - window.contentLayoutRect.height
+        guard titlebarHeight > 0 else {
+            return false // No title bar over the content.
+        }
+        let band = TitlebarDoubleClickTarget.bandHeight(titlebarHeight: titlebarHeight, hasToolbar: window.toolbar != nil)
+        guard TitlebarDoubleClickTarget.isInBand(distanceFromTop: window.frame.height - point.y, bandHeight: band) else {
+            return false
+        }
+        return TitlebarDoubleClickTarget.isEmpty(roles: roles(at: window.convertPoint(toScreen: point), in: window))
+    }
+
+    /// The accessibility roles at `screenPoint`: the element there, then its ancestors up to the window.
+    private func roles(at screenPoint: NSPoint, in window: NSWindow) -> [NSAccessibility.Role] {
+        var roles: [NSAccessibility.Role] = []
+        var element = window.accessibilityHitTest(screenPoint)
+        for _ in 0 ... TitlebarDoubleClickTarget.ancestorLimit {
+            guard let current = element as? NSAccessibilityProtocol, !(current is NSWindow) else {
+                break
+            }
+            if let role = current.accessibilityRole() {
+                roles.append(role)
+            }
+            element = current.accessibilityParent()
+        }
+        return roles
+    }
+
+    private func perform(_ action: TitlebarDoubleClickAction, on window: NSWindow) {
+        switch action {
+        case .zoom where window.styleMask.contains(.resizable): window.zoom(nil)
+        case .minimize where window.styleMask.contains(.miniaturizable): window.miniaturize(nil)
+        case .zoom, .minimize, .none: break // A fixed-size window does not zoom, as with a real title bar.
+        }
+    }
+}
