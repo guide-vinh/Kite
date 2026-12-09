@@ -28,7 +28,8 @@ enum AppActivator {
 
     /// TESTFOCUS: in the test host only, before launch finishes, makes Kite an accessory app (no Dock icon, no menu bar,
     /// not activated by its launch), so `make test` never takes the front from the person's apps; a test that needs the
-    /// active app is hosted-only (`AppTests/Support/HostedOnly.swift`) and activates it there. Returns whether it did.
+    /// active app is hosted-only (`AppTests/Support/HostedOnly.swift`) and activates it there. Returns whether the
+    /// test host is an accessory app afterwards (`setActivationPolicy` may report false when the policy is already set).
     @MainActor
     @discardableResult
     static func keepTestHostInBackground(
@@ -37,7 +38,8 @@ enum AppActivator {
         guard isTestHost(environment) else {
             return false
         }
-        return NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(.accessory)
+        return NSApp.activationPolicy() == .accessory
     }
 
     static func isTestHost(_ environment: [String: String]) -> Bool {
