@@ -1,6 +1,6 @@
-# REPORT-ONLY, NOT THE GATE (ADR 2026-12-05-hosted-real-pointer-checks): the idle-window live checks (real pointer,
+# NOT THE GATE (ADR 2026-12-05-hosted-real-pointer-checks, 2026-12-09-live-pointer-job-green-when-it-measured): the idle-window live checks (real pointer,
 # real keys, frontmost copy) of Kite's Debug build on a GitHub-hosted macOS runner, so a release no longer needs the
-# PO's Mac to sit idle. The job passes or fails; no branch protection and no other workflow depends on it. The PO-idle
+# PO's Mac to sit idle. The job is green when the checks ran and red only when they could not; the rows are in its artifact; no branch protection and no other workflow depends on it. The PO-idle
 # window (scripts/live-check/idle-window.sh on the dev Mac) stays as the fallback and for Retina-only questions.
 # Artifacts of this public repo are public: the evidence holds fixture content only (scripts/live-check/hosted-pointer.sh
 # scrubs it). No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full
@@ -121,23 +121,14 @@ jobs:
           make build || { tail -n 80 build/logs/build.log 2> /dev/null; exit 1; }
           swift build -c release --package-path scripts/live-check
 
-      - name: Live checks (real pointer and keys, report-only)
-        # Report-only (ADR 2026-12-05-hosted-real-pointer-checks): a check that ran and failed (exit 1) leaves the job
-        # green, its row goes to the summary and a warning annotation; only a harness that could not run its checks
-        # (2 stopped, 3 setup) fails the job.
+      - name: Live checks (real pointer and keys)
+        # Green when the checks ran, whatever the rows say: the rows are in the summary and in the evidence artifact
+        # (verdict.txt, failures.txt), and scripts/handover-check.sh refuses FAIL and NOT RUN rows from there. Red only when
+        # the harness could not set up; a part that stopped leaves NOT RUN rows. ADR 2026-12-09-live-pointer-job-green-when-it-measured.
         shell: bash
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
-        run: |
-          set -uo pipefail
-          status=0
-          scripts/live-check/hosted-pointer.sh || status=$?
-          case "$status" in
-            0) echo "live-pointer: every check passed" ;;
-            1) echo "::warning::live-pointer: some checks failed; see the summary (report-only, the job stays green)" ;;
-            *) echo "::error::live-pointer: the harness could not run the checks (exit $status: 2 stopped, 3 setup)"
-               exit 1 ;;
-          esac
+        run: scripts/live-check/hosted-pointer.sh
 
       - name: Summary
         if: always()
@@ -146,12 +137,15 @@ jobs:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
         run: |
           summary="$HOSTED_EVIDENCE_DIR/summary.txt"
+          verdict="$HOSTED_EVIDENCE_DIR/verdict.txt"
           if [ -f "$summary" ]; then
             {
               echo '| Result | Check | Detail |'
               echo '| --- | --- | --- |'
               awk '/^(PASS|FAIL|NOT RUN|PERSON) / { split($0, f, /  +/); gsub(/\|/, "/", f[3]); printf "| %s | %s | %s |\n", f[1], f[2], f[3] }' \
-                "$summary"
+                "$verdict"
+              echo
+              grep '^verdict: ' "$verdict"
               echo
               echo '<details><summary>summary.txt</summary>'
               echo
@@ -161,9 +155,9 @@ jobs:
               echo '</details>'
             } >> "$GITHUB_STEP_SUMMARY"
             awk '/^(FAIL|NOT RUN) / { split($0, f, /  +/); printf "::warning::live-pointer: %s %s: %s\n", f[1], f[2], f[3] }' \
-              "$summary"
+              "$verdict"
           else
-            echo "::warning::live-pointer: no summary (stopped before the checks)"
+            echo "::error::live-pointer: no summary (stopped before the checks)"
           fi
 
       - name: Upload evidence

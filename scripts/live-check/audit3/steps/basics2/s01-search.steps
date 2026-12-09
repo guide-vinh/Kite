@@ -1,0 +1,36 @@
+# BASICS2 s01-search (hosted, classic, keys and pointer at the HID tap): search and quick open
+sh rm -rf b2 && mkdir -p b2/src && printf 'let needle = 1\nlet Needle = 2\n' > b2/src/one.swift && printf 'needle in a txt\n' > b2/two.txt && printf 'xin chào\n' > 'b2/Việt Nam.txt' && echo ok
+project b2
+wait 2500
+row S01 find in files, arrow down, return
+hkey cmd+shift+f
+wait 1000
+htype needle
+wait 1500
+shotscreen find in files
+hkey down
+hkey return
+wait 1000
+shotscreen opened from find in files
+focus
+row S02 bad regex
+hkey cmd+shift+f
+wait 800
+hkey cmd+a
+htype ne(edle
+wait 1500
+shotscreen bad text
+hkey esc
+row S03 quick open, Vietnamese name
+hkey cmd+shift+o
+wait 800
+htype viet
+wait 1000
+shotscreen quick open viet
+hkey return
+wait 1000
+has-ed xin chào
+row S17 the Help menu search
+menudump Help
+row S18 About
+menudump KiteAgentCheck
