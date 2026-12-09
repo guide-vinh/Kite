@@ -1,0 +1,86 @@
+# BASICS2 e04-find (hosted, classic, keys and pointer at the HID tap): find, replace, go to line, line commands
+sh rm -rf b2 && mkdir b2 && printf 'cat one\ndog two\ncat three\ndog four\ncat five\n' > b2/one.swift && echo ok
+project b2
+wait 2000
+hclick 2 tree:one.swift
+wait 1000
+hclick 1 ed:<dog two
+row E14 find, next, previous, escape
+hkey cmd+f
+wait 600
+htype cat
+hkey return
+wait 400
+shotscreen find
+hkey esc
+wait 500
+notesel
+expect-sel cat
+focus
+hkey cmd+g
+wait 400
+expect-sel cat
+shotscreen next match
+row E16 no match says so
+hkey cmd+f
+wait 500
+hkey cmd+a
+htype zebra
+hkey return
+wait 600
+shotscreen no match
+texts no match
+hkey esc
+row E15 replace one, replace all, undo
+hkey cmd+r
+wait 800
+shotscreen replace bar
+texts replace bar
+hclick 1 AXTextField:Find
+hkey cmd+a
+htype cat
+hkey tab
+focus
+htype cow
+hkey return
+wait 600
+editortext after one replace
+hclick 1 AXButton:Replace All
+wait 600
+editortext after replace all
+no-ed cat
+has-ed cow five
+hkey esc
+hclick 1 ed:<dog two
+hkey cmd+z 3
+editortext after undo
+has-ed cat five
+row E17 go to line beyond the end
+hkey cmd+l
+wait 500
+htype 999
+wait 300
+shotscreen go to line 999
+hkey return
+wait 400
+focus
+shotscreen after go to line 999
+hkey esc
+row E25 comment, duplicate, move a line
+hclick 1 ed:>dog two
+hkey cmd+/
+wait 400
+has-ed // dog two
+hkey cmd+z
+hkey cmd+d
+wait 400
+has-ed dog two\ndog two
+hkey cmd+z
+hclick 1 ed:>dog two
+hkey opt+shift+down
+wait 400
+editortext moved
+row E29 font bigger and smaller
+hkey ctrl+shift+= 3
+shotscreen bigger
+hkey ctrl+shift+0

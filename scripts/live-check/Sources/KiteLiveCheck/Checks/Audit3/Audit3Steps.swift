@@ -21,6 +21,7 @@ import LiveCheckCore
 ///     stub | cue | attention | expect-board | expect-panel | expect-status | expect-marks | expect-dock
 ///     expect-focused-tab | openrow | clickrow | panelrow | rowaction | timed-click (`+Attention`)
 ///     windowbutton | otherapp | dockclick | openapp | dropdock | expect-front | expect-shown (`+Dock`)
+///     row | hkey | htype | hclick | hdrag | expect-sh | expect-sel | expect-clip | expect-on … (`+Basics`)
 @MainActor
 struct Audit3Steps {
     let context: CheckContext
@@ -74,6 +75,7 @@ struct Audit3Steps {
         case "relaunch": try await relaunch(rest)
         case "sh": try await shell(rest)
         default:
+            if try await runBasics(verb, rest, verdict: &verdict) { break }
             if try await !runCrossMode(verb, rest, verdict: &verdict) {
                 try expectation(verb, rest, verdict: &verdict)
             }

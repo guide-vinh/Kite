@@ -1,0 +1,65 @@
+# BASICS2 f02-rename (hosted, classic, keys and pointer at the HID tap): rename and trash of open files
+sh rm -rf b2 && mkdir -p b2 && printf 'text\n' > b2/a.txt && printf 'bee\n' > b2/b.txt && printf 'cee\n' > b2/c.txt && printf 'case\n' > b2/low.txt && echo ok
+project b2
+wait 2000
+row F09 rename a file open with unsaved text
+hclick 2 tree:a.txt
+wait 1000
+hclick 1 ed:>text
+htype UNSAVED
+hright tree:a.txt
+pick Rename…
+wait 600
+hkey cmd+a
+htype renamed.txt
+hkey return
+wait 1500
+shotscreen renamed while edited
+expect-sh test -f b2/renamed.txt && ! test -e b2/a.txt
+has-ed textUNSAVED
+expect-tab renamed.txt
+hclick 1 ed:>UNSAVED
+hkey cmd+s
+expect-sh grep -q UNSAVED b2/renamed.txt && ! test -e b2/a.txt
+row F11 only the letter case
+hright tree:low.txt
+pick Rename…
+wait 600
+hkey cmd+a
+htype LOW.txt
+hkey return
+wait 1000
+expect-sh ls b2 | grep -qx LOW.txt
+expect-tree LOW.txt
+row F13 move to trash, confirmed
+hright tree:c.txt
+pick Move to Trash
+wait 800
+shotscreen trash question
+hclick 1 AXButton:Move to Trash
+expect-sh ! test -e b2/c.txt
+expect-no-tree c.txt
+sh ls ~/.Trash | head
+row F14 command backspace in the tree
+hclick 1 tree:LOW.txt
+hkey cmd+backspace
+wait 800
+expect-there AXButton:Move to Trash
+hkey esc
+wait 500
+expect-sh ls b2 | grep -qx LOW.txt
+row F15 trash a file open with unsaved text
+hclick 2 tree:b.txt
+wait 1000
+hclick 1 ed:>bee
+htype LOST
+hright tree:b.txt
+pick Move to Trash
+wait 800
+shotscreen trash an edited file
+texts trash an edited file
+hclick 1 AXButton:Move to Trash
+wait 1500
+shotscreen after trash of an edited file
+texts after trash of an edited file
+has-ed beeLOST
