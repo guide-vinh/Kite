@@ -69,11 +69,11 @@ sabotage_view() { # <name> <expected status> <lines...>
     local name="$1" status="$2" dir="$work/$1"
     shift 2
     copy_tree "$dir"
-    printf '%s\n' "$@" > "$dir/App/Views/ZZSabotageView.swift"
+    printf '%s\n' "$@" > "$dir/App/Views/Shared/ZZSabotageView.swift"
     if [ "$status" -eq 0 ]; then
         expect "$name" "$dir" 0 "check-app-sources: ok"
     else
-        expect "$name" "$dir" 1 "ViewLocale: App/Views/ZZSabotageView.swift:$status resolves text without"
+        expect "$name" "$dir" 1 "ViewLocale: App/Views/Shared/ZZSabotageView.swift:$status resolves text without"
     fi
 }
 sabotage_view view-string 2 'import SwiftUI' 'let a = String(localized: "projectRail.label", table: "ProjectRail")'
@@ -102,7 +102,7 @@ sabotage_chat_log() { # <name> <file under the copy> <expected text or "ok"> <li
 }
 sabotage_chat_log chat-log-prompt App/ViewModels/Chat/ZZChatSabotage.swift "2 logs prompt" 'func f() {' \
     '    logger.debug("Chat: \(prompt, privacy: .public)")' '}'
-sabotage_chat_log chat-log-item-text App/Views/ZZChatSabotageView.swift "2 logs item.text" 'func f() {' \
+sabotage_chat_log chat-log-item-text App/Views/Shared/ZZChatSabotageView.swift "2 logs item.text" 'func f() {' \
     '    services.logger.info(' '        "Chat: \(item.text)"' '    )' '}'
 sabotage_chat_log chat-log-reader "$chat_package/ZZSabotage.swift" "1 logs error" \
     'func f() { logger.error("Chat transcript: \(error)") }'
@@ -124,16 +124,16 @@ expect "settings focusable in a comment" "$dir" 0 "check-app-sources: ok"
 # Activating Kite outside AppActivator (AUDIT3 item 8: the test host took the front): fails; a comment passes.
 dir="$work/activation"
 copy_tree "$dir"
-printf '%s\n' 'import AppKit' 'func f() { NSApp.activate() }' > "$dir/App/Views/ZZActivate.swift"
+printf '%s\n' 'import AppKit' 'func f() { NSApp.activate() }' > "$dir/App/Views/Shared/ZZActivate.swift"
 expect "activation outside the activator" "$dir" 1 \
-    "AppActivation: App/Views/ZZActivate.swift:2 calls NSApp.activate( (use AppActivator.activate())"
+    "AppActivation: App/Views/Shared/ZZActivate.swift:2 calls NSApp.activate( (use AppActivator.activate())"
 dir="$work/activation-regardless"
 copy_tree "$dir"
-printf '%s\n' 'func f() { window.orderFrontRegardless() }' > "$dir/App/Views/ZZRegardless.swift"
-expect "order front regardless" "$dir" 1 "AppActivation: App/Views/ZZRegardless.swift:1 calls orderFrontRegardless"
+printf '%s\n' 'func f() { window.orderFrontRegardless() }' > "$dir/App/Views/Shared/ZZRegardless.swift"
+expect "order front regardless" "$dir" 1 "AppActivation: App/Views/Shared/ZZRegardless.swift:1 calls orderFrontRegardless"
 dir="$work/activation-comment"
 copy_tree "$dir"
-printf '%s\n' '// Never NSApp.activate() here.' > "$dir/App/Views/ZZComment.swift"
+printf '%s\n' '// Never NSApp.activate() here.' > "$dir/App/Views/Shared/ZZComment.swift"
 expect "activation in a comment" "$dir" 0 "check-app-sources: ok"
 
 # A package test showing a window itself (TESTHOSTSCREEN: it would open on the main screen) fails; through the kit's
@@ -218,6 +218,23 @@ sabotage_catalog catalog-stale ok '{"extractionState": "stale"}'
 sabotage_catalog catalog-key-is-english ok \
     '{"localizations": {"vi": {"stringUnit": {"state": "translated", "value": "Mở"}}}}'
 
+# AppFolders: a file flat in each layer, a folder at and over the limit, the composition root outside its folder.
+dir="$work/app-folders"
+copy_tree "$dir"
+for layer in Models ViewModels Views Services; do
+    printf 'struct ZZFlat {}\n' > "$dir/App/$layer/ZZFlat$layer.swift"
+    expect "flat file in $layer" "$dir" 1 "AppFolders: App/$layer/ZZFlat$layer.swift lies directly in App/$layer/"
+    rm "$dir/App/$layer/ZZFlat$layer.swift"
+done
+mkdir "$dir/App/Models/ZZFull"
+for number in $(seq 40); do printf 'struct ZZ {}\n' > "$dir/App/Models/ZZFull/ZZ$number.swift"; done
+expect "a folder at the limit" "$dir" 0 "check-app-sources: ok"
+printf 'struct ZZ {}\n' > "$dir/App/Models/ZZFull/ZZ41.swift"
+expect "a folder over the limit" "$dir" 1 "AppFolders: App/Models/ZZFull holds 41 Swift files, over 40"
+rm "$dir/App/Models/ZZFull/ZZ41.swift"
+printf 'extension AppEnvironment {}\n' > "$dir/App/AppEnvironment+ZZ.swift"
+expect "composition outside its folder" "$dir" 1 "AppFolders: App/AppEnvironment+ZZ.swift belongs in App/Composition/"
+
 # Too little to read: a nearly empty App/ and no catalogs.
 mkdir -p "$work/small/App" "$work/small/Packages"
 printf 'let a = 1\n' > "$work/small/App/A.swift"
@@ -230,6 +247,8 @@ expect "no localized functions" "$work/small" 1 "ViewLocale: the guard must real
 expect "no chat sources" "$work/small" 1 "ChatContentLog: the guard must really read the Chat sources"
 expect "no chat log calls" "$work/small" 1 "ChatContentLog: the guard must really read the Chat log calls"
 expect "no activator" "$work/small" 1 "AppActivation: the guard must really read App/Services/Window/AppActivator.swift"
+expect "no feature folders" "$work/small" 1 \
+    "AppFolders: the guard must really read the feature folders of App/Models"
 expect "no settings views" "$work/small" 1 "SettingsFocusStop: the guard must really read the Settings views"
 expect "no focus stops" "$work/small" 1 "SettingsFocusStop: the guard must really read the focus stops"
 expect "no app tests" "$work/small" 1 "TestWindowScreen: the guard must really read the app tests"

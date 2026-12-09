@@ -97,9 +97,11 @@ struct L2CodexPillCheck: Check {
             "verdict: " + result.summary,
             "expected label \"\(L2PillMarkLabels.codex)\" (Terminal.xcstrings terminal.tab.codex) and a glyph that is "
                 + "not \(L2PillMarkLabels.claudeSymbol)",
-            "source: App/Views/Terminal/TabStrip/TerminalTabButton.swift:142 TerminalPillMark.resolve(…, isClaude: agent != nil) "
-                + "(App/Models/Terminal/TabStrip/TerminalPillMark.swift:21, any agent → .claude); :168-169 case .claude: "
-                + "Image(systemName: SymbolName.claudeSparkle); label only: App/Models/Terminal/TabStrip/TerminalPillAgentMarks.swift:37",
+            "source: App/Views/Terminal/TabStrip/TerminalTabButton.swift:142 "
+                + "TerminalPillMark.resolve(…, isClaude: agent != nil) ("
+                + "App/Models/Terminal/TabStrip/TerminalPillMark.swift:21, any agent → .claude); :168-169 "
+                + "case .claude: Image(systemName: SymbolName.claudeSparkle); label only: "
+                + "App/Models/Terminal/TabStrip/TerminalPillAgentMarks.swift:37",
             "AX: the mark's symbol is not exposed (label only, pill combines children). Smallest exposure: an "
                 + "accessibilityIdentifier on the pill naming its mark, e.g. terminalPill.mark.<symbol name>",
         ]
