@@ -10,8 +10,10 @@
 #   scripts/check-test-focus.sh summary <samples> [<checkout root>]
 #       Prints one line: total samples, samples with a test host in front, the distinct tests running then; then the
 #       samples with a test host in front, one per line. Exit 0 always (report only).
-# A test host is a front app whose executable is in this checkout's DerivedData or a package's .build folder, whose
-# bundle id is Kite's (com.kite.app*), or which is an xctest / swiftpm-testing-helper process.
+# A test host is a front app whose executable is in a Kite DerivedData folder (this checkout's or another worktree's,
+# the parent of scripts/derived-data-path.sh), any xcodebuild product folder (/Build/Products/), a package's .build
+# folder or this checkout, or which is an xctest / swiftpm-testing-helper process. Judged by path only, never by bundle
+# id: the person's installed Kite (/Applications/Kite.app, com.kite.app) in front is the person working, not a test.
 set -uo pipefail
 
 interval=${TEST_FOCUS_INTERVAL:-0.5}
@@ -65,19 +67,19 @@ record() { # <samples> <stop-file> [<log>...]
 
 summary() { # <samples> [<checkout root>]
     local samples=$1 root=${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)} derived
-    derived=$("$root/scripts/derived-data-path.sh" "$root" 2> /dev/null || echo "-")
+    derived=$("$root/scripts/derived-data-path.sh" "$root" 2> /dev/null) && derived=$(dirname "$derived") || derived="-"
     if [ ! -s "$samples" ]; then
         echo "test-focus: no samples"
         return 0
     fi
     awk -F'\t' -v derived="$derived" -v root="$root" '
-        function host(bundle, exe) {
+        function host(exe) {
             return (derived != "-" && index(exe, derived "/") == 1) || index(exe, "/.build/") > 0 \
-                || (index(exe, root "/") == 1) || bundle ~ /^com\.kite\.app/ \
+                || index(exe, "/Build/Products/") > 0 || (index(exe, root "/") == 1) \
                 || exe ~ /\/(xctest|swiftpm-testing-helper)$/
         }
         { total++; apps[$2]++ }
-        host($2, $4) { hits++; lines[hits] = $0; if (!($5 in seen)) { seen[$5] = 1; tests[++n] = $5 } }
+        host($4) { hits++; lines[hits] = $0; if (!($5 in seen)) { seen[$5] = 1; tests[++n] = $5 } }
         END {
             front = ""
             for (a in apps) front = front sprintf("%s%s=%d", front == "" ? "" : ", ", a, apps[a])
