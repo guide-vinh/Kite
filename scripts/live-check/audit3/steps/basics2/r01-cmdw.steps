@@ -1,0 +1,40 @@
+# BASICS2 r01-cmdw (hosted, classic, keys and pointer at the HID tap): recheck: command W in the editor and the terminal, HID key and key posted to the app
+sh rm -rf b2 && mkdir -p b2 && echo one > b2/one.txt && echo two > b2/two.txt && echo ok
+project b2
+wait 2500
+hclick 2 tree:one.txt
+wait 800
+hclick 2 tree:two.txt
+wait 800
+row W16 command W in the editor, key posted to the app
+hclick 1 ed:two
+wait 400
+focus
+menudump File
+key cmd+w
+wait 1200
+windows
+expect-shown b2
+expect-strip 1 1
+shotscreen after the posted command W
+row W16 command W in the editor, HID key
+hclick 2 tree:two.txt
+wait 800
+hclick 1 ed:two
+wait 400
+focus
+hkey cmd+w
+wait 1200
+windows
+expect-shown b2
+expect-strip 1 1
+shotscreen after the HID command W
+row W16 File > Close Tab from the menu with the editor focused
+hclick 2 tree:two.txt
+wait 800
+hclick 1 ed:two
+menudump File
+menu File > Close Tab
+wait 1200
+expect-shown b2
+expect-strip 1 1

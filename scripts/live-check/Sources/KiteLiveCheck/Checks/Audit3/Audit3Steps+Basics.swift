@@ -7,7 +7,7 @@ import LiveCheckCore
 ///     row <id> <what> (the expectations after it belong to that row of LIST.md)
 ///     hkey <key> [times] | htype <text> (\n is Return) | hinput <input source id>
 ///     hclick <count> <target> [+mods] | hright <target> | hmiddle <target> | hhover <target> | hwheel <lines> <target>
-///     hdrag <target> -> <target> [+mods]
+///     hdrag [hold=<ms>] <target> -> <target> [+mods] (the press is held that long before and after the move)
 ///     hdock <app name | (copy)> <path> (the path dragged onto that Dock icon; the source stays alive for `dockRest`)
 ///     copytext <text> | expect-paste <text> | notepaste (through `zz.txt` of the project, with ⌘C and ⌘V in Kite)
 ///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part>
@@ -52,12 +52,17 @@ extension Audit3Steps {
             let (lines, target) = Self.split(rest)
             try await hand.wheel(lines: Int32(lines) ?? -3, at: try point(target))
         case "hdrag":
-            let (path, modifiers) = Self.modifiers(rest)
+            var (path, modifiers) = Self.modifiers(rest)
+            var hold = HostedHand.rest
+            if path.hasPrefix("hold="), let space = path.firstIndex(of: " ") {
+                hold = .milliseconds(Int(path[path.index(path.startIndex, offsetBy: 5) ..< space]) ?? 150)
+                path = String(path[path.index(after: space)...])
+            }
             let sides = path.components(separatedBy: " -> ")
             guard sides.count == 2 else { throw EditorCheckError.notFound("hdrag needs `a -> b`") }
             let (start, end) = (try point(sides[0]), try point(sides[1]))
             context.log("hdrag \(start) -> \(end)")
-            try await hand.drag(from: start, to: end, modifiers: modifiers)
+            try await hand.drag(from: start, to: end, modifiers: modifiers, hold: hold)
         case "hdock": try await dropOnDockIcon(rest)
         case "copytext": // Typed into the scratch file and copied there: the harness itself never touches the clipboard.
             try await openScratch()
@@ -249,7 +254,7 @@ extension Audit3Steps {
             WindowLocator.hasWindow(pid: source.process.processIdentifier, over: start)
         }) else { throw EditorCheckError.timedOut("the drag source's panel") }
         try await Waiter.pause(.milliseconds(500))
-        try await hand.drag(from: start, to: end, hold: .seconds(1))
+        try await hand.drag(from: start, to: end, hold: .seconds(3))
         try await Waiter.pause(Self.dockRest)
         context.log("drag source: \(source.output.split(separator: "\n").joined(separator: ", "))")
     }

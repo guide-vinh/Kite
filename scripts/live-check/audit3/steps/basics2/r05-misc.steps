@@ -1,0 +1,58 @@
+# BASICS2 r05-misc (hosted, classic, keys and pointer at the HID tap): recheck: text drag, find selection, replace bar, option arrows in zsh
+sh rm -rf b2 && mkdir -p b2 && printf 'alpha beta gamma\nsecond\ncat one\ndog two\ncat three\n' > b2/one.txt && echo ok
+project b2
+wait 2500
+hclick 2 tree:one.txt
+wait 1000
+row E06 drag a selection with a held press
+hclick 2 ed:gamma
+wait 900
+hdrag hold=900 ed:gamma -> ed:<second
+wait 800
+editortext after the held drag
+shotscreen held drag
+no-ed beta gamma
+row E14 find, Return, Escape leaves the match selected
+hclick 1 ed:<dog
+hkey cmd+f
+wait 700
+htype cat
+wait 500
+shotscreen find bar typed
+hkey return
+wait 600
+notesel
+shotscreen after Return
+hkey esc
+wait 500
+notesel
+focus
+expect-sel cat
+row E15 the replace bar
+hkey cmd+r
+wait 800
+dump replace bar
+shotscreen replace bar
+hkey esc
+row T18 option left in zsh, posted and HID
+focusterm
+htype echo aa bb cc
+realkey opt+left
+htype X
+wait 400
+termtext posted option left
+hkey ctrl+c
+htype echo dd ee ff
+hkey opt+left
+htype Y
+wait 400
+termtext HID option left
+has-term echo dd ee Yff
+hkey ctrl+c
+htype echo gg hh
+hkey cmd+left
+htype Z
+wait 400
+termtext command left
+has-term Zecho gg hh
+hkey ctrl+c
