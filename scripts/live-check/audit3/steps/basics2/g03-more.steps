@@ -1,0 +1,50 @@
+# BASICS2 g03-more (hosted, classic, keys and pointer at the HID tap): discard open file, new branch, not a repository, git in the terminal
+sh rm -rf b2 nr && mkdir b2 nr && echo x > nr/x.txt && cd b2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf '1\n2\n' > a.txt && git add -A && git commit -qm init && echo M >> a.txt && echo ok
+project b2
+wait 2500
+row G05 discard a file open with unsaved text
+hclick 2 tree:a.txt
+wait 1000
+hclick 1 ed:>M
+htype UNSAVED
+hkey cmd+0
+wait 1000
+hright ~a.txt
+pick Discard…
+wait 800
+shotscreen discard an edited open file
+pressprefix Discard
+wait 1500
+shotscreen after discard of an edited file
+texts after discard
+expect-sh ! grep -q M b2/a.txt
+row G06 commit by the button
+sh cd b2 && echo N >> a.txt && git add a.txt
+wait 1500
+hclick 1 AXTextArea:Commit message
+htype by button
+hclick 1 AXButton:Commit
+expect-sh cd b2 && test "$(git log -1 --format=%s)" = 'by button'
+row G07 an empty message
+sh cd b2 && echo O >> a.txt && git add a.txt
+wait 1500
+shotscreen empty message state
+row G12 new branch
+hclick 1 ~main
+wait 1000
+shotscreen branch popup for new
+texts branch popup
+hkey esc
+row G16 git in the terminal, panel follows
+focusterm
+htype git commit -qam terminal\n
+wait 2500
+shotscreen after a terminal commit
+texts after a terminal commit
+row G15 not a repository
+project nr
+wait 2500
+hkey cmd+0
+wait 1000
+shotscreen not a repository
+texts not a repository
