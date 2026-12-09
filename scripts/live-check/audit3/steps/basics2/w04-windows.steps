@@ -1,0 +1,59 @@
+# BASICS2 w04-windows (hosted, classic, keys and pointer at the HID tap): second window, full screen, relaunch, open panel
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+project alder
+wait 2500
+project birch
+wait 2500
+row W12 a second project in a new window
+expect-shown alder
+expect-shown birch
+row W13 command backtick goes to the other window
+windows
+hkey cmd+`
+wait 1000
+windows
+shotscreen after command backtick
+expect-window birch
+row W14 the Window menu brings a window forward
+menudump Window
+menu Window > alder
+wait 1000
+windows
+row W09 full screen keeps the layout
+hclick 2 tree:alder.txt
+wait 800
+hkey ctrl+cmd+f
+wait 3000
+shotscreen full screen
+expect-tab alder.txt
+hkey ctrl+cmd+f
+wait 3000
+expect-tab alder.txt
+row W23 quit and open again
+markframe
+hkey cmd+q
+wait 3000
+relaunch
+wait 3000
+windows
+shotscreen after relaunch
+expect-shown alder
+expect-shown birch
+expect-tab alder.txt
+row W31 Open Folder by the open panel
+hkey cmd+o
+wait 1500
+shotscreen open panel
+hkey cmd+shift+g
+wait 800
+htype ~
+wait 300
+hkey esc
+wait 300
+hkey esc
+wait 600
+windows
+row W32 Open Recent
+menudump File > Open Recent
