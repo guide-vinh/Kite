@@ -5,7 +5,8 @@ import TerminalCore
 /// before mouse reporting and selection, so nothing is reported or selected; the link opens on the release when the
 /// pointer is still on the pressed cell (no drag). ⌘-click elsewhere behaves as without the link layer. What opens
 /// is decided by `TerminalLinkRouting` (a `path:line[:col]`: `TerminalPathLocationResolver`, off the main actor) and
-/// done by the injected `linkHandler`; only the decision kind is logged.
+/// done by the injected `linkHandler`; only the decision kind is logged. A folder path is a link only once the hover's
+/// check found the folder (FOLDERLINK), so a ⌘-press on `/help` goes where it went before.
 extension TerminalGridView {
     /// Starts a link gesture for a ⌘-press over a link; false when the press is not on one (or ⌘ is not held).
     func beginLinkClick(with event: NSEvent, at point: CGPoint) -> Bool {
@@ -13,7 +14,8 @@ extension TerminalGridView {
             return false
         }
         let position = textPosition(at: point, granularity: .word)
-        guard let target = TerminalLinkHit.link(at: position, in: engine.reader()) else {
+        let link = TerminalLinkHit.link(at: position, in: engine.reader())
+        guard let target = foundPath(at: position, link: link, images: true, folders: true) ?? link else {
             return false
         }
         mouse.gesture = .link(target, pressed: position)
@@ -26,8 +28,15 @@ extension TerminalGridView {
             logger.debug("Terminal link click dropped: the pointer moved off the link")
             return
         }
+        openLinkTarget(target)
+    }
+
+    /// Opens what `target` stands for, at once.
+    func openLinkTarget(_ target: TerminalLinkTarget) {
         if let image = target.imagePath {
             openImagePath(image, action: .view)
+        } else if let folder = target.folderPath {
+            openFolderPath(folder)
         } else if let location = target.pathLocation {
             openPathLocation(location)
         } else {

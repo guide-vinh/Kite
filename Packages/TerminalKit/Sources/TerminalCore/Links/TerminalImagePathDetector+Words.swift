@@ -38,7 +38,7 @@ extension TerminalImagePathDetector {
     }
 
     /// True when the cells at `index` start `/` or `~/`.
-    private static func startsRooted(at index: Int, in cells: [TerminalTextCell]) -> Bool {
+    static func startsRooted(at index: Int, in cells: [TerminalTextCell]) -> Bool {
         guard index < cells.count, let first = asciiScalar(cells[index]) else {
             return false
         }

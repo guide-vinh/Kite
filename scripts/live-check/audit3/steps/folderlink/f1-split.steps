@@ -1,0 +1,52 @@
+# FOLDERLINK f1 (hosted, classic, real pointer), Split: a click, a double click, a drag and a ⌘-click on folder paths.
+sh rm -rf fl-proj /tmp/kite-fl && mkdir -p fl-proj/src /tmp/kite-fl/file-mau/inside '/tmp/kite-fl/mau anh' /tmp/kite-fl/Widget.app/Contents/MacOS && cd fl-proj && git init -q && echo x > src/a.txt
+sh cp editor-sample/stripes.png fl-proj/ && printf '#!/bin/sh\ntouch /tmp/kite-fl/launched\n' > /tmp/kite-fl/Widget.app/Contents/MacOS/Widget && chmod +x /tmp/kite-fl/Widget.app/Contents/MacOS/Widget && plutil -create xml1 /tmp/kite-fl/Widget.app/Contents/Info.plist && plutil -insert CFBundleExecutable -string Widget /tmp/kite-fl/Widget.app/Contents/Info.plist && plutil -insert CFBundleIdentifier -string invalid.example.widget /tmp/kite-fl/Widget.app/Contents/Info.plist && ln -s /tmp/kite-fl/Widget.app /tmp/kite-fl/tool-link && echo ok
+sh long=$(printf 'n%.0s' $(seq 1 130)); mkdir -p /tmp/kite-fl/$long/deep-end && printf '%s\n' "plain /tmp/kite-fl/file-mau here" "ticks (\`/tmp/kite-fl/mau anh\`)." "app /tmp/kite-fl/Widget.app" "alias /tmp/kite-fl/tool-link" "gone /tmp/kite-fl/missing" "/tmp/kite-fl/$long/deep-end" "stripes.png" > /tmp/kite-fl/lines.txt
+sh printf '%s\n' 'clear' 'printf "\033[?1000h\033[?1002h\033[?1003h\033[?1006h"' 'cat /tmp/kite-fl/lines.txt; echo stub-ready' 'stty raw -echo; exec cat > /tmp/kite-fl/mouse.log' > /tmp/kite-fl/stub.sh
+project fl-proj
+wait 3000
+focusterm
+type clear; cat /tmp/kite-fl/lines.txt
+key return
+wait 1200
+termtext Split
+shot Split, the printed paths
+closefinder
+expect-no-finder
+termclick file-mau
+expect-finder file-mau
+shotscreen after a click on the folder
+closefinder
+termclick mau anh
+expect-finder mau anh
+closefinder
+termclick deep-end
+expect-finder deep-end
+closefinder
+termcmdclick file-mau
+expect-finder file-mau
+closefinder
+termclick Widget
+expect-finder kite-fl
+expect-finder-item Widget
+shotscreen after a click on the app
+closefinder
+termclick tool-link
+expect-finder-item Widget
+closefinder
+expect-sh test ! -e /tmp/kite-fl/launched
+termclick missing
+expect-no-finder
+termdoubleclick file-mau
+expect-no-finder
+expect-selected file
+termclick gone
+termdrag file-mau
+expect-no-finder
+expect-selected file-ma
+termclick gone
+termclick stripes.png
+wait 2000
+expect-no-finder
+shot the image viewer after a click on an image
+closeviewer

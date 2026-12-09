@@ -96,6 +96,7 @@ final class TerminalGridView: NSView {
     let pathLinkVerifier = TerminalPathLinkVerifier()
     /// G11: an image path is underlined once its file is found (`+LinkHover`).
     let imagePathVerifier = TerminalImagePathVerifier()
+    let folderPathVerifier = TerminalImagePathVerifier(resolve: TerminalFolderPathResolver.resolution)
     var find: TerminalFindController?
     /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
     var findBarColors: TerminalFindBarColors? {
@@ -179,6 +180,7 @@ final class TerminalGridView: NSView {
         installTurnCue()
         pathLinkVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         imagePathVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
+        folderPathVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in

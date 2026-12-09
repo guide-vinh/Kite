@@ -8,6 +8,7 @@ final class SpyLinkHandler: TerminalLinkHandling {
         case openWeb(URL)
         case openInEditor(URL, TerminalFileLine?)
         case revealInFinder(URL)
+        case openFolder(URL)
         case openImage(URL, exists: Bool, TerminalImageRequest.Action)
     }
 
@@ -23,6 +24,10 @@ final class SpyLinkHandler: TerminalLinkHandling {
 
     func revealInFinder(_ fileURL: URL) {
         calls.append(.revealInFinder(fileURL))
+    }
+
+    func openFolder(_ folderURL: URL) {
+        calls.append(.openFolder(folderURL))
     }
 
     func openImage(_ fileURL: URL, fileExists: Bool, action: TerminalImageRequest.Action) {

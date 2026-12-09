@@ -33,6 +33,21 @@ public enum TerminalLinkHit {
         return locations.first { covers($0.cellRanges, position) }.map(TerminalLinkTarget.init(pathLocation:))
     }
 
+    /// The text at `position` read as a folder path (FOLDERLINK); `nil` when there is none, or on an OSC 8 link or a
+    /// URL, which win. Not part of `link(at:in:)`: it is a link only once the folder was found.
+    public static func folderPath(
+        at position: TerminalTextPosition,
+        in reader: TerminalBufferReader
+    ) -> TerminalImagePath? {
+        guard let line = reader.line(position.line), position.column >= 0, position.column < line.columns,
+              line.hyperlink(at: position.column) == nil
+        else {
+            return nil
+        }
+        let window = reader.linkDetectionWindow(around: position.line, maxRows: TerminalLimits.maxLinkDetectionRows)
+        return TerminalImagePathDetector.folderPath(at: position, in: window.flatMap { reader.textCells(ofLine: $0) })
+    }
+
     /// True when `position` is on one of `ranges`.
     private static func covers(_ ranges: [Range<TerminalTextPosition>], _ position: TerminalTextPosition) -> Bool {
         ranges.contains { range in

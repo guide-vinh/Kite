@@ -33,6 +33,20 @@ struct WorkspaceTerminalLinkHandlerTests {
         #expect(workspace.opened.isEmpty)
     }
 
+    /// FOLDERLINK: a folder goes to Finder's file viewer, never to `open`; when that fails it is selected instead.
+    @Test func folderIsShownInFinderAndNeverOpened() {
+        let workspace = FakeWorkspace()
+        let handler = WorkspaceTerminalLinkHandler(workspace: workspace, logger: TerminalTestSupport.logger)
+        let folder = URL(filePath: "/project/my out", directoryHint: .notDirectory)
+        handler.openFolder(folder)
+        #expect(workspace.shownFolders == ["/project/my out"])
+        #expect(workspace.revealed.isEmpty)
+        workspace.showsFolders = false
+        handler.openFolder(folder)
+        #expect(workspace.revealed == [[folder]])
+        #expect(workspace.opened.isEmpty)
+    }
+
     @Test func openInEditorWithoutTheAppClosureReveals() {
         let workspace = FakeWorkspace()
         let handler = WorkspaceTerminalLinkHandler(workspace: workspace, logger: TerminalTestSupport.logger)

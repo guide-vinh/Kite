@@ -3,9 +3,9 @@ import TerminalCore
 
 /// ⌘-hover over links (brief T12 B1, ADR 0031 D9): while ⌘ is held and the pointer is over an OSC 8 link or a
 /// detected URL, the link's cells are underlined, the cursor is the pointing hand and the tooltip shows the target
-/// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ only a found image path is shown
-/// (underline and pointing hand, no tooltip) while "Open image paths with a single click" is on (IMAGECLICK); other
-/// links never open on a plain click. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
+/// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ only a found image or
+/// folder path is shown (underline and pointing hand, no tooltip) while its single click setting is on (IMAGECLICK,
+/// FOLDERLINK); other links never open on a plain click. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
 /// rows of the old and new link are redrawn. An agent tool path or a bare path is underlined only once it is known to
 /// open in the editor (step 50 X4b, FR-TERM-55; `TerminalPathLinkVerifier`).
 extension TerminalGridView {
@@ -51,37 +51,39 @@ extension TerminalGridView {
         invalidate(rowRects(rows))
     }
 
-    /// The link under the pointer while ⌘ is held (without ⌘: an image path only, when a plain click opens it) and no
-    /// button is pressed; nil otherwise. An agent tool path or a
-    /// bare path (step 50 X4b) counts only once `pathLinkVerifier` found it opens in the editor; an image path (G11)
-    /// once
-    /// `imagePathVerifier` found its file, underlined under the candidate that named it.
+    /// The link under the pointer while ⌘ is held and no button is pressed; without ⌘ only an image or folder path, when
+    /// a plain click opens it. An image path (G11) or a folder path (FOLDERLINK) counts once it was found, underlined
+    /// under the reading that named it (`foundPath`); an agent tool path or a bare path (step 50 X4b) once
+    /// `pathLinkVerifier` found it opens in the editor.
     func hoveredLinkTarget() -> TerminalLinkTarget? {
-        let showsImages = linkHover.isCommandHeld || inputBehavior().opensImagePathsOnClick
-        guard showsImages, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
-              !drawnRows.isEmpty,
-              let target = TerminalLinkHit.link(at: textPosition(at: point, granularity: .word), in: engine.reader())
+        let isCommandHeld = linkHover.isCommandHeld
+        let behavior = inputBehavior()
+        let images = isCommandHeld || behavior.opensImagePathsOnClick
+        let folders = isCommandHeld || behavior.opensFolderPathsOnClick
+        guard images || folders, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
+              !drawnRows.isEmpty
         else {
             pathLinkVerifier.reset()
             imagePathVerifier.reset()
+            folderPathVerifier.reset()
             return nil
         }
-        if let image = target.imagePath {
+        let position = textPosition(at: point, granularity: .word)
+        let link = TerminalLinkHit.link(at: position, in: engine.reader())
+        if let found = foundPath(at: position, link: link, images: images, folders: folders) {
             pathLinkVerifier.reset()
-            let shown = imagePathVerifier.shownCandidate(image, projectRoot: projectRoot, shellFolder: pathLinkFolder)
-            return shown.map { TerminalLinkTarget(imagePath: image, candidate: $0) }
+            return found
         }
-        imagePathVerifier.reset()
-        guard linkHover.isCommandHeld else {
+        guard isCommandHeld, let link, link.imagePath == nil else {
             pathLinkVerifier.reset()
-            return nil // Without ⌘ only an image path shows (IMAGECLICK).
+            return nil
         }
-        guard let location = target.pathLocation, location.form.requiresProjectFile else {
+        guard let location = link.pathLocation, location.form.requiresProjectFile else {
             pathLinkVerifier.reset()
-            return target
+            return link
         }
         let opens = pathLinkVerifier.opensInEditor(location, projectRoot: projectRoot, shellFolder: pathLinkFolder)
-        return opens ? target : nil
+        return opens ? link : nil
     }
 
     /// The rects (view coordinates) of the hovered link's visible cells, where the cursor is the pointing hand.
