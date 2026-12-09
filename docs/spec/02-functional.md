@@ -4841,7 +4841,10 @@ disjoint (FR-KEY-11).
   closes the terminal tab while the terminal has focus, the active editor tab while the editor has focus (label
   "Close Tab"; the next active tab's editor gets focus), otherwise the window (label "Close Window"). The item sits
   after File > New Item: on macOS 27 an item replacing `.saveItem` is never added and the system Close kept ⌘W
-  (FIXBASICS, 2026-12-09: `TerminalMenuTests.commandWIsTheRoutedItemNotTheSystemClose`).
+  (FIXBASICS, 2026-12-09: `TerminalMenuTests.commandWIsTheRoutedItemNotTheSystemClose`), declared after File >
+  Move to Trash (`CloseCommands`). Because the hosted app still showed the item without its key, a local key monitor
+  (`CloseKeyMonitor`, FIXBASICS3) closes the tab the router picks before the menu sees ⌘W and passes the key on when
+  the route is the window (decision 2026-12-09 close-key-monitor; `CloseKeyMonitorTests`).
 - **Rationale:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c"; step 18 (editor tabs).
 - **Acceptance:** `shortcut(for: .closeTerminalTab)` is `w` + command; exactly one ⌘W item in the menu; the routing
   table holds for every combination of terminal / editor focus, tabs and window.
