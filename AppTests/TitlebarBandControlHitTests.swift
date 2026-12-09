@@ -3,12 +3,14 @@ import AppKit
 import Testing
 
 /// TITLEZOOM8 guard, the reverse of `TitlebarBandHitTests`: every tab chip, pill and button in a project window's
-/// title band is what an accessibility hit test at its centre finds (or an element inside it), in Split, Tabs, editor
-/// panes and the maximized terminal. The band's window-drag strips lie behind the chips; a strip SwiftUI counts in its
+/// title band is what an accessibility hit test at its centre finds (or an element inside it), in Split, Tabs and
+/// editor panes. The band's window-drag strips lie behind the chips; a strip SwiftUI counts in its
 /// accessibility hit test answers with the band's group instead (hosted 48374471488, TT.fullscreen: "the editor
 /// terminal tab ... hit lands elsewhere"), so a strip is hidden from accessibility (`WindowDragStrip`). The real
 /// project window (fakes only), offscreen, never ordered front. Full screen needs a window on screen: the hosted
-/// TT.fullscreen row covers it.
+/// TT.fullscreen row covers it, and its rows with the terminal maximized (panel pill, Maximize button): maximized, the
+/// editor band's chips stay in the accessibility tree under the terminal's header, so they are not walked here
+/// (gate 3a7a22e8: 'Sample.swift' hit the header's New Tab).
 @MainActor
 @Suite(.serialized)
 struct TitlebarBandControlHitTests {
@@ -37,15 +39,6 @@ struct TitlebarBandControlHitTests {
     @Test func tabsLayout() async throws {
         let harness = try await make()
         await harness.workspace.showTerminalsAsTabs().value
-        try await settle(harness)
-        await expectControlsHitThemselves(in: harness)
-        await harness.close()
-    }
-
-    @Test func maximizedTerminal() async throws {
-        let harness = try await make()
-        harness.workspace.toggleTerminalMaximized()
-        #expect(await Poll.until { harness.workspace.toolWindows.isMaximized })
         try await settle(harness)
         await expectControlsHitThemselves(in: harness)
         await harness.close()
