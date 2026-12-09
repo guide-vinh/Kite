@@ -56,15 +56,19 @@ export SHELL=/bin/zsh # checks that name the expected shell read the harness's S
 # classic mode instead of the idle-window checks (audit3/hosted-a3.sh); unset, the idle-window checks run as before.
 # AUDIT3 rows (BASICS): without HOSTED_A3_LIST, a gate/live-pointer* branch may carry audit3/hosted-steps.txt, one
 # step file per line (paths relative to scripts/live-check/audit3); idle-window.sh then runs those A3.script files
-# instead of its own checks.
+# instead of its own checks. A line "standard" in that list runs its own checks too, after the step files, in the same run.
 HOSTED_A3_LIST=${HOSTED_A3_LIST:-}
 A3_LIST="$HERE/audit3/hosted-steps.txt"
 if [ -n "$HOSTED_A3_LIST" ]; then
     "$HERE/audit3/hosted-a3.sh" "$WORKTREE/$HOSTED_A3_LIST" 2>&1 | tee "$OUT/idle-window.log"
 else
     if [ -f "$A3_LIST" ]; then
-        IDLE_A3_STEPS=$(sed -e '/^#/d' -e '/^$/d' -e "s|^|$HERE/audit3/|" "$A3_LIST" | tr '\n' ' ')
+        IDLE_A3_STEPS=$(sed -e '/^#/d' -e '/^$/d' -e '/^standard$/d' -e "s|^|$HERE/audit3/|" "$A3_LIST" | tr '\n' ' ')
         export IDLE_A3_STEPS
+        IDLE_A3_STANDARD=0
+        if grep -qx standard "$A3_LIST"; then IDLE_A3_STANDARD=1; fi
+        export IDLE_A3_STANDARD
+        say "standard list after the step files: $IDLE_A3_STANDARD"
         say "A3 step files: $IDLE_A3_STEPS"
         # Keyboard navigation (System Settings > Keyboard), on in this throwaway VM only: the AUDIT3 Tab-walk rows
         # judge which controls take the focus, as a keyboard user sees them.
