@@ -51,6 +51,14 @@ ROWS=()
 while IFS= read -r step; do
     case "$step" in "" | \#*) continue ;; esac
     name=$(step_name "$step" | tr '/' '-')
+    if [ ! -f "$WORKTREE/$step" ]; then
+        # A fault of the list, not of the runner (ADR 2026-12-10-gate-job-green-when-it-ran): a NOT RUN row with the reason.
+        mkdir -p "$EVID/$name"
+        printf 'NOT RUN | A3.script | scripted walk | no step file %s (a fault of the step list) | -\n' "$step" \
+            > "$EVID/$name/results.txt"
+        ROWS+=("$(printf '%-8s %-24s %s' "NOT RUN" "$name" "no step file $step")")
+        continue
+    fi
     say "step file $step"
     set -m
     A3_SCRIPT="$WORKTREE/$step" "$BIN/kite-live-check" run --app "$APP" --lock-owner "$OWNER" --checks A3.script \
