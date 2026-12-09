@@ -103,7 +103,7 @@ build: $(PIN_PREREQ)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 	$(CHECK_LIVECHECK_HOOKS) $(APP_PRODUCT) present
 
-test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources test-handover
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) $(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -507,6 +507,16 @@ test-error-locale:
 test-app-sources:
 	scripts/test-check-app-sources.sh
 	scripts/test-check-livecheck-hooks.sh
+
+# Judges a handed-over task (docs/process/handover-checklist.md): make handover-check REF=<branch or commit>
+# WORK=<task folder> [BASE=<ref>]. `test-handover` is its self-test (throwaway repository, stub gh, no network), part of
+# `make test`.
+.PHONY: handover-check test-handover
+handover-check:
+	@scripts/handover-check.sh "$(REF)" --work "$(WORK)" --base "$(or $(BASE),main)"
+
+test-handover:
+	scripts/test-handover-check.sh
 
 # TEMB second guard: the TerminalEmbedDemo target depends on the TerminalUI product only (sabotaged copies must fail).
 # Part of `make test`.
