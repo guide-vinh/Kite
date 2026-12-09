@@ -57,14 +57,13 @@ struct TitlebarDoubleClickTests {
     }
 
     @Test
-    func controlsUnderThePointerKeepTheirClicks() {
-        #expect(Target.isEmpty(roles: []))
-        #expect(Target.isEmpty(roles: [.group, .scrollArea, .tabGroup, .group]))
-        #expect(Target.isEmpty(roles: [.staticText, .group])) // A title text, as in a real title bar.
-        #expect(!Target.isEmpty(roles: [.button]))
-        #expect(!Target.isEmpty(roles: [.staticText, .radioButton, .tabGroup])) // A tab's label.
-        #expect(!Target.isEmpty(roles: [.image, .group, .checkBox]))
-        #expect(!Target.isEmpty(roles: [.textField]))
+    func onlyADragViewOrBareTitleBarChromeIsEmpty() {
+        typealias Hit = Target.Hit
+        #expect(Target.isEmpty(Hit(isDragArea: true, isInContent: true, isInControl: false)))
+        #expect(Target.isEmpty(Hit(isDragArea: false, isInContent: false, isInControl: false))) // The title bar.
+        #expect(!Target.isEmpty(Hit(isDragArea: false, isInContent: true, isInControl: false))) // A SwiftUI tab.
+        #expect(!Target.isEmpty(Hit(isDragArea: false, isInContent: false, isInControl: true))) // A traffic light.
+        #expect(!Target.isEmpty(Hit(isDragArea: false, isInContent: true, isInControl: true)))
     }
 
     @Test
@@ -98,3 +97,4 @@ struct TitlebarDoubleClickTests {
         #expect(asked == 0) // The setting is read only for a double click on a band.
     }
 }
+

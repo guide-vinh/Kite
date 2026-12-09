@@ -6,8 +6,8 @@ import AppKit
 /// strip): AppKit's own title-bar double click did not reach it (hosted control H22, 2026-12-09: no point of the band
 /// zoomed, in any window).
 ///
-/// A plain double click whose point lies in the band (`TitlebarDoubleClickTarget`) and whose accessibility element is
-/// no control (buttons, tabs, pills, fields keep their own clicks) runs the action read at that click
+/// A plain double click whose point lies in the band and on empty space (`TitlebarDoubleClickTarget`: the window's own
+/// hit test finds a window-drag view or bare title-bar chrome; buttons, tabs, pills, fields keep their own clicks) runs the action read at that click
 /// (`TitlebarDoubleClickAction`) and is consumed, so AppKit never runs the action a second time. Every other event goes
 /// on unchanged. Full screen, sheets and panels are left alone. Installed by `KiteApp` once a window appears and
 /// removed when the app terminates (`KiteAppDelegate`), as `DoubleShiftMonitor`.
@@ -75,23 +75,23 @@ final class TitlebarDoubleClickMonitor {
         guard TitlebarDoubleClickTarget.isInBand(distanceFromTop: window.frame.height - point.y, bandHeight: band) else {
             return false
         }
-        return TitlebarDoubleClickTarget.isEmpty(roles: roles(at: window.convertPoint(toScreen: point), in: window))
+        return TitlebarDoubleClickTarget.isEmpty(Self.hit(at: point, in: window))
     }
 
-    /// The accessibility roles at `screenPoint`: the element there, then its ancestors up to the window.
-    private func roles(at screenPoint: NSPoint, in window: NSWindow) -> [NSAccessibility.Role] {
-        var roles: [NSAccessibility.Role] = []
-        var element = window.accessibilityHitTest(screenPoint)
-        for _ in 0 ... TitlebarDoubleClickTarget.ancestorLimit {
-            guard let current = element as? NSAccessibilityProtocol, !(current is NSWindow) else {
-                break
-            }
-            if let role = current.accessibilityRole() {
-                roles.append(role)
-            }
-            element = current.accessibilityParent()
+    /// What the window's hit test finds at `point` (window coordinates): the view AppKit would give the click to.
+    static func hit(at point: NSPoint, in window: NSWindow) -> TitlebarDoubleClickTarget.Hit {
+        let root = window.contentView?.superview ?? window.contentView
+        guard let root, let view = root.hitTest(root.convert(point, from: nil)) else {
+            return .init(isDragArea: false, isInContent: false, isInControl: true) // Nothing there: leave it alone.
         }
-        return roles
+        var isInControl = false
+        var ancestor: NSView? = view
+        while let current = ancestor, !isInControl {
+            isInControl = current is NSControl
+            ancestor = current.superview
+        }
+        let isInContent = window.contentView.map { view.isDescendant(of: $0) } ?? false
+        return .init(isDragArea: view is WindowDragView, isInContent: isInContent, isInControl: isInControl)
     }
 
     private func perform(_ action: TitlebarDoubleClickAction, on window: NSWindow) {
