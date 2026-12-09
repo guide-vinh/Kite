@@ -15,8 +15,9 @@
 #     check-warnings  scripts/check-warnings.sh on the blocking output;
 #     test-focus      scripts/check-test-focus.sh: samples of the front app (read-only lsappinfo) taken during the
 #                     blocking step; how many had a test host in front, and which tests ran then (brief TESTFOCUS);
-#     hosted-only     the `.hostedOnly` tests (AppTests/Support/HostedOnly.swift) by name: run in the blocking step on a
-#                     GitHub-hosted runner (KITE_RUN_HOSTED_ONLY_TESTS=1 there), skipped with a note elsewhere.
+#     hosted-only     the `.hostedOnly` tests (AppTests/Support/HostedOnly.swift) by name, skipped with a note; on a
+#                     GitHub-hosted runner it is BLOCKING instead: they run alone after the blocking step
+#                     (KITE_RUN_HOSTED_ONLY_TESTS=1; ADR 2026-12-09-tests-never-take-the-front).
 # Everything goes to stdout (callers tee it into a log); the summary block, one line per step, comes last and is also
 # written to $GATE_SUMMARY (default build/gate-summary.txt). Cleaning the build state is the caller's step.
 # Exit status: the blocking step's.
@@ -74,7 +75,6 @@ blocking() {
     local focus_pid=$!
     KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
         KITE_SKIP_RENDERING_TESTS=1 TEST_RUNNER_KITE_SKIP_RENDERING_TESTS=1 \
-        TEST_RUNNER_KITE_RUN_HOSTED_ONLY_TESTS=$hosted_only \
         scripts/run-logged.sh "$logs/blocking.log" -- \
         make generate build test CHECK_WARNINGS=true PIN_PREREQ=resolve-pins
     local status=$? skipped rendering reason
@@ -190,27 +190,47 @@ warnings_report() {
     record REPORT check-warnings "$status" "$reason"
 }
 
-# Report only: names every hosted-only test and what the blocking step did with it.
-hosted_only_report() {
-    section "REPORT hosted-only tests"
-    local tests path name verdict count=0 ran=0 nfailed=0 names=""
+# The hosted-only tests (`.hostedOnly`), by name. BLOCKING on a GitHub-hosted runner, where they run once more,
+# alone, with KITE_RUN_HOSTED_ONLY_TESTS=1, after the measured blocking step (which skipped them, as `make test` does on
+# the person's Mac); elsewhere a REPORT line names them as skipped. Returns the run's status (0 when not run).
+hosted_only_step() {
+    local tests path name verdict count=0 ran=0 nfailed=0 names="" status=0 only=()
     tests=$(hosted_only_tests)
+    while read -r path name; do
+        [ -n "$name" ] && only+=("-only-testing:KiteTests/$(basename "$path" .swift)/$name()")
+    done <<< "$tests"
+    if [ "$hosted_only" = 1 ] && [ "${#only[@]}" -gt 0 ]; then
+        section "BLOCKING hosted-only tests (GitHub-hosted runner, KITE_RUN_HOSTED_ONLY_TESTS=1)"
+        TEST_RUNNER_KITE_RUN_HOSTED_ONLY_TESTS=1 TEST_RUNNER_KITE_TEST_HOST_SCREEN=offscreen \
+            KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
+            scripts/run-logged.sh "$logs/hosted-only.log" -- \
+            xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
+            -disableAutomaticPackageResolution test-without-building "${only[@]}" < /dev/null
+        status=$?
+    else
+        section "REPORT hosted-only tests (skipped here: not a GitHub-hosted runner)"
+    fi
     while read -r path name; do
         [ -n "$name" ] || continue
         count=$((count + 1))
-        if grep -qE "Test $name\(\) skipped" "$logs/blocking.log"; then
-            verdict=skipped
-        else
-            read -r verdict _ <<< "$(result_of "$logs/blocking.log" "$name")"
+        if [ "$hosted_only" = 1 ]; then
+            read -r verdict _ <<< "$(result_of "$logs/hosted-only.log" "$name")"
             [ "$verdict" = missing ] || ran=$((ran + 1))
-            [ "$verdict" = failed ] && nfailed=$((nfailed + 1))
+            [ "$verdict" = passed ] || nfailed=$((nfailed + 1))
+        else
+            verdict=skipped
         fi
         echo "hosted-only $verdict $(basename "$path" .swift)/$name"
-        names+="${names:+, }$name ($verdict)"
+        names+="${names:+, }$(basename "$path" .swift)/$name ($verdict)"
     done <<< "$tests"
-    local where="skipped here (not a GitHub-hosted runner)"
-    [ "$hosted_only" = 1 ] && where="run here (GitHub-hosted): $ran ran, $nfailed failed"
-    record REPORT hosted-only "$([ "$nfailed" = 0 ] && echo 0 || echo 1)" "$count tests, $where: ${names:-none}"
+    if [ "$hosted_only" = 1 ]; then
+        [ "$status" -ne 0 ] || [ "$nfailed" -eq 0 ] || status=1
+        record BLOCKING hosted-only "$status" "$count tests, $ran ran, $nfailed failed or missing: ${names:-none}"
+    else
+        record REPORT hosted-only 0 "$count tests skipped here (hosted only, see build/logs/gate): ${names:-none}"
+    fi
+    return "$status"
 }
 
 # Report only: the front-app samples of the blocking step (scripts/check-test-focus.sh).
@@ -226,12 +246,12 @@ focus_report() {
 
 blocking
 gate_status=$?
+hosted_only_step || gate_status=1
 timing_report
 rendering_report
 report_make lint lint
 report_make verify-pins verify-pins
 warnings_report
-hosted_only_report
 focus_report
 
 section "summary"
