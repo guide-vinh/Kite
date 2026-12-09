@@ -69,6 +69,9 @@ else
         if grep -qx standard "$A3_LIST"; then IDLE_A3_STANDARD=1; fi
         export IDLE_A3_STANDARD
         say "standard list after the step files: $IDLE_A3_STANDARD"
+        # A step file may quit the copy on purpose (⌘Q rows): Finder then holds the front until the part ends. This VM
+        # has no person to protect, so the front-app guard waits longer here than on a PO's Mac.
+        export IDLE_FRONT_GRACE_S=${IDLE_FRONT_GRACE_S:-60}
         say "A3 step files: $IDLE_A3_STEPS"
         # Keyboard navigation (System Settings > Keyboard), on in this throwaway VM only: the AUDIT3 Tab-walk rows
         # judge which controls take the focus, as a keyboard user sees them.
