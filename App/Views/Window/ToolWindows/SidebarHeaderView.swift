@@ -15,8 +15,11 @@ struct SidebarHeaderView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Color.clear
-                .frame(height: titlebarGeometry.rowHeight) // The traffic lights' row: nothing else lives in it.
+            // The traffic lights' row: nothing else lives in it. A window-drag view, so a double click there runs the
+            // title-band action read at the click (`TitlebarDoubleClickMonitor`); over a clear SwiftUI row AppKit ran
+            // its own action with the value it read at launch (hosted diag 48343414796, TITLEZOOM4).
+            WindowDragStrip()
+                .frame(height: titlebarGeometry.rowHeight)
             HStack(alignment: .center, spacing: scale.length(Layout.spacingMedium)) {
                 VStack(alignment: .leading, spacing: scale.length(Layout.sidebarHeaderLineGap)) {
                     Text(verbatim: projectName)

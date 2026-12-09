@@ -41,7 +41,7 @@ struct ProjectRailSidebar<Content: View>: View {
 
     private func railColumn(_ rail: ProjectRailViewModel) -> some View {
         VStack(spacing: 0) {
-            Color.clear
+            WindowDragStrip() // The traffic lights' row, as the sidebar's (`SidebarHeaderView`).
                 .frame(height: titlebarGeometry.rowHeight)
             ProjectRailView(
                 viewModel: rail, current: workspace.project.url, errors: workspace.errors,
