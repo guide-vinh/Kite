@@ -11,7 +11,8 @@ import SwiftUI
 /// `\.fileTreeActions`, which is published only while the list has focus.
 ///
 /// A single click selects the row (the file opens in the preview tab); a double click on a file row opens it in a
-/// permanent tab (`onOpenPermanently`). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
+/// permanent tab (`onOpenPermanently`), on a folder row opens or closes the folder; → and ← open and close the
+/// selected folder (FIXBASICS). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
 /// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
 /// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path.
 ///
@@ -93,9 +94,7 @@ struct FileTreeView: View {
                 .tag(row.id)
                 .onDrag { FileTreeDragItem.provider(for: row.node.url) } // Step 50 W2: onto a terminal.
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
-                    if !row.node.isExpandable {
-                        onOpenPermanently(row.node.url)
-                    }
+                    openByDoubleClick(row.node.url)
                 })
             }
         }
@@ -110,6 +109,7 @@ struct FileTreeView: View {
             switch action {
             case .rename: actions.renameSelection()
             case .moveToTrash: actions.trashSelection() // Asks first, like the menu item.
+            case .expand, .collapse: moveByArrow(opens: action == .expand)
             }
             return .handled
         }
@@ -120,6 +120,27 @@ struct FileTreeView: View {
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, typography.treeRowHeight)
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
+    }
+
+    /// A double click: a folder opens or closes (FIXBASICS), a file opens in a permanent tab.
+    private func openByDoubleClick(_ url: URL) {
+        Task {
+            if await !viewModel.toggleFolder(at: url) {
+                onOpenPermanently(url)
+            }
+        }
+    }
+
+    /// → or ← on the selected row (`FileTreeViewModel.moveByArrow`); ← may select the folder the row is in.
+    private func moveByArrow(opens: Bool) {
+        guard let url = selection.wrappedValue else {
+            return
+        }
+        Task {
+            if let parent = await viewModel.moveByArrow(opens: opens, at: url) {
+                selection.wrappedValue = parent
+            }
+        }
     }
 
     private func contextMenu(for urls: Set<URL>) -> some View {
