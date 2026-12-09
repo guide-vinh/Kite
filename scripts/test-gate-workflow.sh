@@ -32,7 +32,11 @@ check "a clean-environment git must resolve into the pinned Xcode" has '"$develo
 no_metal() { ! grep -qiF "MetalToolchain" "$workflow"; }
 check "no Metal Toolchain step (no SwiftTerm since TE-MIG-05)" no_metal
 check "the gate step runs scripts/gate.sh" has "scripts/gate.sh < /dev/null"
-check "the workflow calls scripts that exist" test -x "$script_dir/gate.sh" -a -x "$script_dir/derived-data-path.sh"
+check "the workflow calls scripts that exist" test -x "$script_dir/gate.sh" -a -x "$script_dir/derived-data-path.sh" \
+    -a -x "$script_dir/gate-verdict.sh"
+# ADR 2026-12-10-gate-job-green-when-it-ran: a later dispatch never cancels a queued run (no concurrency group).
+no_group() { ! grep -qE '^ *concurrency:' "$workflow"; }
+check "no concurrency group: every dispatch runs" no_group
 
 if command -v actionlint > /dev/null 2>&1; then
     check "actionlint" actionlint -ignore 'label "xcode-27" is unknown' "$workflow"

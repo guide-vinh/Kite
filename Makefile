@@ -484,6 +484,7 @@ test-ci-scripts:
 	scripts/test-gate-local.sh
 	scripts/test-gate-workflow.sh
 	scripts/test-pointer-verdict.sh
+	scripts/test-gate-verdict.sh
 	scripts/test-check-rendering-tags.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
