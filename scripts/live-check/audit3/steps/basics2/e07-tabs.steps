@@ -1,0 +1,47 @@
+# BASICS2 e07-tabs (hosted, classic, keys and pointer at the HID tap): tab strip, wheel, split
+sh rm -rf b2 && mkdir -p b2 && seq 1 400 | sed 's/^/line number /' > b2/long.txt && echo a > b2/a.txt && echo b > b2/b.txt && echo c > b2/c.txt && echo ok
+project b2
+wait 2500
+hclick 2 tree:a.txt
+wait 600
+hclick 2 tree:b.txt
+wait 600
+hclick 2 tree:c.txt
+wait 600
+row E32 middle click closes a tab, control Tab switches
+hmiddle ~AXRadioButton:a.txt
+wait 800
+expect-strip 1 2
+hkey ctrl+tab
+wait 600
+focus
+shotscreen after control tab
+hright ~AXRadioButton:b.txt
+shotscreen tab menu
+hkey esc
+row E28 the wheel in a long file
+hclick 2 tree:long.txt
+wait 1000
+hwheel -15 ed:line number 3
+wait 600
+shotscreen after the wheel
+row E31 the same file in both panes follows
+hclick 1 ed:>line number 2
+hkey ctrl+cmd+\
+wait 800
+menudump View
+shotscreen split
+htype QQ
+wait 600
+editortext split
+row S19 escape closes panels
+hkey cmd+shift+o
+wait 800
+hkey esc
+wait 500
+focus
+hkey cmd+shift+f
+wait 800
+hkey esc
+wait 500
+focus

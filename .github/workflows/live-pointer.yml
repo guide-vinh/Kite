@@ -21,9 +21,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: live-pointer-${{ inputs.ref || github.ref }}
-  cancel-in-progress: false
+# No concurrency group (ADR 2026-12-10-gate-job-green-when-it-ran): GitHub keeps one pending run per group, so a later
+# push or dispatch of the same ref cancelled the queued run. Each run has its own VM and its own artifact
+# (live-pointer-<run id>), so both run.
 
 jobs:
   live-pointer:

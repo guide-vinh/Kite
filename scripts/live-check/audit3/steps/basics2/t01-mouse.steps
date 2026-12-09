@@ -1,0 +1,65 @@
+# BASICS2 t01-mouse (hosted, classic, keys and pointer at the HID tap): terminal selection and copy
+sh rm -rf b2 && mkdir -p b2 && printf 'line\n' > b2/f.txt && : > b2/zz.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; echo alpha beta-gamma delta; echo second line\n
+wait 1000
+row T02 drag selects, command C copies
+hdrag term:<beta-gamma -> term:>delta
+wait 400
+shotscreen terminal drag
+hkey cmd+c
+expect-paste beta-gamma delta
+row T03 double and triple click
+focusterm
+wait 600
+hclick 2 term:second
+hkey cmd+c
+expect-paste second
+wait 600
+hclick 3 term:second line
+hkey cmd+c
+notepaste
+shotscreen terminal triple click
+expect-paste second line
+row T04 shift click extends
+wait 600
+hclick 1 term:<second line
+wait 600
+hclick 1 term:>second line +shift
+hkey cmd+c
+notepaste
+row T07 select all
+focusterm
+hkey cmd+a
+wait 400
+shotscreen terminal select all
+hkey cmd+c
+notepaste
+row T23 right click
+hright term:second
+shotscreen terminal menu
+hkey esc
+row T05 paste several lines into zsh
+focusterm
+copytext echo P1\necho P2\n
+focusterm
+hkey cmd+v
+wait 1200
+shotscreen pasted lines wait
+termtext pasted
+no-term \nP1
+hkey ctrl+c
+row T06 paste several lines into a program without bracketed paste
+htype cat > got.txt\n
+wait 500
+copytext rm one\nrm two\n
+focusterm
+hkey cmd+v
+wait 1000
+shotscreen paste into cat
+texts paste into cat
+expect-sh ! test -s b2/got.txt
+hkey esc
+hkey ctrl+c

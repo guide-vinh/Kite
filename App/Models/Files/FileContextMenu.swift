@@ -5,8 +5,9 @@ import Foundation
 /// into sections separated by dividers), which are enabled, and the URLs each action works on. Pure.
 ///
 /// - Folder: everything enabled; New File/Folder create inside it; Open Terminal Here opens in it.
-/// - File, package or symlink (design choice: all behave as files): everything enabled; New File/Folder create in
-///   its parent; the terminal opens in the parent. Rename and Move to Trash act on a symlink itself.
+/// - File, package or symlink (design choice: all behave as files, also a link the tree opens as a folder): everything
+///   enabled; New File/Folder create in its parent; the terminal opens in the parent. Rename and Move to Trash act on
+///   a symlink itself.
 /// - Empty area (the project root): New File, New Folder, Open Terminal Here, Reveal in Finder and Copy Path are
 ///   enabled; Open with Default App, Copy Relative Path, Rename and Move to Trash are shown DISABLED (design choice:
 ///   the menu keeps one shape, so the root's limits are visible).
@@ -32,7 +33,7 @@ struct FileContextMenu: Equatable, Sendable {
         switch target {
         case let .treeItem(node):
             itemURL = node.url
-            let folder = node.isExpandable ? node.url : node.url.deletingLastPathComponent()
+            let folder = node.isActionFolder ? node.url : node.url.deletingLastPathComponent()
             creationFolder = folder
             terminalDirectory = folder
         case .treeBackground:

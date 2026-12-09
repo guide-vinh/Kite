@@ -1,0 +1,44 @@
+# FIXBASICS a03-keys (hosted, classic, HID keys): the Mac's line-editing keys at a zsh prompt, as in Terminal.app
+sh rm -rf fb3 && mkdir -p fb3 && echo ok
+project fb3
+wait 2500
+focusterm
+row T18 option left moves back a word
+htype echo aa bb cc
+hkey opt+left
+htype X
+wait 400
+has-term echo aa bb Xcc
+hkey ctrl+c
+row T18 option right moves on a word (zsh forward-word: to the next word's start, as in Terminal.app)
+htype echo dd ee ff
+hkey cmd+left
+hkey opt+right
+htype Y
+wait 400
+has-term echo Ydd ee ff
+hkey ctrl+c
+row T18 command left and right go to the line's start and end
+htype echo gg hh
+hkey cmd+left
+htype Z
+hkey cmd+right
+htype W
+wait 400
+has-term Zecho gg hhW
+hkey ctrl+c
+row T18 option delete deletes a word
+htype echo ii jj kk
+hkey opt+backspace
+htype Q
+wait 400
+has-term echo ii jj Q
+hkey ctrl+c
+row T18 command delete deletes to the line's start
+htype echo mm nn
+hkey cmd+backspace
+htype echo pp\n
+wait 600
+termtext after command delete
+has-term pp
+no-term echo mm nnecho pp

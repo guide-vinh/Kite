@@ -3,7 +3,7 @@ import Foundation
 
 /// Where files dropped on the file tree go (FR-TREE-24): into the folder row under the pointer, the folder that holds
 /// the file row under it, or the project folder over the empty area. A package and a symlink count as files, as in the
-/// context menu (FR-TREE-14).
+/// context menu (FR-TREE-14), also a link the tree opens as a folder (`FileNode.isActionFolder`).
 struct TreeDropTarget: Equatable, Sendable {
     /// The folder the copies go into.
     let folder: URL
@@ -16,7 +16,7 @@ struct TreeDropTarget: Equatable, Sendable {
             return TreeDropTarget(folder: root, collapsed: nil)
         }
         let row = rows[index]
-        if row.node.isExpandable {
+        if row.node.isActionFolder {
             return TreeDropTarget(folder: row.node.url, collapsed: row.isExpanded ? nil : row.node)
         }
         let parent = row.depth == 0 ? root : row.node.url.deletingLastPathComponent()

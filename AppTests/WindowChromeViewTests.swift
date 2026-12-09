@@ -63,6 +63,18 @@ struct WindowChromeViewTests {
         #expect(window.toolbarStyle == .unifiedCompact)
     }
 
+    /// FIXBASICS (BASICS2 bug 7): Welcome keeps its close, minimise and zoom buttons.
+    @Test func bothLooksShowTheWindowButtons() throws {
+        for chrome in [WindowChrome.welcome, .workspace] {
+            let window = makeWindow()
+            let kinds: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
+            let buttons = try kinds.map { try #require(window.standardWindowButton($0)) }
+            buttons.forEach { $0.isHidden = true }
+            _ = attach(chrome, to: window)
+            #expect(buttons.allSatisfy { !$0.isHidden })
+        }
+    }
+
     @Test func chromeIsAppliedWhenTheViewJoinsAWindow() {
         let window = makeWindow()
         let view = WindowChromeView()

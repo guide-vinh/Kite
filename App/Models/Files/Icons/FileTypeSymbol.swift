@@ -27,9 +27,10 @@ enum FileTypeSymbol: CaseIterable, Sendable, Equatable {
     case lockFile
     case other
 
-    /// A tree item: links keep their own symbol (a link never looks like its target), then packages, folders, files.
+    /// A tree item: a link to a folder is a folder (FIXBASICS: it opens as one); other links keep their own symbol,
+    /// then packages, folders, files.
     static func item(named name: String, isDirectory: Bool, isPackage: Bool, isSymlink: Bool) -> FileTypeSymbol {
-        if isSymlink {
+        if isSymlink, !isDirectory {
             return .symlink
         }
         if isPackage {

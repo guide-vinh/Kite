@@ -57,7 +57,17 @@ case "$1 $2" in
         echo $(($(cat "$STUB_STATE/clock") + STUB_RATE_RESET_IN))
         ;;
     "run watch") exit "${STUB_WATCH_STATUS:-0}" ;;
-    "run download") while [ "$#" -gt 0 ]; do [ "$1" = --dir ] && touch "$2/gate.log"; shift; done ;;
+    "run download")
+        while [ "$#" -gt 0 ]; do
+            if [ "$1" = --dir ]; then
+                touch "$2/gate.log"
+                mkdir -p "$2/build"
+                printf 'GATE | BLOCKING | generate build test | exit %-3s | x\n' "${STUB_BLOCKING_EXIT:-0}" \
+                    > "$2/build/gate-summary.txt"
+            fi
+            shift
+        done
+        ;;
     "run view")
         fails=$(cat "$STUB_STATE/view-fails" 2> /dev/null || echo 0)
         if [ "$fails" -lt "${STUB_VIEW_FAILS:-0}" ]; then
@@ -137,6 +147,9 @@ check "watches the run" calls_have "gh run watch 4242"
 check "downloads gate-log into the dir" calls_have "gh run download 4242 --name gate-log --dir $work/logs"
 check "the log is in the dir" test -f "$work/logs/gate.log"
 check "prints the conclusion" grep -qF "conclusion: success" "$work/out"
+STUB_BLOCKING_EXIT=2 run ci1-smoke.v2 "$work/logs"
+expect_status 1 "a green run whose blocking step failed exits 1"
+check "says the blocking step did not pass" grep -qF "its blocking step did not pass" "$work/out"
 
 SSH_AUTH_SOCK=/own/agent.sock run ci1-smoke
 check "keeps SSH_AUTH_SOCK when set" calls_have "SSH_AUTH_SOCK=/own/agent.sock"

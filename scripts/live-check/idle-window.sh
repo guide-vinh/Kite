@@ -25,7 +25,7 @@
 # no other process. IDLE_TOUCH_WATCH=0 turns the touch watch off (front app, lock and time guards stay). Exit: 0 all
 # passed, 1 a check failed, 2 stopped, 3 setup. IDLE_A3_STEPS="<steps file> ..." runs those AUDIT3 A3.script step
 # files (scripts/live-check/audit3/steps), one classic part each (limit IDLE_A3_LIMIT_S, default 600 s), instead of
-# the checks above.
+# the checks above; with IDLE_A3_STANDARD=1 the checks above run after them, in the same run.
 set -euo pipefail
 
 COPY_ID=com.kite.app.agentcheck
@@ -188,7 +188,8 @@ step_name() { case "$1" in */audit3/steps/*) set -- "${1##*/audit3/steps/}" ;; *
 step_part() { echo "a3-$(step_name "$1" | tr '/' '-')"; }
 if [ -n "${IDLE_A3_STEPS:-}" ] && [ "$MODE" != background ]; then
     for steps in $IDLE_A3_STEPS; do request "$(step_part "$steps")" A3.script "$(step_name "$steps")"; done
-else
+fi
+if [ -z "${IDLE_A3_STEPS:-}" ] || [ "${IDLE_A3_STANDARD:-0}" = 1 ] || [ "$MODE" = background ]; then
     for id in $PART1; do request 1-pointer "$id" "$id"; done
     for id in $PART2; do request 2-rest "$id" "$id"; done
 fi
@@ -230,8 +231,10 @@ if [ -n "${IDLE_A3_STEPS:-}" ]; then
         note_status "$status"; status=0
         [ -z "$STOPPED" ] || break
     done
-    summary "$STOPPED"
-    exit "$worst"
+    if [ "${IDLE_A3_STANDARD:-0}" != 1 ] || [ -n "$STOPPED" ]; then
+        summary "$STOPPED"
+        exit "$worst"
+    fi
 fi
 
 log stream --style compact --predicate "subsystem == \"$COPY_ID\" AND category == \"dragtabs\"" \

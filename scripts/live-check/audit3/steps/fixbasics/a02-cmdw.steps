@@ -1,0 +1,71 @@
+# FIXBASICS a02-cmdw (hosted, classic, HID keys and pointer): command W closes the focused tab, wherever the keyboard is
+sh rm -rf fb2 && mkdir -p fb2 && echo one > fb2/one.txt && echo two > fb2/two.txt && echo three > fb2/three.txt && echo ok
+project fb2
+wait 2500
+hclick 2 tree:one.txt
+wait 800
+hclick 2 tree:two.txt
+wait 800
+hclick 2 tree:three.txt
+wait 800
+row W16 the File menu names Close Tab while the editor has the keyboard
+hclick 1 ed:three
+wait 500
+menudump File
+menu File > Close Tab
+wait 1200
+expect-shown fb2
+expect-strip 1 2
+row W16 command W in the find bar closes the tab
+hclick 1 ed:two
+wait 400
+hkey cmd+f
+wait 700
+focus
+hkey cmd+w
+wait 1200
+shotscreen after command W in the find bar
+expect-shown fb2
+expect-strip 1 1
+row W16 command W with the keyboard in the tree closes the editor tab
+hclick 1 tree:one.txt
+wait 800
+focus
+hkey cmd+w
+wait 1200
+shotscreen after command W in the tree
+expect-shown fb2
+row W16 command W in an idle terminal closes its tab, the window stays
+focusterm
+hkey cmd+w
+wait 1200
+shotscreen after command W in the idle terminal
+expect-no-text terminate running
+expect-shown fb2
+row W16 command W in Settings closes Settings only
+hkey cmd+,
+wait 1500
+windows
+hkey cmd+w
+wait 1200
+windows
+shotscreen after command W in Settings
+expect-shown fb2
+row W16 with no tab left, command W in the tree closes the window
+# A double click opens one.txt as a tab (one click only selects it): the first command W closes that tab, the second
+# the window. With a single click the first command W closed the window and the second closed Welcome (FIXBASICS6,
+# runs 48321583836 on 0.1.15 and 48314371244: Welcome opened after the window, then the next command W closed it).
+hclick 2 tree:one.txt
+wait 800
+expect-strip 1 1
+hkey cmd+w
+wait 1000
+windows
+expect-shown fb2
+hclick 1 tree:one.txt
+wait 600
+hkey cmd+w
+wait 1500
+windows
+shotscreen after the last command W
+expect-text Open a folder to start working

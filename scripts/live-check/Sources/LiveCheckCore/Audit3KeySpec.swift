@@ -15,6 +15,11 @@ public enum Audit3KeySpec {
         "ctrl": .control, "control": .control, "fn": .function,
     ]
 
+    /// The modifier with that name, or `nil`.
+    public static func modifier(_ name: String) -> KeyModifiers? {
+        modifierNames[name.lowercased()]
+    }
+
     /// The stroke, or `nil` when a part is unknown.
     public static func parse(_ spec: String) -> KeyStroke? {
         let parts = spec.lowercased().split(separator: "+", omittingEmptySubsequences: false).map(String.init)

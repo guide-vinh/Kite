@@ -1,0 +1,29 @@
+# BASICS2 s02-settings (hosted, classic, keys and pointer at the HID tap): settings apply at once and survive a relaunch
+sh rm -rf b2 && mkdir -p b2 && printf 'func a() {\n\treturn\n}\n' > b2/a.swift && echo ok
+project b2
+wait 2500
+hclick 2 tree:a.swift
+wait 800
+hkey cmd+,
+wait 1500
+row S05 appearance
+shotscreen settings general
+texts settings
+press Appearance
+wait 800
+shotscreen appearance pane
+dump appearance pane
+row S06 editor settings
+press Editor
+wait 800
+shotscreen editor pane
+row S07 terminal settings
+press Terminal
+wait 800
+shotscreen terminal pane
+row S10 menu bar icon
+press General
+wait 800
+shotscreen general pane
+hkey cmd+w
+wait 800

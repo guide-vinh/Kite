@@ -1,0 +1,29 @@
+# BASICS2 t05-tabs (hosted, classic, keys and pointer at the HID tap): terminal tabs, resize, top
+sh rm -rf b2 && mkdir -p b2 && echo ok
+project b2
+wait 2500
+focusterm
+row T25 new tab, rename, close
+hkey cmd+t
+wait 1500
+shotscreen two terminal tabs
+hright ~AXButton:zsh
+shotscreen terminal tab menu
+hkey esc
+row T20 resize while top runs
+htype top -l 0 -s 1\n
+wait 2000
+markframe
+hdrag win:-2,-2 -> win:-202,-152
+wait 2000
+shotscreen top after resize
+termtext top after resize
+htype q
+wait 600
+row S16 a long command in the background gives a notification
+htype sleep 12; echo DONE-LONG\n
+wait 500
+otherapp
+wait 15000
+shotscreen notification
+openapp

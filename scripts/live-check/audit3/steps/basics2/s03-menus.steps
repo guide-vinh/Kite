@@ -1,0 +1,36 @@
+# BASICS2 s03-menus (hosted, classic, keys and pointer at the HID tap): menus without a project and with one
+row S11 menus without a project
+menudump File
+menudump Edit
+menudump View
+menudump Git
+menudump Window
+sh rm -rf b2 && mkdir -p b2 && echo a > b2/a.txt && echo ok
+project b2
+wait 2500
+row S12 menus with a project, nothing open
+menudump File
+menudump Edit
+menudump View
+menudump Git
+row S13 Edit menu in the terminal and the editor
+focusterm
+menudump Edit
+hclick 2 tree:a.txt
+wait 800
+hclick 1 ed:a
+menudump Edit
+row S14 tooltips on icon buttons
+hhover win:437,352
+wait 2500
+shotscreen tooltip new tab
+hhover win:38,614
+wait 2500
+shotscreen tooltip rail
+hhover win:314,67
+wait 2500
+shotscreen tooltip view options
+row S15 right click on the rail
+hright win:38,118
+shotscreen rail menu
+hkey esc

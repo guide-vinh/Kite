@@ -1,0 +1,49 @@
+# BASICS2 t04-links (hosted, classic, keys and pointer at the HID tap): links, find, input method
+sh rm -rf b2 && mkdir -p b2 && printf '1\n2\n3\n4\n' > b2/f.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; echo see f.txt:3 and https://example.com/x\n
+wait 800
+row T10 command click a path
+hclick 1 term:f.txt:3 +cmd
+wait 1200
+expect-tab f.txt
+shotscreen path opened
+row T13 find in the terminal
+focusterm
+hkey cmd+f
+wait 600
+htype example
+hkey return
+wait 600
+shotscreen terminal find
+focus
+hkey esc
+wait 400
+focus
+row T21 Vietnamese Telex in the terminal
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+focusterm
+htype echo tieengs Vieetj
+wait 600
+shotscreen telex in the terminal
+hkey return
+wait 800
+termtext telex
+has-term tiếng Việt
+row E26 Vietnamese Telex in the editor
+hclick 1 ed:>4
+hkey return
+htype tieengs Vieetj ddaay 
+wait 600
+editortext telex
+shotscreen telex in the editor
+has-ed tiếng Việt đây
+hinput com.apple.keylayout.US
+row T11 command click a web link
+hclick 1 term:https://example.com/x +cmd
+wait 5000
+shotscreen web link
+expect-frontapp afari
