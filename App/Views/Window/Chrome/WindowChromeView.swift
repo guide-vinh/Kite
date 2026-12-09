@@ -63,7 +63,17 @@ final class WindowChromeView: NSView {
         if chrome == .workspace {
             applyCompactToolbar(to: window)
         }
+        showWindowButtons(of: window)
         reportGeometry()
+    }
+
+    /// Close, minimise and zoom stay visible in both looks (FIXBASICS: Welcome had none, BASICS2 bug 7).
+    private func showWindowButtons(of window: NSWindow) {
+        for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            if let button = window.standardWindowButton(kind), button.isHidden {
+                button.isHidden = false
+            }
+        }
     }
 
     /// Applies the chrome again whenever something undoes it:

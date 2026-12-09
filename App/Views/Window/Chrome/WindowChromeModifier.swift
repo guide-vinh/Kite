@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The single place that decides how the window's title bar and toolbar look (round 3, Option A: no title band):
 /// the hidden title (still set, for the Window menu, Mission Control and VoiceOver; the toolbar's title item is removed
-/// so it covers no content), the empty toolbar, toolbar visibility, the title-bar style (`WindowChromeConfigurator`)
+/// so it covers no content), the empty toolbar, the title-bar style (`WindowChromeConfigurator`)
 /// and the traffic-light geometry it publishes as `\.titlebarGeometry`. Apply it once to the window content
 /// (`RootView`); the scene-level toolbar style is `Scene.windowChromeToolbarStyle()`. Changing the chrome means
 /// changing only `App/Views/Window/`.
@@ -23,7 +23,8 @@ struct WindowChromeModifier: ViewModifier {
                 }
             }
             .navigationTitle(title)
-            .toolbar(chrome == .welcome ? .hidden : .automatic, for: .windowToolbar)
+            // Welcome's toolbar is not hidden: hiding the window toolbar takes the title bar's close, minimise and zoom
+            // buttons with it on macOS 27 (FIXBASICS, BASICS2 bug 7). Welcome has no toolbar items, so none shows.
     }
 
     /// Removes the toolbar's title item (the window title stays set). Its title view spans the main column's top row
