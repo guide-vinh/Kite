@@ -41,7 +41,7 @@ RENDER_DOCS_PATTERNS = ("docs/design/*.json",)
 # Shared chrome (brief RV1 item 6): a change here asks for the full variant matrix.
 SHARED_CHROME_PATTERNS = (
     "App/Views/TerminalTabBarView.swift", "App/Views/TerminalTabButton.swift", "App/Views/TerminalHeaderButtons.swift",
-    "App/Models/TerminalTabStrip*.swift", "App/Models/TerminalPill*.swift", "App/Models/TerminalTabWidth.swift",
+    "App/Models/Terminal/TabStrip/TerminalTabStrip*.swift", "App/Models/Terminal/TabStrip/TerminalPill*.swift", "App/Models/Terminal/TabStrip/TerminalTabWidth.swift",
     "App/Constants/Layout+Chips.swift", "App/Views/ProjectRail/*", "App/Constants/*ProjectRail.swift",
     "App/Views/Window/*", "App/Constants/Layout+Chrome.swift", "App/Constants/Layout+Tokens.swift",
     "App/Constants/Typography*.swift", "App/Constants/TypeRamp.swift", "App/Constants/TextScale.swift",

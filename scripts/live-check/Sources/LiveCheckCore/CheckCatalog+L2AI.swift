@@ -59,9 +59,9 @@ public extension CheckCatalog {
         window's banner (CoordinatorHubNotice), EN and VI.
         """, requirement: .notRun(hubReason)),
         // LC2 Peer 4. The glyph is picked in App/Views/TerminalTabButton.swift:142 (`TerminalPillMark.resolve(…,
-        // isClaude: agent != nil)`: any agent, Codex too, resolves to `.claude`; App/Models/TerminalPillMark.swift:21)
+        // isClaude: agent != nil)`: any agent, Codex too, resolves to `.claude`; App/Models/Terminal/TabStrip/TerminalPillMark.swift:21)
         // and :168-169 (`case .claude: Image(systemName: SymbolName.claudeSparkle)`); only the label tells Codex
-        // apart (App/Models/TerminalPillAgentMarks.swift:37, `terminal.tab.codex`).
+        // apart (App/Models/Terminal/TabStrip/TerminalPillAgentMarks.swift:37, `terminal.tab.codex`).
         CheckDefinition(id: "L2.ai.codexPill", title: "A Codex tab's pill shows the Codex mark", expected: """
         In in-sync, tab 1 runs the claude stub and tab 2 the codex stub; tab 3, a plain shell, is selected. Tab 2's \
         pill says "Codex running" and its leading mark is the Codex mark, not Claude Code's sparkle: its glyph, cut \

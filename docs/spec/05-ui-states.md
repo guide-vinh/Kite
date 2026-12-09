@@ -146,7 +146,7 @@ Here is also disabled while no terminal tab can be opened (environment loading).
 ### 4.3 Git panel ("Changes")
 
 `GitPanelView`, `GitPanelHeaderView`, `GitChangeRowView`, `GitPanelViewModel`, state enum `GitPanelState`
-(`App/Models/GitPanelState.swift`). The panel is **read-only**: no stage, discard, commit or refresh actions exist.
+(`App/Models/Git/Changes/GitPanelState.swift`). The panel is **read-only**: no stage, discard, commit or refresh actions exist.
 Each change row has a read-only context menu (FR-TREE-15): Reveal in Finder, Open with Default App, Open Terminal
 Here (the file's folder), Copy Path, Copy Relative Path; Reveal/Open/Terminal are disabled for a deleted file, Copy
 Relative Path for a file outside the project folder.
