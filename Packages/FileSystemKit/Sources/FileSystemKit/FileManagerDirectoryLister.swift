@@ -54,10 +54,12 @@ public struct FileManagerDirectoryLister: DirectoryListing {
         }
     }
 
+    /// Lists the folder `directory` resolves to: a link to a folder (a tree node's URL, without a directory hint) is
+    /// otherwise refused with ENOTDIR. `node(for:in:)` builds each child's URL under `directory` itself.
     private func contents(of directory: URL) throws(FileSystemError) -> [URL] {
         do {
             return try FileManager.default.contentsOfDirectory(
-                at: directory,
+                at: directory.resolvingSymlinksInPath(),
                 includingPropertiesForKeys: Self.resourceKeys,
                 options: []
             )

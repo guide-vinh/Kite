@@ -40,6 +40,24 @@ struct DirectoryListerSpecialEntryTests {
         #expect(byName["targetDir"]?.isExpandable == true)
     }
 
+    /// FIXBASICS3 (hosted row basics2/r04-tree F32): opening a link to a folder lists the folder's children under the
+    /// link's own URL (the tree passes the node's URL, which has no directory hint), not "is not a folder".
+    @Test func aLinkToAFolderListsTheFolderUnderTheLink() async throws {
+        let temp = try TemporaryDirectory()
+        defer { temp.remove() }
+        let root = try temp.makeDirectory("root")
+        try temp.makeDirectory("root/folder")
+        try temp.makeFile("root/folder/inside.txt")
+        try temp.makeSymlink("root/dlink", destination: "folder")
+        let nodes = try await lister.children(of: root, options: ListingOptions())
+        let link = try #require(nodes.first { $0.name == "dlink" })
+
+        let children = try await lister.children(of: link.url, options: ListingOptions())
+
+        #expect(children.map(\.name) == ["inside.txt"])
+        #expect(children.first?.url.deletingLastPathComponent().lastPathComponent == "dlink")
+    }
+
     @Test func brokenSymlinkIsListedAsNonDirectory() async throws {
         let temp = try TemporaryDirectory()
         defer { temp.remove() }
