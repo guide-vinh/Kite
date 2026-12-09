@@ -27,7 +27,7 @@ Non-goals: LSP, refactoring, debugger, plugin system, indexing. Keep it small an
 - Every service is defined as a **protocol in CoreKit** and implemented in its kit
   (e.g. `GitService`, `ProcessRunner`, `FileWatcher`, `TerminalSessionProvider`).
 - Dependencies are injected via initializers. Wire everything in ONE composition root
-  (`App/AppEnvironment.swift`). **No singletons, no `static shared`**, no global mutable state.
+  (`App/Composition/AppEnvironment.swift`). **No singletons, no `static shared`**, no global mutable state.
 - View models: `@MainActor @Observable final class`. Views contain no business logic,
   no process/git/file calls.
 - Services doing I/O are `actor`s or `Sendable` types using `async/await`.

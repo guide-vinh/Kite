@@ -66,7 +66,7 @@ context menu and code editor") are in scope.
 | **Session** | One terminal: a shell process together with the view that renders it (`TerminalSession`). |
 | **Tab** | One slot of the terminal panel. It holds a session, or the error explaining why there is none. A tab keeps its position when its shell is restarted. |
 | **Exit status** | How a tab's shell ended: an exit code, a signal, or unknown. It is shown in the tab with a Restart button. |
-| **Composition root** | `App/AppEnvironment.swift`, the single place where services and view models are built and wired together. |
+| **Composition root** | `App/Composition/AppEnvironment.swift`, the single place where services and view models are built and wired together. |
 | **Kit** | A local Swift package under `Packages/`: `CoreKit`, `ProcessKit`, `GitKit`, `FileSystemKit`, `TerminalKit`. |
 | **OSC 52** | A terminal escape sequence that lets a program read or write the system clipboard. Kite rejects reads and, by default, writes. |
 | **Error banner** | The dismissible message at the top of the window that shows the latest error of the open project, or a project-open error. |

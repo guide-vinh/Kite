@@ -543,13 +543,13 @@ set only in [06-traceability.md](06-traceability.md).
   contradict the literal rule; see [06-traceability.md](06-traceability.md).
 
 ### NFR-MAINT-02 · Dependency injection, one composition root, no singletons
-- **Statement:** Kite shall inject dependencies through initializers and wire everything in `App/AppEnvironment.swift`.
+- **Statement:** Kite shall inject dependencies through initializers and wire everything in `App/Composition/AppEnvironment.swift`.
   There are no singletons, no `static shared`, and no global mutable state.
 - **Rationale:** `CLAUDE.md §3`.
 - **Acceptance:** (1) The forbidden-pattern grep finds no `static (let|var) shared`. (2) `UserDefaults.standard`
   appears only in `AppEnvironment` (justified there). (3) Every service is built in `AppEnvironment`.
 - **Source:** `CLAUDE.md §3`; `docs/slp/README.md` (forbidden-pattern grep).
-- **Verification hint:** forbidden-pattern grep (2026-10-29, this spec: one hit, `App/AppEnvironment.swift:74`
+- **Verification hint:** forbidden-pattern grep (2026-10-29, this spec: one hit, `App/Composition/AppEnvironment.swift:74`
   `UserDefaults.standard`, justified); `docs/slp/reviews/07a-app-shell.md` "Checked and fine".
 
 ### NFR-MAINT-03 · Dependency direction
@@ -636,7 +636,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Acceptance:** (1) The bundle id `com.kite.app` is set in `project.yml` only. (2) The subsystem and the app name
   are read in `AppEnvironment`.
 - **Source:** `CLAUDE.md §4`; DECISIONS 2026-10-28 "Project structure".
-- **Verification hint:** `BundleConfigurationTests.swift::hostAppHasBundleIdentifier`; code review of `App/AppEnvironment.swift`.
+- **Verification hint:** `BundleConfigurationTests.swift::hostAppHasBundleIdentifier`; code review of `App/Composition/AppEnvironment.swift`.
 
 ### NFR-MAINT-11 · Commits and decisions
 - **Statement:** Kite's history shall use one Conventional Commit per completed step, and important decisions shall

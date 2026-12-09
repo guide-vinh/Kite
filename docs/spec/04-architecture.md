@@ -262,7 +262,7 @@ Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `Pro
 
 ## 4. Composition root
 
-`App/AppEnvironment.swift` — `@MainActor final class AppEnvironment`, created once as `@State` in
+`App/Composition/AppEnvironment.swift` — `@MainActor final class AppEnvironment`, created once as `@State` in
 `App/KiteApp.swift`. It is the only place that builds services. `KiteApp` declares three scenes (the third is
 the `Settings` scene, see "Theming and the Settings window" below): the Welcome
 `Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and the project windows,

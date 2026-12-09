@@ -140,7 +140,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) A project window's title is the project name, or "<file> — <project>" (table `Editor`,
   `editor.window.title`) while a file is open; the Welcome window's is the app name. (2) The app name is read from
   `CFBundleDisplayName`, then `CFBundleName`, then the process name.
-- **Source:** `CLAUDE.md §4` (identifiers); `App/AppEnvironment.swift` `appName(from:)`;
+- **Source:** `CLAUDE.md §4` (identifiers); `App/Composition/AppEnvironment.swift` `appName(from:)`;
   `App/Views/ProjectWindowContent.swift`; `WorkspaceViewModel.windowTitle`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`,
   `::openViaPickerReturnsTheProjectAndPersistsRecents` (`windowTitle` is the app name);
@@ -420,7 +420,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** There is a single settings key per size; windows side by side must not move each other's dividers.
 - **Acceptance:** (1) The composition root's workspace factory creates a new `WorkspaceLayoutViewModel` per workspace
   over the shared settings store. (2) Resizing in one window leaves another's sizes unchanged.
-- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/AppEnvironment.swift`.
+- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/Composition/AppEnvironment.swift`.
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::eachProjectWindowGetsItsOwnWorkspaceAndLayout`;
   `WorkspaceRegistryTests.swift::closeSavesThatWindowsLayout`.
 
@@ -2377,7 +2377,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `docs/slp/briefs/49-peer-2.md`; CoreKit `CommandHistoryStore`, `CommandHistoryEntry`,
   `CommandHistoryError`; TerminalKit `CommandHistory/` (`FileCommandHistoryStore`, `CommandHistoryList`,
   `CommandHistoryFile`, `CommandHistoryDisk`); `App/Services/CommandHistoryRecorder.swift`,
-  `App/AppEnvironment+CommandHistory.swift`.
+  `App/Composition/AppEnvironment+CommandHistory.swift`.
 - **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/CommandHistory/` (temp folder only);
   `AppTests/CommandHistoryRecordingTests.swift`.
 
@@ -2587,7 +2587,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `docs/slp/reports/49-terminal-depth.md` D6; `docs/slp/briefs/49-peer-3.md`;
   `TerminalPathLocationDetector`, `TerminalPathLocation`, `TerminalLinkHit`, `TerminalPathLocationResolver`,
   `TerminalLinkDispatch`, `TerminalGridView+LinkClick`,
-  `App/AppEnvironment.swift`.
+  `App/Composition/AppEnvironment.swift`.
 - **Verification hint:** `PathLocationDetectorTests.swift` (all), `LinkHitTests.swift::pathLocationIsATarget`,
   `::osc8AndURLsWinOverAPath` (1); `PathLocationResolverTests.swift` (all) (2); `GridPathLinkTests.swift` (all) (3);
   `GridFileLinkTests.swift` (all) (5);
@@ -3233,7 +3233,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBarStatusItemController.swift`
   (follows the view model with `withObservationTracking`), `AppKitMenuBarStatusItemHost.swift` (square
   `NSStatusItem`), `App/Constants/ImageAssetName.swift`, `App/Resources/Assets.xcassets/MenuBar{Idle,Working,
-  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/AppEnvironment+MenuBarSessions.swift`,
+  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/Composition/AppEnvironment+MenuBarSessions.swift`,
   started by `KiteApp` with the first window.
 - **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift::theIconShowsNeedsYouThenWorkingThenIdle` (1),
   `MenuBarSessionTextTests.swift::iconLabels` (2); `AppTests/MenuBarStatusItemControllerTests.swift::
@@ -3904,7 +3904,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Rationale:** `CLAUDE.md §7` (fast launch); rc files can be slow.
 - **Acceptance:** (1) The loader starts in `.loading`. (2) The tree loads while git still waits. (3) Constructing
   `AppEnvironment` never spawns the shell; `start()` does.
-- **Source:** `CLAUDE.md §7`; `App/AppEnvironment.swift` `start()`.
+- **Source:** `CLAUDE.md §7`; `App/Composition/AppEnvironment.swift` `start()`.
 - **Verification hint:** `ShellEnvironmentLoaderTests.swift::startsLoading`;
   `WorkspaceViewModelTests.swift::gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait`.
 
@@ -4061,7 +4061,7 @@ also sets). The pane sizes are still set by dragging only.
   an equal value is not written again. (4) A check reaches the updater only while it can check. (5) EN and VI, light
   and dark, Medium and Extra Large render without clipping. (6) A real check against the feed (manual, Release with
   the key).
-- **Source:** `App/AppEnvironment+Updates.swift`, `App/Services/SparkleUpdateChecker.swift`,
+- **Source:** `App/Composition/AppEnvironment+Updates.swift`, `App/Services/SparkleUpdateChecker.swift`,
   `App/ViewModels/UpdatesViewModel.swift`, `App/Models/UpdateFeedConfiguration.swift`,
   `App/Commands/UpdateCommands.swift`, `App/Views/Settings/UpdatesSettingsSection.swift`,
   `Packages/CoreKit/Sources/CoreKit/UpdateChecking.swift`; `project.yml`.
@@ -4348,7 +4348,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   changes, and updated by every file system event. Failures show in the error banner.
 - **Rationale:** Brief 19 design choice; CLAUDE.md §7 (no main-thread work, launch < 1 s).
 - **Acceptance:** As stated; `make perf-launch` < 1 s.
-- **Source:** `App/ViewModels/ProjectIndexController.swift`, `WorkspaceViewModel+Search.swift`, `App/AppEnvironment.swift`.
+- **Source:** `App/ViewModels/ProjectIndexController.swift`, `WorkspaceViewModel+Search.swift`, `App/Composition/AppEnvironment.swift`.
 - **Verification hint:** `WorkspaceSearchTests.swift::indexIsBuiltAfterTheFirstListingWithTheTreeToggles`,
   `::fileEventsAreForwardedToTheIndex`, `::toggleChangeRebuildsWithTheNewOptions`, `::rebuildFailureShowsInTheBanner`;
   `make perf-launch` (report 19 round B).
@@ -4722,7 +4722,7 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 - **Acceptance:** (1) First appearance once, refresh again. (2) Two events, one detection after the debounce. (3) A
   README edit and a deep folder are ignored. (4) Added, edited and removed manifests are changes.
 - **Source:** `App/Services/RunManifestProbe.swift`, `App/ViewModels/RunPanelViewModel.swift`,
-  `App/ViewModels/WorkspaceViewModel+FileEvents.swift`, `App/AppEnvironment+Run.swift`.
+  `App/ViewModels/WorkspaceViewModel+FileEvents.swift`, `App/Composition/AppEnvironment+Run.swift`.
 - **Verification hint:** `RunPanelDetectionTests.swift` (all), `RunManifestProbeTests.swift` (all).
 
 ---
