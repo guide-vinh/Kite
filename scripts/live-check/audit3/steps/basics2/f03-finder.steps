@@ -3,12 +3,20 @@ sh rm -rf b2 && mkdir -p 'b2/my docs' && echo a > 'b2/my docs/a b.txt' && echo r
 project b2
 wait 2000
 hclick 1 tree:my docs
+wait 500
+focus
 hkey right
 wait 800
+focus
+tree after the right arrow
+row F23 control: a copy and paste in the scratch file (the paste path itself)
+copytext control-paste
+expect-paste control-paste
 row F23 copy path, copy relative path
 hright tree:a b.txt
 pick Copy Relative Path
 expect-paste my docs/a b.txt
+shotscreen after the relative path paste
 hright tree:a b.txt
 pick Copy Path
 notepaste
@@ -34,3 +42,7 @@ pick Open with Default App
 wait 4000
 shotscreen default app
 expect-frontapp TextEdit
+# Cleanup (FIXBASICS6): TextEdit and the revealed Finder window would cover or take the front from the rows after this one.
+closeapp com.apple.TextEdit
+closeapp com.apple.finder
+windowsof com.apple.finder

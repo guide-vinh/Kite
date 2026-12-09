@@ -90,7 +90,8 @@ extension Audit3Steps {
 
     private func logDockState(_ when: String) {
         context.log("dock \(when): front \(gate.frontmostBundleID ?? "?"), on screen \(shownTitles()), "
-            + "minimised \(minimizedTitles()), hidden \(context.app.bool(kAXHiddenAttribute).map(String.init) ?? "?")")
+            + "minimised \(minimizedTitles()), hidden \(context.app.bool(kAXHiddenAttribute).map(String.init) ?? "?"), "
+            + "held flags 0x\(String(CGEventSource.flagsState(.hidSystemState).rawValue, radix: 16))")
     }
 
     private func windowButton(_ rest: String) async throws {

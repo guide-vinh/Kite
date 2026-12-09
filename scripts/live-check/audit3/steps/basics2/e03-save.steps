@@ -44,14 +44,22 @@ wait 800
 hkey cmd+d
 wait 800
 shotscreen after command D in the question
-hkey esc
+row E18 command D answers Don't Save: the tab closes, the file keeps its text
+expect-sh ! grep -q Q2 b2/one.txt
+no-ed Q2
 row E18 Don't Save
+hclick 2 tree:one.txt
+wait 1000
+hclick 1 ed:>second
+htype Q3
 texts before dont save
 hkey cmd+w
 wait 800
 hclick 1 AXButton:Don't Save
-expect-sh ! grep -q Q2 b2/one.txt
-no-ed Q2
+wait 600
+expect-sh ! grep -q Q3 b2/one.txt
+no-ed Q3
+expect-shown b2
 row W02 red button with an unsaved file: Cancel keeps it
 hclick 2 tree:two.txt
 wait 1000

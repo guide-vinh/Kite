@@ -65,6 +65,15 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// ⌘W on the focused tab (`CloseKeyMonitor`); like `projectCycleKeyMonitor`, installed from the first window on and
+    /// removed when the app terminates.
+    var closeKeyMonitor: CloseKeyMonitor? {
+        didSet {
+            oldValue?.remove()
+            closeKeyMonitor?.install()
+        }
+    }
+
     /// A double click on a window's empty top band (`TitlebarDoubleClickMonitor`); like `doubleShiftMonitor`,
     /// installed from the first window on and removed when the app terminates.
     var titlebarDoubleClickMonitor: TitlebarDoubleClickMonitor? {
@@ -154,10 +163,11 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         openItems(items)
     }
 
-    /// Removes the double-⇧, ⌘` and title-band double-click event monitors.
+    /// Removes the double-⇧, ⌘`, ⌘W and title-band double-click event monitors.
     func applicationWillTerminate(_: Notification) {
         doubleShiftMonitor?.remove()
         projectCycleKeyMonitor?.remove()
+        closeKeyMonitor?.remove()
         titlebarDoubleClickMonitor?.remove()
     }
 

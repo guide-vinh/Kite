@@ -47,7 +47,10 @@ row W20 command Q, answered
 hkey cmd+q
 wait 1500
 texts final quit question
-pressprefix Terminate
-pressprefix Don't Save
+hclick 1 AXButton:Terminate
+wait 1500
+shotscreen after Terminate
+texts after Terminate
+hclick 1 AXButton:Don't Save
 wait 3000
 expect-sh ! pgrep -x KiteAgentCheck

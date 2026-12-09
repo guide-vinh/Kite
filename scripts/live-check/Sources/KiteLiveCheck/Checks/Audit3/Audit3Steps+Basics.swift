@@ -10,7 +10,7 @@ import LiveCheckCore
 ///     hdrag [hold=<ms>] <target> -> <target> [+mods] (the press is held that long before and after the move)
 ///     hdock <app name | (copy)> <path> (the path dragged onto that Dock icon; the source stays alive for `dockRest`)
 ///     copytext <text> | expect-paste <text> | notepaste (through `zz.txt` of the project, with ⌘C and ⌘V in Kite)
-///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part>
+///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part> | closeapp <bundle id part>
 ///     expect-sh <command> (run in the fixtures folder until it succeeds, at most `Timing.treeWait` or 4 s)
 ///     has-ed <text> | no-ed <text> | has-term <text> | no-term <text> (an editor or terminal shows it; waits 4 s)
 ///     expect-on <menu path> | expect-off <menu path> | expect-there <target> | expect-gone <target>
@@ -27,57 +27,74 @@ extension Audit3Steps {
     func runBasics(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
         switch verb {
         case "row": context.log("ROW \(rest)")
-        case "hkey":
-            let parts = rest.split(separator: " ").map(String.init)
-            guard let stroke = Audit3KeySpec.parse(parts.first ?? "") else { throw EditorCheckError.notFound("key \(rest)") }
-            for _ in 0 ..< (parts.count > 1 ? Int(parts[1]) ?? 1 : 1) {
-                try await hand.key(stroke)
-                try await Waiter.pause(HostedHand.rest)
-            }
+        case "hkey": try await repeatedKey(rest)
         case "htype": try await hand.type(Self.unescape(rest))
         case "hinput": context.log("input source: \(try hand.selectInputSource(rest))")
         case "hclick":
             let (count, tail) = Self.split(rest)
             let (target, modifiers) = Self.modifiers(tail)
             try await hand.click(at: try point(target), count: Int(count) ?? 1, modifiers: modifiers)
-        case "hright":
-            try await hand.click(at: try point(rest), button: .right)
-            try await Waiter.pause(.milliseconds(500))
-            let items = openMenu().map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
-            context.log("right-click menu of \(rest): " + items.joined(separator: " | "))
+        case "hright": try await handRightClick(rest)
         case "hmiddle": try await hand.click(at: try point(rest), button: .center)
         case "hhover":
             try await hand.move(to: try point(rest))
         case "hwheel":
             let (lines, target) = Self.split(rest)
             try await hand.wheel(lines: Int32(lines) ?? -3, at: try point(target))
-        case "hdrag":
-            var (path, modifiers) = Self.modifiers(rest)
-            var hold = HostedHand.rest
-            if path.hasPrefix("hold="), let space = path.firstIndex(of: " ") {
-                hold = .milliseconds(Int(path[path.index(path.startIndex, offsetBy: 5) ..< space]) ?? 150)
-                path = String(path[path.index(after: space)...])
-            }
-            let sides = path.components(separatedBy: " -> ")
-            guard sides.count == 2 else { throw EditorCheckError.notFound("hdrag needs `a -> b`") }
-            let (start, end) = (try point(sides[0]), try point(sides[1]))
-            context.log("hdrag \(start) -> \(end)")
-            try await hand.drag(from: start, to: end, modifiers: modifiers, hold: hold)
+        case "hdrag": try await handDrag(rest)
         case "hdock": try await dropOnDockIcon(rest)
         case "copytext": // Typed into the scratch file and copied there: the harness itself never touches the clipboard.
             try await openScratch()
             try await hand.type(Self.unescape(rest))
             for key in ["cmd+a", "cmd+c"] { try await handKey(key) }
         case "notepaste": context.log("pasted: \(Self.escape(try await pastedText()))")
-        case "windowsof":
-            let running = NSWorkspace.shared.runningApplications.filter { $0.bundleIdentifier?.contains(rest) == true }
-            let titles = running.flatMap { WindowLocator.windows(pid: $0.processIdentifier).map { $0.title ?? "-" } }
-            context.log("windows of \(rest): \(titles)")
+        case "windowsof": logWindows(of: rest)
+        case "closeapp": try await closeOtherApp(rest)
         case "notesel": context.log("selected: \(Self.escape(selectedText ?? "(none)"))")
         case "markframe": try markFrame()
         default: return try await runBasicExpectation(verb, rest, verdict: &verdict)
         }
         return true
+    }
+
+    /// `hkey <key> [count]`: the key pressed count times, a rest after each.
+    private func repeatedKey(_ rest: String) async throws {
+        let parts = rest.split(separator: " ").map(String.init)
+        guard let stroke = Audit3KeySpec.parse(parts.first ?? "") else { throw EditorCheckError.notFound("key \(rest)") }
+        for _ in 0 ..< (parts.count > 1 ? Int(parts[1]) ?? 1 : 1) {
+            try await hand.key(stroke)
+            try await Waiter.pause(HostedHand.rest)
+        }
+    }
+
+    /// `hright <target>`: a right click, then the open menu's items logged.
+    private func handRightClick(_ rest: String) async throws {
+        try await hand.click(at: try point(rest), button: .right)
+        try await Waiter.pause(.milliseconds(500))
+        let items = openMenu().map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
+        context.log("right-click menu of \(rest): " + items.joined(separator: " | "))
+    }
+
+    /// `hdrag [hold=ms] <a> -> <b>`: a real-pointer drag.
+    private func handDrag(_ rest: String) async throws {
+        var (path, modifiers) = Self.modifiers(rest)
+        var hold = HostedHand.rest
+        if path.hasPrefix("hold="), let space = path.firstIndex(of: " ") {
+            hold = .milliseconds(Int(path[path.index(path.startIndex, offsetBy: 5) ..< space]) ?? 150)
+            path = String(path[path.index(after: space)...])
+        }
+        let sides = path.components(separatedBy: " -> ")
+        guard sides.count == 2 else { throw EditorCheckError.notFound("hdrag needs `a -> b`") }
+        let (start, end) = (try point(sides[0]), try point(sides[1]))
+        context.log("hdrag \(start) -> \(end)")
+        try await hand.drag(from: start, to: end, modifiers: modifiers, hold: hold)
+    }
+
+    /// `windowsof <bundle id part>`: the window titles of the matching apps, logged.
+    private func logWindows(of rest: String) {
+        let running = NSWorkspace.shared.runningApplications.filter { $0.bundleIdentifier?.contains(rest) == true }
+        let titles = running.flatMap { WindowLocator.windows(pid: $0.processIdentifier).map { $0.title ?? "-" } }
+        context.log("windows of \(rest): \(titles)")
     }
 
     private func runBasicExpectation(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -90,16 +107,7 @@ extension Audit3Steps {
             let isThere = try await Waiter.until(timeout: Self.shWait) { (selectedText ?? "") == wanted }
             verdict.expect(isThere, "selected \"\(rest)\" (is: \(Self.escape(selectedText ?? "(none)").prefix(200)))")
         case "expect-sh":
-            var output = ""
-            let isThere = try await Waiter.until(timeout: Self.shWait) {
-                let result = try await context.tools.shell.run(
-                    context.tools.tool("sh"), ["-c", rest], extraEnvironment: GitFixtures.environment,
-                    currentDirectory: context.paths.fixtures
-                )
-                output = result.output
-                return result.succeeded
-            }
-            verdict.expect(isThere, "`\(rest)` succeeds (said: \(Self.escape(output).prefix(200)))")
+            try await expectShell(rest, verdict: &verdict)
         case "has-ed", "no-ed", "has-term", "no-term":
             let wanted = Self.unescape(rest)
             let isIn = verb.hasPrefix("has")
@@ -127,6 +135,20 @@ extension Audit3Steps {
         return true
     }
 
+    /// `expect-sh <command>`: the command succeeds in the fixtures folder within `shWait`.
+    private func expectShell(_ rest: String, verdict: inout EditorVerdict) async throws {
+        var output = ""
+        let isThere = try await Waiter.until(timeout: Self.shWait) {
+            let result = try await context.tools.shell.run(
+                context.tools.tool("sh"), ["-c", rest], extraEnvironment: GitFixtures.environment,
+                currentDirectory: context.paths.fixtures
+            )
+            output = result.output
+            return result.succeeded
+        }
+        verdict.expect(isThere, "`\(rest)` succeeds (said: \(Self.escape(output).prefix(200)))")
+    }
+
     // MARK: Reading
 
 
@@ -149,6 +171,7 @@ extension Audit3Steps {
 
     private func pastedText() async throws -> String {
         try await openScratch()
+        context.log("scratch focus before ⌘V: \(describeFocus())")
         try await handKey("cmd+v")
         try await Waiter.pause(.milliseconds(500))
         return context.app.focusedElement?.valueText ?? "(nothing focused)"

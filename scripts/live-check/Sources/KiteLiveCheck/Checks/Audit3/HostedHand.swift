@@ -21,6 +21,7 @@ struct HostedHand {
 
     func key(_ stroke: KeyStroke) async throws {
         try await key(code: stroke.key.rawValue, flags: EventFlags.flags(for: stroke.modifiers))
+        try gate.releaseModifiers(stroke.modifiers) // Else ⌘ stays held: w01's Dock click after ⌘M was a ⌘-click.
     }
 
     private func key(code: CGKeyCode, flags: CGEventFlags, text: String? = nil) async throws {
@@ -112,6 +113,7 @@ struct HostedHand {
             try mouse(up, at: point, button: button, count: index, flags: flags)
             try await Waiter.pause(Self.press)
         }
+        try gate.releaseModifiers(modifiers)
     }
 
     func drag(from start: CGPoint, to end: CGPoint, modifiers: KeyModifiers = [], hold: Duration = rest) async throws {
