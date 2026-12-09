@@ -1,6 +1,6 @@
 # DOCKREOPEN c08 (hosted, classic): no project opened yet and Welcome closed: Welcome comes back.
 sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 0
 otherapp
 expect-not-front

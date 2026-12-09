@@ -5,7 +5,7 @@ wait 2500
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 0
 otherapp
 openapp
@@ -17,7 +17,7 @@ shotscreen after the Dock click
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 0
 openfixture alder
 expect-shown alder

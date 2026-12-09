@@ -21,5 +21,6 @@ scripts/live-check/audit3/steps/dockreopen/c19-open-kite.steps
 scripts/live-check/audit3/steps/dockreopen/c20-open-a.steps
 scripts/live-check/audit3/steps/dockreopen/c21-terms.steps
 scripts/live-check/audit3/steps/dockreopen/c22-drop-on-icon.steps
+scripts/live-check/audit3/steps/dockreopen/c25-full-screen-closed.steps
 scripts/live-check/audit3/steps/dockreopen/c23-panel-open.steps
 scripts/live-check/audit3/steps/dockreopen/c24-double-click.steps

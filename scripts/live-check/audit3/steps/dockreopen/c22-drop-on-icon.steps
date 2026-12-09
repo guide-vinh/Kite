@@ -8,3 +8,4 @@ expect-not-shown alder
 expect-not-shown (welcome)
 expect-shown-count 1
 shotscreen after the drop
+sh /usr/bin/log show --last 40s --style compact --predicate 'process == "Dock" AND (eventMessage CONTAINS[c] "open" OR eventMessage CONTAINS[c] "drop" OR eventMessage CONTAINS[c] "drag")' | tail -40 | cut -c1-240

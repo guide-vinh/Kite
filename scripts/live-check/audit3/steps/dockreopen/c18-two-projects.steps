@@ -9,7 +9,7 @@ wait 500
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 0
 otherapp
 expect-not-front

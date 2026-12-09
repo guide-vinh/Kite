@@ -14,7 +14,7 @@ shotscreen after the Dock click
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 0
 clickpanel Open KiteAgentCheck
 expect-front

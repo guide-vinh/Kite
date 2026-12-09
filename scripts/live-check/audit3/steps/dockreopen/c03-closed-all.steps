@@ -1,11 +1,11 @@
-# DOCKREOPEN c03 (hosted, classic): the project window and then Welcome closed with the red button: no window is left.
+# DOCKREOPEN c03 (hosted, classic): the project window closed with the red button, then Welcome with ⌘W: no window is left.
 sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
 project alder
 wait 2500
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 0
 otherapp
 expect-not-front

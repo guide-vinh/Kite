@@ -8,7 +8,7 @@ expect-shown-count 2
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-windowbutton close (welcome)
+key cmd+w
 expect-shown-count 1
 otherapp
 expect-not-front
