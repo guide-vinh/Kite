@@ -48,7 +48,7 @@ context menu and code editor") are in scope.
 
 | Term | Meaning in Kite |
 |---|---|
-| **Project** | A folder the user opened. Kite validates it and keeps it as a canonical URL (standardized, symlinks resolved): `App/Models/Project.swift`. |
+| **Project** | A folder the user opened. Kite validates it and keeps it as a canonical URL (standardized, symlinks resolved): `App/Models/Projects/Project.swift`. |
 | **Recent projects** | Up to `Limits.maxRecentProjects` (10) project folders, most recent first, persisted in Settings. A folder that no longer exists is shown as missing, not removed. |
 | **Workspace** | The content of one project window: sidebar, main area, bottom panel, and the services that feed them (`WorkspaceViewModel`). Each open project has its own workspace (`WorkspaceRegistry`, one per canonical folder URL). A project window holds one or more projects (its rail tiles, the rail being app-wide) and shows the active one; a project is never in two windows. Opening another project adds it to the current window as its active project by default (Settings → General → "Open projects in": Current window / New window; brief 42c, FR-PRJ-10). Until step 42c each project had its own window (ADR 0023). |
 | **Welcome screen** | The Welcome window, shown when no project window is open (at launch with nothing to restore, and after the last project window closes): Open Folder… and the recent projects. |
@@ -66,7 +66,7 @@ context menu and code editor") are in scope.
 | **Session** | One terminal: a shell process together with the view that renders it (`TerminalSession`). |
 | **Tab** | One slot of the terminal panel. It holds a session, or the error explaining why there is none. A tab keeps its position when its shell is restarted. |
 | **Exit status** | How a tab's shell ended: an exit code, a signal, or unknown. It is shown in the tab with a Restart button. |
-| **Composition root** | `App/AppEnvironment.swift`, the single place where services and view models are built and wired together. |
+| **Composition root** | `App/Composition/AppEnvironment.swift`, the single place where services and view models are built and wired together. |
 | **Kit** | A local Swift package under `Packages/`: `CoreKit`, `ProcessKit`, `GitKit`, `FileSystemKit`, `TerminalKit`. |
 | **OSC 52** | A terminal escape sequence that lets a program read or write the system clipboard. Kite rejects reads and, by default, writes. |
 | **Error banner** | The dismissible message at the top of the window that shows the latest error of the open project, or a project-open error. |

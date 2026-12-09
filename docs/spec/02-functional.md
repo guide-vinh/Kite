@@ -41,7 +41,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) The menu item exists, with the shortcut from `ShortcutRegistry` (⌘O). (2) The panel lets the
   user choose directories only, one at a time. (3) It is shown non-modally (`NSOpenPanel.begin`), so the main thread
   is not blocked. (4) Choosing a folder opens it and adds it to the recents. (5) Cancel changes nothing.
-- **Source:** PROMPT "Scope — IN" 2; `App/Commands/ProjectCommands.swift`, `App/Services/OpenPanelFolderPicker.swift`.
+- **Source:** PROMPT "Scope — IN" 2; `App/Commands/ProjectCommands.swift`, `App/Services/Projects/OpenPanelFolderPicker.swift`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::openViaPickerReturnsTheProjectAndPersistsRecents`,
   `::pickerCancelChangesNothing`, `ShortcutRegistryTests.swift::commandOOpensFolder`. Real `NSOpenPanel` flow:
   manual (pending, `docs/slp/reviews/07a-app-shell.md`).
@@ -54,7 +54,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) An existing directory is accepted; a symlink to a directory resolves to its target. (2) A
   missing path gives `ProjectOpenError.notFound`. (3) A regular file gives `.notADirectory`. (4) Both errors are shown
   in the banner. The open workspace and the recents do not change.
-- **Source:** `CLAUDE.md §6` (errors visible); as built (`App/Services/FileManagerFolderValidator.swift`).
+- **Source:** `CLAUDE.md §6` (errors visible); as built (`App/Services/Projects/FileManagerFolderValidator.swift`).
 - **Verification hint:** `FileManagerFolderValidatorTests.swift::existingDirectoryIsAccepted`, `::missingPathIsNotFound`,
   `::regularFileIsNotADirectory`, `::symlinkToDirectoryResolvesToCanonicalURL`;
   `ProjectPickerViewModelTests.swift::openingMissingPathShowsNotFoundAndKeepsRecents`, `::openingRegularFileShowsNotADirectory`.
@@ -66,7 +66,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) Opening a project puts it first. (2) Reopening an entry moves it to the front without a
   duplicate. (3) A path with and without a trailing slash counts as one entry. (4) Beyond 10 entries the oldest is
   dropped. (5) The list is written to Settings on every change.
-- **Source:** PROMPT "Scope — IN" 2; `App/Models/RecentProjectsList.swift`, `App/Constants/Limits.swift`.
+- **Source:** PROMPT "Scope — IN" 2; `App/Models/Window/RecentProjectsList.swift`, `App/Constants/Limits.swift`.
 - **Verification hint:** `RecentProjectsListTests.swift::insertPutsNewestFirst`, `::reinsertingMovesToFrontWithoutDuplicates`,
   `::trailingSlashVariantCountsAsDuplicate`, `::capDropsOldest`, `::initDeduplicatesAndCaps`;
   `ProjectPickerViewModelTests.swift::openViaPickerReturnsTheProjectAndPersistsRecents`.
@@ -78,7 +78,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** The list must be easy to reach and to keep tidy.
 - **Acceptance:** (1) The welcome screen lists every recent, or shows "No recent projects". (2) The Open Recent menu
   lists every recent by folder name. (3) Remove and Clear update the list and persist it.
-- **Source:** PROMPT "Scope — IN" 2; `App/Views/RecentProjectsListView.swift`, `App/Commands/ProjectCommands.swift`.
+- **Source:** PROMPT "Scope — IN" 2; `App/Views/Window/Launch/RecentProjectsListView.swift`, `App/Commands/ProjectCommands.swift`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::removeRecentPersists`, `::clearRecentsPersists`; menu and
   list appearance: manual. Known limitation: two recents with the same folder name look the same in the menu
   (`docs/slp/reports/07a-app-shell.md`).
@@ -92,7 +92,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   shown as unavailable, with the missing-folder icon, and its menu item is disabled. (3) Opening it gives
   `ProjectOpenError.notFound`, and the list is unchanged.
 - **Source:** brief `docs/slp/briefs/docs-spec.md` ("recents incl. missing folders"); as built
-  (`App/ViewModels/ProjectPickerViewModel.swift`, `App/Models/RecentProjectItem.swift`).
+  (`App/ViewModels/Projects/ProjectPickerViewModel.swift`, `App/Models/Window/RecentProjectItem.swift`).
 - **Verification hint:** `ProjectPickerViewModelTests.swift::missingRecentIsMarkedUnavailable`,
   `::openingMissingRecentShowsNotFoundAndKeepsEntry`.
 
@@ -119,9 +119,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   from `projects.open` (one window) and from the legacy last project (once). (4) Restoring runs at most once per app
   run; it reads the values stored at launch. (5) Quitting keeps the records. (6) A project window whose folder is
   gone (e.g. restored by the system) shows the error in the Welcome window's banner, opens Welcome and closes itself.
-- **Source:** user decision 2026-10-30 (multi-window), ADR 0023, brief 42c; `App/ViewModels/ProjectPickerViewModel.swift`
-  `windowsToRestore()`, `project(forWindow:)`; `App/Models/ProjectWindowRecord.swift`;
-  `App/ViewModels/ProjectWindowsModel+Restore.swift`; `App/Views/RootView.swift`.
+- **Source:** user decision 2026-10-30 (multi-window), ADR 0023, brief 42c; `App/ViewModels/Projects/ProjectPickerViewModel.swift`
+  `windowsToRestore()`, `project(forWindow:)`; `App/Models/Window/ProjectWindowRecord.swift`;
+  `App/ViewModels/Window/ProjectWindowsModel+Restore.swift`; `App/Views/Window/Launch/RootView.swift`.
 - **Verification hint:** `ProjectWindowRecordsRestoreTests.swift` (all: stored records, real temporary folders);
   `ProjectRestoreTests.swift` (all: migration from `projects.open` and the legacy value);
   `ProjectWindowsModelTests.swift::restoreRunsOnceAndSkipsKnownWindowsAndProjects`,
@@ -140,8 +140,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) A project window's title is the project name, or "<file> — <project>" (table `Editor`,
   `editor.window.title`) while a file is open; the Welcome window's is the app name. (2) The app name is read from
   `CFBundleDisplayName`, then `CFBundleName`, then the process name.
-- **Source:** `CLAUDE.md §4` (identifiers); `App/AppEnvironment.swift` `appName(from:)`;
-  `App/Views/ProjectWindowContent.swift`; `WorkspaceViewModel.windowTitle`.
+- **Source:** `CLAUDE.md §4` (identifiers); `App/Composition/AppEnvironment.swift` `appName(from:)`;
+  `App/Views/Window/ProjectWindowContent.swift`; `WorkspaceViewModel.windowTitle`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`,
   `::openViaPickerReturnsTheProjectAndPersistsRecents` (`windowTitle` is the app name);
   `EditorTabsWorkspaceTests.swift::windowTitleNamesTheActiveTab`; live window names (reports 09 and 15 round D:
@@ -167,8 +167,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (no re-listing, no index rebuild, one watcher stream) and a project not shown still receives its file events;
   closing it ends its watcher stream.
 - **Source:** user decision 2026-10-30; ADR 0023; brief 42c and its fix round (brief 42 Peer 4);
-  `App/ViewModels/WorkspaceRegistry.swift`, `App/ViewModels/WorkspaceViewModel+Start.swift`,
-  `App/Views/ProjectWindowView.swift`, `App/Views/Window/ProjectWindowPresenter.swift`.
+  `App/ViewModels/Window/Workspace/WorkspaceRegistry.swift`, `App/ViewModels/Window/Workspace/WorkspaceViewModel+Start.swift`,
+  `App/Views/Window/ProjectWindowView.swift`, `App/Views/Window/ProjectWindowPresenter.swift`.
 - **Verification hint:** `WorkspaceRegistryTests.swift::sameURLTwiceReturnsTheSameWorkspaceWithOneEntry`,
   `::twoURLsGetIndependentWorkspaces`, `::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`;
   `TerminalTabsLifecycleTests.swift::closingOneProjectWindowEndsOnlyItsTerminals`;
@@ -184,8 +184,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** `CLAUDE.md §6`: errors are visible to the user and never silently swallowed.
 - **Acceptance:** (1) A failed open from a user action sets the banner message of the window it came from. (2)
   Dismiss clears it. (3) A successful open clears the Welcome banner.
-- **Source:** `CLAUDE.md §6`; `App/Commands/ProjectCommands.swift`, `App/Views/RootView.swift`,
-  `App/Views/ProjectWindowContent.swift`.
+- **Source:** `CLAUDE.md §6`; `App/Commands/ProjectCommands.swift`, `App/Views/Window/Launch/RootView.swift`,
+  `App/Views/Window/ProjectWindowContent.swift`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`, `::successfulOpenClearsPreviousError`,
   `::openFailureWithAReporterGoesToThatReporterOnly`, `::openFailureWithoutAReporterGoesToTheWelcomeBanner`;
   `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`.
@@ -246,9 +246,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   discard and amend cards, the project switcher) has the keyboard in its field when the project is shown again; the
   hidden card's field never took it from the shown project. (14) A tool-window key that waited for git, whose git
   ends while another project is shown, focuses nothing of the hidden project.
-- **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
-  `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
-  `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
+- **Source:** brief 42c, brief 43 B1/B3 (`App/Models/Projects/Rail/ProjectRailGlyph.swift`,
+  `App/Views/Projects/Rail/ProjectRailRowGlyphs.swift`, `App/Views/Projects/Rail/ProjectRailTileView.swift`); `App/Services/Window/ProjectWindowRouter.swift`, `App/ViewModels/Window/ProjectWindowsModel*.swift`,
+  `App/Services/Window/ProjectWindowCoordinator.swift`, `App/Views/Window/ProjectWindowView.swift`,
   `App/Views/Window/ProjectWindowHooks.swift`, `App/KiteAppDelegate.swift` (`application(_:open:)`).
 - **Verification hint:** `ProjectWindowRouterTests.swift` (all), `ProjectWindowsModelTests.swift` (all),
   `ProjectWindowCoordinatorTests.swift` (all), `ProjectWindowHooksTests.swift` (all),
@@ -291,10 +291,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (7) The system's folders and files are split (`KiteAppDelegate`); items that arrive before the first window wait.
   (8) The built app's `Info.plist` lists both document types. Known limitation: a file outside every project gets no
   live file-system watching; it is checked against the disk on tab and app activation.
-- **Source:** brief SFO-peer-1; `App/Services/FileOpenRouter.swift`, `App/Services/OpenPanelFilePicker.swift`,
-  `App/Services/FileManagerOpenedFileInspector.swift`, `App/Services/FileManagerOpenedItemClassifier.swift`,
-  `App/KiteAppDelegate.swift`, `App/Commands/ProjectCommands.swift`, `App/Models/FileOpenError.swift`,
-  `App/Models/ProjectFolderBreadth.swift`, `App/Models/ProjectRootMatch.swift`, `project.yml`.
+- **Source:** brief SFO-peer-1; `App/Services/Files/FileOpenRouter.swift`, `App/Services/Files/OpenPanelFilePicker.swift`,
+  `App/Services/Files/FileManagerOpenedFileInspector.swift`, `App/Services/Files/FileManagerOpenedItemClassifier.swift`,
+  `App/KiteAppDelegate.swift`, `App/Commands/ProjectCommands.swift`, `App/Models/Files/Opening/FileOpenError.swift`,
+  `App/Models/Projects/ProjectFolderBreadth.swift`, `App/Models/Projects/ProjectRootMatch.swift`, `project.yml`.
 - **Verification hint:** `FileOpenRouterTests.swift` (all), `FileOpenRouterNoWindowTests.swift` (all),
   `FileManagerOpenedFileInspectorTests.swift` (all), `ProjectFolderBreadthTests.swift` (all),
   `KiteAppDelegateOpenTests.swift` (all), `OpenFileShortcutTests.swift` (all),
@@ -317,8 +317,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   missing move items; (4) overflow with children; (5) at most two marks on a child tile; (6) accessibility value;
   (7) one click on a child tile switches within the budget; (8) renders collapsed and expanded, Medium light and
   Extra Large dark.
-- **Source:** brief G5; `App/Models/ProjectRailEntry.swift`, `ProjectRailArrangement.swift`,
-  `App/Views/ProjectRail/ProjectRailChildRowContent.swift`.
+- **Source:** brief G5; `App/Models/Projects/Rail/ProjectRailEntry.swift`, `ProjectRailArrangement.swift`,
+  `App/Views/Projects/Rail/ProjectRailChildRowContent.swift`.
 - **Verification hint:** `AppTests/ProjectRailWorktreeTests.swift`, `AppTests/WorktreeLatencyHostedTests.swift`,
   `AppTests/Snapshots/ProjectRailWorktreeSnapshotTests.swift`.
 ---
@@ -336,8 +336,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   any window is on screen, Settings included, and shows Welcome after the project window was closed.
 - **Acceptance:** (1) to (4): (a) to (d), also with Settings open. (5) Two clicks in a row open one window. (6) Nothing
   opens before the terms and the restore. (7) The reopened window opens as any project does: no command is typed.
-- **Source:** ADR 2026-12-09-dock-click-brings-the-project-window-back; `App/Models/AppReopenAction.swift`,
-  `App/Services/ProjectWindowRouter+Reopen.swift`, `App/KiteAppDelegate.swift`.
+- **Source:** ADR 2026-12-09-dock-click-brings-the-project-window-back; `App/Models/Window/AppReopenAction.swift`,
+  `App/Services/Window/ProjectWindowRouter+Reopen.swift`, `App/KiteAppDelegate.swift`.
 - **Verification hint:** `AppReopenActionTests.swift`, `ProjectWindowRouterReopenTests.swift` (all); hosted real clicks:
   `scripts/live-check/audit3/steps/dockreopen/hosted.list`.
 
@@ -348,7 +348,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   main area above the bottom (terminal) panel.
 - **Rationale:** The Phase 1 layout.
 - **Acceptance:** The workspace shows all three areas, split by two draggable dividers.
-- **Source:** PROMPT "Scope — IN" 7; `App/Views/WorkspaceView.swift`, `App/Views/WorkspaceSplitView.swift`.
+- **Source:** PROMPT "Scope — IN" 7; `App/Views/Window/Workspace/WorkspaceView.swift`, `App/Views/Window/Workspace/WorkspaceSplitView.swift`.
 - **Verification hint:** `WorkspaceSplitCoordinatorTests.swift` (hosted split view); appearance: manual.
 
 ### FR-LAY-02 · Resizing with limits
@@ -369,8 +369,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   load (a non-finite panel height gives the default). (3) In a 1100 pt window the panel passes 600 pt and stops with
   the main area at its minimum, at every UI text size; a stored 900 pt panel in a 720 pt window shows clamped, is not
   written, and shows 900 pt when the window grows.
-- **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/WorkspaceLayoutViewModel.swift`,
-  `App/Views/WorkspaceSplitCoordinator.swift`.
+- **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/Window/Workspace/WorkspaceLayoutViewModel.swift`,
+  `App/Views/Window/Workspace/WorkspaceSplitCoordinator.swift`.
 - **Verification hint:** `SidebarWidthRuleTests.swift` (all), `TerminalMinimumWindowColumnsTests.swift` (all), `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
   `::outOfRangeStoredValuesAreClamped`, `::tallAndNonFiniteHeights`;
   `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`;
@@ -398,7 +398,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** Side panes keep the sizes the user chose.
 - **Acceptance:** After a window resize, the sidebar and bottom sizes are unchanged (holding priorities
   `Layout.sidePaneHoldingPriority` 260 > `mainPaneHoldingPriority` 250).
-- **Source:** as built (`App/Views/WorkspaceSplitCoordinator.swift`, `App/Constants/Layout.swift`).
+- **Source:** as built (`App/Views/Window/Workspace/WorkspaceSplitCoordinator.swift`, `App/Constants/Layout.swift`).
 - **Verification hint:** `WorkspaceSplitCoordinatorTests.swift::windowResizeKeepsSidebarAndBottomSizes`.
 
 ### FR-LAY-05 · Window size
@@ -409,7 +409,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   before). 720 is half of a 1440 pt display, so side-by-side tiling still fits.
 - **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720 on both scenes; `Layout.windowMinWidth`/`Height`
   = 720/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
-- **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Views/ProjectWindowContent.swift`,
+- **Source:** as built (`App/KiteApp.swift`, `App/Views/Window/Launch/RootView.swift`, `App/Views/Window/ProjectWindowContent.swift`,
   `App/Constants/Layout.swift`).
 - **Verification hint:** code review of the named files; manual.
 
@@ -420,7 +420,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** There is a single settings key per size; windows side by side must not move each other's dividers.
 - **Acceptance:** (1) The composition root's workspace factory creates a new `WorkspaceLayoutViewModel` per workspace
   over the shared settings store. (2) Resizing in one window leaves another's sizes unchanged.
-- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/AppEnvironment.swift`.
+- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/Composition/AppEnvironment.swift`.
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::eachProjectWindowGetsItsOwnWorkspaceAndLayout`;
   `WorkspaceRegistryTests.swift::closeSavesThatWindowsLayout`.
 
@@ -444,9 +444,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows); round C2 item 2 (Search segment removed);
   brief TERMHIDE (ADR 2026-12-08 terminal-panel-buttons).
 - **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
-- **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
-  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033;
-  `App/Views/TerminalPanelToggleButton.swift`, `App/Views/TerminalHideButton.swift`.
+- **Source:** `App/ViewModels/Window/ToolWindows/ToolWindowsViewModel.swift`, `App/Views/Window/Workspace/WorkspaceSplitView.swift`,
+  `App/Views/Window/Workspace/WorkspaceSplitCoordinator.swift`, `App/Views/Window/Workspace/WorkspaceView.swift`; ADR 0033;
+  `App/Views/Terminal/TerminalPanelToggleButton.swift`, `App/Views/Terminal/TerminalHideButton.swift`.
 - **Verification hint:** `TerminalPanelButtonsTests.swift`, `TerminalPanelButtonsHostedTests.swift` (all), live-check
   steps `termhide/*`; `ToolWindowsLayoutTests.swift` (all); `SidebarHiddenMainLayoutTests.swift` (all),
   `SidebarHiddenWindowButtonsGapTests.swift` (all, window frames); `MinimumWindowLayoutTests.swift::
@@ -463,7 +463,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   segment from before step 25 round C2 reads as Files.
 - **Rationale:** Brief 25 round B item 4.
 - **Acceptance:** A new window reads the state the last change stored.
-- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/ToolWindowsViewModel.swift`.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/Window/ToolWindows/ToolWindowsViewModel.swift`.
 - **Verification hint:** `ToolWindowsViewModelTests.swift::shownStateIsStoredAndReadByTheNextWindow`;
   `UserDefaultsSettingsStoreTests.swift::aStoredSearchSidebarTabReadsAsFiles`. Real relaunch:
   pending.
@@ -493,10 +493,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   other project of the window has a mark. Maximize is per project: switching to another project and back keeps it.
 - **Rationale:** Brief 42 A (user, 2026-11-11: mostly terminal work).
 - **Acceptance:** As stated; hosted tests; renders at minimum width and 1600 pt.
-- **Source:** `App/ViewModels/ToolWindowsViewModel+Maximize.swift`, `App/Models/TerminalMaximizeSnapshot.swift`,
-  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/LayoutNotifyingSplitView.swift`,
-  `App/Views/TerminalMaximizeButton.swift`, `App/Commands/ToolWindowCommands.swift`,
-  `App/Models/TerminalBellJump.swift`, `App/Views/TerminalBellJumpButton.swift`,
+- **Source:** `App/ViewModels/Window/ToolWindows/ToolWindowsViewModel+Maximize.swift`, `App/Models/Terminal/TerminalMaximizeSnapshot.swift`,
+  `App/Views/Window/Workspace/WorkspaceSplitCoordinator.swift`, `App/Views/Window/Workspace/LayoutNotifyingSplitView.swift`,
+  `App/Views/Terminal/TerminalMaximizeButton.swift`, `App/Commands/ToolWindowCommands.swift`,
+  `App/Models/Terminal/Attention/TerminalBellJump.swift`, `App/Views/Terminal/TerminalBellJumpButton.swift`,
   `App/Views/Window/ProjectWindowHooks+MaximizedBell.swift`.
 - **Verification hint:** `TerminalMaximizeViewModelTests.swift` (all), `TerminalMaximizeWorkspaceTests.swift` (all),
   `TerminalMaximizeSplitTests.swift` (all), `TerminalMaximizeButtonTests.swift` (all),
@@ -517,7 +517,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** `CLAUDE.md §7`: "lazy loading per folder; handles 50k files".
 - **Acceptance:** (1) Opening a project lists only the root. (2) The first expand lists that folder once. (3)
   Collapse and expand do not list it again. (4) The lister returns one level only.
-- **Source:** `CLAUDE.md §7`; PROMPT "Scope — IN" 4; `App/ViewModels/FileTreeViewModel.swift`.
+- **Source:** `CLAUDE.md §7`; PROMPT "Scope — IN" 4; `App/ViewModels/Files/FileTreeViewModel.swift`.
 - **Verification hint:** `FileTreeViewModelTests.swift::rootLoadsOnOpenInListerOrder`,
   `::expandingListsTheFolderOnceAndCollapseKeepsIt`; `FileManagerDirectoryListerTests.swift::listsOneLevelOnly`.
 
@@ -587,8 +587,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   Selecting a file shows its size and modification date (Get Info, or the Info popover). (3) A failed read shows the
   banner, and the main area falls back to the summary. (4) A slower read for an older selection never overwrites a
   newer one.
-- **Source:** PROMPT "Goal of Phase 1"; DECISIONS 2026-10-30; `App/ViewModels/EditorTabsViewModel.swift`,
-  `App/ViewModels/FileDetailViewModel.swift`, `App/Models/FileDetail.swift`.
+- **Source:** PROMPT "Goal of Phase 1"; DECISIONS 2026-10-30; `App/ViewModels/Editor/EditorTabsViewModel.swift`,
+  `App/ViewModels/Files/FileDetailViewModel.swift`, `App/Models/Files/FileDetail.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::selectingAFileShowsItsDetails`, `::unreadableSelectionGoesToTheBanner`;
   `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`, `::folderShowsGetInfoWithoutNoticeOrBanner`,
   `::staleLoadNeverReplacesANewerSelection`, `::loadErrorGoesToTheBanner`;
@@ -634,7 +634,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** `CLAUDE.md §6`.
 - **Acceptance:** (1) A failed listing sets the banner message. (2) The folder is not shown as expanded. (3) The
   lister maps errors to `FileSystemError` cases.
-- **Source:** `CLAUDE.md §6`; `App/ViewModels/FileTreeViewModel.swift`.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/Files/FileTreeViewModel.swift`.
 - **Verification hint:** `FileTreeViewModelTests.swift::listingErrorGoesToTheBannerAndTheFolderStaysCollapsed`;
   `FileManagerDirectoryListerTests.swift::permissionDenied`, `::missingPathIsNotFound`, `::regularFileIsNotADirectory`.
 
@@ -656,10 +656,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   shows the error, with Retry. (3) The root is still listed. (4) Path formatting and Retry as stated, EN and VI.
   (5) At the minimum window, every UI text size, EN and VI, with and without the rail, no line of the banner starts
   inside the quoted path. (6) A file created while unwatched is in the tree right after a Retry that works.
-- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel+FileEvents.swift` `startWatching()`,
-  `retryWatching()`, `bannerMessage(bundle:locale:)`; `App/Models/WatchFailure.swift` (`bannerText`),
-  `App/Models/LineBreakGlue.swift`;
-  `App/ViewModels/WorkspaceErrorReporter.swift`; `App/Views/ErrorBannerView.swift`.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/Window/Workspace/WorkspaceViewModel+FileEvents.swift` `startWatching()`,
+  `retryWatching()`, `bannerMessage(bundle:locale:)`; `App/Models/Files/WatchFailure.swift` (`bannerText`),
+  `App/Models/Shared/LineBreakGlue.swift`;
+  `App/ViewModels/Window/Workspace/WorkspaceErrorReporter.swift`; `App/Views/Shared/Notices/ErrorBannerView.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::watcherFailureGoesToTheBannerAndTheTreeStillLoads`;
   `WatchFailureRetryTests.swift` (all; `::retryThatWorksListsTheTreeAgain`); `WatchBannerPathWrapTests.swift`
   (all: the drawn banner's lines, and the unglued control); `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`,
@@ -669,7 +669,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** Kite shall show "This folder is empty." when the project root has no visible entries.
 - **Rationale:** An empty tree should not look broken.
 - **Acceptance:** The root is loaded with no children, and the empty text is shown.
-- **Source:** as built (`App/Views/FileTreeView.swift`, key `tree.empty`).
+- **Source:** as built (`App/Views/Files/FileTreeView.swift`, key `tree.empty`).
 - **Verification hint:** `FileManagerDirectoryListerTests.swift::emptyDirectoryListsNothing`; the view: manual.
 
 ### FR-TREE-12 · Git noise filtering in events
@@ -692,8 +692,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) The menu model lists these items in this order and sections for every tree target. (2) The
   tree list uses `contextMenu(forSelectionType: URL.self)`: a row click gives that row, an empty-area click gives the
   root. (3) Titles come from `Workspace.xcstrings` in EN + VI.
-- **Source:** DECISIONS 2026-10-30; `App/Models/FileContextMenu.swift`, `App/Views/FileTreeView.swift`,
-  `App/Views/FileContextMenuContent.swift`.
+- **Source:** DECISIONS 2026-10-30; `App/Models/Files/FileContextMenu.swift`, `App/Views/Files/FileTreeView.swift`,
+  `App/Views/Files/FileContextMenuContent.swift`.
 - **Verification hint:** `FileContextMenuTests.swift::folderEnablesEverythingAndTargetsItself`,
   `::backgroundIsTheProjectRootWithItsLimitsShownDisabled`; `WorkspaceLocalizationTests.swift::everyEnglishKeyExistsInVietnamese`;
   the right-click itself: manual (pending).
@@ -707,7 +707,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** DECISIONS 2026-10-30; design choice (brief 14): packages and symlinks behave as files; the root's
   limits stay visible.
 - **Acceptance:** As in the statement, for folder, file, package, symlink and background targets.
-- **Source:** `App/Models/FileContextMenu.swift`.
+- **Source:** `App/Models/Files/FileContextMenu.swift`.
 - **Verification hint:** `FileContextMenuTests.swift::folderEnablesEverythingAndTargetsItself`,
   `::fileLikeItemsEnableEverythingAndTargetTheParent`, `::backgroundIsTheProjectRootWithItsLimitsShownDisabled`,
   `::terminalIsDisabledWhenNoTabCanOpen`.
@@ -719,8 +719,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   file is deleted in the working tree; Copy Relative Path is disabled when the file lies outside the project folder.
 - **Rationale:** DECISIONS 2026-10-30; FR-GIT-12.
 - **Acceptance:** As in the statement.
-- **Source:** `App/Models/FileContextMenu.swift`, `App/ViewModels/FileTreeActionsViewModel.swift` (`changeTarget`),
-  `App/Models/GitChangeRow.swift` (`isMissingFromWorktree`), `App/Views/GitPanelView.swift`.
+- **Source:** `App/Models/Files/FileContextMenu.swift`, `App/ViewModels/Files/FileTreeActionsViewModel.swift` (`changeTarget`),
+  `App/Models/Git/Changes/GitChangeRow.swift` (`isMissingFromWorktree`), `App/Views/Git/Changes/GitPanelView.swift`.
 - **Verification hint:** `FileContextMenuTests.swift::existingChangeIsReadOnlyWithEverythingEnabled`,
   `::deletedChangeDisablesRevealOpenAndTerminal`, `::changeOutsideTheProjectDisablesCopyRelativePath`;
   `FileTreeActionsAdapterTests.swift::changeRowTargetIsTheRepositoryRootPlusItsPath`, `::deletedChangesAreMissingFromTheWorktree`.
@@ -734,7 +734,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   existing name gives `nameTaken` and leaves the existing item untouched. (3) After success the parent is listed and
   the new URL selected. (4) A failure goes to the banner.
 - **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileOperator.swift`,
-  `App/ViewModels/FileTreeActionsViewModel.swift`, `App/ViewModels/FileTreeViewModel.swift` (`reveal`).
+  `App/ViewModels/Files/FileTreeActionsViewModel.swift`, `App/ViewModels/Files/FileTreeViewModel.swift` (`reveal`).
 - **Verification hint:** `FileManagerFileOperatorTests.swift::createsAnEmptyFileAndAFolder`,
   `::createFileOverAnExistingFileIsNameTakenAndKeepsItsContent`, `::createFolderOverAnExistingItemIsNameTaken`;
   `FileTreeActionsNameSheetTests.swift::newFileInAFolderCreatesListsTheFolderAndSelectsTheFile`,
@@ -748,7 +748,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** DECISIONS 2026-10-30.
 - **Acceptance:** As in the statement; the same name is a no-op.
 - **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/ItemRenamer.swift` (`renamex_np` with `RENAME_EXCL`),
-  `App/ViewModels/FileTreeActionsViewModel.swift`.
+  `App/ViewModels/Files/FileTreeActionsViewModel.swift`.
 - **Verification hint:** `FileManagerFileOperatorTests.swift::renamesAFileKeepingItsContent`, `::renamesAFolder`,
   `::renameOntoAnExistingItemIsNameTakenAndChangesNothing`, `::caseOnlyRenameSucceeds`, `::sameNameRenameIsANoOp`,
   `::renamingASymlinkRenamesTheLinkNotItsTarget`; `FileTreeActionsNameSheetTests.swift::renameStartsWithTheCurrentNameAndSelectsTheRenamedItem`.
@@ -762,7 +762,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** (1) Requesting asks; nothing is trashed. (2) Cancel trashes nothing. (3) Confirm trashes once. (4)
   The service calls only the injected Trash call. (5) The trashed selection is cleared. (6) A failure goes to the
   banner.
-- **Source:** `App/ViewModels/FileTreeActionsViewModel.swift`, `App/Views/FileActionsPresenter.swift`,
+- **Source:** `App/ViewModels/Files/FileTreeActionsViewModel.swift`, `App/Views/Files/FileActionsPresenter.swift`,
   `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileOperator.swift`.
 - **Verification hint:** `FileTreeActionsViewModelTests.swift::trashNeedsConfirmationAndCancelTrashesNothing`,
   `::confirmingTrashesOnceAndClearsTheTrashedSelection`, `::trashingAFolderClearsASelectionInsideIt`,
@@ -789,7 +789,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** DECISIONS 2026-10-30; file system limits.
 - **Acceptance:** (1) The validator's rules as stated. (2) An invalid name keeps the sheet open with the message and
   never reaches the service. (3) The service rejects invalid names itself.
-- **Source:** `Packages/CoreKit/Sources/CoreKit/FileNameValidator.swift`, `App/Models/FileNamePrompt.swift`.
+- **Source:** `Packages/CoreKit/Sources/CoreKit/FileNameValidator.swift`, `App/Models/Files/FileNamePrompt.swift`.
 - **Verification hint:** `FileNameValidatorTests.swift::rejectsInvalidNames`, `::acceptsValidNames`,
   `::acceptsExactlyTheByteLimit`, `::rejectsOneByteOverTheLimit`, `::limitCountsUTF8BytesNotCharacters`;
   `FileTreeActionsNameSheetTests.swift::invalidNameKeepsTheSheetOpenWithAMessageAndCallsNothing`;
@@ -801,8 +801,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   root.
 - **Rationale:** DECISIONS 2026-10-30.
 - **Acceptance:** As in the statement.
-- **Source:** `App/ViewModels/TerminalTabsViewModel.swift` (`newTab(workingDirectory:)`), `App/ViewModels/TerminalTab.swift`,
-  `App/Services/TerminalConfigurationFactory.swift`.
+- **Source:** `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel.swift` (`newTab(workingDirectory:)`), `App/ViewModels/Terminal/Tabs/TerminalTab.swift`,
+  `App/Services/Terminal/TerminalConfigurationFactory.swift`.
 - **Verification hint:** `FileTreeActionsAdapterTests.swift::openTerminalHereUsesTheFolderOrTheFilesParent`,
   `::restartKeepsTheTabsWorkingDirectory`, `::newTabWithoutAFolderStartsInTheProjectRoot`.
 
@@ -812,8 +812,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   path (no trailing `/`) or its path relative to the project root (`/`-separated, no leading `./`) as plain text.
 - **Rationale:** DECISIONS 2026-10-30; design choice (brief 14): relative to the project root, not the repository root.
 - **Acceptance:** As in the statement.
-- **Source:** `App/Services/WorkspaceFileRevealer.swift`, `App/Services/WorkspaceDefaultAppOpener.swift`,
-  `App/Services/GeneralPasteboardWriter.swift`, `App/Models/ProjectRelativePath.swift`.
+- **Source:** `App/Services/Files/WorkspaceFileRevealer.swift`, `App/Services/Files/WorkspaceDefaultAppOpener.swift`,
+  `App/Services/Shared/GeneralPasteboardWriter.swift`, `App/Models/Projects/ProjectRelativePath.swift`.
 - **Verification hint:** `FileTreeActionsAdapterTests.swift::copyPathAndCopyRelativePathWriteTheExactStrings`,
   `::revealAndOpenCallTheAdaptersWithTheURL`, `::openFailureShowsTheBanner`;
   `FileContextMenuTests.swift::relativePathIsSlashSeparatedWithoutDotPrefix`. The real `NSWorkspace` / `NSPasteboard`
@@ -827,7 +827,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** DECISIONS 2026-10-30; `CLAUDE.md §4` (one shortcut registry).
 - **Acceptance:** As in the statement.
 - **Source:** `App/Shortcuts/ShortcutRegistry.swift`, `App/Commands/FileCommands.swift`,
-  `App/Commands/TrashCommandRouter.swift`, `App/Views/FileTreeView.swift`.
+  `App/Commands/TrashCommandRouter.swift`, `App/Views/Files/FileTreeView.swift`.
 - **Verification hint:** `TrashCommandRouterTests.swift::treeFocusWithSelectionEnables`, `::terminalFocusDisables`,
   `::noSelectionDisables`, `::noTreeFocusDisables`; `ShortcutDisplayTextTests.swift::moveToTrashReadsCommandDelete`,
   `::renameReadsReturnGlyph`; `ShortcutRegistryTests.swift::returnRenamesAndCommandDeleteTrashes`;
@@ -843,8 +843,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   refused; a tree row dragged onto a terminal works as in FR-TERM-45.
 - **Rationale:** PO 2026-12-08; ADR 2026-12-08 files-dropped-on-the-tree-are-copied.
 - **Acceptance:** As in the statement.
-- **Source:** `App/Views/TreeDropView.swift`, `App/Models/TreeDropTarget.swift`,
-  `App/ViewModels/FileTreeDropViewModel.swift`, `App/Views/TreeDropHighlight.swift`.
+- **Source:** `App/Views/Files/TreeDropView.swift`, `App/Models/Files/TreeDropTarget.swift`,
+  `App/ViewModels/Files/FileTreeDropViewModel.swift`, `App/Views/Files/TreeDropHighlight.swift`.
 - **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all); real pointer: live-check steps
   `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`.
 
@@ -858,7 +858,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Rationale:** As FR-TREE-24; `CLAUDE.md §5` (nothing destructive without a question).
 - **Acceptance:** As in the statement.
 - **Source:** `Packages/CoreKit/Sources/CoreKit/FileImporting.swift`,
-  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileImporter.swift`, `App/Views/FileImportDialog.swift`.
+  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileImporter.swift`, `App/Views/Files/FileImportDialog.swift`.
 - **Verification hint:** `FileManagerFileImporterTests.swift`, `FileTreeDropTests.swift` (all).
 
 ### FR-TREE-26 · Drop files from Finder: the result
@@ -868,7 +868,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   banner has the calm notice look. EN and VI.
 - **Rationale:** As FR-TREE-24: a dropped file never vanishes without a word.
 - **Acceptance:** As in the statement.
-- **Source:** `App/Models/FileImportReport.swift`, `App/ViewModels/FileTreeViewModel+Hiding.swift`.
+- **Source:** `App/Models/Files/FileImportReport.swift`, `App/ViewModels/Files/FileTreeViewModel+Hiding.swift`.
 - **Verification hint:** `FileImportReportTests.swift`, `FileTreeDropTests.swift` (all).
 
 ---
@@ -891,8 +891,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
   Reselecting the open file keeps its buffer. (5) Load errors show in the banner.
-- **Source:** DECISIONS 2026-10-30; `App/ViewModels/EditorViewModel.swift`, `EditorTabsViewModel.swift`,
-  `App/Views/Editor/EditorPaneView.swift`, `EditorInfoButton.swift`, `App/Views/EditorTabBarView.swift`.
+- **Source:** DECISIONS 2026-10-30; `App/ViewModels/Editor/EditorViewModel.swift`, `EditorTabsViewModel.swift`,
+  `App/Views/Editor/Tabs/EditorPaneView.swift`, `EditorInfoButton.swift`, `App/Views/Editor/Tabs/EditorTabBarView.swift`.
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
   `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`; Get Info card (UX1-11):
@@ -908,7 +908,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** `CLAUDE.md §7` (large files); binary content is not text.
 - **Acceptance:** The notices "Binary file — not shown in the editor" / too large (with the limit) / not found; no
   banner for a missing file.
-- **Source:** `App/Constants/Limits.swift`; `App/Models/EditorNotice.swift`; `TextFileDecoder`.
+- **Source:** `App/Constants/Limits.swift`; `App/Models/Editor/EditorNotice.swift`; `TextFileDecoder`.
 - **Verification hint:** `EditorViewModelTests.swift::binaryShowsTheNoticeAndGetInfo`,
   `::tooLargeShowsTheNoticeWithTheLoadLimit`, `::missingFileShowsTheNotFoundNoticeNotTheBanner`,
   `::folderShowsGetInfoWithoutNoticeOrBanner`; `EditorTabsWorkspaceTests.swift::selectingADeletedChangesRowShowsTheNotFoundNoticeNotTheBanner`;
@@ -990,7 +990,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   and disables Save; a recreated file clears it. Kite's own save never triggers the banner.
 - **Rationale:** Claude Code edits files constantly.
 - **Acceptance:** As stated.
-- **Source:** `App/ViewModels/EditorViewModel+DiskChanges.swift`; `FileFingerprint`.
+- **Source:** `App/ViewModels/Editor/EditorViewModel+DiskChanges.swift`; `FileFingerprint`.
 - **Verification hint:** `EditorDiskChangeTests.swift` (all); `TextFileServiceFingerprintTests.swift` (all); live:
   silent reload while clean, banner + Keep Mine + Reload while dirty (report 15 round D).
 
@@ -1035,7 +1035,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   rule; `CLAUDE.md §4` (asset colours only, light and dark); ADR 0024, ADR 0029.
 - **Acceptance:** Every role maps to the named token of the app theme in all 6 themes × light / dark; no syntax role
   equals an ANSI slot; comments differ from the foreground by a luminance ratio ≥ 2.0; contrast per NFR-UI-04.
-- **Source:** `App/Models/EditorPaletteMapping.swift`; `docs/design/themes/themes.py` + `surfaces.py` → `themes.json`
+- **Source:** `App/Models/Editor/EditorPaletteMapping.swift`; `docs/design/themes/themes.py` + `surfaces.py` → `themes.json`
   (`Syntax*`, `EditorSelection`).
 - **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesEditorTokens`,
   `::editorPaletteIsDecoupledFromTheTerminal`, `::commentsUseTheSyntaxCommentTokenAndStandApartFromCode`,
@@ -1054,7 +1054,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** User scope change 2026-10-30 (DECISIONS "Scope added by the user: editor tabs"); VS Code model,
   made opt-in by DECISIONS "2026-10-30 — User decision: no preview tab by default" (Xcode / JetBrains default).
 - **Acceptance:** As stated, each by test.
-- **Source:** `App/ViewModels/EditorTabsViewModel.swift`, `EditorTabsViewModel+Navigation.swift`
+- **Source:** `App/ViewModels/Editor/EditorTabsViewModel.swift`, `EditorTabsViewModel+Navigation.swift`
   (`openFromSelection`, `singleClickOpenMode`), `EditorTab.swift`, `WorkspaceViewModel.swift` (`select`),
   `WorkspaceViewModel+EditorTabActions.swift` (double click), `GeneralSettingsViewModel.swift`; ADR 0026.
 - **Verification hint:** `EditorTabsOpenTests.swift::singleOpenCreatesAPreviewTab`,
@@ -1106,7 +1106,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   the tab menu, or ⌘W while the editor has focus (FR-KEY-04).
 - **Rationale:** Safari / VS Code behaviour.
 - **Acceptance:** As stated.
-- **Source:** `EditorTabsViewModel+Closing.swift`; `App/Views/MiddleClickCatcherView.swift`; `CloseCommandRouter`.
+- **Source:** `EditorTabsViewModel+Closing.swift`; `App/Views/Editor/Tabs/MiddleClickCatcherView.swift`; `CloseCommandRouter`.
 - **Verification hint:** `EditorTabsCloseTests.swift::cleanTabClosesWithoutAsking`,
   `::closingTheActiveTabActivatesTheRightThenTheLeftThenNone`, `::closingAnInactiveTabKeepsTheActiveOne`,
   `::closingTheLastTabShowsTheSelectionsGetInfo`, `::closeOthersClosesCleanTabsAndAsksOnceForTheDirtyOnes`,
@@ -1147,8 +1147,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** Menu items per position and preview; layout math; strings EN + VI; renders in three themes. A tab
   title reaches 4.5:1 (High Contrast 7:1) on the band, the hover plate and the selected chip in every theme, light
   and dark, key and not key.
-- **Source:** `App/Views/EditorTabBarView.swift`, `EditorTabButton.swift`, `EditorTabContextMenuContent.swift`;
-  `App/Models/EditorTabContextMenu.swift`, `EditorTabLabel.swift`, `TerminalPillTitleLook.swift` (shared title
+- **Source:** `App/Views/Editor/Tabs/EditorTabBarView.swift`, `EditorTabButton.swift`, `EditorTabContextMenuContent.swift`;
+  `App/Models/Editor/Tabs/EditorTabContextMenu.swift`, `EditorTabLabel.swift`, `TerminalPillTitleLook.swift` (shared title
   rule); `TerminalTabStripLayout` (shared, no "+").
 - **Verification hint:** `EditorTabContextMenuTests.swift` (all); `EditorTabStripLayoutTests.swift` (all);
   `EditorTabTitleContrastTests.swift` (all);
@@ -1225,8 +1225,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (both hints in `SunText`, UX2-55). Enabled only while the editor has keyboard focus.
 - **Rationale:** Step 25 round A2.
 - **Acceptance:** As stated. EditorKit API: `EditorBuffer.goTo(line:column:)`.
-- **Source:** `App/Models/LineColumnQuery.swift`, `App/ViewModels/GoToLineViewModel.swift`,
-  `WorkspaceViewModel+EditorActions.swift`, `App/Views/GoToLineOverlay.swift`, `QuickOpenCard.swift`,
+- **Source:** `App/Models/Editor/LineColumnQuery.swift`, `App/ViewModels/Editor/GoToLineViewModel.swift`,
+  `WorkspaceViewModel+EditorActions.swift`, `App/Views/Editor/GoToLineOverlay.swift`, `QuickOpenCard.swift`,
   `App/Commands/EditorLineCommands.swift`; `Packages/EditorKit/Sources/EditorKit/EditorBuffer+Requests.swift`.
 - **Verification hint:** `GoToLineTests.swift` (all); `EditorActionsWorkspaceTests.swift::goToLineMovesTheActiveEditorsCaret`,
   `::goToLinePastTheEndGoesToTheLastLine`, `::goToLineNeedsAnOpenDocument`; `EditorLineActionTests.swift::goToLineMovesTheCaretScrollsAndFocuses`,
@@ -1269,7 +1269,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Step 25 round A2; KEY table (contexts E and T disjoint).
 - **Acceptance:** As stated.
 - **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`, `EditorKeyCommand.swift` (⌫ matches the typed
-  delete character); `App/Commands/EditorLineKeyCommands.swift`, `EditorLineCommands.swift`, `App/Views/WorkspaceMainView.swift`.
+  delete character); `App/Commands/EditorLineKeyCommands.swift`, `EditorLineCommands.swift`, `App/Views/Window/Workspace/WorkspaceMainView.swift`.
 - **Verification hint:** `LineEditingTests.swift::deleteRemovesTheTouchedLinesWithTheirBreak`,
   `::deleteOfTheLastLineTakesTheBreakBeforeIt`, `::deleteInEmptyTextDoesNothing`;
   `EditorRequestsTests.swift::commandDeleteCommandMatchesTheTypedDeleteCharacter`; `DeleteLineKeyRoutingTests.swift` (all);
@@ -1296,9 +1296,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (also with terminal focus, where the terminal declines ⌘E).
 - **Rationale:** Step 25 round A2 (IntelliJ's Recent Files).
 - **Acceptance:** As stated.
-- **Source:** `App/Models/RecentTabOrder.swift`, `RecentFilesFilter.swift`, `QuickOpenMode.swift`,
-  `App/ViewModels/EditorTabsViewModel+Recent.swift`, `QuickOpenViewModel.swift`, `WorkspaceViewModel+EditorActions.swift`,
-  `App/Views/QuickOpenOverlay.swift`, `App/Commands/SearchCommands.swift`.
+- **Source:** `App/Models/Editor/Tabs/RecentTabOrder.swift`, `RecentFilesFilter.swift`, `QuickOpenMode.swift`,
+  `App/ViewModels/Editor/EditorTabsViewModel+Recent.swift`, `QuickOpenViewModel.swift`, `WorkspaceViewModel+EditorActions.swift`,
+  `App/Views/Search/QuickOpenOverlay.swift`, `App/Commands/SearchCommands.swift`.
 - **Verification hint:** `RecentTabOrderTests.swift` (all); `RecentFilesFilterTests.swift` (all);
   `EditorActionsWorkspaceTests.swift::recentFilesOpensThePreviousTab`, `::recentFilesAndGoToLineReplaceEachOther`;
   `EditorLineMenuTests.swift::recentFilesFollowsOpenQuicklyInTheFileMenu`;
@@ -1332,7 +1332,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** As stated.
 - **Source:** `Packages/EditorKit/Sources/EditorKit/AutoCloser.swift`, `AutoClosePairs.swift`,
   `EditorTextView+AutoClose.swift`, `EditorTextView.swift`; `App/Settings/AppSettings.swift`
-  (`editorAutoClosesBrackets`), `App/ViewModels/EditorViewModel.swift`.
+  (`editorAutoClosesBrackets`), `App/ViewModels/Editor/EditorViewModel.swift`.
 - **Verification hint:** `AutoCloseTests.swift` (all); `EditorSettingsViewModelTests.swift::keysAndDefaults`.
 
 ### FR-EDIT-31 · Soft wrap per tab
@@ -1344,8 +1344,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   line into view.
 - **Rationale:** Step 44 item 2.
 - **Acceptance:** As stated.
-- **Source:** `App/Commands/EditorViewCommands.swift`, `App/ViewModels/EditorTabsViewModel+SoftWrap.swift`,
-  `EditorViewModel+EditorOptions.swift`, `EditorTabsViewModel+Restore.swift`, `App/Models/EditorTabRecord.swift`;
+- **Source:** `App/Commands/EditorViewCommands.swift`, `App/ViewModels/Editor/EditorTabsViewModel+SoftWrap.swift`,
+  `EditorViewModel+EditorOptions.swift`, `EditorTabsViewModel+Restore.swift`, `App/Models/Editor/Tabs/EditorTabRecord.swift`;
   `Packages/EditorKit/Sources/EditorKit/EditorController.swift` (`revealCaretLine`).
 - **Verification hint:** `EditorSoftWrapTabTests.swift` (all); `EditingAidsViewTests.swift::turningSoftWrapOnKeepsTheCaretLineInView`;
   `EditorViewMenuTests.swift::bothItemsAreInTheViewMenuWithoutAKey`; render `e44a-softwrap-min`.
@@ -1359,7 +1359,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Step 44 item 3.
 - **Acceptance:** As stated.
 - **Source:** `Packages/EditorKit/Sources/EditorKit/EditorTextView+Whitespace.swift`, `WhitespaceMark.swift`;
-  `App/ViewModels/EditorSettingsViewModel.swift`, `App/Commands/EditorViewCommands.swift`.
+  `App/ViewModels/Settings/EditorSettingsViewModel.swift`, `App/Commands/EditorViewCommands.swift`.
 - **Verification hint:** `EditingAidsViewTests.swift::whitespaceMarksAreFoundOnlyWhenShown`,
   `::showingWhitespaceDrawsMarksWithoutChangingTheText`; `EditorViewMenuTests.swift::showWhitespaceIsCheckedWhileOn`;
   render `e44a-whitespace-*`.
@@ -1377,7 +1377,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Step 44 item 6.
 - **Acceptance:** Off: the written text is exactly the buffer; on: as stated.
 - **Source:** `Packages/EditorKit/Sources/EditorKit/SaveCleanup.swift`, `SaveCleanupOptions.swift`,
-  `EditorBuffer+SaveCleanup.swift`; `App/ViewModels/EditorViewModel+EditorOptions.swift`, `EditorViewModel.swift`.
+  `EditorBuffer+SaveCleanup.swift`; `App/ViewModels/Editor/EditorViewModel+EditorOptions.swift`, `EditorViewModel.swift`.
 - **Verification hint:** `SaveCleanupTests.swift` (all); `SaveCleanupBufferTests.swift` (all);
   `SaveCleanupSaveTests.swift` (all, `::aMarkdownDocumentKeepsItsTrailingWhitespaceButGetsTheFinalBreak`).
 
@@ -1391,7 +1391,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Step 44 item 5 of brief 44's Peer 1.
 - **Acceptance:** As stated.
 - **Source:** `App/Views/Settings/EditorSettingsView.swift`, `SettingsView.swift`, `GeneralSettingsView.swift`;
-  `App/Models/SettingsTab.swift`, `SettingsControl.swift`; `App/ViewModels/EditorSettingsViewModel.swift`.
+  `App/Models/Settings/SettingsTab.swift`, `SettingsControl.swift`; `App/ViewModels/Settings/EditorSettingsViewModel.swift`.
 - **Verification hint:** `EditorSettingsViewModelTests.swift` (all); `SettingsAppearanceFitTests.swift::wholeEditorPaneIsVisibleWithoutScrolling`;
   `ExtraLargeTextLayoutTests+Settings.swift::switchRowsFitTheSettingsWindow`; `SettingsLocalizationTests.swift`;
   renders `e44a-settings-editor-*`, `fgD-settings-editor-*`.
@@ -1414,9 +1414,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   turning it off gives the editor keyboard focus (also a new editor after a preview shown alone).
 - **Rationale:** Step 44 item 7.
 - **Acceptance:** As stated; the menu item sits in the View menu under Show Whitespace.
-- **Source:** `App/Commands/PreviewCommands.swift`; `App/ViewModels/MarkdownPreviewViewModel.swift`,
-  `EditorTabsViewModel+MarkdownPreview.swift`; `App/Views/Editor/MarkdownSplitView.swift`, `MarkdownPreviewView.swift`;
-  `App/Models/MarkdownPreviewLayout.swift`; `App/Shortcuts/ShortcutRegistry+Preview.swift`.
+- **Source:** `App/Commands/PreviewCommands.swift`; `App/ViewModels/Editor/MarkdownPreviewViewModel.swift`,
+  `EditorTabsViewModel+MarkdownPreview.swift`; `App/Views/Editor/Preview/MarkdownSplitView.swift`, `MarkdownPreviewView.swift`;
+  `App/Models/Editor/Preview/MarkdownPreviewLayout.swift`; `App/Shortcuts/ShortcutRegistry+Preview.swift`.
 - **Verification hint:** `MarkdownPreviewViewModelTests.swift` (all, `::theRenderCarriesTheParsedInlineTextSoViewsDoNotParse`);
   `MarkdownPreviewToggleTests.swift` (all, `::renamingAPreviewedFileToAnotherLanguageStopsAndDropsThePreview`,
   `::aRestoredPreviewFlagForAFileThatCannotPreviewIsDropped`);
@@ -1440,8 +1440,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** As stated.
 - **Source:** `Packages/EditorKit/Sources/EditorKit/MarkdownBlockParser.swift`, `MarkdownBlockReader*.swift`,
   `MarkdownLine.swift`, `MarkdownFence.swift`, `MarkdownListMarker.swift`, `MarkdownTableRow.swift`,
-  `MarkdownImageScanner.swift`, `MarkdownHeadingSlugger.swift`; `App/Models/MarkdownInlineText.swift`,
-  `MarkdownImageResolver.swift`; `App/ViewModels/MarkdownPreviewViewModel+Images.swift`; `App/Views/Editor/Markdown*View.swift`.
+  `MarkdownImageScanner.swift`, `MarkdownHeadingSlugger.swift`; `App/Models/Editor/Preview/MarkdownInlineText.swift`,
+  `MarkdownImageResolver.swift`; `App/ViewModels/Editor/MarkdownPreviewViewModel+Images.swift`; `App/Views/Editor/Preview/Markdown*View.swift`.
 - **Verification hint:** `MarkdownBlockParserTests.swift` (all); `MarkdownParserPerformanceTests.swift` (all);
   `EditorBufferRevisionTests.swift`; `MarkdownInlineTextTests.swift`; `MarkdownImageResolverTests.swift`;
   `MarkdownPreviewImageTests.swift`; renders `e44b-markdown-*`.
@@ -1457,9 +1457,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   Every other scheme does nothing.
 - **Rationale:** Step 44 item 7; CLAUDE.md §6 (no network from the app).
 - **Acceptance:** As stated.
-- **Source:** `App/Models/MarkdownLinkRouter.swift`, `ExternalLinkPrompt.swift`;
-  `App/ViewModels/MarkdownPreviewViewModel+Links.swift`; `Packages/CoreKit/Sources/CoreKit/ExternalURLOpening.swift`;
-  `App/Services/WorkspaceExternalURLOpener.swift`.
+- **Source:** `App/Models/Editor/Preview/MarkdownLinkRouter.swift`, `ExternalLinkPrompt.swift`;
+  `App/ViewModels/Editor/MarkdownPreviewViewModel+Links.swift`; `Packages/CoreKit/Sources/CoreKit/ExternalURLOpening.swift`;
+  `App/Services/Shared/WorkspaceExternalURLOpener.swift`.
 - **Verification hint:** `MarkdownLinkRouterTests.swift` (all); `MarkdownPreviewLinkTests.swift` (all,
   `::aSymbolicLinkLeavingTheProjectOpensNothing`);
   `MarkdownPreviewToggleTests.swift::aLinkedFileOpensThroughTheWorkspace`; `PreviewLocalizationTests.swift`.
@@ -1481,8 +1481,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   that does not decode, or is over the limits, opens as before (FR-EDIT-02).
 - **Rationale:** Step 44 item 8.
 - **Acceptance:** As stated.
-- **Source:** `App/ViewModels/EditorViewModel+Image.swift`, `ImagePreviewViewModel.swift`; `App/Models/ImageZoom.swift`,
-  `ImagePreviewFormat.swift`, `ImagePreviewText.swift`; `App/Views/Editor/ImagePreviewView.swift`,
+- **Source:** `App/ViewModels/Editor/EditorViewModel+Image.swift`, `ImagePreviewViewModel.swift`; `App/Models/Editor/Preview/ImageZoom.swift`,
+  `ImagePreviewFormat.swift`, `ImagePreviewText.swift`; `App/Views/Editor/Preview/ImagePreviewView.swift`,
   `ImagePreviewToolbar.swift`, `CheckerboardView.swift`, `ImagePanView.swift`, `ImagePanScrollView.swift`,
   `ImagePanDocumentView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
 - **Verification hint:** `EditorImagePreviewTests.swift` (all); `ImageZoomTests.swift` (all);
@@ -1618,7 +1618,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** `CLAUDE.md §5` (detached HEAD, no commits yet); PROMPT "current branch / detached state".
 - **Acceptance:** (1) Each `GitHead` case gives its title. (2) The detached title uses
   `Limits.shortObjectIDLength` (7) hex digits.
-- **Source:** `CLAUDE.md §5`; PROMPT "Scope — IN" 6; `App/Models/GitStatusPresentation.swift`.
+- **Source:** `CLAUDE.md §5`; PROMPT "Scope — IN" 6; `App/Models/Git/Changes/GitStatusPresentation.swift`.
 - **Verification hint:** `GitStatusPresentationTests.swift::detachedHeadShowsShortObjectID`, `::unbornBranchSaysNoCommitsYet`;
   `GitStatusParserBranchTests.swift::detachedHead`, `::noCommitsYetIsUnborn`;
   `CLIGitServiceStatusTests.swift::detachedHeadReportsCommitOid`, `::noCommitsYetIsUnborn`.
@@ -1661,7 +1661,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files"; UX1-08, UX1-15.
 - **Acceptance:** (1) The section order is as stated, with empty sections omitted. (2) Within a section, rows keep
   git's order. (3) Conflicted entries are only in Conflicted. (4) The status labels are distinct and localized.
-- **Source:** PROMPT "Scope — IN" 6; `Packages/CoreKit/Sources/CoreKit/GitStatus+Groups.swift`, `App/Models/GitStatusPresentation.swift`.
+- **Source:** PROMPT "Scope — IN" 6; `Packages/CoreKit/Sources/CoreKit/GitStatus+Groups.swift`, `App/Models/Git/Changes/GitStatusPresentation.swift`.
 - **Verification hint:** `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`, `::statusLabelsAreLocalizedAndDistinct`;
   `GitStatusGroupsTests.swift::groupsMixedChangesPreservingOrder`; `GitStatusParserChangeTests.swift::conflictsAreOnlyInConflicted`,
   `::ignoredRecordIsInNoGroup`, `::stagedAndUnstagedSameFile`, `::renameHasOriginalPath`. Note:
@@ -1672,7 +1672,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   has no changes.
 - **Rationale:** A clean repository should be clearly different from "not loaded".
 - **Acceptance:** A status with no sections shows the clean state.
-- **Source:** as built (`App/Views/GitPanelView.swift`, `GitStatusPresentation.isClean`).
+- **Source:** as built (`App/Views/Git/Changes/GitPanelView.swift`, `GitStatusPresentation.isClean`).
 - **Verification hint:** `CLIGitServiceStatusTests.swift::cleanRepositoryWithCommit`;
   `GitStatusParserBranchTests.swift::cleanRepoHasBranchAndNoChanges`; the view: manual.
 
@@ -1733,11 +1733,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   produces no metadata events).
 - **Acceptance:** (1) Any event requests a refresh. (2) A burst of requests during a running status gives one
   follow-up. (3) Changes appear in the panel within 1 s (NFR-PERF-03). (4) Becoming active requests a refresh.
-- **Source:** PROMPT "Scope — IN" 6; DECISIONS 2026-10-29 "Step 5 FileSystemKit accepted"; `App/ViewModels/WorkspaceViewModel.swift`.
+- **Source:** PROMPT "Scope — IN" 6; DECISIONS 2026-10-29 "Step 5 FileSystemKit accepted"; `App/ViewModels/Window/Workspace/WorkspaceViewModel.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::fileEventRefreshesGitAndOnlyTheAffectedLoadedFolder`;
   `GitPanelViewModelTests.swift::rapidRequestsWhileOneIsInFlightCauseExactlyOneFollowUp`;
   `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`. Point (4): code review
-  (`App/Views/WorkspaceView.swift`, `didBecomeActiveNotification`); no test found.
+  (`App/Views/Window/Workspace/WorkspaceView.swift`, `didBecomeActiveNotification`); no test found.
 
 ### FR-GIT-12 · Read-only status reads
 - **Statement:** Kite shall read the status with read-only git commands only (`rev-parse`, `status`, `check-ignore`),
@@ -1792,8 +1792,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   large (`GitKitLimits.diffMaxLines`, `diffMaxOutputBytes`) files get their own states.
 - **Rationale:** Step 29B; `docs/design/git/spec.md` §7.
 - **Acceptance:** As stated. Spec deviations: `docs/slp/reviews/29B-git-ui.md`.
-- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; ADR 0039; `App/ViewModels/EditorTabsViewModel+Diff.swift`,
-  `DiffTabViewModel.swift`, `App/Models/DiffContentBuilder.swift`, EditorKit `Diff/`.
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; ADR 0039; `App/ViewModels/Editor/EditorTabsViewModel+Diff.swift`,
+  `DiffTabViewModel.swift`, `App/Models/Git/Diff/DiffContentBuilder.swift`, EditorKit `Diff/`.
 - **Verification hint:** `DiffTabsTests.swift`, `DiffStoryTests.swift`, `DiffContentBuilderTests.swift`,
   `DiffRealEventTests.swift`, `DiffHunkNavigatorTests.swift`, `CLIGitDiffServiceTests.swift`.
 
@@ -1803,7 +1803,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   opens or pins the diff. Paths go to git through stdin, NUL separated.
 - **Rationale:** Step 29B; `docs/design/git/spec.md` §4.
 - **Acceptance:** As stated, also on an unborn branch, during a merge, and for renames.
-- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `App/ViewModels/GitChangesViewModel*.swift`,
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `App/ViewModels/Git/GitChangesViewModel*.swift`,
   `Packages/GitKit/Sources/GitKit/CLIGitIndexService.swift`.
 - **Verification hint:** `GitChangesViewModelTests.swift`, `GitChangesKeyTests.swift`, `GitChangesStoryTests.swift`,
   `GitChangesOptimistic*Tests.swift`, `CLIGitIndexServiceStagingTests.swift`.
@@ -1827,7 +1827,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   shows a hint; hook output is shown as it came (capped), never parsed or logged. Success shows a toast and a line.
 - **Rationale:** Step 29B; spec §6.
 - **Acceptance:** As stated.
-- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `App/ViewModels/CommitViewModel*.swift`,
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `App/ViewModels/Git/CommitViewModel*.swift`,
   `Packages/GitKit/Sources/GitKit/CLIGitCommitService.swift`.
 - **Verification hint:** `CommitAmendTests.swift`, `CommitMergeMessageTests.swift`, `CommitViewModelTests.swift`,
   `CommitWindowTests.swift`, `CommitMessageMetricsTests.swift`, `CommitStoryTests.swift`.
@@ -1840,7 +1840,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   fails after the stash says the stash is kept.
 - **Rationale:** Step 29B; spec §1–§3.
 - **Acceptance:** As stated.
-- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; ADR 0037; `App/ViewModels/BranchPopupViewModel*.swift`,
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; ADR 0037; `App/ViewModels/Git/BranchPopupViewModel*.swift`,
   `Packages/GitKit/Sources/GitKit/CLIGitBranchService.swift`.
 - **Verification hint:** `BranchPopupViewModelTests.swift`, `BranchSwitchFlowTests.swift`, `BranchPopupSwitchTests.swift`,
   `BranchStoryTests.swift`, `CardsCloseEachOtherTests.swift::theStashQuestionClosesAndNothingIsStashed`.
@@ -1950,7 +1950,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) the decision table; (2) only the second dialog removes past changes or unmerged commits; (3)
   `--force` only when dirty and confirmed; a consent that no longer matches runs nothing; (4) cancel on any dialog
   removes nothing; (5) the close guard and its bound; (6) the texts EN and VI.
-- **Source:** brief G5; `App/ViewModels/WorktreeRemovalViewModel.swift`,
+- **Source:** brief G5; `App/ViewModels/Git/WorktreeRemovalViewModel.swift`,
   `Packages/GitKit/Sources/GitKit/CLIGitWorktreeService+Removal.swift`.
 - **Verification hint:** `WorktreeRemovalTests`, `WorktreeRemovalHostedTests`, `WorktreeProjectCloserTests`,
   `WorktreeTextTests`, `CLIGitWorktreeServiceRemovalTests`, `GitWorktreeRemovalInvocationTests`, `GitWorktreeModelTests`.
@@ -1968,7 +1968,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   refresh and fallback; (3) the control fits every sidebar and has an accessibility label; (4) one click opens the
   pull-down and picks within the budget; (5) render light and dark.
 - **Source:** brief G5-C; `Packages/GitKit/Sources/GitKit/CLIGitWorktreeService+BaseTree.swift`,
-  `App/ViewModels/BaseChangesViewModel.swift`, `App/Views/ChangesFilterMenu.swift`.
+  `App/ViewModels/Git/BaseChangesViewModel.swift`, `App/Views/Git/Changes/ChangesFilterMenu.swift`.
 - **Verification hint:** `CLIGitWorktreeServiceBaseTreeTests`, `BaseChangesViewModelTests`, `ChangesFilterFitTests`,
   `WorktreeLatencyHostedTests`, `BaseChangesSnapshotTests`.
 ---
@@ -2012,8 +2012,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Sessions need the resolved environment (resolved once, DECISIONS 2026-10-29 "Step 2").
 - **Acceptance:** (1) While loading, there are no tabs and the loading state is shown. (2) When ready, exactly one
   tab opens (nothing remembered), even if activation runs again. (3) Remembered tabs also wait for the environment.
-- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/TerminalTabsViewModel.swift`,
-  `App/ViewModels/TerminalTabsViewModel+Restore.swift`.
+- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel.swift`,
+  `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+Restore.swift`.
 - **Verification hint:** `TerminalTabsViewModelTests.swift::loadingThenReadyOpensExactlyOneFirstTab`;
   `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject`.
 
@@ -2144,8 +2144,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title, only when it adds to what the pill shows (UX1-15). (6) The
   title reaches 4.5:1 (High Contrast 7:1) on the panel, the hover plate and the selected chip in every theme, light
   and dark, key and not key.
-- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`,
-  `App/Models/TerminalTabDisplayTitle.swift`, `App/Models/TerminalPillTitleLook.swift`);
+- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/Terminal/Tabs/TerminalTab.swift`,
+  `App/Models/Terminal/TabStrip/TerminalTabDisplayTitle.swift`, `App/Models/Terminal/TabStrip/TerminalPillTitleLook.swift`);
   `docs/slp/briefs/43-peer-1.md`.
 - **Verification hint:** `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`;
   `TerminalTabDisplayTitleTests.swift` (all); `TerminalTabRenameTests.swift::displayTitleDropsTheTabsOwnShellPrefix`;
@@ -2264,8 +2264,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   tab nor starts a drag. (2) Return commits; Escape keeps the previous name; a focus loss commits. (3) An empty name
   clears the custom name. (4) OSC title changes do not change a custom name; the tooltip and VoiceOver still follow
   the session title. (5) The name survives Restart. (6) The termination prompt names the tab by its custom name.
-- **Source:** `docs/slp/briefs/43-peer-1.md` (B2); `App/ViewModels/TerminalTabsViewModel+Rename.swift`,
-  `App/Views/TerminalTabRenameField.swift`.
+- **Source:** `docs/slp/briefs/43-peer-1.md` (B2); `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+Rename.swift`,
+  `App/Views/Terminal/TabStrip/TerminalTabRenameField.swift`.
 - **Verification hint:** `TerminalTabRenameTests.swift` (all); `TerminalTabRenameClickTests.swift` (real double-click
   through `NSWindow.sendEvent`, Return, Escape, focus loss); render `p-tabs-rename-<size>-<en|vi>-<light|dark>.png`.
 
@@ -2292,7 +2292,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   tab, record removed. (6) An AI-session tab returns as a plain shell. (7) A failed or slow folder read keeps the last
   folder. (8) A panel without a memory (tests, renders) reads and writes nothing; a panel closed before its first
   tabs opened keeps the record.
-- **Source:** `docs/slp/briefs/43-peer-3.md`; `App/ViewModels/TerminalTabsViewModel+Restore.swift`,
+- **Source:** `docs/slp/briefs/43-peer-3.md`; `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+Restore.swift`,
   `TerminalTabsRecord`, `TerminalTabRecord`, `TerminalTabsMemory`, `TerminalShellFolderRead`,
   `LibprocForegroundProcessInspector+WorkingDirectory.swift`.
 - **Verification hint:** `TerminalTabsRestoreTests.swift` (all); `RestoreTerminalTabsSettingsTests.swift` (all);
@@ -2341,7 +2341,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   injected. (7) Installer: four files, permissions, rewrite only on change, typed error.
 - **Source:** `docs/slp/briefs/49-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Resources/ShellIntegration/zsh/`,
   `ShellIntegrationInstaller`, `ShellIntegrationLaunch`, `ShellIntegrationMonitor`, 
-  `TerminalCore/Shell/`, `TerminalScreen+ShellIntegration.swift`; `App/Services/ShellIntegrationPreparer.swift`.
+  `TerminalCore/Shell/`, `TerminalScreen+ShellIntegration.swift`; `App/Services/Terminal/ShellIntegrationPreparer.swift`.
 - **Verification hint:** `ZshIntegrationHostedTests.swift` (real zsh, temp `HOME`); `ZshStartupCaseHostedTests.swift`
   (`unsetopt RCS` in `.zshenv` / `.zprofile`, `NO_GLOBAL_RCS`, a `.zshenv` that unsets `ZDOTDIR`, a nested `zsh -i`);
   `ForgedShellMarkTests.swift`, `ShellMarkSignatureTests` (N1); `ShellIntegrationEngineTests.swift`
@@ -2376,8 +2376,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   records nothing and keeps the entries.
 - **Source:** `docs/slp/briefs/49-peer-2.md`; CoreKit `CommandHistoryStore`, `CommandHistoryEntry`,
   `CommandHistoryError`; TerminalKit `CommandHistory/` (`FileCommandHistoryStore`, `CommandHistoryList`,
-  `CommandHistoryFile`, `CommandHistoryDisk`); `App/Services/CommandHistoryRecorder.swift`,
-  `App/AppEnvironment+CommandHistory.swift`.
+  `CommandHistoryFile`, `CommandHistoryDisk`); `App/Services/Terminal/CommandHistoryRecorder.swift`,
+  `App/Composition/AppEnvironment+CommandHistory.swift`.
 - **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/CommandHistory/` (temp folder only);
   `AppTests/CommandHistoryRecordingTests.swift`.
 
@@ -2409,8 +2409,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   focuses it; a tab is opened when none exists. (3) Esc closes; ⌘⌫ removes. (4) Every state above has its text.
   (5) Clear asks first and clears only on confirmation. (6) The key passes the conflict tests in both presets, shows
   in Keymap, and Search Everywhere finds the item ("history", "command").
-- **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/CommandHistoryViewModel.swift`,
-  `WorkspaceViewModel+CommandHistory.swift`, `App/Views/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
+- **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/Terminal/CommandHistoryViewModel.swift`,
+  `WorkspaceViewModel+CommandHistory.swift`, `App/Views/Terminal/CommandHistory/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
   `ShortcutRegistry` (`showCommandHistory`).
 - **Verification hint:** `ListRowTooltipTests.swift::aCommandHistoryRowShowsTheCommandWhenCutOrOnSeveralLines`;
   `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
@@ -2587,7 +2587,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `docs/slp/reports/49-terminal-depth.md` D6; `docs/slp/briefs/49-peer-3.md`;
   `TerminalPathLocationDetector`, `TerminalPathLocation`, `TerminalLinkHit`, `TerminalPathLocationResolver`,
   `TerminalLinkDispatch`, `TerminalGridView+LinkClick`,
-  `App/AppEnvironment.swift`.
+  `App/Composition/AppEnvironment.swift`.
 - **Verification hint:** `PathLocationDetectorTests.swift` (all), `LinkHitTests.swift::pathLocationIsATarget`,
   `::osc8AndURLsWinOverAPath` (1); `PathLocationResolverTests.swift` (all) (2); `GridPathLinkTests.swift` (all) (3);
   `GridFileLinkTests.swift` (all) (5);
@@ -2649,8 +2649,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   folder, inside or outside the project, the selected tab and not the first. (3) Fallback to the root for: unknown
   folder, a folder that no longer exists, a slow read, an exited tab, no selected tab. (4) Open Terminal Here keeps its
   folder. (5) A panel closed while the folder is read opens no tab.
-- **Source:** `docs/slp/briefs/50-peer-1.md`; `App/ViewModels/TerminalTabsViewModel+NewTabFolder.swift`,
-  `App/Services/TerminalNewTabPlacement.swift`, `TerminalShellFolderRead`.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+NewTabFolder.swift`,
+  `App/Services/Terminal/TerminalNewTabPlacement.swift`, `TerminalShellFolderRead`.
 - **Verification hint:** `TerminalNewTabFolderTests.swift` (all; the folder read is faked through the session
   protocol, `FakeTerminalSession.shellWorkingDirectoryResult`); `ShellWorkingDirectoryTests.swift` (the libproc read,
   a real shell); render `s50-terminal-behavior-*`. Live: LC1 step 3.
@@ -2881,7 +2881,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   the list still stripped; empty version → name only; look-alikes and the user's own variables kept; override wins.
   The App reads name and version from its Info.plist.
 - **Source:** `TerminalEnvironmentBuilder`, `TerminalEnvironmentKey`, `TerminalProgramIdentity`,
-  `App/Models/TerminalProgramIdentity+Bundle.swift`, `AppEnvironment.terminalSessionProvider`.
+  `App/Models/Terminal/TerminalProgramIdentity+Bundle.swift`, `AppEnvironment.terminalSessionProvider`.
 - **Verification hint:** `TerminalEnvironmentIdentityTests`; `AppTests/TerminalTransferAppTests.swift::
   identityComesFromTheBundle`. Live: LC1 A-4 (which channel each agent picks under `TERM_PROGRAM=Kite`).
 
@@ -2904,8 +2904,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   clock: working, stale end, needs-attention precedence, clearing on view, input, Kite's activation.
 - **Source:** `docs/slp/briefs/50-peer-x3a.md`; `Packages/CoreKit/Sources/CoreKit/TerminalAgent*.swift`,
   `Packages/TerminalKit/Sources/TerminalKit/Agent/`,
-  `Sources/TerminalCore/Host/TerminalScreen+AgentSignals.swift`, `App/Models/TerminalAgentTracker.swift`,
-  `App/ViewModels/TerminalTabsViewModel+AgentState.swift`.
+  `Sources/TerminalCore/Host/TerminalScreen+AgentSignals.swift`, `App/Models/Terminal/TerminalAgentTracker.swift`,
+  `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+AgentState.swift`.
 - **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalParserTests.swift` (1),
   `TerminalAgentSignalEngineTests.swift` (2), `TerminalCoreTests/Host/AgentPayloadQueueTests.swift` (2),
   `AppTests/TerminalAgentTrackerTests.swift`, `TerminalAgentStateTests.swift` (3). Live: LC1 A-4, A-5.
@@ -2928,9 +2928,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   threshold; shell integration off gives none. (3) Rate limit and folding. (4) Denied or never asked: nothing posted,
   no question at a trigger. (5) Click routing incl. closed tab and project; hosted: the keyboard lands in the tab's
   terminal. (6) Dock badge count. (7) Content EN and VI.
-- **Source:** `docs/slp/briefs/50-peer-5.md`, `50-peer-x3a.md`; `App/Services/TerminalAttentionCenter.swift`,
+- **Source:** `docs/slp/briefs/50-peer-5.md`, `50-peer-x3a.md`; `App/Services/Terminal/TerminalAttentionCenter.swift`,
   `TerminalNotificationRouter.swift`, `UserNotificationCenterPoster.swift`, `AppKitDockBadge.swift`,
-  `App/Models/TerminalNotification*.swift`, `Packages/CoreKit/Sources/CoreKit/LocalNotification*.swift`.
+  `App/Models/Terminal/Attention/TerminalNotification*.swift`, `Packages/CoreKit/Sources/CoreKit/LocalNotification*.swift`.
 - **Verification hint:** `AppTests/TerminalAgentStateTests.swift` (1–4, 6), `TerminalNotificationThrottleTests.swift`
   (3), `TerminalNotificationRouterTests.swift`, `TerminalNotificationClickHostedTests.swift` (5),
   `TerminalNotificationContentTests.swift` (7). Live: LC1 A-4 (Kite in the background; click the notification).
@@ -3229,11 +3229,11 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Acceptance:** (1) precedence: needs you (and error, step 52) over working over idle, empty is idle; (2) VoiceOver
   label EN and VI with plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
   gone on quit (P2).
-- **Source:** `App/Models/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
-  `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBarStatusItemController.swift`
+- **Source:** `App/Models/MenuBar/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
+  `App/ViewModels/Sessions/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBar/MenuBarStatusItemController.swift`
   (follows the view model with `withObservationTracking`), `AppKitMenuBarStatusItemHost.swift` (square
   `NSStatusItem`), `App/Constants/ImageAssetName.swift`, `App/Resources/Assets.xcassets/MenuBar{Idle,Working,
-  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/AppEnvironment+MenuBarSessions.swift`,
+  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/Composition/AppEnvironment+MenuBarSessions.swift`,
   started by `KiteApp` with the first window.
 - **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift::theIconShowsNeedsYouThenWorkingThenIdle` (1),
   `MenuBarSessionTextTests.swift::iconLabels` (2); `AppTests/MenuBarStatusItemControllerTests.swift::
@@ -3306,12 +3306,12 @@ OSC 52 clipboard handling and title reports are security requirements: see
   and VoiceOver texts EN and VI; (10) facts read per agent tab with the process start as the seen time, nothing read
   while the icon is hidden, unchanged facts and output chunks redraw nothing; (11) renders `s52-panel-*` in EN and
   VI, with the screenshot and every state with a known, unknown and no context window.
-- **Source:** `App/Models/MenuBarSession*.swift` (`MenuBarSessionRules.swift`: state and time), `AgentTitle.swift`,
+- **Source:** `App/Models/MenuBar/MenuBarSession*.swift` (`MenuBarSessionRules.swift`: state and time), `AgentTitle.swift`,
   `MenuBarModelName.swift`, `MenuBarRowText.swift`, `MenuBarRowAccessibility.swift`, `MenuBarChipStyle.swift`,
-  `MenuBarMoment.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`, `App/Services/MenuBarSessionSource.swift`,
-  `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`, `TerminalTab.agentStateSince` / `agentSeenSince` /
-  `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/TerminalTabsViewModel+AgentFacts.swift`,
-  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
+  `MenuBarMoment.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`, `App/Services/MenuBar/MenuBarSessionSource.swift`,
+  `App/ViewModels/Window/Workspace/WorkspaceRegistry+MenuBarSessions.swift`, `TerminalTab.agentStateSince` / `agentSeenSince` /
+  `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+AgentFacts.swift`,
+  `App/Services/Terminal/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
   ProcessKit's `AgentSessionFactsReader`, and under tests `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
   (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionList.swift` (the header),
   `MenuBarSessionRowView.swift`, `MenuBarBranchLineLayout.swift`, `MenuBarBranchText.swift`, `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
@@ -3344,8 +3344,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Acceptance:** (1) a row hands its project and tab to the router; (2) New AI Session goes to the front project,
   disabled without one; (3) Open Kite; (4) hosted: no focus steal while opening, Esc and outside click close, one click
   jumps and closes (P2); (5, step 52) ↑↓ targets (pure) and, live, ↑↓ and Return in the panel.
-- **Source:** `App/ViewModels/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
-  `WorkspaceRegistry+MenuBarSessions.swift`; the panel: `App/Services/MenuBarSessionsPanel.swift` (borderless,
+- **Source:** `App/ViewModels/Sessions/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
+  `WorkspaceRegistry+MenuBarSessions.swift`; the panel: `App/Services/MenuBar/MenuBarSessionsPanel.swift` (borderless,
   non-activating `NSPanel` that can become key: no activation on open, Esc closes it; DECISIONS 2026-11-20 "Menu bar
   panel"), `AppKitMenuBarStatusItemHost.swift` (closes on a click in another app or when it resigns key; drops its
   content on close), `MenuBarSessionsHostingView.swift` (accepts the first mouse), `MenuBarStatusItemController`
@@ -3367,7 +3367,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Rationale:** Step 51 brief: a switch, on by default.
 - **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
   (3) the Settings row, EN and VI, light and dark (P2); (4, step 52) facts read only while shown.
-- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row:
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/Sessions/MenuBarSessionsViewModel.swift`; the Settings row:
   `App/Views/Settings/MenuBarSessionsSettingsRow.swift` (the AI agents group's last row; it writes the view model's
   `isShown`, the one value the status item follows), strings in `Settings.xcstrings` EN and VI.
 - **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2);
@@ -3480,9 +3480,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
   stores nothing; (8) the notice in the hub window, EN and VI, in the running app; (9) the order above, with the hub
   folder changed while the old session runs, a subfolder, Codex, two triggers at once, a relaunch, and a session that
   ends during the search; (10) the tile follows the stored hub folder.
-- **Source:** brief S53; `App/Services/CoordinatorLauncher.swift`, `App/Services/CoordinatorDefaultHubLocator.swift`,
-  `App/Models/CoordinatorHubNotice.swift`, `App/Models/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`,
-  `App/ViewModels/TerminalTabsViewModel+CoordinatorSearch.swift`, `App/ViewModels/WorkspaceRegistry+Coordinator.swift`.
+- **Source:** brief S53; `App/Services/Coordinator/CoordinatorLauncher.swift`, `App/Services/Coordinator/CoordinatorDefaultHubLocator.swift`,
+  `App/Models/Coordinator/CoordinatorHubNotice.swift`, `App/Models/Coordinator/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`,
+  `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+CoordinatorSearch.swift`, `App/ViewModels/Window/Workspace/WorkspaceRegistry+Coordinator.swift`.
 - **Verification hint:** `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: 1–7);
   `AppTests/CoordinatorLauncherTests.swift` (all); `AppTests/TerminalCoordinatorSearchTests.swift` (9);
   `AppTests/WorkspaceRegistryTests.swift` and `AppTests/CoordinatorIntroViewModelTests.swift` (10); step files
@@ -3509,8 +3509,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (3) ↩ and a click jump to the tab in another window with its terminal focused; (4) Esc closes and the terminal gets
   the keyboard back; (5) updates never move the keyboard; (6) click to focus within `clickToFocusBudget`; (7) the
   renders (Medium light, Extra Large dark, empty); (8) a live check in the running app with real agents.
-- **Source:** brief G3-B; `App/Views/Sessions/`, `App/ViewModels/SessionsBoardCardViewModel.swift`,
-  `App/ViewModels/SessionsBoardViewModel.swift`, `App/Commands/SessionsBoardCommands.swift`.
+- **Source:** brief G3-B; `App/Views/Sessions/`, `App/ViewModels/Sessions/SessionsBoardCardViewModel.swift`,
+  `App/ViewModels/Sessions/SessionsBoardViewModel.swift`, `App/Commands/SessionsBoardCommands.swift`.
 - **Verification hint:** `AppTests/SessionsBoardHostedTests.swift`, `AppTests/SessionsBoardCardViewModelTests.swift`,
   `AppTests/SessionsBoardViewModelTests.swift`, `AppTests/SessionsBoardOrderTests.swift`,
   `AppTests/SessionsBoardShortcutTests.swift`, `AppTests/Snapshots/SessionsBoardSnapshotTests.swift`; live check of
@@ -3526,7 +3526,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Acceptance:** (1) oldest first, cycling and wrapping across two windows; (2) the key in both presets, no conflict,
   not reserved; (3) a focused terminal declines it and gets no bytes; (4) disabled with its reason when nothing waits;
   (5) a live check with real waiting agents.
-- **Source:** brief G3-B; `App/Commands/SessionsBoardCommands.swift`, `App/Models/SessionsNeedsYouOrder.swift`.
+- **Source:** brief G3-B; `App/Commands/SessionsBoardCommands.swift`, `App/Models/Sessions/SessionsNeedsYouOrder.swift`.
 - **Verification hint:** `AppTests/SessionsBoardHostedTests.swift::nextNeedingYouCyclesOldestFirstAcrossTheTwoWindows`,
   `AppTests/SessionsNeedsYouOrderTests.swift`, `AppTests/SessionsBoardShortcutTests.swift`; live check of (5) pending.
 
@@ -3539,8 +3539,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Acceptance:** (1) ⌘↩ reviews the selected row and closes the card; (2) the routed review selects the tab first and
   shows its session; (3) a row that cannot be reviewed does nothing and shows its reason; (4) a live check with a real
   agent edit.
-- **Source:** brief G3-B; `App/ViewModels/SessionsBoardCardViewModel+Actions.swift`,
-  `App/Services/TerminalNotificationRouter.swift`.
+- **Source:** brief G3-B; `App/ViewModels/Sessions/SessionsBoardCardViewModel+Actions.swift`,
+  `App/Services/Terminal/TerminalNotificationRouter.swift`.
 - **Verification hint:** `AppTests/SessionsBoardHostedTests.swift::commandReturnReviewsTheSelectedRowAndClosesTheCard`,
   `AppTests/SessionsBoardCardViewModelTests.swift::reviewActsOnlyOnAReviewableRow`,
   `AppTests/SessionsBoardRoutingTests.swift`; live check of (4) pending.
@@ -3573,8 +3573,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   a missing tool type nothing and say so, a second click types once; (6) the offer does not take the keyboard, and one
   click on Resume or × keeps it in the terminal; (7) renders Medium light and Extra Large dark; (8) a live check: quit
   and relaunch with a real Claude Code and Codex tab.
-- **Source:** brief G4; `App/ViewModels/TerminalTabsViewModel+Resume.swift`, `+AgentLine.swift`, `+Restore.swift`,
-  `App/Models/TerminalAgentResume.swift`, `TerminalTabRecord.swift`, `App/Views/TerminalResumeBarView.swift`; CoreKit
+- **Source:** brief G4; `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+Resume.swift`, `+AgentLine.swift`, `+Restore.swift`,
+  `App/Models/Terminal/TerminalAgentResume.swift`, `TerminalTabRecord.swift`, `App/Views/Terminal/TerminalResumeBarView.swift`; CoreKit
   `AgentResumeLine.swift`, `AgentSessionFacts.sessionID`; ProcessKit `AgentSessionFactsReader+Claude.swift`,
   `+Codex.swift`, `CodexSessionMeta.swift`.
 - **Verification hint:** `AppTests/TerminalTabRecordResumeTests.swift` (1), `Packages/CoreKit/Tests/CoreKitTests/
@@ -3592,7 +3592,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   disabled without a project window, titles EN and VI; (2) the picker of the last-used agent and of the offered
   agent; (3) disabled while an agent runs and without a shell.
 - **Source:** brief G4; `App/Commands/TerminalCommands.swift`, `App/Shortcuts/ShortcutRegistry.swift`,
-  `App/ViewModels/TerminalTabsViewModel+Resume.swift`.
+  `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+Resume.swift`.
 - **Verification hint:** `AppTests/ResumeAISessionShortcutTests.swift` (1), `AppTests/TerminalResumeTests.swift` (2, 3),
   `AppTests/KeymapPresetTableTests.swift`.
 
@@ -3610,8 +3610,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (at once, or when the workspace is made; only the latest request waits); (4) the notice; (5) keyboard: Esc gives
   focus back, Return creates, the new tab in another window steals no focus, no eaten click, Create shows progress
   within the budget; (6) the real-git story: create, then remove.
-- **Source:** brief G5; `App/Services/WorktreeSessionLauncher.swift`, `App/ViewModels/WorktreeNamePromptViewModel.swift`,
-  `App/Views/WorktreeNameSheet.swift`.
+- **Source:** brief G5; `App/Services/Git/WorktreeSessionLauncher.swift`, `App/ViewModels/Git/WorktreeNamePromptViewModel.swift`,
+  `App/Views/Git/Worktrees/WorktreeNameSheet.swift`.
 - **Verification hint:** `WorktreeCommandTests`, `WorktreeNamePromptTests`, `WorktreeSessionLauncherTests`,
   `WorktreeSheetHostedTests`, `WorktreeSheetLookTests`, `WorktreeStoryTests`, `KeymapPresetTableTests`.
 
@@ -3636,7 +3636,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   at the current value, too few points draw nothing, unknown usage shows nothing; (4) the warning from the named
   threshold, its text and VoiceOver part EN and VI; (5) the renders of the board (Medium light, Extra Large dark);
   (6) a live check with a long real session that nears its window.
-- **Source:** brief G6; `App/Models/AgentContextSampler.swift`, `App/Models/MenuBarSessionRules.swift`,
+- **Source:** brief G6; `App/Models/Sessions/AgentContextSampler.swift`, `App/Models/MenuBar/MenuBarSessionRules.swift`,
   `App/Views/MenuBar/MenuBarContextSparkline.swift`, `App/Views/MenuBar/MenuBarNearWindowLabel.swift`.
 - **Verification hint:** `AppTests/AgentContextSamplerTests.swift`, `AppTests/MenuBarContextHistoryTests.swift`,
   `AppTests/MenuBarAgentFactsTests.swift::roundsSampleTheContextOverTimeAndANewAgentStartsOver`,
@@ -3670,10 +3670,10 @@ OSC 52 clipboard handling and title reports are security requirements: see
   window: buttons found by accessibility, Esc and Cancel write nothing and give the keyboard back, one click on Save,
   no sheet without a trigger, trigger to sheet within the budget; (7) the renders (Medium light, Extra Large dark);
   (8) a live round trip with a real hub and a real coordinator session.
-- **Source:** brief G9; `App/ViewModels/HubHandoffViewModel.swift`, `App/Models/HubHandoffDocument.swift`,
-  `App/Models/HubHandoffFileName.swift`, `App/Models/HubHandoffPointer.swift`,
-  `App/Services/FileManagerHubHandoffWriter.swift`, `App/Views/HubHandoffSheet.swift`,
-  `App/ViewModels/TerminalTabsViewModel+Coordinator.swift`.
+- **Source:** brief G9; `App/ViewModels/Coordinator/HubHandoffViewModel.swift`, `App/Models/Coordinator/Handoff/HubHandoffDocument.swift`,
+  `App/Models/Coordinator/Handoff/HubHandoffFileName.swift`, `App/Models/Coordinator/Handoff/HubHandoffPointer.swift`,
+  `App/Services/Coordinator/FileManagerHubHandoffWriter.swift`, `App/Views/Coordinator/HubHandoffSheet.swift`,
+  `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+Coordinator.swift`.
 - **Verification hint:** `AppTests/HubHandoffDocumentTests.swift` (1), `HubHandoffFileNameTests.swift` and
   `FileManagerHubHandoffWriterTests.swift` (2), `HubHandoffPointerTests.swift` (3), `HubHandoffViewModelTests.swift`
   (4), `HubHandoffPointerTypingTests.swift` (5), `HubHandoffSheetHostedTests.swift` (6),
@@ -3690,8 +3690,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Acceptance:** (1) the key in both presets, no conflict, not reserved, one menu item after Resume AI Session…,
   disabled without a project window, titles EN and VI; (2) the reasons in order and their texts EN and VI; (3) the
   reasons follow the tab and the stored folder.
-- **Source:** brief G9; `App/Commands/TerminalCommands.swift`, `App/Models/HubHandoffUnavailableReason.swift`,
-  `App/Views/HubHandoffMenuItems.swift`.
+- **Source:** brief G9; `App/Commands/TerminalCommands.swift`, `App/Models/Coordinator/Handoff/HubHandoffUnavailableReason.swift`,
+  `App/Views/Coordinator/HubHandoffMenuItems.swift`.
 - **Verification hint:** `AppTests/SendToCoordinatorShortcutTests.swift` (1), `HubHandoffPointerTests.swift`
   (`theReasonsInOrder`, `everyReasonHasText`; 2), `HubHandoffViewModelTests.swift::theReasonsFollowTheTabAndTheStoredFolder`
   (3), `KeymapPresetTableTests.swift`.
@@ -3726,8 +3726,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   only a found image path; a double click still selects; the setting's key, default and strings EN and VI.
 - **Source:** brief G11, brief IMAGECLICK (ADR 2026-12-01 "image paths open on a plain click");
   `Packages/TerminalKit/Sources/TerminalCore/Links/TerminalImagePathDetector*.swift`,
-  `Packages/TerminalKit/Sources/TerminalKit/Images/`, `App/ViewModels/TerminalImageViewerViewModel.swift`,
-  `App/ViewModels/WorkspaceViewModel+TerminalImages.swift`, `App/Views/TerminalImageViewer*.swift`.
+  `Packages/TerminalKit/Sources/TerminalKit/Images/`, `App/ViewModels/Terminal/TerminalImageViewerViewModel.swift`,
+  `App/ViewModels/Window/Workspace/WorkspaceViewModel+TerminalImages.swift`, `App/Views/Terminal/ImageViewer/TerminalImageViewer*.swift`.
 - **Verification hint:** `TerminalCoreTests/Links/ImagePathDetectorTests.swift` (1); `TerminalKitTests/Links/ImagePathClickTests.swift`
   (2–4); `TerminalKitTests/Links/ImagePathResolverTests.swift` (5); `AppTests/TerminalImageViewerViewModelTests.swift`
   (6); `AppTests/TerminalImageViewerHostedTests.swift` (7); `AppTests/Snapshots/TerminalImageViewerSnapshotTests.swift` (8);
@@ -3743,7 +3743,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Acceptance:** (1) the tab's images in print order, each once, the newest kept; (2) stepping stops at both ends
   and the list arrives without a reload; (3) a changed fingerprint reloads, an unchanged one does not, a missing file
   shows once written; (4) the position text EN and VI.
-- **Source:** brief G11; `App/ViewModels/TerminalImageViewerViewModel.swift`,
+- **Source:** brief G11; `App/ViewModels/Terminal/TerminalImageViewerViewModel.swift`,
   `Packages/TerminalKit/Sources/TerminalKit/Images/TerminalPrintedImages.swift`.
 - **Verification hint:** `TerminalKitTests/Links/ImagePathResolverTests.swift` (`printedImagesInOrderEachOnceAtItsLastPrinting`,
   `printedImagesKeepTheNewest`; 1); `AppTests/TerminalImageViewerViewModelTests.swift` (2–4);
@@ -3822,8 +3822,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Rationale:** PO, 2026-12-07: see the account's usage without opening a tool.
 - **Acceptance:** (1) the item's text in each state, EN and VI; (2) the reset moment; (3) the switch, remembered; (4) renders
   of the item and the panel; (5) a real-pointer click opens the panel (hosted).
-- **Source:** ADR 2026-12-07 account-usage-display-rules; `App/Models/MenuBarUsage*.swift`,
-  `App/ViewModels/AccountUsageViewModel.swift`, `App/Services/MenuBarStatusItemImage.swift`,
+- **Source:** ADR 2026-12-07 account-usage-display-rules; `App/Models/MenuBar/MenuBarUsage*.swift`,
+  `App/ViewModels/Sessions/AccountUsageViewModel.swift`, `App/Services/MenuBar/MenuBarStatusItemImage.swift`,
   `App/Views/MenuBar/MenuBarUsageSection.swift`.
 - **Verification hint:** `AppTests/MenuBarUsageTests.swift`, `AppTests/AccountUsageViewModelTests.swift`,
   `AppTests/MenuBarStatusItemImageTests.swift`, `AppTests/Snapshots/MenuBarUsageSnapshotTests.swift`,
@@ -3841,7 +3841,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   quoted commands; (2) the precedence, and a change while a session runs; (3) many sessions writing at once; (4) every case
   that keeps the plain line; (5) the decoders declare nothing else; (6) one check with the real Claude Code CLI.
 - **Source:** ADR 2026-12-07 claude-status-line-recorder; `Packages/ProcessKit/Sources/ClaudeStatusLine/`,
-  `Packages/ProcessKit/Sources/ProcessKit/AccountUsage/`, `App/ViewModels/TerminalTabsViewModel+ClaudeLaunch.swift`.
+  `Packages/ProcessKit/Sources/ProcessKit/AccountUsage/`, `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+ClaudeLaunch.swift`.
 - **Verification hint:** `Packages/ProcessKit/Tests/ProcessKitTests/AccountUsage/`,
   `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/CodexUsageTests.swift`, `AppTests/TerminalClaudeLaunchTests.swift`.
 
@@ -3904,7 +3904,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Rationale:** `CLAUDE.md §7` (fast launch); rc files can be slow.
 - **Acceptance:** (1) The loader starts in `.loading`. (2) The tree loads while git still waits. (3) Constructing
   `AppEnvironment` never spawns the shell; `start()` does.
-- **Source:** `CLAUDE.md §7`; `App/AppEnvironment.swift` `start()`.
+- **Source:** `CLAUDE.md §7`; `App/Composition/AppEnvironment.swift` `start()`.
 - **Verification hint:** `ShellEnvironmentLoaderTests.swift::startsLoading`;
   `WorkspaceViewModelTests.swift::gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait`.
 
@@ -4001,7 +4001,7 @@ also sets). The pane sizes are still set by dragging only.
 - **Rationale:** Brief 13 Round C ("keeps General non-empty without inventing features").
 - **Acceptance:** (1) Each toggle writes its key. (2) A change from a window shows after a refresh. (3) A new window's
   tree starts from the defaults.
-- **Source:** `App/ViewModels/GeneralSettingsViewModel.swift`, `App/Views/Settings/GeneralSettingsView.swift`.
+- **Source:** `App/ViewModels/Settings/GeneralSettingsViewModel.swift`, `App/Views/Settings/GeneralSettingsView.swift`.
 - **Verification hint:** `GeneralSettingsViewModelTests.swift::eachToggleWritesItsKey`, `::refreshShowsAChangeMadeByAWindow`,
   `::aNewWindowTreeStartsFromTheDefaults`, `::startsFromTheStoredDefaults`.
 
@@ -4019,7 +4019,7 @@ also sets). The pane sizes are still set by dragging only.
 - **Step 22:** the tab also has the "Editor font size" stepper (FR-VIEW-01, `editor.fontSize`) and the "Sidebar text
   size" picker (FR-VIEW-03, `appearance.sidebarTextSize`).
 - **Source:** `App/Views/Settings/AppearanceSettingsView.swift`, `ThemeGridView.swift`, `ThemePreviewCard.swift`,
-  `ThemeThumbnailView.swift`, `App/Models/ThemeGridNavigation.swift`.
+  `ThemeThumbnailView.swift`, `App/Models/Settings/ThemeGridNavigation.swift`.
 - **Verification hint:** `ThemeGridNavigationTests.swift::horizontalMovesStayInTheRow`,
   `::verticalMovesChangeTheRowAndStopAtTheEdges`; `SettingsLocalizationTests.swift::appearanceOptionsAndCardLabelReadTheTable`;
   `UIContrastGuardTests.swift::everyUIPairMeetsItsThreshold` (pairs in `SettingsContrastPairs.swift`); renders
@@ -4036,8 +4036,8 @@ also sets). The pane sizes are still set by dragging only.
 - **Acceptance:** (1) Font options come from the lister, system first. (2) Each control writes the shared model and
   the store. (3) The size is clamped. (4) "Match app theme" follows the app theme; a chosen theme wins. (5) Every
   preview colour reads at 7:1 on the terminal background in every theme. (6) The tab renders in light and dark.
-- **Source:** `App/ViewModels/TerminalSettingsViewModel.swift`, `App/Views/Settings/TerminalSettingsView.swift`,
-  `TerminalPreviewView.swift`, `App/Models/TerminalPreviewSample.swift`, `App/Services/FontManagerMonospacedFontLister.swift`.
+- **Source:** `App/ViewModels/Settings/TerminalSettingsViewModel.swift`, `App/Views/Settings/TerminalSettingsView.swift`,
+  `TerminalPreviewView.swift`, `App/Models/Settings/TerminalPreviewSample.swift`, `App/Services/Settings/FontManagerMonospacedFontLister.swift`.
 - **Verification hint:** `TerminalSettingsViewModelTests.swift::fontOptionsAreTheSystemFontThenTheListersFamilies`,
   `::aStoredFontThatIsNotListedStaysSelectable`, `::choosingAFontWritesTheModelAndTheStore`,
   `::fontSizeIsClampedToTheSettingsLimits`, `::fontSizeTextUsesTheLocaleAndAtMostOneDecimal`,
@@ -4061,8 +4061,8 @@ also sets). The pane sizes are still set by dragging only.
   an equal value is not written again. (4) A check reaches the updater only while it can check. (5) EN and VI, light
   and dark, Medium and Extra Large render without clipping. (6) A real check against the feed (manual, Release with
   the key).
-- **Source:** `App/AppEnvironment+Updates.swift`, `App/Services/SparkleUpdateChecker.swift`,
-  `App/ViewModels/UpdatesViewModel.swift`, `App/Models/UpdateFeedConfiguration.swift`,
+- **Source:** `App/Composition/AppEnvironment+Updates.swift`, `App/Services/Updates/SparkleUpdateChecker.swift`,
+  `App/ViewModels/Updates/UpdatesViewModel.swift`, `App/Models/Updates/UpdateFeedConfiguration.swift`,
   `App/Commands/UpdateCommands.swift`, `App/Views/Settings/UpdatesSettingsSection.swift`,
   `Packages/CoreKit/Sources/CoreKit/UpdateChecking.swift`; `project.yml`.
 - **Verification hint:** `UpdatesWiringTests.swift::theRealUpdaterIsMadeOnlyOutsideTestsWithACompleteConfiguration`,
@@ -4102,7 +4102,7 @@ also sets). The pane sizes are still set by dragging only.
   tab and its control takes the keyboard (Space flips a switch, arrows move a segmented control). (4) Last row whole
   at Extra Large on Terminal and on Shell, EN and VI. (5) The row of six tab chips fits the window at every text size.
   (6) Renders: both panes at Small and Extra Large, EN and VI, light and dark; the tab bar on every tab.
-- **Source:** `App/Models/SettingsTab.swift`, `SettingsTab+Title.swift`, `SettingsControl.swift`,
+- **Source:** `App/Models/Settings/SettingsTab.swift`, `SettingsTab+Title.swift`, `SettingsControl.swift`,
   `App/Constants/SymbolName.swift`, `App/Views/Settings/ShellSettingsView.swift`, `TerminalSettingsView.swift`,
   `SettingsView.swift`, `TerminalCursorSettingsSection.swift`, `TerminalBehaviorSettingsSection.swift`;
   `App/Resources/Settings.xcstrings`, `Search.xcstrings`.
@@ -4146,7 +4146,7 @@ also sets). The pane sizes are still set by dragging only.
   hint and button. (4) Threshold stored and clamped. (5) At Extra Large, EN and VI: Shell's last row whole, General
   scrolls to its last row.
   (6) Renders: off, on, denied at Small and Extra Large, EN and VI, light and dark.
-- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/TerminalNotificationSettingsViewModel.swift`,
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/Settings/TerminalNotificationSettingsViewModel.swift`,
   `App/Views/Settings/TerminalNotificationSettingsRows.swift`, `AIAgentsSettingsSection.swift`.
 - **Verification hint:** `AppTests/TerminalNotificationSettingsTests.swift` (1–4),
   `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`, `::generalPaneScrollsToItsLastRowAtExtraLarge`
@@ -4202,7 +4202,7 @@ Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font
   in both keyboard modes. (4) The sizes persist (FR-SET-09, FR-SET-19). (5) Focus → target, per-target step, partial
   step, reset and enablement are table-tested; in the hosted app a real zoom key with the terminal view first
   responder changes only the terminal size and sends no bytes to it, and with an editor focused only the editor size.
-- **Source:** `App/Models/CodeFontZoom.swift`, `CodeFontZoomTarget.swift`, `App/Commands/CodeFontZoomTarget+Workspace.swift`, `CodeFontSizes.swift`, `App/ViewModels/AppearanceSettingsViewModel+CodeFontZoom.swift`,
+- **Source:** `App/Models/Settings/CodeFontZoom.swift`, `CodeFontZoomTarget.swift`, `App/Commands/CodeFontZoomTarget+Workspace.swift`, `CodeFontSizes.swift`, `App/ViewModels/Settings/AppearanceSettingsViewModel+CodeFontZoom.swift`,
   `App/Commands/ViewCommands.swift`, `CodeFontBiggerAlias.swift`, `App/KiteAppDelegate.swift`, `App/Shortcuts/ShortcutRegistry.swift`.
 - **Verification hint:** `CodeFontZoomTests.swift`; `CodeFontZoomTargetTests.swift`;
   `CodeFontZoomFocusTests.swift::terminalFocusedZoomsOnlyTheTerminalAndSendsNoBytes`, `::editorFocusedZoomsOnlyTheEditor`,
@@ -4220,8 +4220,8 @@ Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font
   configurations both report it, and building a configuration observes the size. (3) `TIOCGWINSZ` after a font change
   equals the terminal's new cols/rows (fewer for a bigger font). (4) The top visible line is kept across a font change
   on a 5000-line document, and the gutter widens.
-- **Source:** `App/ViewModels/EditorViewModel.swift` (`configuration` reads the shared model),
-  `App/ViewModels/TerminalAppearanceSync.swift`, `Packages/EditorKit/Sources/EditorKit/EditorController+TopLine.swift`,
+- **Source:** `App/ViewModels/Editor/EditorViewModel.swift` (`configuration` reads the shared model),
+  `App/ViewModels/Terminal/TerminalAppearanceSync.swift`, `Packages/EditorKit/Sources/EditorKit/EditorController+TopLine.swift`,
   `Packages/TerminalKit/Sources/TerminalKit/Session/KiteTerminalSession+View.swift` (`apply(fontName:size:)`).
 - **Verification hint:** `CodeFontLivePropagationTests.swift`; `EditorFontChangeTests.swift`. Renders: `FontSizeSnapshotTests.swift::editorAndTerminalAtTheMinimumSize`, `::…MaximumSize`.
 
@@ -4292,7 +4292,7 @@ Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font
 - **Rationale:** Brief 13 Round B item 4.
 - **Acceptance:** (1) A theme change reaches every session of two windows. (2) A chosen terminal theme wins over the
   app theme. (3) The panel's appearance is used. (4) The surround follows the terminal theme.
-- **Source:** `App/ViewModels/TerminalTabsViewModel.swift`, `App/Views/TerminalPanelView.swift`.
+- **Source:** `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel.swift`, `App/Views/Terminal/TerminalPanelView.swift`.
 - **Verification hint:** `TerminalLiveSettingsTests.swift::appThemeChangeReachesEveryOpenSessionOfEveryWindow`,
   `::chosenTerminalThemeWinsOverTheAppTheme`, `::themeChangeUsesThePanelsAppearance`;
   `ThemeLiveSwitchTests.swift::switchingThemesRepaintsWithoutRecreatingTheTerminalView`.
@@ -4303,7 +4303,7 @@ Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font
 - **Rationale:** Supervisor charter step 13.
 - **Acceptance:** (1) The applier receives the stored value at launch and every change. (2) Each preference maps to its
   appearance. (3) Under tests the inert applier is used. (4) Every window switches in the running app (manual).
-- **Source:** `App/Services/AppKitAppearanceApplier.swift`, `App/ViewModels/AppearanceSettingsViewModel.swift`.
+- **Source:** `App/Services/Settings/AppKitAppearanceApplier.swift`, `App/ViewModels/Settings/AppearanceSettingsViewModel.swift`.
 - **Verification hint:** `AppearanceSettingsViewModelTests.swift::appearanceIsAppliedAtLaunchAndOnEveryChange`,
   `::appKitApplierMapsEachPreferenceToItsAppearance`, `::compositionRootUnderTestLeavesTheAppAppearanceAlone`.
 
@@ -4324,7 +4324,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** (1) Rows with highlights split between folder and name. (2) A stale search never replaces a newer
   one's rows. (3) Empty query → open tabs. (4) Indexing / No matches states.
-- **Source:** `App/ViewModels/QuickOpenViewModel.swift`, `App/Models/QuickOpenRow.swift`, `App/Views/QuickOpenOverlay.swift`.
+- **Source:** `App/ViewModels/Search/QuickOpenViewModel.swift`, `App/Models/Search/QuickOpenRow.swift`, `App/Views/Search/QuickOpenOverlay.swift`.
 - **Verification hint:** `ListRowTooltipTests.swift::aQuickOpenRowShowsThePathOnlyWhileANameOrFolderIsCut`,
   `::aRootLevelQuickOpenRowShowsNothingWhenWhole`; `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
   `::staleSearchResultsAreDropped`, `::emptyQueryShowsTheOpenTabsOrNothing`,
@@ -4336,7 +4336,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   tree (Files tab, parents expanded, row selected), Esc or a click outside dismisses.
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** As stated.
-- **Source:** `App/Views/QuickOpenField.swift`, `App/ViewModels/WorkspaceViewModel+Search.swift`.
+- **Source:** `App/Views/Search/QuickOpenField.swift`, `App/ViewModels/Window/Workspace/WorkspaceViewModel+Search.swift`.
 - **Verification hint:** `QuickOpenViewModelTests.swift::arrowsClampAtTheEndsAndANewQueryResetsTheSelection`,
   `::returnOnAFileOpensItAndDismisses`, `::returnOnAFolderRevealsIt`, `::escapeDismissesWithoutOpening`,
   `::fieldCommandsMoveConfirmAndDismiss`; `WorkspaceSearchTests.swift::quickOpenFileOpensLikeATreeClickAndFolderRevealsInTheTree`.
@@ -4348,7 +4348,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   changes, and updated by every file system event. Failures show in the error banner.
 - **Rationale:** Brief 19 design choice; CLAUDE.md §7 (no main-thread work, launch < 1 s).
 - **Acceptance:** As stated; `make perf-launch` < 1 s.
-- **Source:** `App/ViewModels/ProjectIndexController.swift`, `WorkspaceViewModel+Search.swift`, `App/AppEnvironment.swift`.
+- **Source:** `App/ViewModels/Search/ProjectIndexController.swift`, `WorkspaceViewModel+Search.swift`, `App/Composition/AppEnvironment.swift`.
 - **Verification hint:** `WorkspaceSearchTests.swift::indexIsBuiltAfterTheFirstListingWithTheTreeToggles`,
   `::fileEventsAreForwardedToTheIndex`, `::toggleChangeRebuildsWithTheNewOptions`, `::rebuildFailureShowsInTheBanner`;
   `make perf-launch` (report 19 round B).
@@ -4362,7 +4362,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   and hidden files follow the tree's toggles.
 - **Rationale:** User scope 2026-10-30; UX1-19 (Supervisor decision 2026-11-15: 150 ms, "searching" at once).
 - **Acceptance:** As stated.
-- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesPopup.swift`, `FindQueryBar.swift`.
+- **Source:** `App/ViewModels/Search/FindInFilesViewModel.swift`, `App/Views/Search/FindInFilesPopup.swift`, `FindQueryBar.swift`.
 - **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
   `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
   `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`;
@@ -4403,7 +4403,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   searcher's per-file cap says "First N matches in this file".
 - **Rationale:** Brief 19.
 - **Acceptance:** As stated.
-- **Source:** `App/Models/FindResultGroup.swift`, `SearchSnippet.swift`, `App/Views/FindResultsList.swift`;
+- **Source:** `App/Models/Search/FindInFiles/FindResultGroup.swift`, `SearchSnippet.swift`, `App/Views/Search/FindResultsList.swift`;
   `ContentSearchResult.cappedFiles` (CoreKit).
 - **Verification hint:** `FindInFilesViewModelTests.swift::resultsAreGroupedWithTheCapNoticeAndTruncation`;
   `SearchPresentationTests.swift::resultsAreGroupedByFileInOrderWithTheirCap`, `::snippetCutsALongLineAroundTheFirstMatch`;
@@ -4415,7 +4415,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   selected; UTF-16 positions from the searchers are converted to characters.
 - **Rationale:** Brief 19; one open entry point (`WorkspaceViewModel.open(url:line:column:length:)`, FR-EDIT-21).
 - **Acceptance:** As stated, including emoji / combining marks before the match.
-- **Source:** `App/Models/CharacterColumn.swift`, `FindInFilesViewModel.open(_:)`.
+- **Source:** `App/Models/Search/CharacterColumn.swift`, `FindInFilesViewModel.open(_:)`.
 - **Verification hint:** `CharacterColumnTests.swift` (all); `FindInFilesViewModelTests.swift::clickOpensAtTheFirstMatchInCharacters`;
   `WorkspaceSearchTests.swift::findClickOpensTheFileAtTheConvertedLocation`.
 
@@ -4443,8 +4443,8 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   query (FR-SEARCH-14).
 - **Rationale:** Brief 25 round C item 2; one card, not two [design choice]; round C2b item 3 (text-search hand-off).
 - **Acceptance:** As stated; strings EN + VI.
-- **Source:** `App/ViewModels/SearchEverywhereViewModel*.swift`, `App/Views/SearchEverywhere*.swift`,
-  `App/Commands/SearchCommands.swift`, `App/Views/QuickOpenField.swift`.
+- **Source:** `App/ViewModels/Search/SearchEverywhereViewModel*.swift`, `App/Views/Search/SearchEverywhere*.swift`,
+  `App/Commands/SearchCommands.swift`, `App/Views/Search/QuickOpenField.swift`.
 - **Verification hint:** `SearchEverywhereViewModelTests.swift` (all, incl. `findInFilesRowIsAllsLastRowAndRunsTheHandOff`);
   `FindInFilesPopupWorkspaceTests.swift::searchEverywheresFindInFilesRowOpensThePopupWithTheQuery`;
   `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
@@ -4460,7 +4460,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   key window is not a project window. Detection is the app's one event monitor, observe-only (ADR 0034).
 - **Rationale:** Brief 25 round C item 1.
 - **Acceptance:** As stated; the events reach the focused view unchanged (the shell gets no bytes from Shift).
-- **Source:** `App/Models/DoubleShiftDetector.swift`, `App/Services/DoubleShiftMonitor.swift`,
+- **Source:** `App/Models/Search/DoubleShiftDetector.swift`, `App/Services/Search/DoubleShiftMonitor.swift`,
   `App/Commands/SearchEverywhereOpener.swift`, `App/KiteApp.swift`, `App/KiteAppDelegate.swift`.
 - **Verification hint:** `DoubleShiftDetectorTests.swift` (all); `DoubleShiftMonitorTests.swift` (all).
   Not live-checked: real Shift presses.
@@ -4475,7 +4475,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   remembered as recent for this app run.
 - **Rationale:** Brief 25 round C item 2; SwiftUI replaces menu items when it updates a menu.
 - **Acceptance:** As stated.
-- **Source:** `App/Services/MainMenuActionProvider.swift`, `App/ViewModels/SearchEverywhereContext.swift`.
+- **Source:** `App/Services/Search/MainMenuActionProvider.swift`, `App/ViewModels/Search/SearchEverywhereContext.swift`.
 - **Verification hint:** `MainMenuActionProviderTests.swift` (all); `MainMenuSystemItemsTests.swift` (all, UX2-31);
   `KeymapMenuLiveTests+SearchEverywhere.swift::anActionRunsItsRealItemAfterSwiftUIReplacedIt`;
   `SearchEverywhereViewModelTests.swift::runningAnActionClosesFirstThenRunsAndRemembersIt`, `::aDisabledActionDoesNotRun`;
@@ -4487,8 +4487,8 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   (`SettingsNavigationViewModel`, which `SettingsView` shows).
 - **Rationale:** Brief 25 round C item 2.
 - **Acceptance:** As stated.
-- **Source:** `App/Models/SettingsControl.swift`, `App/ViewModels/SettingsNavigationViewModel.swift`,
-  `App/Views/Settings/SettingsControlFocusModifier.swift`, `App/Views/Settings/SettingsView.swift`.
+- **Source:** `App/Models/Settings/SettingsControl.swift`, `App/ViewModels/Settings/SettingsNavigationViewModel.swift`,
+  `App/Views/Settings/Controls/SettingsControlFocusModifier.swift`, `App/Views/Settings/SettingsView.swift`.
 - **Verification hint:** `SearchEverywhereViewModelTests.swift::aSettingsRowOpensSettingsOnTheControl`;
   `SearchEverywhereRankingTests.swift::settingsMatchTheLabelFirstThenTheKeywords`. Not verified: the Settings window
   opening and the control taking focus in a real window.
@@ -4501,7 +4501,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   this app run).
 - **Rationale:** Brief 25 round C item 2.
 - **Acceptance:** As stated.
-- **Source:** `App/Models/SearchEverywhereQuery.swift`, `App/Models/SearchEverywhereRanking.swift`.
+- **Source:** `App/Models/Search/SearchEverywhere/SearchEverywhereQuery.swift`, `App/Models/Search/SearchEverywhere/SearchEverywhereRanking.swift`.
 - **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
   `SearchEverywhereScatterTests.swift` (all, UX2-31);
   `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
@@ -4522,9 +4522,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   (Search Everywhere, Recent Files, Go to Line) close each other. The sidebar has no Search segment.
 - **Rationale:** User request 2026-11-05 (brief 25 round C2): search as its own popup.
 - **Acceptance:** As stated; strings EN + VI; light and dark.
-- **Source:** `App/Views/FindInFilesPopup.swift`, `FindPreview*.swift`, `FocusRestoringAnchor*.swift`,
-  `App/ViewModels/FindInFilesPopupViewModel.swift`, `FindPreviewViewModel.swift`, `FindInFilesViewModel+Selection.swift`,
-  `WorkspaceViewModel+Search.swift`, `App/Views/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
+- **Source:** `App/Views/Search/FindInFilesPopup.swift`, `FindPreview*.swift`, `FocusRestoringAnchor*.swift`,
+  `App/ViewModels/Search/FindInFilesPopupViewModel.swift`, `FindPreviewViewModel.swift`, `FindInFilesViewModel+Selection.swift`,
+  `WorkspaceViewModel+Search.swift`, `App/Views/Window/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
   ADR 0034.
 - **Verification hint:** `FindInFilesPopupWorkspaceTests.swift` (all); `FindInFilesPopupKeyTests.swift` (all);
   `FindFilterGlyphsTests.swift` (all, UX2-32, UX2-33);
@@ -4629,8 +4629,8 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 - **Acceptance:** (1) Three chips, Files / Changes / Run, fitting at every size, both languages, default and minimum
   sidebar width. (2) Grouping and order. (3) Loading, empty, failure states. (4) Old stored values read unchanged.
   (5) Every `Run` key resolves in EN and VI.
-- **Source:** `App/Views/RunPanelView.swift`, `RunTasksSection.swift`, `RunTaskRowView.swift`, `RunGroupHeaderView.swift`,
-  `RunNoteRow.swift`; `App/ViewModels/RunPanelViewModel.swift`; `App/Models/SidebarTab.swift`, `ToolWindow.swift`,
+- **Source:** `App/Views/Run/RunPanelView.swift`, `RunTasksSection.swift`, `RunTaskRowView.swift`, `RunGroupHeaderView.swift`,
+  `RunNoteRow.swift`; `App/ViewModels/Run/RunPanelViewModel.swift`; `App/Models/Window/SidebarTab.swift`, `ToolWindow.swift`,
   `SidebarNavigatorItem.swift`, `RunTaskSection.swift`, `RunText.swift`; `App/Resources/Run.xcstrings`.
 - **Verification hint:** `RunPanelDetectionTests.swift` (all); `SidebarNavigatorFitTests.swift` (all);
   `SidebarNavigatorTests.swift` (all); `UserDefaultsSettingsStoreTests.swift::storedSidebarTabsOfEarlierVersionsReadUnchanged`;
@@ -4654,8 +4654,8 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
   (2) History still recorded. (3) Matching vs other command; exit 0 / non-zero. (4) Next run clears and replaces the
   problems; an older run's end is ignored. (5) Run Again idle → `typeLine` in the same tab; busy → new tab. (6) Tab
   closed and shell ended mid-run.
-- **Source:** `App/ViewModels/RunPanelViewModel+Run.swift`, `App/Services/RunTaskTracker.swift`,
-  `App/ViewModels/WorkspaceViewModel+Run.swift`, `App/Models/RunRecord.swift`, `RunState.swift`.
+- **Source:** `App/ViewModels/Run/RunPanelViewModel+Run.swift`, `App/Services/Run/RunTaskTracker.swift`,
+  `App/ViewModels/Window/Workspace/WorkspaceViewModel+Run.swift`, `App/Models/Run/RunRecord.swift`, `RunState.swift`.
 - **Verification hint:** `RunPanelRunTests.swift` (all), `RunTaskTrackerTests.swift` (all),
   `RunPanelProblemsTests.swift::returnOnATaskRowRunsIt`; snapshot `s47-run-running-*`.
 
@@ -4669,7 +4669,7 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 - **Acceptance:** Notice for `.off`; after the grace for `.waiting`; hidden again on `.active`; Read Output asks for the
   `Limits` caps and lists the parsed errors and warnings.
 - **Source:** `RunPanelViewModel+Run.swift` (`lacksIntegration`, grace), `RunPanelViewModel+Problems.swift`
-  (`readOutput`), `App/Views/RunProblemsSection.swift`, `App/Constants/Limits+Run.swift`, `Timing+Run.swift`.
+  (`readOutput`), `App/Views/Run/RunProblemsSection.swift`, `App/Constants/Limits+Run.swift`, `Timing+Run.swift`.
 - **Verification hint:** `RunPanelProblemsTests.swift`: `withoutShellIntegrationReadOutputParsesTheScrollback`,
   `aShellStillWaitingAfterTheGraceNeedsIntegration`, `aShellThatBecameActiveNeedsNoReadOutput`; snapshot
   `s47-run-noIntegration-*`.
@@ -4688,8 +4688,8 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 - **Acceptance:** (1) Resolution: absolute inside, relative to run folder, relative to project root, outside, missing,
   folder, link out. (2) The open receives the right file, line and column; an unresolved row opens nothing; the
   workspace's selection moves to the file. (3) Summary and help texts in EN and VI.
-- **Source:** `App/Services/ProblemLocationResolver.swift`, `App/ViewModels/RunPanelViewModel+Problems.swift`,
-  `App/Views/RunProblemsSection.swift`, `RunProblemRowView.swift`, `App/Models/RunProblemRow.swift`,
+- **Source:** `App/Services/Run/ProblemLocationResolver.swift`, `App/ViewModels/Run/RunPanelViewModel+Problems.swift`,
+  `App/Views/Run/RunProblemsSection.swift`, `RunProblemRowView.swift`, `App/Models/Run/RunProblemRow.swift`,
   `RunProblemList.swift`, `ProblemLocation.swift`, `ProblemUnresolvedReason.swift`, `RunText.swift`.
 - **Verification hint:** `ProblemLocationResolverTests.swift` (all); `RunPanelProblemsTests.swift`:
   `aResolvedRowOpensItsFileAtItsLineAndColumn`, `aRowClickReachesTheWorkspacesOpenRoute`;
@@ -4705,7 +4705,7 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 - **Acceptance:** (1) Both presets bind ⌘4; the conflict tests pass. (2) The menu item shows the key live in both
   presets. (3) Return on a task row runs it.
 - **Source:** `App/Shortcuts/ShortcutAction.swift`, `ShortcutRegistry*.swift`, `App/Commands/ToolWindowCommands.swift`,
-  `App/Views/RunPanelView.swift`.
+  `App/Views/Run/RunPanelView.swift`.
 - **Verification hint:** `KeymapPresetTableTests.swift` (all), `KeymapConflictTests.swift` (all),
   `KeymapMenuLiveTests+ToolWindows.swift::toolWindowItemsCarryThePresetKeysAndSwitchLive`, `ToolWindowTests.swift`
   (all), `RunPanelProblemsTests.swift::returnOnATaskRowRunsIt`.
@@ -4721,8 +4721,8 @@ the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 - **Rationale:** The list follows edits to the Makefile or `package.json` without a manual refresh.
 - **Acceptance:** (1) First appearance once, refresh again. (2) Two events, one detection after the debounce. (3) A
   README edit and a deep folder are ignored. (4) Added, edited and removed manifests are changes.
-- **Source:** `App/Services/RunManifestProbe.swift`, `App/ViewModels/RunPanelViewModel.swift`,
-  `App/ViewModels/WorkspaceViewModel+FileEvents.swift`, `App/AppEnvironment+Run.swift`.
+- **Source:** `App/Services/Run/RunManifestProbe.swift`, `App/ViewModels/Run/RunPanelViewModel.swift`,
+  `App/ViewModels/Window/Workspace/WorkspaceViewModel+FileEvents.swift`, `App/Composition/AppEnvironment+Run.swift`.
 - **Verification hint:** `RunPanelDetectionTests.swift` (all), `RunManifestProbeTests.swift` (all).
 
 ---
@@ -4886,7 +4886,7 @@ disjoint (FR-KEY-11).
 - **Rationale:** User scope 2026-11-02 (`docs/DECISIONS.md` "Resume: Phase 2 scope chosen by the user"); ADR 0030.
 - **Acceptance:** As stated; both presets match the table literally; the default is J.
 - **Source:** `App/Shortcuts/` (`ShortcutRegistry*.swift`, `Keymap.swift`, `KeymapPreset.swift`, `ShortcutBinding.swift`,
-  `ShortcutContext.swift`), `App/Settings/AppSettings.swift`, `App/ViewModels/KeymapSettingsViewModel.swift`.
+  `ShortcutContext.swift`), `App/Settings/AppSettings.swift`, `App/ViewModels/Settings/KeymapSettingsViewModel.swift`.
 - **Verification hint:** `KeymapPresetTableTests.swift` (all); `KeymapConflictTests.swift::defaultPresetIsJetBrains`;
   `KeymapSettingsViewModelTests.swift::defaultsToJetBrains`, `::changingThePresetPersistsAndUpdatesTheKeymap`;
   `ShortcutDisplayTextTests.swift::jetBrainsKeysRead`.
@@ -4899,7 +4899,7 @@ disjoint (FR-KEY-11).
 - **Rationale:** Brief 25 round A1 item 5.
 - **Acceptance:** As stated.
 - **Source:** `App/Views/Settings/KeymapSettingsView.swift`, `KeymapTableView.swift`, `KeymapRowView.swift`;
-  `App/Models/KeymapTable.swift`, `KeymapRow.swift`; `App/Shortcuts/FixedShortcut.swift`.
+  `App/Models/Settings/KeymapTable.swift`, `KeymapRow.swift`; `App/Shortcuts/FixedShortcut.swift`.
 - **Verification hint:** `KeymapSettingsViewModelTests.swift` (rows, search, names in both languages);
   renders `k-keymap-light.png`, `k-keymap-dark.png` (`SettingsSnapshotTests.swift::keymapTab`).
 
@@ -4927,7 +4927,7 @@ disjoint (FR-KEY-11).
 - **Acceptance:** As stated.
 - **Source:** `App/Commands/*Commands.swift`, `HiddenMenuAlias.swift`, `CodeFontBiggerAlias.swift`,
   `ChangesToolWindowAlias.swift`, `MainMenuKeymapRefresher.swift`,
-  `EditorTabKeyCommands.swift`, `EditorLineKeyCommands.swift`, `EditorLineCommands.swift`; `App/Models/FileTreeKeyAction.swift`; `App/Shortcuts/KeymapEnvironmentModifier.swift`.
+  `EditorTabKeyCommands.swift`, `EditorLineKeyCommands.swift`, `EditorLineCommands.swift`; `App/Models/Files/FileTreeKeyAction.swift`; `App/Shortcuts/KeymapEnvironmentModifier.swift`.
 - **Verification hint:** `KeymapMenuLiveTests.swift::switchingThePresetChangesTheRealMenuKeys`,
   `::keyPressUsesTheNewPresetAtOnce`; `MainMenuKeymapRefresherTests.swift` (both); `ViewMenuTests.swift` (all);
   `KeymapKeyDispatchTests.swift::everyShiftedMenuShortcutMatchesItsRealKeyEvent`,
@@ -4953,7 +4953,7 @@ disjoint (FR-KEY-11).
 - **Rationale:** Brief 25 round B items 2, 6, 7.
 - **Acceptance:** As stated.
 - **Source:** `App/Commands/ToolWindowCommands.swift`, `ChangesToolWindowAlias.swift`, `HiddenMenuAlias.swift`,
-  `App/ViewModels/ToolWindowsViewModel.swift`; ADR 0033.
+  `App/ViewModels/Window/ToolWindows/ToolWindowsViewModel.swift`; ADR 0033.
 - **Verification hint:** `ToolWindowsViewModelTests.swift` (toggle cases); `ToolWindowsFocusTests.swift` (all);
   `ToolWindowsFocusFallbackTests.swift`, `ToolWindowsFocusFallbackWindowTests.swift` (all, UX1-03);
   `RunningGitKeepsItsCardTests.swift` (tool window keys and ⌘T queued, UX1-18), `FocusMoveQueueTests.swift` (all);
@@ -4969,7 +4969,7 @@ disjoint (FR-KEY-11).
   the view that had it before (FR-SEARCH-14), which may be the terminal.
 - **Rationale:** Brief 25 round B item 3 (IntelliJ's default); round C2.
 - **Acceptance:** As stated.
-- **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
+- **Source:** `App/Views/Window/ToolWindows/ToolWindowFocusModifier.swift`, `App/Models/Shared/TextInputComposition.swift`.
 - **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
   `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`,
   `ToolWindowsFocusFallbackWindowTests.swift` (all, no editor tab); `ToolWindowsFocusFallbackTests.swift` (all);
@@ -5013,7 +5013,7 @@ script from the `.xcstrings` files):
 - **Rationale:** `CLAUDE.md §4`.
 - **Acceptance:** (1) Formatted messages contain their argument in both languages. (2) `FileDetail` uses
   `.byteCount(style: .file)` and `Date.FormatStyle` with the locale.
-- **Source:** `CLAUDE.md §4`; `App/Models/FileDetail.swift`.
+- **Source:** `CLAUDE.md §4`; `App/Models/Files/FileDetail.swift`.
 - **Verification hint:** `WorkspaceLocalizationTests.swift::formattedMessagesAreLocalized`;
   `TerminalLocalizationTests.swift::exitFormatsKeepTheirArgument`, `::panelErrorMessages`;
   `FileSystemErrorLocalizationTests.swift::codedErrorsIncludePathAndCode`. Counts in `sidebar.tab.changes.count` and
@@ -5149,7 +5149,7 @@ Table `Localizable` (app). Shown in the banner (FR-PRJ-09). The path has `~` for
 | `file(FileOpenError)` | a single file could not be opened (FR-PRJ-11) and no project window shows it | `error.file.notFound`, `error.file.notAFile`, `error.file.unreadable`, `error.file.needsProject` |
 
 - **Statement:** Kite shall report project-open failures with these cases.
-- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/ProjectOpenError.swift`.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/Projects/ProjectOpenError.swift`.
 - **Acceptance:** As in the table.
 - **Verification hint:** `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`;
   `ProjectPickerViewModelTests.swift::openingMissingPathShowsNotFoundAndKeepsRecents`, `::openingRegularFileShowsNotADirectory`.
@@ -5201,10 +5201,10 @@ Table `Terminal`. Shown in the failing tab.
 - **Rationale:** `CLAUDE.md §6`: errors surface to the UI with a readable message.
 - **Acceptance:** (1) Reporting sets the message, and the newest replaces the older one. (2) Dismiss clears it. (3)
   With both errors present, the project-open error is shown.
-- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceErrorReporter.swift`, `App/Views/RootView.swift`.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/Window/Workspace/WorkspaceErrorReporter.swift`, `App/Views/Window/Launch/RootView.swift`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`;
   `GitPanelViewModelTests.swift::otherErrorGoesToBannerAndKeepsLastStatus`. Precedence: code review of
-  `App/Views/RootView.swift`; no test found.
+  `App/Views/Window/Launch/RootView.swift`; no test found.
 
 ### FR-ERR-11 · `FileActionError` (App)
 Table `Workspace`. Shown in the banner (FR-TREE-22).
@@ -5214,7 +5214,7 @@ Table `Workspace`. Shown in the banner (FR-TREE-22).
 | `openFailed(path:)` | Open with Default App: `NSWorkspace.open` returned `false` | `fileAction.error.openFailed %@` |
 
 - **Statement:** Kite shall report a failed Open with Default App with this case.
-- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/FileActionError.swift`.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/Files/FileActionError.swift`.
 - **Acceptance:** The banner shows the message with the path.
 - **Verification hint:** `FileTreeActionsAdapterTests.swift::openFailureShowsTheBanner`;
   `WorkspaceLocalizationTests.swift::everyEnglishKeyExistsInVietnamese`.

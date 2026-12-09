@@ -366,7 +366,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Acceptance:** (1) A listing is applied only if its generation is the newest for that folder and the folder is
   still wanted. (2) File details are applied only for the current selection. (3) The availability check is
   discarded if the recents changed meanwhile.
-- **Source:** as built (`App/ViewModels/FileTreeViewModel.swift`, `FileDetailViewModel.swift`, `ProjectPickerViewModel.swift`).
+- **Source:** as built (`App/ViewModels/Files/FileTreeViewModel.swift`, `FileDetailViewModel.swift`, `ProjectPickerViewModel.swift`).
 - **Verification hint:** code review of these files. No dedicated race test was found.
 
 ---
@@ -381,7 +381,7 @@ set only in [06-traceability.md](06-traceability.md).
   chevron (label only).
 - **Rationale:** VoiceOver users must be able to identify every control.
 - **Acceptance:** Each control has `.accessibilityLabel` (localized), and `.help` where listed.
-- **Source:** as built (`App/Views/ErrorBannerView.swift`, `TerminalTabBarView.swift`, `TerminalTabButton.swift`,
+- **Source:** as built (`App/Views/Shared/Notices/ErrorBannerView.swift`, `TerminalTabBarView.swift`, `TerminalTabButton.swift`,
   `TerminalFallbackNoticeView.swift`, `FileTreeOptionsBar.swift`, `FileTreeRowView.swift`).
 - **Verification hint:** code review (grep `accessibilityLabel`, `.help(`). The tree options menu uses a
   `Label` with an icon-only style plus `.help`, but no explicit `.accessibilityLabel`.
@@ -392,7 +392,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Rationale:** Avoid noise and invisible content for VoiceOver.
 - **Acceptance:** Decorative images use `.accessibilityHidden(true)`; non-selected tab content uses
   `.accessibilityHidden(!isSelected)`.
-- **Source:** as built (`App/Views/TerminalPanelView.swift`, `ErrorBannerView.swift`, `WelcomeView.swift`,
+- **Source:** as built (`App/Views/Terminal/TerminalPanelView.swift`, `ErrorBannerView.swift`, `WelcomeView.swift`,
   `FileDetailView.swift`, `FileTreeRowView.swift`, `TerminalFallbackNoticeView.swift`).
 - **Verification hint:** code review.
 
@@ -402,7 +402,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Rationale:** Tabs must be operable without a pointer.
 - **Acceptance:** `TerminalTabButton` combines its children, adds `.isButton` (+ `.isSelected`), and has the two
   actions.
-- **Source:** as built (`App/Views/TerminalTabButton.swift`).
+- **Source:** as built (`App/Views/Terminal/TabStrip/TerminalTabButton.swift`).
 - **Verification hint:** code review.
 
 ### NFR-A11Y-04 · VoiceOver walk-through
@@ -543,13 +543,13 @@ set only in [06-traceability.md](06-traceability.md).
   contradict the literal rule; see [06-traceability.md](06-traceability.md).
 
 ### NFR-MAINT-02 · Dependency injection, one composition root, no singletons
-- **Statement:** Kite shall inject dependencies through initializers and wire everything in `App/AppEnvironment.swift`.
+- **Statement:** Kite shall inject dependencies through initializers and wire everything in `App/Composition/AppEnvironment.swift`.
   There are no singletons, no `static shared`, and no global mutable state.
 - **Rationale:** `CLAUDE.md §3`.
 - **Acceptance:** (1) The forbidden-pattern grep finds no `static (let|var) shared`. (2) `UserDefaults.standard`
   appears only in `AppEnvironment` (justified there). (3) Every service is built in `AppEnvironment`.
 - **Source:** `CLAUDE.md §3`; `docs/slp/README.md` (forbidden-pattern grep).
-- **Verification hint:** forbidden-pattern grep (2026-10-29, this spec: one hit, `App/AppEnvironment.swift:74`
+- **Verification hint:** forbidden-pattern grep (2026-10-29, this spec: one hit, `App/Composition/AppEnvironment.swift:74`
   `UserDefaults.standard`, justified); `docs/slp/reviews/07a-app-shell.md` "Checked and fine".
 
 ### NFR-MAINT-03 · Dependency direction
@@ -588,7 +588,7 @@ set only in [06-traceability.md](06-traceability.md).
   of at most about 40 lines.
 - **Rationale:** `CLAUDE.md §3`.
 - **Acceptance:**
-  1. Largest Swift file: `App/ViewModels/FileTreeViewModel.swift`, 228 lines (`wc -l`, this spec).
+  1. Largest Swift file: `App/ViewModels/Files/FileTreeViewModel.swift`, 228 lines (`wc -l`, this spec).
   2. A brace-counting script over `App/` and `Packages/*/Sources` found no function or init longer than 40 lines
      (heuristic, 2026-10-29).
   3. Some files add small extensions or private helper types next to their main type (for example
@@ -636,7 +636,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Acceptance:** (1) The bundle id `com.kite.app` is set in `project.yml` only. (2) The subsystem and the app name
   are read in `AppEnvironment`.
 - **Source:** `CLAUDE.md §4`; DECISIONS 2026-10-28 "Project structure".
-- **Verification hint:** `BundleConfigurationTests.swift::hostAppHasBundleIdentifier`; code review of `App/AppEnvironment.swift`.
+- **Verification hint:** `BundleConfigurationTests.swift::hostAppHasBundleIdentifier`; code review of `App/Composition/AppEnvironment.swift`.
 
 ### NFR-MAINT-11 · Commits and decisions
 - **Statement:** Kite's history shall use one Conventional Commit per completed step, and important decisions shall
