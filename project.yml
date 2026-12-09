@@ -189,6 +189,11 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app.statusline
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
+      configs:
+        # Xcode adds get-task-allow to a locally signed tool. scripts/developer-id.sh keeps the entitlements of nested
+        # code when it signs, so the shipped helper would allow debugging and its check refuses the release.
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 
   KiteTests:
     type: bundle.unit-test
