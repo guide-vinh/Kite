@@ -12,7 +12,9 @@
 #                     tests, run once by scripts/run-rendering-tests.sh; passed and failed counts, the failed tests named;
 #     lint            make lint;
 #     verify-pins     make verify-pins;
-#     check-warnings  scripts/check-warnings.sh on the blocking output.
+#     check-warnings  scripts/check-warnings.sh on the blocking output;
+#     test-focus      scripts/check-test-focus.sh: samples of the front app (read-only lsappinfo) taken during the
+#                     blocking step; how many had a test host in front, and which tests ran then (brief TESTFOCUS).
 # Everything goes to stdout (callers tee it into a log); the summary block, one line per step, comes last and is also
 # written to $GATE_SUMMARY (default build/gate-summary.txt). Cleaning the build state is the caller's step.
 # Exit status: the blocking step's.
@@ -48,11 +50,16 @@ tagged_tests() {
 blocking() {
     section "BLOCKING make generate build test (timing-budget and rendering tests skipped)"
     local start=$SECONDS
+    rm -f "$logs/test-focus.stop"
+    scripts/check-test-focus.sh record "$logs/test-focus.tsv" "$logs/test-focus.stop" "$root/build/logs/test-*.log" &
+    local focus_pid=$!
     KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
         KITE_SKIP_RENDERING_TESTS=1 TEST_RUNNER_KITE_SKIP_RENDERING_TESTS=1 \
         scripts/run-logged.sh "$logs/blocking.log" -- \
         make generate build test CHECK_WARNINGS=true PIN_PREREQ=resolve-pins
     local status=$? skipped rendering reason
+    touch "$logs/test-focus.stop"
+    wait "$focus_pid"
     skipped=$(grep -c "$skip_text" "$logs/blocking.log")
     rendering=$(grep -c "$rendering_skip_text" "$logs/blocking.log")
     if [ "$status" -eq 0 ]; then reason="passed"; else reason=$(grep -E '^make: \*\*\*' "$logs/blocking.log" | tail -1); fi
@@ -163,6 +170,17 @@ warnings_report() {
     record REPORT check-warnings "$status" "$reason"
 }
 
+# Report only: the front-app samples of the blocking step (scripts/check-test-focus.sh).
+focus_report() {
+    section "REPORT test-focus"
+    scripts/check-test-focus.sh summary "$logs/test-focus.tsv" "$root" > "$logs/test-focus.txt"
+    cat "$logs/test-focus.txt"
+    local line hits
+    line=$(head -1 "$logs/test-focus.txt")
+    hits=$(sed -nE 's/.*samples, ([0-9]+) with a test host.*/\1/p' <<< "$line")
+    record REPORT test-focus "$([ "${hits:-1}" = 0 ] && echo 0 || echo 1)" "$(cut -c1-200 <<< "${line#test-focus: }")"
+}
+
 blocking
 gate_status=$?
 timing_report
@@ -170,6 +188,7 @@ rendering_report
 report_make lint lint
 report_make verify-pins verify-pins
 warnings_report
+focus_report
 
 section "summary"
 printf '%s\n' "${summary[@]}" | tee "$summary_file"
