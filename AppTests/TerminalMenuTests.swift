@@ -27,8 +27,16 @@ struct TerminalMenuTests {
         #expect(matching.count == 1)
     }
 
-    /// File > Save (`EditorCommands`) exists once, in the File menu before the routed Close item, and does not
-    /// displace ⌘W.
+    /// ⌘W is the routed item of `TerminalCommands`, not the system Close (`performClose:`), which closed the whole
+    /// window from an editor or a terminal on macOS 27 (FIXBASICS, BASICS2 bug 1).
+    @Test func commandWIsTheRoutedItemNotTheSystemClose() async throws {
+        let close = try #require(try await menuItems(key: "w").first)
+        #expect(close.action != #selector(NSWindow.performClose(_:)))
+        #expect(close.title != "Close")
+    }
+
+    /// File > Save (`EditorCommands`) exists once, in the File menu after the routed Close item (the Mac order:
+    /// Close, then Save), and does not displace ⌘W.
     @Test func exactlyOneCommandSItemBeforeClose() async throws {
         let matching = try await menuItems(key: "s")
         #expect(matching.count == 1)
@@ -37,7 +45,7 @@ struct TerminalMenuTests {
         let fileMenu = try #require(save.menu)
         print("File menu: \(fileMenu.items.map(\.title))")
         #expect(close.menu === fileMenu)
-        #expect(fileMenu.index(of: save) < fileMenu.index(of: close))
+        #expect(fileMenu.index(of: close) < fileMenu.index(of: save))
     }
 
     /// Edit > Find… (`EditorCommands`): SwiftUI's Edit menu has no Find item of its own, so ⌘F exists exactly once,

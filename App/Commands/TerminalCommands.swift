@@ -8,9 +8,11 @@ import SwiftUI
 /// FR-TERM-21), and the single ⌘W item.
 ///
 /// Shortcut conflicts with system items (documented here and in `docs/slp/reports/07c-terminal-ui.md`):
-/// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete, so the
-///   system Close item is replaced (`CommandGroup(replacing: .saveItem)`) by ONE item whose action
-///   `CloseCommandRouter` decides: close the terminal tab while a terminal view has keyboard focus, the active editor
+/// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete. On macOS 27
+///   a `CommandGroup(replacing: .saveItem)` item is never added to the menu and the system Close keeps ⌘W (FIXBASICS:
+///   ⌘W in an editor or a terminal closed the window). So the ⌘W item sits after New Item, where SwiftUI takes the key
+///   away from the system Close (which stays, without a key, as Close and its ⌥ alternate Close All). ONE item whose
+///   action `CloseCommandRouter` decides: close the terminal tab while a terminal view has keyboard focus, the active editor
 ///   tab while an editor has keyboard focus (`EditorTabsViewModel.isEditorFocused`) or the keyboard is outside both
 ///   and the project window is in front, otherwise send `performClose(_:)` through the responder chain, exactly what
 ///   the system item does. With no key or main window
@@ -95,7 +97,7 @@ struct TerminalCommands: Commands {
             }
             .disabled(workspace == nil)
         }
-        CommandGroup(replacing: .saveItem) {
+        CommandGroup(after: .newItem) {
             Button {
                 performClose()
             } label: {
@@ -185,7 +187,7 @@ struct TerminalCommands: Commands {
         if route.closesTab {
             Text("terminal.menu.closeTab", tableName: "Terminal")
         } else {
-            Text("terminal.menu.close", tableName: "Terminal")
+            Text("terminal.menu.closeWindow", tableName: "Terminal")
         }
     }
 
