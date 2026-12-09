@@ -10,7 +10,7 @@ import LiveCheckCore
 ///     hdrag [hold=<ms>] <target> -> <target> [+mods] (the press is held that long before and after the move)
 ///     hdock <app name | (copy)> <path> (the path dragged onto that Dock icon; the source stays alive for `dockRest`)
 ///     copytext <text> | expect-paste <text> | notepaste (through `zz.txt` of the project, with ⌘C and ⌘V in Kite)
-///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part>
+///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part> | closeapp <bundle id part>
 ///     expect-sh <command> (run in the fixtures folder until it succeeds, at most `Timing.treeWait` or 4 s)
 ///     has-ed <text> | no-ed <text> | has-term <text> | no-term <text> (an editor or terminal shows it; waits 4 s)
 ///     expect-on <menu path> | expect-off <menu path> | expect-there <target> | expect-gone <target>
@@ -73,6 +73,7 @@ extension Audit3Steps {
             let running = NSWorkspace.shared.runningApplications.filter { $0.bundleIdentifier?.contains(rest) == true }
             let titles = running.flatMap { WindowLocator.windows(pid: $0.processIdentifier).map { $0.title ?? "-" } }
             context.log("windows of \(rest): \(titles)")
+        case "closeapp": try await closeOtherApp(rest)
         case "notesel": context.log("selected: \(Self.escape(selectedText ?? "(none)"))")
         case "markframe": try markFrame()
         default: return try await runBasicExpectation(verb, rest, verdict: &verdict)

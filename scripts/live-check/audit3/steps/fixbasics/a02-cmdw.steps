@@ -52,10 +52,18 @@ windows
 shotscreen after command W in Settings
 expect-shown fb2
 row W16 with no tab left, command W in the tree closes the window
-hclick 1 tree:one.txt
-wait 600
+# A double click opens one.txt as a tab (one click only selects it): the first command W closes that tab, the second
+# the window. With a single click the first command W closed the window and the second closed Welcome (FIXBASICS6,
+# runs 48321583836 on 0.1.15 and 48314371244: Welcome opened after the window, then the next command W closed it).
+hclick 2 tree:one.txt
+wait 800
+expect-strip 1 1
 hkey cmd+w
 wait 1000
+windows
+expect-shown fb2
+hclick 1 tree:one.txt
+wait 600
 hkey cmd+w
 wait 1500
 windows

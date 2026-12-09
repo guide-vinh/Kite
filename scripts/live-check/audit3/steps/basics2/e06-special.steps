@@ -14,8 +14,12 @@ wait 600
 expect-sh test -L b2/link.txt && grep -q target1 b2/real.txt
 row F32 a link to a folder opens
 hclick 1 tree:dlink
+wait 500
+focus
 hkey right
 wait 800
+focus
+tree after the right arrow on the link
 expect-tree inside.txt
 hkey left
 row F33 read only file
