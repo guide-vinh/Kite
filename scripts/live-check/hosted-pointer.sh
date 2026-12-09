@@ -16,7 +16,8 @@
 #
 # Refuses to run anywhere but a GitHub-hosted runner (RUNNER_ENVIRONMENT=github-hosted): on a person's Mac the real
 # pointer would move under their hand; use idle-window.sh there. Exit: 0 the checks ran, also when rows failed or a part
-# stopped (verdict.txt and failures.txt hold them); 3 refused, no console session or no setup.
+# stopped, and when the step list names a step file that does not exist (verdict.txt and failures.txt hold them); 3
+# refused, no console session or no setup.
 set -uo pipefail
 
 say() { echo "hosted-pointer: $*"; }
@@ -57,13 +58,23 @@ export SHELL=/bin/zsh # checks that name the expected shell read the harness's S
 # AUDIT3 rows (BASICS): without HOSTED_A3_LIST, a gate/live-pointer* branch may carry audit3/hosted-steps.txt, one
 # step file per line (paths relative to scripts/live-check/audit3); idle-window.sh then runs those A3.script files
 # instead of its own checks. A line "standard" in that list runs its own checks too, after the step files, in the same run.
+# A step file a list names that does not exist (and a list file that does not exist) is a fault of the list, not of the
+# runner: hosted-step-list.sh gives it a NOT RUN row with the reason in $LISTED, merged into the evidence below; the
+# step files that exist still run, and the job stays green (ADR 2026-12-10-gate-job-green-when-it-ran).
 HOSTED_A3_LIST=${HOSTED_A3_LIST:-}
 A3_LIST="$HERE/audit3/hosted-steps.txt"
-if [ -n "$HOSTED_A3_LIST" ]; then
+LISTED=$(mktemp -d) || { echo "hosted-pointer: mktemp failed" >&2; exit 3; }
+status=0
+if [ -n "$HOSTED_A3_LIST" ] && [ ! -f "$WORKTREE/$HOSTED_A3_LIST" ]; then
+    "$HERE/hosted-step-list.sh" "$WORKTREE/$HOSTED_A3_LIST" "$WORKTREE" "$LISTED" > /dev/null
+    : > "$OUT/idle-window.log"
+elif [ -n "$HOSTED_A3_LIST" ]; then
     "$HERE/audit3/hosted-a3.sh" "$WORKTREE/$HOSTED_A3_LIST" 2>&1 | tee "$OUT/idle-window.log"
+    status=${PIPESTATUS[0]}
 else
+    run_idle=1
     if [ -f "$A3_LIST" ]; then
-        IDLE_A3_STEPS=$(sed -e '/^#/d' -e '/^$/d' -e '/^standard$/d' -e "s|^|$HERE/audit3/|" "$A3_LIST" | tr '\n' ' ')
+        IDLE_A3_STEPS=$("$HERE/hosted-step-list.sh" "$A3_LIST" "$HERE/audit3" "$LISTED" | tr '\n' ' ')
         export IDLE_A3_STEPS
         IDLE_A3_STANDARD=0
         if grep -qx standard "$A3_LIST"; then IDLE_A3_STANDARD=1; fi
@@ -72,15 +83,22 @@ else
         # A step file may quit the copy on purpose (⌘Q rows): Finder then holds the front until the part ends. This VM
         # has no person to protect, so the front-app guard waits longer here than on a PO's Mac.
         export IDLE_FRONT_GRACE_S=${IDLE_FRONT_GRACE_S:-60}
-        say "A3 step files: $IDLE_A3_STEPS"
+        say "A3 step files: ${IDLE_A3_STEPS:-none that exist}"
         # Keyboard navigation (System Settings > Keyboard), on in this throwaway VM only: the AUDIT3 Tab-walk rows
         # judge which controls take the focus, as a keyboard user sees them.
         defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
+        # No step file of the list exists and no "standard" line: nothing to run (an empty IDLE_A3_STEPS would run the
+        # standard checks).
+        [ -n "$IDLE_A3_STEPS" ] || [ "$IDLE_A3_STANDARD" -eq 1 ] || run_idle=0
     fi
-    IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
-        IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
+    if [ "$run_idle" -eq 1 ]; then
+        IDLE_TOUCH_WATCH=0 IDLE_NEEDED_MS=${IDLE_NEEDED_MS:-1000} IDLE_WAIT_LIMIT_S=${IDLE_WAIT_LIMIT_S:-120} \
+            IDLE_LOCK_WAIT_S=0 "$HERE/idle-window.sh" 2>&1 | tee "$OUT/idle-window.log"
+        status=${PIPESTATUS[0]}
+    else
+        : > "$OUT/idle-window.log"
+    fi
 fi
-status=${PIPESTATUS[0]}
 
 # The evidence folder idle-window.sh printed last ("evidence: <folder>").
 EVID=$(sed -n 's/^evidence: //p' "$OUT/idle-window.log" | tail -1)
@@ -89,6 +107,11 @@ if [ -n "$EVID" ] && [ -d "$EVID" ]; then
 else
     say "no evidence folder from idle-window.sh"
 fi
+if [ -f "$LISTED/requested.txt" ]; then
+    cat "$LISTED/requested.txt" >> "$OUT/requested.txt"
+    cp -R "$LISTED"/a3-* "$OUT/"
+fi
+rm -rf "${LISTED:?}"
 # Before the scrub below, which may remove a results.txt. No evidence: no requested rows, which is red.
 verdict=0
 python3 -I "$HERE/pointer-verdict.py" "$OUT" "$status" > "$OUT/verdict.txt" || verdict=$?

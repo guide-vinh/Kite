@@ -7,7 +7,8 @@
 #                                               conclusion and, when it is not success, why.
 #   scripts/gate-remote.sh --cleanup <task>     delete the remote branch gate/<task>.
 # <task> must match ^[a-z0-9][a-z0-9._-]*$ and must not be "main". Never pushes main, never force pushes.
-# Exit status: 0 only if that run concluded success (or the cleanup worked); 1 for any other conclusion (empty,
+# Exit status: 0 only if that run concluded success and the downloaded gate-summary.txt has a passing BLOCKING line (the
+# job is green whenever the gate ran, ADR 2026-12-10-gate-job-green-when-it-ran), or the cleanup worked; 1 for any other conclusion (empty,
 # cancelled, timed_out, failure, ...), a run that never appears or never completes, or a failed step; 2 on bad usage.
 # gh errors while finding or watching the run are retried up to the limits below and never read as a result.
 # Finding the run waits by wall-clock time, not a try count (brief GATEWAIT): GitHub can take minutes to create the run
@@ -175,6 +176,11 @@ gate() { # <task> <log-dir>
     echo "gate-remote: run $id conclusion: ${conclusion:-<empty>} (log: $dir)"
     if [ "$conclusion" != success ]; then
         echo "gate-remote: run $id did not pass: $(explain "$conclusion")" >&2
+        exit 1
+    fi
+    # The job's colour says the gate ran; the BLOCKING line says whether it passed.
+    if ! grep -qE '^GATE [|] BLOCKING +[|] [^|]+[|] exit 0 ' "$dir/build/gate-summary.txt" 2> /dev/null; then
+        echo "gate-remote: run $id ran, but its blocking step did not pass (build/gate-result/failures.txt in $dir)" >&2
         exit 1
     fi
 }
