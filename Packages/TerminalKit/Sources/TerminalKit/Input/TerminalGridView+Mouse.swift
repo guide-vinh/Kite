@@ -60,6 +60,7 @@ extension TerminalGridView {
         case nil:
             break
         }
+        finishCommandFolderClick(at: convert(event.locationInWindow, from: nil))
     }
 
     override func rightMouseDown(with event: NSEvent) {

@@ -79,6 +79,21 @@ final class FolderPathClickTests {
         #expect(openedFolders(harness) == [folder])
     }
 
+    /// f3 step 54 (run 48228122580): ⌘ held for the press only, so the hover never checked the folder.
+    @Test func commandClickBeforeTheCheckOpensTheFolder() async throws {
+        let harness = try makeHarness(behavior: TerminalInputBehavior())
+        let (column, row) = try cell("file-mau", harness)
+        try await hover(harness, column, row)
+        try harness.click(column: column, row: row, modifiers: .command)
+        await settle(harness)
+        #expect(openedFolders(harness) == [folder])
+        try await hover(harness, column, row)
+        let (gone, goneRow) = try cell("gone", harness)
+        try harness.click(column: gone, row: goneRow, modifiers: .command)
+        await settle(harness)
+        #expect(harness.links.calls.count == 1, "a missing folder opens nothing")
+    }
+
     @Test func dragSelectsAndOpensNothing() async throws {
         let harness = try makeHarness()
         let (column, row) = try cell("file-mau", harness)

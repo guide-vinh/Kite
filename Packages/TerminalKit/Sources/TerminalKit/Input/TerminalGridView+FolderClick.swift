@@ -41,6 +41,19 @@ extension TerminalGridView {
         report(.release, .left, at: cell, modifiers: event.modifierFlags, modes: engine.modes)
     }
 
+    /// The release of a press that left a pending ⌘-click on a folder path (`beginLinkClick`): the folder is looked up
+    /// and opened when the release is over the pressed cell and nothing got selected; a missing folder opens nothing.
+    func finishCommandFolderClick(at point: CGPoint) {
+        guard let pending = mouse.commandFolderClick else {
+            return
+        }
+        mouse.commandFolderClick = nil
+        guard !hasSelection, textPosition(at: point, granularity: .word) == pending.pressed else {
+            return
+        }
+        openFolderPath(pending.folder)
+    }
+
     /// Looks the folder up again off the main actor, then shows it in Finder through `linkHandler`. The task is kept in
     /// `pathLinkTask`.
     func openFolderPath(_ folder: TerminalImagePath) {
