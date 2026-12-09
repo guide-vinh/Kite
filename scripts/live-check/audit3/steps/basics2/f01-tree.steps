@@ -1,0 +1,86 @@
+# BASICS2 f01-tree (hosted, classic, keys and pointer at the HID tap): tree keys and context menu
+sh rm -rf b2 && mkdir -p b2/docs b2/src && echo a > b2/a.txt && echo b > b2/b.txt && echo d > b2/docs/d.md && echo z > b2/zebra.txt && echo ok
+project b2
+wait 2000
+row F03 double click a folder
+hclick 2 tree:docs
+expect-tree d.md
+wait 600
+hclick 2 tree:docs
+expect-no-tree d.md
+row F04 arrows
+hclick 1 tree:docs
+hkey right
+expect-tree d.md
+hkey left
+expect-no-tree d.md
+hkey down 2
+wait 300
+expect-tree-selected a.txt
+row F05 type letters
+hclick 1 tree:docs
+htype ze
+wait 800
+expect-tree-selected zebra.txt
+row F07 new folder from the menu
+hright tree:docs
+pick New Folder…
+wait 600
+shotscreen new folder field
+htype fresh
+hkey return
+expect-sh test -d b2/docs/fresh
+row F08 a name that exists, an empty name, a slash
+hright tree:a.txt
+pick New File…
+wait 600
+htype a.txt
+wait 300
+hkey return
+wait 800
+shotscreen name exists
+texts name exists
+expect-sh test "$(cat b2/a.txt)" = a
+hkey esc
+wait 500
+hright tree:a.txt
+pick New File…
+wait 600
+hkey return
+wait 600
+shotscreen empty name
+hkey esc
+wait 500
+hright tree:a.txt
+pick New File…
+wait 600
+htype p/q.txt
+hkey return
+wait 800
+shotscreen slash in a name
+sh find b2 | sort
+hkey esc
+wait 500
+row F12 rename onto an existing name
+hclick 1 tree:b.txt
+hkey shift+f6
+wait 600
+shotscreen rename by key
+focus
+hkey cmd+a
+htype a.txt
+hkey return
+wait 800
+shotscreen rename onto a name that exists
+expect-sh test "$(cat b2/a.txt)" = a && test "$(cat b2/b.txt)" = b
+hkey esc
+wait 400
+hkey esc
+row F26 right click in the empty part of the tree
+hright win:200,480
+shotscreen empty area menu
+hkey esc
+row F25 right click marks the row
+hright tree:zebra.txt
+shotscreen right click on a row not selected
+hkey esc

@@ -9,7 +9,9 @@
 # freed; a leftover worktree of the same commit is replaced; SSH_AUTH_SOCK comes from launchctl when unset.
 # pre-push-gate: a push to main passes only with a passing record of that sha; a failing record, a record of another
 # sha, or none refuses it; other refs and deletions pass; one bad line among several refuses. A release commit that
-# changes only project.yml's version and build lines passes on its parent's record; any other change since refuses. The hook wrapper passes
+# changes only project.yml's version and build lines passes on its parent's record; any other change since refuses.
+# Every new commit also needs a handover record (handover-record.py): docs-only, release and plain merge commits are
+# exempt; a record covers only what lies after its base. The hook wrapper passes
 # everything until kite.gateHook is true. Runs shellcheck on the scripts when it is installed.
 # Exit status: 0 if every case passes, 1 otherwise.
 set -u
@@ -42,7 +44,8 @@ export PATH="$work/bin:$PATH"
 repo="$work/repo"
 build="$work/build"
 mkdir -p "$repo/scripts/git-hooks"
-cp "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$script_dir/gate-record.sh" "$repo/scripts/"
+cp "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$script_dir/gate-record.sh" \
+    "$script_dir/handover-record.py" "$repo/scripts/"
 cp "$script_dir/git-hooks/pre-push" "$repo/scripts/git-hooks/"
 # The stub gate: records where and how it ran, writes a summary and exits STUB_GATE_STATUS.
 cat > "$repo/scripts/gate.sh" << 'EOF'
@@ -64,6 +67,8 @@ printf '%s/dd/%s\n' "$HOME" "$(basename "$root")"
 EOF
 chmod +x "$repo/scripts/"*.sh "$repo/scripts/git-hooks/pre-push"
 git -C "$repo" init --quiet
+git -C "$repo" -c user.name=Test -c user.email=test@example.invalid commit --quiet --allow-empty -m start
+start=$(git -C "$repo" rev-parse HEAD) # what the remote's main has
 git -C "$repo" add scripts
 git -C "$repo" -c user.name=Test -c user.email=test@example.invalid commit --quiet -m one
 sha=$(git -C "$repo" rev-parse HEAD)
@@ -141,18 +146,36 @@ guard() { # <stdin text>: runs the guard; status in $status
     (cd "$repo" && printf '%s\n' "$1" | scripts/pre-push-gate.sh) > "$work/stdout" 2>&1
     status=$?
 }
+handover() { # <sha> <base> [<exit>]: writes a handover record
+    mkdir -p "$build/handover-results"
+    printf 'sha: %s\nbase: %s\nexit: %s\nrows:\nexit: 0\n' "$1" "$2" "${3:-0}" > "$build/handover-results/$1.txt"
+}
 printf 'sha: %s\nexit: 0\n' "$sha" > "$record"
-guard "refs/heads/main $sha refs/heads/main $other"
-expect_status 0 "main with a passing record is pushed"
+guard "refs/heads/main $sha refs/heads/main $start"
+expect_status 1 "main with a gate record but no handover record is refused"
+check "names the commit that was not handed over" grep -qF "${sha:0:12} (one) has no passing handover record" "$work/stdout"
+check "says how to hand over" grep -qF "scripts/handover-check.sh" "$work/stdout"
+check "names the same bypass" grep -qF "git push --no-verify" "$work/stdout"
+handover "$sha" "$start" 1
+guard "refs/heads/main $sha refs/heads/main $start"
+expect_status 1 "a failing handover record is refused, whatever its rows say"
+handover "$sha" "$sha"
+guard "refs/heads/main $sha refs/heads/main $start"
+expect_status 1 "a handover record whose base is the commit itself is refused"
+handover "$sha" "$start"
+guard "refs/heads/main $sha refs/heads/main $start"
+expect_status 0 "main with a gate record and a handover record is pushed"
+guard "refs/heads/main $sha refs/heads/main $zero"
+expect_status 1 "without a remote main the commits before the handover's base are not covered"
 guard "refs/heads/main $other refs/heads/main $sha"
 expect_status 1 "main without a record is refused"
 check "says how to gate" grep -qF "scripts/gate-local.sh $other" "$work/stdout"
 check "names the bypass" grep -qF "git push --no-verify" "$work/stdout"
 printf 'sha: %s\nexit: 1\n' "$sha" > "$record"
-guard "refs/heads/main $sha refs/heads/main $other"
+guard "refs/heads/main $sha refs/heads/main $start"
 expect_status 1 "main with a failing record is refused"
 printf 'sha: %s\nexit: 0\n' "$other" > "$record"
-guard "refs/heads/main $sha refs/heads/main $other"
+guard "refs/heads/main $sha refs/heads/main $start"
 expect_status 1 "a record of another sha is refused"
 guard "HEAD $other refs/heads/gate/task $zero"
 expect_status 0 "gate/* passes without a record"
@@ -174,21 +197,63 @@ printf 'settings:\n  MARKETING_VERSION: "0.1.0"\n  CURRENT_PROJECT_VERSION: "2"\
 git -C "$repo" add project.yml && commit_repo "project"
 base=$(git -C "$repo" rev-parse HEAD)
 printf 'sha: %s\nexit: 0\n' "$base" > "$build/gate-results/$base.txt"
+handover "$base" "$sha"
 sed -i '' 's/"0.1.0"/"0.1.1"/; s/"2"/"3"/' "$repo/project.yml" && commit_repo "chore(release): Kite 0.1.1 (build 3)"
 release=$(git -C "$repo" rev-parse HEAD)
-guard "refs/heads/main $release refs/heads/main $other"
+guard "refs/heads/main $release refs/heads/main $start"
 expect_status 0 "a version/build-only release commit passes on its parent's record"
 check "it says only release bookkeeping changed" grep -qF "only release bookkeeping" "$work/stdout"
 sed -i '' 's/OTHER: "a"/OTHER: "b"/' "$repo/project.yml" && commit_repo "other setting"
 changed=$(git -C "$repo" rev-parse HEAD)
-guard "refs/heads/main $changed refs/heads/main $other"
+guard "refs/heads/main $changed refs/heads/main $start"
 expect_status 1 "another project.yml change since the record is refused"
 check "that refusal names project.yml" grep -qF "project.yml changed beyond" "$work/stdout"
 git -C "$repo" reset --quiet --hard "$release"
 echo code > "$repo/code.swift" && git -C "$repo" add code.swift && commit_repo "code"
 code=$(git -C "$repo" rev-parse HEAD)
-guard "refs/heads/main $code refs/heads/main $other"
+guard "refs/heads/main $code refs/heads/main $start"
 expect_status 1 "a code change after the gated commit is refused"
+
+# handover-record.py on the same history: what needs a record of its own.
+covered() { # <commit> [<remote>]
+    (cd "$repo" && python3 -I scripts/handover-record.py "$repo" "$1" "${2:-$start}") > "$work/stdout" 2>&1
+    status=$?
+}
+covered "$code"
+expect_status 1 "a code commit without a record is not covered"
+handover "$code" "$release"
+covered "$code"
+expect_status 0 "a record covers its commit, the records before it cover the rest"
+rm "$build/handover-results/$base.txt"
+covered "$code"
+expect_status 1 "a record does not cover what lies before its base"
+check "that commit is named" grep -qF "${base:0:12} (project)" "$work/stdout"
+handover "$base" "$sha"
+mkdir -p "$repo/docs" && echo text > "$repo/docs/a.md" && echo text > "$repo/README.md"
+git -C "$repo" add docs README.md && commit_repo "docs"
+docs=$(git -C "$repo" rev-parse HEAD)
+covered "$docs"
+expect_status 0 "a docs-only commit needs no record"
+check "and is called that" grep -qF "${docs:0:12} docs only" "$work/stdout"
+git -C "$repo" mv code.swift docs/code.swift && commit_repo "move code"
+covered "$(git -C "$repo" rev-parse HEAD)"
+expect_status 1 "code moved into docs/ is no docs-only commit"
+git -C "$repo" checkout --quiet -b side "$code"
+echo side > "$repo/side.swift" && git -C "$repo" add side.swift && commit_repo "side"
+side=$(git -C "$repo" rev-parse HEAD)
+merge() { # [<option>]
+    git -C "$repo" -c user.name=Test -c user.email=test@example.invalid merge --quiet --no-ff "$@" -m merge "$docs"
+}
+merge
+covered "$(git -C "$repo" rev-parse HEAD)"
+expect_status 1 "a merge is not covered while one of its parents is not"
+handover "$side" "$code"
+covered "$(git -C "$repo" rev-parse HEAD)"
+expect_status 0 "a plain merge of covered commits needs no record"
+git -C "$repo" reset --quiet --hard "$side" && merge --no-commit
+echo more >> "$repo/side.swift" && commit_repo "merge with an edit"
+covered "$(git -C "$repo" rev-parse HEAD)"
+expect_status 1 "a merge that changes something itself is not covered"
 git -C "$repo" checkout --quiet --detach "$sha"
 
 hook() { # <stdin text>: runs the installed hook wrapper; status in $status
@@ -200,7 +265,7 @@ expect_status 0 "the hook passes everything until install-gate-hook"
 git -C "$repo" config kite.gateHook true
 hook "refs/heads/main $other refs/heads/main $sha"
 expect_status 1 "the installed hook refuses an ungated main"
-hook "refs/heads/main $sha refs/heads/main $other"
+hook "refs/heads/main $sha refs/heads/main $start"
 expect_status 0 "the installed hook passes a gated main"
 
 if command -v shellcheck > /dev/null 2>&1; then

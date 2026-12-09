@@ -1,0 +1,26 @@
+# BASICS2 w03-closelast (hosted, classic, keys and pointer at the HID tap): which app is in front after the last window
+sh rm -rf alder && mkdir -p alder && echo alder > alder/alder.txt && echo ok
+project alder
+wait 2500
+row W26 the last window closed with the red button
+windowbutton close alder
+wait 300
+sh lsappinfo info -only name $(lsappinfo front)
+wait 1500
+shotscreen after closing the last project window
+sh lsappinfo info -only name $(lsappinfo front)
+windows
+expect-frontapp agentcheck
+row W30 Welcome's window buttons
+shotscreen welcome
+dump welcome
+hhover win:20,20
+wait 600
+shotscreen pointer where the close button should be
+hclick 1 win:20,20
+wait 1000
+windows
+expect-shown-count 0
+row W26 no window at all
+sh lsappinfo info -only name $(lsappinfo front)
+shotscreen no window

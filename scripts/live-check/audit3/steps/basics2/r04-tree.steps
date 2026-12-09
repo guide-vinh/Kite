@@ -1,0 +1,41 @@
+# BASICS2 r04-tree (hosted, classic, keys and pointer at the HID tap): recheck: folders by double click and keys, command backspace, folder link
+sh rm -rf b2 && mkdir -p b2/docs b2/folder && echo d > b2/docs/d.md && echo in > b2/folder/inside.txt && ln -s folder b2/dlink && echo a > b2/a.txt && echo ok
+project b2
+wait 2500
+row F03 double click a folder row
+hclick 2 tree:docs
+wait 1200
+tree after double click
+shotscreen after double click on docs
+expect-tree d.md
+row F04 right arrow on a folder row
+hclick 1 tree:docs
+wait 500
+focus
+hkey right
+wait 1200
+tree after right arrow
+expect-tree d.md
+hkey down
+wait 300
+focus
+row F03 the disclosure button works (control)
+tree-toggle docs
+wait 800
+tree after the toggle
+row F32 a folder link opens
+tree-toggle dlink
+wait 1000
+tree after the link toggle
+shotscreen folder link
+expect-tree inside.txt
+row F14 command backspace on a selected row
+hclick 1 tree:a.txt
+wait 400
+focus
+menudump Edit
+hkey cmd+backspace
+wait 1000
+shotscreen after command backspace
+texts after command backspace
+hkey esc

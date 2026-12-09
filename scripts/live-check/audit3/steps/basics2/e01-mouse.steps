@@ -1,0 +1,45 @@
+# BASICS2 e01-mouse (hosted, classic, keys and pointer at the HID tap): editor selection with the mouse
+sh rm -rf b2 && mkdir b2 && printf 'alpha beta gamma\nsecond line here\nthird row words\nfourth\n' > b2/one.txt && echo ok
+project b2
+wait 2000
+hclick 2 tree:one.txt
+wait 1000
+shotscreen opened
+row E01 click puts the caret
+hclick 1 ed:>beta
+htype X
+has-ed alpha betaX gamma
+hkey backspace
+row E02 double click selects the word
+hclick 2 ed:gamma
+expect-sel gamma
+row E03 triple click selects the line
+wait 600
+hclick 3 ed:second
+expect-sel second line here\n
+shotscreen triple click
+row E04 drag selects
+wait 600
+hdrag ed:<beta -> ed:>gamma
+expect-sel beta gamma
+row E05 shift click extends
+wait 600
+hclick 1 ed:<second
+wait 600
+hclick 1 ed:>third +shift
+expect-sel second line here\nthird
+row E06 drag a selection to another place moves it
+wait 600
+hclick 2 ed:gamma
+wait 900
+hdrag ed:gamma -> ed:<fourth
+wait 800
+editortext after the text drag
+no-ed beta gamma
+shotscreen text drag
+row E27 right click in the editor
+hright ed:third
+shotscreen editor menu
+hkey esc
+row E33 nothing strange is left
+editortext end

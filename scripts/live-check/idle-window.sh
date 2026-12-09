@@ -25,7 +25,7 @@
 # no other process. IDLE_TOUCH_WATCH=0 turns the touch watch off (front app, lock and time guards stay). Exit: 0 all
 # passed, 1 a check failed, 2 stopped, 3 setup. IDLE_A3_STEPS="<steps file> ..." runs those AUDIT3 A3.script step
 # files (scripts/live-check/audit3/steps), one classic part each (limit IDLE_A3_LIMIT_S, default 600 s), instead of
-# the checks above.
+# the checks above; with IDLE_A3_STANDARD=1 the checks above run after them, in the same run.
 set -euo pipefail
 
 COPY_ID=com.kite.app.agentcheck
@@ -129,7 +129,7 @@ summary() { # $1: stop reason or empty
         done < "$file"
     done
     status=$(cat "$EVID"/*/results.txt 2> /dev/null | grep -c '^PASS | ' || true)
-    echo "passed: $status of $(echo "$PART1 $PART2" | wc -w | tr -d ' ')"
+    echo "passed: $status of $(wc -l < "$EVID/requested.txt" | tr -d ' ')"
     [ -z "${1:-}" ] || echo "STOPPED: $1"
     echo "evidence: $EVID"
 }
@@ -180,6 +180,20 @@ run_part() {
     return "$status"
 }
 
+# request <part> <check> <name>: one row this run owes. requested.txt is complete before the first check runs, so a part
+# that never starts still counts as NOT RUN (pointer-verdict.py).
+request() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$EVID/requested.txt"; }
+# The name of a step file: its path below audit3/steps ("attention/h1-split"), so equal file names stay apart.
+step_name() { case "$1" in */audit3/steps/*) set -- "${1##*/audit3/steps/}" ;; *) set -- "$(basename "$1")" ;; esac; echo "${1%.steps}"; }
+step_part() { echo "a3-$(step_name "$1" | tr '/' '-')"; }
+if [ -n "${IDLE_A3_STEPS:-}" ] && [ "$MODE" != background ]; then
+    for steps in $IDLE_A3_STEPS; do request "$(step_part "$steps")" A3.script "$(step_name "$steps")"; done
+fi
+if [ -z "${IDLE_A3_STEPS:-}" ] || [ "${IDLE_A3_STANDARD:-0}" = 1 ] || [ "$MODE" = background ]; then
+    for id in $PART1; do request 1-pointer "$id" "$id"; done
+    for id in $PART2; do request 2-rest "$id" "$id"; done
+fi
+
 STOPPED=""
 worst=0
 note_status() { [ "$1" -le "$worst" ] || worst=$1; }
@@ -213,12 +227,14 @@ if [ -n "${IDLE_A3_STEPS:-}" ]; then
     for steps in $IDLE_A3_STEPS; do
         [ -f "$steps" ] || die "no step file $steps"
         A3_SCRIPT=$(cd "$(dirname "$steps")" && pwd)/$(basename "$steps") \
-            run_part "a3-$(basename "$steps" .steps)" A3.script classic "${IDLE_A3_LIMIT_S:-600}" "" || status=$?
+            run_part "$(step_part "$steps")" A3.script classic "${IDLE_A3_LIMIT_S:-600}" "" || status=$?
         note_status "$status"; status=0
         [ -z "$STOPPED" ] || break
     done
-    summary "$STOPPED"
-    exit "$worst"
+    if [ "${IDLE_A3_STANDARD:-0}" != 1 ] || [ -n "$STOPPED" ]; then
+        summary "$STOPPED"
+        exit "$worst"
+    fi
 fi
 
 log stream --style compact --predicate "subsystem == \"$COPY_ID\" AND category == \"dragtabs\"" \

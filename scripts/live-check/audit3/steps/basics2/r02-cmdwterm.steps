@@ -1,0 +1,29 @@
+# BASICS2 r02-cmdwterm (hosted, classic, keys and pointer at the HID tap): recheck: command W in a terminal with a command running
+sh rm -rf b2 && mkdir -p b2 && echo one > b2/one.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; sleep 301 & wait\n
+wait 1200
+row T14 command W in a running terminal, key posted to the app
+focus
+menudump File
+key cmd+w
+wait 1500
+shotscreen after posted command W
+texts question
+windows
+expect-shown b2
+expect-sh pgrep -f 'sleep 301'
+hclick 1 AXButton:Cancel
+row T14 the same, HID key
+openapp
+wait 1000
+focusterm
+focus
+hkey cmd+w
+wait 1500
+shotscreen after HID command W
+windows
+expect-shown b2
+expect-sh pgrep -f 'sleep 301'

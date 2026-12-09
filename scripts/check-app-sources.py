@@ -29,8 +29,8 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
   SettingsFocusStop    AUDIT3 ST15 / KB2: every Settings keyboard stop is a labelled accessibility element. Under
                        App/Views/Settings/, `.focusable(` is called only in SettingsFocusStop.swift; every other
                        view makes a stop with `.settingsFocusStop(label:)`.
-  AppActivation        AUDIT3 item 8: only App/Services/AppActivator.swift activates Kite (it does nothing in the test
-                       host, whose bundle id is Kite's). No other App/ Swift source calls `NSApp.activate(`,
+  AppActivation        AUDIT3 item 8: only App/Services/Window/AppActivator.swift activates Kite (it does nothing in the
+                       test host, whose bundle id is Kite's). No other App/ Swift source calls `NSApp.activate(`,
                        `.activate(ignoringOtherApps`, `orderFrontRegardless` or `NSRunningApplication.current.activate`.
   TestWindowScreen     TESTHOSTSCREEN (ADR 2026-12-05 test-host-windows-off-the-main-screen): no test window shows on
                        the person's main screen. A Swift file under Packages/<kit>/Tests/ (outside .build/) calls
@@ -42,6 +42,9 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
                        calls `.miniaturize(` or `.performMiniaturize(`: the Dock's animation of a real miniaturize
                        crosses the main screen whatever screen the window is on (use a window that reports
                        `isMiniaturized`, AppTests/Fakes/MiniaturizedStateWindow.swift).
+  AppFolders           ADR 2026-12-09 app-folders-by-feature: App/Models, App/ViewModels, App/Views and App/Services
+                       hold Swift files only in feature folders, at most MAX_FOLDER_SOURCES directly in one folder.
+                       AppEnvironment.swift and its extensions are in App/Composition/ and nowhere else.
 Each guard also fails when it read too little to mean anything (the "must really read" checks).
 
 Usage: python3 -I scripts/check-app-sources.py [<repository root>]   (default: the checkout this script is in)
@@ -76,7 +79,7 @@ CONTENT_WORDS = {
     "text", "content", "message", "prompt", "markdown", "title", "summary", "input", "output", "result", "line",
     "item", "data", "string", "path", "url", "name", "error", "description", "body",
 }
-APP_ACTIVATOR = os.path.join("App", "Services", "AppActivator.swift")
+APP_ACTIVATOR = os.path.join("App", "Services", "Window", "AppActivator.swift")
 ACTIVATION_FORBIDDEN = (
     "NSApp.activate(", ".activate(ignoringOtherApps", "orderFrontRegardless", "NSRunningApplication.current.activate"
 )
@@ -94,6 +97,10 @@ SETTINGS_VIEWS = os.path.join("App", "Views", "Settings")
 SETTINGS_FOCUS_STOP_FILE = "SettingsFocusStop.swift"
 MIN_SETTINGS_SOURCES = 10
 MIN_SETTINGS_FOCUS_STOPS = 4
+LAYERS = ("Models", "ViewModels", "Views", "Services")
+MAX_FOLDER_SOURCES = 40
+COMPOSITION = os.path.join("App", "Composition")
+COMPOSITION_FILE = re.compile(r"AppEnvironment(\+.*)?\.swift")
 VIETNAMESE = "vi"
 ENGLISH = "en"
 TRANSLATED = "translated"
@@ -420,6 +427,31 @@ def test_window_guard(root):
     return issues
 
 
+def app_folders_guard(root, sources):
+    name = "AppFolders"
+    issues = []
+    folders = {}
+    for path in sources:
+        folder, file = os.path.split(os.path.relpath(path, root))
+        folders.setdefault(folder, []).append(file)
+        if COMPOSITION_FILE.fullmatch(file) and folder != COMPOSITION:
+            issues.append(f"{name}: {os.path.join(folder, file)} belongs in {COMPOSITION}/")
+    for layer in LAYERS:
+        top = os.path.join("App", layer)
+        inside = {folder: files for folder, files in folders.items() if folder.startswith(top + os.sep)}
+        if not inside:
+            issues.append(f"{name}: the guard must really read the feature folders of {top}")
+        for file in folders.get(top, []):
+            issues.append(f"{name}: {os.path.join(top, file)} lies directly in {top}/ (move it to a feature folder)")
+        for folder, files in sorted(inside.items()):
+            if len(files) > MAX_FOLDER_SOURCES:
+                issues.append(
+                    f"{name}: {folder} holds {len(files)} Swift files, over {MAX_FOLDER_SOURCES} "
+                    "(group them in subfolders)"
+                )
+    return issues
+
+
 def main(arguments):
     default_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     root = os.path.abspath(arguments[0] if arguments else default_root)
@@ -437,6 +469,7 @@ def main(arguments):
     issues += settings_focus_guard(root)
     issues += activation_guard(root, sources)
     issues += test_window_guard(root)
+    issues += app_folders_guard(root, sources)
     for issue in issues:
         print(issue)
     if issues:
