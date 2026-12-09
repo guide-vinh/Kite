@@ -162,6 +162,9 @@ struct KiteApp: App {
         if appDelegate.projectCycleKeyMonitor == nil {
             appDelegate.projectCycleKeyMonitor = environment.makeProjectCycleKeyMonitor()
         }
+        if appDelegate.closeKeyMonitor == nil {
+            appDelegate.closeKeyMonitor = environment.makeCloseKeyMonitor()
+        }
         await environment.start()
     }
 }

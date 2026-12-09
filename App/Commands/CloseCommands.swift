@@ -35,19 +35,11 @@ struct CloseCommands: Commands {
     }
 
     private var route: CloseCommandRouter.Route {
-        CloseCommandRouter.route(
-            terminalFocused: terminal?.isTerminalFocused ?? false,
-            hasTerminalTabs: !(terminal?.tabs.isEmpty ?? true),
-            editorFocused: workspace?.editorTabs.isEditorFocused ?? false,
-            hasEditorTab: workspace?.editorTabs.activeTab != nil,
-            isProjectWindowFront: isProjectWindowFront,
-            hasWindow: (NSApp.keyWindow ?? NSApp.mainWindow) != nil
-        )
+        target.route
     }
 
-    /// Asked of the key window itself, so Settings, a sheet or a popover in front never reach the tabs behind them.
-    private var isProjectWindowFront: Bool {
-        workspace?.isFrontForCloseCommand(keyWindow: NSApp.keyWindow.map(ObjectIdentifier.init)) ?? false
+    private var target: CloseTarget {
+        CloseTarget(terminal: terminal, workspace: workspace)
     }
 
     @ViewBuilder private var closeLabel: some View {
@@ -60,20 +52,6 @@ struct CloseCommands: Commands {
 
     /// Re-evaluates the route at the moment of the action, so a stale menu label never closes the wrong thing.
     private func performClose() {
-        switch route {
-        case .closeTerminalTab:
-            terminal?.requestCloseSelectedTab()
-        case .closeEditorTab:
-            guard let editorTabs = workspace?.editorTabs else { return }
-            let focusingNext = editorTabs
-                .isEditorFocused // Read before the tab goes, and any prompt takes the keyboard.
-            Task {
-                await editorTabs.closeActive(focusingNext: focusingNext) // A dirty tab asks first; Cancel keeps it.
-            }
-        case .closeWindow:
-            NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)
-        case .none:
-            break // No window: the item is disabled; nothing to close if it is invoked anyway.
-        }
+        target.perform(target.route)
     }
 }
