@@ -106,8 +106,48 @@ else
     fail "failures.txt lists the FAIL and NOT RUN rows only" "$(tr '\n' '|' < "$work/fail/failures.txt")"
 fi
 
+# ADR 2026-12-10-gate-job-green-when-it-ran: a step file the hosted list names that does not exist is a NOT RUN row
+# with its reason (hosted-step-list.sh), the others still run; a missing list file is one NOT RUN row.
+steplist="$script_dir/live-check/hosted-step-list.sh"
+mkdir -p "$work/a3/steps/basics" "$work/listed"
+touch "$work/a3/steps/basics/e01-open.steps"
+printf '# comment\n\nsteps/basics/e01-open.steps\nbasics/r03-quitred.steps\n' > "$work/a3/list.txt"
+found=$("$steplist" "$work/a3/list.txt" "$work/a3" "$work/listed" 2> /dev/null)
+if [ "$found" = "$work/a3/steps/basics/e01-open.steps" ]; then
+    pass "the step files that exist still run"
+else
+    fail "the step files that exist still run" "printed: $found"
+fi
+output=$("${verdict[@]}" "$work/listed" 0)
+if grep -qF "NOT RUN   basics/r03-quitred        no step file basics/r03-quitred.steps" <<< "$output" \
+    && [ "$(grep -c '^NOT RUN' <<< "$output")" -eq 1 ]; then
+    pass "a missing step file is one NOT RUN row with its reason"
+else
+    fail "a missing step file is one NOT RUN row with its reason" "$output"
+fi
+mkdir -p "$work/nolist"
+"$steplist" "$work/a3/absent.txt" "$work/a3" "$work/nolist" > /dev/null 2>&1
+output=$("${verdict[@]}" "$work/nolist" 0)
+if grep -qF "NOT RUN   absent                    no list file absent.txt" <<< "$output"; then
+    pass "a missing list file is a NOT RUN row"
+else
+    fail "a missing list file is a NOT RUN row" "$output"
+fi
+# shellcheck disable=SC2016 # the script's own text
+if grep -qF '"$HERE/hosted-step-list.sh" "$A3_LIST" "$HERE/audit3" "$LISTED"' "$hosted" \
+    && grep -qF "cat \"\$LISTED/requested.txt\" >> \"\$OUT/requested.txt\"" "$hosted"; then
+    pass "the hosted script runs the list through hosted-step-list.sh and keeps its rows"
+else
+    fail "the hosted script runs the list through hosted-step-list.sh and keeps its rows" "changed"
+fi
+if ! grep -qE '^ *concurrency:' "$workflow"; then
+    pass "no concurrency group: a later run never cancels a queued one"
+else
+    fail "no concurrency group: a later run never cancels a queued one" "concurrency in live-pointer.yml"
+fi
+
 if command -v shellcheck > /dev/null 2>&1; then
-    if shellcheck "$script_dir/test-pointer-verdict.sh"; then pass shellcheck; else fail shellcheck "findings"; fi
+    if shellcheck "$script_dir/test-pointer-verdict.sh" "$steplist"; then pass shellcheck; else fail shellcheck "findings"; fi
 fi
 [ "$failures" -eq 0 ] || { echo "test-pointer-verdict: $failures case(s) failed"; exit 1; }
 echo "test-pointer-verdict: all cases passed"

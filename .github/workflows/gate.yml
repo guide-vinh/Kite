@@ -16,13 +16,9 @@ on:
 permissions:
   contents: read
 
-# One group per gated ref (ADR 2026-11-30-gate-runs-queue-per-branch): runs of different gate/* branches queue on the
-# hosted runners instead of replacing each other; a newer pending run of the SAME ref still replaces that
-# ref's older pending run (GitHub keeps one pending run per group). A running gate is never cancelled.
-concurrency:
-  group: gate-${{ inputs.ref || github.ref }}
-  cancel-in-progress: false
-
+# No concurrency group (ADR 2026-12-10-gate-job-green-when-it-ran): GitHub keeps one pending run per group, so a second
+# dispatch of the same ref cancelled the queued one. Each run has its own VM, checkout and artifact, so two runs of one
+# ref cannot disturb each other; both run.
 jobs:
   gate:
     # GitHub's Xcode 27 arm64 image (actions/runner-images images/macos/xcode-27-arm64-Readme.md): macOS 27, Xcode
@@ -171,7 +167,12 @@ jobs:
         # DerivedData lives outside the checkout (scripts/derived-data-path.sh); build/DerivedData is the old place.
         run: rm -rf "$(scripts/derived-data-path.sh)" build/DerivedData Packages/*/.build
 
-      - name: Gate (scripts/gate.sh, blocking make generate build test)
+      - name: Gate (scripts/gate.sh, then scripts/gate-verdict.sh)
+        # Green when the gate ran to its summary, whatever the tests say (ADR 2026-12-10-gate-job-green-when-it-ran, as
+        # 2026-12-09-live-pointer-job-green-when-it-measured): the BLOCKING and REPORT lines that did not pass and the
+        # failed tests go to build/gate-result/failures.txt in the artifact and to the job summary as warnings. Red only
+        # when nothing could be measured: an earlier setup step failed, the gate stopped before its summary, or the
+        # blocking step stopped in hooks, generate, resolve-pins or build before any test ran.
         shell: bash
         run: |
           set -o pipefail
@@ -181,8 +182,10 @@ jobs:
           # It runs in a new session, without a controlling terminal, as the app does when opened from Finder. A
           # runner started from a Terminal window owns one: a `zsh -l -i` child in its own process group (Foundation's
           # Process) is then stopped by SIGTTOU/SIGTTIN, and the real-shell tests time out (CI1 report).
+          gate_status=0
           python3 -I -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
-            scripts/gate.sh < /dev/null 2>&1 | tee gate.log
+            scripts/gate.sh < /dev/null 2>&1 | tee gate.log || gate_status=$?
+          scripts/gate-verdict.sh "$gate_status" build/gate-summary.txt build/logs/gate/blocking.log build/gate-result
 
       - name: Summary
         if: always()
@@ -194,6 +197,18 @@ jobs:
           else
             echo "::warning::gate: no summary (the gate stopped before it)"
           fi
+          if [ -s build/gate-result/failures.txt ]; then
+            {
+              echo
+              echo "**Failures** (build/gate-result/failures.txt in the gate-log artifact):"
+              echo
+              echo '```'
+              cat build/gate-result/failures.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do echo "::warning::gate: $line"; done < build/gate-result/failures.txt
+          fi
+          if [ -f build/gate-result/verdict.txt ]; then grep '^verdict: ' build/gate-result/verdict.txt >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Upload gate log
         if: always()
@@ -204,5 +219,6 @@ jobs:
           path: |
             gate.log
             build/gate-summary.txt
+            build/gate-result/
           if-no-files-found: warn
           retention-days: 7
