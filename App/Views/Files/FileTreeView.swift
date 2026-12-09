@@ -10,7 +10,10 @@ import SwiftUI
 /// here, only while the list has focus, `FileTreeKeyAction`); ⌘⌫ is the File menu's Move to Trash, fed by
 /// `\.fileTreeActions`, which is published only while the list has focus.
 ///
-/// A single click selects the row (the file opens in the preview tab); a double click on a file row opens it in a
+/// A single click selects the row (the file opens in the preview tab) and gives the list the keyboard: the row's
+/// gestures keep the click from the outline's own mouse-down, so without that the keyboard stayed in the terminal
+/// or the editor and → went there (FIXBASICS7); a selection made by the app (reveal, following the editor) does
+/// not take the keyboard. A double click on a file row opens it in a
 /// permanent tab (`onOpenPermanently`), on a folder row opens or closes the folder; → and ← open and close the
 /// selected folder (FIXBASICS). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
 /// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
@@ -93,6 +96,9 @@ struct FileTreeView: View {
                 }
                 .tag(row.id)
                 .onDrag { FileTreeDragItem.provider(for: row.node.url) } // Step 50 W2: onto a terminal.
+                .simultaneousGesture(TapGesture(count: 1).onEnded {
+                    isListFocused = true // FIXBASICS7: a click on a row gives the tree the keyboard (→ ←).
+                })
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     openByDoubleClick(row.node.url)
                 })
