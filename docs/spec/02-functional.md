@@ -2734,7 +2734,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   zoom stays clickable), elsewhere they keep it; their ⌘ keys (Kite classic ⌘+ / ⌘- / ⌘0) are not affected. So ⌃_
   (⌃⇧-, Claude Code's undo) reaches the program. The keys Claude Code and Codex read (Esc, ⌃C, ⌃V, ⌃_, ⌃G, ⌃O, ⌃R,
   ⌃T, ⌃J, ⌥↩, ⌥← / ⌥→, ⌥⌫, ⇧Tab) reach the program with the bytes of the parity table, also with the
-  find bar open, in the project window's tab and with the terminal maximized.
+  find bar open, in the project window's tab and with the terminal maximized. ⌥← / ⌥→ send ESC b / ESC f as in
+  Terminal.app (FR-TERM-34a, FIXBASICS 2026-12-09; before, the xterm form CSI 1;3D / CSI 1;3C).
 - **Rationale:** Step 50 A7: a main-menu key equivalent is offered to the menu before the terminal's `keyDown`.
 - **Acceptance:** (1) Both presets: every `.global` binding without ⌘ is on the allowlist. (2) The former offenders
   keep their keys outside a focused terminal, lose them (no ⌘) inside it, and pass the conflict tests. (3) Each agent
@@ -2755,7 +2756,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   combinations keep their xterm encoding; other ⌘ keys still never reach the program.
 - **Rationale:** FIXBASICS (BASICS2 bug 4): ⌥← printed ";3D" at a zsh prompt and ⌘← did nothing.
 - **Acceptance:** `MacEditingKeysTests` (all); `GridMenuKeyEquivalentTests.commandArrowsSendTheLineStartAndEnd`;
-  hosted rows T18 (`fixbasics/a03-keys`).
+  `TerminalAgentKeyParityTests` (⌥← ⌥→ in the four places), `GridTerminalKeymapDeclineTests` and
+  `DeleteLineKeyRoutingTests.terminalViewDeclinesCommandDelete` (⌘⌫, a preset key, is declined as a key equivalent and
+  sends ⌃U only); hosted rows T18 (`fixbasics/a03-keys`).
 - **Source:** `Packages/TerminalKit/Sources/TerminalCore/Input/MacEditingKeys.swift`.
 ### FR-TERM-35 · A resize gives the program a few window sizes, ending with the right one
 - **Statement:** While the shell runs, a session shall change its PTY window size (`TIOCSWINSZ`, so SIGWINCH) at
