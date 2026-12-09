@@ -10,7 +10,8 @@ struct DirectoryListerSpecialEntryTests {
         locale: Locale(identifier: "en_US")
     )
 
-    @Test func symlinksAreListedOnceAndNeverExpandable() async throws {
+    /// FIXBASICS: a link to a folder opens as a folder; one to the folder it is in (or above) stays closed (no loop).
+    @Test func symlinksAreListedOnceAndOnlyALinkToAnotherFolderExpands() async throws {
         let temp = try TemporaryDirectory()
         defer { temp.remove() }
         let root = try temp.makeDirectory("root")
@@ -20,17 +21,20 @@ struct DirectoryListerSpecialEntryTests {
         try temp.makeSymlink("root/linkToDir", destination: "targetDir")
         try temp.makeSymlink("root/loop", destination: ".")
         try temp.makeSymlink("root/self", destination: "self")
+        try temp.makeSymlink("root/up", destination: "..")
 
         let nodes = try await lister.children(of: root, options: ListingOptions())
         let byName = Dictionary(uniqueKeysWithValues: nodes.map { ($0.name, $0) })
 
-        #expect(nodes.count == 6)
+        #expect(nodes.count == 7)
         let linkToFile = try #require(byName["linkToFile"])
         #expect(linkToFile.isSymlink && !linkToFile.isDirectory && !linkToFile.isExpandable)
         let linkToDir = try #require(byName["linkToDir"])
-        #expect(linkToDir.isSymlink && linkToDir.isDirectory && !linkToDir.isExpandable)
+        #expect(linkToDir.isSymlink && linkToDir.isDirectory && linkToDir.isExpandable)
         let loop = try #require(byName["loop"])
-        #expect(loop.isSymlink && loop.isDirectory && !loop.isExpandable)
+        #expect(loop.isSymlink && loop.isDirectory && !loop.isExpandable && loop.isLinkToItsOwnFolder)
+        let up = try #require(byName["up"])
+        #expect(up.isSymlink && up.isDirectory && !up.isExpandable)
         let selfLoop = try #require(byName["self"])
         #expect(selfLoop.isSymlink && !selfLoop.isDirectory && !selfLoop.isExpandable)
         #expect(byName["targetDir"]?.isExpandable == true)
