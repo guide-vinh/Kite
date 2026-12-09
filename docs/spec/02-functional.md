@@ -513,7 +513,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-TREE-01 · Lazy loading
 - **Statement:** Kite shall list the project root when the project opens, and list a folder only when it is first
   expanded. Each listing covers exactly one level and never recurses. Collapsing a folder keeps its children, so
-  expanding it again does not list it again.
+  expanding it again does not list it again. A folder opens and closes by its arrow, a double click on its row, or →
+  and ← on the selected row; ← on a file or a closed folder selects the folder it is in (FIXBASICS, 2026-12-09:
+  `FileTreeOutlineTests`).
 - **Rationale:** `CLAUDE.md §7`: "lazy loading per folder; handles 50k files".
 - **Acceptance:** (1) Opening a project lists only the root. (2) The first expand lists that folder once. (3)
   Collapse and expand do not list it again. (4) The lister returns one level only.
@@ -562,14 +564,16 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   shows the folder unfiltered".
 
 ### FR-TREE-05 · Symlinks and packages
-- **Statement:** Kite shall list symlinks once and never expand them. Its type follows the link target (a broken
-  link counts as a file). Packages (for example `.app`) are shown as leaves.
-- **Rationale:** No symlink loops; bundles are not browsed.
-- **Acceptance:** `FileNode.isExpandable` is true only for a plain directory: not a package, not a symlink.
+- **Statement:** Kite shall list symlinks once. Its type follows the link target (a broken link counts as a file).
+  A link to a folder shows and opens as a folder (FIXBASICS, 2026-12-09), except a link to the folder that holds it
+  or one above, which stays a leaf. Packages (for example `.app`) are shown as leaves.
+- **Rationale:** A linked folder is browsed like any folder; no symlink loops; bundles are not browsed.
+- **Acceptance:** `FileNode.isExpandable` is true for a directory or a link to one: not a package, not a link to its
+  own folder or one above (`FileNode.isLinkToItsOwnFolder`).
 - **Source:** as built (`Packages/CoreKit/Sources/CoreKit/FileNode.swift`, `FileManagerDirectoryLister.swift`).
-- **Verification hint:** `DirectoryListerSpecialEntryTests.swift::symlinksAreListedOnceAndNeverExpandable`,
+- **Verification hint:** `DirectoryListerSpecialEntryTests.swift::symlinksAreListedOnceAndOnlyALinkToAnotherFolderExpands`,
   `::brokenSymlinkIsListedAsNonDirectory`, `::packageIsALeaf`; `FileNodeTests.swift::plainDirectoryIsExpandable`,
-  `::packageIsNotExpandable`, `::symlinkToDirectoryIsNotExpandable`.
+  `::packageIsNotExpandable`, `::symlinkToDirectoryIsExpandableUnlessItHoldsTheLink`.
 
 ### FR-TREE-06 · Selection opens the file or shows its info
 - **Statement:** When an item is selected in the tree (or a row in the Changes list), Kite shall show it in the main
@@ -1008,7 +1012,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-EDIT-10 · Find
 - **Statement:** Edit > Find… (⌘F) shall show the editor's find bar (`NSTextView.usesFindBar`, the system find bar
-  with next / previous and replace).
+  with next / previous and replace). Closing the bar (Escape, Done) gives the keyboard back to the editor with the
+  found match still selected (FIXBASICS, 2026-12-09: `EditorFindBarEscapeTests`).
 - **Rationale:** User scope change 2026-10-30 (find).
 - **Acceptance:** With the editor focused, ⌘F shows the find bar (FR-KEY-07).
 - **Source:** `EditorViewFactory` (`usesFindBar = true`); `App/Commands/EditorCommands.swift`, `TextFinderCommand.swift`.
@@ -2081,7 +2086,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   view has keyboard focus and a tab exists; otherwise it closes the window (system Close). With no window it is
   disabled. Each tab also has a close button. Closing a tab terminates its session, and a selected tab passes the
   selection to its neighbour. Closing the last tab shows the "No Terminal Tabs" state with a way to open one.
-  Before ending a session whose foreground process is not its idle shell (e.g. `claude`, `npm run dev`), Kite asks
+  Before ending a session whose shell runs anything besides itself (a foreground program such as `claude` or
+  `npm run dev`, or, since FIXBASICS 2026-12-09, a background, stopped or waited-for job: `sleep 300 &`), Kite asks
   "Do you want to terminate running processes in this tab / this window / this project / all windows?" (Terminate /
   Cancel) when closing a tab (× or ⌘W), closing a project window, Close Project on one of several projects in a
   window (FR-PRJ-10), or quitting; an idle shell (or a tab without a running shell)
@@ -2741,6 +2747,16 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (3, real key-downs from the keyboard layout); report `docs/slp/reports/50-peer-x1a2.md` (bytes per key). Live:
   LC1 (⌃_ in Claude Code with the JetBrains preset).
 
+
+### FR-TERM-34a · The Mac's line-editing keys
+- **Statement:** In a terminal, ⌥← and ⌥→ shall send ESC b and ESC f (word left / right), ⌥⌫ ESC DEL (delete the
+  word before the cursor), ⌘← and ⌘→ ⌃A and ⌃E (line start / end) and ⌘⌫ ⌃U (delete to the line start), whatever
+  the cursor mode and the Option as Meta setting, as Terminal.app (and, for ⌘⌫, iTerm2) send them. Other modifier
+  combinations keep their xterm encoding; other ⌘ keys still never reach the program.
+- **Rationale:** FIXBASICS (BASICS2 bug 4): ⌥← printed ";3D" at a zsh prompt and ⌘← did nothing.
+- **Acceptance:** `MacEditingKeysTests` (all); `GridMenuKeyEquivalentTests.commandArrowsSendTheLineStartAndEnd`;
+  hosted rows T18 (`fixbasics/a03-keys`).
+- **Source:** `Packages/TerminalKit/Sources/TerminalCore/Input/MacEditingKeys.swift`.
 ### FR-TERM-35 · A resize gives the program a few window sizes, ending with the right one
 - **Statement:** While the shell runs, a session shall change its PTY window size (`TIOCSWINSZ`, so SIGWINCH) at
   most once per `TerminalKitTiming.resizeCoalesceInterval` (80 ms). The first grid change after a
@@ -4818,9 +4834,11 @@ disjoint (FR-KEY-11).
 - **Verification hint:** `ShortcutRegistryTests.swift::commandTOpensTerminalTab`; `TerminalMenuTests.swift::exactlyOneCommandTItem`.
 
 ### FR-KEY-04 · ⌘W routed close
-- **Statement:** Kite shall bind ⌘W to one routed item that replaces the system Close item (see FR-TERM-06): it
+- **Statement:** Kite shall bind ⌘W to one routed item that takes the key from the system Close item (see FR-TERM-06): it
   closes the terminal tab while the terminal has focus, the active editor tab while the editor has focus (label
-  "Close Tab"; the next active tab's editor gets focus), otherwise the window.
+  "Close Tab"; the next active tab's editor gets focus), otherwise the window (label "Close Window"). The item sits
+  after File > New Item: on macOS 27 an item replacing `.saveItem` is never added and the system Close kept ⌘W
+  (FIXBASICS, 2026-12-09: `TerminalMenuTests.commandWIsTheRoutedItemNotTheSystemClose`).
 - **Rationale:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c"; step 18 (editor tabs).
 - **Acceptance:** `shortcut(for: .closeTerminalTab)` is `w` + command; exactly one ⌘W item in the menu; the routing
   table holds for every combination of terminal / editor focus, tabs and window.
