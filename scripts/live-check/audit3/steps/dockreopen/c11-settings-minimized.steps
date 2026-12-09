@@ -1,0 +1,17 @@
+# DOCKREOPEN c11 (hosted, classic): only Settings on screen, the project window minimised.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+key cmd+comma
+wait 2000
+expect-shown-count 2
+windowbutton minimize alder
+expect-minimized alder
+expect-shown-count 1
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+shotscreen after the Dock click

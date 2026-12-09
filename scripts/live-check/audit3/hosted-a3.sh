@@ -64,6 +64,7 @@ while IFS= read -r step; do
     row=$(grep -E '^(PASS|FAIL|NOT RUN) \| ' "$EVID/$name/results.txt" 2> /dev/null | head -1)
     result=${row%% |*}
     detail=$(echo "$row" | awk -F' \\| ' '{ print substr($4, 1, 300) }')
+    say "${result:-NOT RUN} $name: ${detail:-exit $status, no results.txt}" # Kept in the log if the job is cancelled.
     ROWS+=("$(printf '%-8s %-24s %s' "${result:-NOT RUN}" "$name" "${detail:-exit $status, no results.txt}")")
 done < "$LIST"
 

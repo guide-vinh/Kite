@@ -118,7 +118,7 @@ extension Audit3Steps {
         return CGPoint(x: frame.midX, y: frame.midY)
     }
 
-    private func startSource(at corner: CGPoint, files: [URL]) throws -> DragSourceProcess {
+    func startSource(at corner: CGPoint, files: [URL]) throws -> DragSourceProcess {
         guard let folder = Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent() else {
             throw EditorCheckError.notFound("the harness's folder")
         }

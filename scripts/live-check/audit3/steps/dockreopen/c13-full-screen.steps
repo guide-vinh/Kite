@@ -1,0 +1,14 @@
+# DOCKREOPEN c13 (hosted, classic): the project window in full screen, the desktop in front: its Space comes back.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+fullscreen on
+wait 2500
+otherapp
+expect-not-front
+dockclick
+wait 1500
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+shotscreen after the Dock click

@@ -1,0 +1,19 @@
+# DOCKREOPEN c15 (hosted, classic): one project window on screen, one minimised: nothing is restored.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+project alder
+wait 2500
+project birch
+wait 2500
+windowbutton minimize birch
+expect-shown alder
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click
+expect-minimized birch

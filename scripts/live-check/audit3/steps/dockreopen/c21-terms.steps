@@ -1,0 +1,13 @@
+# DOCKREOPEN c21 (hosted, classic): before the terms are accepted the click opens no project window.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+termsrelaunch
+expect-not-shown alder
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-not-shown alder
+expect-shown (welcome)
+shotscreen after the Dock click

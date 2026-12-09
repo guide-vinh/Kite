@@ -1,0 +1,18 @@
+# DOCKREOPEN c01 (hosted, classic): a project window on screen behind Finder: it comes to the front, nothing new opens.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click

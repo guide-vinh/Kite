@@ -87,13 +87,18 @@ struct AttentionReader {
 
     /// The badge of the copy's Dock item ("" when none); `nil` when the item is not found. Reads the Dock's AX tree.
     func dockBadge() -> String? {
+        dockItem().map { $0.string(Self.dockStatusAttribute) ?? "" }
+    }
+
+    /// The copy's item in the Dock's AX tree.
+    func dockItem() -> AXElement? {
         guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: Self.dockBundleID).first
         else { return nil }
         let names = Set([context.identity.displayName, context.identity.bundleName, context.identity.appFolderName])
         let lists = AXElement.application(pid: dock.processIdentifier).children
         for list in lists {
             for item in list.children where names.contains(item.title ?? "") {
-                return item.string(Self.dockStatusAttribute) ?? ""
+                return item
             }
         }
         return nil

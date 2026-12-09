@@ -1,0 +1,20 @@
+# DOCKREOPEN c10 (hosted, classic): as c05 with the menu bar icon off.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+sh defaults write com.kite.app.agentcheck menuBar.showsSessions -data $(printf 'false' | xxd -p)
+relaunch
+sh defaults write com.kite.app.agentcheck menuBar.showsUsage -data $(printf 'false' | xxd -p)
+relaunch
+extras
+project alder
+wait 2500
+windowbutton minimize alder
+expect-minimized alder
+expect-shown-count 0
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click

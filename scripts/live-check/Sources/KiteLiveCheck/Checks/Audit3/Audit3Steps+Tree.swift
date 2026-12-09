@@ -36,7 +36,7 @@ extension Audit3Steps {
             verdict.expect(matched, "the tree row \"\(rest)\" is selected")
         case "dropfiles": try await dropFiles(rest, &verdict)
         case "rowdrag": try await dragRow(rest)
-        default: return false
+        default: return try await runDock(verb, rest, verdict: &verdict)
         }
         return true
     }
