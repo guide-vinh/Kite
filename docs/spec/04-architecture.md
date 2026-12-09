@@ -214,11 +214,11 @@ Five service protocols are declared in the App target, not in CoreKit (see the n
 
 | Protocol | File | Implementation | Signature |
 |---|---|---|---|
-| `FolderPicking` (`@MainActor`) | `App/Services/FolderPicking.swift` | `OpenPanelFolderPicker` (non-modal `NSOpenPanel.begin`) | `func pickFolder() async -> URL?` |
-| `FolderValidating: Sendable` | `App/Services/FolderValidating.swift` | `FileManagerFolderValidator` (`@concurrent`) | `func validateDirectory(_ url: URL) async throws(ProjectOpenError) -> URL` · `func isExistingDirectory(_ url: URL) async -> Bool` |
+| `FolderPicking` (`@MainActor`) | `App/Services/Projects/FolderPicking.swift` | `OpenPanelFolderPicker` (non-modal `NSOpenPanel.begin`) | `func pickFolder() async -> URL?` |
+| `FolderValidating: Sendable` | `App/Services/Projects/FolderValidating.swift` | `FileManagerFolderValidator` (`@concurrent`) | `func validateDirectory(_ url: URL) async throws(ProjectOpenError) -> URL` · `func isExistingDirectory(_ url: URL) async -> Bool` |
 | `FileInfoProviding: Sendable` | `App/Services/FileInfoProviding.swift` | `FileManagerFileInfoProvider` (`@concurrent`) | `func info(for url: URL) async throws(FileInfoError) -> FileInfo` |
-| `AppAppearanceApplying` (`@MainActor`) | `App/Services/AppAppearanceApplying.swift` | `AppKitAppearanceApplier` (sets `NSApplication.shared.appearance`); `InertAppearanceApplier` under `KITE_UNDER_TEST` | `func apply(_ preference: AppearancePreference)` |
-| `MonospacedFontListing` (`@MainActor`) | `App/Services/MonospacedFontListing.swift` | `FontManagerMonospacedFontLister` (`NSFontManager` families whose regular face is fixed-pitch) | `func monospacedFamilies() -> [TerminalFontFamily]` |
+| `AppAppearanceApplying` (`@MainActor`) | `App/Services/Settings/AppAppearanceApplying.swift` | `AppKitAppearanceApplier` (sets `NSApplication.shared.appearance`); `InertAppearanceApplier` under `KITE_UNDER_TEST` | `func apply(_ preference: AppearancePreference)` |
+| `MonospacedFontListing` (`@MainActor`) | `App/Services/Settings/MonospacedFontListing.swift` | `FontManagerMonospacedFontLister` (`NSFontManager` families whose regular face is fixed-pitch) | `func monospacedFamilies() -> [TerminalFontFamily]` |
 
 ## 3. Main CoreKit models
 
@@ -593,7 +593,7 @@ Recorded here for traceability; they are not fixed by this spec.
 
 | Observation | Evidence | Rule |
 |---|---|---|
-| Five service protocols live in the App target, not CoreKit. | `App/Services/FolderPicking.swift`, `FolderValidating.swift`, `FileInfoProviding.swift`, `AppAppearanceApplying.swift`, `MonospacedFontListing.swift` (both AppKit-bound) | §3 "Every service is defined as a protocol in CoreKit". |
+| Five service protocols live in the App target, not CoreKit. | `App/Services/Projects/FolderPicking.swift`, `FolderValidating.swift`, `FileInfoProviding.swift`, `AppAppearanceApplying.swift`, `MonospacedFontListing.swift` (both AppKit-bound) | §3 "Every service is defined as a protocol in CoreKit". |
 | `SettingsStore` is implemented in the App target, not in a kit. | `App/Settings/UserDefaultsSettingsStore.swift`, `InMemorySettingsStore.swift` | §3 "implemented in its kit". |
 | `FileChangeEvent.gitMetadataChanged` is produced but never read; git refreshes on every event. | `grep gitMetadataChanged App` → no hit; `WorkspaceViewModel.handle(_:)` | Not a rule violation; extra `git status` runs. |
 | Unused view and string keys remain. | `App/Views/EmptyPaneView.swift` has no call site; `SymbolName.sidebar`, `workspace.sidebar.empty`, `workspace.sidebar.title` unused (DECISIONS.md 2026-10-29 "Step 7b", Step 8 clean-ups) | §9.5 (no placeholders) — scheduled for Step 8. |

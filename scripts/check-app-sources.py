@@ -29,7 +29,7 @@ TESTHANG), so `make test` runs them here, under the terminal. Same rules, same m
   SettingsFocusStop    AUDIT3 ST15 / KB2: every Settings keyboard stop is a labelled accessibility element. Under
                        App/Views/Settings/, `.focusable(` is called only in SettingsFocusStop.swift; every other
                        view makes a stop with `.settingsFocusStop(label:)`.
-  AppActivation        AUDIT3 item 8: only App/Services/AppActivator.swift activates Kite (it does nothing in the test
+  AppActivation        AUDIT3 item 8: only App/Services/Window/AppActivator.swift activates Kite (it does nothing in the test
                        host, whose bundle id is Kite's). No other App/ Swift source calls `NSApp.activate(`,
                        `.activate(ignoringOtherApps`, `orderFrontRegardless` or `NSRunningApplication.current.activate`.
   TestWindowScreen     TESTHOSTSCREEN (ADR 2026-12-05 test-host-windows-off-the-main-screen): no test window shows on
@@ -76,7 +76,7 @@ CONTENT_WORDS = {
     "text", "content", "message", "prompt", "markdown", "title", "summary", "input", "output", "result", "line",
     "item", "data", "string", "path", "url", "name", "error", "description", "body",
 }
-APP_ACTIVATOR = os.path.join("App", "Services", "AppActivator.swift")
+APP_ACTIVATOR = os.path.join("App", "Services", "Window", "AppActivator.swift")
 ACTIVATION_FORBIDDEN = (
     "NSApp.activate(", ".activate(ignoringOtherApps", "orderFrontRegardless", "NSRunningApplication.current.activate"
 )

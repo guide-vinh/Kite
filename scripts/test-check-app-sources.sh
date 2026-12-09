@@ -229,7 +229,7 @@ expect "no values" "$work/small" 1 "VietnameseWording: the guard must really rea
 expect "no localized functions" "$work/small" 1 "ViewLocale: the guard must really read the localized functions"
 expect "no chat sources" "$work/small" 1 "ChatContentLog: the guard must really read the Chat sources"
 expect "no chat log calls" "$work/small" 1 "ChatContentLog: the guard must really read the Chat log calls"
-expect "no activator" "$work/small" 1 "AppActivation: the guard must really read App/Services/AppActivator.swift"
+expect "no activator" "$work/small" 1 "AppActivation: the guard must really read App/Services/Window/AppActivator.swift"
 expect "no settings views" "$work/small" 1 "SettingsFocusStop: the guard must really read the Settings views"
 expect "no focus stops" "$work/small" 1 "SettingsFocusStop: the guard must really read the focus stops"
 expect "no app tests" "$work/small" 1 "TestWindowScreen: the guard must really read the app tests"

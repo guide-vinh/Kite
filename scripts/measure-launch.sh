@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cold-launch measurement (CLAUDE.md §7, budget < 1 s): launches the built app RUNS times as a new process and reads
-# the app's own log line "Launch: first window after <ms> ms" (App/Services/LaunchTimer.swift: time from the
+# the app's own log line "Launch: first window after <ms> ms" (App/Services/Window/LaunchTimer.swift: time from the
 # kernel's process start time to the first window's content appearing).
 #
 # Usage: scripts/measure-launch.sh <path to Kite.app>
