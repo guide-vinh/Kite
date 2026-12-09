@@ -30,7 +30,8 @@ struct SettingsShellTabTests {
         ])
         #expect(SettingsControl.allCases.filter { $0.tab == .shell } == [
             .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalOpensImagePathsOnClick,
-            .terminalOpensFolderPathsOnClick, .terminalSecureInput, .optionAsMeta, .scrollbackLines, .scrollsToBottomOnInput, // AUDIT3 ST17.
+            .terminalOpensFolderPathsOnClick, .terminalSecureInput, .optionAsMeta, .scrollbackLines,
+            .scrollsToBottomOnInput, // AUDIT3 ST17.
         ])
         #expect(SettingsControl.terminalPastesImagesIntoAgents.tab == .general, "step 50 X3c: General's AI agents")
     }

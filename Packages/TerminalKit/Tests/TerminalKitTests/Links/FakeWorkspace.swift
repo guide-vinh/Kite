@@ -20,7 +20,7 @@ final class FakeWorkspace: TerminalWorkspace {
         revealed.append(fileURLs)
     }
 
-    func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootFullPath: String) -> Bool {
+    func selectFile(_: String?, inFileViewerRootedAtPath rootFullPath: String) -> Bool {
         shownFolders.append(rootFullPath)
         return showsFolders
     }

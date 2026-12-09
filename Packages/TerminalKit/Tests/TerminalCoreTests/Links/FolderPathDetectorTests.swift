@@ -35,7 +35,8 @@ struct FolderPathDetectorTests {
     }
 
     @Test(arguments: [
-        ("and/or", "or"), ("src/app", "app"), ("./src", "src"), ("a / b", "a "), ("// note", "/ n"), ("//host/x", "host"),
+        ("and/or", "or"), ("src/app", "app"), ("./src", "src"), ("a / b", "a "), ("// note", "/ n"),
+        ("//host/x", "host"),
         ("https://example.com/srv/out", "srv"), ("file:///srv/out", "srv"), ("~", "~"), ("~/", "~"), ("~sam/x", "sam"),
         ("out=/srv/out", "srv"), ("plain words", "words"),
     ])

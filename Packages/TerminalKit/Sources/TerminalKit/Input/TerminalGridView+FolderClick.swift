@@ -1,9 +1,9 @@
 import AppKit
 import TerminalCore
 
-/// Opening a plainly clicked path (FOLDERLINK, FR-TERM-107). An image opens at once, inside Kite. A folder brings Finder
-/// to the front, so it waits for the user's double-click time: without that the second click of a double click could
-/// land on a file in the new Finder window and open it. A second press cancels the wait and selects as usual.
+/// Opening a plainly clicked path (FOLDERLINK, FR-TERM-107). An image opens at once, inside Kite. A folder brings
+/// Finder to the front, so it waits for the user's double-click time: without that the second click of a double click
+/// could land on a file in the new Finder window and open it. A second press cancels the wait and selects as usual.
 extension TerminalGridView {
     /// `keptCell`: where the press was that a program reporting the mouse was not given; `nil` without reporting.
     func openClickedPath(_ target: TerminalLinkTarget, keptCell: TerminalCursorPosition?) {

@@ -211,7 +211,8 @@ final class FolderPathClickTests {
             guard case let .openFolder(url) = call else {
                 return "\(call)"
             }
-            return url.resolvingSymlinksInPath() == URL(filePath: folder).resolvingSymlinksInPath() ? folder : url.path()
+            let same = url.resolvingSymlinksInPath() == URL(filePath: folder).resolvingSymlinksInPath()
+            return same ? folder : url.path()
         }
     }
 }

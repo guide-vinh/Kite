@@ -65,7 +65,8 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
              .showsPathBar: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks: .terminal
         case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalOpensImagePathsOnClick,
-             .terminalOpensFolderPathsOnClick, .terminalSecureInput, .optionAsMeta, .scrollbackLines, .scrollsToBottomOnInput: .shell
+             .terminalOpensFolderPathsOnClick, .terminalSecureInput, .optionAsMeta, .scrollbackLines,
+             .scrollsToBottomOnInput: .shell
         case .keymapPreset, .keymapShortcuts: .keymap
         }
     }

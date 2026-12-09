@@ -2,8 +2,8 @@ import Foundation
 import TerminalCore
 
 /// Turns a printed folder path (FOLDERLINK, FR-TERM-107) into an existing folder. Touches the file system, so the
-/// async calls run off the main actor. Only absolute and `~/` readings are tried, in order. Symlinks are resolved first,
-/// and a path in or linked into an automounted folder is never looked up, on a click either
+/// async calls run off the main actor. Only absolute and `~/` readings are tried, in order. Symlinks are resolved
+/// first, and a path in or linked into an automounted folder is never looked up, on a click either
 /// (`TerminalAutomountGuard`), so nothing is mounted.
 enum TerminalFolderPathResolver {
     /// The reading that names an existing folder, for the hover (`TerminalImagePathVerifier`).

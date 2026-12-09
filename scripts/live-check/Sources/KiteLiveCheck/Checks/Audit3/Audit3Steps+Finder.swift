@@ -6,9 +6,11 @@ import LiveCheckCore
 /// FOLDERLINK: folder paths in the terminal and the Finder windows they open. GitHub-hosted runner only.
 ///
 ///     termdoubleclick <text> (a real double click, 100 ms between the clicks) | termdrag <text> (a real drag over it)
-///     expect-selected <text> | expect-selected (a terminal's selected text holds it; without text: nothing is selected)
+///     expect-selected <text> | expect-selected
+///         (a terminal's selected text holds it; without text: nothing is selected)
 ///     expect-finder <title> | expect-no-finder (a Finder window so titled; Finder has no window, after the wait)
-///     expect-finder-item <name> (a selected item of a Finder window) | closefinder (every Finder window, then the copy in front)
+///     expect-finder-item <name> (a selected item of a Finder window)
+///     closefinder (every Finder window, then the copy in front)
 ///     expect-sh <command> (exit 0 in the fixtures folder)
 extension Audit3Steps {
     /// Longer than the double-click time a clicked folder waits for, and Finder's start.
@@ -112,7 +114,8 @@ extension Audit3Steps {
     private func finderSelection() -> [String] {
         finderWindows().flatMap { window in
             EditorAX.all(under: window) { $0.bool(kAXSelectedAttribute) == true }.flatMap { item in
-                EditorAX.all(under: item) { _ in true }.flatMap { EditorAX.names($0) + [$0.valueText].compactMap(\.self) }
+                EditorAX.all(under: item) { _ in true }
+                    .flatMap { EditorAX.names($0) + [$0.valueText].compactMap(\.self) }
                     + EditorAX.names(item)
             }
         }

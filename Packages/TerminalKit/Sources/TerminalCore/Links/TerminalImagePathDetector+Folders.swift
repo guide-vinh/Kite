@@ -9,7 +9,8 @@ import Foundation
 /// - Without quotes: the word starting with `/` or `~/` at or before the cell (at most
 ///   `TerminalImagePathLimits.maxJoinedWords` words back, over single spaces), joined over up to as many following
 ///   words, longest first. Openers and a tool verb (`List(`) before it are dropped.
-/// - Trailing `.`, `,`, `;`, `:`, `!`, `?` and closers the path does not open are dropped (`/x/copy (1)` keeps its `)`).
+/// - Trailing `.`, `,`, `;`, `:`, `!`, `?` and closers the path does not open are dropped
+///   (`/x/copy (1)` keeps its `)`).
 /// - At least one name follows the start: `/`, `//` and `~/` alone are not folders to open.
 public extension TerminalImagePathDetector {
     private static let openerOfCloser: [Unicode.Scalar: Unicode.Scalar] = [")": "(", "]": "[", "}": "{"]

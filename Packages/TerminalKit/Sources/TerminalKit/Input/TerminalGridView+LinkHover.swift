@@ -5,9 +5,9 @@ import TerminalCore
 /// detected URL, the link's cells are underlined, the cursor is the pointing hand and the tooltip shows the target
 /// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ only a found image or
 /// folder path is shown (underline and pointing hand, no tooltip) while its single click setting is on (IMAGECLICK,
-/// FOLDERLINK); other links never open on a plain click. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
-/// rows of the old and new link are redrawn. An agent tool path or a bare path is underlined only once it is known to
-/// open in the editor (step 50 X4b, FR-TERM-55; `TerminalPathLinkVerifier`).
+/// FOLDERLINK); other links never open on a plain click. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new
+/// output; only the rows of the old and new link are redrawn. An agent tool path or a bare path is underlined only
+/// once it is known to open in the editor (step 50 X4b, FR-TERM-55; `TerminalPathLinkVerifier`).
 extension TerminalGridView {
     override func flagsChanged(with event: NSEvent) {
         linkHover.isCommandHeld = event.modifierFlags.contains(.command)
@@ -51,9 +51,9 @@ extension TerminalGridView {
         invalidate(rowRects(rows))
     }
 
-    /// The link under the pointer while ⌘ is held and no button is pressed; without ⌘ only an image or folder path, when
-    /// a plain click opens it. An image path (G11) or a folder path (FOLDERLINK) counts once it was found, underlined
-    /// under the reading that named it (`foundPath`); an agent tool path or a bare path (step 50 X4b) once
+    /// The link under the pointer while ⌘ is held and no button is pressed; without ⌘ only an image or folder path,
+    /// when a plain click opens it. An image path (G11) or a folder path (FOLDERLINK) counts once it was found,
+    /// underlined under the reading that named it (`foundPath`); an agent tool path or a bare path (step 50 X4b) once
     /// `pathLinkVerifier` found it opens in the editor.
     func hoveredLinkTarget() -> TerminalLinkTarget? {
         let isCommandHeld = linkHover.isCommandHeld
