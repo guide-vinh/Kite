@@ -1,0 +1,25 @@
+# DOCKREOPEN c18 (hosted, classic): one window with two projects closed: both come back, no command runs in a terminal.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project birch
+wait 2500
+project alder
+wait 2500
+type echo typed-by-hand
+wait 500
+windowbutton close alder
+expect-not-shown alder
+expect-shown (welcome)
+windowbutton close (welcome)
+expect-shown-count 0
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click
+expect-text birch
+wait 2000
+termtext after the Dock click
+texts after the Dock click

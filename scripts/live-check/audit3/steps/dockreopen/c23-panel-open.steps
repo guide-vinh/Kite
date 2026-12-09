@@ -1,0 +1,15 @@
+# DOCKREOPEN c23 (hosted, classic): the menu bar panel open, the project window minimised.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+windowbutton minimize alder
+expect-minimized alder
+expect-shown-count 0
+clickstatus
+wait 1500
+expect-panel-open
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+shotscreen after the Dock click

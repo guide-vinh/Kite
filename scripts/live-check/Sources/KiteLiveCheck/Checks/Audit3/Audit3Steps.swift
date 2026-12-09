@@ -20,6 +20,7 @@ import LiveCheckCore
 ///     termtext | expect-term | expect-no-term | termclick | termcmdclick | fullscreen | updaterelaunch (`+CrossMode`)
 ///     stub | cue | attention | expect-board | expect-panel | expect-status | expect-marks | expect-dock
 ///     expect-focused-tab | openrow | clickrow | panelrow | rowaction | timed-click (`+Attention`)
+///     windowbutton | otherapp | dockclick | openapp | dropdock | expect-front | expect-shown (`+Dock`)
 @MainActor
 struct Audit3Steps {
     let context: CheckContext

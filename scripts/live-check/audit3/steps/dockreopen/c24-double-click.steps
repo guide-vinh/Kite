@@ -1,0 +1,17 @@
+# DOCKREOPEN c24 (hosted, classic): two clicks in a row with no window left: one window.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+windowbutton close alder
+expect-not-shown alder
+expect-shown (welcome)
+windowbutton close (welcome)
+expect-shown-count 0
+otherapp
+dockclick
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click

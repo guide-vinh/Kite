@@ -1,0 +1,15 @@
+# DOCKREOPEN c05 (hosted, classic): the only project window minimised with the yellow button.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+windowbutton minimize alder
+expect-minimized alder
+expect-shown-count 0
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click

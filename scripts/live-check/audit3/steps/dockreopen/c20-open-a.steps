@@ -1,0 +1,28 @@
+# DOCKREOPEN c20 (hosted, classic): `open` of the app with no window left, then a folder opened with it: one window each time.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+windowbutton close alder
+expect-not-shown alder
+expect-shown (welcome)
+windowbutton close (welcome)
+expect-shown-count 0
+otherapp
+openapp
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click
+windowbutton close alder
+expect-not-shown alder
+expect-shown (welcome)
+windowbutton close (welcome)
+expect-shown-count 0
+openfixture alder
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+openfixture alder/alder.txt
+expect-shown alder
+expect-shown-count 1

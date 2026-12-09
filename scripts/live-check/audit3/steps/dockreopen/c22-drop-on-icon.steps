@@ -1,0 +1,15 @@
+# DOCKREOPEN c22 (hosted, classic): a folder dropped on the Dock icon with no window left.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+project alder
+wait 2500
+windowbutton close alder
+expect-not-shown alder
+expect-shown (welcome)
+windowbutton close (welcome)
+expect-shown-count 0
+dropdock birch
+expect-shown birch
+expect-not-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the drop

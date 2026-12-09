@@ -1,0 +1,20 @@
+# DOCKREOPEN c14 (hosted, classic): two project windows minimised: only the one used last is restored.
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+project alder
+wait 2500
+project birch
+wait 2500
+windowbutton minimize birch
+windowbutton minimize alder
+expect-shown-count 0
+otherapp
+expect-not-front
+dockclick
+expect-front
+expect-shown alder
+expect-not-shown (welcome)
+expect-shown-count 1
+shotscreen after the Dock click
+expect-minimized birch
