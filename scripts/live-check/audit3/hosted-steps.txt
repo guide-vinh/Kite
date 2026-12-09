@@ -1,0 +1,17 @@
+basics2/r03-quitred.steps
+basics2/e03-save.steps
+basics2/e04-find.steps
+basics2/e06-special.steps
+basics2/f03-finder.steps
+basics2/r04-tree.steps
+basics2/w03-closelast.steps
+fixbasics/a01-jobs.steps
+fixbasics/a02-cmdw.steps
+fixbasics/a03-keys.steps
+dockreopen/c01-on-screen.steps
+dockreopen/c02-closed-welcome.steps
+dockreopen/c03-closed-all.steps
+dockreopen/c04-closed-keys.steps
+dockreopen/c05-minimized.steps
+basics2/w01-window.steps
+standard
