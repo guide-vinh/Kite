@@ -366,7 +366,7 @@ set only in [06-traceability.md](06-traceability.md).
 - **Acceptance:** (1) A listing is applied only if its generation is the newest for that folder and the folder is
   still wanted. (2) File details are applied only for the current selection. (3) The availability check is
   discarded if the recents changed meanwhile.
-- **Source:** as built (`App/ViewModels/FileTreeViewModel.swift`, `FileDetailViewModel.swift`, `ProjectPickerViewModel.swift`).
+- **Source:** as built (`App/ViewModels/Files/FileTreeViewModel.swift`, `FileDetailViewModel.swift`, `ProjectPickerViewModel.swift`).
 - **Verification hint:** code review of these files. No dedicated race test was found.
 
 ---
@@ -588,7 +588,7 @@ set only in [06-traceability.md](06-traceability.md).
   of at most about 40 lines.
 - **Rationale:** `CLAUDE.md §3`.
 - **Acceptance:**
-  1. Largest Swift file: `App/ViewModels/FileTreeViewModel.swift`, 228 lines (`wc -l`, this spec).
+  1. Largest Swift file: `App/ViewModels/Files/FileTreeViewModel.swift`, 228 lines (`wc -l`, this spec).
   2. A brace-counting script over `App/` and `Packages/*/Sources` found no function or init longer than 40 lines
      (heuristic, 2026-10-29).
   3. Some files add small extensions or private helper types next to their main type (for example
