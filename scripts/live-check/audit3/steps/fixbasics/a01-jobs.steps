@@ -1,0 +1,75 @@
+# FIXBASICS a01-jobs (hosted, classic, HID keys and pointer): the question before ending what a shell runs, by kind of program
+sh rm -rf fb1 && mkdir -p fb1 && echo l > fb1/f.txt && echo ok
+project fb1
+wait 2500
+focusterm
+row T14 an idle shell's tab closes without a question
+hkey cmd+t
+wait 1500
+hkey cmd+w
+wait 1000
+shotscreen idle tab closed
+expect-no-text terminate running
+focusterm
+row T14 a foreground command asks, Cancel keeps it
+htype clear; sleep 311\n
+wait 1200
+hkey cmd+w
+wait 1000
+shotscreen foreground question
+expect-text terminate running
+hclick 1 AXButton:Cancel
+wait 500
+expect-sh pgrep -f 'sleep 311'
+hkey ctrl+c
+wait 600
+row T14 a program waiting for input asks
+htype clear; sh -c 'read -r line'\n
+wait 1200
+hkey cmd+w
+wait 1000
+expect-text terminate running
+hclick 1 AXButton:Cancel
+wait 500
+expect-sh pgrep -f 'read -r line'
+hkey ctrl+c
+wait 600
+row T14 a background job at the prompt asks, Cancel keeps it
+htype clear; sleep 312 &\n
+wait 1200
+hkey cmd+w
+wait 1000
+shotscreen background job question
+expect-text terminate running
+hclick 1 AXButton:Cancel
+wait 500
+expect-sh pgrep -f 'sleep 312'
+row W21 command Q with only a background job asks
+hkey cmd+q
+wait 1500
+shotscreen quit question background job
+expect-text terminate running
+hclick 1 AXButton:Cancel
+wait 600
+expect-shown fb1
+expect-sh pgrep -f 'sleep 312'
+row T14 a Claude turn asks
+startstub alpha 1a2b3c4d-0000-4000-8000-00000000f001
+wait 3000
+cue alpha busy
+wait 1500
+hkey cmd+w
+wait 1000
+shotscreen claude turn question
+expect-text terminate running
+hclick 1 AXButton:Cancel
+wait 500
+expect-shown fb1
+row W01 the red button with a background job asks; Terminate ends it
+windowbutton close fb1
+wait 1500
+shotscreen red button question
+expect-text terminate running
+pressprefix Terminate
+wait 2000
+expect-sh ! pgrep -f 'sleep 312'
