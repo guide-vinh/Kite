@@ -7,8 +7,8 @@ import ApplicationServices
 ///
 ///     closeapp <bundle id part> (hosted only: Finder's windows closed by their close buttons, any other app quit)
 ///
-/// Not through `InputGate`: the gate acts on the copy only (`requireCopy`); this touches apps the step file itself
-/// opened, on the throwaway hosted runner only.
+/// Finder's close buttons go through `InputGate.pressFinderClose` (the only input sender); quitting another app is
+/// `NSRunningApplication.terminate`, no input. Hosted runner only.
 extension Audit3Steps {
     private static let finderBundleID = "com.apple.finder"
     private static let closeAppWait: Duration = .seconds(3)
@@ -22,7 +22,7 @@ extension Audit3Steps {
         }
         for app in running {
             if app.bundleIdentifier == Self.finderBundleID {
-                closeWindows(of: app.processIdentifier)
+                try closeWindows(of: app.processIdentifier)
             } else {
                 context.log("closeapp: quit \(app.bundleIdentifier ?? "?"): \(app.terminate())")
             }
@@ -34,12 +34,12 @@ extension Audit3Steps {
         context.log("closeapp \(part): windows left \(left)")
     }
 
-    private func closeWindows(of pid: pid_t) {
+    private func closeWindows(of pid: pid_t) throws {
         for window in AXElement.application(pid: pid).windows {
             guard let button = window.element(kAXCloseButtonAttribute) else {
                 continue
             }
-            let result = AXUIElementPerformAction(button.raw, kAXPressAction as CFString)
+            let result = try gate.pressFinderClose(button, finder: pid)
             context.log("closeapp: Finder window \(window.string(kAXTitleAttribute) ?? "-"): \(result.rawValue)")
         }
     }
