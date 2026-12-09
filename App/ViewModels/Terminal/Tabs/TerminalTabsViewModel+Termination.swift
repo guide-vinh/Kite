@@ -3,15 +3,17 @@ import Foundation
 
 /// Asking before ending sessions that run something other than their idle shell (like Terminal.app).
 ///
-/// Tabs without a running shell (failed or exited) close without probing. A running tab's session is probed
-/// (`foregroundActivity()`, off the main actor); only a `.running` answer asks Terminate / Cancel.
+/// Tabs without a running shell (failed or exited) close without probing. A running tab's session is probed off the
+/// main actor: what closing would end (`ShellJobReporting.closingActivity()`: the foreground job, else the shell's
+/// background, stopped or waited-for jobs; FIXBASICS), else `foregroundActivity()`; only a `.running` answer asks
+/// Terminate / Cancel.
 extension TerminalTabsViewModel {
     /// `true` while any tab has a live shell (it may be idle; `busyTabs()` tells).
     var hasRunningSessions: Bool {
         tabs.contains(where: \.isRunning)
     }
 
-    /// The running tabs (all, or those in `ids`) whose foreground process is not their idle shell, in tab order.
+    /// The running tabs (all, or those in `ids`) whose shell runs something besides itself, in tab order.
     func busyTabs(_ ids: [UUID]? = nil) async -> [TerminalBusyTab] {
         let candidates = tabs.filter { tab in
             tab.isRunning && (ids?.contains(tab.id) ?? true)
@@ -19,7 +21,7 @@ extension TerminalTabsViewModel {
         var busy: [TerminalBusyTab] = []
         for tab in candidates {
             guard let session = tab.session,
-                  case let .running(names, includesClaude, includesCodex) = await session.foregroundActivity()
+                  case let .running(names, includesClaude, includesCodex) = await Self.closingActivity(of: session)
             else {
                 continue
             }
@@ -30,6 +32,14 @@ extension TerminalTabsViewModel {
             busy.append(entry)
         }
         return busy
+    }
+
+    /// What closing `session` would end: `closingActivity()` where the session reads the shell's jobs.
+    static func closingActivity(of session: any TerminalSession) async -> TerminalForegroundActivity {
+        if let jobs = session as? any ShellJobReporting {
+            return await jobs.closingActivity()
+        }
+        return await session.foregroundActivity()
     }
 
     /// × on a tab (and ⌘W through `requestCloseSelectedTab`): closes it at once when nothing but the idle shell runs
