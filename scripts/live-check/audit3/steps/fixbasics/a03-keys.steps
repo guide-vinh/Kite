@@ -10,13 +10,13 @@ htype X
 wait 400
 has-term echo aa bb Xcc
 hkey ctrl+c
-row T18 option right moves on a word
+row T18 option right moves on a word (zsh forward-word: to the next word's start, as in Terminal.app)
 htype echo dd ee ff
 hkey cmd+left
 hkey opt+right
 htype Y
 wait 400
-has-term echoY dd ee ff
+has-term echo Ydd ee ff
 hkey ctrl+c
 row T18 command left and right go to the line's start and end
 htype echo gg hh

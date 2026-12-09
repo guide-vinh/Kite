@@ -36,16 +36,17 @@ hkey cmd+r
 wait 800
 shotscreen replace bar
 texts replace bar
-hclick 1 AXTextField:Find
+htype cow
+hclick 1 AXTextField:zebra
 hkey cmd+a
 htype cat
-hkey tab
-focus
-htype cow
 hkey return
+wait 400
+hclick 1 AXButton:Replace
 wait 600
 editortext after one replace
-hclick 1 AXButton:Replace All
+has-ed cow
+hclick 1 AXButton:All
 wait 600
 editortext after replace all
 no-ed cat

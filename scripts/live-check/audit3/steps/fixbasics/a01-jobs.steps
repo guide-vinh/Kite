@@ -70,6 +70,9 @@ windowbutton close fb1
 wait 1500
 shotscreen red button question
 expect-text terminate running
-pressprefix Terminate
+hclick 1 AXButton:Terminate
 wait 2000
+shotscreen after Terminate
 expect-sh ! pgrep -f 'sleep 312'
+expect-not-shown fb1
+expect-text Open a folder to start working
