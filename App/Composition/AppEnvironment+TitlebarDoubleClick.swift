@@ -6,7 +6,7 @@ extension AppEnvironment {
     /// environment installs nothing.
     func makeTitlebarDoubleClickMonitor() -> TitlebarDoubleClickMonitor {
         TitlebarDoubleClickMonitor(installer: AppKitEventMonitorInstaller()) {
-            TitlebarDoubleClickAction.current(in: .standard)
+            TitlebarDoubleClickAction.currentSystem()
         }
     }
 }

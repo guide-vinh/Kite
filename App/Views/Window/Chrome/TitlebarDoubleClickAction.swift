@@ -36,6 +36,22 @@ enum TitlebarDoubleClickAction: Sendable, Equatable {
         }
     }
 
+    /// Reads the system's values fresh at each click. `UserDefaults` keeps the domains it read in the process, so a
+    /// change made in System Settings while Kite runs was missed (hosted Z29, run 48328059637: the double click still
+    /// zoomed after Minimize was set). Synchronizing the app's and the global domain first makes the lookup ask the
+    /// preferences daemon again; the lookup then walks the app's search list, which ends in the global domain.
+    static func currentSystem() -> TitlebarDoubleClickAction {
+        let app = kCFPreferencesCurrentApplication
+        // The Bool only says whether the sync reached the daemon; on false the lookup below reads the last values,
+        // which is all a click can do.
+        _ = CFPreferencesAppSynchronize(app)
+        _ = CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
+        return resolve(
+            action: CFPreferencesCopyAppValue(SystemKey.action as CFString, app) as? String,
+            legacyMinimize: CFPreferencesCopyAppValue(SystemKey.legacyMinimize as CFString, app) as? Bool ?? false
+        )
+    }
+
     /// Reads the current values from `defaults` (the app's search list ends in the global domain).
     static func current(in defaults: UserDefaults) -> TitlebarDoubleClickAction {
         resolve(

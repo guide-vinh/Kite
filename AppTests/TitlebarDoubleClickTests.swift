@@ -35,6 +35,13 @@ struct TitlebarDoubleClickTests {
         #expect(Action.current(in: defaults) == .none)
     }
 
+    /// The fresh read walks the same search list as the app's defaults (read only: no test writes the system's value;
+    /// a change made while Kite runs is proven by the hosted row Z29).
+    @Test
+    func theFreshReadAgreesWithTheAppsDefaults() {
+        #expect(Action.currentSystem() == Action.current(in: .standard))
+    }
+
     @Test
     func bandIsTheTitleBarPlusTheGutterInAWindowWithAToolbar() {
         #expect(Target.bandHeight(titlebarHeight: 40, hasToolbar: true) == 40 + Layout.panelGutter)

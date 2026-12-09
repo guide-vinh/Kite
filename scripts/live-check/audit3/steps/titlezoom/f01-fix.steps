@@ -1,6 +1,7 @@
 # TITLEZOOM fix rows (hosted, classic, pointer at the HID tap): a double click on empty points of each window's top band
 # zooms (the runner's setting: unset = Zoom), a second one restores; tabs keep their own double click; full screen and
-# the fixed-size windows do nothing; Minimize set in the copy's own domain (read before the global one) minimizes.
+# the fixed-size windows do nothing; Do Nothing and Minimize set in the global domain while the copy runs (as System
+# Settings does) are read at the next click; the runner's own value is put back.
 sh rm -rf tz tz2 && mkdir -p tz tz2 && echo one > tz/one.txt && echo two > tz2/two.txt && echo ok
 sh defaults read -g AppleActionOnDoubleClick || echo global unset
 project tz
@@ -248,12 +249,22 @@ wait 1200
 expect-unmoved
 project tz
 wait 2500
-sh defaults write com.kite.app.agentcheck AppleActionOnDoubleClick Minimize && echo ok
-row Z29 Minimize (copy domain) minimizes the window at win:420,8
+sh defaults read -g AppleActionOnDoubleClick > tzsaved.txt 2> /dev/null; echo saved "$(wc -c < tzsaved.txt)"
+sh defaults write -g AppleActionOnDoubleClick None && echo ok
+row Z30 Do Nothing set globally while the copy runs: a double click leaves the window as it is at win:420,8
 setframe 40 40 800 520
 wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && echo ok
+row Z29 Minimize set globally while the copy runs: the next double click minimizes at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
 hclick 2 win:420,8
 wait 1500
 expect-minimized tz
 shotscreen minimized
-sh defaults delete com.kite.app.agentcheck AppleActionOnDoubleClick && echo ok
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
