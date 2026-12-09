@@ -1,0 +1,259 @@
+# TITLEZOOM fix rows (hosted, classic, pointer at the HID tap): a double click on empty points of each window's top band
+# zooms (the runner's setting: unset = Zoom), a second one restores; tabs keep their own double click; full screen and
+# the fixed-size windows do nothing; Minimize set in the copy's own domain (read before the global one) minimizes.
+sh rm -rf tz tz2 && mkdir -p tz tz2 && echo one > tz/one.txt && echo two > tz2/two.txt && echo ok
+sh defaults read -g AppleActionOnDoubleClick || echo global unset
+project tz
+wait 2500
+setframe 40 40 800 520
+wait 400
+shotscreen split no tab
+row Z01 Split, no editor tab, top strip at win:200,6
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:200,6
+wait 1200
+expect-moved
+hclick 2 win:200,6
+wait 1200
+expect-unmoved
+row Z02 Split, no editor tab, sidebar top at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1200
+expect-moved
+row Z03 Split, no editor tab, gutter above the panel at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1200
+expect-moved
+row Z04 Split, no editor tab, empty panel top row at win:420,24
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,24
+wait 1200
+expect-moved
+hclick 2 win:420,24
+wait 1200
+expect-unmoved
+row Z05 Split, no editor tab, empty panel top row at win:600,34
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:600,34
+wait 1200
+expect-moved
+row Z06 Split, no editor tab, right of the strip at win:-140,20
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:-140,20
+wait 1200
+expect-moved
+hclick 2 tree:one.txt
+wait 1000
+setframe 40 40 800 520
+wait 400
+shotscreen split editor tab
+row Z07 Split, editor tab, top strip at win:200,6
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:200,6
+wait 1200
+expect-moved
+row Z08 Split, editor tab, sidebar top at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1200
+expect-moved
+row Z09 Split, editor tab, gutter above the panel at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1200
+expect-moved
+row Z10 Split, editor tab, ON the tab one.txt (keeps its click) at win:420,24
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,24
+wait 1200
+expect-unmoved
+hkey esc
+wait 300
+row Z11 Split, editor tab, right of the tab at win:600,34
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:600,34
+wait 1200
+expect-moved
+hclick 2 win:600,34
+wait 1200
+expect-unmoved
+row Z12 Split, editor tab, right of the strip at win:-140,20
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:-140,20
+wait 1200
+expect-moved
+hkey ctrl+cmd+t
+wait 2000
+setframe 40 40 800 520
+wait 400
+shotscreen tabs layout
+row Z13 Tabs, editor and terminal, top strip at win:200,6
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:200,6
+wait 1200
+expect-moved
+row Z14 Tabs, editor and terminal, sidebar top at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1200
+expect-moved
+hclick 2 win:150,30
+wait 1200
+expect-unmoved
+row Z15 Tabs, editor and terminal, gutter above the strip at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1200
+expect-moved
+row Z16 Tabs, ON the tab one.txt (keeps its click) at win:420,24
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,24
+wait 1200
+expect-unmoved
+hkey esc
+wait 300
+row Z17 Tabs, ON the terminal tab (keeps its click) at win:600,26
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:600,26
+wait 1200
+expect-unmoved
+hkey esc
+wait 300
+row Z18 Tabs, still a window after the tab double clicks
+expect-shown tz
+row Z27 full screen: a double click on the top band does nothing, no crash
+fullscreen on
+wait 3000
+markframe
+hclick 2 win:150,30
+wait 1200
+hclick 2 win:600,34
+wait 1200
+expect-unmoved
+shotscreen full screen
+expect-shown tz
+fullscreen off
+wait 3000
+hkey ctrl+cmd+t
+wait 2000
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+project tz
+wait 2500
+project tz2
+wait 2500
+windows
+setframe 60 60 800 520
+wait 400
+shotscreen second window
+row Z19 second project window exists
+expect-shown tz
+expect-shown tz2
+row Z20 second project window, top strip at win:200,6
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:200,6
+wait 1200
+expect-moved
+hclick 2 win:200,6
+wait 1200
+expect-unmoved
+row Z21 second project window, gutter above the panel at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1200
+expect-moved
+row Z22 second project window, right of the strip at win:-140,20
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:-140,20
+wait 1200
+expect-moved
+hkey cmd+,
+wait 1500
+windows
+shotscreen settings
+row Z23 Settings (fixed size: Zoom does nothing) at win:200,8
+markframe
+hclick 2 win:200,8
+wait 1200
+expect-unmoved
+row Z24 Settings (fixed size: Zoom does nothing) at win:300,24
+markframe
+hclick 2 win:300,24
+wait 1200
+expect-unmoved
+row Z25 Settings (fixed size: Zoom does nothing) at win:-60,16
+markframe
+hclick 2 win:-60,16
+wait 1200
+expect-unmoved
+hkey cmd+w
+wait 800
+windowbutton close tz2
+wait 1500
+windowbutton close tz
+wait 2000
+windows
+shotscreen welcome
+row Z26 Welcome (fixed size: Zoom does nothing) at win:200,8
+markframe
+hclick 2 win:200,8
+wait 1200
+expect-unmoved
+row Z28 Welcome (fixed size: Zoom does nothing) at win:300,24
+markframe
+hclick 2 win:300,24
+wait 1200
+expect-unmoved
+project tz
+wait 2500
+sh defaults write com.kite.app.agentcheck AppleActionOnDoubleClick Minimize && echo ok
+row Z29 Minimize (copy domain) minimizes the window at win:420,8
+setframe 40 40 800 520
+wait 400
+hclick 2 win:420,8
+wait 1500
+expect-minimized tz
+shotscreen minimized
+sh defaults delete com.kite.app.agentcheck AppleActionOnDoubleClick && echo ok
