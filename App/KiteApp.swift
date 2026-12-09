@@ -44,6 +44,8 @@ struct KiteApp: App {
             EditorCommands(keymap: keymap)
             EditorTabCommands(keymap: keymap)
             FileCommands(keymap: keymap, switcher: environment.projectSwitcher)
+            // After FileCommands: `after: .newItem` groups keep this order, so Close follows Move to Trash.
+            CloseCommands(keymap: keymap)
             SearchCommands(keymap: keymap)
             EditorLineCommands(keymap: keymap)
             ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
