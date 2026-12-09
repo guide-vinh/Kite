@@ -22,6 +22,7 @@ fullscreen on
 wait 1500
 termclick file-mau
 expect-finder file-mau
+shotscreen full screen, after a click
 closefinder
 fullscreen off
 wait 1500

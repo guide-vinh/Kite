@@ -13,7 +13,9 @@
   with `TerminalFolderPathResolver` (symlinks resolved, `TerminalAutomountGuard` on hover and click alike). A found folder
   is underlined without ⌘ and takes a plain press as an image does (`TerminalGridView+ImageClick`, setting
   `terminal.opensFolderPathsOnClick`, `TerminalInputBehavior.opensFolderPathsOnClick`); ⌘-press uses the same found
-  target first, so an unfound `/help` still goes where it went. On the release the folder is looked up again and handed to
+  target first, so an unfound `/help` still goes where it went. When that check had not finished (⌘ held for
+  the press only), the press still goes where it went, and the folder is looked up and opened on the release (FOLDERLINK3,
+  hosted run 48228122580 f3). On the release the folder is looked up again and handed to
   `TerminalLinkHandling.openFolder`, which asks `NSWorkspace.selectFile(nil, inFileViewerRootedAtPath:)` (selecting it in
   its parent if that fails); a package goes to `revealInFinder`. A plain click waits `NSEvent.doubleClickInterval`
   (`TerminalGridView+FolderClick`) and the next press cancels it: Finder comes to the front on the open, and the second

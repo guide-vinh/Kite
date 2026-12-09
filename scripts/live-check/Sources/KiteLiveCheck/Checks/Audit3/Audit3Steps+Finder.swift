@@ -16,6 +16,7 @@ extension Audit3Steps {
     private static let finderWait: Duration = .seconds(8)
     private static let finderQuiet: Duration = .seconds(3)
     private static let doubleClickGap: Duration = .milliseconds(100)
+    private static let finderPoll: Duration = .milliseconds(50)
 
     func runFinder(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
         switch verb {
@@ -27,7 +28,7 @@ extension Audit3Steps {
             let matched = rest.isEmpty ? selected.isEmpty : selected.contains { $0.contains(rest) }
             verdict.expect(matched, "selected in a terminal: \"\(rest)\" (is: \(selected))")
         case "expect-finder":
-            let matched = try await Waiter.until(timeout: Self.finderWait) { finderTitles().contains(rest) }
+            let matched = try await expectFinder(rest)
             verdict.expect(matched, "a Finder window \"\(rest)\" (Finder windows: \(finderTitles()))")
         case "expect-no-finder":
             try await Waiter.pause(Self.finderQuiet)
@@ -97,6 +98,40 @@ extension Audit3Steps {
         else { return [] }
         return AXElement.application(pid: finder.processIdentifier).windows
             .filter { $0.subrole == kAXStandardWindowSubrole }
+    }
+
+    /// Waits for a Finder window titled `title`, by Accessibility or on screen; logs how long after the step began it
+    /// came (the click before it ended about `Timing.dragEventGap` earlier), and every Finder window when none came.
+    private func expectFinder(_ title: String) async throws -> Bool {
+        let clock = ContinuousClock()
+        let start = clock.now
+        let matched = try await Waiter.until(timeout: Self.finderWait, poll: Self.finderPoll) {
+            finderTitles().contains(title) || finderScreenTitles(onScreen: true).contains(title)
+        }
+        let interval = String(format: "%.2f", NSEvent.doubleClickInterval)
+        if matched {
+            let elapsed = (clock.now - start).components
+            let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
+            context.log("Finder window \"\(title)\" after \(milliseconds) ms (double-click interval \(interval) s)")
+        } else {
+            context.log("no Finder window \"\(title)\": on screen \(finderScreenTitles(onScreen: true)), "
+                + "all spaces \(finderScreenTitles(onScreen: false)), Accessibility \(finderTitles())")
+        }
+        return matched
+    }
+
+    /// The titles of Finder's normal windows in the window server's list: on the screen now, or in every space.
+    private func finderScreenTitles(onScreen: Bool) -> [String] {
+        let options: CGWindowListOption = onScreen ? [.optionOnScreenOnly, .excludeDesktopElements] : [.optionAll]
+        guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
+            return []
+        }
+        return windows.compactMap { info in
+            guard info[kCGWindowOwnerName as String] as? String == "Finder",
+                  info[kCGWindowLayer as String] as? Int == 0
+            else { return nil }
+            return info[kCGWindowName as String] as? String ?? "?"
+        }
     }
 
     private func finderTitles() -> [String] {

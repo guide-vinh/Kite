@@ -3896,7 +3896,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   does not open, soft-wrapped, or hold spaces (quoted, or unquoted when the longer reading, at most four more words,
   names a folder). Relative paths (`src/app`, `and/or`), `/`, `//x`, `~` and `~/` alone are not folder paths. Hovering
   such a path underlines it with the pointing hand (no tooltip without ⌘) once a check off the main actor found the
-  folder; the click needs that check. OSC 8 links and URLs win; an image path that names an image wins. The folder
+  folder; a plain click needs that check, a ⌘-click made before it finished goes on as without the link (selects or
+  is sent to the program) and opens the folder on the release. OSC 8 links and URLs win; an image path that names an image wins. The folder
   opens after the double-click time (`NSEvent.doubleClickInterval`), and a second press cancels it, so a double click
   selects the word and opens nothing. While the program reports the mouse, a found folder's click is not sent to it; a
   drag from it is sent whole (press, motion, release), and a double click on it is sent whole and opens nothing.
@@ -3904,7 +3905,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   2026-12-09 "folder paths open in Finder on a plain click".
 - **Acceptance:** (1) the readings of each form above and none for relative paths, URLs and `//`; (2) a folder opens,
   a package or a link to one is selected, a file, a missing name, a link loop or a name under an automount gives nothing;
-  (3) on the view with a spy: plain click and ⌘-click open, a package is revealed, other text, a drag, a double click and
+  (3) on the view with a spy: plain click and ⌘-click open (⌘-click also before the hover's check), a package is revealed, other text, a drag, a double click and
   the setting off open nothing, the hover underlines only after the check; with mouse reporting nothing of the click is
   written, a drag and a double click are written as without the feature; (4) the handler asks Finder's file viewer,
   never `open`, and selects the folder when that fails; (5) the setting's key, default, strings EN and VI;
