@@ -51,7 +51,7 @@ extension AppEnvironment {
                 // `try?`: a path whose status cannot be read is not a file to link.
                 (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
             },
-            pasteboard: GeneralPasteboardWriter(),
+            pasteboard: GeneralPasteboardWriter(name: clipboardName(bundle: .main)),
             logger: logger
         ))
     }

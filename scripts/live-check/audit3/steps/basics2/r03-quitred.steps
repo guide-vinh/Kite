@@ -1,0 +1,56 @@
+# BASICS2 r03-quitred (hosted, classic, keys and pointer at the HID tap): recheck: quit and red button with running work and unsaved text
+sh rm -rf b2 && mkdir -p b2 && echo one > b2/one.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; sleep 302 & wait\n
+wait 1200
+row W21 command Q with a command running
+hkey cmd+q
+wait 1500
+shotscreen quit question running
+texts quit question
+hclick 1 AXButton:Cancel
+wait 600
+expect-shown b2
+expect-sh pgrep -f 'sleep 302'
+row W01 red button with a command running
+windowbutton close b2
+wait 1500
+shotscreen red button running
+texts red button question
+hclick 1 AXButton:Cancel
+wait 600
+expect-shown b2
+expect-sh pgrep -f 'sleep 302'
+row W22 command Q with unsaved text
+hclick 2 tree:one.txt
+wait 1000
+hclick 1 ed:>one
+htype Z9
+hkey cmd+q
+wait 1500
+shotscreen quit question unsaved
+hclick 1 AXButton:Cancel
+wait 600
+has-ed oneZ9
+expect-shown b2
+row W02 red button with unsaved text
+windowbutton close b2
+wait 1500
+shotscreen red button unsaved
+hclick 1 AXButton:Cancel
+wait 600
+has-ed oneZ9
+expect-shown b2
+row W20 command Q, answered
+hkey cmd+q
+wait 1500
+texts final quit question
+hclick 1 AXButton:Terminate
+wait 1500
+shotscreen after Terminate
+texts after Terminate
+hclick 1 AXButton:Don't Save
+wait 3000
+expect-sh ! pgrep -x KiteAgentCheck

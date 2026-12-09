@@ -1,0 +1,74 @@
+# BASICS2 f04-tree2 (hosted, classic, keys and pointer at the HID tap): preview tabs, missing file actions, hidden files
+sh rm -rf b2 && mkdir -p b2/sub && echo one > b2/one.txt && echo two > b2/two.txt && echo hid > b2/.hidden.txt && printf 'ign.log\n' > b2/.gitignore && echo ig > b2/ign.log && echo in > b2/sub/in.txt && cd b2 && git init -q -b main && echo ok
+project b2
+wait 2500
+row F01 single click opens a preview tab
+hclick 1 tree:one.txt
+wait 1000
+expect-tab one.txt
+hclick 1 tree:two.txt
+wait 1000
+expect-tab two.txt
+expect-strip 1 1
+shotscreen preview tab
+row F02 double click keeps the tab
+hclick 2 tree:two.txt
+wait 800
+hclick 1 tree:one.txt
+wait 800
+expect-strip 1 2
+row F16 command Z after a rename
+hright tree:one.txt
+pick Rename…
+wait 600
+hkey cmd+a
+htype uno.txt
+hkey return
+wait 800
+hclick 1 tree:uno.txt
+hkey cmd+z
+wait 1000
+expect-sh test -f b2/one.txt
+shotscreen after command Z in the tree
+row F17 command C and command V in the tree
+hclick 1 tree:two.txt
+hkey cmd+c
+hclick 1 tree:sub
+hkey cmd+v
+wait 1000
+expect-sh test -f b2/sub/two.txt
+row F18 duplicate
+hright tree:two.txt
+shotscreen row menu
+hkey esc
+hclick 1 tree:two.txt
+hkey cmd+d
+wait 800
+expect-sh ls b2 | grep -q 'two copy'
+row F20 several rows with shift
+hclick 1 tree:two.txt
+hclick 1 tree:sub +shift
+wait 400
+shotscreen two rows
+row F35 space shows Quick Look
+hclick 1 tree:two.txt
+hkey space
+wait 1500
+shotscreen quick look
+hkey esc
+row F37 hidden files and gitignore toggles
+tree before
+hclick 1 Show Hidden Files
+wait 800
+tree after hidden toggle
+shotscreen view options
+hkey esc
+row F38 reveal the open file, collapse all
+hclick 1 tree:sub
+hkey right
+hclick 2 tree:in.txt
+wait 800
+hclick 1 tree:sub
+hkey left
+menudump View
+menudump File

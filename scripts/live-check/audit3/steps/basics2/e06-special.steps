@@ -1,0 +1,59 @@
+# BASICS2 e06-special (hosted, classic, keys and pointer at the HID tap): links, read only and unreadable files
+sh rm -rf b2 && mkdir -p b2/folder && printf 'ro\ntext\n' > b2/ro.txt && chmod 444 b2/ro.txt && printf 'target\n' > b2/real.txt && ln -s real.txt b2/link.txt && ln -s folder b2/dlink && echo in > b2/folder/inside.txt && ln -s nowhere b2/broken.txt && printf 'secret\n' > b2/noread.txt && chmod 000 b2/noread.txt && printf '\000\001\002\003\004' > b2/data.bin && printf 'dash\n' > b2/-dash.txt && printf 'emoji\n' > 'b2/😀 hi.txt' && printf 'nl\n' > "$(printf 'b2/new\nline.txt')" && printf 'q\n' > "b2/it's \"q\".txt" && echo ok
+project b2
+wait 2000
+tree all
+shotscreen tree with odd names
+row F32 a link to a file: edit and save keep the link
+hclick 2 tree:link.txt
+wait 1000
+hclick 1 ed:>target
+htype 1
+hkey cmd+s
+wait 600
+expect-sh test -L b2/link.txt && grep -q target1 b2/real.txt
+row F32 a link to a folder opens
+hclick 1 tree:dlink
+wait 500
+focus
+hkey right
+wait 800
+focus
+tree after the right arrow on the link
+expect-tree inside.txt
+hkey left
+row F33 read only file
+hclick 2 tree:ro.txt
+wait 1000
+shotscreen read only opened
+hclick 1 ed:>text
+htype NEW
+hkey cmd+s
+wait 1000
+shotscreen read only after save
+texts read only
+sh ls -l b2/ro.txt; cat b2/ro.txt
+editortext read only
+hkey esc
+row F34 no permission, broken link
+hclick 2 tree:noread.txt
+wait 1000
+shotscreen no permission
+texts no permission
+hclick 2 tree:broken.txt
+wait 1000
+shotscreen broken link
+texts broken link
+row F36 binary file
+hclick 2 tree:data.bin
+wait 1000
+expect-text Binary file
+row F31 odd names open
+hclick 2 tree:-dash.txt
+has-ed dash
+hclick 2 tree:😀 hi.txt
+has-ed emoji
+hclick 2 tree:it's "q".txt
+wait 800
+has-ed q
+shotscreen odd names

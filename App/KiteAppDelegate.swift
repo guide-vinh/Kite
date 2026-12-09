@@ -65,6 +65,24 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// ⌘W on the focused tab (`CloseKeyMonitor`); like `projectCycleKeyMonitor`, installed from the first window on and
+    /// removed when the app terminates.
+    var closeKeyMonitor: CloseKeyMonitor? {
+        didSet {
+            oldValue?.remove()
+            closeKeyMonitor?.install()
+        }
+    }
+
+    /// A double click on a window's empty top band (`TitlebarDoubleClickMonitor`); like `doubleShiftMonitor`,
+    /// installed from the first window on and removed when the app terminates.
+    var titlebarDoubleClickMonitor: TitlebarDoubleClickMonitor? {
+        didSet {
+            oldValue?.remove()
+            titlebarDoubleClickMonitor?.install()
+        }
+    }
+
     private var menuObservers: [NSObjectProtocol] = []
     /// The `userInfo` key of `NSMenu.didAddItemNotification` holding the new item's index (documented by AppKit).
     private static let menuItemIndexKey = "NSMenuItemIndex"
@@ -145,10 +163,12 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         openItems(items)
     }
 
-    /// Removes the double-⇧ and ⌘` event monitors.
+    /// Removes the double-⇧, ⌘`, ⌘W and title-band double-click event monitors.
     func applicationWillTerminate(_: Notification) {
         doubleShiftMonitor?.remove()
         projectCycleKeyMonitor?.remove()
+        closeKeyMonitor?.remove()
+        titlebarDoubleClickMonitor?.remove()
     }
 
     /// After every event: puts the aliases back if SwiftUI rebuilt a menu (a no-op while they are in place).

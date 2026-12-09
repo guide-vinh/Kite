@@ -139,9 +139,25 @@ final class WorkspaceColumnsCoordinator: NSObject, NSSplitViewDelegate {
         guard !sidebarHost.isHidden else {
             return .zero
         }
+        let below = belowDragBand(in: splitView)
+        return NSRect(x: sidebarHost.frame.maxX, y: below.minY, width: Layout.panelGutter, height: below.height)
+    }
+
+    /// AppKit widens the zero-thickness divider's own hit area by a few points on each side, over the whole height:
+    /// in the window-drag band that took the double click from the band's `WindowDragView`s (TITLEZOOM7,
+    /// `TitlebarBandHitTests`: win:261,8 hit this split view), so the divider's own rect also starts below the band.
+    func splitView(
+        _ splitView: NSSplitView, effectiveRect proposedEffectiveRect: NSRect, forDrawnRect _: NSRect,
+        ofDividerAt _: Int
+    ) -> NSRect {
+        proposedEffectiveRect.intersection(belowDragBand(in: splitView))
+    }
+
+    /// The split view's bounds without the window-drag band at its top.
+    private func belowDragBand(in splitView: NSSplitView) -> NSRect {
         let height = max(0, splitView.bounds.height - dragBandHeight)
         let originY = splitView.isFlipped ? splitView.bounds.height - height : 0
-        return NSRect(x: sidebarHost.frame.maxX, y: originY, width: Layout.panelGutter, height: height)
+        return NSRect(x: splitView.bounds.minX, y: originY, width: splitView.bounds.width, height: height)
     }
 
     func splitViewDidResizeSubviews(_: Notification) {

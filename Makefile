@@ -476,12 +476,16 @@ test-render-scripts:
 
 # Remote gate on a GitHub-hosted macOS runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
 # with stub git/gh (name validation, push, picking the run the push created, watch retries, conclusions, download,
-# cleanup; shellcheck when installed). Part of `make test`.
+# cleanup; shellcheck when installed), of the local gate and the gate workflow, and of the live-pointer job's red/green
+# decision (scripts/test-pointer-verdict.sh). Part of `make test`.
 .PHONY: test-ci-scripts
 test-ci-scripts:
 	scripts/test-gate-remote.sh
 	scripts/test-gate-local.sh
 	scripts/test-gate-workflow.sh
+	scripts/test-pointer-verdict.sh
+	scripts/test-gate-verdict.sh
+	scripts/test-requeue-run.sh
 	scripts/test-check-rendering-tags.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`

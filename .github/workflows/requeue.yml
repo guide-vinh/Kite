@@ -1,0 +1,42 @@
+# Puts a gate or live-pointer run that never got a hosted macOS runner back in the queue (ADR
+# 2026-12-10-gate-job-green-when-it-ran). GitHub ends such a job after ~15 minutes as "not acquired by Runner of type
+# hosted"; no workflow setting makes it wait longer, so this re-runs it, up to REQUEUE_MAX_ATTEMPTS attempts. Every other
+# failure, and a run a person cancelled, is left alone (scripts/requeue-run.sh decides). A workflow_run trigger runs the
+# default branch's copy of this file and script only; it checks out no code of the run it looks at, takes only the run
+# id from the event, and needs no secret: the job token with actions: write (re-run) and checks: read (annotations).
+name: requeue
+
+on:
+  workflow_run:
+    workflows: [gate, live-pointer]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  requeue:
+    if: github.event.workflow_run.conclusion == 'failure'
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/requeue-run.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Re-run when no runner took the job
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REQUEUE_MAX_ATTEMPTS: "5"
+        run: scripts/requeue-run.sh "$RUN_ID"

@@ -21,7 +21,8 @@ import LiveCheckCore
 ///     stub | cue | attention | expect-board | expect-panel | expect-status | expect-marks | expect-dock
 ///     expect-focused-tab | openrow | clickrow | panelrow | rowaction | timed-click (`+Attention`)
 ///     windowbutton | otherapp | dockclick | openapp | dropdock | expect-front | expect-shown (`+Dock`)
-///     termdoubleclick | termdrag | expect-selected | expect-finder | closefinder | expect-sh (`+Finder`)
+///     termdoubleclick | termdrag | expect-selected | expect-finder | closefinder (`+Finder`)
+///     row | hkey | htype | hclick | hdrag | expect-sh | expect-sel | expect-clip | expect-on … (`+Basics`)
 @MainActor
 struct Audit3Steps {
     let context: CheckContext
@@ -59,6 +60,19 @@ struct Audit3Steps {
         case "focus": context.log("focus: \(describeFocus())")
         case "tabwalk": try await tabWalk(Int(rest) ?? 8)
         case "windows": logWindows()
+        default:
+            if try await runReadout(verb, rest) { break }
+            if try await runBasics(verb, rest, verdict: &verdict) { break }
+            if try await !runCrossMode(verb, rest, verdict: &verdict) {
+                try expectation(verb, rest, verdict: &verdict)
+            }
+        }
+        try await Waiter.pause(Self.stepGap)
+    }
+
+    /// The menu bar extras, readouts, pictures, relaunch and shell verbs; false for any other verb.
+    private func runReadout(_ verb: String, _ rest: String) async throws -> Bool {
+        switch verb {
         case "extras":
             let items = context.app.element("AXExtrasMenuBar")?.children ?? []
             context.log("menu bar extras: " + (items.isEmpty ? "(none)" : items.map { AXTreeDump.describe($0) }.joined(separator: " | ")))
@@ -74,12 +88,9 @@ struct Audit3Steps {
         case "shotwin": await shot(rest, window: rest)
         case "relaunch": try await relaunch(rest)
         case "sh": try await shell(rest)
-        default:
-            if try await !runCrossMode(verb, rest, verdict: &verdict) {
-                try expectation(verb, rest, verdict: &verdict)
-            }
+        default: return false
         }
-        try await Waiter.pause(Self.stepGap)
+        return true
     }
 
     static let stepGap: Duration = .milliseconds(250)

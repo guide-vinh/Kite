@@ -58,7 +58,7 @@ struct KeyEncoderEditingKeyTests {
         KeyEvent(key: .function(5), modifiers: .command),
         KeyEvent(key: .function(1), modifiers: [.command, .control]),
         KeyEvent(key: .enter, modifiers: .command),
-        KeyEvent(key: .backspace, modifiers: .command),
+        KeyEvent(key: .backspace, modifiers: [.command, .shift]), // ⌘⌫ alone is ⌃U (FIXBASICS, `MacEditingKeys`).
         KeyEvent(key: .pageUp, modifiers: .command),
         KeyEvent(key: .keypad(.digit1), modifiers: .command),
     ]

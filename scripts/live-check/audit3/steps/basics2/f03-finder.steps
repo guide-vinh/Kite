@@ -1,0 +1,48 @@
+# BASICS2 f03-finder (hosted, classic, keys and pointer at the HID tap): paths, reveal, default app
+sh rm -rf b2 && mkdir -p 'b2/my docs' && echo a > 'b2/my docs/a b.txt' && echo r > b2/r.txt && : > b2/zz.txt && echo ok
+project b2
+wait 2000
+hclick 1 tree:my docs
+wait 500
+focus
+hkey right
+wait 800
+focus
+tree after the right arrow
+row F23 control: a copy and paste in the scratch file (the paste path itself)
+copytext control-paste
+expect-paste control-paste
+row F23 copy path, copy relative path
+hright tree:a b.txt
+pick Copy Relative Path
+expect-paste my docs/a b.txt
+shotscreen after the relative path paste
+hright tree:a b.txt
+pick Copy Path
+notepaste
+row F24 open terminal here
+hright tree:my docs
+pick Open Terminal Here
+wait 2500
+htype pwd\n
+wait 1000
+has-term my docs %
+termtext terminal here
+shotscreen terminal here
+row F21 reveal in Finder
+hright tree:r.txt
+pick Reveal in Finder
+wait 3000
+expect-frontapp com.apple.finder
+shotscreen revealed
+row F22 open with the default app
+openapp
+hright tree:r.txt
+pick Open with Default App
+wait 4000
+shotscreen default app
+expect-frontapp TextEdit
+# Cleanup (FIXBASICS6): TextEdit and the revealed Finder window would cover or take the front from the rows after this one.
+closeapp com.apple.TextEdit
+closeapp com.apple.finder
+windowsof com.apple.finder

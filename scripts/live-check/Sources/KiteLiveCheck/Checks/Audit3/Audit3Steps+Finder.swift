@@ -10,8 +10,7 @@ import LiveCheckCore
 ///         (a terminal's selected text holds it; without text: nothing is selected)
 ///     expect-finder <title> | expect-no-finder (a Finder window so titled; Finder has no window, after the wait)
 ///     expect-finder-item <name> (a selected item of a Finder window)
-///     closefinder (every Finder window, then the copy in front)
-///     expect-sh <command> (exit 0 in the fixtures folder)
+///     closefinder (every Finder window, then the copy in front); expect-sh is in `+Basics`
 extension Audit3Steps {
     /// Longer than the double-click time a clicked folder waits for, and Finder's start.
     private static let finderWait: Duration = .seconds(8)
@@ -38,12 +37,6 @@ extension Audit3Steps {
                 finderSelection().contains { $0.contains(rest) }
             }
             verdict.expect(matched, "\"\(rest)\" is selected in Finder (selected: \(finderSelection()))")
-        case "expect-sh":
-            let result = try await context.tools.shell.run(
-                context.tools.tool("sh"), ["-c", rest], extraEnvironment: GitFixtures.environment,
-                currentDirectory: context.paths.fixtures
-            )
-            verdict.expect(result.succeeded, "`\(rest)` (output: \(result.output.prefix(300)))")
         default: return false
         }
         return true

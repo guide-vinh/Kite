@@ -38,11 +38,27 @@ echo "$OWNER" > "$LOCK/owner"
 cleanup() { rm -f "$LOCK/owner"; rmdir "$LOCK" 2> /dev/null || true; }
 trap cleanup EXIT
 
+# The name of a step file: its path below audit3/steps, so equal file names stay apart.
+step_name() { local name=${1##*audit3/steps/}; echo "${name%.steps}"; }
+# Every row this run owes, before the first one runs (pointer-verdict.py).
+while IFS= read -r step; do
+    case "$step" in "" | \#*) continue ;; esac
+    printf '%s\tA3.script\t%s\n' "$(step_name "$step" | tr '/' '-')" "$(step_name "$step")"
+done < "$LIST" > "$EVID/requested.txt"
+
 worst=0
 ROWS=()
 while IFS= read -r step; do
     case "$step" in "" | \#*) continue ;; esac
-    name=$(basename "$step" .steps)
+    name=$(step_name "$step" | tr '/' '-')
+    if [ ! -f "$WORKTREE/$step" ]; then
+        # A fault of the list, not of the runner (ADR 2026-12-10-gate-job-green-when-it-ran): a NOT RUN row with the reason.
+        mkdir -p "$EVID/$name"
+        printf 'NOT RUN | A3.script | scripted walk | no step file %s (a fault of the step list) | -\n' "$step" \
+            > "$EVID/$name/results.txt"
+        ROWS+=("$(printf '%-8s %-24s %s' "NOT RUN" "$name" "no step file $step")")
+        continue
+    fi
     say "step file $step"
     set -m
     A3_SCRIPT="$WORKTREE/$step" "$BIN/kite-live-check" run --app "$APP" --lock-owner "$OWNER" --checks A3.script \

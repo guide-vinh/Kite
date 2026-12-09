@@ -1,0 +1,78 @@
+# BASICS2 e02-keys (hosted, classic, keys and pointer at the HID tap): editor keys with option and command
+sh rm -rf b2 && mkdir b2 && printf 'alpha beta gamma\nsecond line here\nthird row words\nfourth\n' > b2/one.txt && : > b2/zz.txt && echo ok
+project b2
+wait 2000
+hclick 2 tree:one.txt
+wait 1000
+row E07 option and command arrows move
+hclick 1 ed:>second
+hkey opt+right
+htype 1
+has-ed second line1 here
+hkey cmd+left
+htype 2
+has-ed 2second line1 here
+hkey cmd+right
+htype 3
+has-ed 2second line1 here3
+hkey opt+left
+htype 4
+has-ed 2second line1 4here3
+hkey cmd+up
+htype 5
+has-ed 5alpha
+hkey cmd+down
+htype 6
+editortext after moves
+has-ed fourth\n6
+row E08 with shift they select
+hkey cmd+up
+hkey opt+shift+right
+expect-sel 5alpha
+hkey cmd+shift+right
+expect-sel 5alpha beta gamma
+hkey cmd+shift+left
+notesel
+hkey cmd+shift+down
+notesel
+hkey left
+row E09 option backspace deletes a word, command backspace to the line start
+hclick 1 ed:>words
+hkey opt+backspace
+no-ed words
+has-ed third row
+hkey cmd+z
+has-ed third row words
+hclick 1 ed:>row
+hkey cmd+backspace
+editortext after command backspace
+no-ed third row
+has-ed  words
+hkey cmd+z
+has-ed third row words
+row E10 select all, cut, paste, copy
+hkey cmd+a
+hkey cmd+x
+no-ed alpha
+hkey cmd+v
+has-ed third row words
+hkey cmd+a
+hkey right
+row E24 tab and shift tab on several lines
+copytext a\nb\nc\n
+hclick 2 tree:one.txt
+wait 1000
+hclick 1 ed:alpha
+hkey cmd+a
+hkey cmd+v
+hkey cmd+a
+hkey tab
+editortext indented
+hkey shift+tab
+hkey cmd+a
+expect-sel a\nb\nc\n
+row E34 emoji panel
+hkey ctrl+cmd+space
+wait 1500
+shotscreen emoji panel
+hkey esc

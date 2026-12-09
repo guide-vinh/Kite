@@ -1,0 +1,36 @@
+# BASICS2 r06-git (hosted, classic, keys and pointer at the HID tap): recheck: discard, command Return commit, branch button
+sh rm -rf b2 && mkdir b2 && cd b2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf '1\n2\n' > a.txt && cp a.txt b.txt && git add -A && git commit -qm init && git branch other && echo A >> a.txt && echo B >> b.txt && echo new > new.txt && echo ok
+project b2
+wait 2500
+hkey cmd+0
+wait 1200
+row G03 discard one file
+hright ~b.txt
+pick Discard…
+wait 800
+shotscreen discard question
+texts discard question
+pressprefix Discard
+expect-sh cd b2 && ! grep -q B b.txt && grep -q A a.txt
+row G04 discard a new file
+hright ~new.txt
+pick Discard…
+wait 800
+shotscreen discard new question
+texts discard new question
+pressprefix Move to Trash
+expect-sh ! test -e b2/new.txt
+row G08 command Return commits what is staged
+sh cd b2 && git add a.txt
+wait 1500
+hclick 1 AXTextArea:Commit message
+htype by keys
+wait 300
+focus
+menudump Git
+hkey cmd+return
+wait 1500
+shotscreen after command Return
+expect-sh cd b2 && test "$(git log -1 --format=%s)" = 'by keys'
+row G09 the branch control
+dump header

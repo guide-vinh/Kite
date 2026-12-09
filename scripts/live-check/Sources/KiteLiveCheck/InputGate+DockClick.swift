@@ -13,6 +13,7 @@ extension InputGate {
         guard Self.isHostedRunner, mode == .classic else {
             throw InputGateError.needsIdle("a click with the copy not in front: hosted only")
         }
+        try releaseModifiers([.command, .shift, .option, .control]) // A plain click: no key held from an earlier step.
         try postDragPointer(.mouseMoved, at: point, from: point)
         try await Waiter.pause(Timing.pointerDragHold)
         for type in [CGEventType.leftMouseDown, .leftMouseUp] {

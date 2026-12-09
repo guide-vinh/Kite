@@ -5,8 +5,8 @@ import LiveCheckCore
 
 /// The ONLY way the harness sends input to anything. Before every single event it asks `FocusGuard` whether the
 /// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise (`.screenLocked`, no loss counted, while the
-/// screen is locked). Key and mouse events are posted to the copy's
-/// PID (`postToPid`), never globally; Accessibility actions only on elements of the copy's PID. One exception
+/// screen is locked). Key and mouse events are posted to the copy's PID (`postToPid`), never globally; Accessibility
+/// actions only on elements of the copy's PID (and Finder's close buttons for `closeapp`, hosted). One exception
 /// (HARNESS2): the copy's own open-panel service instance (`OpenPanelServiceLocator`), which serves the open panel's
 /// file browser and Go to sheet, may get key events and Accessibility actions too. No other file may call
 /// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
@@ -67,20 +67,6 @@ final class InputGate {
         try perform(kAXShowMenuAction, on: element)
     }
 
-    /// Presses the menu item at a title path of the copy's menu bar, e.g. `["File", "New AI Session"]`.
-    func pressMenuItem(_ path: [String]) throws {
-        guard let item = AXSearch.menuItem(path: path, in: .application(pid: pid)) else {
-            throw InputGateError.menuItemNotFound(path)
-        }
-        if mode == .background, item.isEnabled == false {
-            // SwiftUI's items act on the key window's focused values; an inactive app has none (LIVEFREE).
-            let reason = BackgroundInput.disabledMenuItemReason(path)
-            console.line("input refused: \(reason)")
-            throw InputGateError.needsIdle(reason)
-        }
-        try press(item)
-    }
-
     func perform(_ action: String, on element: AXElement) throws {
         try requireCopy(element)
         try checkBackground(.accessibilityAction(action), name: action)
@@ -88,6 +74,14 @@ final class InputGate {
         let result = AXUIElementPerformAction(element.raw, action as CFString)
         guard result == .success
         else { throw InputGateError.accessibilityFailed(action: action, code: result.rawValue) }
+    }
+
+    /// `closeapp` (FIXBASICS6), hosted only: a Finder window's close button, the one press outside the copy.
+    func pressFinderClose(_ button: AXElement, finder: pid_t) throws -> AXError {
+        guard Self.isHostedRunner, button.pid == finder else {
+            throw InputGateError.needsIdle("closeapp: hosted only")
+        }
+        return AXUIElementPerformAction(button.raw, kAXPressAction as CFString)
     }
 
     /// Sets a text field's value (`AXValue`); the way settings text goes in (never the pasteboard).
@@ -214,7 +208,8 @@ final class InputGate {
         try checkFocus()
         event.postToPid(pid)
     }
-
+    /// BASICS2, hosted runner only. No focus guard.
+    func postHosted(_ event: CGEvent) throws { try HostedHand(gate: self).requireHosted(); event.post(tap: .cghidEventTap) }
     func checkFocus() throws {
         guard SessionReader.current().isUsable else {
             console.line("input refused: \(SessionLockState.lockedReason)")

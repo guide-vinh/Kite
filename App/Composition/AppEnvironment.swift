@@ -264,8 +264,8 @@ final class AppEnvironment {
         ))
         let rail = ProjectRailViewModel(
             source: registry, switcher: coordinator, revealer: WorkspaceFileRevealer(),
-            pasteboard: GeneralPasteboardWriter(), opener: picker, settings: store,
-            announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
+            pasteboard: GeneralPasteboardWriter(name: Self.clipboardName(bundle: bundle)), opener: picker,
+            settings: store, announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
         projectRail = rail
         let board = Self.sessionsBoard(

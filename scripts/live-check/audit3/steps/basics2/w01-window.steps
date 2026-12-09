@@ -1,0 +1,82 @@
+# BASICS2 w01-window (hosted, classic, keys and pointer at the HID tap): title bar, zoom, menus
+sh rm -rf b2 && mkdir -p b2 && echo one > b2/one.txt && echo two > b2/two.txt && echo ok
+project b2
+wait 2000
+row W07 double click the title bar
+setframe 40 40 800 520
+wait 500
+markframe
+hclick 2 win:200,12
+wait 1200
+shotscreen after a double click on the title bar
+expect-moved
+hclick 2 win:200,12
+wait 1200
+expect-unmoved
+row W10 drag the window by the title bar
+markframe
+hdrag win:200,12 -> win:260,60
+wait 600
+expect-moved
+shotscreen dragged
+row W11 resize by the corner
+markframe
+hdrag win:-2,-2 -> win:-122,-82
+wait 800
+expect-moved
+shotscreen smaller
+row W08 Window Zoom
+markframe
+menu Window > Zoom
+wait 1000
+expect-moved
+row W16 command W closes the editor tab, not the window
+hclick 2 tree:one.txt
+wait 600
+hclick 2 tree:two.txt
+wait 800
+hclick 1 ed:two
+hkey cmd+w
+wait 600
+expect-shown b2
+expect-strip 1 1
+row W19 command comma, command W
+hkey cmd+,
+wait 1500
+shotscreen settings
+windows
+hkey cmd+w
+wait 800
+expect-shown-count 1
+expect-strip 1 1
+row W15 command N
+hkey cmd+n
+wait 1000
+shotscreen after command N
+windows
+menudump File
+menudump Window
+menudump Edit
+menudump View
+hkey esc
+row W18 shift command W
+hkey cmd+shift+w
+wait 1000
+windows
+shotscreen after shift command W
+row W04 command M
+openapp
+wait 1000
+hkey cmd+m
+wait 1500
+windows
+expect-minimized b2
+dockclick
+shotscreen after the Dock click
+expect-shown b2
+row W14 the Window menu
+menudump Window
+row W20 quit at once with nothing running
+hkey cmd+q
+wait 2500
+expect-sh ! pgrep -x KiteAgentCheck

@@ -48,4 +48,13 @@ struct UpdateWaitBusyRuleTests {
         #expect(busy.map(\.tabID) == [viewModel.tabs[1].id, viewModel.tabs[2].id])
         #expect(busy.map(\.processNames) == [["claude"], ["bash", "sleep"]])
     }
+
+    /// FIXBASICS: the shell at its prompt with a background job (`sleep 600 &`) holds the relaunch, which would end it.
+    @Test func aShellWithABackgroundJobBlocks() async throws {
+        let viewModel = await fixture.makeActivatedViewModel()
+        let session = try #require(viewModel.tabs.first.flatMap { fixture.session(of: $0) })
+        session.shellJobsResult = .running(processNames: ["sleep"])
+        let busy = await viewModel.updateBusyTabs()
+        #expect(busy.map(\.processNames) == [["sleep"]])
+    }
 }

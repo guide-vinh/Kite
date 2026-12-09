@@ -75,7 +75,7 @@ extension AppEnvironment {
                 importer: fileImporter(isUnderTest: isUnderTest, loggerFactory: loggerFactory),
                 revealer: WorkspaceFileRevealer(),
                 opener: WorkspaceDefaultAppOpener(),
-                pasteboard: GeneralPasteboardWriter()
+                pasteboard: GeneralPasteboardWriter(name: clipboardName(bundle: .main))
             ),
             search: searchServices(loggerFactory: loggerFactory),
             makeGitServices: { environment in

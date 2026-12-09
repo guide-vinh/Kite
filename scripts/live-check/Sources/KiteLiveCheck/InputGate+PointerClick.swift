@@ -53,7 +53,7 @@ extension InputGate {
     /// A click posted at the HID tap with modifier flags leaves the window server's modifier state held, so the keys
     /// typed next arrive with them (hosted run 47504216474: every later command typed into the terminal was lost).
     /// Each modifier's release (flagsChanged with no flags) is posted at the HID tap, as a hand lifting the key.
-    private func releaseModifiers(_ modifiers: KeyModifiers) throws {
+    func releaseModifiers(_ modifiers: KeyModifiers) throws {
         for (modifier, keyCode) in Self.modifierKeyCodes where modifiers.contains(modifier) {
             try postModifierRelease(keyCode: keyCode)
         }

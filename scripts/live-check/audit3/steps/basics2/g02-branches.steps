@@ -1,0 +1,57 @@
+# BASICS2 g02-branches (hosted, classic, keys and pointer at the HID tap): branches and conflicts
+sh rm -rf b2 && mkdir b2 && cd b2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf '1\n2\n3\n' > a.txt && echo free > free.txt && git add -A && git commit -qm init && git checkout -qb other && printf '1\nother\n3\n' > a.txt && echo x > only-other.txt && git add -A && git commit -qm other && git checkout -q main && echo ok
+project b2
+wait 2500
+row G09 switch branch, clean
+texts header
+hclick 2 tree:a.txt
+wait 1000
+hclick 1 ~main
+wait 1000
+shotscreen branch popup
+texts branch popup
+htype other
+wait 500
+hkey return
+wait 2000
+shotscreen after switching
+expect-sh cd b2 && test "$(git branch --show-current)" = other
+expect-tree only-other.txt
+has-ed other
+row G11 switch with unsaved text in an open file
+sh cd b2 && git checkout -q main
+wait 2000
+hclick 1 ed:>3
+htype UNSAVED
+hclick 1 ~main
+wait 1000
+htype other
+wait 500
+hkey return
+wait 2000
+shotscreen switched with unsaved text
+texts switched with unsaved text
+has-ed UNSAVED
+hkey esc
+row G10 switch with changes in the way
+sh cd b2 && git checkout -qf main && printf '1\nlocal\n3\n' > a.txt
+wait 2000
+hclick 1 ~main
+wait 1000
+htype other
+wait 500
+hkey return
+wait 2000
+shotscreen changes in the way
+texts changes in the way
+expect-sh grep -q local b2/a.txt
+hkey esc
+wait 500
+hkey esc
+row G13 merge conflict
+sh cd b2 && git commit -qam local && git merge other || true
+wait 2500
+hkey cmd+0
+wait 1000
+shotscreen conflict
+texts conflict

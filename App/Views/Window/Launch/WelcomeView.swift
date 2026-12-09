@@ -44,6 +44,12 @@ struct WelcomeView: View {
         .allowsHitTesting(!isContentHidden)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea() // Under the transparent title bar: the card starts 8 pt below the window's top edge.
+        .background(alignment: .top) {
+            // The title band over the glass acts as the title bar (`TitlebarDoubleClickMonitor` reads the action at
+            // the click); over bare SwiftUI content AppKit ran the action it read at launch (TITLEZOOM5).
+            WindowDragStrip()
+                .frame(height: Layout.titlebarHeightWithoutToolbar)
+        }
         .background {
             ShellGlassBackground()
                 .ignoresSafeArea()

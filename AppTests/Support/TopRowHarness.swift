@@ -97,10 +97,15 @@ struct TopRowHarness {
         Self.firstView(of: QuickOpenScrimView.self, in: window)
     }
 
-    /// The top row's window-drag views (in the main column's SwiftUI content) and their frames in window coordinates;
-    /// without the main panel's gutter band (`panelDragBands()`).
+    /// The main column's top-row window-drag views (in its SwiftUI content) and their frames in window coordinates,
+    /// rightmost first: the strip right of the tabs (the whole row without tabs), then the ones behind the chips and
+    /// the band (TITLEZOOM6). Without the panels' gutter bands (`panelDragBands()`) and the sidebar's row.
     func dragViews() -> [(view: WindowDragView, frame: NSRect)] {
-        views(of: WindowDragView.self).filter { !($0.view.superview is FloatingPanelView) }
+        let panel = views(of: FloatingPanelView.self).first { $0.view.dragBandHeight > 0 }?.view
+        let mainLeft = panel.map { $0.convert($0.panelFrame, to: nil).minX } ?? 0
+        return views(of: WindowDragView.self)
+            .filter { !($0.view.superview is FloatingPanelView) && $0.frame.minX >= mainLeft && $0.frame.width > 0 }
+            .sorted { $0.frame.minX > $1.frame.minX }
     }
 
     /// The floating panels' window-drag bands (the gutter around the main panel's top row) in window coordinates.

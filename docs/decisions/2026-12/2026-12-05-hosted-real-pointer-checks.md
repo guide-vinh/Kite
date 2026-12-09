@@ -20,7 +20,8 @@
   - **Amended 2026-12-05 (Supervisor, integ21):** the job concludes success whenever the checks ran, even when some
     failed: the per-check table goes to the run's step summary and every FAIL or NOT RUN row becomes a `::warning::`
     annotation. The job fails only when the harness could not run its checks (build failed, `hosted-pointer.sh` exit
-    2 stopped or 3 setup). Reason: a red run e-mailed the PO for every check result of a report-only job.
+    2 stopped or 3 setup). Reason: a red run e-mailed the PO for every check result of a report-only job. **Replaced 2026-12-09** by `2026-12-09-live-pointer-job-is-red-on-a-failed-row.md`: the
+    job is red when a row is FAIL or a requested row is NOT RUN.
   - **The PO-idle window is kept as the fallback**: `idle-window.sh` stays unchanged for runs on the dev Mac, for when
     the hosted image or the hosted queue is unavailable, and for questions the runner cannot answer (Retina scale 2,
     larger or several displays, trackpad gestures).
