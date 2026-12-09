@@ -1,0 +1,32 @@
+# TITLEZOOM diag: is a global AppleActionOnDoubleClick written while the copy runs seen at all, later, or only after a relaunch?
+sh rm -rf tz && mkdir -p tz && echo one > tz/one.txt && echo ok
+sh defaults read -g AppleActionOnDoubleClick > tzsaved.txt 2> /dev/null; echo saved "$(wc -c < tzsaved.txt)"
+project tz
+wait 2500
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row D1 None written, click after 0.4 s at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+row D2 None written, click after 10 s at win:150,30
+setframe 40 40 800 520
+wait 10000
+markframe
+hclick 2 win:150,30
+wait 1500
+expect-unmoved
+relaunch
+wait 3000
+project tz
+wait 2500
+row D3 None written before a relaunch at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
