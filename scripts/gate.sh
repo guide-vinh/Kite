@@ -14,7 +14,9 @@
 #     verify-pins     make verify-pins;
 #     check-warnings  scripts/check-warnings.sh on the blocking output;
 #     test-focus      scripts/check-test-focus.sh: samples of the front app (read-only lsappinfo) taken during the
-#                     blocking step; how many had a test host in front, and which tests ran then (brief TESTFOCUS).
+#                     blocking step; how many had a test host in front, and which tests ran then (brief TESTFOCUS);
+#     hosted-only     the `.hostedOnly` tests (AppTests/Support/HostedOnly.swift) by name: run in the blocking step on a
+#                     GitHub-hosted runner (KITE_RUN_HOSTED_ONLY_TESTS=1 there), skipped with a note elsewhere.
 # Everything goes to stdout (callers tee it into a log); the summary block, one line per step, comes last and is also
 # written to $GATE_SUMMARY (default build/gate-summary.txt). Cleaning the build state is the caller's step.
 # Exit status: the blocking step's.
@@ -47,6 +49,23 @@ tagged_tests() {
         done
 }
 
+# Prints "<path> <function>" for every test that carries the hostedOnly trait.
+hosted_only_tests() {
+    grep -rlF --include='*.swift' '.hostedOnly' AppTests | grep -v '/HostedOnly\.swift$' \
+        | LC_ALL=C sort | while IFS= read -r file; do
+            awk -v file="$file" '
+                index($0, ".hostedOnly") { pending = 1 }
+                pending && match($0, /func [A-Za-z0-9_]+\(/) {
+                    print file " " substr($0, RSTART + 5, RLENGTH - 6); pending = 0
+                }' "$file"
+        done
+}
+
+# The hosted-only tests run on a GitHub-hosted runner only (no person at its screen; ADR
+# 2026-12-09-tests-never-take-the-front).
+hosted_only=0
+[ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && hosted_only=1
+
 blocking() {
     section "BLOCKING make generate build test (timing-budget and rendering tests skipped)"
     local start=$SECONDS
@@ -55,6 +74,7 @@ blocking() {
     local focus_pid=$!
     KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
         KITE_SKIP_RENDERING_TESTS=1 TEST_RUNNER_KITE_SKIP_RENDERING_TESTS=1 \
+        TEST_RUNNER_KITE_RUN_HOSTED_ONLY_TESTS=$hosted_only \
         scripts/run-logged.sh "$logs/blocking.log" -- \
         make generate build test CHECK_WARNINGS=true PIN_PREREQ=resolve-pins
     local status=$? skipped rendering reason
@@ -170,6 +190,29 @@ warnings_report() {
     record REPORT check-warnings "$status" "$reason"
 }
 
+# Report only: names every hosted-only test and what the blocking step did with it.
+hosted_only_report() {
+    section "REPORT hosted-only tests"
+    local tests path name verdict count=0 ran=0 nfailed=0 names=""
+    tests=$(hosted_only_tests)
+    while read -r path name; do
+        [ -n "$name" ] || continue
+        count=$((count + 1))
+        if grep -qE "Test $name\(\) skipped" "$logs/blocking.log"; then
+            verdict=skipped
+        else
+            read -r verdict _ <<< "$(result_of "$logs/blocking.log" "$name")"
+            [ "$verdict" = missing ] || ran=$((ran + 1))
+            [ "$verdict" = failed ] && nfailed=$((nfailed + 1))
+        fi
+        echo "hosted-only $verdict $(basename "$path" .swift)/$name"
+        names+="${names:+, }$name ($verdict)"
+    done <<< "$tests"
+    local where="skipped here (not a GitHub-hosted runner)"
+    [ "$hosted_only" = 1 ] && where="run here (GitHub-hosted): $ran ran, $nfailed failed"
+    record REPORT hosted-only "$([ "$nfailed" = 0 ] && echo 0 || echo 1)" "$count tests, $where: ${names:-none}"
+}
+
 # Report only: the front-app samples of the blocking step (scripts/check-test-focus.sh).
 focus_report() {
     section "REPORT test-focus"
@@ -188,6 +231,7 @@ rendering_report
 report_make lint lint
 report_make verify-pins verify-pins
 warnings_report
+hosted_only_report
 focus_report
 
 section "summary"

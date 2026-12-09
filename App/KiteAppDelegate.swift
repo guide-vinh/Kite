@@ -75,8 +75,10 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     private var testHostWindowPlacer: LiveCheckWindowPlacer?
     #endif
 
-    /// Before any scene's window exists: in the Debug test host only, starts the window placer (once per process).
+    /// Before any scene's window exists: in the test host only, keeps Kite in the background
+    /// (`AppActivator.keepTestHostInBackground`) and, Debug only, starts the window placer (once per process).
     func applicationWillFinishLaunching(_: Notification) {
+        AppActivator.keepTestHostInBackground()
         #if DEBUG
         let subsystem = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
         testHostWindowPlacer = LiveCheckWindowPlacer.installForTestHost(

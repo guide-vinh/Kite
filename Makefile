@@ -45,6 +45,11 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 # The app test host receives it too (TEST_RUNNER_ prefix, checked in its environment), but the KiteTests target is
 # not parallelizable in the scheme, so app tests already run one at a time (at most 3 in flight with or without it).
 TEST_PARALLEL_WIDTH ?= $(shell sysctl -n hw.activecpu)
+# TESTFOCUS (ADR 2026-12-09-tests-never-take-the-front): `make test` puts every test window wholly off screen, on any
+# number of displays, as the one-display hosted runner always does, so no test window covers the person's apps on a
+# second screen either (`TestHostScreenPolicy`, kits' `TestWindowScreen`). `make test TEST_HOST_SCREEN=` restores the
+# ADR 2026-12-05 rule (the largest other screen). Tests that need the active app run hosted only (`HostedOnly`).
+TEST_HOST_SCREEN ?= offscreen
 
 .PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks install-gate-hook verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-chat perf-terminal-render perf-terminal soak-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
@@ -106,11 +111,13 @@ build: $(PIN_PREREQ)
 test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources test-handover
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
+		KITE_TEST_HOST_SCREEN=$(TEST_HOST_SCREEN) \
 		SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) $(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
 			swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
 		$(CHECK_WARNINGS) $(LOG_DIR)/test-$$pkg.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
 	TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) \
+		TEST_RUNNER_KITE_TEST_HOST_SCREEN=$(TEST_HOST_SCREEN) \
 		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 
