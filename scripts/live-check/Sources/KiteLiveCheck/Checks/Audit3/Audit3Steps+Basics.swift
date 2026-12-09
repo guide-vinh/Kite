@@ -107,16 +107,7 @@ extension Audit3Steps {
             let isThere = try await Waiter.until(timeout: Self.shWait) { (selectedText ?? "") == wanted }
             verdict.expect(isThere, "selected \"\(rest)\" (is: \(Self.escape(selectedText ?? "(none)").prefix(200)))")
         case "expect-sh":
-            var output = ""
-            let isThere = try await Waiter.until(timeout: Self.shWait) {
-                let result = try await context.tools.shell.run(
-                    context.tools.tool("sh"), ["-c", rest], extraEnvironment: GitFixtures.environment,
-                    currentDirectory: context.paths.fixtures
-                )
-                output = result.output
-                return result.succeeded
-            }
-            verdict.expect(isThere, "`\(rest)` succeeds (said: \(Self.escape(output).prefix(200)))")
+            try await expectShell(rest, verdict: &verdict)
         case "has-ed", "no-ed", "has-term", "no-term":
             let wanted = Self.unescape(rest)
             let isIn = verb.hasPrefix("has")
@@ -142,6 +133,20 @@ extension Audit3Steps {
         default: return false
         }
         return true
+    }
+
+    /// `expect-sh <command>`: the command succeeds in the fixtures folder within `shWait`.
+    private func expectShell(_ rest: String, verdict: inout EditorVerdict) async throws {
+        var output = ""
+        let isThere = try await Waiter.until(timeout: Self.shWait) {
+            let result = try await context.tools.shell.run(
+                context.tools.tool("sh"), ["-c", rest], extraEnvironment: GitFixtures.environment,
+                currentDirectory: context.paths.fixtures
+            )
+            output = result.output
+            return result.succeeded
+        }
+        verdict.expect(isThere, "`\(rest)` succeeds (said: \(Self.escape(output).prefix(200)))")
     }
 
     // MARK: Reading
