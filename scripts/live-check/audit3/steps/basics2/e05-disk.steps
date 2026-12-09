@@ -1,0 +1,77 @@
+# BASICS2 e05-disk (hosted, classic, keys and pointer at the HID tap): changes on disk, modes, encodings
+sh rm -rf b2 && mkdir b2 && printf 'base\nline\n' > b2/a.txt && printf 'base\nline\n' > b2/d.txt && printf '#!/bin/sh\necho hi\n' > b2/run.sh && chmod 755 b2/run.sh && printf 'one\r\ntwo\r\n' > b2/crlf.txt && printf 'last' > b2/nonl.txt && printf '\357\273\277bom\nx\n' > b2/bom.txt && printf 'hello\nthere\n' | iconv -f UTF-8 -t UTF-16 > b2/u16.txt && printf 'caf\351 noir\n' > b2/latin.txt && printf 'ro\ntext\n' > b2/ro.txt && chmod 444 b2/ro.txt && printf 'target\n' > b2/real.txt && ln -s real.txt b2/link.txt && ln -s nowhere b2/broken.txt && printf 'secret\n' > b2/noread.txt && chmod 000 b2/noread.txt && cp b2/u16.txt u16.orig && cp b2/latin.txt latin.orig && echo ok
+project b2
+wait 2000
+row E19 changed on disk while edited, then save
+hclick 2 tree:a.txt
+wait 1000
+hclick 1 ed:>base
+htype MINE
+sh printf 'base\nTHEIRS\n' > b2/a.txt
+wait 2000
+shotscreen conflict banner
+hkey cmd+s
+wait 1000
+shotscreen after save in conflict
+sh cat b2/a.txt
+has-ed baseMINE
+expect-sh grep -q THEIRS b2/a.txt
+texts conflict
+hclick 1 AXButton:Keep Mine
+wait 500
+hkey cmd+s
+expect-sh grep -q MINE b2/a.txt
+row E21 deleted on disk while edited
+hclick 2 tree:d.txt
+wait 1000
+hclick 1 ed:>base
+htype KEEPME
+sh rm b2/d.txt
+wait 2000
+shotscreen deleted while edited
+has-ed baseKEEPME
+hkey cmd+s
+wait 1000
+texts after save of a deleted file
+expect-sh grep -q KEEPME b2/d.txt
+row E22 save keeps mode, CRLF, no last newline, BOM
+hclick 2 tree:run.sh
+wait 1000
+hclick 1 ed:>echo hi
+htype 1
+hkey cmd+s
+expect-sh grep -q 'hi1' b2/run.sh && test -x b2/run.sh
+hclick 2 tree:crlf.txt
+wait 1000
+hclick 1 ed:>one
+htype 1
+hkey return
+htype mid
+hkey cmd+s
+wait 600
+sh xxd b2/crlf.txt
+expect-sh printf 'one1\r\nmid\r\ntwo\r\n' | cmp - b2/crlf.txt
+hclick 2 tree:nonl.txt
+wait 1000
+hclick 1 ed:>last
+htype 1
+hkey cmd+s
+expect-sh printf 'last1' | cmp - b2/nonl.txt
+hclick 2 tree:bom.txt
+wait 1000
+hclick 1 ed:>bom
+htype 1
+hkey cmd+s
+wait 600
+sh xxd b2/bom.txt
+expect-sh printf '\357\273\277bom1\nx\n' | cmp - b2/bom.txt
+row E23 UTF-16 and Latin-1
+hclick 2 tree:u16.txt
+wait 1000
+shotscreen utf16
+texts utf16
+hclick 2 tree:latin.txt
+wait 1000
+shotscreen latin1
+texts latin1
+expect-sh cmp b2/u16.txt u16.orig && cmp b2/latin.txt latin.orig

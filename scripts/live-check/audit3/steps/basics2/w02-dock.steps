@@ -1,0 +1,26 @@
+# BASICS2 w02-dock (hosted, classic, keys and pointer at the HID tap): Dock drops and menu
+sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo loose > loose.txt && echo ok
+project alder
+wait 2500
+row W29 Dock menu
+hright dock:
+wait 800
+shotscreen Dock menu
+hkey esc
+wait 500
+row W27 control: a file on another app's Dock icon
+sh open -a TextEdit; sleep 3
+windowsof TextEdit
+hdock TextEdit loose.txt
+shotscreen TextEdit after the drop
+windowsof TextEdit
+row W27 a folder on Kite's Dock icon
+openapp
+hdock (copy) birch
+shotscreen after the folder drop
+windows
+expect-shown birch
+row W28 a file on Kite's Dock icon
+hdock (copy) alder/alder.txt
+shotscreen after the file drop
+expect-tab alder.txt

@@ -1,0 +1,86 @@
+# BASICS2 t02-keys (hosted, classic, keys and pointer at the HID tap): terminal keys
+sh rm -rf b2 && mkdir -p b2 && printf '%s\n' one two three > b2/f.txt && echo ok
+project b2
+wait 2500
+focusterm
+row T17 control C, control R, up
+htype sleep 50\n
+wait 800
+hkey ctrl+c
+wait 500
+htype echo AFTER$((1+1))\n
+wait 600
+has-term AFTER2
+hkey up
+wait 300
+hkey return
+wait 500
+termtext up
+row T18 option and command arrows
+htype echo aa bb cc
+hkey opt+left
+htype X
+wait 300
+termtext option left
+has-term echo aa bb Xcc
+hkey cmd+left
+htype Y
+wait 300
+has-term Yecho aa bb Xcc
+hkey cmd+right
+htype Z
+wait 300
+has-term Yecho aa bb XccZ
+row T19 option backspace, command backspace
+hkey opt+backspace
+wait 300
+termtext option backspace
+no-term XccZ
+hkey cmd+backspace
+wait 300
+termtext command backspace
+no-term Yecho
+hkey ctrl+c
+row T16 command K
+hkey cmd+k
+wait 600
+shotscreen cleared
+no-term AFTER2
+row T24 less and vim with real keys
+htype seq 1 200 | less\n
+wait 800
+hkey down 3
+wait 300
+termtext less
+hwheel -5 AXTextArea:Terminal
+wait 300
+shotscreen less after the wheel
+htype q
+wait 300
+htype vim -u NONE f.txt\n
+wait 1200
+htype j
+htype ddihello
+hkey esc
+htype :wq\n
+wait 800
+expect-sh printf 'one\nhellothree\n' | cmp - b2/f.txt
+row T08 scroll up while output runs
+htype for i in $(seq 1 400); do echo n$i; sleep 0.02; done\n
+wait 2500
+hwheel 10 AXTextArea:Terminal
+wait 300
+shotscreen scrolled up
+wait 2000
+shotscreen two seconds later the same
+row T09 typing goes to the bottom
+wait 6000
+htype e
+wait 400
+shotscreen typed after scrolling
+hkey ctrl+c
+row T15 exit
+htype exit\n
+wait 1500
+shotscreen after exit
+texts after exit
