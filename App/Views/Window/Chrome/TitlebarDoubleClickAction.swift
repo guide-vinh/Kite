@@ -52,6 +52,11 @@ enum TitlebarDoubleClickAction: Sendable, Equatable {
         )
     }
 
+    /// The stored action name as read now (Debug trace only: an action name, no other preference content).
+    static func systemRawValue() -> String? {
+        CFPreferencesCopyAppValue(SystemKey.action as CFString, kCFPreferencesCurrentApplication) as? String
+    }
+
     /// Reads the current values from `defaults` (the app's search list ends in the global domain).
     static func current(in defaults: UserDefaults) -> TitlebarDoubleClickAction {
         resolve(

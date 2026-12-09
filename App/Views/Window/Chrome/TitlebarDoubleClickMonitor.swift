@@ -17,10 +17,17 @@ final class TitlebarDoubleClickMonitor {
 
     private let installer: any EventMonitorInstalling
     private let action: @MainActor () -> TitlebarDoubleClickAction
+    /// Debug-only log lines (`TitlebarDoubleClickTrace`); nil in tests.
+    private let trace: TitlebarDoubleClickTrace?
     private var token: Any?
 
-    init(installer: any EventMonitorInstalling, action: @escaping @MainActor () -> TitlebarDoubleClickAction) {
+    init(
+        installer: any EventMonitorInstalling,
+        trace: TitlebarDoubleClickTrace? = nil,
+        action: @escaping @MainActor () -> TitlebarDoubleClickAction
+    ) {
         self.installer = installer
+        self.trace = trace
         self.action = action
     }
 
@@ -52,30 +59,61 @@ final class TitlebarDoubleClickMonitor {
     /// Whether the event was a double click on the empty band, handled here (the monitor then consumes it).
     func handle(_ event: NSEvent) -> Bool {
         guard event.type == .leftMouseDown,
-              TitlebarDoubleClickTarget.isPlainDoubleClick(clickCount: event.clickCount, modifiers: event.modifierFlags),
-              let window = event.window, isEmptyBand(event.locationInWindow, in: window)
+              TitlebarDoubleClickTarget.isPlainDoubleClick(clickCount: event.clickCount, modifiers: event.modifierFlags)
         else {
             return false
         }
-        perform(action(), on: window)
+        guard let window = event.window else {
+            trace?.click(event, hit: "no window", raw: nil, action: nil, handled: false)
+            return false
+        }
+        let place = bandPlace(event.locationInWindow, in: window)
+        guard place.isEmptyBand else {
+            trace?.click(event, hit: place.detail, raw: nil, action: nil, handled: false)
+            return false
+        }
+        let current = action()
+        trace?.click(
+            event, hit: place.detail, raw: trace == nil ? nil : TitlebarDoubleClickAction.systemRawValue(),
+            action: current, handled: true
+        )
+        if let trace {
+            trace.performing(current) { perform(current, on: window) }
+        } else {
+            perform(current, on: window)
+        }
         return true
     }
 
-    private func isEmptyBand(_ point: NSPoint, in window: NSWindow) -> Bool {
+    /// Whether `point` lies on the empty band, and what was found there (for the Debug trace only).
+    private func bandPlace(_ point: NSPoint, in window: NSWindow) -> (isEmptyBand: Bool, detail: String) {
         guard window.styleMask.contains(.titled), !window.styleMask.contains(.fullScreen), !(window is NSPanel),
               window.attachedSheet == nil, let contentView = window.contentView
         else {
-            return false
+            return (false, "untitled, full screen, panel or sheet")
         }
         let titlebarHeight = contentView.bounds.height - window.contentLayoutRect.height
         guard titlebarHeight > 0 else {
-            return false // No title bar over the content.
+            return (false, "no title bar") // No title bar over the content.
         }
         let band = TitlebarDoubleClickTarget.bandHeight(titlebarHeight: titlebarHeight, hasToolbar: window.toolbar != nil)
+        let bandDetail = "title bar \(Int(titlebarHeight)) band \(Int(band))"
         guard TitlebarDoubleClickTarget.isInBand(distanceFromTop: window.frame.height - point.y, bandHeight: band) else {
-            return false
+            return (false, "\(bandDetail), below the band")
         }
-        return TitlebarDoubleClickTarget.isEmpty(Self.hit(at: point, in: window))
+        let hit = Self.hit(at: point, in: window)
+        let view = Self.hitViewName(at: point, in: window)
+        let detail = "\(bandDetail), view \(view) drag \(hit.isDragArea) content \(hit.isInContent) control \(hit.isInControl)"
+        return (TitlebarDoubleClickTarget.isEmpty(hit), detail)
+    }
+
+    /// The class name of the view the window's hit test finds (Debug trace only).
+    private static func hitViewName(at point: NSPoint, in window: NSWindow) -> String {
+        let root = window.contentView?.superview ?? window.contentView
+        guard let root, let view = root.hitTest(root.convert(point, from: nil)) else {
+            return "none"
+        }
+        return String(describing: type(of: view))
     }
 
     /// What the window's hit test finds at `point` (window coordinates): the view AppKit would give the click to.

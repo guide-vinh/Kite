@@ -103,6 +103,11 @@ fi
 /usr/bin/log show --last 2h --style compact \
     --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Focus jump"' \
     > "$OUT/focus-jumps.txt" 2>&1 || say "log show failed"
+# TITLEZOOM4: the copy's title-band double clicks (TitlebarDoubleClickTrace, Debug: point, hit, action name, handled)
+# and who resized or minimized a window right after one.
+/usr/bin/log show --last 2h --style compact \
+    --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Title double click"' \
+    > "$OUT/title-double-clicks.txt" 2>&1 || say "log show failed"
 
 # A copy that died: its crash report (the reporter writes it some seconds later) and what the system logged about it.
 if [ "$verdict" -ne 0 ]; then
