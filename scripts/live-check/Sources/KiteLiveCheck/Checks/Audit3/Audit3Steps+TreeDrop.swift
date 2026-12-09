@@ -98,6 +98,7 @@ extension Audit3Steps {
             ended && source.output.contains("dropped \(NSDragOperation.copy.rawValue)"),
             "the files were dropped on \(sides[1]) as a copy"
         )
+        try await source.finish()
     }
 
     func dropPoint(_ name: String) throws -> CGPoint {
