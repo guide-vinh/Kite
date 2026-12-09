@@ -38,6 +38,13 @@ struct SidebarHeaderView: View {
             .padding(.bottom, scale.length(Layout.sidebarHeaderBottomPadding))
             .padding(.leading, scale.length(Layout.sidebarHeaderLeadingInset))
             .padding(.trailing, scale.length(Layout.sidebarHeaderTrailingInset))
+            // The title band reaches one panel gutter below the traffic lights' row (`TitlebarDoubleClickTarget`):
+            // that strip of the header's top padding is a window-drag view too (TITLEZOOM7: win:45 hit the sidebar's
+            // SwiftUI content, so the monitor passed the click on).
+            .background(alignment: .top) {
+                WindowDragStrip()
+                    .frame(height: Layout.panelGutter)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
