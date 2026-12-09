@@ -31,7 +31,7 @@ jobs:
     # scale 1, Accessibility, PostEvent and ScreenCapture pre-granted to /bin/bash. A versioned label, never
     # macos-latest.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Check out
         # actions/checkout v7.0.1
@@ -131,13 +131,16 @@ jobs:
         run: |
           set -uo pipefail
           status=0
-          scripts/live-check/hosted-pointer.sh || status=$?
-          case "$status" in
-            0) echo "live-pointer: every check passed" ;;
-            1) echo "::warning::live-pointer: some checks failed; see the summary (report-only, the job stays green)" ;;
-            *) echo "::error::live-pointer: the harness could not run the checks (exit $status: 2 stopped, 3 setup)"
-               exit 1 ;;
-          esac
+          # FOLDERLINK2: the folderlink step files, then the standard list, in one job; red when a row fails.
+          HOSTED_A3_LIST=scripts/live-check/audit3/steps/folderlink/hosted.list A3_STEP_LIMIT_S=400 \
+            scripts/live-check/hosted-pointer.sh || status=$?
+          mv "$HOSTED_EVIDENCE_DIR/summary.txt" "$HOSTED_EVIDENCE_DIR/summary-folderlink.txt"
+          mv "$HOSTED_EVIDENCE_DIR/idle-window.log" "$HOSTED_EVIDENCE_DIR/idle-window-folderlink.log"
+          standard=0
+          scripts/live-check/hosted-pointer.sh || standard=$?
+          cat "$HOSTED_EVIDENCE_DIR/summary-folderlink.txt" >> "$HOSTED_EVIDENCE_DIR/summary.txt"
+          echo "folderlink exit $status, standard list exit $standard"
+          [ "$status" -eq 0 ] && [ "$standard" -eq 0 ] || { echo "::error::live-pointer: a row failed or a part stopped"; exit 1; }
 
       - name: Summary
         if: always()
