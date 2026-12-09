@@ -1,0 +1,15 @@
+scripts/live-check/audit3/steps/basics2/r01-cmdw.steps
+scripts/live-check/audit3/steps/basics2/r02-cmdwterm.steps
+scripts/live-check/audit3/steps/basics2/r03-quitred.steps
+scripts/live-check/audit3/steps/basics2/r04-tree.steps
+scripts/live-check/audit3/steps/basics2/r05-misc.steps
+scripts/live-check/audit3/steps/basics2/r06-git.steps
+scripts/live-check/audit3/steps/basics2/w02-dock.steps
+scripts/live-check/audit3/steps/basics2/w04-windows.steps
+scripts/live-check/audit3/steps/basics2/f04-tree2.steps
+scripts/live-check/audit3/steps/basics2/e07-tabs.steps
+scripts/live-check/audit3/steps/basics2/t05-tabs.steps
+scripts/live-check/audit3/steps/basics2/g03-more.steps
+scripts/live-check/audit3/steps/basics2/s01-search.steps
+scripts/live-check/audit3/steps/basics2/s02-settings.steps
+scripts/live-check/audit3/steps/basics2/s03-menus.steps
