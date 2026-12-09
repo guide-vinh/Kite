@@ -130,10 +130,13 @@ hclick 2 win:-60,16
 wait 1500
 expect-unmoved
 sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
-row SM1 Settings (the project window stays), Minimize live at win:200,8
+# Settings has no enabled minimize button (only the red one, as a real title bar: Minimize does nothing there).
+row SM1 Settings (no yellow button: Minimize does nothing, both windows stay) at win:200,8
+markframe
 hclick 2 win:200,8
 wait 1500
-expect-shown-count 1
+expect-unmoved
+expect-shown-count 2
 windows
 sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
 relaunch
@@ -144,10 +147,12 @@ hkey cmd+,
 wait 1500
 expect-shown-count 2
 sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
-row SM2 Settings (the project window stays), Minimize live at win:-60,16
+row SM2 Settings (no yellow button: Minimize does nothing, both windows stay) at win:-60,16
+markframe
 hclick 2 win:-60,16
 wait 1500
-expect-shown-count 1
+expect-unmoved
+expect-shown-count 2
 windows
 sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
 relaunch
