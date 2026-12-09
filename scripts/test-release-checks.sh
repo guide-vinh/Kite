@@ -334,7 +334,9 @@ test_smoke_launch() {
     check "smoke: it counted the windows of the started PID" calls_have "^\\} $(cat "$work/smoke-pid")\$"
     check "smoke: it read the log of that PID" calls_have "processID == $(cat "$work/smoke-pid")"
     check "smoke: the started process is gone afterwards" smoke_process_gone
-    STUB_SLEEP=0 smoke 1 "smoke: an app that exits fails"
+    # The sleeper lives 1 s: long enough for the launch to find its PID (a 0 s one can be gone before `ps` sees it, and
+    # the script then fails as "no process", which the hosted runner did every time), short of the 2 s watch.
+    STUB_SLEEP=1 smoke 1 "smoke: an app that exits fails"
     check "smoke: that failure says it exited" out_has "the app exited within 2s"
     STUB_WINDOWS=0 smoke 1 "smoke: an app without a window fails"
     check "smoke: that failure says no window" out_has "the app showed no window within 2s"
