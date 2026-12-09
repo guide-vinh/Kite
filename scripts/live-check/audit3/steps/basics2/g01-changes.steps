@@ -1,0 +1,61 @@
+# BASICS2 g01-changes (hosted, classic, keys and pointer at the HID tap): stage, unstage, discard, commit
+sh rm -rf b2 && mkdir b2 && cd b2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf '1\n2\n3\n' > a.txt && cp a.txt b.txt && cp a.txt c.txt && git add -A && git commit -qm init && echo A >> a.txt && echo B >> b.txt && echo C >> c.txt && echo new > new.txt && echo ok
+project b2
+wait 2500
+hkey cmd+0
+wait 1200
+shotscreen changes
+texts changes
+dump changes
+row G01 click a changed file
+hclick 1 ~a.txt
+wait 1200
+shotscreen diff
+row G02 stage with the row button, unstage
+hhover ~a.txt
+wait 400
+hclick 1 AXButton:Stage file
+wait 1000
+sh cd b2 && git status --porcelain
+expect-sh cd b2 && test "$(git diff --cached --name-only | wc -l)" -eq 1
+shotscreen staged one
+hclick 1 AXButton:Unstage file
+expect-sh cd b2 && git diff --cached --quiet
+row G03 discard one file
+hright ~b.txt
+pick Discard Changes…
+wait 800
+shotscreen discard question
+hclick 1 AXButton:Discard
+expect-sh cd b2 && ! grep -q B b.txt && grep -q A a.txt && grep -q C c.txt
+row G04 discard a new file
+hright ~new.txt
+shotscreen new file menu
+pick Move to Trash
+wait 800
+hclick 1 AXButton:Move to Trash
+expect-sh ! test -e b2/new.txt
+sh ls ~/.Trash | grep new
+row G08 commit only what is staged, by command Return
+sh cd b2 && git add a.txt
+wait 1500
+hclick 1 AXTextArea:Commit message
+hkey cmd+return
+wait 600
+shotscreen empty message
+expect-sh cd b2 && test "$(git rev-list --count HEAD)" = 1
+htype second commit
+hkey cmd+return
+expect-sh cd b2 && test "$(git log -1 --format=%s)" = 'second commit' && test "$(git show --name-only --format= HEAD)" = a.txt && git diff --name-only | grep -qx c.txt
+wait 800
+shotscreen committed
+row G14 a hook that fails keeps the message
+sh cd b2 && git add c.txt && printf '#!/bin/sh\necho hook says no >&2\nexit 1\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+wait 1500
+hclick 1 AXTextArea:Commit message
+htype third try
+hkey cmd+return
+wait 1500
+shotscreen hook question or refusal
+texts hook
+expect-area Commit message = third try

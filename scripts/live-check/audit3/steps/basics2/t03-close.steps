@@ -1,0 +1,42 @@
+# BASICS2 t03-close (hosted, classic, keys and pointer at the HID tap): close and quit with a command running
+sh rm -rf b2 && mkdir -p b2 && echo l > b2/f.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; sleep 300 & wait\n
+wait 1000
+row T14 close a tab with a command running
+hkey cmd+w
+wait 1000
+shotscreen close running question
+expect-text terminate running
+hclick 1 AXButton:Cancel
+wait 400
+expect-sh pgrep -f 'sleep 300'
+row T14 by the tab's close button
+hclick 1 AXButton:Close Tab
+wait 1000
+shotscreen close button
+hkey esc
+wait 400
+expect-sh pgrep -f 'sleep 300'
+row W21 quit with a command running
+hkey cmd+q
+wait 1000
+shotscreen quit running question
+hclick 1 AXButton:Cancel
+wait 400
+expect-sh pgrep -f 'sleep 300'
+expect-shown b2
+row W01 red button with a command running
+windowbutton close b2
+wait 1000
+shotscreen red button running
+hkey esc
+wait 500
+expect-shown b2
+row T14 Terminate
+hkey cmd+w
+wait 800
+hclick 1 AXButton:Terminate
+expect-sh ! pgrep -f 'sleep 300'

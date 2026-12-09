@@ -45,6 +45,6 @@ public enum KeyCharacters {
         .returnKey: "\r", .tab: "\t", .delete: "\u{7F}", .escape: "\u{1B}",
         .upArrow: "\u{F700}", .downArrow: "\u{F701}", .leftArrow: "\u{F702}", .rightArrow: "\u{F703}",
         .f1: "\u{F704}", .f2: "\u{F705}", .f3: "\u{F706}", .f4: "\u{F707}",
-        .forwardDelete: "\u{F728}", .home: "\u{F729}", .end: "\u{F72B}", .pageUp: "\u{F72C}", .pageDown: "\u{F72D}",
+        .forwardDelete: "\u{F728}", .f6: "\u{F709}", .home: "\u{F729}", .end: "\u{F72B}", .pageUp: "\u{F72C}", .pageDown: "\u{F72D}",
     ]
 }

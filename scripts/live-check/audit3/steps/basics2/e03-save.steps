@@ -1,0 +1,72 @@
+# BASICS2 e03-save (hosted, classic, keys and pointer at the HID tap): save, undo after save, close with changes
+sh rm -rf b2 && mkdir b2 && printf 'alpha beta\nsecond\n' > b2/one.txt && printf 'other\n' > b2/two.txt && echo ok
+project b2
+wait 2000
+hclick 2 tree:one.txt
+wait 1000
+row E13 the first Return after opening from the tree
+hclick 1 ed:>alpha beta
+hkey return
+htype new
+has-ed alpha beta\nnew
+row E12 save writes
+hkey cmd+s
+expect-sh printf 'alpha beta\nnew\nsecond\n' | cmp - b2/one.txt
+row E11 undo after save goes back and marks edited; redo
+hkey cmd+z 4
+has-ed alpha beta\nsecond
+expect-sh grep -q new b2/one.txt
+shotscreen undone after save
+hkey cmd+shift+z 4
+has-ed alpha beta\nnew
+hkey cmd+s
+wait 600
+row E18 close an edited tab: Cancel, Save, Don't Save
+hclick 1 ed:>second
+htype Q1
+hkey cmd+w
+wait 800
+shotscreen close question
+hclick 1 AXButton:Cancel
+has-ed secondQ1
+expect-sh ! grep -q Q1 b2/one.txt
+hkey cmd+w
+wait 800
+hclick 1 AXButton:Save
+expect-sh grep -q Q1 b2/one.txt
+no-ed secondQ1
+hclick 2 tree:one.txt
+wait 1000
+hclick 1 ed:>second
+htype Q2
+hkey cmd+w
+wait 800
+hkey cmd+d
+wait 800
+shotscreen after command D in the question
+hkey esc
+row E18 Don't Save
+texts before dont save
+hkey cmd+w
+wait 800
+hclick 1 AXButton:Don't Save
+expect-sh ! grep -q Q2 b2/one.txt
+no-ed Q2
+row W02 red button with an unsaved file: Cancel keeps it
+hclick 2 tree:two.txt
+wait 1000
+hclick 1 ed:>other
+htype Z9
+windowbutton close b2
+wait 800
+shotscreen red button question
+hclick 1 AXButton:Cancel
+has-ed otherZ9
+expect-shown b2
+row W22 quit with an unsaved file: Cancel keeps it
+hkey cmd+q
+wait 1000
+shotscreen quit question
+hclick 1 AXButton:Cancel
+has-ed otherZ9
+expect-shown b2
