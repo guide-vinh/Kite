@@ -25,6 +25,13 @@ public struct FileNode: Sendable, Equatable, Hashable, Identifiable {
         isDirectory && !isPackage && !isLinkToItsOwnFolder
     }
 
+    /// Whether file actions act inside this node (New File/Folder, Open Terminal Here, a drop): a folder the tree
+    /// expands, never a link, which they treat as a file and act in its parent (FR-TREE-14, FR-TREE-24), even where
+    /// the tree opens the link (FIXBASICS).
+    public var isActionFolder: Bool {
+        isExpandable && !isSymlink
+    }
+
     public init(
         url: URL, name: String, isDirectory: Bool, isHidden: Bool, isSymlink: Bool, isPackage: Bool,
         isLinkToItsOwnFolder: Bool = false

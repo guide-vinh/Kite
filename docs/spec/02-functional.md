@@ -704,8 +704,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-TREE-14 · Menu targets and enablement
 - **Statement:** Kite shall enable the context menu items per target: a folder enables everything and New File/New
-  Folder/Open Terminal Here act in the folder; a file, package or symlink (never followed) enables everything and
-  they act in its parent; the empty area (project root) enables only New File, New Folder, Open Terminal Here, Reveal
+  Folder/Open Terminal Here act in the folder; a file, package or symlink (never followed, also a link to a folder
+  that the tree opens since FIXBASICS: `FileNode.isActionFolder`) enables everything and they act in its parent; the empty area (project root) enables only New File, New Folder, Open Terminal Here, Reveal
   in Finder and Copy Path, and shows the other items disabled. Open Terminal Here is disabled while no terminal tab can
   be opened.
 - **Rationale:** DECISIONS 2026-10-30; design choice (brief 14): packages and symlinks behave as files; the root's

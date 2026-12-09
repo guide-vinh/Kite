@@ -35,6 +35,14 @@ struct FileNodeTests {
         #expect(!Self.node(isDirectory: true, isSymlink: true, isLinkToItsOwnFolder: true).isExpandable)
     }
 
+    /// FR-TREE-14, FR-TREE-24: file actions act inside a folder only, never inside a link the tree opens.
+    @Test func onlyAFolderThatIsNoLinkIsAnActionFolder() {
+        #expect(Self.node(isDirectory: true).isActionFolder)
+        #expect(!Self.node(isDirectory: true, isSymlink: true).isActionFolder)
+        #expect(!Self.node(isDirectory: true, isPackage: true).isActionFolder)
+        #expect(!Self.node(isDirectory: false).isActionFolder)
+    }
+
     @Test func idIsURL() {
         let node = Self.node(isDirectory: false)
         #expect(node.id == node.url)

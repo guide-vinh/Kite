@@ -68,6 +68,19 @@ struct FileTreeDropTests {
         #expect(whole.isRoot(root) && !rows.contains { whole.covers($0, root: root) })
     }
 
+    /// FR-TREE-24: a link to a folder counts as a file (as in the context menu, FR-TREE-14), also now that the tree
+    /// opens it as a folder (FIXBASICS): the drop goes to its parent and nothing springs open.
+    @Test func aLinkToAFolderTakesTheDropInItsParent() {
+        let link = FileNode(
+            url: root.appending(path: "linked", directoryHint: .isDirectory), name: "linked", isDirectory: true,
+            isHidden: false, isSymlink: true, isPackage: false
+        )
+        #expect(link.isExpandable)
+        let target = TreeDropTarget.at(0, in: [FileTreeRow(node: link, depth: 0, isExpanded: false)], root: root)
+        #expect(target.folder == root)
+        #expect(target.collapsed == nil)
+    }
+
     // MARK: Spring opening
 
     @Test func aCollapsedFolderOpensAfterTheHoverAndNotWhenTheDragMovedOn() async {
