@@ -31,7 +31,7 @@ jobs:
     # scale 1, Accessibility, PostEvent and ScreenCapture pre-granted to /bin/bash. A versioned label, never
     # macos-latest.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - name: Check out
         # actions/checkout v7.0.1
@@ -128,13 +128,15 @@ jobs:
         shell: bash
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
+          HOSTED_A3_LIST: scripts/live-check/audit3/steps/dockreopen/hosted.list
+          A3_STEP_LIMIT_S: "150"
         run: |
           set -uo pipefail
           status=0
           scripts/live-check/hosted-pointer.sh || status=$?
           case "$status" in
             0) echo "live-pointer: every check passed" ;;
-            1) echo "::warning::live-pointer: some checks failed; see the summary (report-only, the job stays green)" ;;
+            1) echo "::error::live-pointer: some checks failed; see the summary"; exit 1 ;;
             *) echo "::error::live-pointer: the harness could not run the checks (exit $status: 2 stopped, 3 setup)"
                exit 1 ;;
           esac
