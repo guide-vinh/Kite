@@ -1,0 +1,14 @@
+steps/basics2/e01-mouse.steps
+steps/basics2/e02-keys.steps
+steps/basics2/e03-save.steps
+steps/basics2/e04-find.steps
+steps/basics2/e05-disk.steps
+steps/basics2/e06-special.steps
+steps/basics2/e07-tabs.steps
+steps/basics2/f01-tree.steps
+steps/basics2/f02-rename.steps
+steps/basics2/f03-finder.steps
+steps/basics2/f04-tree2.steps
+steps/basics2/g01-changes.steps
+steps/basics2/g02-branches.steps
+steps/basics2/g03-more.steps
