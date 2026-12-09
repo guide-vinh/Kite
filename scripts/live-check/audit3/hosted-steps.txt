@@ -1,0 +1,10 @@
+steps/basics2/r03-quitred.steps
+steps/basics2/e03-save.steps
+steps/basics2/e04-find.steps
+steps/basics2/e06-special.steps
+steps/basics2/f03-finder.steps
+steps/basics2/w01-window.steps
+steps/fixbasics/a01-jobs.steps
+steps/fixbasics/a02-cmdw.steps
+steps/fixbasics/a03-keys.steps
+standard
