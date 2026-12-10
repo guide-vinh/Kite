@@ -92,9 +92,12 @@ struct EditorTerminalTabButton: View {
         let font = typography.tabTitle(selected: isActive, isPreview: false)
         if isRenaming {
             TerminalTabRenameField(
-                initialName: tab.displayTitle, onCommit: actions.commitRename, onCancel: actions.cancelRename
+                initialName: tab.displayTitle,
+                pointSize: typography.tabTitlePointSize,
+                isEmphasized: isActive,
+                onCommit: actions.commitRename,
+                onCancel: actions.cancelRename
             )
-            .font(font)
         } else {
             Text(verbatim: tab.pillTitle(agent: agent))
                 .font(font)
