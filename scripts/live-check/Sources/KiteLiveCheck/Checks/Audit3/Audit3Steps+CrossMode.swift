@@ -123,7 +123,8 @@ extension Audit3Steps {
                 // The real pointer, ⌘ released after it (`pointerClick`). A ⌘-click posted to the copy's PID never
                 // opened a file link (hosted runs 47503323021 to 47519442830, Split, Tabs and the right pane alike):
                 // AppKit takes a PID-posted click where the HID cursor is, not at the event's point (IDLEWIN).
-                try await gate.pointerClick(at: point, modifiers: modifiers)
+                // It moves onto the text first: a folder path opens only once the hover check found it (F1HARNESS).
+                try await gate.pointerClick(at: point, modifiers: modifiers, approach: true)
             }
             return
         }
