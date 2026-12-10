@@ -13,7 +13,10 @@ extension TerminalGridView {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
         cancelWaitingFolder(with: event)
-        if beginLinkClick(with: event, at: point) || beginPathClick(with: event, at: point) {
+        let diagLink = beginLinkClick(with: event, at: point)
+        let diagPath = diagLink ? false : beginPathClick(with: event, at: point)
+        diagLog("down count=\(event.clickCount) link=\(diagLink) path=\(diagPath) pending=\(mouse.pathClick != nil)")
+        if diagLink || diagPath {
             return
         }
         if beginReporting(.left, with: event, at: point) {
@@ -39,6 +42,7 @@ extension TerminalGridView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        diagLog("up pending=\(mouse.pathClick != nil) selected=\(hasSelection)")
         handOverPathPress(with: event, at: convert(event.locationInWindow, from: nil))
         let gesture = mouse.gesture
         mouse.gesture = nil
@@ -111,6 +115,7 @@ extension TerminalGridView {
 
     override func mouseMoved(with event: NSEvent) {
         trackLinkHover(with: event)
+        diagLog("moved")
         guard mouse.gesture == nil, engine.modes.mouseTracking == .anyEvent else {
             return
         }
@@ -131,5 +136,14 @@ extension TerminalGridView {
         for rect in linkCursorRects {
             addCursorRect(rect, cursor: .pointingHand)
         }
+    }
+}
+
+extension TerminalGridView {
+    /// F1BISECT2 diagnostic only (never merged).
+    func diagLog(_ what: String) {
+        let line = "DIAG \(what) key=\(window?.isKeyWindow ?? false) active=\(NSApp.isActive) "
+            + "gesture=\(mouse.gesture != nil) hover=\(linkHover.target != nil)"
+        logger.info("\(line, privacy: .public)")
     }
 }
