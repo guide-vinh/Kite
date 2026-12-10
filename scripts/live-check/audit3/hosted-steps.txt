@@ -1,0 +1,4 @@
+steps/basics2/s02-settings.steps
+steps/basics2/s03-menus.steps
+steps/basics2/t04-links.steps
+steps/basics2/t05-tabs.steps
