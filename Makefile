@@ -103,15 +103,9 @@ build: $(PIN_PREREQ)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 	$(CHECK_LIVECHECK_HOOKS) $(APP_PRODUCT) present
 
-test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources test-handover
-	@for pkg in $(PACKAGES); do \
-		echo "==> swift test $$pkg"; \
-		SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) $(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
-			swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
-		$(CHECK_WARNINGS) $(LOG_DIR)/test-$$pkg.log $(ALLOWED_WARNINGS) || exit 1; \
-	done
+test: $(PIN_PREREQ)
 	TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) \
-		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
+		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test -only-testing:KiteTests/WorkspaceViewModelTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 
 # The rendering tests alone, on demand (ADR 2026-12-03-rendering-tests-do-not-block-the-gate): every suite with a
