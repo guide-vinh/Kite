@@ -39,23 +39,6 @@ struct TerminalTabRenameTests {
         viewModel.terminateAll()
     }
 
-    /// Rename Tab… on a pill that is not selected selects its tab, whose terminal is shown then: it must not take the
-    /// keyboard from the rename field (run 48497137390 t05: "kitetabone" never reached the field).
-    @Test func noTerminalTakesTheKeyboardWhileARenameFieldIsOpen() async throws {
-        let (viewModel, first, _) = try await activated()
-        viewModel.newTab()
-        await viewModel.pendingNewTab?.value
-        let second = try #require(viewModel.tabs.last)
-        #expect(viewModel.selectedTabID == second.id)
-        viewModel.beginRename(id: first.id)
-        #expect(viewModel.selectedTabID == first.id)
-        #expect(!viewModel.mayTakeFocus(tabID: first.id))
-        #expect(!viewModel.mayTakeFocus(tabID: second.id))
-        viewModel.commitRename(id: first.id, name: "kitetabone")
-        #expect(viewModel.mayTakeFocus(tabID: first.id))
-        viewModel.terminateAll()
-    }
-
     @Test func cancelKeepsTheNameAndALateCommitIsIgnored() async throws {
         let (viewModel, tab, _) = try await activated()
         tab.rename(to: "server")

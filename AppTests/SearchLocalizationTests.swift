@@ -21,7 +21,7 @@ struct SearchLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         #expect(
-            english.count == 107, // AUDIT3 ST17: 18 more Settings controls' keywords; FOLDERLINK 1.
+            english.count == 106, // AUDIT3 ST17: 18 more Settings controls' keywords.
             """
             32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C) \
             + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a) \

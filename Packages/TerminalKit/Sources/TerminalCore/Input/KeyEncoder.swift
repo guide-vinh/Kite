@@ -3,12 +3,8 @@ import Foundation
 /// Turns a key event plus the terminal's input modes into the bytes an xterm-compatible terminal sends
 /// (ADR 0031 D7, TE-IN-04/06). Pure: no state, no platform types.
 public enum KeyEncoder {
-    /// Bytes to write to the PTY; `[]` when the event must not be sent (any other ⌘ combination, F0/F21+). The Mac's
-    /// line-editing keys (⌥← ⌥→ ⌥⌫ ⌘← ⌘→ ⌘⌫) come first, as Terminal.app sends them (`MacEditingKeys`).
+    /// Bytes to write to the PTY; `[]` when the event must not be sent (any ⌘ combination, F0/F21+).
     public static func encode(_ event: KeyEvent, options: KeyEncodingOptions) -> [UInt8] {
-        if let bytes = MacEditingKeys.bytes(for: event) {
-            return bytes
-        }
         let modifiers = event.modifiers
         if modifiers.contains(.command) {
             return []

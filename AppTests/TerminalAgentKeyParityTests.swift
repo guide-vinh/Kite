@@ -31,8 +31,6 @@ struct TerminalAgentKeyParityTests {
 
     private static let escape: UInt8 = 0x1B
     private static let delete: UInt8 = 0x7F
-    private static let wordLeft = UInt8(ascii: "b")
-    private static let wordRight = UInt8(ascii: "f")
 
     /// The keys in the order they are pressed; Esc last, as it may close the find bar.
     nonisolated static let keys: [(name: String, shortcut: Shortcut)] = [
@@ -52,13 +50,11 @@ struct TerminalAgentKeyParityTests {
         ("Esc", Shortcut(key: KeyEquivalent.escape.character, modifiers: [])),
     ]
 
-    /// The bytes the terminal sends (measured, x1a2). ⌥← / ⌥→ are `ESC b` / `ESC f`, as Terminal.app sends them
-    /// (FR-TERM-34a, FIXBASICS 2026-12-09); x1a2 measured the xterm form `CSI 1;3D` / `CSI 1;3C`, which zsh printed
-    /// as ";3D" (BASICS2 bug 4). Readline, zsh, vim and Claude Code's input read `ESC b` / `ESC f` as word left / right.
+    /// The bytes the terminal sends (measured, x1a2). ⌥← / ⌥→ are `CSI 1;3D` / `CSI 1;3C`, not `ESC b` / `ESC f`.
     private static let shared: [String: [UInt8]] = [
         "⌃C": [0x03], "⌃V": [0x16], "⌃_": [0x1F], "⌃G": [0x07], "⌃O": [0x0F], "⌃R": [0x12], "⌃T": [0x14],
         "⌃J": [0x0A], "⌥↩": [escape, 0x0D], "⌥⌫": [escape, delete], "⇧Tab": Array("\u{1B}[Z".utf8),
-        "Esc": [escape], "⌥←": [escape, wordLeft], "⌥→": [escape, wordRight],
+        "Esc": [escape], "⌥←": Array("\u{1B}[1;3D".utf8), "⌥→": Array("\u{1B}[1;3C".utf8),
     ]
 
     /// The expected table.

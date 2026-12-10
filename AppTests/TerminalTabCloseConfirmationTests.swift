@@ -30,21 +30,6 @@ struct TerminalTabCloseConfirmationTests {
         #expect(session.terminateCount == 1)
     }
 
-    /// FIXBASICS: `sleep 300 &` or `sleep 300 & wait` leaves the shell in the foreground; its job still ends with the
-    /// tab, so the tab asks, like Terminal.app.
-    @Test func shellWithABackgroundJobAsks() async throws {
-        let (viewModel, tab, session) = try await firstTab()
-        session.shellJobsResult = .running(processNames: ["sleep"])
-        let request = viewModel.requestCloseTab(id: tab.id)
-        #expect(await Poll.until { viewModel.terminationPrompter.prompt != nil })
-        let prompt = try #require(viewModel.terminationPrompter.prompt)
-        #expect(prompt.entries == [TerminalBusyTab(tabID: tab.id, title: tab.title, processNames: ["sleep"])])
-        viewModel.terminationPrompter.answer(false)
-        await request.value
-        #expect(viewModel.tabs.map(\.id) == [tab.id])
-        #expect(session.terminateCount == 0)
-    }
-
     @Test func exitedTabClosesWithoutProbing() async throws {
         let (viewModel, tab, session) = try await firstTab(.running(processNames: Self.busyNames))
         session.simulateExit(.exited(0))

@@ -33,8 +33,7 @@ struct EditorTopRowTests {
         let geometry = try #require(TitlebarGeometry(window: window))
         let editor = try harness.editorFrame()
         let drag = try #require(harness.dragViews().first)
-        // Every drag view of the row lies in the band (the strip right of the tab, and behind the chips and buttons).
-        #expect(harness.dragViews().allSatisfy { $0.frame.maxY <= window.frame.height - Self.panelTop })
+        #expect(harness.dragViews().count == 1)
         #expect(drag.frame.maxY == window.frame.height - Self.panelTop)
         #expect(drag.frame.height == geometry.rowHeight)
         // Right of the tab (at least its minimum width), left of the Info button, and not empty.

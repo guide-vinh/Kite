@@ -14,8 +14,6 @@ struct DeleteLineKeyRoutingTests {
     private static let jetBrains = ShortcutRegistry.keymap(for: .jetBrains)
     private static let classic = ShortcutRegistry.keymap(for: .kiteClassic)
     private static let text = "keep\nremove me\nlast\n"
-    /// ⌃U, what the terminal sends for ⌘⌫ (FR-TERM-34a).
-    private static let deleteToLineStart: UInt8 = 0x15
 
     /// A hosted editor with `keymap`'s editor key commands, the caret inside "remove me".
     private func hostedEditor(
@@ -78,10 +76,9 @@ struct DeleteLineKeyRoutingTests {
         #expect(deleteLine.first?.keyEquivalent.isEmpty == true)
     }
 
-    /// The terminal view (`TerminalGridView`) declines ⌘⌫, so the menu gets it first, and in `keyDown` sends ⌃U only,
-    /// the shell's delete to the line start as in Terminal.app (FR-TERM-34a, FIXBASICS): no DEL, and not the editor's
-    /// Delete Line. Both keyboard modes are covered in TerminalKit (`TerminalMenuKeyEquivalentTests`,
-    /// `GridMenuKeyEquivalentTests`) and `GridTerminalKeymapDeclineTests`.
+    /// The terminal view (`TerminalGridView`) declines ⌘⌫ and also drops it in `keyDown` (no DEL, no line deleted:
+    /// Delete Line is editor-only). Both keyboard modes are covered in TerminalKit
+    /// (`TerminalMenuKeyEquivalentTests`, `GridMenuKeyEquivalentTests`) and `GridTerminalKeymapDeclineTests`.
     @Test
     func terminalViewDeclinesCommandDelete() throws {
         let terminal = try HostedEngineTerminal()
@@ -89,7 +86,7 @@ struct DeleteLineKeyRoutingTests {
         let event = try RealKeyEvent.keyDown(for: Self.commandDelete)
         #expect(!terminal.view.performKeyEquivalent(with: event))
         terminal.view.keyDown(with: event)
-        #expect(terminal.sentBytes == [Self.deleteToLineStart], "bytes: \(terminal.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "bytes: \(terminal.sentBytes)")
     }
 
     @Test func classicKeepsDeleteToLineStartInTheEditor() async throws {

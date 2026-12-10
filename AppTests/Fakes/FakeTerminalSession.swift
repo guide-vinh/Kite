@@ -73,8 +73,6 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
     /// Runs inside `foregroundActivity()`, once the answer is taken: what changes between a probe and its use.
     @ObservationIgnored var onForegroundProbe: (@MainActor () -> Void)?
-    /// The shell's jobs `closingActivity()` reports while the foreground is idle (`ShellJobReporting`, FIXBASICS).
-    @ObservationIgnored var shellJobsResult: TerminalForegroundActivity = .idle
     /// How often `foregroundActivity()` was asked.
     @ObservationIgnored private(set) var foregroundProbeCount = 0
     /// What `agentProcess()` reports (`AgentProcessReporting`, step 52; scripted by the test, `nil`: none).

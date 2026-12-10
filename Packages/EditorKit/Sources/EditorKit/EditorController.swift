@@ -21,10 +21,6 @@ public final class EditorController: NSObject {
     var onFocusChange: (@MainActor (Bool) -> Void)?
     /// The focus last reported through `onFocusChange`.
     var lastReportedFocus: Bool?
-    /// Watches the find bar closing, to give the keyboard back to the text (`EditorController+FindBarClose`).
-    var findBarObservation: NSKeyValueObservation?
-    /// Whether the keyboard was in this editor right before its find bar closed.
-    var hadFocusBeforeFindBarClosed = false
 
     init(buffer: EditorBuffer, configuration: EditorConfiguration) {
         self.buffer = buffer
@@ -48,7 +44,6 @@ public final class EditorController: NSObject {
         EditorViewFactory.install(textView: textView, gutter: gutter, in: scrollView)
         textView.delegate = self
         connectCallbacks()
-        observeFindBarClose()
         buffer.observer = self
         applyConfiguration(configuration)
         restoreViewState()

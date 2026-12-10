@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 @testable import Kite
 import Testing
@@ -13,17 +12,6 @@ struct AppActivatorTests {
         #expect(!AppActivator.activate(environment: environment))
         #expect(AppActivator.isTestHost(ProcessInfo.processInfo.environment), "this run is the test host")
         #expect(!AppActivator.activate(), "the default reads the process environment")
-    }
-
-    /// TESTFOCUS: the test host runs as an accessory app from before its launch finishes, so its launch and its windows
-    /// never make it the person's front app; any other run keeps the regular policy.
-    @Test func theTestHostRunsInTheBackground() {
-        #expect(NSApp.activationPolicy() == .accessory, "set in applicationWillFinishLaunching")
-        #expect(!NSApp.isActive || HostedOnly.isEnabled, "nothing activated the test host")
-        #expect(!AppActivator.keepTestHostInBackground(environment: [:]), "not the test host: the policy is left alone")
-        #expect(NSApp.activationPolicy() == .accessory)
-        #expect(AppActivator.keepTestHostInBackground())
-        #expect(NSApp.activationPolicy() == .accessory)
     }
 
     @Test func anyOtherRunIsNotTheTestHost() {

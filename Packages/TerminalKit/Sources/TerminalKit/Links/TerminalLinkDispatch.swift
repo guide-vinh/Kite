@@ -16,8 +16,6 @@ enum TerminalLinkDispatch {
             handler.openInEditor(fileURL, line: line)
         case let .revealInFinder(fileURL):
             handler.revealInFinder(fileURL)
-        case let .openFolder(folderURL):
-            handler.openFolder(folderURL)
         case .ignore:
             break
         }
@@ -43,25 +41,6 @@ enum TerminalLinkDispatch {
                 return
             }
             logger.info("Terminal path link click: \(action.logLabel, privacy: .public)")
-            perform(action, with: handler)
-        }
-    }
-
-    /// Looks `folder` up again off the main actor (`TerminalFolderPathResolver`, no automounts) and hands it to
-    /// `handler`: a folder is opened in Finder, a package only selected. Nothing happens when it is gone.
-    @discardableResult
-    static func openFolderPath(
-        _ folder: TerminalImagePath,
-        handler: any TerminalLinkHandling,
-        logger: Logger
-    ) -> Task<Void, Never> {
-        Task { @MainActor in
-            let home = FileManager.default.homeDirectoryForCurrentUser
-            guard let action = await TerminalFolderPathResolver.action(for: folder, home: home) else {
-                logger.debug("Terminal folder path click: no such folder")
-                return
-            }
-            logger.info("Terminal folder path click: \(action.logLabel, privacy: .public)")
             perform(action, with: handler)
         }
     }

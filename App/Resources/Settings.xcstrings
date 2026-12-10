@@ -3487,40 +3487,6 @@
         }
       }
     },
-    "settings.terminal.behavior.folderClick" : {
-      "comment" : "Settings > Shell > Behaviour: switch, a plain click on a printed folder path opens it in Finder.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open folder paths with a single click"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mở đường dẫn thư mục bằng một cú nhấp"
-          }
-        }
-      }
-    },
-    "settings.terminal.behavior.folderClick.note" : {
-      "comment" : "Hint under the Open folder paths with a single click switch.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A click on a folder path printed in the terminal opens the folder in Finder. Off: only ⌘-click does."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhấp vào đường dẫn thư mục in trong terminal để mở thư mục trong Finder. Khi tắt: chỉ ⌘-nhấp mới mở."
-          }
-        }
-      }
-    },
     "settings.terminal.behavior.imageClick" : {
       "comment" : "Label and switch: a single click on an image path printed in a terminal opens the image viewer (off: ⌘-click only).",
       "localizations" : {
@@ -3544,13 +3510,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A click on an image path printed in the terminal shows the image. Web links and other file paths still need ⌘-click."
+            "value" : "A click on an image path printed in the terminal shows the image. Other links still need ⌘-click."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhấp vào đường dẫn ảnh in trong terminal để xem ảnh. Liên kết web và đường dẫn tệp khác vẫn cần ⌘-nhấp."
+            "value" : "Nhấp vào đường dẫn ảnh in trong terminal để xem ảnh. Các liên kết khác vẫn cần ⌘-nhấp."
           }
         }
       }

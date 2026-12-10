@@ -81,8 +81,6 @@ struct GitCommandRunner: Sendable {
             throw .gitNotFound
         }
         let result: ProcessResult
-        let started = ContinuousClock.now
-        logger.log(level: GitCommandTrace.level, "git \(subcommand, privacy: .public) started")
         do {
             result = try await runner.run(
                 executable: git,
@@ -98,37 +96,12 @@ struct GitCommandRunner: Sendable {
                 outputLimit: outputLimit
             )
         } catch {
-            logFailure(subcommand, error, since: started)
+            logger.error("git \(subcommand, privacy: .public) could not be run")
             throw .processFailed(error)
         }
-        logFinished(subcommand, result, since: started)
-        return result
-    }
-
-    private func logFailure(_ subcommand: String, _ error: ProcessError, since started: ContinuousClock.Instant) {
-        let elapsed = GitCommandTrace.milliseconds(ContinuousClock.now - started)
-        logger.error("""
-            git \(subcommand, privacy: .public) could not be run after \
-            \(elapsed, format: .fixed(precision: 0), privacy: .public) ms: \(Self.reason(error), privacy: .public)
-            """)
-    }
-
-    private func logFinished(_ subcommand: String, _ result: ProcessResult, since started: ContinuousClock.Instant) {
         let status = String(describing: result.status)
-        let elapsed = GitCommandTrace.milliseconds(ContinuousClock.now - started)
-        logger.log(level: GitCommandTrace.level, """
-            git \(subcommand, privacy: .public) finished: \(status, privacy: .public) in \
-            \(elapsed, format: .fixed(precision: 0), privacy: .public) ms
-            """)
-    }
-
-    /// The kind of a runner failure, without the executable's path or any detail that could hold one.
-    static func reason(_ error: ProcessError) -> String {
-        switch error {
-        case .timedOut: "timed out"
-        case .cancelled: "cancelled"
-        case .launchFailed: "launch failed"
-        }
+        logger.debug("git \(subcommand, privacy: .public) finished: \(status, privacy: .public)")
+        return result
     }
 
     /// `<globalOptions> [<precomposeOptions>] [--literal-pathspecs] <subcommand> <arguments...>` (`fsmonitorOptions`
