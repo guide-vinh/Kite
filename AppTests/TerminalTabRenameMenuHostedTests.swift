@@ -24,7 +24,9 @@ struct TerminalTabRenameMenuHostedTests {
         guard let editor = window.firstResponder as? NSTextView, editor.isFieldEditor else {
             return nil
         }
-        return editor.delegate as? FocusOnAppearTextField
+        // The field being edited is the field editor's delegate (typed only as the delegate protocol).
+        let edited = editor.delegate as AnyObject?
+        return edited as? FocusOnAppearTextField
     }
 
     @Test func renameFromTheMenuOnAnotherPillKeepsOneFieldWithTheKeyboard() async throws {
