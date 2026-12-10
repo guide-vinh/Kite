@@ -72,21 +72,30 @@ expect "nothing requested: red" empty 0 1 "verdict: red: no requested rows"
 expect "no evidence folder: red" missing 3 1 "no requested rows, harness exit 3 (setup)"
 expect "the harness stopped after its rows: red" pass 2 1 "harness exit 2 (stopped)"
 
-# The workflow: the checks' step is the bare script call, nothing swallows its status, summary and upload always run.
-if grep -qx '        run: scripts/live-check/hosted-pointer.sh' "$workflow" && ! grep -q 'continue-on-error' "$workflow"; then
-    pass "the workflow step ends with the script's status"
+# The workflow (ADR 2026-12-10-gate-job-green-when-the-workflow-started): the checks' step hands a setup exit of the
+# script on as a not-run record, a step that cannot run records KITE_NOT_RUN and ends green, checkout and the package
+# resolve are retried, and the Verdict step writes the not-run line; nothing ends red on purpose.
+# shellcheck disable=SC2016 # the workflow's own text
+for text in 'scripts/live-check/hosted-pointer.sh || status=$?' 'echo "KITE_NOT_RUN=live checks: hosted-pointer.sh exit $status' \
+    'not_run() { echo "KITE_NOT_RUN=$1: ' "id: checkout3" "if: steps.checkout2.outcome == 'failure'" \
+    'scripts/ci-retry.sh "$RETRY_ATTEMPTS" "$RETRY_PAUSE_SECONDS" "$log" -- make resolve-pins' \
+    "if: env.KITE_NOT_RUN == '' && steps.build.outcome == 'success'" 'scripts/gate-verdict.sh --not-run "$reason" "$out"'; do
+    if grep -qF -- "$text" "$workflow"; then pass "live-pointer.yml: $text"; else fail "live-pointer.yml: $text" "missing"; fi
+done
+if ! grep -qE '(^|[^_])exit [1-9]|::error::' "$workflow"; then
+    pass "live-pointer.yml: no step exits red or writes an error on purpose"
 else
-    fail "the workflow step ends with the script's status" "changed"
+    fail "live-pointer.yml: no step exits red or writes an error on purpose" "$(grep -nE '(^|[^_])exit [1-9]|::error::' "$workflow" | head -3)"
 fi
-for step in Summary "Upload evidence"; do
+for step in Verdict Summary "Upload evidence"; do
     if grep -A1 -x "      - name: $step" "$workflow" | grep -qx '        if: always()'; then
         pass "$step runs on red too"
     else
         fail "$step runs on red too" "no if: always()"
     fi
 done
-# ADR 2026-12-09-live-pointer-job-green-when-it-measured: the job's colour follows the harness only (0, 1 and 2 green, 3 and
-# others red), and every FAIL and NOT RUN row of the verdict lands in failures.txt.
+# ADR 2026-12-09-live-pointer-job-green-when-it-measured: the script exits 0 when the harness ran (0, 1 and 2), its own
+# exit otherwise (the workflow makes that a not-run record), and every FAIL and NOT RUN row lands in failures.txt.
 hosted="$script_dir/live-check/hosted-pointer.sh"
 # shellcheck disable=SC2016 # the script's own text
 ending=$(sed -n '/^case "\$status" in$/,/^esac$/p' "$hosted" | tr -s ' ')

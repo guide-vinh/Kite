@@ -19,14 +19,26 @@ permissions:
 # No concurrency group (ADR 2026-12-10-gate-job-green-when-it-ran): GitHub keeps one pending run per group, so a second
 # dispatch of the same ref cancelled the queued one. Each run has its own VM, checkout and artifact, so two runs of one
 # ref cannot disturb each other; both run.
+#
+# Green whenever the workflow could start (ADR 2026-12-10-gate-job-green-when-the-workflow-started; PO 2026-12-10: no
+# red run). Checkout and the package resolve are retried (network). A step that still cannot run records
+# `KITE_NOT_RUN=<step>: <reason>` in $GITHUB_ENV and ends green through not_run (its EXIT trap turns an unexpected
+# failure into the same record); every later step then skips, and the Verdict step writes `not run: <step>: <reason>`
+# to build/gate-result/failures.txt, which the Summary step shows as a warning and the artifact carries. The strict
+# paths stay strict: scripts/gate-local.sh, the pre-push hook and make release block on gate.sh's own exit.
 jobs:
   gate:
     # GitHub's Xcode 27 arm64 image (actions/runner-images images/macos/xcode-27-arm64-Readme.md): macOS 27, Xcode
     # 27.0, 27.1 (image default) and 27.2. A versioned image label, never macos-latest.
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 110
+    env:
+      RETRY_ATTEMPTS: "3" # the package resolve; the checkout has three steps
+      RETRY_PAUSE_SECONDS: "30"
     steps:
       - name: Check out
+        id: checkout1
+        continue-on-error: true
         # actions/checkout v7.0.1
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,7 +46,46 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Pause before checkout attempt 2
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: sleep "$RETRY_PAUSE_SECONDS"
+
+      - name: Check out (attempt 2)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pause before checkout attempt 3
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: sleep "$RETRY_PAUSE_SECONDS"
+
+      - name: Check out (attempt 3)
+        id: checkout3
+        if: steps.checkout2.outcome == 'failure'
+        continue-on-error: true
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout result
+        if: steps.checkout3.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "KITE_NOT_RUN=checkout: actions/checkout failed in 3 attempts (see the Check out steps)" >> "$GITHUB_ENV"
+
       - name: Check macOS version
+        if: env.KITE_NOT_RUN == ''
         # Kite builds, tests and releases on macOS 27; older runners fail late at TerminalKit font/pixel tests (system
         # font metrics differ), so refuse them here (ADR 2026-12-02-the-gate-needs-macos-27).
         shell: bash
@@ -42,15 +93,17 @@ jobs:
           MACOS_MIN_MAJOR: "27"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run "macOS check" "a command failed (exit $status); see the step log"' EXIT
           version=$(sw_vers -productVersion)
           major=${version%%.*}
           echo "runner macOS $version"
           if ! [[ "$major" =~ ^[0-9]+$ ]] || [ "$major" -lt "$MACOS_MIN_MAJOR" ]; then
-            echo "::error::gate: this runner runs macOS $version; the gate needs macOS $MACOS_MIN_MAJOR or later (the release environment)"
-            exit 1
+            not_run "macOS check" "this runner runs macOS $version; the gate needs macOS $MACOS_MIN_MAJOR or later"
           fi
 
       - name: Select Xcode
+        if: env.KITE_NOT_RUN == ''
         # Pins the Xcode the dev Mac builds with (XCODE_VERSION) and makes it the only Xcode any process sees. The
         # first hosted run (47027645177) set just DEVELOPER_DIR=27.2: the GitKit test sandbox runs git with a clean
         # environment (no DEVELOPER_DIR), so the /usr/bin/git xcrun shim fell back to the image's xcode-select default
@@ -63,9 +116,10 @@ jobs:
           XCODE_VERSION: "27.2"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run "Xcode" "a command failed (exit $status); see the step log"' EXIT
           if [ "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ]; then
-            echo "::error::gate: this step runs xcode-select -s and is for GitHub-hosted runners only (RUNNER_ENVIRONMENT='${RUNNER_ENVIRONMENT:-}')"
-            exit 1
+            not_run Xcode "xcode-select -s is for GitHub-hosted runners only (RUNNER_ENVIRONMENT='${RUNNER_ENVIRONMENT:-}')"
           fi
           selected_app=""
           for app in /Applications/Xcode*.app; do
@@ -77,32 +131,32 @@ jobs:
             fi
           done
           if [ -z "$selected_app" ]; then
-            echo "::error::gate: Xcode $XCODE_VERSION is not installed in /Applications/Xcode*.app"
-            exit 1
+            not_run Xcode "Xcode $XCODE_VERSION is not installed in /Applications/Xcode*.app"
           fi
           developer_dir="$selected_app/Contents/Developer"
           sudo -n xcode-select -s "$developer_dir" \
-            || { echo "::error::gate: sudo xcode-select -s $developer_dir failed"; exit 1; }
+            || not_run Xcode "sudo xcode-select -s $developer_dir failed"
           {
             echo "DEVELOPER_DIR=$developer_dir"
             echo "TEST_RUNNER_DEVELOPER_DIR=$developer_dir"
           } >> "$GITHUB_ENV"
           echo "Selected Xcode $XCODE_VERSION: $developer_dir"
           [ "$(xcode-select -p)" = "$developer_dir" ] \
-            || { echo "::error::gate: xcode-select -p reports $(xcode-select -p), not $developer_dir"; exit 1; }
+            || not_run Xcode "xcode-select -p reports $(xcode-select -p), not $developer_dir"
           xcodebuild -version
           # What the GitKit test sandbox sees: PATH and HOME only, no DEVELOPER_DIR.
           clean_git=$(env -i PATH=/usr/bin:/bin HOME="$HOME" xcrun --find git) \
-            || { echo "::error::gate: a clean-environment xcrun --find git failed"; exit 1; }
+            || not_run Xcode "a clean-environment xcrun --find git failed"
           echo "clean-environment git: $clean_git"
           case "$clean_git" in
             "$developer_dir"/*) ;;
-            *) echo "::error::gate: a clean-environment git resolves outside Xcode $XCODE_VERSION ($clean_git)"; exit 1 ;;
+            *) not_run Xcode "a clean-environment git resolves outside Xcode $XCODE_VERSION ($clean_git)" ;;
           esac
           env -i PATH=/usr/bin:/bin HOME="$HOME" /usr/bin/git --version \
-            || { echo "::error::gate: a clean-environment /usr/bin/git does not run"; exit 1; }
+            || not_run Xcode "a clean-environment /usr/bin/git does not run"
 
       - name: Bootstrap
+        if: env.KITE_NOT_RUN == ''
         # Installs only what is missing on the image (xcodegen is not on it; swiftformat is); never sudo, never
         # upgrades an installed tool. Homebrew installs from the image's own tap snapshot (no auto-update). No Metal
         # Toolchain: Kite has no .metal sources and no SwiftTerm since TE-MIG-05 (ADR 2026-12-04-remove-swiftterm).
@@ -113,6 +167,8 @@ jobs:
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run "bootstrap" "a command failed (exit $status); see the step log"' EXIT
           installed=()
           for tool in swiftformat xcodegen; do
             if command -v "$tool" > /dev/null 2>&1; then
@@ -120,11 +176,10 @@ jobs:
               continue
             fi
             if ! command -v brew > /dev/null 2>&1; then
-              echo "::error::gate: $tool is missing and Homebrew is not on the runner's PATH; install $tool by hand"
-              exit 1
+              not_run bootstrap "$tool is missing and Homebrew is not on the runner's PATH"
             fi
             echo "$tool: missing, brew install $tool"
-            brew install "$tool" || { echo "::error::gate: brew install $tool failed"; exit 1; }
+            brew install "$tool" || not_run bootstrap "brew install $tool failed"
             installed+=("$tool")
           done
           if [ "${#installed[@]}" -eq 0 ]; then
@@ -134,20 +189,23 @@ jobs:
           fi
 
       - name: Tool versions
+        if: env.KITE_NOT_RUN == ''
         shell: bash
         env:
           # The swiftformat version on the dev Mac; a different runner version is a warning, not a failure.
           SWIFTFORMAT_EXPECTED: "0.64.4"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run "tools" "a command failed (exit $status); see the step log"' EXIT
           missing=0
           for tool in xcodebuild xcodegen swiftformat python3 git make; do
             if ! command -v "$tool" > /dev/null 2>&1; then
-              echo "::error::gate: required tool '$tool' is not on the runner's PATH"
+              echo "gate: required tool '$tool' is not on the runner's PATH"
               missing=1
             fi
           done
-          [ "$missing" -eq 0 ] || exit 1
+          [ "$missing" -eq 0 ] || not_run tools "a required tool is not on the runner's PATH (see this step's log)"
           sw_vers
           xcodebuild -version
           echo "xcodegen $(xcodegen --version)"
@@ -163,16 +221,47 @@ jobs:
           echo "commit $(git rev-parse HEAD)"
 
       - name: Clean build state
+        if: env.KITE_NOT_RUN == ''
         shell: bash
         # DerivedData lives outside the checkout (scripts/derived-data-path.sh); build/DerivedData is the old place.
-        run: rm -rf "$(scripts/derived-data-path.sh)" build/DerivedData Packages/*/.build
+        run: |
+          set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
+          rm -rf "$(scripts/derived-data-path.sh)" build/DerivedData Packages/*/.build \
+            || not_run clean "the old build state could not be removed"
+
+      - name: Resolve packages (up to RETRY_ATTEMPTS attempts)
+        # The network part of the gate, retried (ADR 2026-12-10-gate-job-green-when-the-workflow-started): generate the
+        # project, then `make resolve-pins` through scripts/ci-retry.sh; the gate's own resolve-pins then finds the
+        # packages in build/SourcePackages. Logs go to build/gate-result/ (in the artifact).
+        id: resolve
+        if: env.KITE_NOT_RUN == ''
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run resolve "a command failed (exit $status); see the step log"' EXIT
+          first_error() { grep -m1 -A1 -E '(^|: )error: ' "$1" | tr '\n' ' ' | cut -c1-300 || true; }
+          log=build/gate-result/generate.log
+          mkdir -p build/gate-result
+          make generate > "$log" 2>&1 || { tail -n 40 "$log"; not_run generate "make generate failed: $(first_error "$log")"; }
+          log=build/gate-result/resolve.log
+          scripts/ci-retry.sh "$RETRY_ATTEMPTS" "$RETRY_PAUSE_SECONDS" "$log" -- make resolve-pins \
+            || not_run resolve "the package dependencies did not resolve in $RETRY_ATTEMPTS attempts: $(first_error "$log")"
 
       - name: Gate (scripts/gate.sh, then scripts/gate-verdict.sh)
-        # Green when the gate ran to its summary, whatever the tests say (ADR 2026-12-10-gate-job-green-when-it-ran, as
+        # Green, whatever the tests say (ADR 2026-12-10-gate-job-green-when-it-ran, as
         # 2026-12-09-live-pointer-job-green-when-it-measured): the BLOCKING and REPORT lines that did not pass and the
-        # failed tests go to build/gate-result/failures.txt in the artifact and to the job summary as warnings. Red only
-        # when nothing could be measured: an earlier setup step failed, the gate stopped before its summary, or the
-        # blocking step stopped in hooks, generate, resolve-pins or build before any test ran.
+        # failed tests go to build/gate-result/failures.txt in the artifact and to the job summary as warnings. When the
+        # gate stopped before its summary, or its blocking step stopped in hooks, generate, resolve-pins or build before
+        # any test ran, gate-verdict.sh writes `not run: <stage>: ...` there instead (ADR
+        # 2026-12-10-gate-job-green-when-the-workflow-started). A step stopped by its time limit is the Verdict step's.
+        id: gate
+        if: env.KITE_NOT_RUN == '' && steps.resolve.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 80
         shell: bash
         run: |
           set -o pipefail
@@ -188,15 +277,47 @@ jobs:
           scripts/gate-verdict.sh "$gate_status" build/gate-summary.txt build/logs/gate/blocking.log build/gate-result \
             build/logs/gate/hosted-only.log
 
+      - name: Verdict
+        if: always()
+        # Writes `not run: <step>: <reason>` when the gate did not write a verdict: a step recorded KITE_NOT_RUN, or the
+        # resolve or gate step was stopped (its time limit). Without a checkout there is no script; the same two files
+        # are written here.
+        continue-on-error: true
+        shell: bash
+        env:
+          RESOLVE_OUTCOME: ${{ steps.resolve.outcome }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          set -uo pipefail
+          out=build/gate-result
+          reason=${KITE_NOT_RUN:-}
+          if [ -z "$reason" ] && [ ! -f "$out/verdict.txt" ]; then
+            case "$RESOLVE_OUTCOME/$GATE_OUTCOME" in
+              failure/*) reason="resolve: the step was stopped (its time limit) before it finished" ;;
+              */failure) reason="gate: the step was stopped (its time limit) before its verdict" ;;
+              *) reason="gate: no verdict (a step before it stopped; see the job log)" ;;
+            esac
+          fi
+          [ -n "$reason" ] || exit 0
+          if [ -x scripts/gate-verdict.sh ]; then
+            scripts/gate-verdict.sh --not-run "$reason" "$out"
+          else
+            mkdir -p "$out"
+            printf 'not run: %s\n' "$reason" > "$out/failures.txt"
+            printf 'failures:\n  not run: %s\nverdict: not run: %s\n' "$reason" "$reason" > "$out/verdict.txt"
+            cat "$out/verdict.txt"
+          fi
+
       - name: Summary
         if: always()
+        continue-on-error: true
         shell: bash
         run: |
           if [ -f build/gate-summary.txt ]; then
             cat build/gate-summary.txt
             { echo '```'; cat build/gate-summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::gate: no summary (the gate stopped before it)"
+            echo "gate: no summary (the gate did not run to its summary; failures.txt says why)"
           fi
           if [ -s build/gate-result/failures.txt ]; then
             {

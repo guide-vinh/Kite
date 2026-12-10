@@ -74,7 +74,8 @@ expect "a run id that is not a number: exit 64" 64 "usage:" no "7;x"
 # The workflow: on completed gate and live-pointer runs, only for failed ones, the run id through env, the script runs.
 # shellcheck disable=SC2016 # the workflow's own text
 for text in 'workflows: [gate, live-pointer]' "if: github.event.workflow_run.conclusion == 'failure'" \
-    'actions: write' 'checks: read' 'RUN_ID: ${{ github.event.workflow_run.id }}' 'run: scripts/requeue-run.sh "$RUN_ID"'; do
+    'actions: write' 'checks: read' 'RUN_ID: ${{ github.event.workflow_run.id }}' 'scripts/requeue-run.sh "$RUN_ID" || status=$?' \
+    "if: steps.checkout.outcome == 'success'" "if: steps.checkout.outcome != 'success'"; do
     if grep -qF -- "$text" "$workflow"; then pass "requeue.yml: $text"; else fail "requeue.yml: $text" "missing"; fi
 done
 if command -v actionlint > /dev/null 2>&1; then

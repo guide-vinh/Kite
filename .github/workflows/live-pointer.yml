@@ -24,6 +24,12 @@ permissions:
 # No concurrency group (ADR 2026-12-10-gate-job-green-when-it-ran): GitHub keeps one pending run per group, so a later
 # push or dispatch of the same ref cancelled the queued run. Each run has its own VM and its own artifact
 # (live-pointer-<run id>), so both run.
+#
+# Green whenever the workflow could start (ADR 2026-12-10-gate-job-green-when-the-workflow-started; PO 2026-12-10: no
+# red run), as gate.yml: checkout and the package resolve are retried; a step that still cannot run records
+# `KITE_NOT_RUN=<step>: <reason>` in $GITHUB_ENV and ends green, later steps skip, and the Verdict step writes
+# `not run: <step>: <reason>` to the evidence folder's failures.txt and verdict.txt (a warning in the summary). Such a
+# run has no rows, so scripts/handover-check.sh never counts it as passed.
 
 jobs:
   live-pointer:
@@ -31,30 +37,74 @@ jobs:
     # scale 1, Accessibility, PostEvent and ScreenCapture pre-granted to /bin/bash. A versioned label, never
     # macos-latest.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 80
+    env:
+      RETRY_ATTEMPTS: "3" # the package resolve; the checkout has three steps
+      RETRY_PAUSE_SECONDS: "30"
     steps:
       - name: Check out
+        id: checkout1
+        continue-on-error: true
         # actions/checkout v7.0.1
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
 
+      - name: Pause before checkout attempt 2
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: sleep "$RETRY_PAUSE_SECONDS"
+
+      - name: Check out (attempt 2)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        continue-on-error: true
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Pause before checkout attempt 3
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: sleep "$RETRY_PAUSE_SECONDS"
+
+      - name: Check out (attempt 3)
+        id: checkout3
+        if: steps.checkout2.outcome == 'failure'
+        continue-on-error: true
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Checkout result
+        if: steps.checkout3.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "KITE_NOT_RUN=checkout: actions/checkout failed in 3 attempts (see the Check out steps)" >> "$GITHUB_ENV"
+
       - name: Check macOS version
+        if: env.KITE_NOT_RUN == ''
         shell: bash
         env:
           MACOS_MIN_MAJOR: "27"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "live-pointer: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run "macOS check" "a command failed (exit $status); see the step log"' EXIT
           version=$(sw_vers -productVersion)
           major=${version%%.*}
           echo "runner macOS $version"
           if ! [[ "$major" =~ ^[0-9]+$ ]] || [ "$major" -lt "$MACOS_MIN_MAJOR" ]; then
-            echo "::error::live-pointer: this runner runs macOS $version; Kite needs macOS $MACOS_MIN_MAJOR or later"
-            exit 1
+            not_run "macOS check" "this runner runs macOS $version; Kite needs macOS $MACOS_MIN_MAJOR or later"
           fi
 
       - name: Select Xcode
+        if: env.KITE_NOT_RUN == ''
         # As gate.yml (hosted gate fix): xcode-select -s on GitHub's throwaway hosted VM only, plus DEVELOPER_DIR and
         # TEST_RUNNER_DEVELOPER_DIR for every later step, so every process (also a clean-environment git) uses 27.2.
         shell: bash
@@ -62,9 +112,10 @@ jobs:
           XCODE_VERSION: "27.2"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "live-pointer: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run Xcode "a command failed (exit $status); see the step log"' EXIT
           if [ "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ]; then
-            echo "::error::live-pointer: this step runs xcode-select -s and is for GitHub-hosted runners only"
-            exit 1
+            not_run Xcode "xcode-select -s is for GitHub-hosted runners only"
           fi
           selected_app=""
           for app in /Applications/Xcode*.app; do
@@ -76,27 +127,27 @@ jobs:
             fi
           done
           if [ -z "$selected_app" ]; then
-            echo "::error::live-pointer: Xcode $XCODE_VERSION is not installed in /Applications/Xcode*.app"
-            exit 1
+            not_run Xcode "Xcode $XCODE_VERSION is not installed in /Applications/Xcode*.app"
           fi
           developer_dir="$selected_app/Contents/Developer"
           sudo -n xcode-select -s "$developer_dir" \
-            || { echo "::error::live-pointer: sudo xcode-select -s $developer_dir failed"; exit 1; }
+            || not_run Xcode "sudo xcode-select -s $developer_dir failed"
           {
             echo "DEVELOPER_DIR=$developer_dir"
             echo "TEST_RUNNER_DEVELOPER_DIR=$developer_dir"
           } >> "$GITHUB_ENV"
           [ "$(xcode-select -p)" = "$developer_dir" ] \
-            || { echo "::error::live-pointer: xcode-select -p reports $(xcode-select -p), not $developer_dir"; exit 1; }
+            || not_run Xcode "xcode-select -p reports $(xcode-select -p), not $developer_dir"
           xcodebuild -version
           clean_git=$(env -i PATH=/usr/bin:/bin HOME="$HOME" xcrun --find git) \
-            || { echo "::error::live-pointer: a clean-environment xcrun --find git failed"; exit 1; }
+            || not_run Xcode "a clean-environment xcrun --find git failed"
           case "$clean_git" in
             "$developer_dir"/*) echo "clean-environment git: $clean_git" ;;
-            *) echo "::error::live-pointer: a clean-environment git resolves outside Xcode $XCODE_VERSION ($clean_git)"; exit 1 ;;
+            *) not_run Xcode "a clean-environment git resolves outside Xcode $XCODE_VERSION ($clean_git)" ;;
           esac
 
       - name: Bootstrap
+        if: env.KITE_NOT_RUN == ''
         # Installs only what is missing on the image (xcodegen); never upgrades an installed tool.
         shell: bash
         env:
@@ -105,33 +156,94 @@ jobs:
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
           set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "live-pointer: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run bootstrap "a command failed (exit $status); see the step log"' EXIT
           if command -v xcodegen > /dev/null 2>&1; then
             echo "xcodegen: present"
           else
-            command -v brew > /dev/null 2>&1 || { echo "::error::live-pointer: xcodegen missing and no Homebrew"; exit 1; }
-            brew install xcodegen || { echo "::error::live-pointer: brew install xcodegen failed"; exit 1; }
+            command -v brew > /dev/null 2>&1 || not_run bootstrap "xcodegen missing and no Homebrew"
+            brew install xcodegen || not_run bootstrap "brew install xcodegen failed"
           fi
           echo "xcodegen $(xcodegen --version)"
 
       - name: Build Debug app and harness
+        # The package resolve is retried (scripts/ci-retry.sh); its and make generate's logs go to the evidence folder.
+        id: build
+        if: env.KITE_NOT_RUN == ''
+        continue-on-error: true
+        timeout-minutes: 30
         shell: bash
+        env:
+          SETUP_LOGS: ${{ runner.temp }}/live-pointer-evidence/setup
         run: |
-          set -euo pipefail
-          make generate
-          make build || { tail -n 80 build/logs/build.log 2> /dev/null; exit 1; }
-          swift build -c release --package-path scripts/live-check
+          set -uo pipefail
+          not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "live-pointer: not run: $1: $2"; exit 0; }
+          trap 'status=$?; [ "$status" -eq 0 ] || not_run build "a command failed (exit $status); see the step log"' EXIT
+          first_error() { grep -m1 -A1 -E '(^|: )error: ' "$1" 2> /dev/null | tr '\n' ' ' | cut -c1-300 || true; }
+          mkdir -p "$SETUP_LOGS"
+          log="$SETUP_LOGS/generate.log"
+          make generate > "$log" 2>&1 || { tail -n 40 "$log"; not_run generate "make generate failed: $(first_error "$log")"; }
+          log="$SETUP_LOGS/resolve.log"
+          scripts/ci-retry.sh "$RETRY_ATTEMPTS" "$RETRY_PAUSE_SECONDS" "$log" -- make resolve-pins \
+            || not_run resolve "the package dependencies did not resolve in $RETRY_ATTEMPTS attempts: $(first_error "$log")"
+          make build || { tail -n 80 build/logs/build.log 2> /dev/null; not_run build "make build failed: $(first_error build/logs/build.log)"; }
+          swift build -c release --package-path scripts/live-check || not_run harness "the live-check harness did not build"
 
       - name: Live checks (real pointer and keys)
         # Green when the checks ran, whatever the rows say: the rows are in the summary and in the evidence artifact
         # (verdict.txt, failures.txt), and scripts/handover-check.sh refuses FAIL and NOT RUN rows from there. Red only when
         # the harness could not set up; a part that stopped leaves NOT RUN rows. ADR 2026-12-09-live-pointer-job-green-when-it-measured.
+        # hosted-pointer.sh exits 3 when it could not set up (refused, no console session): a not-run record.
+        id: checks
+        if: env.KITE_NOT_RUN == '' && steps.build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 50
         shell: bash
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
-        run: scripts/live-check/hosted-pointer.sh
+        run: |
+          set -uo pipefail
+          status=0
+          scripts/live-check/hosted-pointer.sh || status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "KITE_NOT_RUN=live checks: hosted-pointer.sh exit $status (no setup: refused or no console session; see the step log)" \
+              >> "$GITHUB_ENV"
+          fi
+
+      - name: Verdict
+        if: always()
+        # Writes `not run: <step>: <reason>` to the evidence folder when the checks wrote no summary: a step recorded
+        # KITE_NOT_RUN, or the build or checks step was stopped (its time limit). Without a checkout there is no script.
+        continue-on-error: true
+        shell: bash
+        env:
+          HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          CHECKS_OUTCOME: ${{ steps.checks.outcome }}
+        run: |
+          set -uo pipefail
+          out=$HOSTED_EVIDENCE_DIR
+          reason=${KITE_NOT_RUN:-}
+          if [ -z "$reason" ] && [ ! -f "$out/summary.txt" ]; then
+            case "$BUILD_OUTCOME/$CHECKS_OUTCOME" in
+              failure/*) reason="build: the step was stopped (its time limit) before it finished" ;;
+              */failure) reason="live checks: the step was stopped (its time limit) before its summary" ;;
+              *) reason="live checks: no summary (a step before them stopped; see the job log)" ;;
+            esac
+          fi
+          [ -n "$reason" ] || exit 0
+          if [ -x scripts/gate-verdict.sh ]; then
+            scripts/gate-verdict.sh --not-run "$reason" "$out"
+          else
+            mkdir -p "$out"
+            printf 'not run: %s\n' "$reason" > "$out/failures.txt"
+            printf 'failures:\n  not run: %s\nverdict: not run: %s\n' "$reason" "$reason" > "$out/verdict.txt"
+            cat "$out/verdict.txt"
+          fi
 
       - name: Summary
         if: always()
+        continue-on-error: true
         shell: bash
         env:
           HOSTED_EVIDENCE_DIR: ${{ runner.temp }}/live-pointer-evidence
@@ -156,8 +268,11 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             awk '/^(FAIL|NOT RUN) / { split($0, f, /  +/); printf "::warning::live-pointer: %s %s: %s\n", f[1], f[2], f[3] }' \
               "$verdict"
+          elif [ -f "$verdict" ]; then
+            grep '^verdict: ' "$verdict" >> "$GITHUB_STEP_SUMMARY"
+            sed -n 's/^not run: /::warning::live-pointer: not run: /p' "$HOSTED_EVIDENCE_DIR/failures.txt"
           else
-            echo "::error::live-pointer: no summary (stopped before the checks)"
+            echo "::warning::live-pointer: no summary and no verdict"
           fi
 
       - name: Upload evidence

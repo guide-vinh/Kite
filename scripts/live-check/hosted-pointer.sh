@@ -161,8 +161,9 @@ done < <(find "$OUT" -type f ! -name summary.txt ! -name verdict.txt ! -name '*.
 say "main checkout $MAIN; evidence copied to $OUT"
 # The rows are the result, not the job's colour (PO 2026-12-09, ADR 2026-12-09-live-pointer-job-green-when-it-measured):
 # failures.txt lists every FAIL and NOT RUN row for the reader and for scripts/handover-check.sh, which refuses them.
-# A check that failed (1) or a part that stopped on the way (2, its rows NOT RUN) is a result, logged there. The job is red
-# only when nothing could be measured: no setup (3) or another error of the harness itself.
+# A check that failed (1) or a part that stopped on the way (2, its rows NOT RUN) is a result, logged there. Any other exit
+# (no setup, 3) means nothing was measured; the workflow records it as `not run: live checks: ...` and stays green (ADR
+# 2026-12-10-gate-job-green-when-the-workflow-started).
 grep -E '^(FAIL|NOT RUN) ' "$OUT/verdict.txt" > "$OUT/failures.txt" || true
 case "$status" in
     0 | 1 | 2) exit 0 ;;

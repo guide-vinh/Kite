@@ -1,7 +1,8 @@
 #!/bin/bash
 # Self-test of the hosted gate job's result (`make test-ci-scripts`, part of `make test`; ADR
-# 2026-12-10-gate-job-green-when-it-ran): scripts/gate-verdict.sh on fixture summaries and blocking logs (passed, a test
-# failed, a report step failed, the build failed, no summary), and that gate.yml hands its result on unchanged.
+# 2026-12-10-gate-job-green-when-it-ran, 2026-12-10-gate-job-green-when-the-workflow-started): scripts/gate-verdict.sh on
+# fixture summaries and blocking logs (passed, a test failed, a report step failed, the build failed, no summary) and
+# with --not-run, and that gate.yml ends green with a `not run: <step>: <reason>` verdict when a step could not run.
 # Exit status: 0 if every case passes, 1 otherwise.
 set -uo pipefail
 
@@ -78,14 +79,26 @@ expect "a failed report step: green, the step listed" reportfail 0 0 "green: the
 
 fixture buildfail 2 "make: *** [build] Error 65; 0 timing-budget tests skipped"
 printf 'App/Foo.swift:3:1: error: cannot find Bar in scope\nmake: *** [build] Error 65\n' > "$work/buildfail/blocking.log"
-expect "the build failed: red, no test ran, the compiler error listed" buildfail 2 2 \
-    "red: the blocking step stopped at build" "App/Foo.swift:3:1: error: cannot find Bar in scope"
+expect "the build failed: not run, exit 0, the compiler error listed" buildfail 2 0 \
+    "not run: build: the blocking step stopped before any test ran (gate exit 2)" \
+    "not run: build:" "App/Foo.swift:3:1: error: cannot find Bar in scope"
+if head -1 "$work/buildfail/out/failures.txt" | grep -q '^not run: build: '; then
+    pass "the not-run line is the first line of failures.txt"
+else
+    fail "the not-run line is the first line of failures.txt" "$(head -1 "$work/buildfail/out/failures.txt")"
+fi
 
 fixture generatefail 2 "make: *** [generate] Error 1"
-expect "make generate failed: red" generatefail 2 2 "red: the blocking step stopped at generate"
+expect "make generate failed: not run" generatefail 2 0 "not run: generate: " "not run: generate: "
+
+fixture resolvefail 2 "make: *** [resolve-pins] Error 74"
+printf 'xcodebuild: error: Could not resolve package dependencies:\nmake: *** [resolve-pins] Error 74\n' \
+    > "$work/resolvefail/blocking.log"
+expect "the package resolve failed: not run, the error listed" resolvefail 2 0 "not run: resolve-pins: " \
+    "xcodebuild: error: Could not resolve package dependencies:"
 
 fixture unknown 137 "failed; 0 timing-budget tests skipped"
-expect "the blocking step died without a make line: red" unknown 137 137 "red: the blocking step stopped at an unknown"
+expect "the blocking step died without a make line: not run" unknown 137 0 "not run: gate: the blocking step stopped"
 
 # A hosted-only test failed after the blocking step passed (ADR 2026-12-09-tests-never-take-the-front): the gate exits 1,
 # tests ran, so green, the hosted-only line and the failed test named from the extra log.
@@ -105,29 +118,54 @@ else
 fi
 
 mkdir -p "$work/nosummary"
-expect "no summary: red with the gate's exit" nosummary 1 1 "red: no summary"
-expect "no summary although the gate exited 0: red" nosummary 0 1 "red: no summary"
+expect "no summary: not run, with the gate's exit" nosummary 1 0 "not run: gate: no summary (the gate stopped before it, gate exit 1)"
+expect "no summary although the gate exited 0: not run" nosummary 0 0 "not run: gate: no summary"
+
+# --not-run: a step before the gate could not run.
+status=0
+output=$("$verdict" --not-run "resolve: the package dependencies did not resolve in 3 attempts" "$work/notrun") || status=$?
+if [ "$status" -eq 0 ] && [ "$(cat "$work/notrun/failures.txt")" = \
+    "not run: resolve: the package dependencies did not resolve in 3 attempts" ] \
+    && grep -qx 'verdict: not run: resolve: the package dependencies did not resolve in 3 attempts' "$work/notrun/verdict.txt"; then
+    pass "--not-run writes the step and reason to failures.txt and verdict.txt"
+else
+    fail "--not-run writes the step and reason to failures.txt and verdict.txt" "exit $status: $output"
+fi
+for args in "--not-run" "--not-run x" "--not-run '' $work/x"; do
+    status=0
+    eval "\"\$verdict\" $args" > /dev/null 2>&1 || status=$?
+    if [ "$status" -eq 64 ]; then pass "wrong --not-run arguments exit 64: $args"; else fail "wrong --not-run arguments exit 64: $args" "exit $status"; fi
+done
 
 status=0
 "$verdict" x "$work/passed/summary.txt" "$work/passed/blocking.log" "$work/passed/out" > /dev/null 2>&1 || status=$?
 if [ "$status" -eq 64 ]; then pass "a wrong argument exits 64"; else fail "a wrong argument exits 64" "exit $status"; fi
 
-# The workflow: the gate step ends with gate-verdict.sh's status, nothing swallows it, summary and upload always run and
-# the upload carries failures.txt.
+# The workflow (ADR 2026-12-10-gate-job-green-when-the-workflow-started): the gate's own exit reaches the verdict; a step
+# that cannot run records KITE_NOT_RUN and ends green; checkout and the package resolve are retried; the Verdict step
+# writes the not-run line; nothing in the job ends red on purpose.
 # shellcheck disable=SC2016 # the workflow's own text
-if grep -qF 'scripts/gate-verdict.sh "$gate_status" build/gate-summary.txt build/logs/gate/blocking.log build/gate-result' \
-    "$workflow" && ! grep -q 'continue-on-error' "$workflow"; then
-    pass "the gate step ends with the verdict's status"
-else
-    fail "the gate step ends with the verdict's status" "changed"
-fi
+for text in 'scripts/gate-verdict.sh "$gate_status" build/gate-summary.txt build/logs/gate/blocking.log build/gate-result' \
+    '|| gate_status=$?' 'not_run() { echo "KITE_NOT_RUN=$1: ' "id: checkout3" "if: steps.checkout2.outcome == 'failure'" \
+    'scripts/ci-retry.sh "$RETRY_ATTEMPTS" "$RETRY_PAUSE_SECONDS" "$log" -- make resolve-pins' \
+    "if: env.KITE_NOT_RUN == '' && steps.resolve.outcome == 'success'" \
+    'scripts/gate-verdict.sh --not-run "$reason" "$out"' 'echo "KITE_NOT_RUN=checkout: '; do
+    if grep -qF -- "$text" "$workflow"; then pass "gate.yml: $text"; else fail "gate.yml: $text" "missing"; fi
+done
 # shellcheck disable=SC2016 # the workflow's own text
-if grep -qF '|| gate_status=$?' "$workflow"; then
-    pass "the gate's own exit reaches the verdict"
+if ! grep -qE '(^|[^_])exit [1-9]|::error::' "$workflow"; then
+    pass "gate.yml: no step exits red or writes an error on purpose"
 else
-    fail "the gate's own exit reaches the verdict" "changed"
+    fail "gate.yml: no step exits red or writes an error on purpose" "$(grep -nE '(^|[^_])exit [1-9]|::error::' "$workflow" | head -3)"
 fi
-for step in Summary "Upload gate log"; do
+traps=$(grep -c "trap 'status=\$?; \[ \"\$status\" -eq 0 \] || not_run " "$workflow")
+helpers=$(grep -c 'not_run() {' "$workflow")
+if [ "$traps" -ge 5 ] && [ "$helpers" -ge "$traps" ]; then
+    pass "gate.yml: every setup step turns an unexpected failure into a not-run record ($traps traps)"
+else
+    fail "gate.yml: every setup step turns an unexpected failure into a not-run record" "$traps traps, $helpers helpers"
+fi
+for step in Verdict Summary "Upload gate log"; do
     if grep -A1 -x "      - name: $step" "$workflow" | grep -qx '        if: always()'; then
         pass "$step runs on red too"
     else
