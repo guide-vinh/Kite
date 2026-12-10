@@ -21,6 +21,8 @@ final class FocusOnAppearTextField: NSTextField {
     /// put its field in the window (open, then a click or a key at once, under load) still adds the field for its
     /// fade-out; that field must not take the keyboard from what the click or key gave it to (UX1 fix round).
     var mayTakeFocus: @MainActor () -> Bool = { true }
+    /// The field took the keyboard (its field editor is set up and edits for it).
+    var onTookFocus: (@MainActor () -> Void)?
     private weak var previousResponder: NSResponder?
 
     override class var cellClass: AnyClass? {
@@ -54,6 +56,9 @@ final class FocusOnAppearTextField: NSTextField {
         let became = super.becomeFirstResponder()
         if became, let editor = currentEditor() as? NSTextView {
             QueryFieldEditor.turnOffTextChecking(in: editor)
+        }
+        if became {
+            onTookFocus?()
         }
         return became
     }

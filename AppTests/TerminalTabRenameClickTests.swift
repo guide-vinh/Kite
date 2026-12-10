@@ -146,6 +146,23 @@ struct TerminalTabRenameClickTests {
         close(strip)
     }
 
+    /// Rename Tab… from the context menu (the view model's `beginRename`, no click on the pill): the field takes the
+    /// keyboard as it appears, with the name selected (run 48535178717 t05: it never had the keyboard).
+    @Test func renameFromTheMenuGivesTheFieldTheKeyboard() async throws {
+        let strip = await strip()
+        let first = strip.terminal.tabs[0]
+        strip.terminal.beginRename(id: first.id)
+        let editor = try #require(await fieldEditor(in: strip.window), "the field has the keyboard")
+        #expect(strip.terminal.renamingTabID == first.id)
+        #expect(editor.string == "a")
+        #expect(editor.selectedRange() == NSRange(location: 0, length: (editor.string as NSString).length))
+        editor.insertText("kitetabone", replacementRange: editor.selectedRange())
+        editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        #expect(await Poll.until { strip.terminal.renamingTabID == nil }, "Return closed the field")
+        #expect(first.customName == "kitetabone")
+        close(strip)
+    }
+
     /// A click elsewhere takes the keyboard from the field (here: an AppKit text view becomes first responder, as the
     /// terminal view does on a click in the terminal): the typed name is committed.
     @Test func losingTheKeyboardCommits() async throws {

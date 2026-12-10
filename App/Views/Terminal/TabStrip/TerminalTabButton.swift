@@ -120,6 +120,8 @@ struct TerminalTabButton: View {
             if isRenaming {
                 TerminalTabRenameField(
                     initialName: tab.displayTitle,
+                    pointSize: typography.pillTitlePointSize,
+                    isEmphasized: isSelected,
                     onCommit: onCommitRename,
                     onCancel: onCancelRename
                 )
