@@ -132,6 +132,13 @@ fi
     --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage CONTAINS "Title double click"' \
     > "$OUT/title-double-clicks.txt" 2>&1 || say "log show failed"
 
+# GITSTATUSHANG: the copy's Changes panel connection and refresh lines and its git command start and end lines
+# (GitPanelTrace, GitCommandTrace, Debug: subcommand names, states and times only), to see where a first status waits.
+/usr/bin/log show --last 2h --style compact \
+    --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND (eventMessage BEGINSWITH "Git panel" OR
+        eventMessage BEGINSWITH "git ")' \
+    > "$OUT/git-trace.txt" 2>&1 || say "log show failed"
+
 # A copy that died: its crash report (the reporter writes it some seconds later) and what the system logged about it.
 if [ "$verdict" -ne 0 ]; then
     sleep 20

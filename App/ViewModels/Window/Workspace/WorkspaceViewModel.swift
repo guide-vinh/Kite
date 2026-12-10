@@ -272,21 +272,6 @@ final class WorkspaceViewModel {
         }
     }
 
-    func connectGit() async {
-        guard gitServices == nil else {
-            git.requestRefresh() // Restarted: pick up changes made while the window was closed.
-            return
-        }
-        guard let gitServices = await resolveGitServices() else { return }
-        git.attach(gitServices.status) // Ignored when already attached.
-        branchPopup.attach(gitServices.branches, trust: gitServices.trust)
-        changes.attach(gitServices)
-        editorTabs.diffService = gitServices.diff
-        commit.attach(gitServices.commit, trust: gitServices.trust.map { ($0, project.url) })
-        sessionChanges.attach(gitServices.snapshot)
-        baseChanges.attach(snapshot: gitServices.snapshot, worktrees: gitServices.worktrees)
-    }
-
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the
     /// Quick Open index).
     func resolveGitServices() async -> GitServices? {

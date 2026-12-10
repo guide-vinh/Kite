@@ -1743,10 +1743,14 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   view is the same for `.waitingForEnvironment` and `.loading`. The tree does not wait for git.
 - **Rationale:** Git must run with the resolved environment (`CLAUDE.md §4`).
 - **Acceptance:** (1) The state is `.waitingForEnvironment` until git is attached, then `.loading`, then a result.
-  (2) The tree root loads while the environment is still loading.
-- **Source:** `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 2 ProcessKit accepted" (resolve once, inject).
+  (2) The tree root loads while the environment is still loading. (3) The panel is attached once the environment is
+  ready even when another part of the workspace (the Quick Open index, a restored diff tab, an AI tab's session
+  baseline) resolved the git services first; it never stays on "Reading git status…" for that reason (GITSTATUSHANG).
+- **Source:** `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 2 ProcessKit accepted" (resolve once, inject);
+  `docs/decisions/2026-12/2026-12-10-git-panel-attach-keyed-on-the-panel.md`.
 - **Verification hint:** `GitPanelViewModelTests.swift::waitsForTheEnvironmentUntilAttached`, `::attachShowsTheStatus`;
-  `WorkspaceViewModelTests.swift::gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait`.
+  `WorkspaceViewModelTests.swift::gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait`,
+  `::gitPanelIsAttachedWhenAnotherCallerResolvedTheServicesFirst`.
 
 ### FR-GIT-11 · Refresh triggers and coalescing
 - **Statement:** Kite shall refresh the git status on every (debounced) file system event under the project,
