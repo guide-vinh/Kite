@@ -1,9 +1,21 @@
 #!/bin/sh
 # The local gate's pre-push guard (ADR 2026-12-03-the-gate-runs-locally), active only after `make install-gate-hook`
 # (git config kite.gateHook true); otherwise every push passes. Installed with the other hooks by `make hooks`.
+# A push that updates main and passed the guard also starts scripts/clean-merged.sh in the background
+# (scripts/clean-merged-start.sh, ADR 2026-12-10-clean-up-after-every-merge); that never blocks or fails the push.
 
+root=$(git rev-parse --show-toplevel)
+lines=$(cat)
+[ -z "$lines" ] || lines="$lines
+"
+status=0
 if [ "$(git config --bool kite.gateHook 2> /dev/null)" = true ]; then
-    exec "$(git rev-parse --show-toplevel)/scripts/pre-push-gate.sh"
+    printf '%s' "$lines" | "$root/scripts/pre-push-gate.sh"
+    status=$?
 fi
-cat > /dev/null
-exit 0
+if [ "$status" -eq 0 ] && [ -x "$root/scripts/clean-merged-start.sh" ]; then
+    if printf '%s' "$lines" | awk '$3 == "refs/heads/main" && $2 !~ /^0+$/ { found = 1 } END { exit !found }'; then
+        "$root/scripts/clean-merged-start.sh" pre-push < /dev/null
+    fi
+fi
+exit "$status"
