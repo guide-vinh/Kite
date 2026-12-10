@@ -42,7 +42,8 @@ shotscreen notification
 openapp
 wait-term DONE-LONG
 row T25 close the renamed tab
-hright AXButton:kitetabone
+# The label starts with the tab's state ("Running, kitetabone").
+hright ~AXButton:Running, kitetabone
 pick Close Tab
 wait 1200
 shotscreen tab closed

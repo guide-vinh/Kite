@@ -1,0 +1,28 @@
+# BASICS3 T21 probe (hosted only): which NSTextInputClient calls Apple's Vietnamese Telex makes, in a view that answers
+# like Kite's terminal ("kite") and in one that answers like a text view ("rich"). Diagnostic; not one of the 13 rows.
+sh P="${GITHUB_WORKSPACE:-/Users/runner/work/Kite/Kite}"; swiftc -swift-version 5 "$P/scripts/live-check/audit3/probe/ime-probe.swift" -o imeprobe && echo built
+row P1 kite-like client
+sh (./imeprobe kite 60 600 300 > probe-kite.log 2>&1 < /dev/null &) ; sleep 4; cat probe-kite.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs Vieetj
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe kite'; sleep 1; grep -E "insertText|setMarked|attributedSub|unmark|attributedString|final|respondsTo|started|valid|characterIndex" probe-kite.log | head -60
+sh grep -E "keyDown|handled" probe-kite.log | head -40
+expect-sh test -s probe-kite.log
+row P2 text-view-like client
+sh (./imeprobe rich 60 600 300 > probe-rich.log 2>&1 < /dev/null &) ; sleep 4; cat probe-rich.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs Vieetj
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe rich'; sleep 1; grep -E "insertText|setMarked|attributedSub|unmark|attributedString|final|respondsTo|started|valid|characterIndex" probe-rich.log | head -60
+expect-sh test -s probe-rich.log

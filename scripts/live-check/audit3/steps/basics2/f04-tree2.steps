@@ -40,13 +40,15 @@ hkey cmd+v
 wait 1000
 expect-sh test -f b2/sub/two.txt
 row F18 duplicate
-hright tree:two.txt
+# one.txt: after F17 the open sub folder holds a second two.txt, which `tree:two.txt` finds first (run 48479745943:
+# Kite duplicated sub/two.txt, "tree before: sub | in.txt | two copy.txt | two.txt | ...").
+hright tree:one.txt
 shotscreen row menu
 hkey esc
-hclick 1 tree:two.txt
+hclick 1 tree:one.txt
 hkey cmd+d
 wait 800
-expect-sh ls b2 | grep -q 'two copy'
+expect-sh test -f 'b2/one copy.txt'
 row F20 several rows with shift
 hclick 1 tree:two.txt
 hclick 1 tree:sub +shift
