@@ -1,16 +1,16 @@
 # GITSTATUSHANG s01-fresh (hosted, classic): each freshly opened repository shows its Changes list, not "Reading git status…",
-# within 6 s of opening (run 48370252916 attempt 2: IW.hunk's Changes stayed on it). The copy's own Git panel and git
+# within 6 s of opening (the Changes tab pressed, as h5-rest does; cmd+2 went to the terminal in run 48479219699) (run 48370252916 attempt 2: IW.hunk's Changes stayed on it). The copy's own Git panel and git
 # command lines (Debug, notice) are collected by hosted-pointer.sh into git-trace.txt.
 sh rm -rf gs1 && mkdir gs1 && cd gs1 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf '1\n2\n3\n' > a.txt && git add -A && git commit -qm init && echo A >> a.txt && echo ok
 row GS01 fresh repository 1: the Changes list leaves "Reading git status" within 6 s
 project gs1
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs1
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs1
 wait 800
@@ -18,12 +18,12 @@ sh rm -rf gs2 && mkdir gs2 && cd gs2 && git init -q -b main && git config user.n
 row GS02 fresh repository 2: the Changes list leaves "Reading git status" within 6 s
 project gs2
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs2
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs2
 wait 800
@@ -31,12 +31,12 @@ sh rm -rf gs3 && mkdir gs3 && cd gs3 && git init -q -b main && git config user.n
 row GS03 fresh repository 3: the Changes list leaves "Reading git status" within 6 s
 project gs3
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs3
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs3
 wait 800
@@ -44,12 +44,12 @@ sh rm -rf gs4 && mkdir gs4 && cd gs4 && git init -q -b main && git config user.n
 row GS04 fresh repository 4: the Changes list leaves "Reading git status" within 6 s
 project gs4
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs4
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs4
 wait 800
@@ -57,12 +57,12 @@ sh rm -rf gs5 && mkdir gs5 && cd gs5 && git init -q -b main && git config user.n
 row GS05 fresh repository 5: the Changes list leaves "Reading git status" within 6 s
 project gs5
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs5
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs5
 wait 800
@@ -70,12 +70,12 @@ sh rm -rf gs6 && mkdir gs6 && cd gs6 && git init -q -b main && git config user.n
 row GS06 fresh repository 6: the Changes list leaves "Reading git status" within 6 s
 project gs6
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs6
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs6
 wait 800
@@ -83,12 +83,12 @@ sh rm -rf gs7 && mkdir gs7 && cd gs7 && git init -q -b main && git config user.n
 row GS07 fresh repository 7: the Changes list leaves "Reading git status" within 6 s
 project gs7
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs7
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs7
 wait 800
@@ -96,12 +96,12 @@ sh rm -rf gs8 && mkdir gs8 && cd gs8 && git init -q -b main && git config user.n
 row GS08 fresh repository 8: the Changes list leaves "Reading git status" within 6 s
 project gs8
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs8
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs8
 wait 800
@@ -109,12 +109,12 @@ sh rm -rf gs9 && mkdir gs9 && cd gs9 && git init -q -b main && git config user.n
 row GS09 fresh repository 9: the Changes list leaves "Reading git status" within 6 s
 project gs9
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs9
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs9
 wait 800
@@ -122,12 +122,12 @@ sh rm -rf gs10 && mkdir gs10 && cd gs10 && git init -q -b main && git config use
 row GS10 fresh repository 10: the Changes list leaves "Reading git status" within 6 s
 project gs10
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs10
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs10
 wait 800
@@ -135,12 +135,12 @@ sh rm -rf gs11 && mkdir gs11 && cd gs11 && git init -q -b main && git config use
 row GS11 fresh repository 11: the Changes list leaves "Reading git status" within 6 s
 project gs11
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs11
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs11
 wait 800
@@ -148,12 +148,12 @@ sh rm -rf gs12 && mkdir gs12 && cd gs12 && git init -q -b main && git config use
 row GS12 fresh repository 12: the Changes list leaves "Reading git status" within 6 s
 project gs12
 wait 1500
-hkey cmd+2
+pressprefix Changes
 wait 4500
 expect-no-text Reading git status
 expect-text Commit
 shotscreen changes of gs12
-hkey cmd+1
+pressprefix Files
 wait 500
 close gs12
 wait 800
