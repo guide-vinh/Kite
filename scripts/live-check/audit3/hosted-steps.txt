@@ -1,0 +1,6 @@
+steps/fixbasics/a01-jobs.steps
+steps/fixbasics/a02-cmdw.steps
+steps/fixbasics/a03-keys.steps
+steps/titlezoom/d03-windows.steps
+steps/titlezoom/f01-fix.steps
+standard
