@@ -1,0 +1,197 @@
+# TITLEZOOM5 rows per window: the copy launches with the runner's value (Zoom); Do Nothing, then Minimize, written
+# to the global domain while it runs (as System Settings does) must be read at the next double click on the empty
+# band, at 2-3 points of each window (Split, Tabs, the maximized terminal's header, Settings, Welcome). A clear SwiftUI
+# row there passed the click to AppKit, which ran its launch-time value (Zoom). Each Minimize row relaunches after.
+sh rm -rf tz && mkdir -p tz && echo one > tz/one.txt && echo ok
+sh defaults read -g AppleActionOnDoubleClick > tzsaved.txt 2> /dev/null; echo saved "$(wc -c < tzsaved.txt)"
+project tz
+wait 2500
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row PN1 Split, Do Nothing live at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1500
+expect-unmoved
+row PN2 Split, Do Nothing live at win:-140,20
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:-140,20
+wait 1500
+expect-unmoved
+row PN3 Split, Do Nothing live at win:420,8
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row PM1 Split, Minimize live at win:150,30
+setframe 40 40 800 520
+wait 400
+hclick 2 win:150,30
+wait 1500
+expect-minimized tz
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row PM2 Split, Minimize live at win:-140,20
+setframe 40 40 800 520
+wait 400
+hclick 2 win:-140,20
+wait 1500
+expect-minimized tz
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+press Maximize Terminal
+wait 1500
+shotscreen maximized terminal
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row TN1 Maximized terminal header, Do Nothing live at win:-180,20
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:-180,20
+wait 1500
+expect-unmoved
+row TN2 Maximized terminal header, Do Nothing live at win:-220,12
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:-220,12
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row TM1 Maximized terminal header, Minimize live at win:-180,20
+setframe 40 40 800 520
+wait 400
+hclick 2 win:-180,20
+wait 1500
+expect-minimized tz
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+shotscreen after relaunch
+hkey ctrl+cmd+t
+wait 2000
+shotscreen tabs
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row BN1 Tabs, Do Nothing live at win:150,30
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:150,30
+wait 1500
+expect-unmoved
+row BN2 Tabs, Do Nothing live at win:600,34
+setframe 40 40 800 520
+wait 400
+markframe
+hclick 2 win:600,34
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row BM1 Tabs, Minimize live at win:600,34
+setframe 40 40 800 520
+wait 400
+hclick 2 win:600,34
+wait 1500
+expect-minimized tz
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+hkey cmd+,
+wait 1500
+windows
+expect-shown-count 2
+shotscreen settings
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row SN1 Settings, Do Nothing live at win:200,8
+markframe
+hclick 2 win:200,8
+wait 1500
+expect-unmoved
+row SN2 Settings, Do Nothing live at win:-60,16
+markframe
+hclick 2 win:-60,16
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+# Settings has no enabled minimize button (only the red one, as a real title bar: Minimize does nothing there).
+row SM1 Settings (no yellow button: Minimize does nothing, both windows stay) at win:200,8
+markframe
+hclick 2 win:200,8
+wait 1500
+expect-unmoved
+expect-shown-count 2
+windows
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+hkey cmd+,
+wait 1500
+expect-shown-count 2
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row SM2 Settings (no yellow button: Minimize does nothing, both windows stay) at win:-60,16
+markframe
+hclick 2 win:-60,16
+wait 1500
+expect-unmoved
+expect-shown-count 2
+windows
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+windowbutton close tz
+wait 2000
+windows
+expect-shown (welcome)
+shotscreen welcome
+sh defaults write -g AppleActionOnDoubleClick None && defaults read -g AppleActionOnDoubleClick
+row WN1 Welcome, Do Nothing live at win:200,8
+markframe
+hclick 2 win:200,8
+wait 1500
+expect-unmoved
+row WN2 Welcome, Do Nothing live at win:-60,16
+markframe
+hclick 2 win:-60,16
+wait 1500
+expect-unmoved
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row WM1 Welcome, Minimize live at win:200,8
+hclick 2 win:200,8
+wait 1500
+expect-minimized (welcome)
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again
+relaunch
+wait 3000
+project tz
+wait 2500
+windowbutton close tz
+wait 2000
+windows
+expect-shown (welcome)
+sh defaults write -g AppleActionOnDoubleClick Minimize && defaults read -g AppleActionOnDoubleClick
+row WM2 Welcome, Minimize live at win:-60,16
+hclick 2 win:-60,16
+wait 1500
+expect-minimized (welcome)
+sh if [ -s tzsaved.txt ]; then defaults write -g AppleActionOnDoubleClick "$(cat tzsaved.txt)"; else defaults delete -g AppleActionOnDoubleClick; fi; defaults read -g AppleActionOnDoubleClick || echo global unset again

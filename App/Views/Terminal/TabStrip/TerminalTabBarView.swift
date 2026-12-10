@@ -67,6 +67,14 @@ struct TerminalTabBarView: View {
             .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
             .padding(.leading, leadingInset)
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+            .background {
+                // Maximized, this header is the window's top row: its empty space acts as the title bar (as the
+                // editor's tab band, `EditorTabBarView`), so a double click there runs the title-band action read at
+                // the click (`TitlebarDoubleClickMonitor`), not AppKit's launch-time one. Elsewhere it is not.
+                if maximize?.isMaximized == true {
+                    WindowDragStrip()
+                }
+            }
             .onChange(of: targets, initial: true) { _, targets in
                 updatePillWidths { $0.update(targets, marks: pillMarks(), now: .now) }
             }

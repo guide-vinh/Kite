@@ -166,7 +166,8 @@ struct KiteApp: App {
         }
     }
 
-    /// The double-⇧, project cycle and close key monitors, installed on the app delegate once.
+    /// The double-⇧, project cycle and close key monitors and the title-band double-click monitor, installed on the
+    /// app delegate once.
     private func installKeyMonitors() {
         if appDelegate.doubleShiftMonitor == nil {
             appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor
@@ -176,6 +177,9 @@ struct KiteApp: App {
         }
         if appDelegate.closeKeyMonitor == nil {
             appDelegate.closeKeyMonitor = environment.makeCloseKeyMonitor()
+        }
+        if appDelegate.titlebarDoubleClickMonitor == nil {
+            appDelegate.titlebarDoubleClickMonitor = environment.makeTitlebarDoubleClickMonitor()
         }
     }
 }

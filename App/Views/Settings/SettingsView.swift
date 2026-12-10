@@ -24,6 +24,14 @@ struct SettingsView: View {
                 .padding([.horizontal, .bottom], Layout.panelGutter)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(alignment: .top) {
+            // The title band over the glass acts as the title bar (`TitlebarDoubleClickMonitor` reads the action at
+            // the click); over bare SwiftUI content AppKit ran the action it read at launch (TITLEZOOM5). The strip
+            // sits at the content's top and reaches up under the title bar.
+            WindowDragStrip()
+                .frame(height: Layout.titlebarHeightWithoutToolbar)
+                .ignoresSafeArea(edges: .top)
+        }
         .background {
             ShellGlassBackground()
                 .ignoresSafeArea()

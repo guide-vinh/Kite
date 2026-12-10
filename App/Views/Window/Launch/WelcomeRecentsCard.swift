@@ -34,6 +34,7 @@ struct WelcomeRecentsCard: View {
                 .uiFont(Typography.welcomeRecentsHeader)
                 .foregroundStyle(palette.secondaryLabel)
                 .accessibilityAddTraits(.isHeader)
+                .allowsHitTesting(false) // Title-band space: the drag strip behind it gets the clicks.
             Spacer(minLength: scale.length(Layout.spacingMedium))
             Menu {
                 Button("menu.clearRecents") {
@@ -57,5 +58,8 @@ struct WelcomeRecentsCard: View {
         .padding(.leading, scale.length(Layout.welcomeRecentsHeaderInset))
         .padding(.trailing, scale.length(Layout.welcomeRecentsRowInset))
         .frame(height: scale.length(Layout.welcomeRecentsHeaderHeight))
+        // The header's top lies in the window's title band: its empty space (and the title, which takes no clicks)
+        // acts as the title bar, so a double click runs the action read at the click (`TitlebarDoubleClickMonitor`).
+        .background { WindowDragStrip() }
     }
 }

@@ -13,7 +13,10 @@ import SwiftUI
 ///
 /// Empty band space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
 /// chips and a `WindowDragStrip` fills the rest of the band up to the Info button; dragging it moves the window and a
-/// double-click runs the system's title-bar double-click action (zoom by default). Chips keep their own clicks.
+/// double-click runs the system's title-bar double-click action (zoom by default). Chips keep their own clicks. The
+/// band's other empty space (above, below and between the chips, the leading inset, around the buttons) is a
+/// `WindowDragStrip` too, behind everything (TITLEZOOM6: above a chip the hit was the band's SwiftUI container, so the
+/// title-band monitor passed the click on and AppKit ran its launch-time action; `TitlebarBandHitTests`).
 ///
 /// Chips drag (DRAGTABS, `TabStripChipDrag`): any tab reorders within the strip, a terminal chip drops into the
 /// terminal panel's strip, and a terminal pill from the panel drops in here; the insertion line shows the slot.
@@ -119,6 +122,7 @@ struct EditorTabBarView: View {
             lineHeight: scale.length(Layout.editorTabChipHeight)
         )
         .frame(height: height)
+        .background { WindowDragStrip() } // The band's empty space behind the chips and buttons.
         .background(alignment: .bottom) {
             palette.separator.frame(height: Layout.hairlineWidth)
         }
@@ -263,6 +267,7 @@ struct EditorTabBarView: View {
         }
         .environment(\.hoverRecheckToken, HoverRecheckToken(paneTabs.map(\.id)))
         .frame(height: height)
+        .background { WindowDragStrip() } // Above, below and between the chips, inside the scroll view.
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: paneActiveTabID)
     }
 }

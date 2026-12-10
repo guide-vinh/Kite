@@ -341,6 +341,25 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Verification hint:** `AppReopenActionTests.swift`, `ProjectWindowRouterReopenTests.swift` (all); hosted real clicks:
   `scripts/live-check/audit3/steps/dockreopen/hosted.list`.
 
+### FR-PRJ-14 · A double click on the top of a window does what System Settings says
+- **Statement:** A plain double click on an empty part of a Kite window's top band (the title bar, the gutter above
+  the panels, the empty space of the panels' top row and of the sidebar's top) shall do what System Settings > Desktop
+  & Dock > "Double-click a window's title bar to" says: Zoom and Fill zoom (a second double click restores), Minimize
+  minimizes, Do Nothing does nothing. Kite reads the value (`AppleActionOnDoubleClick`, then the old
+  `AppleMiniaturizeOnDoubleClick`) at each click and never writes it. Tabs, buttons, pills, fields, the traffic lights,
+  the editor and the terminal keep their own clicks; a held modifier key, full screen, a window with a sheet, panels and
+  fixed-size windows (Zoom) are left alone.
+- **Rationale:** PO report: "Double-clicking the top of the window (title bar or toolbar area) does not zoom the
+  window." Kite's content runs under a transparent title bar, so AppKit's own title-bar double click never reached the
+  band (hosted control, TITLEZOOM).
+- **Acceptance:** (1) Zoom at every empty point of the band, in Split and Tabs, with and without an editor tab, in a
+  second project window; a second double click restores. (2) A double click on a tab does not zoom. (3) Full screen,
+  Settings and Welcome: nothing moves. (4) Minimize, when set, minimizes. (5) The value is read at each click.
+- **Source:** ADR 2026-12-09-title-band-double-click-by-hit-test; `App/Views/Window/Chrome/TitlebarDoubleClickMonitor.swift`,
+  `TitlebarDoubleClickTarget.swift`, `TitlebarDoubleClickAction.swift`.
+- **Verification hint:** `TitlebarDoubleClickTests.swift`, `TitlebarDoubleClickHitTestTests.swift` (all); hosted real
+  double clicks: `scripts/live-check/audit3/steps/titlezoom/f01-fix.steps`.
+
 ## LAY — Layout
 
 ### FR-LAY-01 · Three areas
