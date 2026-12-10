@@ -30,4 +30,12 @@ struct TerminalTypedContextTests {
         context.forget()
         #expect(context.text.isEmpty)
     }
+
+    @Test func documentPadsWhatWasSentBeforeTheKnownText() {
+        var context = TerminalTypedContext()
+        context.append("tiê")
+        #expect(context.document(endingAt: 3) == "tiê")
+        #expect(context.document(endingAt: 5) == "  tiê")
+        #expect(context.document(endingAt: 0) == "tiê")
+    }
 }

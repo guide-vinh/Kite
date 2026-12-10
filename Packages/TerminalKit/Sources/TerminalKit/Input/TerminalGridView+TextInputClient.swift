@@ -82,6 +82,12 @@ extension TerminalGridView: @MainActor NSTextInputClient {
         return NSAttributedString(string: known.text)
     }
 
+    /// The document as far as the view sent it (`TerminalTypedContext.document`), then the marked text. Apple's
+    /// Vietnamese Telex edits only a client that has this method (BASICS3 T21).
+    func attributedString() -> NSAttributedString {
+        NSAttributedString(string: input.typed.document(endingAt: input.insertionOffset) + input.markedText)
+    }
+
     func validAttributesForMarkedText() -> [NSAttributedString.Key] {
         []
     }
