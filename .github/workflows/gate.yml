@@ -274,7 +274,8 @@ jobs:
           gate_status=0
           python3 -I -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
             scripts/gate.sh < /dev/null 2>&1 | tee gate.log || gate_status=$?
-          scripts/gate-verdict.sh "$gate_status" build/gate-summary.txt build/logs/gate/blocking.log build/gate-result
+          scripts/gate-verdict.sh "$gate_status" build/gate-summary.txt build/logs/gate/blocking.log build/gate-result \
+            build/logs/gate/hosted-only.log
 
       - name: Verdict
         if: always()
@@ -341,5 +342,8 @@ jobs:
             gate.log
             build/gate-summary.txt
             build/gate-result/
+            build/logs/gate/hosted-only.log
+            build/logs/gate/test-focus.tsv
+            build/logs/gate/test-focus.txt
           if-no-files-found: warn
           retention-days: 7

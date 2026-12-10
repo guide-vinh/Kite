@@ -100,6 +100,23 @@ expect "the package resolve failed: not run, the error listed" resolvefail 2 0 "
 fixture unknown 137 "failed; 0 timing-budget tests skipped"
 expect "the blocking step died without a make line: not run" unknown 137 0 "not run: gate: the blocking step stopped"
 
+# A hosted-only test failed after the blocking step passed (ADR 2026-12-09-tests-never-take-the-front): the gate exits 1,
+# tests ran, so green, the hosted-only line and the failed test named from the extra log.
+fixture hostedfail 0 "passed; 31 timing-budget tests skipped"
+printf 'GATE | %-8s | %-19s | exit %-3s | %s\n' BLOCKING hosted-only 1 "2 tests, 2 ran, 1 failed or missing" \
+    >> "$work/hostedfail/summary.txt"
+printf "Test Case '-[KiteTests.FocusTests testKeyWindow]' failed (0.010 seconds).\n" > "$work/hostedfail/hosted.log"
+status=0
+"$verdict" 1 "$work/hostedfail/summary.txt" "$work/hostedfail/blocking.log" "$work/hostedfail/out" \
+    "$work/hostedfail/hosted.log" > /dev/null || status=$?
+if [ "$status" -eq 0 ] && grep -q '^verdict: green: the gate ran; 2 failure' "$work/hostedfail/out/verdict.txt" \
+    && grep -qF 'GATE | BLOCKING | hosted-only' "$work/hostedfail/out/failures.txt" \
+    && grep -qF 'TEST KiteTests.FocusTests testKeyWindow failed' "$work/hostedfail/out/failures.txt"; then
+    pass "a failed hosted-only test: green, the test named"
+else
+    fail "a failed hosted-only test: green, the test named" "exit $status: $(tail -1 "$work/hostedfail/out/verdict.txt")"
+fi
+
 mkdir -p "$work/nosummary"
 expect "no summary: not run, with the gate's exit" nosummary 1 0 "not run: gate: no summary (the gate stopped before it, gate exit 1)"
 expect "no summary although the gate exited 0: not run" nosummary 0 0 "not run: gate: no summary"

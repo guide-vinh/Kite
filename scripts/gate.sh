@@ -12,7 +12,12 @@
 #                     tests, run once by scripts/run-rendering-tests.sh; passed and failed counts, the failed tests named;
 #     lint            make lint;
 #     verify-pins     make verify-pins;
-#     check-warnings  scripts/check-warnings.sh on the blocking output.
+#     check-warnings  scripts/check-warnings.sh on the blocking output;
+#     test-focus      scripts/check-test-focus.sh: samples of the front app (read-only lsappinfo) taken during the
+#                     blocking step; how many had a test host in front, and which tests ran then (brief TESTFOCUS);
+#     hosted-only     the `.hostedOnly` tests (AppTests/Support/HostedOnly.swift) by name, skipped with a note; on a
+#                     GitHub-hosted runner it is BLOCKING instead: they run alone after the blocking step
+#                     (KITE_RUN_HOSTED_ONLY_TESTS=1; ADR 2026-12-09-tests-never-take-the-front).
 # Everything goes to stdout (callers tee it into a log); the summary block, one line per step, comes last and is also
 # written to $GATE_SUMMARY (default build/gate-summary.txt). Cleaning the build state is the caller's step.
 # Exit status: the blocking step's.
@@ -45,14 +50,43 @@ tagged_tests() {
         done
 }
 
+# Prints "<path> <function> <argument labels>" for every test that carries the hostedOnly trait; the labels are those
+# of a parameterized test as Swift Testing names it ("byDrop:" for `func f(byDrop: Bool)`), "-" for none.
+hosted_only_tests() {
+    grep -rlF --include='*.swift' '.hostedOnly' AppTests | grep -v '/HostedOnly\.swift$' \
+        | LC_ALL=C sort | while IFS= read -r file; do
+            awk -v file="$file" '
+                index($0, ".hostedOnly") { pending = 1 }
+                pending && match($0, /func [A-Za-z0-9_]+\([^)]*\)/) {
+                    sig = substr($0, RSTART + 5, RLENGTH - 5); name = sig; sub(/\(.*/, "", name)
+                    params = sig; sub(/^[^(]*\(/, "", params); sub(/\)$/, "", params)
+                    labels = ""; n = split(params, parts, ",")
+                    for (i = 1; i <= n; i++) {
+                        p = parts[i]; sub(/^ +/, "", p); sub(/[ :].*/, "", p); if (p != "") labels = labels p ":"
+                    }
+                    print file " " name " " (labels == "" ? "-" : labels); pending = 0
+                }' "$file"
+        done
+}
+
+# The hosted-only tests run on a GitHub-hosted runner only (no person at its screen; ADR
+# 2026-12-09-tests-never-take-the-front).
+hosted_only=0
+[ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && hosted_only=1
+
 blocking() {
     section "BLOCKING make generate build test (timing-budget and rendering tests skipped)"
     local start=$SECONDS
+    rm -f "$logs/test-focus.stop"
+    scripts/check-test-focus.sh record "$logs/test-focus.tsv" "$logs/test-focus.stop" "$root/build/logs/test-*.log" &
+    local focus_pid=$!
     KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
         KITE_SKIP_RENDERING_TESTS=1 TEST_RUNNER_KITE_SKIP_RENDERING_TESTS=1 \
         scripts/run-logged.sh "$logs/blocking.log" -- \
         make generate build test CHECK_WARNINGS=true PIN_PREREQ=resolve-pins
     local status=$? skipped rendering reason
+    touch "$logs/test-focus.stop"
+    wait "$focus_pid"
     skipped=$(grep -c "$skip_text" "$logs/blocking.log")
     rendering=$(grep -c "$rendering_skip_text" "$logs/blocking.log")
     if [ "$status" -eq 0 ]; then reason="passed"; else reason=$(grep -E '^make: \*\*\*' "$logs/blocking.log" | tail -1); fi
@@ -109,11 +143,11 @@ run_timing() { # <log>
 }
 
 # Prints "passed|failed|missing <seconds> <first issue>" for one test in a Swift Testing log.
-result_of() { # <log> <function>
-    local line issue
-    line=$(grep -E "Test $2\(\) (passed|failed) after" "$1" | tail -1)
-    issue=$(grep -A1 -E "Test $2\(\) recorded an issue" "$1" | sed -n '1s/.*recorded an issue at //p; 2s/^ *↳ */ — /p' \
-        | tr -d '\n')
+result_of() { # <log> <function> [<argument labels>, e.g. "byDrop:"; none when left out]
+    local line issue labels=${3:-}
+    line=$(grep -E "Test $2\($labels\)( with [0-9]+ test cases?)? (passed|failed) after" "$1" | tail -1)
+    issue=$(grep -A1 -E "Test $2\($labels\) recorded an issue" "$1" \
+        | sed -nE '1s/.*recorded an issue( with [0-9]+ arguments? .*)? at //p; 2s/^ *↳ */ — /p' | tr -d '\n')
     if [ -z "$line" ]; then echo "missing - ${issue:-no result in the log}"; return; fi
     local verdict seconds
     verdict=$(sed -nE 's/.* (passed|failed) after.*/\1/p' <<< "$line")
@@ -163,13 +197,71 @@ warnings_report() {
     record REPORT check-warnings "$status" "$reason"
 }
 
+# The hosted-only tests (`.hostedOnly`), by name. BLOCKING on a GitHub-hosted runner, where they run once more,
+# alone, with KITE_RUN_HOSTED_ONLY_TESTS=1, after the measured blocking step (which skipped them, as `make test` does on
+# the person's Mac); elsewhere a REPORT line names them as skipped. Returns the run's status (0 when not run).
+hosted_only_step() {
+    local tests path name verdict count=0 ran=0 nfailed=0 names="" status=0 only=()
+    tests=$(hosted_only_tests)
+    while read -r path name labels; do
+        [ "$labels" = - ] && labels=""
+        [ -n "$name" ] && only+=("-only-testing:KiteTests/$(basename "$path" .swift)/$name($labels)")
+    done <<< "$tests"
+    if [ "$hosted_only" = 1 ] && [ "${#only[@]}" -gt 0 ]; then
+        section "BLOCKING hosted-only tests (GitHub-hosted runner, KITE_RUN_HOSTED_ONLY_TESTS=1)"
+        TEST_RUNNER_KITE_RUN_HOSTED_ONLY_TESTS=1 TEST_RUNNER_KITE_TEST_HOST_SCREEN=offscreen \
+            KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
+            scripts/run-logged.sh "$logs/hosted-only.log" -- \
+            xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
+            -disableAutomaticPackageResolution test-without-building "${only[@]}" < /dev/null
+        status=$?
+    else
+        section "REPORT hosted-only tests (skipped here: not a GitHub-hosted runner)"
+    fi
+    while read -r path name labels; do
+        [ -n "$name" ] || continue
+        [ "$labels" = - ] && labels=""
+        count=$((count + 1))
+        if [ "$hosted_only" = 1 ]; then
+            read -r verdict _ <<< "$(result_of "$logs/hosted-only.log" "$name" "$labels")"
+            [ "$verdict" = missing ] || ran=$((ran + 1))
+            [ "$verdict" = passed ] || nfailed=$((nfailed + 1))
+        else
+            verdict=skipped
+        fi
+        echo "hosted-only $verdict $(basename "$path" .swift)/$name($labels)"
+        names+="${names:+, }$(basename "$path" .swift)/$name($labels) ($verdict)"
+    done <<< "$tests"
+    if [ "$hosted_only" = 1 ]; then
+        [ "$status" -ne 0 ] || [ "$nfailed" -eq 0 ] || status=1
+        record BLOCKING hosted-only "$status" "$count tests, $ran ran, $nfailed failed or missing: ${names:-none}"
+    else
+        record REPORT hosted-only 0 "$count tests skipped here (hosted only, see build/logs/gate): ${names:-none}"
+    fi
+    return "$status"
+}
+
+# Report only: the front-app samples of the blocking step (scripts/check-test-focus.sh).
+focus_report() {
+    section "REPORT test-focus"
+    scripts/check-test-focus.sh summary "$logs/test-focus.tsv" "$root" > "$logs/test-focus.txt"
+    cat "$logs/test-focus.txt"
+    local line hits
+    line=$(head -1 "$logs/test-focus.txt")
+    hits=$(sed -nE 's/.*samples, ([0-9]+) with Kite.s test host.*/\1/p' <<< "$line")
+    record REPORT test-focus "$([ "${hits:-1}" = 0 ] && echo 0 || echo 1)" "$(cut -c1-200 <<< "${line#test-focus: }")"
+}
+
 blocking
 gate_status=$?
+hosted_only_step || gate_status=1
 timing_report
 rendering_report
 report_make lint lint
 report_make verify-pins verify-pins
 warnings_report
+focus_report
 
 section "summary"
 printf '%s\n' "${summary[@]}" | tee "$summary_file"

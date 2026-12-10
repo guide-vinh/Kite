@@ -74,8 +74,11 @@ struct EditorAreaTerminalTabsHostedTests {
 
     /// The moved terminal's neighbour, shown in the left pane, is a terminal too (CROSSMODE b2: "slow" next to "zsh").
     /// ⌘\ and a drop on the editor area's right edge.
-    @Test(arguments: [false, true])
+    /// Hosted only (TESTFOCUS3): the keyboard after the move is the key window's first responder; with the test host in
+    /// the background on the person's Mac it failed twice in local gates (dbb77249, 0df6e3f1), never on the runner.
+    @Test(.hostedOnly, arguments: [false, true])
     func aTerminalMovedToTheRightPaneKeepsThePaneFocusAndTheKeyboard(byDrop: Bool) async throws {
+        HostedOnly.activateHost()
         let hosted = try await hosted(active: 1, count: 3) // Strip: zsh-0, project.yml, zsh-1, zsh-2.
         defer { Task { await hosted.shot.close() } }
         let moved = try #require(hosted.workspace.terminal.tabs.dropFirst().first)
