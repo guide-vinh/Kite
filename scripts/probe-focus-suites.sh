@@ -6,11 +6,10 @@ suites="CommitFocusReturnWindowTests CoordinatorIntroAccessibilityHostedTests Di
 only=()
 for s in $suites; do only+=("-only-testing:KiteTests/$s"); done
 mkdir -p build/logs/probe
-make generate > build/logs/probe/generate.log 2>&1 || { echo "generate failed"; tail -20 build/logs/probe/generate.log; exit 1; }
+make generate resolve-pins > build/logs/probe/generate.log 2>&1 || { echo "generate failed"; tail -20 build/logs/probe/generate.log; exit 1; }
 xcb=(xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS'
     -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages
     -disableAutomaticPackageResolution)
-"${xcb[@]}" -resolvePackageDependencies > build/logs/probe/resolve.log 2>&1 || true
 "${xcb[@]}" build-for-testing > build/logs/probe/build.log 2>&1 || { echo "build failed"; grep -m20 'error:' build/logs/probe/build.log; exit 1; }
 for i in 1 2 3 4 5; do
     TEST_RUNNER_KITE_TEST_HOST_SCREEN=offscreen KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
