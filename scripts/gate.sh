@@ -50,14 +50,21 @@ tagged_tests() {
         done
 }
 
-# Prints "<path> <function>" for every test that carries the hostedOnly trait.
+# Prints "<path> <function> <argument labels>" for every test that carries the hostedOnly trait; the labels are those
+# of a parameterized test as Swift Testing names it ("byDrop:" for `func f(byDrop: Bool)`), "-" for none.
 hosted_only_tests() {
     grep -rlF --include='*.swift' '.hostedOnly' AppTests | grep -v '/HostedOnly\.swift$' \
         | LC_ALL=C sort | while IFS= read -r file; do
             awk -v file="$file" '
                 index($0, ".hostedOnly") { pending = 1 }
-                pending && match($0, /func [A-Za-z0-9_]+\(/) {
-                    print file " " substr($0, RSTART + 5, RLENGTH - 6); pending = 0
+                pending && match($0, /func [A-Za-z0-9_]+\([^)]*\)/) {
+                    sig = substr($0, RSTART + 5, RLENGTH - 5); name = sig; sub(/\(.*/, "", name)
+                    params = sig; sub(/^[^(]*\(/, "", params); sub(/\)$/, "", params)
+                    labels = ""; n = split(params, parts, ",")
+                    for (i = 1; i <= n; i++) {
+                        p = parts[i]; sub(/^ +/, "", p); sub(/[ :].*/, "", p); if (p != "") labels = labels p ":"
+                    }
+                    print file " " name " " (labels == "" ? "-" : labels); pending = 0
                 }' "$file"
         done
 }
@@ -136,11 +143,11 @@ run_timing() { # <log>
 }
 
 # Prints "passed|failed|missing <seconds> <first issue>" for one test in a Swift Testing log.
-result_of() { # <log> <function>
-    local line issue
-    line=$(grep -E "Test $2\(\) (passed|failed) after" "$1" | tail -1)
-    issue=$(grep -A1 -E "Test $2\(\) recorded an issue" "$1" | sed -n '1s/.*recorded an issue at //p; 2s/^ *↳ */ — /p' \
-        | tr -d '\n')
+result_of() { # <log> <function> [<argument labels>, e.g. "byDrop:"; none when left out]
+    local line issue labels=${3:-}
+    line=$(grep -E "Test $2\($labels\) (passed|failed) after" "$1" | tail -1)
+    issue=$(grep -A1 -E "Test $2\($labels\) recorded an issue" "$1" \
+        | sed -nE '1s/.*recorded an issue( with [0-9]+ arguments? .*)? at //p; 2s/^ *↳ */ — /p' | tr -d '\n')
     if [ -z "$line" ]; then echo "missing - ${issue:-no result in the log}"; return; fi
     local verdict seconds
     verdict=$(sed -nE 's/.* (passed|failed) after.*/\1/p' <<< "$line")
@@ -196,8 +203,9 @@ warnings_report() {
 hosted_only_step() {
     local tests path name verdict count=0 ran=0 nfailed=0 names="" status=0 only=()
     tests=$(hosted_only_tests)
-    while read -r path name; do
-        [ -n "$name" ] && only+=("-only-testing:KiteTests/$(basename "$path" .swift)/$name()")
+    while read -r path name labels; do
+        [ "$labels" = - ] && labels=""
+        [ -n "$name" ] && only+=("-only-testing:KiteTests/$(basename "$path" .swift)/$name($labels)")
     done <<< "$tests"
     if [ "$hosted_only" = 1 ] && [ "${#only[@]}" -gt 0 ]; then
         section "BLOCKING hosted-only tests (GitHub-hosted runner, KITE_RUN_HOSTED_ONLY_TESTS=1)"
@@ -211,18 +219,19 @@ hosted_only_step() {
     else
         section "REPORT hosted-only tests (skipped here: not a GitHub-hosted runner)"
     fi
-    while read -r path name; do
+    while read -r path name labels; do
         [ -n "$name" ] || continue
+        [ "$labels" = - ] && labels=""
         count=$((count + 1))
         if [ "$hosted_only" = 1 ]; then
-            read -r verdict _ <<< "$(result_of "$logs/hosted-only.log" "$name")"
+            read -r verdict _ <<< "$(result_of "$logs/hosted-only.log" "$name" "$labels")"
             [ "$verdict" = missing ] || ran=$((ran + 1))
             [ "$verdict" = passed ] || nfailed=$((nfailed + 1))
         else
             verdict=skipped
         fi
-        echo "hosted-only $verdict $(basename "$path" .swift)/$name"
-        names+="${names:+, }$(basename "$path" .swift)/$name ($verdict)"
+        echo "hosted-only $verdict $(basename "$path" .swift)/$name($labels)"
+        names+="${names:+, }$(basename "$path" .swift)/$name($labels) ($verdict)"
     done <<< "$tests"
     if [ "$hosted_only" = 1 ]; then
         [ "$status" -ne 0 ] || [ "$nfailed" -eq 0 ] || status=1

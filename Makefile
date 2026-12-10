@@ -495,6 +495,7 @@ test-ci-scripts:
 	scripts/test-requeue-run.sh
 	scripts/test-check-rendering-tags.sh
 	scripts/test-check-test-focus.sh
+	scripts/test-gate-hosted-only.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
 # prints them all, numbered ADRs too, newest first (date, title, path); the index is never committed. The layout check
