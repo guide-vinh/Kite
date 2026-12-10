@@ -9,6 +9,8 @@ import LiveCheckCore
 /// point and the press is posted at the HID tap as a hand makes it (`postDragPointer`), only where a window of the
 /// copy is the frontmost one; every event passes the focus guard, and the cursor is put back where it was. Refused
 /// "needs idle" in background mode. `modifiers` ride on the press and release (TT.imagelink's ⌘-click on a link).
+/// With `approach` the pointer first comes from a few points away (`PointerApproach`), as a hand moves onto a terminal
+/// folder path: the terminal opens a path only when its hover check finished before the press (F1HARNESS).
 extension InputGate {
     enum PointerButton: Sendable {
         case left
@@ -17,7 +19,7 @@ extension InputGate {
 
     func pointerClick(
         at point: CGPoint, button: PointerButton = .left, modifiers: KeyModifiers = [],
-        isStatusItem: Bool = false
+        isStatusItem: Bool = false, approach: Bool = false
     ) async throws {
         let what = button == .left ? "real-pointer click" : "real-pointer right click"
         try checkBackground(button == .left ? .pointer(what) : .contextMenu, name: what)
@@ -34,8 +36,12 @@ extension InputGate {
         case .left: (.leftMouseDown, .leftMouseUp, .left)
         case .right: (.rightMouseDown, .rightMouseUp, .right)
         }
+        var previous = point
+        if approach {
+            previous = try await pointerApproach(to: point)
+        }
         try checkFocus()
-        try postDragPointer(.mouseMoved, at: point, from: point) // The cursor goes there, as a hand moves it.
+        try postDragPointer(.mouseMoved, at: point, from: previous) // The cursor goes there, as a hand moves it.
         try await Waiter.pause(Timing.pointerDragHold)
         for type in [down, up] {
             try checkFocus()
@@ -43,6 +49,18 @@ extension InputGate {
             try await Waiter.pause(Timing.dragEventGap)
         }
         try releaseModifiers(modifiers)
+    }
+
+    /// The approach's moves (`PointerApproach`), each through the focus guard with a pause after it; the last point.
+    private func pointerApproach(to point: CGPoint) async throws -> CGPoint {
+        var previous = CGEvent(source: nil)?.location ?? point
+        for step in PointerApproach.points(to: point) {
+            try checkFocus()
+            try postDragPointer(.mouseMoved, at: step, from: previous)
+            try await Waiter.pause(Timing.pointerApproachGap)
+            previous = step
+        }
+        return previous
     }
 
     /// `kVK_Command`, `kVK_Shift`, `kVK_Option`, `kVK_Control`.
