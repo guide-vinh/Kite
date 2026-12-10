@@ -22,7 +22,7 @@ extension Audit3Steps {
     /// A terminal tab, its window and Welcome, and one to spare.
     private static let mostCloseKeys = 4
     private static let welcome = "(welcome)"
-    private static let finderID = "com.apple.finder"
+    static let finderID = "com.apple.finder"
     private static let dragPanelOrigin = CGPoint(x: 60, y: 120)
     private static let dragPanelMiddle = CGPoint(x: 90, y: 150)
 
@@ -68,7 +68,7 @@ extension Audit3Steps {
         case "expect-minimized":
             let matched = try await Waiter.until(timeout: Self.dockWait) { minimizedTitles().contains { matches($0, rest) } }
             verdict.expect(matched, "\(rest) is minimised (minimised: \(minimizedTitles()))")
-        default: return false
+        default: return try await runFinder(verb, rest, verdict: &verdict)
         }
         return true
     }
@@ -141,7 +141,7 @@ extension Audit3Steps {
 
     // MARK: The Dock
 
-    private func hostedOpen(_ app: URL?) async throws {
+    func hostedOpen(_ app: URL?) async throws {
         guard InputGate.isHostedRunner, gate.mode == .classic else {
             throw InputGateError.needsIdle("opening an app: hosted only")
         }

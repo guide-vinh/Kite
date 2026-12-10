@@ -21,6 +21,7 @@ import LiveCheckCore
 ///     stub | cue | attention | expect-board | expect-panel | expect-status | expect-marks | expect-dock
 ///     expect-focused-tab | openrow | clickrow | panelrow | rowaction | timed-click (`+Attention`)
 ///     windowbutton | otherapp | dockclick | openapp | dropdock | expect-front | expect-shown (`+Dock`)
+///     termdoubleclick | termdrag | expect-selected | expect-finder | closefinder (`+Finder`)
 ///     row | hkey | htype | hclick | hdrag | expect-sh | expect-sel | expect-clip | expect-on … (`+Basics`)
 @MainActor
 struct Audit3Steps {

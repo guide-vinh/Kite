@@ -1,0 +1,4 @@
+# FOLDERLINK hosted step files (hosted-pointer.sh with HOSTED_A3_LIST=<this file>)
+scripts/live-check/audit3/steps/folderlink/f1-split.steps
+scripts/live-check/audit3/steps/folderlink/f2-mouse.steps
+scripts/live-check/audit3/steps/folderlink/f3-tabs-dark-vi.steps

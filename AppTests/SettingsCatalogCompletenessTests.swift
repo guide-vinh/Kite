@@ -14,7 +14,7 @@ struct SettingsCatalogCompletenessTests {
         .menuBarSessions: .general, .menuBarUsage: .general, .chatLayout: .general, .checksForUpdates: .general,
         .editorTabWidth: .editor,
         .usesTransparency: .appearance, .showsPathBar: .appearance, .optionAsMeta: .shell, .scrollbackLines: .shell,
-        .scrollsToBottomOnInput: .shell,
+        .scrollsToBottomOnInput: .shell, .terminalOpensFolderPathsOnClick: .shell,
     ]
 
     @Test func theControlsMissingBeforeAreInTheirTabs() {
@@ -22,7 +22,7 @@ struct SettingsCatalogCompletenessTests {
             #expect(SettingsControl.allCases.contains(control), "\(control)")
             #expect(control.tab == tab, "\(control)")
         }
-        #expect(SettingsControl.allCases.filter { $0.tab == .shell }.count == 8)
+        #expect(SettingsControl.allCases.filter { $0.tab == .shell }.count == 9)
     }
 
     @Test(arguments: ["en", "vi"])

@@ -115,6 +115,11 @@ enum AppSettings {
         name: "terminal.opensImagePathsOnClick",
         defaultValue: true
     )
+    /// The same for a printed path of an existing folder, which opens in Finder (FOLDERLINK).
+    static let terminalOpensFolderPathsOnClick = SettingsKey<Bool>(
+        name: "terminal.opensFolderPathsOnClick",
+        defaultValue: true
+    )
     /// Whether Kite turns on macOS Secure Event Input while the focused terminal is at a password prompt (FR-TERM-88;
     /// on
     /// by default, Supervisor decision 2026-11-21, KX-SKE). Read at each check, so open tabs follow.

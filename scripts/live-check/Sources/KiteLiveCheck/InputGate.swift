@@ -251,13 +251,13 @@ final class InputGate {
     /// cursor follows.
     func postDragPointer(
         _ type: CGEventType, at point: CGPoint, from previous: CGPoint, button: CGMouseButton = .left,
-        flags: CGEventFlags = []
+        flags: CGEventFlags = [], clickCount: Int = 1
     ) throws {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let event = CGEvent(
             mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button
         ) else { throw InputGateError.eventCreationFailed("pointer drag") }
-        event.setIntegerValueField(.mouseEventClickState, value: 1)
+        event.setIntegerValueField(.mouseEventClickState, value: Int64(clickCount))
         if !flags.isEmpty {
             event.flags = flags
         }

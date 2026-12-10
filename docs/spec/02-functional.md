@@ -2596,7 +2596,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   over a path on the same cells, and text inside a URL is never a path. A ⌘-clicked `file://`
   link (OSC 8) goes to the editor inside the project and to Finder outside; it is never launched. `http(s)` links
   open as URLs. Not handled: `path(line,col)` (MSBuild/tsc style), paths
-  with spaces, bare paths without a line (added by FR-TERM-55), `~/`.
+  with spaces, bare paths without a line (added by FR-TERM-55), `~/`. A folder path opens in Finder (FR-TERM-107).
 - **Rationale:** Step 49 D6: Claude Code, compilers and test runners print `file:line:col`; jumping to it from the
   terminal is the main reason to keep Kite's editor next to the terminal.
 - **Acceptance:** (1) The detector finds the forms above and rejects zero or too large numbers, `C:\x`, `host:port`,
@@ -2990,7 +2990,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   nothing happens (no Finder, nothing launched). While ⌘ is held over one, its cells are underlined (with the path
   as tooltip) only once that check, off the main actor, found it; the check runs again after
   the pointer leaves. Every FR-TERM-26 rule stays; URLs and OSC 8 links win; paths with spaces, `1.2.3` and `.env`
-  are not links; the detector's work stays linear.
+  are not links; the detector's work stays linear. An absolute path naming a folder opens in Finder (FR-TERM-107).
 - **Rationale:** Step 50 A6: Claude Code and Codex print the files they touch without a line; ⌘-click on them is the
   shortest way from the agent's work to the code. Bare paths match plain text often, so only real project files
   become links.
@@ -3744,8 +3744,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
   reading names an existing file). The click is a plain click (left button, no modifier, released on the pressed
   cell, no drag) on a path whose file was found, while Settings → Shell → "Open image paths with a single click" is on
   (default; `terminal.opensImagePathsOnClick`), also while the program reports the mouse (the click is then not sent to
-  it); ⌘-click always works, and with the setting off only ⌘-click does. Other links and file paths keep ⌘-click. A
-  drag from the path selects and opens nothing; a double or triple click still selects. Hovering a found image path
+  it); ⌘-click always works, and with the setting off only ⌘-click does. Other links and file paths keep ⌘-click
+  (folder paths: FR-TERM-107). A drag from the path selects and opens nothing (while the program reports the mouse,
+  the drag is sent to it whole since FOLDERLINK); a double or triple click still selects. Hovering a found image path
   underlines it with the pointing hand (without ⌘ while the setting is on; no tooltip without ⌘); the underline
   appears once the file is found. A missing, unreadable, too
   large or non-image file shows a readable message, never a blank pane. Nothing opens without the user's click or key;
@@ -3882,6 +3883,41 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `Packages/ProcessKit/Sources/ProcessKit/AccountUsage/`, `App/ViewModels/Terminal/Tabs/TerminalTabsViewModel+ClaudeLaunch.swift`.
 - **Verification hint:** `Packages/ProcessKit/Tests/ProcessKitTests/AccountUsage/`,
   `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/CodexUsageTests.swift`, `AppTests/TerminalClaudeLaunchTests.swift`.
+
+### FR-TERM-107 · A folder path printed in the terminal opens in Finder
+- **Statement:** A plain click (left button, no modifier, released on the pressed cell, no drag, click count 1) on a
+  printed absolute or `~/` path that names an existing folder shall show that folder in a Finder window, inside or outside
+  the project, while Settings → Shell → "Open folder paths with a single click" is on (default;
+  `terminal.opensFolderPathsOnClick`); ⌘-click always does, and with the setting off only ⌘-click does. A package (an
+  app, an `.xcodeproj`, any folder macOS shows as one file) is only selected in its parent folder; nothing is ever
+  launched, and Finder is asked through `selectFile(nil, inFileViewerRootedAtPath:)`, never `open`. Symlinks are resolved
+  first; nothing in or linked into an automounted folder is looked up, by a hover or a click. The path may be in
+  quotes, backticks or parentheses, after a tool verb (`List(`), followed by `.`, `,`, `;`, `:`, `!`, `?` or a closer it
+  does not open, soft-wrapped, or hold spaces (quoted, or unquoted when the longer reading, at most four more words,
+  names a folder). Relative paths (`src/app`, `and/or`), `/`, `//x`, `~` and `~/` alone are not folder paths. Hovering
+  such a path underlines it with the pointing hand (no tooltip without ⌘) once a check off the main actor found the
+  folder; a plain click needs that check, a ⌘-click made before it finished goes on as without the link (selects or
+  is sent to the program) and opens the folder on the release. OSC 8 links and URLs win; an image path that names an image wins. The folder
+  opens after the double-click time (`NSEvent.doubleClickInterval`), and a second press cancels it, so a double click
+  selects the word and opens nothing. While the program reports the mouse, a found folder's click is not sent to it; a
+  drag from it is sent whole (press, motion, release), and a double click on it is sent whole and opens nothing.
+- **Rationale:** PO 2026-12-09: a printed folder such as `/Users/…/file-mau` should open Finder on a click. ADR
+  2026-12-09 "folder paths open in Finder on a plain click".
+- **Acceptance:** (1) the readings of each form above and none for relative paths, URLs and `//`; (2) a folder opens,
+  a package or a link to one is selected, a file, a missing name, a link loop or a name under an automount gives nothing;
+  (3) on the view with a spy: plain click and ⌘-click open (⌘-click also before the hover's check), a package is revealed, other text, a drag, a double click and
+  the setting off open nothing, the hover underlines only after the check; with mouse reporting nothing of the click is
+  written, a drag and a double click are written as without the feature; (4) the handler asks Finder's file viewer,
+  never `open`, and selects the folder when that fails; (5) the setting's key, default, strings EN and VI;
+  (6) hosted rows with the real pointer: Split, Tabs, full screen, dark, Vietnamese, the setting off, after a relaunch,
+  a program that reports the mouse, a package that is not launched.
+- **Source:** brief FOLDERLINK; `TerminalImagePathDetector+Folders`, `TerminalFolderPathResolver`,
+  `TerminalGridView+ImageClick`, `TerminalGridView+FolderClick`, `WorkspaceTerminalLinkHandler.openFolder`.
+- **Verification hint:** `TerminalCoreTests/Links/FolderPathDetectorTests.swift` (1);
+  `TerminalKitTests/Links/FolderPathResolverTests.swift` (2); `TerminalKitTests/Links/FolderPathClickTests.swift` (3);
+  `WorkspaceTerminalLinkHandlerTests.swift::folderIsShownInFinderAndNeverOpened` (4);
+  `AppTests/TerminalBehaviorSettingsTests.swift`, `SettingsLocalizationTests.swift` (5);
+  `scripts/live-check/audit3/steps/folderlink/` (6).
 
 ## ENV — Shell environment
 
