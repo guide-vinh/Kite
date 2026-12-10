@@ -12,8 +12,13 @@ struct WindowMoveBlocker: NSViewRepresentable {
         return view
     }
 
+    /// A chip whose drag is switched off (its rename field open) keeps this view and loses only its drag source.
     func updateNSView(_ view: WindowMoveBlockerView, context _: Context) {
-        if let drag, view.dragSource?.item != drag.item {
+        guard let drag else {
+            view.dragSource = nil
+            return
+        }
+        if view.dragSource?.item != drag.item {
             view.dragSource = ChipDragSource(item: drag.item, handler: drag.handler)
         }
     }
