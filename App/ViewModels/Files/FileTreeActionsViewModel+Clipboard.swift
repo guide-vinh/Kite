@@ -23,12 +23,15 @@ extension FileTreeActionsViewModel {
     /// ⌘V in the tree: copies the files on the clipboard into the selected folder (a selected file: its folder; no
     /// selection: the project root). A file on the clipboard twice is copied once: in a Release build the tree's ⌘C
     /// leaves the row on the general pasteboard twice, its own write and SwiftUI's copy of `copySelection()`'s
-    /// provider (run 48497137390 f04: the second copy asked "two.txt already exists in sub"). Returns the work
-    /// (awaited by tests).
+    /// provider (run 48497137390 f04: the second copy asked "two.txt already exists in sub"). The two may spell the
+    /// path differently (`/var/…` and `/private/var/…`, run 48504565731), so they are compared with symbolic links
+    /// resolved. Returns the work (awaited by tests).
     @discardableResult
     func paste() -> Task<Void, Never>? {
         var seen = Set<DirectoryKey>()
-        let items = services.pasteboard.fileURLs().filter { seen.insert(DirectoryKey($0)).inserted }
+        let items = services.pasteboard.fileURLs().filter {
+            seen.insert(DirectoryKey($0.resolvingSymlinksInPath())).inserted
+        }
         guard !items.isEmpty else {
             return nil
         }

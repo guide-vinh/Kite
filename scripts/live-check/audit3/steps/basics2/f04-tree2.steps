@@ -35,6 +35,9 @@ shotscreen after command Z in the tree
 row F17 command C and command V in the tree
 hclick 1 tree:two.txt
 hkey cmd+c
+wait 500
+# What the tree's ⌘C left on the clipboard (run 48504565731: ⌘V asked "two.txt already exists in sub").
+sh osascript -l JavaScript -e 'ObjC.import("AppKit"); var items = $.NSPasteboard.generalPasteboard.pasteboardItems; var out = []; for (var i = 0; i < items.count; i++) { var it = items.objectAtIndex(i); out.push(ObjC.unwrap(it.types).map(function (t) { return ObjC.unwrap(t) }).join(",") + " = " + ObjC.unwrap(it.stringForType("public.file-url"))) } "items " + items.count + ": " + out.join(" ; ")'
 hclick 1 tree:sub
 hkey cmd+v
 wait 1000

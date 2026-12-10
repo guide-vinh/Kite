@@ -88,6 +88,30 @@ struct FileTreeActionsClipboardTests {
         ])
     }
 
+    /// The same file under two spellings of its path (`/var/…` and `/private/var/…`, run 48504565731 f04) is pasted
+    /// once.
+    @Test func aFileOnTheClipboardUnderTwoPathsIsPastedOnce() async throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) } // Cleanup only; a leftover temp folder is harmless.
+        let file = folder.appending(path: "two.txt", directoryHint: .notDirectory)
+        try Data().write(to: file)
+        let canonical = try #require(realpath(file.path(percentEncoded: false), nil))
+        defer { free(canonical) }
+        let resolved = URL(filePath: String(cString: canonical), directoryHint: .notDirectory)
+        try #require(resolved.path(percentEncoded: false) != file.path(percentEncoded: false), "two spellings")
+        let fixture = WorkspaceFixture()
+        let (workspace, task) = await start(fixture)
+        defer { task.cancel() }
+        fixture.pasteboard.files = [file, resolved]
+        await workspace.select(src).value
+        await workspace.actions.paste()?.value
+        #expect(await fixture.importer.calls == [
+            FakeFileImporter.Call(name: "two.txt", folder: src, policy: .refuse),
+        ])
+    }
+
     @Test func undoRenamesBackAndRedoRenamesAgain() async throws {
         let fixture = WorkspaceFixture()
         let (workspace, task) = await start(fixture)
