@@ -1,0 +1,7 @@
+steps/dockreopen/c08-none-known.steps
+steps/dockreopen/c09-no-icon-closed.steps
+steps/dockreopen/c10-no-icon-minimized.steps
+steps/dockreopen/c11-settings-minimized.steps
+steps/dockreopen/c12-settings-closed.steps
+steps/dockreopen/c13-full-screen.steps
+steps/dockreopen/c25-full-screen-closed.steps
