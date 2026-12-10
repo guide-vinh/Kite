@@ -40,6 +40,21 @@ struct WorkspaceViewModelTests {
         #expect(await fixture.provider.callCount == 1)
     }
 
+    /// GITSTATUSHANG (run 48370252916): the Quick Open index, a restored diff tab or an AI tab's session baseline can
+    /// resolve the git services before the workspace's run connects the panel; the panel still reads the status
+    /// instead of staying on "Reading git status…".
+    @Test func gitPanelIsAttachedWhenAnotherCallerResolvedTheServicesFirst() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        #expect(await workspace.resolveGitServices() != nil)
+        #expect(workspace.git.state == .waitingForEnvironment)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        let expected = GitPanelState.ready(GitStatusPresentation(status: GitStatusFactory.status(root: root)))
+        #expect(await Poll.until { workspace.git.state == expected })
+    }
+
     @Test func nonRepositoryDisablesGitignoreAndNeverCallsTheChecker() async {
         let fixture = WorkspaceFixture(gitResult: .failure(.notARepository))
         await prepare(fixture)

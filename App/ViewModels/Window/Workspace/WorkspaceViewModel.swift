@@ -272,20 +272,26 @@ final class WorkspaceViewModel {
         }
     }
 
+    /// Connects the version control panels to the git services once; a later call (a restarted run) refreshes.
+    ///
+    /// Keyed on the panel being attached, not on the services being resolved: the Quick Open index, a restored diff
+    /// tab or an AI tab's session baseline may resolve them first, and the panel must still be attached then
+    /// (GITSTATUSHANG: it stayed on "Reading git status…" for good, since a refresh does nothing before `attach`).
     func connectGit() async {
-        guard gitServices == nil else {
-            let attached = git.isAttached
-            services.logger.log(level: GitPanelTrace.level, """
-                Git panel: services already resolved, refresh only (panel attached: \(attached, privacy: .public))
-                """)
+        guard !git.isAttached else {
             git.requestRefresh() // Restarted: pick up changes made while the window was closed.
             return
         }
+        let resolvedBefore = gitServices != nil
         guard let gitServices = await resolveGitServices() else {
             services.logger.log(level: GitPanelTrace.level, "Git panel: no shell environment, not attached")
             return
         }
-        git.attach(gitServices.status) // Ignored when already attached.
+        guard !git.isAttached else { return } // Another run attached it meanwhile.
+        services.logger.log(level: GitPanelTrace.level, """
+            Git panel: connecting (services resolved by another caller first: \(resolvedBefore, privacy: .public))
+            """)
+        git.attach(gitServices.status)
         branchPopup.attach(gitServices.branches, trust: gitServices.trust)
         changes.attach(gitServices)
         editorTabs.diffService = gitServices.diff
