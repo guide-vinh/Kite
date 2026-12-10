@@ -6,4 +6,7 @@ public enum FileImportPolicy: Sendable, Equatable {
     case replace
     /// Keeps the existing item: the copy gets the next free name ("notes 2.txt").
     case keepBoth
+    /// Finder's Duplicate: always a new item beside the others, named with `word` ("notes copy.txt", then
+    /// "notes copy 2.txt"), also when the source is in that folder. `word` is localized by the caller.
+    case duplicate(word: String)
 }
