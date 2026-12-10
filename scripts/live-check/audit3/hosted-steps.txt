@@ -1,0 +1,15 @@
+steps/basics2/e01-mouse.steps
+steps/basics2/e07-tabs.steps
+steps/basics2/g01-changes.steps
+steps/basics2/g02-branches.steps
+steps/basics2/g03-more.steps
+steps/dockreopen/c07-hidden.steps
+steps/dockreopen/c08-none-known.steps
+steps/dockreopen/c09-no-icon-closed.steps
+steps/dockreopen/c10-no-icon-minimized.steps
+steps/dockreopen/c11-settings-minimized.steps
+steps/dockreopen/c12-settings-closed.steps
+steps/dockreopen/c13-full-screen.steps
+steps/dockreopen/c14-two-minimized.steps
+steps/dockreopen/c15-two-one-minimized.steps
+steps/dockreopen/c16-two-closed.steps
