@@ -25,10 +25,16 @@ row S13 Edit menu in the terminal and the editor
 focusterm
 menudump Edit
 expect-on Edit > Clear Terminal
-expect-on Edit > Paste
 expect-off Edit > Replace…
 hclick 2 tree:a.txt
 wait 800
+hclick 1 ed:a
+# Paste is on only while the clipboard holds something (the terminal checks the pasteboard, as Terminal does). The row
+# copies a.txt's text itself, so it no longer depends on an earlier row's copy (FINISH29: s03 first, 48546252152).
+hkey cmd+a
+hkey cmd+c
+focusterm
+expect-on Edit > Paste
 hclick 1 ed:a
 menudump Edit
 expect-on Edit > Replace…
