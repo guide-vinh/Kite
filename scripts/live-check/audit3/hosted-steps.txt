@@ -1,0 +1,10 @@
+steps/fixbasics/a01-jobs.steps
+steps/fixbasics/a02-cmdw.steps
+steps/fixbasics/a03-keys.steps
+steps/folderlink/f1-split.steps
+steps/folderlink/f2-mouse.steps
+steps/folderlink/f3-tabs-dark-vi.steps
+steps/gitstatus/s01-fresh.steps
+steps/titlezoom/d03-windows.steps
+steps/titlezoom/f01-fix.steps
+standard
