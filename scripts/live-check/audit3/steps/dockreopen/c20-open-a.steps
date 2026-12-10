@@ -5,7 +5,9 @@ wait 2500
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-key cmd+w
+# As c16: the copy must still be in front with Welcome; Welcome is closed by its button, so a lost focus is a FAIL row, not a stopped run.
+expect-front
+windowbutton close (welcome)
 expect-shown-count 0
 otherapp
 openapp
@@ -17,7 +19,9 @@ shotscreen after the Dock click
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-key cmd+w
+# As c16: the copy must still be in front with Welcome; Welcome is closed by its button, so a lost focus is a FAIL row, not a stopped run.
+expect-front
+windowbutton close (welcome)
 expect-shown-count 0
 openfixture alder
 expect-shown alder

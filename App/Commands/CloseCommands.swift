@@ -12,9 +12,12 @@ import SwiftUI
 /// - ONE item whose action `CloseCommandRouter` decides: close the terminal tab while a terminal view has keyboard
 ///   focus, the active editor tab while an editor has keyboard focus (`EditorTabsViewModel.isEditorFocused`) or the
 ///   keyboard is outside both and the project window is in front, otherwise send `performClose(_:)` through the
-///   responder chain, exactly what the system item does. With no key or main window the item is disabled (`.none`),
-///   like the system item. `hasWindow` is read when SwiftUI re-evaluates this body (e.g. when the focused scene value
-///   changes) and again at click time.
+///   responder chain, exactly what the system item does. With no key or main window the route is `.none` and the
+///   action does nothing.
+/// - The item is never disabled (WELCOMECMDW): SwiftUI evaluates this body at launch, before Welcome exists, and again
+///   only when a focused value or the keymap changes. Welcome sets no focused value, so a "no window" read at launch
+///   kept the item disabled and ⌘W did nothing on the fresh Welcome window (hosted row dockreopen/c08-none-known).
+///   The route is read at the moment of the action instead.
 struct CloseCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the item's key equivalent).
@@ -30,7 +33,6 @@ struct CloseCommands: Commands {
                 closeLabel
             }
             .keyboardShortcut(keymap.shortcut(for: .closeTerminalTab))
-            .disabled(route == CloseCommandRouter.Route.none)
         }
     }
 

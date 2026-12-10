@@ -11,7 +11,7 @@ enum CloseCommandRouter {
         case closeTerminalTab
         case closeEditorTab
         case closeWindow
-        /// Nothing to close: the menu item is disabled.
+        /// Nothing to close (no key or main window): the action does nothing.
         case none
 
         /// Whether the ⌘W item reads Close Tab (a terminal or editor tab) rather than Close.
