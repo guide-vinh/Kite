@@ -33,7 +33,7 @@ if [ "$listed" = "$wanted" ]; then pass "hosted-only tests listed with their arg
 
 cat > "$work/hosted-only.log" << 'LOG'
 ✘ Test moved(byDrop:) recorded an issue with 1 argument byDrop → true at FooTests.swift:54:9: Expectation failed: x
-✘ Test moved(byDrop:) failed after 8.224 seconds with 1 issue.
+✘ Test moved(byDrop:) with 2 test cases failed after 8.224 seconds with 1 issue.
 ✔ Test plain() passed after 0.120 seconds.
 LOG
 read -r verdict seconds issue <<< "$(result_of "$work/hosted-only.log" moved "byDrop:")"
@@ -42,6 +42,10 @@ if [ "$verdict $seconds" = "failed 8.224" ] && [ "$issue" = "FooTests.swift:54:9
 else
     fail "a parameterized test's result and issue" "$verdict $seconds $issue"
 fi
+# The runner's own line (gate 48445422957, hosted-only.log): a parameterized test that ran reports its test cases.
+printf '\xe2\x80\x8b\xe2\x9c\x94 Test moved(byDrop:) with 2 test cases passed after 3.451 seconds.\n' > "$work/runner.log"
+read -r verdict seconds _ <<< "$(result_of "$work/runner.log" moved "byDrop:")"
+if [ "$verdict $seconds" = "passed 3.451" ]; then pass "the runner's parameterized line"; else fail "runner line" "$verdict $seconds"; fi
 read -r verdict _ <<< "$(result_of "$work/hosted-only.log" plain)"
 if [ "$verdict" = passed ]; then pass "a plain test's result"; else fail "a plain test's result" "$verdict"; fi
 read -r verdict _ <<< "$(result_of "$work/hosted-only.log" two "first:_:")"

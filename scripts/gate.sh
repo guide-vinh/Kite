@@ -145,7 +145,7 @@ run_timing() { # <log>
 # Prints "passed|failed|missing <seconds> <first issue>" for one test in a Swift Testing log.
 result_of() { # <log> <function> [<argument labels>, e.g. "byDrop:"; none when left out]
     local line issue labels=${3:-}
-    line=$(grep -E "Test $2\($labels\) (passed|failed) after" "$1" | tail -1)
+    line=$(grep -E "Test $2\($labels\)( with [0-9]+ test cases?)? (passed|failed) after" "$1" | tail -1)
     issue=$(grep -A1 -E "Test $2\($labels\) recorded an issue" "$1" \
         | sed -nE '1s/.*recorded an issue( with [0-9]+ arguments? .*)? at //p; 2s/^ *↳ */ — /p' | tr -d '\n')
     if [ -z "$line" ]; then echo "missing - ${issue:-no result in the log}"; return; fi
