@@ -1,0 +1,14 @@
+steps/crossmode/b1-layouts.steps
+steps/crossmode/b2-tasks-panes.steps
+steps/crossmode/b3-restore.steps
+steps/crossmode/b4-windows.steps
+steps/crossmode/b5-dark-vi.steps
+steps/crossmode/b6-saved-state.steps
+steps/crossmode/h1-hosted.steps
+steps/crossmode/h2-hosted.steps
+steps/crossmode/h3-hosted.steps
+steps/crossmode/h4-tabsfix.steps
+steps/crossmode/h5-links.steps
+steps/crossmode/t1-tabsfix.steps
+steps/crossmode/t2-tabsfix.steps
+steps/crossmode/t3-links.steps
