@@ -41,7 +41,7 @@ struct CloseTarget {
         case .closeWindow:
             NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)
         case .none:
-            break // No window: the item is disabled; nothing to close if it is invoked anyway.
+            break // No key or main window: nothing to close.
         }
     }
 }
