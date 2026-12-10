@@ -80,6 +80,12 @@ struct HubHandoffViewModelTests {
         recorder.hasAgent = false
         #expect(handoff.unavailableReason(for: Self.target) == .noAgent)
         #expect(handoff.menuEntry(for: Self.target).reason == HubHandoffUnavailableReason.noAgent.text())
+        #expect(handoff.menuEntry(for: Self.target).menuLine == HubHandoffUnavailableReason.noAgent.menuLine())
+        recorder.hubPath = ""
+        handoff.refreshHubFolder()
+        let entry = handoff.menuEntry(for: Self.target)
+        #expect(entry.reason == HubHandoffUnavailableReason.noHubFolder.text())
+        #expect(entry.menuLine == HubHandoffUnavailableReason.noHubFolder.menuLine())
     }
 
     @Test func beginShowsTheExactFileAndLine() async throws {

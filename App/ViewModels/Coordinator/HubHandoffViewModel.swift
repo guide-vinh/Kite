@@ -76,8 +76,11 @@ final class HubHandoffViewModel {
         for target: TerminalNotificationTarget?, reveal: Bool = false, bundle: Bundle = .main,
         locale: Locale = .current
     ) -> HubHandoffMenuEntry {
-        let reason = unavailableReason(for: target)?.text(bundle: bundle, locale: locale)
-        return HubHandoffMenuEntry(reason: reason) { [weak self] in
+        let reason = unavailableReason(for: target)
+        return HubHandoffMenuEntry(
+            reason: reason?.text(bundle: bundle, locale: locale),
+            menuLine: reason?.menuLine(bundle: bundle, locale: locale)
+        ) { [weak self] in
             guard let target else { return }
             Task { await self?.begin(target, reveal: reveal) }
         }

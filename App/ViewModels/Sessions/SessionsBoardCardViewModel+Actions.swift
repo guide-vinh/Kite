@@ -27,7 +27,7 @@ extension SessionsBoardCardViewModel {
     /// A row's Send to Coordinator… (G9): the same item, closing the card (without moving the keyboard: the sheet
     /// takes it) before `entry` acts.
     func sendToCoordinator(_ entry: HubHandoffMenuEntry) -> HubHandoffMenuEntry {
-        HubHandoffMenuEntry(reason: entry.reason) { [weak self] in
+        HubHandoffMenuEntry(reason: entry.reason, menuLine: entry.menuLine) { [weak self] in
             self?.close()
             entry.action()
         }

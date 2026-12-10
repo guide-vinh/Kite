@@ -112,4 +112,11 @@ enum Limits {
     /// Lines read above and below the match for the Find in Files popup's preview, at most. The preview shows as many
     /// whole lines of this excerpt as its height fits (`FindPreviewWindow`), so this only bounds a very tall pane.
     static let findPreviewMaxContextLines = 40
+
+    // MARK: Menus
+
+    /// Characters a disabled reason line under a context menu item may have (Send to Coordinator…'s, G9): a menu is as
+    /// wide as its longest line, and a longer line made the terminal tab's menu screen-wide with the line cut in the
+    /// middle. Longer reasons keep their full text as the item's help.
+    static let handoffMenuLineMaxCharacters = 60
 }

@@ -570,6 +570,23 @@
         }
       }
     },
+    "terminal.handoff.unavailable.hubPath.menu" : {
+      "comment" : "Send to Coordinator's context menu: the short line under the disabled item when the hub folder's path cannot be typed (the full reason is the item's help).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hub folder’s path can’t be typed: choose another."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn hub có ký tự không gõ được: chọn thư mục khác."
+          }
+        }
+      }
+    },
     "terminal.handoff.unavailable.noAgent" : {
       "comment" : "Why Send to Coordinator is disabled: no AI agent runs in the tab.",
       "localizations" : {
@@ -600,6 +617,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cần chọn thư mục hub của agent tổng trước: Cài đặt → Chung → Thư mục agent tổng, hoặc mở Cửa sổ → Agent tổng một lần."
+          }
+        }
+      }
+    },
+    "terminal.handoff.unavailable.noHub.menu" : {
+      "comment" : "Send to Coordinator's context menu: the short line under the disabled item when no hub folder is set (the full reason is the item's help).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the coordinator folder in Settings → General first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy chọn thư mục agent tổng trong Cài đặt → Chung trước."
           }
         }
       }
