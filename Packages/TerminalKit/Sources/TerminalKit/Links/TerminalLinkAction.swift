@@ -8,8 +8,6 @@ enum TerminalLinkAction: Sendable, Equatable {
     case openInEditor(URL, TerminalFileLine?)
     /// A file outside the project, or with no project (symlinks resolved).
     case revealInFinder(URL)
-    /// An existing folder that is not a package (FOLDERLINK; symlinks resolved), shown in a Finder window.
-    case openFolder(URL)
     case ignore(HyperlinkIgnoreReason)
 
     /// The kind of action, safe to log (never the URL or the path).
@@ -18,7 +16,6 @@ enum TerminalLinkAction: Sendable, Equatable {
         case .openWeb: "openWeb"
         case .openInEditor: "openInEditor"
         case .revealInFinder: "revealInFinder"
-        case .openFolder: "openFolder"
         case let .ignore(reason): "ignore(\(reason))"
         }
     }

@@ -1603,24 +1603,6 @@
         }
       }
     },
-    "searchEverywhere.settings.keywords.terminalOpensFolderPathsOnClick" : {
-      "comment" : "Search Everywhere: words that also find the terminalOpensFolderPathsOnClick Settings control (space-separated).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "terminal folder directory path click open Finder link"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "terminal thư mục đường dẫn nhấp mở Finder liên kết"
-          }
-        }
-      }
-    },
     "searchEverywhere.settings.keywords.terminalOpensImagePathsOnClick" : {
       "comment" : "Search Everywhere: words that also find the terminalOpensImagePathsOnClick Settings control (space-separated).",
       "extractionState" : "manual",

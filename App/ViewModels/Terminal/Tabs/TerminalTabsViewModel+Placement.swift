@@ -106,12 +106,10 @@ extension TerminalTabsViewModel {
         updateViewedTab()
     }
 
-    /// Whether tab `id` may take the keyboard on its own as it is shown: not while a card is open, not while a pill's
-    /// rename field is open (Rename Tab… on another pill selects that tab, and its terminal would take the keys meant
-    /// for the field: run 48497137390 t05), and, right after a move, only the moved tab (`focusClaimTabID`), so the
-    /// panel's next selection never takes it from the moved one.
+    /// Whether tab `id` may take the keyboard on its own as it is shown: not while a card is open, and, right after a
+    /// move, only the moved tab (`focusClaimTabID`), so the panel's next selection never takes it from the moved one.
     func mayTakeFocus(tabID id: UUID) -> Bool {
-        renamingTabID == nil && (focusClaimTabID == nil || focusClaimTabID == id) && mayTakeFocusOnShow()
+        (focusClaimTabID == nil || focusClaimTabID == id) && mayTakeFocusOnShow()
     }
 
     /// File → New Terminal in Editor Area: a tab in the project root, opened and shown in the editor area. Refused room

@@ -36,15 +36,12 @@ final class FileTreeActionsViewModel {
     /// and keep their text).
     @ObservationIgnored var onItemTrashed: (@MainActor (URL) async -> Void)?
 
-    /// The tree window's undo manager (set by `FileTreeView`): Edit > Undo Rename while the tree has focus.
-    @ObservationIgnored weak var undoManager: UndoManager?
-
-    @ObservationIgnored let projectRoot: URL
-    @ObservationIgnored let tree: FileTreeViewModel
+    @ObservationIgnored private let projectRoot: URL
+    @ObservationIgnored private let tree: FileTreeViewModel
     @ObservationIgnored private let terminal: TerminalTabsViewModel
-    @ObservationIgnored let services: FileActionServices
-    @ObservationIgnored let errors: WorkspaceErrorReporter
-    @ObservationIgnored let logger: Logger
+    @ObservationIgnored private let services: FileActionServices
+    @ObservationIgnored private let errors: WorkspaceErrorReporter
+    @ObservationIgnored private let logger: Logger
     @ObservationIgnored private var isPerforming = false
 
     init(
@@ -172,7 +169,6 @@ final class FileTreeActionsViewModel {
             let url = try await run(prompt)
             if case let .rename(item, _) = prompt.kind {
                 onItemRenamed?(item, url) // Before selecting: the open tabs must not look left behind.
-                registerRenameUndo(url, back: item)
             }
             if namePrompt?.id == prompt.id {
                 namePrompt = nil
@@ -261,7 +257,7 @@ final class FileTreeActionsViewModel {
         }
     }
 
-    func node(at url: URL) -> FileNode? {
+    private func node(at url: URL) -> FileNode? {
         let key = DirectoryKey(url)
         return tree.rows.first { DirectoryKey($0.node.url) == key }?.node
     }

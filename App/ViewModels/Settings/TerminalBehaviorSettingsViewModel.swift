@@ -31,11 +31,6 @@ final class TerminalBehaviorSettingsViewModel {
         didSet { store.set(opensImagePathsOnClick, for: AppSettings.terminalOpensImagePathsOnClick) }
     }
 
-    /// On: a plain click on a printed folder path opens it in Finder; off: only ⌘-click does.
-    var opensFolderPathsOnClick: Bool {
-        didSet { store.set(opensFolderPathsOnClick, for: AppSettings.terminalOpensFolderPathsOnClick) }
-    }
-
     /// On: secure input while the focused terminal is at a password prompt (FR-TERM-88).
     var secureInputAtPasswordPrompts: Bool {
         didSet {
@@ -60,7 +55,6 @@ final class TerminalBehaviorSettingsViewModel {
         copiesOnSelect = store.value(for: AppSettings.terminalCopiesOnSelect)
         pastesImagesIntoAgents = store.value(for: AppSettings.terminalPastesImagesIntoAgents)
         opensImagePathsOnClick = store.value(for: AppSettings.terminalOpensImagePathsOnClick)
-        opensFolderPathsOnClick = store.value(for: AppSettings.terminalOpensFolderPathsOnClick)
         newTabFolder = store.value(for: AppSettings.terminalNewTabFolder)
         secureInputAtPasswordPrompts = store.value(for: AppSettings.terminalSecureInputAtPasswordPrompts)
     }

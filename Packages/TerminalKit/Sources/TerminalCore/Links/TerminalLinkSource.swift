@@ -11,7 +11,4 @@ public enum TerminalLinkSource: Sendable, Equatable {
     case pathLocation
     /// A path to an image file found by `TerminalImagePathDetector` (G11); the target's `imagePath` holds it.
     case imagePath
-    /// A path to a folder found by `TerminalImagePathDetector.folderPath(at:in:)` (FOLDERLINK); the target's
-    /// `folderPath` holds it.
-    case folderPath
 }

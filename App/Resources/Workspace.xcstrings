@@ -1754,23 +1754,6 @@
         }
       }
     },
-    "tree.duplicate.copyWord" : {
-      "comment" : "File tree: the word in the name of a duplicated or pasted item (\"notes copy.txt\", Finder's Duplicate).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "copy"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bản sao"
-          }
-        }
-      }
-    },
     "tree.empty" : {
       "comment" : "Shown when the project folder has no visible entries.",
       "localizations" : {
@@ -1852,23 +1835,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tùy chọn hiển thị"
-          }
-        }
-      }
-    },
-    "tree.undo.rename" : {
-      "comment" : "Edit menu: the action name after a rename in the file tree (\"Undo Rename\").",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rename"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đổi tên"
           }
         }
       }

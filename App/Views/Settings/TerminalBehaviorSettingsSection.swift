@@ -37,13 +37,6 @@ struct TerminalBehaviorSettingsSection: View {
                 )
                 SettingsRowDivider()
                 SettingsSwitchRow(
-                    isOn: Bindable(viewModel).opensFolderPathsOnClick,
-                    title: Text("settings.terminal.behavior.folderClick", tableName: "Settings"),
-                    hint: Text("settings.terminal.behavior.folderClick.note", tableName: "Settings"),
-                    control: .terminalOpensFolderPathsOnClick
-                )
-                SettingsRowDivider()
-                SettingsSwitchRow(
                     isOn: Bindable(viewModel).secureInputAtPasswordPrompts,
                     title: Text("settings.terminal.behavior.secureInput", tableName: "Settings"),
                     hint: Text("settings.terminal.behavior.secureInput.note", tableName: "Settings"),

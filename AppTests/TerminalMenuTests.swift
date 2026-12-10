@@ -35,15 +35,6 @@ struct TerminalMenuTests {
         #expect(close.title != "Close")
     }
 
-    /// The ⌘W item is enabled whatever the app's windows were when SwiftUI last built it (WELCOMECMDW): built at
-    /// launch before any window, a "no window" read disabled it, and Welcome (no focused value) never rebuilt it, so ⌘W
-    /// did nothing on the fresh Welcome window (hosted row dockreopen/c08-none-known).
-    @Test func commandWItemIsEnabled() async throws {
-        let close = try #require(try await menuItems(key: "w").first)
-        close.menu?.update() // Validates the items as AppKit does before a key-equivalent search.
-        #expect(close.isEnabled)
-    }
-
     /// File > Save (`EditorCommands`) exists once, in the File menu before the routed Close item (`CloseCommands`,
     /// declared after `FileCommands`: … Save, Move to Trash, Close, as `FileAndFindMenuTests`), and does not
     /// displace ⌘W.

@@ -77,9 +77,6 @@ struct SearchEverywhereViewModelTests {
         #expect(harness.menu.snapshotCount == 2, "read again at each opening")
     }
 
-    /// The folder-click setting: its keywords name Finder, so "find" finds it too.
-    static let folderClick = "Open folder paths with a single click"
-
     /// AUDIT3 SE9: double-⇧ (or Go to File) while the card is open keeps the typed query and only moves the tab.
     @Test func presentingAgainWhileOpenKeepsTheQuery() async throws {
         let harness = try await Harness()
@@ -92,7 +89,7 @@ struct SearchEverywhereViewModelTests {
         #expect(harness.viewModel.tab == .all)
         #expect(harness.viewModel.query == "find")
         #expect(harness.viewModel.files.query == "find")
-        #expect(Self.titles(harness.viewModel.sectionItems) == ["src/Find.swift", "Find…", Self.folderClick])
+        #expect(Self.titles(harness.viewModel.sectionItems) == ["src/Find.swift", "Find…"])
         harness.viewModel.present(.all)
         #expect(harness.viewModel.query == "find", "the same tab again changes nothing")
         #expect(harness.events.values.isEmpty, "the card never closed, so the focus was never handed back")
@@ -138,14 +135,12 @@ struct SearchEverywhereViewModelTests {
         #expect(Self.titles(harness.viewModel.items) == ["src/Find.swift"])
         harness.viewModel.select(.all)
         await harness.viewModel.files.searchTask?.value
-        #expect(harness.viewModel.sections.map(\.kind) == [.files, .actions, .settings])
-        #expect(Self.titles(harness.viewModel.sectionItems) == ["src/Find.swift", "Find…", Self.folderClick])
+        #expect(harness.viewModel.sections.map(\.kind) == [.files, .actions])
+        #expect(Self.titles(harness.viewModel.sectionItems) == ["src/Find.swift", "Find…"])
         // All ends with the hand-off to Find in Files (step 25 round C2b).
-        #expect(
-            Self.titles(harness.viewModel.items) == ["src/Find.swift", "Find…", Self.folderClick, "Find in Files: find"]
-        )
+        #expect(Self.titles(harness.viewModel.items) == ["src/Find.swift", "Find…", "Find in Files: find"])
         harness.viewModel.moveSelection(by: 5)
-        #expect(harness.viewModel.selectedIndex == 3, "clamped to the last row")
+        #expect(harness.viewModel.selectedIndex == 2, "clamped to the last row")
         harness.viewModel.select(.settings)
         #expect(harness.viewModel.files.query.isEmpty)
         #expect(harness.viewModel.selectedIndex == 0)

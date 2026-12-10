@@ -79,14 +79,8 @@ final class GitPanelViewModel {
     func attach(_ service: any GitService) {
         guard self.service == nil else { return }
         self.service = service
-        logger.log(level: GitPanelTrace.level, "Git panel: attached, reading the first status")
         state = .loading
         requestRefresh()
-    }
-
-    /// Whether `attach(_:)` gave the panel its service (before it, the panel waits and refreshes do nothing).
-    var isAttached: Bool {
-        service != nil
     }
 
     /// Asks for a refresh; coalesced with any refresh in flight. Does nothing before `attach(_:)`.
@@ -169,17 +163,13 @@ final class GitPanelViewModel {
         guard let service else { return }
         let started = ContinuousClock.now
         let epoch = optimisticEpoch
-        logger.log(level: GitPanelTrace.level, "Git panel: status read started")
         do throws(GitError) {
             let status = try await service.status(at: projectRoot)
-            let elapsed = (ContinuousClock.now - started).inMilliseconds
-            logger.log(
-                level: GitPanelTrace.level,
-                "Git panel: status read in \(elapsed, format: .fixed(precision: 0), privacy: .public) ms"
-            )
             guard mayShow(readStartedAt: epoch) else { return }
             shownStatus = status
             state = .ready(GitStatusPresentation(status: status))
+            let elapsed = (ContinuousClock.now - started).inMilliseconds
+            logger.debug("Git status refreshed in \(elapsed, format: .fixed(precision: 1), privacy: .public) ms")
             await updateRepositoryRoot(status.root)
         } catch .notARepository {
             guard mayShow(readStartedAt: epoch) else { return }

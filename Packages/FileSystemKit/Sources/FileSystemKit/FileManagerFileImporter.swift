@@ -51,7 +51,16 @@ public struct FileManagerFileImporter: FileImporting {
         if isFolder, Self.isAtOrInside(folder, source) {
             throw .copyIntoItself(source)
         }
-        try Self.checkTarget(target, of: source, policy: policy)
+        if ItemRenamer.isSameItem(source, target) {
+            throw .alreadyInFolder(source)
+        }
+        let isTaken = Self.exists(target)
+        if isTaken, policy == .refuse {
+            throw .nameTaken(target)
+        }
+        if isTaken, policy == .replace, Self.isAtOrInside(source.deletingLastPathComponent(), target) {
+            throw .replacesSource(target)
+        }
         let staging = try stagingFolder(for: folder)
         defer { removeStaging(staging) }
         let staged = staging.appending(path: source.lastPathComponent, directoryHint: .notDirectory)
@@ -64,7 +73,6 @@ public struct FileManagerFileImporter: FileImporting {
         case .refuse: try place(staged, at: target)
         case .replace: try replace(target, with: staged)
         case .keepBoth: try placeBeside(target, staged, isFolder: isFolder)
-        case let .duplicate(word): try placeCopy(staged, in: folder, word: word, isFolder: isFolder)
         }
         return folder.appending(
             path: copy.lastPathComponent, directoryHint: isFolder ? .isDirectory : .notDirectory
@@ -118,38 +126,6 @@ public struct FileManagerFileImporter: FileImporting {
             }
         }
         throw .nameTaken(target)
-    }
-
-    /// Moves `staged` into `folder` under the first free copy name (`DuplicateName`).
-    private func placeCopy(_ staged: URL, in folder: URL, word: String, isFolder: Bool) throws(FileSystemError) -> URL {
-        let name = staged.lastPathComponent
-        for number in 1 ... FileSystemLimits.maxKeepBothNumber {
-            let candidate = DuplicateName.candidate(name, word: word, number: number, isFolder: isFolder)
-            do throws(FileSystemError) {
-                return try place(staged, at: folder.appending(path: candidate, directoryHint: .notDirectory))
-            } catch .nameTaken {
-                continue
-            }
-        }
-        throw .nameTaken(folder.appending(path: name, directoryHint: .notDirectory))
-    }
-
-    /// Refuses a copy onto itself, a taken name under `.refuse` and a replace of a folder that holds the source.
-    /// Duplicate always picks a free name, also for an item in its own folder.
-    private static func checkTarget(_ target: URL, of source: URL, policy: FileImportPolicy) throws(FileSystemError) {
-        if case .duplicate = policy {
-            return
-        }
-        if ItemRenamer.isSameItem(source, target) {
-            throw .alreadyInFolder(source)
-        }
-        let isTaken = exists(target)
-        if isTaken, policy == .refuse {
-            throw .nameTaken(target)
-        }
-        if isTaken, policy == .replace, isAtOrInside(source.deletingLastPathComponent(), target) {
-            throw .replacesSource(target)
-        }
     }
 
     // MARK: Staging

@@ -96,7 +96,6 @@ final class TerminalGridView: NSView {
     let pathLinkVerifier = TerminalPathLinkVerifier()
     /// G11: an image path is underlined once its file is found (`+LinkHover`).
     let imagePathVerifier = TerminalImagePathVerifier()
-    let folderPathVerifier = TerminalImagePathVerifier(resolve: TerminalFolderPathResolver.resolution)
     var find: TerminalFindController?
     /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
     var findBarColors: TerminalFindBarColors? {
@@ -166,10 +165,6 @@ final class TerminalGridView: NSView {
             fonts: fonts, scale: TerminalRenderLayout.defaultBackingScale, colors: colors
         )
         super.init(frame: .zero)
-        finishSetup(workspaceNotifications: workspaceNotifications)
-    }
-
-    private func finishSetup(workspaceNotifications: NotificationCenter) {
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
         // The background fill follows the dirty rect, which AppKit may extend past the bounds of a view that does
@@ -184,7 +179,6 @@ final class TerminalGridView: NSView {
         installTurnCue()
         pathLinkVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         imagePathVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
-        folderPathVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in
@@ -210,7 +204,9 @@ final class TerminalGridView: NSView {
     }
 
     /// The display link is paused (nothing to draw). Read by tests.
-    var isDisplayLinkPaused: Bool { displayLink?.isPaused ?? true }
+    var isDisplayLinkPaused: Bool {
+        displayLink?.isPaused ?? true
+    }
 
     /// New font or size (zoom): re-measures cells, recomputes the grid (reporting it through `onGridSizeChange` and
     /// resizing the engine) and repaints everything.

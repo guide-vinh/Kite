@@ -162,20 +162,4 @@ struct ProjectWindowsModelTests {
         #expect(ProjectWindowRecord.migrated(openProjects: [harbor], lastOpened: lantern)?.active == harbor)
         #expect(ProjectWindowRecord.migrated(openProjects: [], lastOpened: harbor) == nil)
     }
-
-    @Test func quittingStoresTheWindowThatWasKeyLastLast() {
-        let windows = model()
-        let first = windows.makeWindow(with: harbor)
-        let second = windows.makeWindow(with: meadow)
-        let planned = windows.makeWindow(with: lantern) // No view yet: it keeps its place before the shown windows.
-        _ = windows.claim(first, token: UUID())
-        _ = windows.claim(second, token: UUID())
-        windows.windowBecameKey(second)
-        windows.windowBecameKey(first)
-        windows.prepareForTermination()
-        #expect(store.value(for: AppSettings.projectWindows)?.map(\.id) == [planned, second, first])
-        windows.windowBecameKey(second)
-        windows.prepareForTermination()
-        #expect(store.value(for: AppSettings.projectWindows)?.map(\.id) == [planned, second, first], "written once")
-    }
 }

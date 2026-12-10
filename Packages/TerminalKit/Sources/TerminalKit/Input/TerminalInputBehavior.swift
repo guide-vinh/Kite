@@ -17,18 +17,14 @@ public struct TerminalInputBehavior: Sendable, Equatable {
     /// found opens it (IMAGECLICK, FR-TERM-100), even while the program reports the mouse; hovering such a path
     /// underlines it with the pointing hand. Off: only ⌘-click opens it (G11).
     public var opensImagePathsOnClick: Bool
-    /// The same for a printed path of an existing folder, which opens in Finder (FOLDERLINK, FR-TERM-107). Off: only
-    /// ⌘-click opens it.
-    public var opensFolderPathsOnClick: Bool
 
     public init(
         shiftReturnSendsNewline: Bool = false, copiesOnSelect: Bool = false, pastesImagesIntoAgents: Bool = false,
-        opensImagePathsOnClick: Bool = false, opensFolderPathsOnClick: Bool = false
+        opensImagePathsOnClick: Bool = false
     ) {
         self.shiftReturnSendsNewline = shiftReturnSendsNewline
         self.copiesOnSelect = copiesOnSelect
         self.pastesImagesIntoAgents = pastesImagesIntoAgents
         self.opensImagePathsOnClick = opensImagePathsOnClick
-        self.opensFolderPathsOnClick = opensFolderPathsOnClick
     }
 }

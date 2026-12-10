@@ -67,16 +67,6 @@ final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
         workspace.activateFileViewerSelecting([fileURL])
     }
 
-    /// Asks for a Finder window at the folder. `NSWorkspace.open` is not used: it hands the folder to whatever app
-    /// opens folders, and would launch a package put in its place.
-    func openFolder(_ folderURL: URL) {
-        let path = folderURL.path(percentEncoded: false)
-        if !workspace.selectFile(nil, inFileViewerRootedAtPath: path) {
-            logger.error("Terminal folder could not be shown; selecting it in Finder instead")
-            revealInFinder(folderURL)
-        }
-    }
-
     func openImage(_ fileURL: URL, fileExists: Bool, action: TerminalImageRequest.Action) {
         guard let onOpenImage else {
             if fileExists {
