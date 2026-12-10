@@ -13,7 +13,8 @@ import SwiftUI
 /// or mark changed) is applied without animation and at most once per `Timing.terminalPillWidthInterval`
 /// (`TerminalPillWidthThrottle`), so a title that changes while a program runs does not make the strip jitter.
 /// While the pointer is in the header, the inline pills keep their widths (`TabStripWidthFreeze`, UX1-07, UX1-08): a
-/// title change or a close re-flows nothing until it leaves. The overflow buttons (`TerminalTabOverflowMenu`) list
+/// title change or a close re-flows nothing until it leaves; a rename re-flows them once, so the pill shows its new
+/// name. The overflow buttons (`TerminalTabOverflowMenu`) list
 /// the hidden tabs on the side they are hidden: "«2" before the viewport, "»2" between it and "+", or one "»5" after it
 /// for both sides when there is no room for two. An edge
 /// past which pills are hidden fades (`TerminalStripEdgeFade`) while the strip scrolls, never at rest (every shown pill
@@ -257,6 +258,7 @@ struct TerminalTabBarView: View {
                     viewModel.beginRename(id: tab.id)
                 } onCommitRename: { name in
                     viewModel.commitRename(id: tab.id, name: name)
+                    widthFreeze.renamed(tab.id, order: viewModel.panelTabs.map(\.id))
                 } onCancelRename: {
                     viewModel.cancelRename(id: tab.id)
                 } onMoveToEditorArea: {

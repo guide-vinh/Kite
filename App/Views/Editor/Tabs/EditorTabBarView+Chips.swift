@@ -30,7 +30,10 @@ extension EditorTabBarView {
                 select: { Task { await tabs.selectFromStrip(tab.id) } },
                 close: { panel.requestCloseTab(id: id) },
                 beginRename: { panel.beginRename(id: id) },
-                commitRename: { panel.commitRename(id: id, name: $0) },
+                commitRename: { name in
+                    panel.commitRename(id: id, name: name)
+                    widthFreeze.renamed(tab.id, order: paneTabs.map(\.id)) // The chip shows its new name.
+                },
                 cancelRename: { panel.cancelRename(id: id) },
                 moveToPanel: { viewModel.showTerminalsInPanel() }, // Every terminal (ADR 2026-12-04).
                 paneMove: viewModel.editorTabPaneMove(for: tab.id),

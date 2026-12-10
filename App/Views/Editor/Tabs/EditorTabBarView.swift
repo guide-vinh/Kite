@@ -38,7 +38,7 @@ struct EditorTabBarView: View {
 
     @Namespace var chipNamespace
     /// The chips' widths, kept while the pointer is over them.
-    @State private var widthFreeze = TabStripWidthFreeze<UUID>()
+    @State var widthFreeze = TabStripWidthFreeze<UUID>()
     /// Each chip's extent in the scroll viewport, and the viewport's width: the "»" menu lists the chips out of view.
     @State private var chipFrames: [UUID: ClosedRange<CGFloat>] = [:]
     @State private var viewportWidth: CGFloat = 0
@@ -56,7 +56,7 @@ struct EditorTabBarView: View {
     }
 
     /// This pane's tabs, in strip order.
-    private var paneTabs: [EditorTab] {
+    var paneTabs: [EditorTab] {
         tabs.tabs(in: pane)
     }
 

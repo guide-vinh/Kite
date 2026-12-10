@@ -80,4 +80,34 @@ struct TabStripWidthFreezeTests {
         #expect(widths(freeze, count: 3, room: 263) == nil) // A new tab, reckoned at the minimum, does not fit.
         #expect(widths(freeze, count: 3, room: 264) == [120, 80, nil])
     }
+
+    /// t05 T25: a rename while the pointer rests on the strip re-flows it, then the strip freezes at the new widths.
+    @Test func aRenameReflowsThenFreezesAtTheNewWidths() {
+        var freeze = measured([("a", 70), ("b", 70)])
+        freeze.pointerEntered(order: ["a", "b"])
+        freeze.renamed("a", order: ["a", "b"])
+        #expect(widths(freeze, count: 2) == nil, "natural widths: the renamed tab takes its new name's width")
+        freeze.measured(70, for: "b") // Unchanged: still waiting for the renamed tab.
+        #expect(!freeze.isFrozen)
+        freeze.measured(110, for: "a")
+        #expect(widths(freeze, count: 2) == [110, 70])
+        freeze.measured(150, for: "a") // A later change (a program's title) keeps the slot again.
+        #expect(widths(freeze, count: 2) == [110, 70])
+    }
+
+    @Test func aRenameOutsideTheStripChangesNothing() {
+        var freeze = measured([("a", 70)])
+        freeze.renamed("a", order: ["a"])
+        freeze.measured(110, for: "a")
+        #expect(!freeze.isFrozen)
+    }
+
+    @Test func leavingWhileARenameReflowsDoesNotFreezeLater() {
+        var freeze = measured([("a", 70), ("b", 70)])
+        freeze.pointerEntered(order: ["a", "b"])
+        freeze.renamed("a", order: ["a", "b"])
+        freeze.pointerExited()
+        freeze.measured(110, for: "a")
+        #expect(!freeze.isFrozen)
+    }
 }
