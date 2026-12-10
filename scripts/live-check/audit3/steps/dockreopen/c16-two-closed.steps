@@ -10,7 +10,9 @@ windowbutton close birch
 windowbutton close alder
 expect-not-shown alder
 expect-shown (welcome)
-key cmd+w
+# The copy must still be in front with Welcome; Welcome is closed by its button, so a lost focus is a FAIL row, not a stopped run.
+expect-front
+windowbutton close (welcome)
 expect-shown-count 0
 otherapp
 expect-not-front
