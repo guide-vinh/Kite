@@ -14,6 +14,7 @@ import LiveCheckCore
 ///     expect-sh <command> (run in the fixtures folder until it succeeds, at most `Timing.treeWait` or 4 s)
 ///     has-ed <text> | no-ed <text> | has-term <text> | no-term <text> (an editor or terminal shows it; waits 4 s)
 ///     expect-on <menu path> | expect-off <menu path> | expect-there <target> | expect-gone <target>
+///     expect-dockmenu <item title> (the open menu of the copy's Dock icon has it, after `hright dock:`)
 ///     expect-frontapp <bundle id part> | markframe | expect-moved | expect-unmoved
 /// Targets: ed:<text> term:<text> (the middle of its last occurrence; `<` or `>` after the colon: its start or end),
 /// tree:<row>, dock:, win:<dx>,<dy> (from the focused window's top left; negative: from the bottom right),
@@ -29,7 +30,7 @@ extension Audit3Steps {
         case "row": context.log("ROW \(rest)")
         case "hkey": try await repeatedKey(rest)
         case "htype": try await hand.type(Self.unescape(rest))
-        case "hinput": context.log("input source: \(try hand.selectInputSource(rest))")
+        case "hinput": context.log("input source: \(try await hand.selectInputSource(rest))")
         case "hclick":
             let (count, tail) = Self.split(rest)
             let (target, modifiers) = Self.modifiers(tail)
@@ -50,6 +51,9 @@ extension Audit3Steps {
         case "notepaste": context.log("pasted: \(Self.escape(try await pastedText()))")
         case "windowsof": logWindows(of: rest)
         case "closeapp": try await closeOtherApp(rest)
+        case "expect-dockmenu":
+            let titles = dockMenu()?.children.compactMap(\.title) ?? []
+            verdict.expect(titles.contains(rest), "the Dock menu has \"\(rest)\" (is: \(titles))")
         case "notesel": context.log("selected: \(Self.escape(selectedText ?? "(none)"))")
         case "markframe": try markFrame()
         default: return try await runBasicExpectation(verb, rest, verdict: &verdict)
@@ -71,8 +75,14 @@ extension Audit3Steps {
     private func handRightClick(_ rest: String) async throws {
         try await hand.click(at: try point(rest), button: .right)
         try await Waiter.pause(.milliseconds(500))
-        let items = openMenu().map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
+        let menu = rest == "dock:" ? dockMenu() : openMenu()
+        let items = menu.map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
         context.log("right-click menu of \(rest): " + items.joined(separator: " | "))
+    }
+
+    /// The open menu of the copy's Dock icon: the Dock's own menu, a child of the icon (BASICS3).
+    private func dockMenu() -> AXElement? {
+        attention.dockItem()?.children.first { $0.role == kAXMenuRole }
     }
 
     /// `hdrag [hold=ms] <a> -> <b>`: a real-pointer drag.

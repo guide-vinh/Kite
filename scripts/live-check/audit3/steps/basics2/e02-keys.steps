@@ -44,10 +44,13 @@ has-ed third row
 hkey cmd+z
 has-ed third row words
 hclick 1 ed:>row
+# ⌘⌫ in the editor is Delete Line in the default JetBrains keymap (user decision 2026-11-02, ADR 0030), not the
+# system's delete to the line start (that is the Kite classic keymap): the whole line goes, its neighbours stay (BASICS3).
 hkey cmd+backspace
 editortext after command backspace
 no-ed third row
-has-ed  words
+no-ed words
+has-ed 4here3\nfourth
 hkey cmd+z
 has-ed third row words
 row E10 select all, cut, paste, copy

@@ -23,7 +23,8 @@ hclick 1 AXButton:Unstage file
 expect-sh cd b2 && git diff --cached --quiet
 row G03 discard one file
 hright ~b.txt
-pick Discard Changes…
+# The Changes row menu item is "Discard…" (Git.xcstrings), for a tracked and a new file alike (BASICS3).
+pick Discard…
 wait 800
 shotscreen discard question
 hclick 1 AXButton:Discard
@@ -31,7 +32,7 @@ expect-sh cd b2 && ! grep -q B b.txt && grep -q A a.txt && grep -q C c.txt
 row G04 discard a new file
 hright ~new.txt
 shotscreen new file menu
-pick Move to Trash
+pick Discard…
 wait 800
 hclick 1 AXButton:Move to Trash
 expect-sh ! test -e b2/new.txt

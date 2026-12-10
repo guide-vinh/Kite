@@ -146,17 +146,8 @@ struct HostedHand {
     // MARK: Input source
 
     /// Enables and selects an input source by its id; the id in use afterwards.
-    func selectInputSource(_ id: String) throws -> String {
+    func selectInputSource(_ id: String) async throws -> String {
         try requireHosted()
-        let filter = [kTISPropertyInputSourceID as String: id] as CFDictionary
-        let found = TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource] ?? []
-        guard let source = found.first else { return "no input source \(id)" }
-        let enabled = TISEnableInputSource(source)
-        let selected = TISSelectInputSource(source)
-        guard let now = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
-              let pointer = TISGetInputSourceProperty(now, kTISPropertyInputSourceID)
-        else { return "enable \(enabled), select \(selected), current unknown" }
-        let current = Unmanaged<CFString>.fromOpaque(pointer).takeUnretainedValue() as String
-        return "enable \(enabled), select \(selected), current \(current)"
+        return await HostedInputSource.select(id)
     }
 }

@@ -2,14 +2,16 @@
 sh rm -rf b2 && mkdir -p b2/sub && echo one > b2/one.txt && echo two > b2/two.txt && echo hid > b2/.hidden.txt && printf 'ign.log\n' > b2/.gitignore && echo ig > b2/ign.log && echo in > b2/sub/in.txt && cd b2 && git init -q -b main && echo ok
 project b2
 wait 2500
-row F01 single click opens a preview tab
+# User decision 2026-10-30 (no preview tab by default): a single click opens the file in its own permanent tab, as in
+# Xcode and JetBrains; Settings > General "Use preview tab" brings the preview back (BASICS3).
+row F01 single click opens a permanent tab
 hclick 1 tree:one.txt
 wait 1000
 expect-tab one.txt
 hclick 1 tree:two.txt
 wait 1000
 expect-tab two.txt
-expect-strip 1 1
+expect-strip 1 2
 shotscreen preview tab
 row F02 double click keeps the tab
 hclick 2 tree:two.txt
@@ -58,9 +60,13 @@ shotscreen quick look
 hkey esc
 row F37 hidden files and gitignore toggles
 tree before
-hclick 1 Show Hidden Files
+# Show Hidden Files is an item of the tree's View Options menu (BASICS3).
+hclick 1 View Options
+wait 600
+pick Show Hidden Files
 wait 800
 tree after hidden toggle
+expect-tree .hidden.txt
 shotscreen view options
 hkey esc
 row F38 reveal the open file, collapse all

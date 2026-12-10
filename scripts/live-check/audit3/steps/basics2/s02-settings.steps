@@ -4,15 +4,21 @@ project b2
 wait 2500
 hclick 2 tree:a.swift
 wait 800
+expect-there Path
 hkey cmd+,
 wait 1500
 row S05 appearance
+expect-window Settings
 shotscreen settings general
 texts settings
 press Appearance
 wait 800
 shotscreen appearance pane
 dump appearance pane
+# BASICS3: the file only looked; a setting now changes the open window at once and is kept over a relaunch.
+press Show path bar
+wait 800
+expect-gone Path
 row S06 editor settings
 press Editor
 wait 800
@@ -27,3 +33,7 @@ wait 800
 shotscreen general pane
 hkey cmd+w
 wait 800
+relaunch
+wait 2500
+expect-tab a.swift
+expect-gone Path

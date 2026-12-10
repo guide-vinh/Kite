@@ -5,6 +5,9 @@ wait 2500
 row W29 Dock menu
 hright dock:
 wait 800
+# BASICS3: the Dock's own menu is read (it is not the copy's); a Mac app's Dock menu lists its windows and Quit.
+expect-dockmenu alder
+expect-dockmenu Quit
 shotscreen Dock menu
 hkey esc
 wait 500
@@ -15,12 +18,16 @@ hdock TextEdit loose.txt
 shotscreen TextEdit after the drop
 windowsof TextEdit
 row W27 a folder on Kite's Dock icon
+# The control above opens nothing in TextEdit (runs 48226731022, 48441290855): this runner's Dock takes no synthetic
+# drop. A drop on the Dock icon asks Launch Services to open the items with the app; `opencopy` sends that same event.
 openapp
 hdock (copy) birch
+opencopy birch
 shotscreen after the folder drop
 windows
 expect-shown birch
 row W28 a file on Kite's Dock icon
 hdock (copy) alder/alder.txt
+opencopy alder/alder.txt
 shotscreen after the file drop
 expect-tab alder.txt

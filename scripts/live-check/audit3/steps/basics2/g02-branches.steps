@@ -3,10 +3,11 @@ sh rm -rf b2 && mkdir b2 && cd b2 && git init -q -b main && git config user.name
 project b2
 wait 2500
 row G09 switch branch, clean
+# The branch button's AX label is "Branch main" (BASICS3).
 texts header
 hclick 2 tree:a.txt
 wait 1000
-hclick 1 ~main
+hclick 1 ~Branch main
 wait 1000
 shotscreen branch popup
 texts branch popup
@@ -23,7 +24,7 @@ sh cd b2 && git checkout -q main
 wait 2000
 hclick 1 ed:>3
 htype UNSAVED
-hclick 1 ~main
+hclick 1 ~Branch main
 wait 1000
 htype other
 wait 500
@@ -36,7 +37,7 @@ hkey esc
 row G10 switch with changes in the way
 sh cd b2 && git checkout -qf main && printf '1\nlocal\n3\n' > a.txt
 wait 2000
-hclick 1 ~main
+hclick 1 ~Branch main
 wait 1000
 htype other
 wait 500

@@ -9,14 +9,14 @@ wait 600
 hclick 2 tree:c.txt
 wait 600
 row E32 middle click closes a tab, control Tab switches
-hmiddle ~AXRadioButton:a.txt
+hmiddle AXButton:a.txt
 wait 800
 expect-strip 1 2
 hkey ctrl+tab
 wait 600
 focus
 shotscreen after control tab
-hright ~AXRadioButton:b.txt
+hright AXButton:b.txt
 shotscreen tab menu
 hkey esc
 row E28 the wheel in a long file
@@ -27,7 +27,8 @@ wait 600
 shotscreen after the wheel
 row E31 the same file in both panes follows
 hclick 1 ed:>line number 2
-hkey ctrl+cmd+\
+# Kite's Split Right is ⌘\ (ShortcutRegistry.splitEditorTab); ⌃⌘\ was no key of Kite and no key the parser knew.
+hkey cmd+backslash
 wait 800
 menudump View
 shotscreen split
