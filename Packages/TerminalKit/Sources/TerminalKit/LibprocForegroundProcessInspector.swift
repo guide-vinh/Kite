@@ -13,9 +13,9 @@ import TerminalCore
 ///
 /// Known limitations:
 /// - `exec program` in the shell replaces the shell in place (same pid and group), so it reads as idle.
-/// - Background jobs (`cmd &`, or a job sent to the background with ⌃Z + `bg`) are not seen here: only the foreground
-///   group counts, and once the prompt is back that group is the shell's. `shellJobs(shellPID:)` reads them (the
-///   shell's children), for the question before closing (FIXBASICS, FR-TERM-06).
+/// - Background jobs (`cmd &`, or a job sent to the background with ⌃Z + `bg`) are not detected: only the foreground
+///   group counts, and once the prompt is back that group is the shell's, so the session reads as idle and closing it
+///   (which hangs up the shell, ending its jobs) asks no question. Documented in FR-TERM-06.
 public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
     public init() {}
 
@@ -44,11 +44,7 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
     /// Names of the processes in `group`, unique, in pid order (empty when none could be read), and whether one of
     /// them is the Claude Code CLI or the Codex CLI (`AgentExecutableRule`).
     static func processes(inGroup group: pid_t) -> (names: [String], includesClaude: Bool, includesCodex: Bool) {
-        processes(processIDs(inGroup: group) ?? [group])
-    }
-
-    /// Names of the processes `members`, unique, in pid order, and whether one of them is an agent CLI.
-    static func processes(_ members: [pid_t]) -> (names: [String], includesClaude: Bool, includesCodex: Bool) {
+        let members = processIDs(inGroup: group) ?? [group]
         var seen: Set<String> = []
         var names: [String] = []
         var includesClaude = false

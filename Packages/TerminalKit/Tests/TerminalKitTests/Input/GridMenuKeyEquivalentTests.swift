@@ -95,22 +95,9 @@ struct GridMenuKeyEquivalentTests {
             #expect(harness.view.performKeyEquivalent(with: event) == false, "\(key.label)")
             #expect(harness.window.contentView?.performKeyEquivalent(with: event) == false, "\(key.label)")
             harness.view.keyDown(with: event)
-            // ⌘⌫ is also the Mac's delete-to-line-start: when no menu takes it, the view sends ⌃U (FIXBASICS).
-            #expect(harness.bytes == (key.label == "⌘⌫" ? [0x15] : []), "\(key.label)")
-            harness.clearBytes()
+            #expect(harness.bytes.isEmpty, "\(key.label)")
         }
-    }
-
-    /// FIXBASICS (BASICS2 bug 4): ⌘← and ⌘→, which no menu takes, go to the line's start and end, as in Terminal.app.
-    @Test func commandArrowsSendTheLineStartAndEnd() throws {
-        let harness = try GridInputHarness.make(.legacy)
-        let arrows: NSEvent.ModifierFlags = [.command, .numericPad, .function]
-        let left = try Self.event(Key("⌘←", "\u{F702}", arrows, 123), window: harness.window)
-        let right = try Self.event(Key("⌘→", "\u{F703}", arrows, 124), window: harness.window)
-        #expect(harness.view.performKeyEquivalent(with: left) == false)
-        harness.view.keyDown(with: left)
-        harness.view.keyDown(with: right)
-        #expect(harness.bytes == [0x01, 0x05])
+        #expect(harness.bytes.isEmpty)
     }
 
     @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])

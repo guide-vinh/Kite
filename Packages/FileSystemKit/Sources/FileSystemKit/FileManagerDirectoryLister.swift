@@ -4,8 +4,7 @@ import os
 
 /// Lists one directory level with `FileManager`, off the caller's actor.
 ///
-/// Symlinks are never followed for listing; their target type is resolved once for `isDirectory`, and a link to a
-/// folder is marked when that folder holds the link (`FileNode.isLinkToItsOwnFolder`, no loop in the tree).
+/// Symlinks are never followed for listing; their target type is resolved once for `isDirectory`.
 public struct FileManagerDirectoryLister: DirectoryListing {
     /// Prefetched in the single `contentsOfDirectory` call (one pass for 50k entries).
     private static let resourceKeys: [URLResourceKey] = [
@@ -54,12 +53,10 @@ public struct FileManagerDirectoryLister: DirectoryListing {
         }
     }
 
-    /// Lists the folder `directory` resolves to: a link to a folder (a tree node's URL, without a directory hint) is
-    /// otherwise refused with ENOTDIR. `node(for:in:)` builds each child's URL under `directory` itself.
     private func contents(of directory: URL) throws(FileSystemError) -> [URL] {
         do {
             return try FileManager.default.contentsOfDirectory(
-                at: directory.resolvingSymlinksInPath(),
+                at: directory,
                 includingPropertiesForKeys: Self.resourceKeys,
                 options: []
             )
@@ -89,16 +86,8 @@ public struct FileManagerDirectoryLister: DirectoryListing {
             isDirectory: isDirectory,
             isHidden: name.hasPrefix(Self.dotPrefix) || values.isHidden == true,
             isSymlink: isSymlink,
-            isPackage: values.isPackage == true,
-            isLinkToItsOwnFolder: isSymlink && isDirectory && Self.linkHoldsItself(entry, in: directory)
+            isPackage: values.isPackage == true
         )
-    }
-
-    /// Whether the folder the link `link` points to is `directory` or a folder above it, both with every link resolved.
-    static func linkHoldsItself(_ link: URL, in directory: URL) -> Bool {
-        let target = link.resolvingSymlinksInPath().standardizedFileURL.pathComponents
-        let folder = directory.resolvingSymlinksInPath().standardizedFileURL.pathComponents
-        return folder.starts(with: target)
     }
 
     /// Resolves the link once (no recursion into the target). A broken or looping link is not a directory.
