@@ -41,7 +41,7 @@ windows
 shotscreen after relaunch
 expect-shown alder
 expect-shown birch
-expect-tab alder.txt
+expect-shown alder.txt
 row W31 Open Folder by the open panel
 hkey cmd+o
 wait 1500

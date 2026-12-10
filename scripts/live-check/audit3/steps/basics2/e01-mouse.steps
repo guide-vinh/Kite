@@ -32,7 +32,7 @@ row E06 drag a selection to another place moves it
 wait 600
 hclick 2 ed:gamma
 wait 900
-hdrag ed:gamma -> ed:<fourth
+hdrag hold=900 ed:gamma -> ed:<fourth
 wait 800
 editortext after the text drag
 no-ed beta gamma

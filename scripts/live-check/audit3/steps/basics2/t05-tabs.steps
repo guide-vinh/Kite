@@ -7,7 +7,7 @@ row T25 new tab, rename, close
 hkey cmd+t
 wait 1500
 shotscreen two terminal tabs
-hright ~AXButton:zsh
+hright ~AXButton:Running, zsh
 shotscreen terminal tab menu
 hkey esc
 row T20 resize while top runs

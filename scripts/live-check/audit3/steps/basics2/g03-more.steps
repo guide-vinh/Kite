@@ -9,7 +9,7 @@ hclick 1 ed:>M
 htype UNSAVED
 hkey cmd+0
 wait 1000
-hright ~a.txt
+hright a.txt, Modified
 pick Discard…
 wait 800
 shotscreen discard an edited open file
@@ -30,7 +30,7 @@ sh cd b2 && echo O >> a.txt && git add a.txt
 wait 1500
 shotscreen empty message state
 row G12 new branch
-hclick 1 ~main
+hclick 1 ~Branch main
 wait 1000
 shotscreen branch popup for new
 texts branch popup

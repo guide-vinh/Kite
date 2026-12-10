@@ -8,6 +8,7 @@ menudump Window
 sh rm -rf b2 && mkdir -p b2 && echo a > b2/a.txt && echo ok
 project b2
 wait 2500
+expect-window b2
 row S12 menus with a project, nothing open
 menudump File
 menudump Edit

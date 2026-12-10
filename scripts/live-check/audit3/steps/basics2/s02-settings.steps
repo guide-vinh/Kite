@@ -10,6 +10,7 @@ row S05 appearance
 shotscreen settings general
 texts settings
 press Appearance
+expect-text Kite Sky
 wait 800
 shotscreen appearance pane
 dump appearance pane
