@@ -96,6 +96,17 @@ verify-pins: resolve-pins
 		|| { echo "verify-pins: the resolve wrote $$stray, but no kit has a remote dependency"; exit 1; }
 	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(APP_LOCKFILE)
 
+# The heavy-build lock shared with the other project on this Mac (scripts/heavy-lock.sh, ADR
+# 2026-12-10-shared-heavy-build-lock): `make build` and `make test` run again under it, prerequisites included, unless a
+# caller already holds it (HEAVY_LOCK_HELD, e.g. the local gate) or KITE_HEAVY_LOCK=0. A wait over 90 min exits 75.
+HEAVY_LOCK      := scripts/heavy-lock.sh
+KITE_HEAVY_LOCK ?= 1
+HEAVY_LOCK_WRAP := $(if $(filter 0,$(KITE_HEAVY_LOCK)),,$(if $(HEAVY_LOCK_HELD),,1))
+
+ifeq ($(HEAVY_LOCK_WRAP),1)
+build test:
+	@$(HEAVY_LOCK) run "make $@ in $(notdir $(CURDIR))" -- $(MAKE) $@
+else
 # Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
 build: $(PIN_PREREQ)
 	$(RUN_LOGGED) $(LOG_DIR)/build.log -- $(XCODEBUILD) build
@@ -113,6 +124,7 @@ test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scr
 	TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) \
 		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
+endif
 
 # The rendering tests alone, on demand (ADR 2026-12-03-rendering-tests-do-not-block-the-gate): every suite with a
 # `.tags(.rendering)` test, built and run once, the timing-budget tests skipped; prints the passed/failed counts. `make
@@ -477,7 +489,8 @@ test-render-scripts:
 # Remote gate on a GitHub-hosted macOS runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
 # with stub git/gh (name validation, push, picking the run the push created, watch retries, conclusions, download,
 # cleanup; shellcheck when installed), of the local gate and the gate workflow, and of the live-pointer job's red/green
-# decision (scripts/test-pointer-verdict.sh). Part of `make test`.
+# decision (scripts/test-pointer-verdict.sh), and of the shared heavy-build lock (scripts/test-heavy-lock.sh, a temp lock
+# path only). Part of `make test`.
 .PHONY: test-ci-scripts
 test-ci-scripts:
 	scripts/test-gate-remote.sh
@@ -488,6 +501,7 @@ test-ci-scripts:
 	scripts/test-ci-retry.sh
 	scripts/test-requeue-run.sh
 	scripts/test-check-rendering-tags.sh
+	scripts/test-heavy-lock.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
 # prints them all, numbered ADRs too, newest first (date, title, path); the index is never committed. The layout check
