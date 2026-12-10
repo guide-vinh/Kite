@@ -55,29 +55,3 @@ enum RenameFocusTrace {
     }
 }
 
-/// DIAGNOSTIC ONLY: the rename field with its lifecycle traced.
-final class TracedRenameField: FocusOnAppearTextField {
-    override func viewWillMove(toWindow newWindow: NSWindow?) {
-        RenameFocusTrace.log("field viewWillMove toWindow=\(newWindow != nil) editing=\(currentEditor() != nil)")
-        super.viewWillMove(toWindow: newWindow)
-    }
-
-    override func viewDidMoveToWindow() {
-        if let window {
-            RenameFocusTrace.watch(window)
-        }
-        RenameFocusTrace.log("field viewDidMoveToWindow inWindow=\(window != nil) hidden=\(isHiddenOrHasHiddenAncestor)")
-        super.viewDidMoveToWindow()
-    }
-
-    override func becomeFirstResponder() -> Bool {
-        let became = super.becomeFirstResponder()
-        RenameFocusTrace.log("field becomeFirstResponder -> \(became)", stack: false)
-        return became
-    }
-
-    override func textDidEndEditing(_ notification: Notification) {
-        RenameFocusTrace.log("field textDidEndEditing movement=\(String(describing: notification.userInfo?["NSTextMovement"]))")
-        super.textDidEndEditing(notification)
-    }
-}

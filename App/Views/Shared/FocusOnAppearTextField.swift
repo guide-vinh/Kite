@@ -8,7 +8,7 @@ import SwiftUI
 /// fall to the window when the card goes. Behind a field editor the field it edits is remembered, or, when that field
 /// is another card's (one card replacing another), what that card remembered. The field edits with its own field
 /// editor, which does no text checking (`QueryFieldEditor`).
-class FocusOnAppearTextField: NSTextField {
+final class FocusOnAppearTextField: NSTextField {
     /// What the ⌫ key types (`NSDeleteCharacter`).
     private static let deleteCharacter = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
 
@@ -24,6 +24,22 @@ class FocusOnAppearTextField: NSTextField {
     /// The field took the keyboard (its field editor is set up and edits for it).
     var onTookFocus: (@MainActor () -> Void)?
     private weak var previousResponder: NSResponder?
+    /// DIAGNOSTIC ONLY: trace this field's lifecycle (`RenameFocusTrace`).
+    var traces = false
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if traces {
+            RenameFocusTrace.log("field viewWillMove toWindow=\(newWindow != nil) editing=\(currentEditor() != nil)")
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func textDidEndEditing(_ notification: Notification) {
+        if traces {
+            RenameFocusTrace.log("field textDidEndEditing \(String(describing: notification.userInfo))")
+        }
+        super.textDidEndEditing(notification)
+    }
 
     override class var cellClass: AnyClass? {
         get {
@@ -57,6 +73,9 @@ class FocusOnAppearTextField: NSTextField {
         if became, let editor = currentEditor() as? NSTextView {
             QueryFieldEditor.turnOffTextChecking(in: editor)
         }
+        if traces {
+            RenameFocusTrace.log("field becomeFirstResponder -> \(became)", stack: false)
+        }
         if became {
             onTookFocus?()
         }
@@ -64,6 +83,12 @@ class FocusOnAppearTextField: NSTextField {
     }
 
     override func viewDidMoveToWindow() {
+        if traces, let window {
+            RenameFocusTrace.watch(window)
+        }
+        if traces {
+            RenameFocusTrace.log("field viewDidMoveToWindow inWindow=\(window != nil) hidden=\(isHiddenOrHasHiddenAncestor)")
+        }
         super.viewDidMoveToWindow()
         if let cell = cell as? FindPopupFieldCell, cell.fieldEditor == nil {
             cell.fieldEditor = QueryFieldEditor.make()

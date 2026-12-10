@@ -21,7 +21,8 @@ struct TerminalTabRenameField: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> NSTextField {
-        let field = TracedRenameField(string: initialName)
+        let field = FocusOnAppearTextField(string: initialName)
+        field.traces = true
         RenameFocusTrace.log("field made name=\(initialName.count) chars")
         field.isBordered = false
         field.drawsBackground = false
