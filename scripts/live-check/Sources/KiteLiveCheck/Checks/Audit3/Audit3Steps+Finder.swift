@@ -150,9 +150,10 @@ extension Audit3Steps {
     }
 
     private func closeFinder() async throws {
+        let finder = NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).first
         for window in finderWindows() {
-            guard let button = window.element(kAXCloseButtonAttribute) else { continue }
-            let error = AXUIElementPerformAction(button.raw, kAXPressAction as CFString)
+            guard let button = window.element(kAXCloseButtonAttribute), let finder else { continue }
+            let error = try gate.pressFinderClose(button, finder: finder.processIdentifier)
             context.log("closed the Finder window \(window.title ?? "?"): \(error.rawValue)")
         }
         _ = try await Waiter.until(timeout: Self.finderWait) { finderWindows().isEmpty }
