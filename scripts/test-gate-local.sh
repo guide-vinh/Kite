@@ -5,8 +5,10 @@
 # gate runs in a detached worktree of that commit, in its own session, holding a heavy slot, writes the log and the
 # record ("exit: 0", the summary), then removes the worktree and its DerivedData and releases the slot; a failing gate
 # exits with its status and records it; a given log dir is used; a relative log dir is made absolute (the summary
-# reaches the record); with both slots taken it waits, then takes the one
-# freed; a leftover worktree of the same commit is replaced; SSH_AUTH_SOCK comes from launchctl when unset.
+# reaches the record); the whole run holds the shared heavy-build lock (scripts/heavy-lock.sh, a temp path here, never
+# the real one), the gate sees it held, and a busy shared lock makes it wait, then exit 75 without a gate; inside the
+# shared lock only heavy.lock is a slot; without it (KITE_HEAVY_LOCK=0), with both slots taken it waits, then takes the
+# one freed; a leftover worktree of the same commit is replaced; SSH_AUTH_SOCK comes from launchctl when unset.
 # pre-push-gate: a push to main passes only with a passing record of that sha; a failing record, a record of another
 # sha, or none refuses it; other refs and deletions pass; one bad line among several refuses. A release commit that
 # changes only project.yml's version and build lines passes on its parent's record; any other change since refuses.
@@ -45,7 +47,7 @@ repo="$work/repo"
 build="$work/build"
 mkdir -p "$repo/scripts/git-hooks"
 cp "$script_dir/gate-local.sh" "$script_dir/pre-push-gate.sh" "$script_dir/gate-record.sh" \
-    "$script_dir/handover-record.py" "$repo/scripts/"
+    "$script_dir/handover-record.py" "$script_dir/heavy-lock.sh" "$repo/scripts/"
 cp "$script_dir/git-hooks/pre-push" "$repo/scripts/git-hooks/"
 # The stub gate: records where and how it ran, writes a summary and exits STUB_GATE_STATUS.
 cat > "$repo/scripts/gate.sh" << 'EOF'
@@ -54,6 +56,8 @@ pwd -P > "$STUB_OUT/cwd"
 git rev-parse HEAD > "$STUB_OUT/head"
 python3 -I -c 'import os; p = os.getppid(); print(os.getsid(p) == p)' > "$STUB_OUT/session-leader"
 cat "$KITE_GATE_BUILD_DIR"/heavy.lock*/owner > "$STUB_OUT/slots" 2> /dev/null
+cat "$HEAVY_LOCK_PATH/owner" > "$STUB_OUT/shared" 2> /dev/null
+echo "${HEAVY_LOCK_HELD:-}" > "$STUB_OUT/held"
 echo "$SSH_AUTH_SOCK" > "$STUB_OUT/agent"
 mkdir -p "$(scripts/derived-data-path.sh)"
 echo "stub gate output"
@@ -73,6 +77,10 @@ git -C "$repo" add scripts
 git -C "$repo" -c user.name=Test -c user.email=test@example.invalid commit --quiet -m one
 sha=$(git -C "$repo" rev-parse HEAD)
 export KITE_GATE_BUILD_DIR="$build" KITE_GATE_LOCK_INTERVAL=1 STUB_OUT="$work/out"
+# The shared heavy-build lock: a temp path only (the real one may be held by the other project).
+unset HEAVY_LOCK_HELD KITE_HEAVY_LOCK KITE_GATE_LOCAL_LOCKED
+shared="$work/cache/heavy-build.lock"
+export HEAVY_LOCK_PATH=$shared HEAVY_LOCK_INTERVAL=1
 mkdir -p "$STUB_OUT"
 
 gate() { # <args...>: runs gate-local.sh in the repo; status in $status, output in $work/stdout
@@ -96,6 +104,8 @@ check "runs in the commit's worktree" grep -qxF "$build/gate-local/$sha" "$STUB_
 check "the worktree is at the commit" grep -qxF "$sha" "$STUB_OUT/head"
 check "runs in its own session" grep -qxF True "$STUB_OUT/session-leader"
 check "holds a heavy slot while it runs" grep -qF "gate-local ${sha:0:12} pid" "$STUB_OUT/slots"
+check "holds the shared lock while it runs" grep -qE "^kite [0-9]+ [^ ]+ gate-local ${sha:0:12} \(HEAD\)$" "$STUB_OUT/shared"
+check "the gate sees the shared lock held" grep -qxF "$shared" "$STUB_OUT/held"
 check "SSH_AUTH_SOCK from launchctl when unset" grep -qxF /launchd/agent.sock "$STUB_OUT/agent"
 check "the record names the sha" grep -qxF "sha: $sha" "$record"
 check "the record has exit 0" grep -qxF "exit: 0" "$record"
@@ -106,6 +116,7 @@ check "the worktree is removed" test ! -e "$build/gate-local/$sha"
 check "git forgets the worktree" bash -c "! git -C '$repo' worktree list | grep -qF gate-local"
 check "its DerivedData is removed" test ! -e "$HOME/dd/$sha"
 check "the slot is released" test ! -e "$build/heavy.lock"
+check "the shared lock is released" test ! -e "$shared"
 
 STUB_GATE_STATUS=3 gate "$sha" "$work/logs"
 expect_status 3 "a failing gate exits with its status"
@@ -122,16 +133,44 @@ check "the record has the summary with a relative log dir" grep -qF "GATE | BLOC
 check "the record's log path is absolute" grep -qxF "log: $repo/rel-logs/gate.log" "$record"
 rm -rf "${repo:?}/rel-logs"
 
+# The shared lock held by a live process of the other project: the gate waits, then gives up without running.
+sleep 30 &
+holder=$!
+mkdir -p "$shared" && echo "probe $holder 2026-12-10T00:00:00Z other build" > "$shared/owner"
+rm -f "$STUB_OUT/cwd"
+HEAVY_LOCK_TIMEOUT=2 gate HEAD
+expect_status 75 "a busy shared lock makes it exit 75 after the wait"
+check "says whom it waited for" grep -qF "owner: probe $holder" "$work/stdout"
+check "no gate ran without the shared lock" test ! -e "$STUB_OUT/cwd"
+check "the other project's lock is left alone" grep -qF "probe $holder" "$shared/owner"
+(sleep 2 && rm -rf "$shared") &
+gate HEAD
+wait $!
+expect_status 0 "gates once the shared lock is freed"
+kill "$holder" 2> /dev/null
+wait "$holder" 2> /dev/null
+
+# Inside the shared lock only heavy.lock is a slot: a free heavy.lock.2 is not taken.
+mkdir -p "$build/heavy.lock" && echo other > "$build/heavy.lock/owner"
+(sleep 2 && rm -rf "$build/heavy.lock") &
+gate HEAD
+wait $!
+expect_status 0 "inside the shared lock it waits for heavy.lock"
+check "says it waits for heavy.lock only" grep -qF "no heavy slot is free ($build/heavy.lock)" "$work/stdout"
+check "took heavy.lock" grep -qF "took $build/heavy.lock" "$work/stdout"
+check "never took heavy.lock.2" bash -c "! grep -qF 'heavy.lock.2' '$work/stdout'"
+
 mkdir -p "$build/heavy.lock" "$build/heavy.lock.2"
 echo other > "$build/heavy.lock/owner"
 echo other > "$build/heavy.lock.2/owner"
 (sleep 2 && rm -rf "$build/heavy.lock.2") &
-gate HEAD
-wait
-expect_status 0 "waits for a heavy slot"
-check "says it waits" grep -qF "both heavy slots are taken" "$work/stdout"
+KITE_HEAVY_LOCK=0 gate HEAD
+wait $!
+expect_status 0 "without the shared lock it waits for one of two slots"
+check "says it waits" grep -qF "no heavy slot is free ($build/heavy.lock $build/heavy.lock.2)" "$work/stdout"
 check "took the freed slot" grep -qF "took $build/heavy.lock.2" "$work/stdout"
 check "leaves the other owner's slot" grep -qxF other "$build/heavy.lock/owner"
+check "KITE_HEAVY_LOCK=0 takes no shared lock" test ! -s "$STUB_OUT/shared"
 rm -rf "$build/heavy.lock"
 
 git -C "$repo" worktree add --detach --quiet "$build/gate-local/$sha" "$sha"
