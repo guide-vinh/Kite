@@ -1,0 +1,79 @@
+# BASICS2R a09-term1 (hosted, classic, HID keys and pointer): run, select all, block and shift selections, scroll while output runs, find, exit
+sh rm -rf b3 && mkdir -p b3 && printf 'line\n' > b3/zz.txt && echo ok
+project b3
+wait 2500
+focusterm
+row T01 type and run
+htype clear; echo R$((6*7))X\n
+wait 1000
+has-term R42X
+row T07 command A selects the output
+htype echo alpha beta-gamma delta; echo second line\n
+wait 1000
+focusterm
+hkey cmd+a
+wait 400
+shotscreen select all
+hkey cmd+c
+notepaste
+row T04 shift click extends, option drag selects a block
+focusterm
+hclick 1 term:<alpha beta
+wait 500
+hclick 1 term:>second line +shift
+wait 400
+hkey cmd+c
+notepaste
+expect-paste alpha beta-gamma delta\nsecond line
+focusterm
+hdrag term:<beta-gamma -> term:>second line +opt
+wait 400
+shotscreen option drag
+hkey cmd+c
+notepaste
+row T08 scroll up while output runs: the view stays
+focusterm
+htype clear; for i in $(seq 1 600); do echo OUT$i; sleep 0.02; done\n
+wait 2500
+hwheel 12 term:OUT
+wait 600
+termtext after the wheel up 1
+shotscreen scrolled up while output runs 1
+wait 2500
+termtext after the wheel up 2
+shotscreen scrolled up while output runs 2
+row T09 typing after scrolling up goes to the bottom
+wait 9000
+hwheel 12 term:OUT
+wait 600
+htype echo BOTTOM-T9\n
+wait 1200
+shotscreen after typing while scrolled up
+has-term BOTTOM-T9
+termtext after typing
+row T13 find in the terminal: next, Esc
+focusterm
+htype clear; echo needle one; echo hay; echo needle two\n
+wait 1000
+hkey cmd+f
+wait 800
+focus
+htype needle
+hkey return
+wait 600
+shotscreen terminal find
+texts terminal find
+hkey return
+wait 400
+shotscreen terminal find next
+hkey esc
+wait 600
+focus
+htype echo AFTER-ESC\n
+has-term AFTER-ESC
+row T15 exit
+focusterm
+htype exit\n
+wait 2000
+shotscreen after exit
+texts after exit
