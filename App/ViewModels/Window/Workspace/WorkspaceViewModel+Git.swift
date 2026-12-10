@@ -10,8 +10,8 @@ extension WorkspaceViewModel {
     /// tab or an AI tab's session baseline may resolve them first, and the panel must still be attached then
     /// (GITSTATUSHANG: it stayed on "Reading git status…" for good, since a refresh does nothing before `attach`).
     func connectGit() async {
-        guard !git.isAttached else {
-            git.requestRefresh() // Restarted: pick up changes made while the window was closed.
+        guard gitServices == nil else { // CONTROL: the pre-028bfff2 guard
+            git.requestRefresh()
             return
         }
         let resolvedBefore = gitServices != nil
@@ -19,7 +19,6 @@ extension WorkspaceViewModel {
             services.logger.log(level: GitPanelTrace.level, "Git panel: no shell environment, not attached")
             return
         }
-        guard !git.isAttached else { return } // Another run attached it meanwhile.
         services.logger.log(level: GitPanelTrace.level, """
             Git panel: connecting (services resolved by another caller first: \(resolvedBefore, privacy: .public))
             """)
