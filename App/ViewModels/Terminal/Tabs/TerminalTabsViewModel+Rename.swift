@@ -19,6 +19,7 @@ extension TerminalTabsViewModel {
         guard tabs.contains(where: { $0.id == id }) else {
             return
         }
+        RenameFocusTrace.log("beginRename selectedWas=\(selectedTabID == id)")
         select(id: id)
         renamingTabID = id
     }
@@ -32,6 +33,7 @@ extension TerminalTabsViewModel {
     /// Return, or a click elsewhere: gives the tab `name` (empty or blank: back to the automatic title) and closes
     /// the field. Ignored unless `id`'s field is the open one, so a late focus loss after Escape changes nothing.
     func commitRename(id: UUID, name: String) {
+        RenameFocusTrace.log("commitRename open=\(renamingTabID == id) nameLength=\(name.count)")
         guard renamingTabID == id else {
             return
         }
@@ -42,6 +44,7 @@ extension TerminalTabsViewModel {
 
     /// Escape: closes the field and keeps the name the tab had.
     func cancelRename(id: UUID) {
+        RenameFocusTrace.log("cancelRename open=\(renamingTabID == id)")
         if renamingTabID == id {
             renamingTabID = nil
         }

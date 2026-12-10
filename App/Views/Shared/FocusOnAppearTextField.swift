@@ -8,7 +8,7 @@ import SwiftUI
 /// fall to the window when the card goes. Behind a field editor the field it edits is remembered, or, when that field
 /// is another card's (one card replacing another), what that card remembered. The field edits with its own field
 /// editor, which does no text checking (`QueryFieldEditor`).
-final class FocusOnAppearTextField: NSTextField {
+class FocusOnAppearTextField: NSTextField {
     /// What the ⌫ key types (`NSDeleteCharacter`).
     private static let deleteCharacter = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
 

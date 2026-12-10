@@ -21,7 +21,8 @@ struct TerminalTabRenameField: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> NSTextField {
-        let field = FocusOnAppearTextField(string: initialName)
+        let field = TracedRenameField(string: initialName)
+        RenameFocusTrace.log("field made name=\(initialName.count) chars")
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none
@@ -65,7 +66,9 @@ struct TerminalTabRenameField: NSViewRepresentable {
             guard let field = notification.object as? NSTextField else {
                 return
             }
-            end(focus.loseFocus(), name: field.stringValue)
+            let ending = focus.loseFocus()
+            RenameFocusTrace.log("controlTextDidEndEditing hadFocus=\(focus.hadFocus) ending=\(String(describing: ending))")
+            end(ending, name: field.stringValue)
         }
 
         /// Return commits, Escape cancels; other commands are the field editor's own.
