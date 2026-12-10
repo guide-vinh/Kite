@@ -274,10 +274,17 @@ final class WorkspaceViewModel {
 
     func connectGit() async {
         guard gitServices == nil else {
+            let attached = git.isAttached
+            services.logger.log(level: GitPanelTrace.level, """
+                Git panel: services already resolved, refresh only (panel attached: \(attached, privacy: .public))
+                """)
             git.requestRefresh() // Restarted: pick up changes made while the window was closed.
             return
         }
-        guard let gitServices = await resolveGitServices() else { return }
+        guard let gitServices = await resolveGitServices() else {
+            services.logger.log(level: GitPanelTrace.level, "Git panel: no shell environment, not attached")
+            return
+        }
         git.attach(gitServices.status) // Ignored when already attached.
         branchPopup.attach(gitServices.branches, trust: gitServices.trust)
         changes.attach(gitServices)
