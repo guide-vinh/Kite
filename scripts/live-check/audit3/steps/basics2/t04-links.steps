@@ -47,3 +47,5 @@ hclick 1 term:https://example.com/x +cmd
 wait 5000
 shotscreen web link
 expect-frontapp afari
+# The link opened Safari in front: it is quit so the next row starts with the copy alone (DT.pointer after t04).
+sh osascript -e 'quit app "Safari"'; sleep 2; pgrep -x Safari || echo 'Safari quit'
