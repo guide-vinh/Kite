@@ -30,7 +30,11 @@ struct TerminalTabRenameField: NSViewRepresentable {
         field.cell?.lineBreakMode = .byClipping
         field.cell?.isScrollable = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        field.setAccessibilityLabel(String(localized: "terminal.tab.renameField", table: "Terminal"))
+        let locale = context.environment.locale
+        field.setAccessibilityLabel(String(
+            localized: "terminal.tab.renameField", table: "Terminal",
+            bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        ))
         field.delegate = context.coordinator
         let coordinator = context.coordinator
         field.onTookFocus = { [weak coordinator] in
