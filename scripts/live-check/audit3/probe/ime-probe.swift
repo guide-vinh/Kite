@@ -1,11 +1,15 @@
 // BASICS3 T21 probe (hosted runner only, never on a person's Mac): a window whose view is an NSTextInputClient that
-// logs every call the input method makes. Usage: ime-probe <kite|rich> <seconds> <x> <y>. "kite" answers like Kite's
-// terminal view (no marked-text attributes, no attributedString(), characterIndex NSNotFound); "rich" answers like a
-// text view. The buffer and every call go to stdout; the window sits at x, y (top-left, screen points).
+// logs every call the input method makes. Usage: ime-probe <kite|rich|a|v|c|...> <seconds> <x> <y>. "kite" answers like
+// Kite's old terminal view (no marked-text attributes, no attributedString(), characterIndex NSNotFound); "rich" answers
+// like a text view; otherwise each letter turns on one text-view answer: a attributedString(), v marked-text attributes,
+// c characterIndex at the caret. The buffer and every call go to stdout; the window sits at x, y (top-left, screen points).
 import AppKit
 
 final class ProbeView: NSView, NSTextInputClient {
     var rich = false
+    var hasDocument = false
+    var hasAttributes = false
+    var hasIndex = false
     var text = ""
     var marked = ""
     var markedSel = NSRange(location: 0, length: 0)
@@ -68,7 +72,7 @@ final class ProbeView: NSView, NSTextInputClient {
     }
     func validAttributesForMarkedText() -> [NSAttributedString.Key] {
         log("validAttributesForMarkedText")
-        return rich ? [.underlineStyle, .underlineColor, .markedClauseSegment] : []
+        return hasAttributes ? [.underlineStyle, .underlineColor, .markedClauseSegment] : []
     }
     func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
         log("firstRect \(range)")
@@ -76,11 +80,11 @@ final class ProbeView: NSView, NSTextInputClient {
     }
     func characterIndex(for point: NSPoint) -> Int {
         log("characterIndex \(point)")
-        return rich ? caret : NSNotFound
+        return hasIndex ? caret : NSNotFound
     }
     override func responds(to selector: Selector!) -> Bool {
         let name = NSStringFromSelector(selector)
-        if !rich, name == "attributedString" { return false }
+        if !hasDocument, name == "attributedString" { return false }
         let answer = super.responds(to: selector)
         if name.contains("ttributed") || name.contains("ocument") || name.contains("ark") { log("respondsTo \(name) -> \(answer)") }
         return answer
@@ -105,6 +109,9 @@ let window = NSWindow(contentRect: NSRect(x: x, y: screen.height - y - 200, widt
 window.title = "imeprobe-\(mode)"
 let view = ProbeView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
 view.rich = mode == "rich"
+view.hasDocument = view.rich || (mode != "kite" && mode.contains("a"))
+view.hasAttributes = view.rich || (mode != "kite" && mode.contains("v"))
+view.hasIndex = view.rich || (mode != "kite" && mode.contains("c"))
 window.contentView = view
 window.makeKeyAndOrderFront(nil)
 window.makeFirstResponder(view)

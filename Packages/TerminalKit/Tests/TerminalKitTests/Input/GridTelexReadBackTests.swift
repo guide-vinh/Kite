@@ -52,6 +52,15 @@ struct GridTelexReadBackTests {
         #expect(harness.view.attributedString().string == "tiếng Việt")
     }
 
+    /// The answers a text view gives, which Apple's Telex sees before it edits a client (hosted probe, BASICS3 T21).
+    @Test func answersLikeATextViewForTheInputMethod() throws {
+        let harness = try GridInputHarness()
+        harness.view.insertText("ti", replacementRange: Self.none)
+        #expect(!harness.view.validAttributesForMarkedText().isEmpty)
+        #expect(harness.view.characterIndex(for: .zero) == harness.view.selectedRange().location)
+        #expect(harness.view.characterIndex(for: .zero) == 2)
+    }
+
     @Test func aKeyThatIsNotTextStartsTheDocumentAgain() throws {
         let harness = try GridInputHarness()
         harness.view.insertText("ls", replacementRange: Self.none)

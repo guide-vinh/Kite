@@ -1,28 +1,100 @@
-# BASICS3 T21 probe (hosted only): which NSTextInputClient calls Apple's Vietnamese Telex makes, in a view that answers
-# like Kite's terminal ("kite") and in one that answers like a text view ("rich"). Diagnostic; not one of the 13 rows.
+# BASICS3 T21 probe (hosted only): which answers of an NSTextInputClient make Apple's Vietnamese Telex edit the word.
+# "kite" answers like Kite's old terminal view, "rich" like a text view; a, v, c turn on one text-view answer each
+# (attributedString(), marked-text attributes, characterIndex at the caret). Diagnostic; not one of the 13 rows.
 sh P="${GITHUB_WORKSPACE:-/Users/runner/work/Kite/Kite}"; swiftc -swift-version 5 "$P/scripts/live-check/audit3/probe/ime-probe.swift" -o imeprobe && echo built
-row P1 kite-like client
-sh (./imeprobe kite 60 600 300 > probe-kite.log 2>&1 < /dev/null &) ; sleep 4; cat probe-kite.log
+row P-kite
+sh (./imeprobe kite 60 600 300 > probe-kite.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-kite.log
 hclick 1 scr:750,420
 wait 800
 hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
 wait 1500
 hclick 1 scr:750,420
-htype tieengs Vieetj
+htype tieengs
 wait 1500
 hinput com.apple.keylayout.US
-sh pkill -f 'imeprobe kite'; sleep 1; grep -E "insertText|setMarked|attributedSub|unmark|attributedString|final|respondsTo|started|valid|characterIndex" probe-kite.log | head -60
-sh grep -E "keyDown|handled" probe-kite.log | head -40
+sh pkill -f 'imeprobe kite'; sleep 1; echo "PROBE kite: $(grep -E 'insertText' probe-kite.log | tr '\n' ' ')"
 expect-sh test -s probe-kite.log
-row P2 text-view-like client
-sh (./imeprobe rich 60 600 300 > probe-rich.log 2>&1 < /dev/null &) ; sleep 4; cat probe-rich.log
+row P-rich
+sh (./imeprobe rich 60 600 300 > probe-rich.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-rich.log
 hclick 1 scr:750,420
 wait 800
 hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
 wait 1500
 hclick 1 scr:750,420
-htype tieengs Vieetj
+htype tieengs
 wait 1500
 hinput com.apple.keylayout.US
-sh pkill -f 'imeprobe rich'; sleep 1; grep -E "insertText|setMarked|attributedSub|unmark|attributedString|final|respondsTo|started|valid|characterIndex" probe-rich.log | head -60
+sh pkill -f 'imeprobe rich'; sleep 1; echo "PROBE rich: $(grep -E 'insertText' probe-rich.log | tr '\n' ' ')"
 expect-sh test -s probe-rich.log
+row P-a
+sh (./imeprobe a 60 600 300 > probe-a.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-a.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe a'; sleep 1; echo "PROBE a: $(grep -E 'insertText' probe-a.log | tr '\n' ' ')"
+expect-sh test -s probe-a.log
+row P-v
+sh (./imeprobe v 60 600 300 > probe-v.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-v.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe v'; sleep 1; echo "PROBE v: $(grep -E 'insertText' probe-v.log | tr '\n' ' ')"
+expect-sh test -s probe-v.log
+row P-c
+sh (./imeprobe c 60 600 300 > probe-c.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-c.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe c'; sleep 1; echo "PROBE c: $(grep -E 'insertText' probe-c.log | tr '\n' ' ')"
+expect-sh test -s probe-c.log
+row P-av
+sh (./imeprobe av 60 600 300 > probe-av.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-av.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe av'; sleep 1; echo "PROBE av: $(grep -E 'insertText' probe-av.log | tr '\n' ' ')"
+expect-sh test -s probe-av.log
+row P-ac
+sh (./imeprobe ac 60 600 300 > probe-ac.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-ac.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe ac'; sleep 1; echo "PROBE ac: $(grep -E 'insertText' probe-ac.log | tr '\n' ' ')"
+expect-sh test -s probe-ac.log
+row P-vc
+sh (./imeprobe vc 60 600 300 > probe-vc.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-vc.log
+hclick 1 scr:750,420
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:750,420
+htype tieengs
+wait 1500
+hinput com.apple.keylayout.US
+sh pkill -f 'imeprobe vc'; sleep 1; echo "PROBE vc: $(grep -E 'insertText' probe-vc.log | tr '\n' ' ')"
+expect-sh test -s probe-vc.log
