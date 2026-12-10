@@ -1,0 +1,64 @@
+# BASICS2R a06-tree2 (hosted, classic, HID keys and pointer): drop from another app, outside changes, Space, hidden and gitignore, reveal and collapse
+sh rm -rf b3 drop && mkdir -p b3/docs b3/deep/inner drop && echo d > b3/docs/d.md && echo i > b3/deep/inner/in.txt && echo h > b3/.hidden.txt && printf 'ign.txt\n' > b3/.gitignore && echo i > b3/ign.txt && (cd b3 && git init -q -b main) && echo x > drop/dropped.txt && echo y > "drop/two words.txt" && printf 'line\n' > b3/zz.txt && echo ok
+project b3
+wait 2500
+tree start
+row F27 files dropped from another app on the tree are copied
+dropfiles 1200 drop/dropped.txt;drop/two words.txt -> (empty)
+wait 1500
+expect-sh test -f b3/dropped.txt && test -f "b3/two words.txt" && test -f drop/dropped.txt
+expect-tree dropped.txt
+expect-tree two words.txt
+dropfiles 1200 drop/dropped.txt -> docs
+wait 1500
+expect-sh test -f b3/docs/dropped.txt
+row F30 a file made, changed, deleted outside Kite
+tree-add 4000 outside.txt = echo o > b3/outside.txt
+sh rm b3/dropped.txt
+expect-no-tree dropped.txt
+sh mkdir b3/newdir
+expect-tree newdir
+row F35 Space shows Quick Look
+hclick 1 tree:outside.txt
+wait 400
+hkey space
+wait 2000
+shotscreen after Space
+windows
+hkey esc
+wait 600
+row F37 Show Hidden Files and Respect gitignore change the tree at once
+tree before
+showmenu View Options
+pick Show Hidden Files
+wait 1200
+tree after hidden toggle
+showmenu View Options
+pick Respect .gitignore
+wait 1200
+tree after gitignore toggle
+shotscreen after both toggles
+showmenu View Options
+pick Show Hidden Files
+wait 800
+showmenu View Options
+pick Respect .gitignore
+wait 800
+tree back
+row F38 reveal the open file in the tree, collapse all
+tree-toggle deep
+wait 600
+tree-toggle inner
+wait 600
+hclick 2 tree:in.txt
+wait 1000
+tree-toggle deep
+wait 600
+expect-no-tree in.txt
+menudump View
+hright tab:in.txt
+pick Reveal in File Tree
+wait 1200
+expect-tree in.txt
+expect-tree-selected in.txt
+shotscreen after Reveal in File Tree

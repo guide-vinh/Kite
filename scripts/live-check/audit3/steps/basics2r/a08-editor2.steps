@@ -1,0 +1,82 @@
+# BASICS2R a08-editor2 (hosted, classic, HID keys and pointer): wheel, split, tab strip, formatted paste, emoji panel, image paste in the terminal
+sh rm -rf b3 && mkdir -p b3 && seq 1 400 | sed 's/^/line number /' > b3/long.txt && echo a > b3/a.txt && echo b > b3/b.txt && echo c > b3/c.txt && printf '# Title\n\nsome **bold** text\n' > b3/notes.md && printf 'line\n' > b3/zz.txt && screencapture -x -R0,0,60,60 b3/pic.png && echo ok
+project b3
+wait 2500
+row E28 the wheel in a long file
+hclick 2 tree:long.txt
+wait 1200
+shotscreen long file top
+hwheel -20 ed:line number 5
+wait 800
+shotscreen after the wheel
+expect-there ed:line number 60
+row E31 split, the same file in both panes follows
+hclick 1 ed:>line number 60
+hkey cmd+backslash
+wait 1200
+expect-strip 2 1
+hclick 1 ed:>line number 61
+htype QQ
+wait 800
+editortext split
+sh echo split
+shotscreen split with QQ
+hkey cmd+z
+row E32 tab strip: middle click closes, control Tab switches, right-click menu
+hclick 2 tree:a.txt
+wait 600
+hclick 2 tree:b.txt
+wait 600
+hclick 2 tree:c.txt
+wait 600
+texts tabs
+hmiddle tab:a.txt
+wait 800
+texts after middle click
+shotscreen after middle click
+hkey ctrl+tab
+wait 800
+shotscreen after control tab
+hright tab:b.txt
+wait 600
+pick Close Others
+wait 800
+shotscreen after Close Others
+row E33 paste text with formatting gives plain text
+hclick 2 tree:notes.md
+wait 1000
+hkey cmd+shift+v
+wait 1500
+shotscreen markdown preview
+hclick 1 Title
+hkey cmd+a
+hkey cmd+c
+notepaste
+row E34 emoji panel types an emoji
+hclick 2 tree:c.txt
+wait 800
+hclick 1 ed:>c
+hkey ctrl+cmd+space
+wait 2000
+shotscreen emoji panel
+htype thumbs
+wait 1200
+hkey return
+wait 1000
+hkey esc
+editortext after the emoji panel
+row T26 paste an image into the terminal
+hclick 2 tree:pic.png
+wait 1500
+shotscreen image open
+hclick 1 win:640,240
+hkey cmd+c
+wait 500
+focusterm
+htype clear\n
+wait 600
+hkey cmd+v
+wait 1500
+termtext after an image paste
+shotscreen terminal after an image paste
+hkey ctrl+c

@@ -1,0 +1,83 @@
+# BASICS2R a14-settings (hosted, classic, HID keys and pointer): settings apply at once and survive a relaunch
+sh rm -rf b3 && mkdir -p b3 && printf 'func a() {\n\treturn   \n}' > b3/a.swift && printf 'line\n' > b3/zz.txt && echo ok
+sh defaults read com.kite.app.agentcheck > settings-before.txt 2>&1; echo saved
+project b3
+wait 2500
+hclick 2 tree:a.swift
+wait 1000
+focusterm
+shotscreen before any setting
+row S05 theme dark at once and after a relaunch
+hkey cmd+,
+wait 1500
+hclick 1 Appearance
+wait 1000
+outline appearance pane
+hclick 1 Dark
+wait 1500
+shotscreen dark at once
+row S06 editor: tab width, soft wrap, font size
+hclick 1 Editor
+wait 1000
+outline editor pane
+hclick 1 AXCheckBox:Soft wrap by default
+wait 800
+hclick 1 Appearance
+wait 800
+pressprefix Increment
+wait 800
+shotscreen appearance after the increments
+row S09 trim trailing spaces and final newline on save
+hclick 1 Editor
+wait 800
+hclick 1 AXCheckBox:Trim trailing whitespace
+hclick 1 AXCheckBox:Ensure final newline
+wait 800
+shotscreen editor pane after the changes
+row S07 terminal: font size, cursor shape
+hclick 1 Terminal
+wait 1000
+outline terminal pane
+hclick 1 Bar
+wait 800
+shotscreen terminal pane after Bar
+row S10 show path bar, hidden files
+hclick 1 Appearance
+wait 800
+hclick 1 AXCheckBox:Show path bar
+hclick 1 General
+wait 800
+hclick 1 AXCheckBox:Show hidden files
+wait 800
+sh defaults read com.kite.app.agentcheck > settings-after.txt 2>&1; diff settings-before.txt settings-after.txt; echo diffed
+hkey cmd+w
+wait 1000
+shotscreen project window after the changes
+row S09 save applies trim and final newline
+hclick 1 ed:>return
+htype X
+hkey backspace
+hkey cmd+s
+wait 1000
+sh od -c b3/a.swift | tail -3
+expect-sh printf 'func a() {\n\treturn\n}\n' | cmp - b3/a.swift
+row S08 keymap preset changes menus and shortcuts
+menudump Edit
+hkey cmd+,
+wait 1200
+hclick 1 Keymap
+wait 1000
+outline keymap pane
+showmenu AXPopUpButton:Keymap
+pick JetBrains (macOS)
+wait 1000
+hkey cmd+w
+wait 800
+menudump Edit
+row S05 the settings after a relaunch
+relaunch
+wait 3000
+hclick 2 tree:a.swift
+wait 1000
+shotscreen after relaunch
+sh defaults read com.kite.app.agentcheck > settings-relaunch.txt 2>&1; diff settings-after.txt settings-relaunch.txt; echo diffed

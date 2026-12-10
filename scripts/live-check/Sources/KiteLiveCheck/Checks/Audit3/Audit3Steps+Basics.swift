@@ -16,7 +16,7 @@ import LiveCheckCore
 ///     expect-on <menu path> | expect-off <menu path> | expect-there <target> | expect-gone <target>
 ///     expect-frontapp <bundle id part> | markframe | expect-moved | expect-unmoved
 /// Targets: ed:<text> term:<text> (the middle of its last occurrence; `<` or `>` after the colon: its start or end),
-/// tree:<row>, dock:, win:<dx>,<dy> (from the focused window's top left; negative: from the bottom right),
+/// tree:<row>, tab:<label prefix> (an editor tab of the focused window's strips), dock:, win:<dx>,<dy> (from the focused window's top left; negative: from the bottom right),
 /// scr:<x>,<y>, ~<name prefix>, <name>. `\n` is a line break in texts.
 extension Audit3Steps {
     static let shWait: Duration = .seconds(4)
@@ -212,6 +212,12 @@ extension Audit3Steps {
             guard let frame = attention.dockItem().flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(target) }
             return CGPoint(x: frame.midX, y: frame.midY)
         }
+        if target.hasPrefix("tab:") {
+            let name = String(target.dropFirst(4))
+            let tab = stripTabs().joined().first { ($0.title ?? $0.label ?? "").hasPrefix(name) }
+            guard let frame = tab.flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(target) }
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
         if target.hasPrefix("ed:") { return try textPoint(String(target.dropFirst(3)), in: editorAreas()) }
         if target.hasPrefix("term:") { return try textPoint(String(target.dropFirst(5)), in: terminalAreas()) }
         if target.hasPrefix("tree:") {
@@ -236,7 +242,7 @@ extension Audit3Steps {
         return CGPoint(x: frame.midX, y: frame.midY)
     }
 
-    private func editorAreas() -> [AXElement] {
+    func editorAreas() -> [AXElement] {
         orderedWindows.flatMap { window in
             AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { $0.label == "Editor" }
         }

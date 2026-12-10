@@ -1,0 +1,99 @@
+# BASICS2R a13-search (hosted, classic, HID keys and pointer): find in files, options and a bad regex, replace across files, Help search, About, Esc and Return, commit draft
+sh rm -rf b3 alder && mkdir -p b3/src alder && cd b3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let model = 1\nlet needle = 2\nlet Needle3 = 3\n' > src/appModel.swift && printf 'needles here\n' > notes.txt && printf 'line\n' > zz.txt && echo t > t.txt && git add -A && git commit -qm init && echo M >> t.txt && cd .. && echo a > alder/a.txt && echo ok
+project b3
+wait 2500
+row S01 find in files: type, arrow down, Return opens at the match
+hkey cmd+shift+f
+wait 1200
+htype needle
+wait 1500
+shotscreen find in files results
+texts find in files results
+hkey down
+hkey return
+wait 1500
+shotscreen after Return on a result
+windows
+editortext after Return
+row S02 find in files: case, whole word, regex, bad regex
+hkey cmd+shift+f
+wait 1000
+outline find in files panel
+pressprefix Match Case
+wait 1000
+texts after match case
+shotscreen after match case
+pressprefix Match Case
+pressprefix Regular Expression
+hkey cmd+a
+htype need(
+wait 1500
+shotscreen bad regex
+texts bad regex
+hkey esc
+row S04 replace across files
+hkey cmd+shift+f
+wait 1000
+shotscreen find in files for replace
+menudump Edit
+hkey esc
+row S17 the Help menu search finds commands
+hclick 1 tree:t.txt
+hkey cmd+shift+/
+wait 1200
+htype Split
+wait 1500
+shotscreen Help search
+hkey esc
+wait 400
+hkey esc
+row S18 About Kite
+menudump KiteAgentCheck
+menu KiteAgentCheck > About KiteAgentCheck
+wait 1500
+windows
+shotscreen About
+texts About
+hkey cmd+w
+wait 600
+row S19 Esc closes panels and dialogs, Return is the default button
+hclick 1 tree:t.txt
+hkey cmd+shift+o
+wait 1000
+shotscreen open quickly
+hkey esc
+wait 600
+shotscreen after Esc on Open Quickly
+focus
+hclick 1 tree:notes.txt
+hkey cmd+backspace
+wait 1000
+shotscreen trash question
+hkey esc
+wait 800
+expect-sh test -f b3/notes.txt
+hclick 1 tree:notes.txt
+hkey cmd+backspace
+wait 1000
+hkey return
+wait 1200
+expect-sh ! test -e b3/notes.txt
+row S20 text typed in the commit box survives a tab and a project switch
+hkey cmd+0
+wait 1000
+hclick 1 AXTextArea:Commit message
+htype draft kept
+wait 400
+hkey cmd+1
+wait 1000
+hkey cmd+0
+wait 1000
+expect-area Commit message = draft kept
+project alder
+wait 2500
+project b3
+wait 2500
+hkey cmd+0
+wait 1000
+expect-area Commit message = draft kept
+shotscreen commit draft after switches
