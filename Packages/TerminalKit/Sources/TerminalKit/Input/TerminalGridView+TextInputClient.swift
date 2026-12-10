@@ -88,8 +88,10 @@ extension TerminalGridView: @MainActor NSTextInputClient {
         NSAttributedString(string: input.typed.document(endingAt: input.insertionOffset) + input.markedText)
     }
 
+    /// The attributes a text view takes for marked text. The view draws its composition itself and reads only the
+    /// string, but an input method may treat a client that takes none as one it cannot edit (BASICS3 T21).
     func validAttributesForMarkedText() -> [NSAttributedString.Key] {
-        []
+        [.underlineStyle, .underlineColor, .markedClauseSegment]
     }
 
     /// The cursor cell, moved right by the marked text's columns before `range`'s start, one cell high, in screen
@@ -103,7 +105,9 @@ extension TerminalGridView: @MainActor NSTextInputClient {
         return window.convertToScreen(convert(cell, to: nil))
     }
 
+    /// The insertion point wherever the point is: the terminal's only editable place, as a text view answers with
+    /// its caret for a point past the text (BASICS3 T21).
     func characterIndex(for _: NSPoint) -> Int {
-        NSNotFound
+        input.insertionOffset
     }
 }
