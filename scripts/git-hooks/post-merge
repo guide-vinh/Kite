@@ -1,0 +1,11 @@
+#!/bin/sh
+# After a merge or pull in the main checkout while it is on main, starts scripts/clean-merged.sh in the background
+# (scripts/clean-merged-start.sh), so a merged branch's worktree, branch and DerivedData go without anyone remembering
+# (ADR 2026-12-10-clean-up-after-every-merge). Never blocks or fails the merge. Installed with the other hooks by
+# `make hooks`. Off for one repository: git config kite.cleanHook false.
+
+starter="$(git rev-parse --show-toplevel 2> /dev/null)/scripts/clean-merged-start.sh"
+if [ -x "$starter" ]; then
+    "$starter" post-merge < /dev/null
+fi
+exit 0

@@ -67,7 +67,8 @@ themes:
 unicode-width:
 	python3 -I scripts/generate-unicode-width.py
 
-# Conventional Commits check on every commit (scripts/git-hooks/commit-msg).
+# Conventional Commits check on every commit (scripts/git-hooks/commit-msg); cleanup after a merge into main
+# (scripts/git-hooks/post-merge, scripts/clean-merged.sh).
 hooks:
 	git config core.hooksPath scripts/git-hooks
 
@@ -484,7 +485,8 @@ test-render-scripts:
 # Remote gate on a GitHub-hosted macOS runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
 # with stub git/gh (name validation, push, picking the run the push created, watch retries, conclusions, download,
 # cleanup; shellcheck when installed), of the local gate and the gate workflow, and of the live-pointer job's red/green
-# decision (scripts/test-pointer-verdict.sh). Part of `make test`.
+# decision (scripts/test-pointer-verdict.sh), and of the cleanup after merges (scripts/test-clean-merged.sh). Part of
+# `make test`.
 .PHONY: test-ci-scripts
 test-ci-scripts:
 	scripts/test-gate-remote.sh
@@ -497,6 +499,7 @@ test-ci-scripts:
 	scripts/test-check-rendering-tags.sh
 	scripts/test-check-test-focus.sh
 	scripts/test-gate-hosted-only.sh
+	scripts/test-clean-merged.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`
 # prints them all, numbered ADRs too, newest first (date, title, path); the index is never committed. The layout check
