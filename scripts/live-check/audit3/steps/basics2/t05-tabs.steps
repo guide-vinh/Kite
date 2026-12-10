@@ -12,6 +12,8 @@ hright AXButton:Running, zsh
 shotscreen terminal tab menu
 pick Rename Tab…
 wait 600
+# What has the keyboard: the pill's rename field, never the terminal the rename selected (run 48497137390).
+focus
 hkey cmd+a
 htype kitetabone\n
 wait 800

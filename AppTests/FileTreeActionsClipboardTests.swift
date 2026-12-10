@@ -74,6 +74,20 @@ struct FileTreeActionsClipboardTests {
         #expect(await fixture.importer.calls.isEmpty)
     }
 
+    /// A Release build's ⌘C leaves the row on the general pasteboard twice (its own write and SwiftUI's copy of the
+    /// provider); ⌘V copies it once, not a second time that asks "already exists" (run 48497137390 f04).
+    @Test func aFileOnTheClipboardTwiceIsPastedOnce() async {
+        let fixture = WorkspaceFixture()
+        let (workspace, task) = await start(fixture)
+        defer { task.cancel() }
+        fixture.pasteboard.files = [readme, readme, URL(filePath: "/project/./README.md")]
+        await workspace.select(src).value
+        await workspace.actions.paste()?.value
+        #expect(await fixture.importer.calls == [
+            FakeFileImporter.Call(name: "README.md", folder: src, policy: .refuse),
+        ])
+    }
+
     @Test func undoRenamesBackAndRedoRenamesAgain() async throws {
         let fixture = WorkspaceFixture()
         let (workspace, task) = await start(fixture)
