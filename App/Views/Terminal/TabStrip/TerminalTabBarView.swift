@@ -241,42 +241,47 @@ struct TerminalTabBarView: View {
             ForEach(Array(viewModel.panelTabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 let width = kept ?? (slot < widths.count ? widths[slot] : 0)
-                TerminalTabButton(
-                    tab: tab,
-                    isSelected: tab.id == viewModel.selectedTabID,
-                    agent: viewModel.agentKind(ofTab: tab.id),
-                    freezesBellFlash: freezesBellFlash,
-                    isRenaming: viewModel.renamingTabID == tab.id,
-                    showsSecureInput: viewModel.showsSecureInput(tabID: tab.id),
-                    sendToCoordinator: sendToCoordinator(tab),
-                    chipNamespace: chipNamespace
-                ) {
-                    viewModel.select(id: tab.id)
-                } onClose: {
-                    viewModel.requestCloseTab(id: tab.id)
-                } onBeginRename: {
-                    viewModel.beginRename(id: tab.id)
-                } onCommitRename: { name in
-                    viewModel.commitRename(id: tab.id, name: name)
-                    widthFreeze.renamed(tab.id, order: viewModel.panelTabs.map(\.id))
-                } onCancelRename: {
-                    viewModel.cancelRename(id: tab.id)
-                } onMoveToEditorArea: {
-                    viewModel.onMoveRequest?(tab.id)
-                }
-                .modifier(pillDrag(tab))
-                .chipWidth(minimum: width, maximum: width) // One modifier: the pill keeps state.
-                .takesFirstClick() // UX1-12.
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.width
-                } action: { width in
-                    widthFreeze.measured(width, for: tab.id)
-                }
-                .id(tab.id)
+                pill(tab)
+                    .modifier(pillDrag(tab))
+                    .chipWidth(minimum: width, maximum: width) // One modifier: the pill keeps state.
+                    .takesFirstClick() // UX1-12.
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.width
+                    } action: { width in
+                        widthFreeze.measured(width, for: tab.id)
+                    }
+                    .id(tab.id)
             }
         }
         .environment(\.hoverRecheckToken, HoverRecheckToken(viewModel.panelTabs.map(\.id)))
         .frame(height: scale.length(Layout.terminalHeaderHeight))
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
+    }
+
+    /// `tab`'s pill with its actions; a rename re-flows the frozen widths (`TabStripWidthFreeze.renamed(_:order:)`).
+    private func pill(_ tab: TerminalTab) -> TerminalTabButton {
+        TerminalTabButton(
+            tab: tab,
+            isSelected: tab.id == viewModel.selectedTabID,
+            agent: viewModel.agentKind(ofTab: tab.id),
+            freezesBellFlash: freezesBellFlash,
+            isRenaming: viewModel.renamingTabID == tab.id,
+            showsSecureInput: viewModel.showsSecureInput(tabID: tab.id),
+            sendToCoordinator: sendToCoordinator(tab),
+            chipNamespace: chipNamespace
+        ) {
+            viewModel.select(id: tab.id)
+        } onClose: {
+            viewModel.requestCloseTab(id: tab.id)
+        } onBeginRename: {
+            viewModel.beginRename(id: tab.id)
+        } onCommitRename: { name in
+            viewModel.commitRename(id: tab.id, name: name)
+            widthFreeze.renamed(tab.id, order: viewModel.panelTabs.map(\.id))
+        } onCancelRename: {
+            viewModel.cancelRename(id: tab.id)
+        } onMoveToEditorArea: {
+            viewModel.onMoveRequest?(tab.id)
+        }
     }
 }
