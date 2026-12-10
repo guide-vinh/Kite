@@ -1,0 +1,8 @@
+steps/crossmode/h1-hosted.steps
+steps/crossmode/h2-hosted.steps
+steps/crossmode/h4-tabsfix.steps
+steps/crossmode/h5-links.steps
+steps/crossmode/t3-links.steps
+steps/folderlink/f1-split.steps
+steps/folderlink/f2-mouse.steps
+steps/folderlink/f3-tabs-dark-vi.steps
