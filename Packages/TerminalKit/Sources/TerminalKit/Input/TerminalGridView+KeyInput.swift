@@ -10,14 +10,8 @@ import TerminalCore
 /// `onInput`; typed text is never logged.
 extension TerminalGridView {
     override func keyDown(with event: NSEvent) {
-        // TE-IN-05: a ⌘ combination is a menu key or nothing; it never reaches the program, except ⌘← ⌘→ ⌘⌫, the
-        // Mac's line-editing keys, which no menu took (FIXBASICS, `MacEditingKeys`).
+        // TE-IN-05: a ⌘ combination is a menu key or nothing; it never reaches the program.
         if event.modifierFlags.contains(.command) {
-            if !input.hasMarkedText, let key = TerminalKeyEventMapper.keyEvent(from: event),
-               key.modifiers == .command, [.left, .right, .backspace].contains(key.key)
-            {
-                sendKey(key)
-            }
             return
         }
         // While composing, the input method owns every key (Backspace, Escape and arrows edit the composition).

@@ -1634,6 +1634,23 @@
         }
       }
     },
+    "terminal.menu.close" : {
+      "comment" : "File menu item that closes the window (⌘W when the terminal does not have focus).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
     "terminal.menu.closeTab" : {
       "comment" : "File menu item and tab button that close the current terminal tab (⌘W while the terminal has focus).",
       "localizations" : {
@@ -1647,23 +1664,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đóng tab"
-          }
-        }
-      }
-    },
-    "terminal.menu.closeWindow" : {
-      "comment" : "File menu item that closes the window (⌘W when no terminal or editor tab is to be closed).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close Window"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đóng cửa sổ"
           }
         }
       }
