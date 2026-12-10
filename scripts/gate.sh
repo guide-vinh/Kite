@@ -240,7 +240,7 @@ focus_report() {
     cat "$logs/test-focus.txt"
     local line hits
     line=$(head -1 "$logs/test-focus.txt")
-    hits=$(sed -nE 's/.*samples, ([0-9]+) with a test host.*/\1/p' <<< "$line")
+    hits=$(sed -nE 's/.*samples, ([0-9]+) with Kite.s test host.*/\1/p' <<< "$line")
     record REPORT test-focus "$([ "${hits:-1}" = 0 ] && echo 0 || echo 1)" "$(cut -c1-200 <<< "${line#test-focus: }")"
 }
 

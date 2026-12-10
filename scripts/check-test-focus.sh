@@ -10,10 +10,11 @@
 #   scripts/check-test-focus.sh summary <samples> [<checkout root>]
 #       Prints one line: total samples, samples with a test host in front, the distinct tests running then; then the
 #       samples with a test host in front, one per line. Exit 0 always (report only).
-# A test host is a front app whose executable is in a Kite DerivedData folder (this checkout's or another worktree's,
-# the parent of scripts/derived-data-path.sh), any xcodebuild product folder (/Build/Products/), a package's .build
-# folder or this checkout, or which is an xctest / swiftpm-testing-helper process. Judged by path only, never by bundle
-# id: the person's installed Kite (/Applications/Kite.app, com.kite.app) in front is the person working, not a test.
+# Kite's test host is a front app whose executable is in this checkout's DerivedData folder (scripts/derived-data-path.sh
+# <checkout root>: the Kite.app xcodebuild launches for KiteTests in this run) or in this checkout (a package's .build
+# folder), or an xctest / swiftpm-testing-helper process whose command line names this checkout (a package test of this
+# run). Judged by path only, never by bundle id: the person's installed Kite (/Applications/Kite.app) and any other app,
+# even another project's xcodebuild product, are "other apps", named with their counts but never counted as Kite's.
 set -uo pipefail
 
 interval=${TEST_FOCUS_INTERVAL:-0.5}
@@ -30,6 +31,10 @@ front_app() {
     bundle=$(sed -nE 's/.*bundleID="([^"]*)".*/\1/p' <<< "$info" | head -1)
     pid=$(sed -nE 's/.*pid = ([0-9]+).*/\1/p' <<< "$info" | head -1)
     exe=$(sed -nE 's/.*executable path="([^"]*)".*/\1/p' <<< "$info" | head -1)
+    # A package test helper is told apart by the test bundle on its command line (read-only ps).
+    case "$exe" in
+        */xctest | */swiftpm-testing-helper) [ -n "$pid" ] && exe="$exe -- $(ps -o args= -p "$pid" 2> /dev/null | tr '\t' ' ')" ;;
+    esac
     printf '%s\t%s\t%s\n' "${bundle:--}" "${pid:--}" "${exe:--}"
 }
 
@@ -67,24 +72,25 @@ record() { # <samples> <stop-file> [<log>...]
 
 summary() { # <samples> [<checkout root>]
     local samples=$1 root=${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)} derived
-    derived=$("$root/scripts/derived-data-path.sh" "$root" 2> /dev/null) && derived=$(dirname "$derived") || derived="-"
+    derived=$("$root/scripts/derived-data-path.sh" "$root" 2> /dev/null) || derived="-"
     if [ ! -s "$samples" ]; then
         echo "test-focus: no samples"
         return 0
     fi
     awk -F'\t' -v derived="$derived" -v root="$root" '
         function host(exe) {
-            return (derived != "-" && index(exe, derived "/") == 1) || index(exe, "/.build/") > 0 \
-                || index(exe, "/Build/Products/") > 0 || (index(exe, root "/") == 1) \
-                || exe ~ /\/(xctest|swiftpm-testing-helper)$/
+            if (exe ~ /\/(xctest|swiftpm-testing-helper) -- /) return index(exe, root "/") > 0
+            return (derived != "-" && index(exe, derived "/") == 1) || index(exe, root "/") == 1
         }
-        { total++; apps[$2]++ }
-        host($4) { hits++; lines[hits] = $0; if (!($5 in seen)) { seen[$5] = 1; tests[++n] = $5 } }
+        { total++ }
+        host($4) { hits++; lines[hits] = $0; if (!($5 in seen)) { seen[$5] = 1; tests[++n] = $5 }; next }
+        { others[$2]++ }
         END {
-            front = ""
-            for (a in apps) front = front sprintf("%s%s=%d", front == "" ? "" : ", ", a, apps[a])
-            printf "test-focus: %d samples, %d with a test host in front (%d distinct running tests); front apps: %s\n", \
-                total, hits + 0, n + 0, front
+            other = ""
+            if (length(others) == 0) other = "none"
+            for (a in others) other = other sprintf("%s%s=%d", other == "" ? "" : ", ", a, others[a])
+            printf "test-focus: %d samples, %d with Kite'"'"'s test host in front (%d distinct running tests); other apps in front: %s\n", \
+                total, hits + 0, n + 0, other
             for (i = 1; i <= hits; i++) print "  host-front " lines[i]
         }' "$samples"
     return 0
