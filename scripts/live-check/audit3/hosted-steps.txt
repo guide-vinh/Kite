@@ -1,0 +1,3 @@
+steps/basics2/e01-mouse.steps
+steps/basics2/e02-keys.steps
+steps/basics2/t05-tabs.steps
