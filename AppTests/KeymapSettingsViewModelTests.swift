@@ -128,7 +128,8 @@ struct KeymapSettingsViewModelTests {
 
     /// The tree's own keys follow the preset: Return renames in Kite classic, ⇧F6 in JetBrains (where Return does
     /// nothing), and ⌫ alone trashes only in JetBrains. → and ← (open and close a folder, FIXBASICS, FR-TREE-01) are the
-    /// tree's keys in both presets (`FileTreeOutlineTests`).
+    /// tree's keys in both presets (`FileTreeOutlineTests`), and so is Finder's Duplicate ⌘D (BASICS3,
+    /// FR-TREE-27).
     @Test func fileTreeKeysFollowThePreset() {
         let classic = ShortcutRegistry.keymap(for: .kiteClassic)
         let jetBrains = ShortcutRegistry.keymap(for: .jetBrains)
@@ -140,9 +141,14 @@ struct KeymapSettingsViewModelTests {
         #expect(FileTreeKeyAction.action(key: .delete, modifiers: [], keymap: jetBrains) == .moveToTrash)
         #expect(FileTreeKeyAction.action(key: .delete, modifiers: [], keymap: classic) == nil)
         #expect(FileTreeKeyAction.action(key: .delete, modifiers: .command, keymap: jetBrains) == nil, "⌘⌫ is the menu")
-        #expect(FileTreeKeyAction.keys(in: classic) == [.return, .rightArrow, .leftArrow])
+        #expect(FileTreeKeyAction.action(key: "d", modifiers: .command, keymap: classic) == .duplicate)
+        #expect(FileTreeKeyAction.action(key: "d", modifiers: .command, keymap: jetBrains) == .duplicate)
+        #expect(FileTreeKeyAction.action(key: "d", modifiers: [], keymap: classic) == nil, "only ⌘D duplicates")
+        #expect(FileTreeKeyAction.keys(in: classic) == [.return, .rightArrow, .leftArrow, "d"])
         #expect(FileTreeKeyAction.action(key: Shortcut.pressedDelete, modifiers: [], keymap: jetBrains) == .moveToTrash)
-        #expect(FileTreeKeyAction.keys(in: jetBrains) == [f6, .delete, Shortcut.pressedDelete, .rightArrow, .leftArrow])
+        #expect(
+            FileTreeKeyAction.keys(in: jetBrains) == [f6, .delete, Shortcut.pressedDelete, .rightArrow, .leftArrow, "d"]
+        )
     }
 
     /// An unbound editor-local key adds no key command.
