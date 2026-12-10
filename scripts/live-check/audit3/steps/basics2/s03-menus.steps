@@ -5,6 +5,11 @@ menudump Edit
 menudump View
 menudump Git
 menudump Window
+# BASICS3: the file only looked; each state the menus showed is now checked.
+expect-on File > Open Folder…
+expect-off File > New Terminal Tab
+expect-off Edit > Copy
+expect-on Window > Minimize
 sh rm -rf b2 && mkdir -p b2 && echo a > b2/a.txt && echo ok
 project b2
 wait 2500
@@ -13,13 +18,21 @@ menudump File
 menudump Edit
 menudump View
 menudump Git
+expect-on File > New Terminal Tab
+expect-on File > Close
+expect-off Git > Stage All
 row S13 Edit menu in the terminal and the editor
 focusterm
 menudump Edit
+expect-on Edit > Clear Terminal
+expect-on Edit > Paste
+expect-off Edit > Replace…
 hclick 2 tree:a.txt
 wait 800
 hclick 1 ed:a
 menudump Edit
+expect-on Edit > Replace…
+expect-off Edit > Clear Terminal
 row S14 tooltips on icon buttons
 hhover win:437,352
 wait 2500

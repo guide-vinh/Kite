@@ -7,19 +7,34 @@ row T25 new tab, rename, close
 hkey cmd+t
 wait 1500
 shotscreen two terminal tabs
-hright ~AXButton:zsh
+# A terminal tab's AX label starts with its state: "Running, zsh" (BASICS3).
+hright AXButton:Running, zsh
 shotscreen terminal tab menu
-hkey esc
+pick Rename Tab…
+wait 600
+# What has the keyboard: the pill's rename field, never the terminal the rename selected (run 48497137390).
+focus
+hkey cmd+a
+htype kitetabone\n
+wait 800
+shotscreen renamed tab
+expect-label kitetabone
+focusterm
 row T20 resize while top runs
-htype top -l 0 -s 1\n
-wait 2000
+# Interactive top (alternate screen), so the resize redraws a full-screen program and q quits it.
+htype top -s 1\n
+wait 2500
 markframe
 hdrag win:-2,-2 -> win:-202,-152
-wait 2000
+wait 2500
+expect-moved
 shotscreen top after resize
 termtext top after resize
+expect-term PID
 htype q
-wait 600
+wait 1000
+termtext after top
+expect-no-term PID
 row S16 a long command in the background gives a notification
 htype sleep 12; echo DONE-LONG\n
 wait 500
@@ -27,3 +42,11 @@ otherapp
 wait 15000
 shotscreen notification
 openapp
+wait-term DONE-LONG
+row T25 close the renamed tab
+# The label starts with the tab's state ("Running, kitetabone").
+hright ~AXButton:Running, kitetabone
+pick Close Tab
+wait 1200
+shotscreen tab closed
+expect-no-label kitetabone

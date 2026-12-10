@@ -237,8 +237,22 @@ final class ProjectWindowsModel {
         }
     }
 
-    /// The app is quitting: the windows' records stay as they are for the next launch. Calling it again does nothing.
+    /// The app is quitting: the windows' records stay as they are for the next launch, stored back to front (the window
+    /// that was key last comes last), so the launch restore, which opens them in order, brings that window to the
+    /// front again, as macOS does (BASICS3 W23). Calling it again does nothing.
     func prepareForTermination() {
+        guard !isTerminating else {
+            return
+        }
+        let rank = Dictionary(uniqueKeysWithValues: keyOrder.enumerated().map { ($1, $0) })
+        let unranked = keyOrder.count
+        records = records.enumerated()
+            .sorted { lhs, rhs in
+                let left = rank[lhs.element.id] ?? unranked, right = rank[rhs.element.id] ?? unranked
+                return left != right ? left > right : lhs.offset < rhs.offset
+            }
+            .map(\.element)
+        persist()
         isTerminating = true
     }
 

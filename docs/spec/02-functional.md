@@ -214,7 +214,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   Save / Don't Save per project, each shown in its project); Close Project on one of several closes only it (its own
   questions, the Terminate / Cancel one worded for the project: "Do you want to terminate running processes in this
   project?") and the window shows the next. Each window's projects and active one persist (`projects.windows`) and
-  are restored at launch (FR-PRJ-06); when that was never written, `projects.open` becomes one window (active
+  are restored at launch (FR-PRJ-06), the window that was key at quit in front again (BASICS3 W23); when that was never written, `projects.open` becomes one window (active
   `projects.lastOpened` if listed, else the first). `projects.open` is still written (rail order). A folder from the
   Dock or `open -a` waits for the launch restore (`SystemFolderOpener`), so at a cold launch it joins the restored
   window (the first restored window while none has a view yet) instead of getting its own. A bell in a
@@ -893,6 +893,30 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** As in the statement.
 - **Source:** `App/Models/Files/FileImportReport.swift`, `App/ViewModels/Files/FileTreeViewModel+Hiding.swift`.
 - **Verification hint:** `FileImportReportTests.swift`, `FileTreeDropTests.swift` (all).
+
+### FR-TREE-27 · Copy, Paste and Duplicate of tree rows
+- **Statement:** With the tree focused, Edit > Copy (⌘C) shall put the selected row's item on the clipboard as a file,
+  Edit > Paste (⌘V) shall copy the clipboard's files (also a Finder Copy) into the selected folder (a selected file: its
+  folder; no selection: the project root) through the drop's copy (FR-TREE-25, FR-TREE-26), and ⌘D shall duplicate the
+  selected row beside itself. An item pasted or duplicated into its own folder gets Finder's copy name ("notes
+  copy.txt", then "notes copy 2.txt"; a folder "src copy"; VI "bản sao").
+- **Rationale:** basics2 F17, F18 (BASICS3): the Mac's Finder keys did nothing in the tree.
+- **Acceptance:** As in the statement; ⌘D is the tree's key in both presets (the Edit menu's Duplicate Line, same key,
+  is disabled unless an editor has the keyboard).
+- **Source:** `App/ViewModels/Files/FileTreeActionsViewModel+Clipboard.swift`,
+  `Packages/FileSystemKit/Sources/FileSystemKit/DuplicateName.swift`.
+- **Verification hint:** `FileTreeActionsClipboardTests.swift`, `FileManagerFileImporterDuplicateTests.swift`; live
+  basics2/f04-tree2 F17, F18.
+
+### FR-TREE-28 · Undo a rename in the tree
+- **Statement:** After a rename in the tree (FR-TREE-17), Edit > Undo Rename (⌘Z while the tree has focus) shall rename
+  the item back, with its open tabs following; Redo renames it again. Move to Trash is not undone here (Finder's Put
+  Back is not offered).
+- **Rationale:** basics2 F16 (BASICS3).
+- **Acceptance:** As in the statement.
+- **Source:** `App/ViewModels/Files/FileTreeActionsViewModel+Clipboard.swift`.
+- **Verification hint:** `FileTreeActionsClipboardTests.swift`: `undoRenamesBackAndRedoRenamesAgain`; live
+  basics2/f04-tree2 F16.
 
 ---
 

@@ -7,7 +7,7 @@ import LiveCheckCore
 ///
 ///     windowbutton close|minimize <title> (a real click on that button of the window so titled)
 ///     otherapp (Finder comes to the front) | dockclick (a real click on the copy's Dock icon) | openapp (the running copy opened as
-///     `open -a` does, through Launch Services)
+///     `open -a` does, through Launch Services) | opencopy <path> (a fixture item opened with the copy, as a Dock drop does)
 ///     closekeys (⌘W until no window is left) | clickpanel [<button>] (the menu bar item, then that button of its panel)
 ///     dropdock <path> (a file or folder of the fixtures dragged onto the copy's Dock icon)
 ///     expect-front | expect-not-front (the copy is, is not the frontmost app)
@@ -31,6 +31,7 @@ extension Audit3Steps {
         case "windowbutton": try await windowButton(rest)
         case "otherapp": try await hostedOpen(NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.finderID))
         case "openapp": try await hostedOpen(context.paths.copyApp)
+        case "opencopy": try await openWithCopy(rest)
         case "dockclick":
             logDockState("before")
             try await gate.hostedClick(at: try dockIconCentre())
@@ -149,6 +150,23 @@ extension Audit3Steps {
         _ = try await NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
         try await Waiter.pause(Self.dockSettle)
         logDockState("opened \(app.lastPathComponent)")
+    }
+
+    /// `opencopy <path>`: the fixture item opened with the copy through Launch Services, the open-documents event a
+    /// drop on the Dock icon sends. The hosted runner's Dock takes no synthetic drop, not even TextEdit's (BASICS3).
+    private func openWithCopy(_ path: String) async throws {
+        guard InputGate.isHostedRunner, gate.mode == .classic else {
+            throw InputGateError.needsIdle("opencopy: hosted only")
+        }
+        let item = context.fixture(path)
+        guard context.paths.isInsideAgentFolder(item) else {
+            throw HarnessError.safetyRefusal("opencopy: \(item.path) is outside the agent folder")
+        }
+        _ = try await NSWorkspace.shared.open(
+            [item], withApplicationAt: context.paths.copyApp, configuration: NSWorkspace.OpenConfiguration()
+        )
+        try await Waiter.pause(Self.dockSettle)
+        logDockState("opened \(path) with the copy")
     }
 
     private func dockIconCentre() throws -> CGPoint {
