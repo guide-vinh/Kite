@@ -202,6 +202,11 @@ windows
 realkey cmd+grave
 wait 1000
 windows
+# cm is key at quit, so cm comes back in front after the relaunch (the window key at quit, basics2 w04 W23) and the
+# Quick Open and Search Everywhere rows below look in cm.
+realkey cmd+grave
+wait 1000
+windows
 # ===== C8 Vietnamese UI =====
 relaunch dark vi
 wait 3000
