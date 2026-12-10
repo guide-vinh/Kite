@@ -1,6 +1,7 @@
 import AppKit
 import CoreKit
 import Foundation
+import UniformTypeIdentifiers
 
 /// Finder's Copy, Paste and Duplicate on the tree's selected row (BASICS3 F17, F18) and Undo of a rename (F16). The
 /// copies go through the drop's import (`FileTreeDropViewModel`): a taken name asks Replace / Keep Both / Stop, and an
@@ -12,20 +13,35 @@ extension FileTreeActionsViewModel {
     }
 
     /// ⌘C in the tree: puts the selected item on the clipboard as a file; returns it for the Edit menu's Copy.
+    ///
+    /// The provider holds the item's URL as data, not the file: SwiftUI writes a file provider to the clipboard as
+    /// a copy of the file in its drag cache (run 48511081449 f04: "…/Caches/com.apple.SwiftUI.Drag-…/two.txt"
+    /// beside the row's own URL), and ⌘V then pasted that copy too and asked "two.txt already exists".
     func copySelection() -> [NSItemProvider] {
         guard let item = selectedItem() else {
             return []
         }
         services.pasteboard.write(fileURLs: [item])
-        return [NSItemProvider(object: item as NSURL)]
+        return [Self.urlProvider(for: item)]
+    }
+
+    /// A provider of `item`'s file URL (`public.file-url`), with no file representation to copy.
+    static func urlProvider(for item: URL) -> NSItemProvider {
+        let provider = NSItemProvider()
+        let data = item.absoluteURL.dataRepresentation
+        let type = UTType.fileURL.identifier
+        provider.registerDataRepresentation(forTypeIdentifier: type, visibility: .all) { done in
+            done(data, nil)
+            return nil
+        }
+        return provider
     }
 
     /// ⌘V in the tree: copies the files on the clipboard into the selected folder (a selected file: its folder; no
-    /// selection: the project root). A file on the clipboard twice is copied once: in a Release build the tree's ⌘C
-    /// leaves the row on the general pasteboard twice, its own write and SwiftUI's copy of `copySelection()`'s
-    /// provider (run 48497137390 f04: the second copy asked "two.txt already exists in sub"). The two may spell the
-    /// path differently (`/var/…` and `/private/var/…`, run 48504565731), so they are compared with symbolic links
-    /// resolved. Returns the work (awaited by tests).
+    /// selection: the project root). A file on the clipboard twice is copied once: the tree's ⌘C leaves the row on
+    /// the general pasteboard twice, its own write and SwiftUI's write of `copySelection()`'s provider. The two may
+    /// spell the path differently (`/var/…`, `/private/var/…`), so they are compared with symbolic links resolved.
+    /// Returns the work (awaited by tests).
     @discardableResult
     func paste() -> Task<Void, Never>? {
         var seen = Set<DirectoryKey>()

@@ -3,6 +3,7 @@ import Foundation
 @testable import Kite
 import SwiftUI
 import Testing
+import UniformTypeIdentifiers
 
 /// Finder's Copy, Paste and Duplicate on a tree row and Undo of a rename (BASICS3 F16 to F18), over fakes. Tree:
 /// `/project` holds folder `src` (with `main.swift`) and `README.md`.
@@ -63,6 +64,20 @@ struct FileTreeActionsClipboardTests {
                 name: "README.md", folder: root, policy: .duplicate(word: FileTreeActionsViewModel.copyWord)
             ),
         ])
+    }
+
+    /// ⌘C's provider names the row's own file, not a file SwiftUI would copy into its drag cache (run 48511081449
+    /// f04: ⌘V pasted that copy as a second item).
+    @Test func copyProvidesTheRowsOwnURLAndNoFile() async throws {
+        let provider = FileTreeActionsViewModel.urlProvider(for: readme)
+        #expect(provider.registeredTypeIdentifiers == [UTType.fileURL.identifier])
+        let data: Data? = await withCheckedContinuation { done in
+            _ = provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in
+                done.resume(returning: data)
+            }
+        }
+        let url = try #require(data.flatMap { URL(dataRepresentation: $0, relativeTo: nil) })
+        #expect(url == readme)
     }
 
     @Test func pasteWithoutFilesOnTheClipboardDoesNothing() async {
