@@ -139,6 +139,11 @@ fi
         eventMessage BEGINSWITH "git ")' \
     > "$OUT/git-trace.txt" 2>&1 || say "log show failed"
 
+# DIAGNOSTIC (t05pill, gate only): the strip's hover freeze and pill widths.
+/usr/bin/log show --last 2h --style compact \
+    --predicate 'subsystem BEGINSWITH "com.kite.app.agentcheck" AND eventMessage BEGINSWITH "PILLTRACE"' \
+    > "$OUT/pilltrace.txt" 2>&1 || say "log show failed"
+
 # A copy that died: its crash report (the reporter writes it some seconds later) and what the system logged about it.
 if [ "$verdict" -ne 0 ]; then
     sleep 20
