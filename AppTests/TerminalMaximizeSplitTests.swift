@@ -14,6 +14,8 @@ struct TerminalMaximizeSplitTests {
     private let storedOffset: Double = 60
     private let windowGrowth: CGFloat = 120
     private let titleRowHeight: CGFloat = 40
+    /// Height of the split view's own strip above the maximized panel in the hit test.
+    private let strip: CGFloat = 4
     private let store = FakeSettingsStore()
 
     private var storedBottomHeight: Double {
@@ -152,6 +154,26 @@ struct TerminalMaximizeSplitTests {
         coordinator.setMainVisible(false)
         splitView.layoutSubtreeIfNeeded()
         #expect(!splitView.isOnDivider(onDivider), "maximized: no divider")
+    }
+
+    /// Maximized, a hit that AppKit answers with the split view itself above the terminal panel (macOS 27.0.1 left a
+    /// strip there, hosted 48559020880) goes to the panel's window-drag band; with both panes shown the divider keeps
+    /// its hit. The strip is made here by moving the panel down, so the test does not depend on the macOS version.
+    @Test func maximizedTheSplitViewsOwnStripAboveThePanelDragsTheWindow() throws {
+        let (coordinator, splitView, window, _) = try makeSplit()
+        defer { window.close() }
+        let onDivider = NSPoint(
+            x: splitView.bounds.midX, y: coordinator.mainPane.frame.maxY + splitView.dividerThickness / 2
+        )
+        #expect(splitView.hitTest(splitView.convert(onDivider, to: splitView.superview)) === splitView)
+
+        coordinator.setMainVisible(false)
+        splitView.layoutSubtreeIfNeeded()
+        let bottom = coordinator.bottomPane
+        bottom.frame.origin.y += strip
+        let above = NSPoint(x: splitView.bounds.midX, y: bottom.frame.minY - strip / 2)
+        let hit = splitView.hitTest(splitView.convert(above, to: splitView.superview))
+        #expect(hit is WindowDragView, "hit: \(hit.map { String(describing: type(of: $0)) } ?? "none")")
     }
 
     /// A mouse-down at `point` (split view coordinates) in its window.
