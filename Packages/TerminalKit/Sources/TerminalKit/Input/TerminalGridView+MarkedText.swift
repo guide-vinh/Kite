@@ -21,7 +21,7 @@ extension TerminalGridView {
             return
         }
         send(KeyEncoder.encode(KeyEvent(key: .character(first), text: text), options: keyEncodingOptions()))
-        input.insertionOffset += text.utf16.count
+        input.noteCommitted(text)
     }
 
     /// Drops the marked text without sending it.
