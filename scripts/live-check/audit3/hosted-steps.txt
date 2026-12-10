@@ -1,0 +1,14 @@
+steps/basics2/e01-mouse.steps
+steps/basics2/e02-keys.steps
+steps/basics2/e07-tabs.steps
+steps/basics2/f04-tree2.steps
+steps/basics2/g01-changes.steps
+steps/basics2/g02-branches.steps
+steps/basics2/g03-more.steps
+steps/basics2/s02-settings.steps
+steps/basics2/s03-menus.steps
+steps/basics2/t04-links.steps
+steps/basics2/t05-tabs.steps
+steps/basics2/w02-dock.steps
+steps/basics2/w04-windows.steps
+standard
