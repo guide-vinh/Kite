@@ -1,0 +1,105 @@
+# BASICS2R a01-windows (hosted, classic, HID keys and pointer): title bar at several points, minimise, hide, ⌘N, ⇧⌘W
+sh rm -rf b3 && mkdir -p b3 && echo one > b3/one.txt && echo ok
+project b3
+wait 2500
+row W07 double click the title bar at x 120
+setframe 40 40 800 520
+wait 600
+markframe
+hclick 2 win:120,10
+wait 1500
+expect-moved
+hclick 2 win:120,10
+wait 1500
+expect-unmoved
+row W07 double click the title bar at x 420
+setframe 40 40 800 520
+wait 600
+markframe
+hclick 2 win:420,8
+wait 1500
+expect-moved
+shotscreen after a double click at 420,8
+hclick 2 win:420,8
+wait 1500
+expect-unmoved
+row W07 double click the title bar at x 640
+setframe 40 40 800 520
+wait 600
+markframe
+hclick 2 win:640,14
+wait 1500
+expect-moved
+hclick 2 win:640,14
+wait 1500
+expect-unmoved
+row W07 double click the title bar at x 300 low in the band
+setframe 40 40 800 520
+wait 600
+markframe
+hclick 2 win:300,24
+wait 1500
+expect-moved
+shotscreen after a double click at 300,24
+hclick 2 win:300,24
+wait 1500
+expect-unmoved
+row W10 drag the window by the title bar at x 640
+setframe 40 40 800 520
+wait 600
+markframe
+hdrag win:640,10 -> win:600,60
+wait 800
+expect-moved
+row W03 minimise with the yellow button, back by a Dock click
+windowbutton minimize b3
+wait 1500
+expect-minimized b3
+dockclick
+expect-shown b3
+row W04 command M, back by a Dock click
+hclick 1 tree:one.txt
+wait 500
+hkey cmd+m
+wait 1500
+windows
+expect-minimized b3
+dockclick
+expect-shown b3
+row W05 command H hides, a Dock click shows
+hclick 1 tree:one.txt
+hkey cmd+h
+wait 1500
+expect-not-front
+expect-not-shown b3
+dockclick
+expect-shown b3
+expect-front
+row W06 option command H hides the other apps
+sh open -a TextEdit; sleep 3; echo opened
+windowsof TextEdit
+openapp
+wait 1500
+hclick 1 tree:one.txt
+hkey opt+cmd+h
+wait 1500
+windowsof TextEdit
+sh lsappinfo info -only hidden TextEdit
+expect-sh lsappinfo info -only hidden TextEdit | grep -qi true
+expect-front
+expect-shown b3
+closeapp TextEdit
+row W15 command N
+hclick 1 tree:one.txt
+windows
+menudump File
+hkey cmd+n
+wait 1500
+windows
+shotscreen after command N
+row W18 shift command W
+hclick 1 tree:one.txt
+hkey cmd+shift+w
+wait 1500
+windows
+shotscreen after shift command W

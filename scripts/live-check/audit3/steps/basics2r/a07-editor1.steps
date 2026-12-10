@@ -1,0 +1,86 @@
+# BASICS2R a07-editor1 (hosted, classic, HID keys and pointer): replace, no match, Go to Line past the end, change on disk, font size, large file
+sh rm -rf b3 && mkdir b3 && printf 'cat one\ndog two\ncat three\ndog four\ncat five\n' > b3/one.swift && printf 'first\n' > b3/disk.txt && seq 1 400000 > b3/big.txt && printf 'line\n' > b3/zz.txt && echo ok
+project b3
+wait 2500
+hclick 2 tree:one.swift
+wait 1200
+row E15 replace one and all, then undo
+hclick 1 ed:<dog two
+menu Edit > Replace…
+wait 1000
+focus
+shotscreen replace bar
+outline replace bar
+htype cat
+wait 400
+hkey tab
+wait 300
+focus
+htype cow
+wait 300
+hclick 1 AXButton:Replace
+wait 800
+editortext after one replace
+has-ed cow
+hclick 1 AXButton:All
+wait 800
+editortext after replace all
+has-ed cow five
+no-ed cat
+hclick 1 ed:<dog two
+hkey cmd+z
+wait 400
+editortext after one undo
+has-ed cat
+row E16 find without a match says so
+hclick 1 ed:<dog two
+hkey cmd+f
+wait 700
+hkey cmd+a
+htype zebra
+hkey return
+wait 800
+shotscreen no match
+texts no match
+hkey esc
+row E17 Go to Line past the end
+hclick 1 ed:<dog two
+hkey cmd+l
+wait 800
+shotscreen go to line field
+htype 999
+hkey return
+wait 800
+shotscreen after go to line 999
+focus
+htype Q
+wait 400
+editortext after typing Q
+hkey cmd+z
+row E20 a file changed on disk and not edited shows the new text
+hclick 2 tree:disk.txt
+wait 1200
+has-ed first
+sh printf 'changed outside\n' > b3/disk.txt
+has-ed changed outside
+shotscreen after the change on disk
+row E29 font bigger and smaller
+hclick 1 ed:changed
+shotscreen font before
+hkey ctrl+shift+= 3
+wait 600
+shotscreen font after three bigger
+menudump View
+hkey ctrl+shift+0
+wait 600
+shotscreen font after actual size
+row E30 a large file opens read only with a notice
+hclick 2 tree:big.txt
+wait 3000
+shotscreen large file
+expect-text Read-only — larger than
+hclick 1 ed:>399999
+htype XX
+wait 400
+no-ed 399999XX
+expect-sh test "$(tail -1 b3/big.txt)" = 400000 && test "$(wc -l < b3/big.txt | tr -d ' ')" = 400000

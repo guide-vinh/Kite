@@ -1,0 +1,38 @@
+# BASICS2R a04-open (hosted, classic, HID keys and pointer): Open Folder by the open panel, Open Recent, drops on the editor and the tab strip
+sh rm -rf /tmp/kpanel b3 alder && mkdir -p /tmp/kpanel b3 alder && echo p > /tmp/kpanel/p.txt && echo b > b3/b3.txt && printf 'line\n' > b3/zz.txt && echo alder > alder/alder.txt && echo dropped > dropme.txt && echo second > second.txt && echo ok
+project alder
+wait 2500
+row W31 Open Folder by the open panel
+hkey cmd+o
+wait 2000
+shotscreen open panel
+hkey cmd+shift+g
+wait 1000
+htype /tmp/kpanel
+wait 500
+hkey return
+wait 1500
+shotscreen open panel at kpanel
+hkey return
+wait 3000
+windows
+expect-shown kpanel
+row W32 File Open Recent lists and opens
+menudump File > Open Recent
+menu File > Open Recent > alder
+wait 2500
+windows
+expect-window alder
+row F28 files dropped on the editor and on the tab strip open
+project b3
+wait 2500
+hclick 2 tree:b3.txt
+wait 1000
+dropfiles 1500 dropme.txt -> (editor)
+wait 1500
+shotscreen after the drop on the editor
+expect-tab dropme.txt
+dropfiles 1500 second.txt -> (tabs)
+wait 1500
+shotscreen after the drop on the tab strip
+expect-tab second.txt
