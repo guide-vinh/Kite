@@ -1,0 +1,5 @@
+steps/basics3/t04-probe.steps
+steps/basics2/t04-links.steps
+steps/basics2/f04-tree2.steps
+steps/basics2/t05-tabs.steps
+standard
