@@ -1,7 +1,6 @@
 import AppKit
 import CoreKit
 import Foundation
-import UniformTypeIdentifiers
 
 /// Finder's Copy, Paste and Duplicate on the tree's selected row (BASICS3 F17, F18) and Undo of a rename (F16). The
 /// copies go through the drop's import (`FileTreeDropViewModel`): a taken name asks Replace / Keep Both / Stop, and an
@@ -12,29 +11,17 @@ extension FileTreeActionsViewModel {
         String(localized: "tree.duplicate.copyWord", table: "Workspace")
     }
 
-    /// ⌘C in the tree: puts the selected item on the clipboard as a file; returns it for the Edit menu's Copy.
+    /// ⌘C in the tree: puts the selected item on the clipboard as a file.
     ///
-    /// The provider holds the item's URL as data, not the file: SwiftUI writes a file provider to the clipboard as
-    /// a copy of the file in its drag cache (run 48511081449 f04: "…/Caches/com.apple.SwiftUI.Drag-…/two.txt"
-    /// beside the row's own URL), and ⌘V then pasted that copy too and asked "two.txt already exists".
-    func copySelection() -> [NSItemProvider] {
+    /// The Edit menu's Copy gets no item provider (`FileTreeView`'s `onCopyCommand` returns none): SwiftUI writes a
+    /// provider of a file URL to the clipboard as a copy of the file in its drag cache, beside this write (runs
+    /// 48511081449 and 48516061718 f04: "…/Caches/com.apple.SwiftUI.Drag-…/two.txt", also for a provider of the URL
+    /// as data), and ⌘V then pasted that copy too and asked "two.txt already exists".
+    func copySelection() {
         guard let item = selectedItem() else {
-            return []
+            return
         }
         services.pasteboard.write(fileURLs: [item])
-        return [Self.urlProvider(for: item)]
-    }
-
-    /// A provider of `item`'s file URL (`public.file-url`), with no file representation to copy.
-    static func urlProvider(for item: URL) -> NSItemProvider {
-        let provider = NSItemProvider()
-        let data = item.absoluteURL.dataRepresentation
-        let type = UTType.fileURL.identifier
-        provider.registerDataRepresentation(forTypeIdentifier: type, visibility: .all) { done in
-            done(data, nil)
-            return nil
-        }
-        return provider
     }
 
     /// ⌘V in the tree: copies the files on the clipboard into the selected folder (a selected file: its folder; no

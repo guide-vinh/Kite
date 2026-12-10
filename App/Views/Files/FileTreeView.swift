@@ -122,7 +122,10 @@ struct FileTreeView: View {
             }
             return .handled
         }
-        .onCopyCommand { actions.copySelection() } // BASICS3 F17: Edit > Copy and ⌘C copy the row as a file.
+        .onCopyCommand { // BASICS3 F17: Edit > Copy and ⌘C copy the row as a file.
+            actions.copySelection()
+            return [] // A provider would add a second, copied file (FileTreeActionsViewModel.copySelection).
+        }
         .onPasteCommand(of: [.fileURL]) { _ in _ = actions.paste() } // Reads the clipboard the copy uses.
         .onAppear { actions.undoManager = undoManager } // BASICS3 F16: Edit > Undo Rename.
         .onChange(of: undoManager) { _, manager in
