@@ -2,7 +2,7 @@
 sh rm -rf alder birch && mkdir -p alder birch && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo ok
 project alder
 wait 2500
-key cmd+h
+hkey cmd+h
 expect-not-front
 expect-shown-count 0
 dockclick
