@@ -79,19 +79,20 @@ final class FileTreeDropViewModel {
 
     // MARK: Drop
 
-    /// Copies `items` into `folder`, after any earlier drop. Returns the work (awaited by tests).
+    /// Copies `items` into `folder`, after any earlier drop. With `copyWord` (the tree's Paste and Duplicate), an item
+    /// already in `folder` is copied beside itself under a copy name. Returns the work (awaited by tests).
     @discardableResult
-    func drop(_ items: [URL], into folder: URL) -> Task<Void, Never> {
+    func drop(_ items: [URL], into folder: URL, copyWord: String? = nil) -> Task<Void, Never> {
         let earlier = lastDrop
         let task = Task {
             await earlier?.value
-            await self.copy(items, into: folder)
+            await self.copy(items, into: folder, copyWord: copyWord)
         }
         lastDrop = task
         return task
     }
 
-    private func copy(_ items: [URL], into folder: URL) async {
+    private func copy(_ items: [URL], into folder: URL, copyWord: String?) async {
         prompter.appliesToAll = false
         if errors.error is FileImportReport {
             errors.dismiss() // About an earlier drop.
@@ -100,8 +101,11 @@ final class FileTreeDropViewModel {
         var failure: FileSystemError?
         var standing: FileImportPolicy?
         for (index, item) in items.enumerated() {
+            let ownFolder = DirectoryKey(item.deletingLastPathComponent()) == DirectoryKey(folder)
+            let duplicate = copyWord.flatMap { ownFolder ? FileImportPolicy.duplicate(word: $0) : nil }
+            let first = duplicate ?? standing ?? .refuse
             do throws(FileSystemError) {
-                try await copies.append(importer.copy(item, into: folder, root: root, policy: standing ?? .refuse))
+                try await copies.append(importer.copy(item, into: folder, root: root, policy: first))
             } catch .nameTaken where standing == nil {
                 let question = FileImportQuestion(
                     name: item.lastPathComponent, folderName: folder.lastPathComponent, hasMore: index + 1 < items.count

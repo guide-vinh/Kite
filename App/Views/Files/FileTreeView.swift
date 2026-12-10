@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The Files tab: a lazy `List` of the view model's flat visible rows (the view options are in the sidebar's top
 /// row, `SidebarHeaderView`). `List` owns the selection (keyboard, accessibility); each row's look comes from
@@ -35,6 +36,7 @@ struct FileTreeView: View {
     @Environment(\.controlActiveState) private var controlActiveState
     @Environment(\.sidebarTypography) private var typography
     @Environment(\.keymap) private var keymap
+    @Environment(\.undoManager) private var undoManager
 
     var body: some View {
         VStack(spacing: 0) {
@@ -116,8 +118,15 @@ struct FileTreeView: View {
             case .rename: actions.renameSelection()
             case .moveToTrash: actions.trashSelection() // Asks first, like the menu item.
             case .expand, .collapse: moveByArrow(opens: action == .expand)
+            case .duplicate: actions.duplicateSelection()
             }
             return .handled
+        }
+        .onCopyCommand { actions.copySelection() } // BASICS3 F17: Edit > Copy and ⌘C copy the row as a file.
+        .onPasteCommand(of: [.fileURL]) { _ in _ = actions.paste() } // Reads the clipboard the copy uses.
+        .onAppear { actions.undoManager = undoManager } // BASICS3 F16: Edit > Undo Rename.
+        .onChange(of: undoManager) { _, manager in
+            actions.undoManager = manager
         }
         .focused($isListFocused)
         .toolWindowFocus(focus, isFocused: $isListFocused)

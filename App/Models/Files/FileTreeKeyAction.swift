@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The keys the focused file tree list handles itself (`FileTreeView.onKeyPress`), from the current keymap: Rename
 /// (Return in Kite classic, ⇧F6 in JetBrains) and the second Move to Trash key (⌫ in JetBrains); and the fixed outline
-/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS). ⌘⌫ is the File menu's Move to Trash, not one of these.
+/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS) and Finder's Duplicate ⌘D (BASICS3). ⌘⌫ is the File
+/// menu's Move to Trash, not one of these.
 enum FileTreeKeyAction: Equatable, Sendable {
     case rename
     case moveToTrash
@@ -10,13 +11,17 @@ enum FileTreeKeyAction: Equatable, Sendable {
     case expand
     /// ← : closes the selected folder, or selects the folder of a file or a closed folder.
     case collapse
+    /// ⌘D: copies the selected row beside itself ("notes copy.txt").
+    case duplicate
 
     /// The keys to listen for in `keymap` (bound actions only, and the outline keys).
     static func keys(in keymap: Keymap) -> Set<KeyEquivalent> {
         let bound = [ShortcutAction.renameItem, .moveToTrashAlternate].flatMap {
             keymap.shortcut(for: $0)?.pressedKeys ?? []
         }
-        return Set(bound + ShortcutRegistry.expandTreeRow.pressedKeys + ShortcutRegistry.collapseTreeRow.pressedKeys)
+        let fixed = [ShortcutRegistry.expandTreeRow, ShortcutRegistry.collapseTreeRow, ShortcutRegistry.duplicateTreeItem]
+            .flatMap(\.pressedKeys)
+        return Set(bound + fixed)
     }
 
     /// The tree action of a key press, or `nil` when the press is not one of the tree's keys in `keymap`.
@@ -32,6 +37,9 @@ enum FileTreeKeyAction: Equatable, Sendable {
         }
         if ShortcutRegistry.collapseTreeRow.matches(key: key, modifiers: modifiers) {
             return .collapse
+        }
+        if ShortcutRegistry.duplicateTreeItem.matches(key: key, modifiers: modifiers) {
+            return .duplicate
         }
         return nil
     }
