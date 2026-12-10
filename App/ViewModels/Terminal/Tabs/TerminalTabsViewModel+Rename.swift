@@ -19,6 +19,7 @@ extension TerminalTabsViewModel {
         guard tabs.contains(where: { $0.id == id }) else {
             return
         }
+        PillTrace.log("beginRename tab=\(id.uuidString.prefix(4))")
         select(id: id)
         renamingTabID = id
     }
@@ -35,6 +36,7 @@ extension TerminalTabsViewModel {
         guard renamingTabID == id else {
             return
         }
+        PillTrace.log("commitRename tab=\(id.uuidString.prefix(4)) nameLength=\(name.count)")
         renamingTabID = nil
         tabs.first { $0.id == id }?.rename(to: name)
         tabsDidChange()

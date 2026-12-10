@@ -124,6 +124,7 @@ struct TerminalTabBarView: View {
                 } else {
                     widthFreeze.pointerExited()
                 }
+                PillTrace.log("hover inside=\(inside) slots=\(String(describing: widthFreeze.slots))")
             }
         }
     }
@@ -240,6 +241,11 @@ struct TerminalTabBarView: View {
             ForEach(Array(viewModel.panelTabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 let width = kept ?? (slot < widths.count ? widths[slot] : 0)
+                let _ = PillTrace.log(
+                    "row slot=\(slot) tab=\(tab.id.uuidString.prefix(4)) title=\(tab.displayTitle.count) "
+                        + "renaming=\(viewModel.renamingTabID == tab.id) natural=\(slot < widths.count ? widths[slot] : -1) "
+                        + "kept=\(String(describing: kept)) frozen=\(widthFreeze.isFrozen)"
+                )
                 TerminalTabButton(
                     tab: tab,
                     isSelected: tab.id == viewModel.selectedTabID,
@@ -269,6 +275,7 @@ struct TerminalTabBarView: View {
                     proxy.size.width
                 } action: { width in
                     widthFreeze.measured(width, for: tab.id)
+                    PillTrace.log("measured tab=\(tab.id.uuidString.prefix(4)) width=\(width)")
                 }
                 .id(tab.id)
             }
