@@ -1,0 +1,2 @@
+steps/fixbasics/a02-cmdw.steps
+steps/folderlink/f1-split.steps
