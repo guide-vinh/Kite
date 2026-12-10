@@ -1,0 +1,4 @@
+steps/folderlink/f1-split.steps
+steps/folderlink/f2-mouse.steps
+steps/folderlink/f3-tabs-dark-vi.steps
+standard
