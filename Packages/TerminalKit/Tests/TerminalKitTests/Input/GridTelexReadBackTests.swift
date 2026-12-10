@@ -4,8 +4,8 @@ import TerminalInputFixtures
 @testable import TerminalKit
 import Testing
 
-/// BASICS3 T21: Apple's Vietnamese Telex reads back the letters before the insertion point
-/// (`attributedSubstring(forProposedRange:actualRange:)`) and replaces them through `insertText`'s `replacementRange`.
+/// BASICS3 T21: Apple's Vietnamese Telex reads back the text before the insertion point (`attributedString()`, also
+/// `attributedSubstring(forProposedRange:actualRange:)`) and replaces it through `insertText`'s `replacementRange`.
 /// Without the read-back it inserts the raw keys ("tieengs" instead of "tiếng"); hosted run 48454799649 row T21.
 @MainActor
 @Suite(.mainActorHeavy)
@@ -25,6 +25,39 @@ struct GridTelexReadBackTests {
         #expect(readBack(harness, length: length) == read)
         let cursor = harness.view.selectedRange().location
         harness.view.insertText(write, replacementRange: NSRange(location: cursor - length, length: length))
+    }
+
+    /// As the hosted probe saw Apple's Telex (run 48484257546): it reads `attributedString()` and rewrites the word
+    /// before the insertion point with each key ("t", then "ti" over {0,1}, "tie" over {0,2}, "tiê" over {0,3}).
+    private static func telexKey(_ harness: GridInputHarness, word: String) {
+        let document = harness.view.attributedString().string as NSString
+        let space = document.range(of: " ", options: .backwards)
+        let start = space.location == NSNotFound ? 0 : NSMaxRange(space)
+        let replaced = NSRange(location: start, length: document.length - start)
+        harness.view.insertText(word, replacementRange: replaced.length == 0 ? Self.none : replaced)
+    }
+
+    @Test func telexRewritingTheWordFromTheDocumentLeavesTheWordInTheShell() throws {
+        let harness = try GridInputHarness()
+        var editor = LineEditorEcho()
+        for word in ["t", "ti", "tie", "tiê", "tiên", "tiêng", "tiếng"] {
+            Self.telexKey(harness, word: word)
+        }
+        harness.view.insertText(" ", replacementRange: Self.none)
+        for word in ["V", "Vi", "Vie", "Viê", "Viêt", "Việt"] {
+            Self.telexKey(harness, word: word)
+        }
+        harness.feed(editor.consume(harness.bytes))
+        #expect(String(editor.line) == "tiếng Việt")
+        #expect(harness.view.attributedString().string == "tiếng Việt")
+    }
+
+    @Test func aKeyThatIsNotTextStartsTheDocumentAgain() throws {
+        let harness = try GridInputHarness()
+        harness.view.insertText("ls", replacementRange: Self.none)
+        harness.view.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        #expect(harness.view.attributedString().string.isEmpty)
+        #expect(harness.view.selectedRange() == NSRange(location: 0, length: 0))
     }
 
     @Test func typedLettersAreReadBackAndReplaced() throws {

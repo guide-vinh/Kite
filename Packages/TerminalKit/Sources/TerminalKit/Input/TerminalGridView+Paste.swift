@@ -28,7 +28,7 @@ extension TerminalGridView: NSUserInterfaceValidations {
     /// shows it and sends the bytes only on "Paste".
     @discardableResult
     func paste(text: String) -> Task<Void, Never>? {
-        input.typed.forget() // The input method must not read back across a paste.
+        input.forgetTyped() // The input method must not read back across a paste.
         let bracketed = engine.modes.bracketedPaste
         let bytes = PasteEncoder.encode(text, bracketed: bracketed)
         let confirmer = pasteConfirmer

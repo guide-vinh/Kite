@@ -28,6 +28,15 @@ struct TerminalInputState {
         typed.deleteBackward()
     }
 
+    /// A key that is not text, or a paste: what was typed is forgotten and, unless composing, the insertion point
+    /// starts again at 0, so the document an input method reads (`TerminalTypedContext.document`) stays short.
+    mutating func forgetTyped() {
+        typed.forget()
+        if !hasMarkedText {
+            insertionOffset = 0
+        }
+    }
+
     /// `text` was sent as typed text: the insertion point moves past it.
     mutating func noteCommitted(_ text: String) {
         insertionOffset += text.utf16.count
