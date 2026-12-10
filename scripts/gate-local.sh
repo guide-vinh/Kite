@@ -9,12 +9,16 @@
 # a relative <log-dir> is taken from the current directory and made absolute.
 # Record lines: "sha: <full sha>", "ref: <ref>", "date: <UTC ISO 8601>", "exit: <status>", "log: <path>",
 # "summary:" and gate.sh's summary block. scripts/pre-push-gate.sh accepts a push of main only with "exit: 0".
-# Heavy slot: the first free of <build>/heavy.lock and <build>/heavy.lock.2 (a directory made with mkdir, an "owner"
-# file inside), waited for every KITE_GATE_LOCK_INTERVAL seconds (default 15), released on exit. Do not hold a slot
-# yourself while calling this script.
+# Shared lock: the whole run holds the heavy-build lock shared with the other project on this Mac (scripts/heavy-lock.sh,
+# ADR 2026-12-10-shared-heavy-build-lock; waits up to 90 min, then exits 75 with nothing run); the gate's make build and
+# make test see it held and do not take it again. KITE_HEAVY_LOCK=0 runs without it.
+# Heavy slot: inside the shared lock, <build>/heavy.lock only; without it, the first free of <build>/heavy.lock and
+# <build>/heavy.lock.2 (a directory made with mkdir, an "owner" file inside). Waited for every KITE_GATE_LOCK_INTERVAL
+# seconds (default 15), released on exit. Do not hold a slot yourself while calling this script.
 # Overridable for tests: KITE_GATE_BUILD_DIR (<build>), KITE_GATE_LOCAL_GATE (the gate command, run in the worktree;
 # default scripts/gate.sh), KITE_GATE_LOCK_INTERVAL.
-# Exit status: gate.sh's; 2 on bad usage or a ref that is not a commit; 1 when the worktree cannot be made.
+# Exit status: gate.sh's; 2 on bad usage or a ref that is not a commit; 1 when the worktree cannot be made; 75 when the
+# shared lock was not free within its wait.
 set -uo pipefail
 
 usage() {
@@ -28,6 +32,13 @@ sha=$(git rev-parse --verify --quiet "$ref^{commit}") || {
     echo "gate-local: '$ref' is not a commit" >&2
     exit 2
 }
+# Once, before anything else: run this script again under the shared lock (heavy-lock.sh passes through when it is
+# already held by a caller, and runs without it when KITE_HEAVY_LOCK=0).
+if [ -z "${KITE_GATE_LOCAL_LOCKED:-}" ]; then
+    export KITE_GATE_LOCAL_LOCKED=1
+    exec "$(dirname "${BASH_SOURCE[0]}")/heavy-lock.sh" run "gate-local ${sha:0:12} ($ref)" -- "${BASH_SOURCE[0]}" "$@"
+fi
+unset KITE_GATE_LOCAL_LOCKED # a gate-local inside the gate (its self-test) takes its own lock
 common=$(cd "$(git rev-parse --git-common-dir)" && pwd -P) || exit 1
 build=${KITE_GATE_BUILD_DIR:-$(dirname "$common")/build}
 results="$build/gate-results"
@@ -43,10 +54,15 @@ if [ -z "${SSH_AUTH_SOCK:-}" ]; then # a package fetch may use the login session
     export SSH_AUTH_SOCK
 fi
 
+slots=("$build/heavy.lock" "$build/heavy.lock.2")
+if [ -n "${HEAVY_LOCK_HELD:-}" ]; then # the shared lock already keeps every other heavy run out: one slot is enough
+    slots=("$build/heavy.lock")
+fi
+
 take_slot() {
     local candidate
     while :; do
-        for candidate in "$build/heavy.lock" "$build/heavy.lock.2"; do
+        for candidate in "${slots[@]}"; do
             if mkdir "$candidate" 2> /dev/null; then
                 echo "gate-local ${sha:0:12} pid $$ $(date '+%F %T')" > "$candidate/owner"
                 slot=$candidate
@@ -54,7 +70,7 @@ take_slot() {
                 return
             fi
         done
-        echo "gate-local: both heavy slots are taken; waiting ${lock_interval}s"
+        echo "gate-local: no heavy slot is free (${slots[*]}); waiting ${lock_interval}s"
         sleep "$lock_interval"
     done
 }
