@@ -1,0 +1,3 @@
+steps/titlezoom/d03-windows.steps
+steps/titlezoom/f01-fix.steps
+standard
