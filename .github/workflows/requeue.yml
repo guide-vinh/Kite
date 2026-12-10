@@ -4,6 +4,8 @@
 # failure, and a run a person cancelled, is left alone (scripts/requeue-run.sh decides). A workflow_run trigger runs the
 # default branch's copy of this file and script only; it checks out no code of the run it looks at, takes only the run
 # id from the event, and needs no secret: the job token with actions: write (re-run) and checks: read (annotations).
+# Never red itself (ADR 2026-12-10-gate-job-green-when-the-workflow-started): a checkout or gh failure, or a re-run GitHub
+# refuses, is a warning on a green job; the run it looked at is then left as it is.
 name: requeue
 
 on:
@@ -25,6 +27,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out
+        id: checkout
+        continue-on-error: true
         # actions/checkout v7.0.1
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -33,10 +37,24 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Re-run when no runner took the job
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           REQUEUE_MAX_ATTEMPTS: "5"
-        run: scripts/requeue-run.sh "$RUN_ID"
+        run: |
+          status=0
+          scripts/requeue-run.sh "$RUN_ID" || status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::requeue: scripts/requeue-run.sh exit $status for run $RUN_ID; dispatch that run again by hand if it got no runner"
+          fi
+
+      - name: No checkout
+        if: steps.checkout.outcome != 'success'
+        shell: bash
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: echo "::warning::requeue - the checkout failed; run $RUN_ID was not looked at"
