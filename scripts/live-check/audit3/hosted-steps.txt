@@ -1,0 +1,2 @@
+steps/dockreopen/c08-none-known.steps
+steps/dockreopen/c16-two-closed.steps
