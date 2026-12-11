@@ -5,6 +5,39 @@ import SwiftUI
 extension ShortcutRegistry {
     static func jetBrainsShortcut(for action: ShortcutAction) -> Shortcut? {
         switch action {
+        case .openFolder, .openFile, .newTerminalTab, .newAISession, .resumeAISession, .resumeAllAISessions,
+             .sendToCoordinator, .newAISessionInWorktree, .showCommandHistory, .closeTerminalTab, .reopenClosedTab,
+             .renameItem, .moveToTrash, .moveToTrashAlternate, .save:
+            jetBrainsFileShortcut(for: action)
+        case .find, .replace, .findNext, .findPrevious, .useSelectionForFind, .recentFiles, .goToLine, .selectNextTab,
+             .selectPreviousTab, .selectNextTabAlternate, .selectPreviousTabAlternate, .quickOpen, .findInFiles,
+             .findAction:
+            jetBrainsFindShortcut(for: action)
+        case .showFilesToolWindow, .showChangesToolWindow, .showChangesToolWindowAlternate, .showRunToolWindow,
+             .showSearchToolWindow, .showTerminalToolWindow, .toggleMaximizeTerminal:
+            jetBrainsToolWindowShortcut(for: action)
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .jumpToPreviousAgentTurn, .jumpToNextAgentTurn,
+             .scrollbackPageUp, .scrollbackPageDown, .scrollbackTop, .scrollbackBottom, .clearTerminal, .copyClean,
+             .openLastTerminalImage, .toggleChat, .moveTerminalTab, .splitEditorTab, .focusLeftEditorPane,
+             .focusRightEditorPane:
+            jetBrainsTerminalShortcut(for: action)
+        case .codeFontBigger, .codeFontBiggerAlternate, .codeFontSmaller, .codeFontActualSize, .markdownPreview,
+             .deleteLine, .toggleLineComment, .duplicateLine, .moveLineUp, .moveLineDown, .selectNextOccurrence,
+             .foldRegion, .unfoldRegion, .foldAll, .unfoldAll:
+            jetBrainsEditorShortcut(for: action)
+        case .branches, .stageAll, .unstageAll, .commit, .nextDiffHunk, .previousDiffHunk, .stageHunk, .discardHunk,
+             .reviewSessionChanges:
+            jetBrainsGitShortcut(for: action)
+        case .openCoordinator, .toggleCoordinatorDashboard, .showSessionsBoard, .nextSessionNeedingYou, .switchProject,
+             .nextProject, .previousProject, .goToProject1, .goToProject2, .goToProject3, .goToProject4, .goToProject5,
+             .goToProject6, .goToProject7, .goToProject8, .goToProject9:
+            jetBrainsWindowShortcut(for: action)
+        }
+    }
+
+    /// File menu keys: folders, files, terminal tabs, AI sessions, rename, trash, save; `nil` otherwise.
+    private static func jetBrainsFileShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌘O stays Open Folder (IntelliJ: Go to Class; Kite has no symbols) [design choice].
         case .openFolder: openFolder
         case .openFile: openFile
@@ -27,6 +60,13 @@ extension ShortcutRegistry {
         // ⌫ alone, IntelliJ's Delete in the Project view; only the focused tree list handles it.
         case .moveToTrashAlternate: Shortcut(key: KeyEquivalent.delete.character, modifiers: [])
         case .save: save
+        default: nil
+        }
+    }
+
+    /// Find and navigate keys: find, replace, recent files, tabs, Go to File, Find Action; `nil` otherwise.
+    private static func jetBrainsFindShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         case .find: find
         // ⌘R, IntelliJ's Replace.
         case .replace: Shortcut(key: "r", modifiers: [.command])
@@ -46,6 +86,13 @@ extension ShortcutRegistry {
         case .findInFiles: findInFiles
         // ⇧⌘A, IntelliJ's Find Action.
         case .findAction: Shortcut(key: "a", modifiers: [.command, .shift])
+        default: nil
+        }
+    }
+
+    /// Tool window keys and Maximize Terminal; `nil` otherwise.
+    private static func jetBrainsToolWindowShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         case .showFilesToolWindow: showFilesToolWindow
         // ⌘0, IntelliJ's Commit tool window; ⌘9 (its Git tool window) is the second key, a hidden alias.
         case .showChangesToolWindow: Shortcut(key: "0", modifiers: [.command])
@@ -57,6 +104,13 @@ extension ShortcutRegistry {
         case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])
         // ⇧⌘', IntelliJ's Maximize Tool Window (brief 42 A).
         case .toggleMaximizeTerminal: Shortcut(key: "'", modifiers: [.command, .shift])
+        default: nil
+        }
+    }
+
+    /// Terminal keys: prompts, agent turns, scrollback, Chat, tab moves, editor panes; `nil` otherwise.
+    private static func jetBrainsTerminalShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4), the same in both presets; IntelliJ's terminal has no prompt keys.
         case .jumpToPreviousPrompt: jumpToPreviousPrompt
         case .jumpToNextPrompt: jumpToNextPrompt
@@ -76,6 +130,13 @@ extension ShortcutRegistry {
         case .splitEditorTab: splitEditorTab // SPLIT, the same in both presets.
         case .focusLeftEditorPane: focusLeftEditorPane
         case .focusRightEditorPane: focusRightEditorPane
+        default: nil
+        }
+    }
+
+    /// Editor keys: font size, preview, line actions, occurrences, folding; `nil` otherwise.
+    private static func jetBrainsEditorShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
         case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
         case .codeFontBiggerAlternate: nil
@@ -95,6 +156,13 @@ extension ShortcutRegistry {
         case .unfoldRegion: unfoldRegionJetBrains
         case .foldAll: foldAllJetBrains
         case .unfoldAll: unfoldAllJetBrains
+        default: nil
+        }
+    }
+
+    /// Git menu keys; `nil` otherwise.
+    private static func jetBrainsGitShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll
@@ -105,6 +173,13 @@ extension ShortcutRegistry {
         case .discardHunk: discardHunk
         // ⌃⌥⌘R, Git > Review Session Changes (`GitCommands`), the same in both presets.
         case .reviewSessionChanges: reviewSessionChanges
+        default: nil
+        }
+    }
+
+    /// Window menu keys: coordinator, sessions board, projects; `nil` otherwise.
+    private static func jetBrainsWindowShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
         case .openCoordinator: openCoordinator
         // ⌃⌥⌘D, Window > Coordinator Dashboard (`ProjectRailCommands`, HUBV2), the same in both presets.
@@ -127,6 +202,7 @@ extension ShortcutRegistry {
         case .goToProject7: goToProject(7)
         case .goToProject8: goToProject(8)
         case .goToProject9: goToProject(9)
+        default: nil
         }
     }
 }

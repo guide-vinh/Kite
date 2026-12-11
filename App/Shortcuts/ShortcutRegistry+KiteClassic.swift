@@ -5,6 +5,39 @@ import SwiftUI
 extension ShortcutRegistry {
     static func kiteClassicShortcut(for action: ShortcutAction) -> Shortcut? {
         switch action {
+        case .openFolder, .openFile, .newTerminalTab, .newAISession, .resumeAISession, .resumeAllAISessions,
+             .sendToCoordinator, .newAISessionInWorktree, .showCommandHistory, .closeTerminalTab, .reopenClosedTab,
+             .renameItem, .moveToTrash, .moveToTrashAlternate, .save:
+            kiteClassicFileShortcut(for: action)
+        case .find, .replace, .findNext, .findPrevious, .useSelectionForFind, .recentFiles, .goToLine, .selectNextTab,
+             .selectPreviousTab, .selectNextTabAlternate, .selectPreviousTabAlternate, .quickOpen, .findInFiles,
+             .findAction:
+            kiteClassicFindShortcut(for: action)
+        case .showFilesToolWindow, .showChangesToolWindow, .showChangesToolWindowAlternate, .showRunToolWindow,
+             .showSearchToolWindow, .showTerminalToolWindow, .toggleMaximizeTerminal:
+            kiteClassicToolWindowShortcut(for: action)
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .jumpToPreviousAgentTurn, .jumpToNextAgentTurn,
+             .scrollbackPageUp, .scrollbackPageDown, .scrollbackTop, .scrollbackBottom, .clearTerminal, .copyClean,
+             .openLastTerminalImage, .toggleChat, .moveTerminalTab, .splitEditorTab, .focusLeftEditorPane,
+             .focusRightEditorPane:
+            kiteClassicTerminalShortcut(for: action)
+        case .codeFontBigger, .codeFontBiggerAlternate, .codeFontSmaller, .codeFontActualSize, .markdownPreview,
+             .deleteLine, .toggleLineComment, .duplicateLine, .moveLineUp, .moveLineDown, .selectNextOccurrence,
+             .foldRegion, .unfoldRegion, .foldAll, .unfoldAll:
+            kiteClassicEditorShortcut(for: action)
+        case .branches, .stageAll, .unstageAll, .commit, .nextDiffHunk, .previousDiffHunk, .stageHunk, .discardHunk,
+             .reviewSessionChanges:
+            kiteClassicGitShortcut(for: action)
+        case .openCoordinator, .toggleCoordinatorDashboard, .showSessionsBoard, .nextSessionNeedingYou, .switchProject,
+             .nextProject, .previousProject, .goToProject1, .goToProject2, .goToProject3, .goToProject4, .goToProject5,
+             .goToProject6, .goToProject7, .goToProject8, .goToProject9:
+            kiteClassicWindowShortcut(for: action)
+        }
+    }
+
+    /// File menu keys: folders, files, terminal tabs, AI sessions, rename, trash, save; `nil` otherwise.
+    private static func kiteClassicFileShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         case .openFolder: openFolder
         case .openFile: openFile
         case .newTerminalTab: newTerminalTab
@@ -25,6 +58,13 @@ extension ShortcutRegistry {
         case .moveToTrash: moveToTrash
         case .moveToTrashAlternate: nil
         case .save: save
+        default: nil
+        }
+    }
+
+    /// Find and navigate keys: find, replace, recent files, tabs, Go to File, Find Action; `nil` otherwise.
+    private static func kiteClassicFindShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         case .find: find
         // ⌥⌘F, Xcode's Find and Replace [design choice].
         case .replace: Shortcut(key: "f", modifiers: [.option, .command])
@@ -46,6 +86,13 @@ extension ShortcutRegistry {
         case .findInFiles: findInFiles
         // ⇧⌘P, VS Code's command palette [design choice].
         case .findAction: Shortcut(key: "p", modifiers: [.command, .shift])
+        default: nil
+        }
+    }
+
+    /// Tool window keys and Maximize Terminal; `nil` otherwise.
+    private static func kiteClassicToolWindowShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌘1 / ⌘2 / ⌘3, Xcode's navigator keys [design choice].
         case .showFilesToolWindow: showFilesToolWindow
         case .showChangesToolWindow: Shortcut(key: "2", modifiers: [.command])
@@ -57,6 +104,13 @@ extension ShortcutRegistry {
         case .showTerminalToolWindow: Shortcut(key: "`", modifiers: [.control])
         // ⇧⌘↩ (brief 42 A): free next to the commit key ⌘↩, which acts only in the Changes list and its field.
         case .toggleMaximizeTerminal: Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])
+        default: nil
+        }
+    }
+
+    /// Terminal keys: prompts, agent turns, scrollback, Chat, tab moves, editor panes; `nil` otherwise.
+    private static func kiteClassicTerminalShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4): Terminal.app's and VS Code's terminal keys.
         case .jumpToPreviousPrompt: jumpToPreviousPrompt
         case .jumpToNextPrompt: jumpToNextPrompt
@@ -76,6 +130,13 @@ extension ShortcutRegistry {
         case .splitEditorTab: splitEditorTab // SPLIT, the same in both presets.
         case .focusLeftEditorPane: focusLeftEditorPane
         case .focusRightEditorPane: focusRightEditorPane
+        default: nil
+        }
+    }
+
+    /// Editor keys: font size, preview, line actions, occurrences, folding; `nil` otherwise.
+    private static func kiteClassicEditorShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌘+ / ⌘= / ⌘- / ⌘0, the zoom keys of Xcode, Terminal.app and browsers. They reach the main menu before the
         // terminal, which declines them (`TerminalZoomKeyEquivalentTests`). ⌘= needs no Shift on US layouts.
         case .codeFontBigger: Shortcut(key: "+", modifiers: [.command])
@@ -95,6 +156,13 @@ extension ShortcutRegistry {
         case .unfoldRegion: unfoldRegionKiteClassic
         case .foldAll: foldAllKiteClassic
         case .unfoldAll: unfoldAllKiteClassic
+        default: nil
+        }
+    }
+
+    /// Git menu keys; `nil` otherwise.
+    private static func kiteClassicGitShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll
@@ -105,6 +173,13 @@ extension ShortcutRegistry {
         case .discardHunk: discardHunk
         // ⌃⌥⌘R, Git > Review Session Changes (`GitCommands`), the same in both presets.
         case .reviewSessionChanges: reviewSessionChanges
+        default: nil
+        }
+    }
+
+    /// Window menu keys: coordinator, sessions board, projects; `nil` otherwise.
+    private static func kiteClassicWindowShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
         // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
         case .openCoordinator: openCoordinator
         // ⌃⌥⌘D, Window > Coordinator Dashboard (`ProjectRailCommands`, HUBV2), the same in both presets.
@@ -127,6 +202,7 @@ extension ShortcutRegistry {
         case .goToProject7: goToProject(7)
         case .goToProject8: goToProject(8)
         case .goToProject9: goToProject(9)
+        default: nil
         }
     }
 }
