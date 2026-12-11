@@ -65,13 +65,17 @@ CATALOG="$HERE/Sources/LiveCheckCore/CheckCatalog+IdleWindow.swift"
 say "$BRANCH at $(git rev-parse --short HEAD); building the app (Debug, live-check hooks in) and the harness"
 make generate > /dev/null || die "make generate failed"
 make build > /dev/null || die "make build failed (see build/logs/build.log)"
+make release-build > build/logs/rel.out 2>&1 || { tail -n 60 build/logs/rel.out; die "release-build failed"; }
+APP="$WORKTREE/build/release/Kite.app"
+[ -d "$APP" ] || die "no Release app at $APP"
 [ -d "$APP" ] || die "no app at $APP"
 swift build -c release --package-path "$HERE" > /dev/null || die "harness build failed"
 BIN="$(swift build -c release --package-path "$HERE" --show-bin-path)"
 
 # The ids and seconds of `idleWindowEstimates`, in run order (part 1, then part 2).
 estimate() { grep -o "\"$1\": [0-9]*" "$CATALOG" | head -1 | sed 's/.*: //'; }
-PART1="DT.pointer IW.chatdrop SP.edge TT.imagelink"
+PART1="DT.pointer" # REG32 bisect: DT.pointer only
+PART2=""
 PART2="C D I L M N L2.term.keys TT.fullscreen TT.fsrestore IW.cycle IW.edit IW.ctx IW.term IW.hunk SP.keys"
 list_checks() {
     local total=0 id seconds
@@ -116,6 +120,7 @@ if [ "$MODE" = dry ]; then
 fi
 
 mkdir -p "$EVID"
+{ echo "checked app: ${APP#"$WORKTREE"/}"; plutil -p "$APP/Contents/Info.plist" | grep -E "ShortVersion|BundleVersion"; ls "$APP/Contents/MacOS"; sw_vers; } > "$EVID/app.txt"
 summary() { # $1: stop reason or empty
     local file line status
     echo "================ IDLE WINDOW $STAMP ($BRANCH $(git rev-parse --short HEAD), $MODE) ================"
@@ -247,7 +252,7 @@ TRACE=""
 note_status "$status"
 if [ -z "$STOPPED" ]; then
     status=0
-    run_part 2-rest idle classic "$PART2_LIMIT_S" "" || status=$?
+    : # REG32 bisect: no part 2
     note_status "$status"
 fi
 summary "$STOPPED"
