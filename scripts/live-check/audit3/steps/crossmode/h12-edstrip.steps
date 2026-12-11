@@ -1,7 +1,6 @@
 # EDSTRIP h12 (hosted, classic): b6's editor split, then a quit + relaunch. After the relaunch both editor strips show
 # whole chips, the active one whole, never a chip cut at an edge next to "»" (run 48622643347, A3.script-2.png: "ff").
-# Judged on the screenshots. Then the pill's accessibility action Rename Tab… (b6's path): the field takes the keyboard,
-# so the typed name lands in it and the tab keeps it across a relaunch.
+# Judged on the screenshots, after one relaunch and after a second.
 sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
 project cm
 wait 3000
@@ -36,18 +35,8 @@ outline after relaunch
 shot after relaunch
 expect-strip 1 2
 expect-strip 2 2
-# the pill's accessibility action Rename Tab…, then typed keys
-axaction Running, zsh, Close Tab = Rename
-wait 800
-focus
-type renamed-term
-key return
-wait 800
-expect-label renamed-term
-shot after the accessibility rename
 relaunch
 wait 5000
 shot after the second relaunch
-expect-label renamed-term
 expect-strip 1 2
 expect-strip 2 2

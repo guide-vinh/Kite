@@ -29,28 +29,6 @@ enum AccessibilityElementFinder {
         return actions?.map(\.name) ?? []
     }
 
-    /// The first element with a custom action named `action`, once the tree has it.
-    static func element(withAction action: String, in window: NSWindow) async -> NSObject? {
-        await element(in: window) { Self.customActionNames(of: $0).contains(action) }
-    }
-
-    /// Performs the element's custom action named `action` as an assistive app does (VoiceOver's Actions rotor, an
-    /// `AXPerformAction` of it); `false` when the element has no such action or the action declined.
-    static func perform(action: String, on node: NSObject) -> Bool {
-        let actions = read("accessibilityCustomActions", of: node) as? [NSAccessibilityCustomAction]
-        guard let custom = actions?.first(where: { $0.name == action }) else {
-            return false
-        }
-        if let handler = custom.handler {
-            return handler()
-        }
-        guard let target = custom.target as? NSObject, let selector = custom.selector else {
-            return false
-        }
-        _ = target.perform(selector, with: custom)
-        return true
-    }
-
     private static func element(in window: NSWindow, where matches: (NSObject) -> Bool) async -> NSObject? {
         LayoutElementCollector.enableAccessibility()
         var found: NSObject?
