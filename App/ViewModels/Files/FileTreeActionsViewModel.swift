@@ -72,7 +72,11 @@ final class FileTreeActionsViewModel {
     /// Paste); a tree row's accessibility actions pass `false`, so drawing a row never reads the clipboard (they offer
     /// no Paste; ⌘V still works).
     func menu(for target: FileContextTarget, canPaste: Bool? = nil) -> FileContextMenu {
-        let isChange = if case .change = target { true } else { false }
+        let isChange = if case .change = target {
+            true
+        } else {
+            false
+        }
         return FileContextMenu(
             target: target,
             projectRoot: projectRoot,
