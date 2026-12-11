@@ -115,7 +115,7 @@ extension Audit3Steps {
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0
         ) else { throw InputGateError.eventCreationFailed("wheel") }
-        event.post(tap: .cghidEventTap)
+        try gate.postHosted(event)
         try await Waiter.pause(Self.wheelSettle)
         let moved = (treeRows().first.flatMap(EditorAX.frame)?.minY ?? before) - before
         verdict.expect(lines < 0 ? moved < 0 : moved > 0, "the wheel (\(lines)) scrolls the tree (moved \(moved) pt)")

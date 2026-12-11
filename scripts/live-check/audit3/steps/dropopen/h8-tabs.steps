@@ -1,0 +1,43 @@
+# DROPOPEN, hosted (classic, real pointer), Tabs layout: files from another process dropped on the empty editor area, on
+# code, on a diff and on the tab strip open in permanent tabs; then a file dropped on Welcome.
+sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf "alpha beta gamma\n\n\n\nsecond line\n" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
+project do-main
+wait 3000
+key ctrl+cmd+t
+wait 2500
+outline tabs layout
+dropfiles 900 do-out/a.txt -> (pane 1)
+wait 1500
+expect-tab a.txt
+expect-editor out-a
+shot tabs, the empty area took a file
+dropfiles 900 do-out/b.txt -> (pane 1)
+wait 1500
+expect-tab b.txt
+expect-editor out-b
+shot tabs, code took a file
+pressprefix Changes
+wait 1500
+selectrow two.txt
+wait 2000
+shot tabs, a diff
+dropfiles 900 do-out/c.txt -> (pane 1)
+wait 1500
+expect-tab c.txt
+expect-editor out-c
+dropfiles 500 do-out/d.txt -> (strip 1)
+wait 1500
+expect-tab d.txt
+expect-editor out-d
+shot tabs, the strip took a file
+pressprefix Files
+wait 1000
+close do-main
+wait 2500
+windows
+dropfiles 900 do-out/e.txt -> (window)
+wait 5000
+windows
+expect-tab e.txt
+expect-editor out-e
+shot tabs, a file dropped on Welcome
