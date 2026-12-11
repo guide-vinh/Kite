@@ -1,0 +1,5 @@
+steps/basics2r/a05-tree1.steps
+steps/basics2r/a06-tree2.steps
+steps/basics2r/a07-editor1.steps
+steps/basics2r/a08-editor2.steps
+steps/basics2r/a16-rest.steps
