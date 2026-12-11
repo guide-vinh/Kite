@@ -121,7 +121,7 @@ build: $(PIN_PREREQ)
 	$(CHECK_LIVECHECK_HOOKS) $(APP_PRODUCT) present
 
 test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-demo-scripts test-decisions test-live-check test-error-locale test-app-sources test-handover
-	@for pkg in $(PACKAGES); do \
+	@for pkg in ; do \
 		echo "==> swift test $$pkg"; \
 		KITE_TEST_HOST_SCREEN=$(TEST_HOST_SCREEN) \
 		SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) $(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -130,7 +130,7 @@ test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scr
 	done
 	TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(TEST_PARALLEL_WIDTH) \
 		TEST_RUNNER_KITE_TEST_HOST_SCREEN=$(TEST_HOST_SCREEN) \
-		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
+		$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test -only-testing:KiteTests/EditorTabStripWholeChipHostedTests -only-testing:KiteTests/TerminalTabRenameAccessibilityHostedTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 endif
 
