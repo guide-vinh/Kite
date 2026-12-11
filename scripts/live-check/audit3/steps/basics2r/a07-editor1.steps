@@ -5,17 +5,19 @@ wait 2500
 hclick 2 tree:one.swift
 wait 1200
 row E15 replace one and all, then undo
+# BASICS2RJ: Edit > Replace… puts the keyboard in the Replace field (run 48736066004: focus AXTextField _NS:184, the
+# second row) and Tab from there goes to the Replace button, so "cow" went nowhere. Type the search in Find first.
 hclick 1 ed:<dog two
+hkey cmd+f
+wait 700
+hkey cmd+a
+htype cat
+wait 400
 menu Edit > Replace…
 wait 1000
 focus
 shotscreen replace bar
 outline replace bar
-htype cat
-wait 400
-hkey tab
-wait 300
-focus
 htype cow
 wait 300
 hclick 1 AXButton:Replace

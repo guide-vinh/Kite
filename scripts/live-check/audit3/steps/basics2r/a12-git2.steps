@@ -66,8 +66,15 @@ hkey cmd+0
 wait 1200
 shotscreen conflict
 texts conflict
+# BASICS2RJ: ⌘0 shows Changes, so the tree had no a.txt (run 48736079199); ⌘1 shows Files. a.txt still holds G11's
+# UNSAVED text, so the editor offers Reload for the merge's version on disk; take it.
+hkey cmd+1
+wait 800
 hclick 2 tree:a.txt
 wait 1200
+hclick 1 AXButton:Reload
+wait 1000
+has-ed <<<<<<<
 hclick 1 ed:>3
 hkey cmd+a
 htype 1\nresolved\n3\n
@@ -76,9 +83,11 @@ wait 1000
 hkey cmd+0
 wait 1000
 texts after the edit
-hhover ~a.txt
-wait 400
-hclick 1 AXButton:Stage file
+# BASICS2RJ: a conflicted row offers "Mark resolved", not "Stage file" (GitChangeRowAction: .conflicted -> [.markResolved]).
+hclick 1 ~a.txt
+wait 1500
+outline conflict row and diff
+hclick 1 AXButton:Mark resolved
 wait 1500
 sh cd b3 && git status --porcelain
 hclick 1 AXTextArea:Commit message

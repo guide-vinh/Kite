@@ -14,12 +14,15 @@ wait 1500
 expect-sh test -f b3/docs/dropped.txt
 row F30 a file made, changed, deleted outside Kite
 tree-add 4000 outside.txt = echo o > b3/outside.txt
-sh rm b3/dropped.txt
-expect-no-tree dropped.txt
+# BASICS2RJ: docs/dropped.txt (F27) keeps the name "dropped.txt" in the tree; delete a name only one row has.
+sh rm b3/outside.txt
+wait 1500
+expect-no-tree outside.txt
+expect-tree two words.txt
 sh mkdir b3/newdir
 expect-tree newdir
 row F35 Space shows Quick Look
-hclick 1 tree:outside.txt
+hclick 1 tree:two words.txt
 wait 400
 hkey space
 wait 2000

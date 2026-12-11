@@ -55,8 +55,7 @@ wait 600
 shotscreen command click
 focus
 row F23 Copy Relative Path and Copy Path
-tree-toggle docs
-wait 800
+# BASICS2RJ: docs is open since F06 (New File in it); a tree-toggle here closed it.
 expect-tree d.md
 hright tree:d.md
 pick Copy Relative Path

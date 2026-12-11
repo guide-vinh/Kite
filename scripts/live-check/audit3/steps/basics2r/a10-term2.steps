@@ -1,17 +1,30 @@
 # BASICS2R a10-term2 (hosted, classic, HID keys and pointer): folder path click, word and line deletes, resize under top, drop a file, tabs
-sh rm -rf b3 drop && mkdir -p b3/docs drop && echo d > b3/docs/d.md && echo y > "drop/two words.txt" && printf 'line\n' > b3/zz.txt && echo ok
+sh rm -rf b3 drop /tmp/kt12 && mkdir -p b3/docs drop /tmp/kt12/docs && echo d > b3/docs/d.md && echo y > "drop/two words.txt" && printf 'line\n' > b3/zz.txt && echo ok
 project b3
 wait 2500
 focusterm
 row T12 command click a folder path
 # Since FOLDERLINK (FR-TERM-107) a folder path opens in Finder, which LIST.md T12 allows ("Finder or tree").
+# BASICS2RJ: FR-TERM-107 reads only paths that start with / or ~/ (TerminalImagePathDetector+Folders); run 48736079199
+# clicked ./docs/ only. The rooted path is the feature as built; ./docs/ stays as the check of a relative path (MISSING.md).
 closefinder
+expect-no-finder
+htype clear; echo /tmp/kt12/docs/ end\n
+wait 1000
+termcmdclick /tmp/kt12/docs/
+wait 2000
+shotscreen after command click on a rooted folder
+expect-finder docs
+closefinder
+openapp
+wait 1000
+focusterm
 expect-no-finder
 htype clear; echo ./docs/ end\n
 wait 1000
 termcmdclick ./docs/
 wait 2000
-shotscreen after command click on a folder
+shotscreen after command click on a relative folder
 expect-finder docs
 closefinder
 openapp
@@ -67,7 +80,11 @@ wait 600
 shotscreen after previous tab
 hkey cmd+shift+]
 wait 600
-hclick 1 ~Close Tab
+# BASICS2RJ: with two tabs no element is named "Close Tab" alone (run 48736079199: "Running, tabtwo, zsh, Close Tab"; the x
+# has no element of its own), so close it from the tab's menu and check it went.
+hright ~AXButton:Running, tabtwo
+pick Close Tab
 wait 1000
+expect-gone ~AXButton:Running, tabtwo
 texts after closing a tab
 shotscreen after closing a tab
