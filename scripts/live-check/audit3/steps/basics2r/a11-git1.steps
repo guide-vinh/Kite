@@ -43,7 +43,9 @@ hclick 1 ed:>A
 htype UNSAVED
 hkey cmd+0
 wait 1000
-hright ~a.txt
+# B2RJUDGE2: with a.txt open the window is titled "a.txt — b3", so ~a.txt hit the window's middle (no menu, run
+# 48757150990). The Changes row's own label names it.
+hright a.txt, Modified
 pick Discard…
 wait 1000
 shotscreen discard question with unsaved text

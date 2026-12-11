@@ -34,7 +34,9 @@ extension Audit3Steps {
         case "hclick":
             let (count, tail) = Self.split(rest)
             let (target, modifiers) = Self.modifiers(tail)
-            try await hand.click(at: try point(target), count: Int(count) ?? 1, modifiers: modifiers)
+            let spot = try point(target)
+            context.log("hclick \(target) at \(Int(spot.x)),\(Int(spot.y))") // B2RJUDGE2: proves where a click landed.
+            try await hand.click(at: spot, count: Int(count) ?? 1, modifiers: modifiers)
         case "hright": try await handRightClick(rest)
         case "hmiddle": try await hand.click(at: try point(rest), button: .center)
         case "hhover":

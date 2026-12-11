@@ -84,7 +84,9 @@ hkey cmd+0
 wait 1000
 texts after the edit
 # BASICS2RJ: a conflicted row offers "Mark resolved", not "Stage file" (GitChangeRowAction: .conflicted -> [.markResolved]).
-hclick 1 ~a.txt
+# B2RJUDGE2: ~a.txt matched the window "a.txt — b3" (run 48757150990); the row's label is "a.txt, Conflicted". The click
+# leaves the pointer on the row, so its hover button Mark resolved shows.
+hclick 1 a.txt, Conflicted
 wait 1500
 outline conflict row and diff
 hclick 1 AXButton:Mark resolved

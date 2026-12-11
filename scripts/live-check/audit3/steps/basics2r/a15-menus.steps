@@ -18,6 +18,10 @@ menudump View
 menudump Git
 menudump Navigate
 row S13 the Edit menu in the commit box, the editor and the terminal
+# B2RJUDGE2: run 48736091741 had an empty clipboard (Paste off is right then) and no edit to undo; text is copied
+# first (through zz.txt), the editor gets an edit before Undo is read, and the double click's selection is read.
+copytext CLIP13
+wait 400
 hkey cmd+0
 wait 1000
 hclick 1 AXTextArea:Commit message
@@ -32,10 +36,18 @@ wait 800
 hclick 2 tree:one.txt
 wait 1000
 hclick 2 ed:one
+wait 400
+notesel
+shotscreen double click on one
+expect-sel one
 menudump Edit
 expect-on Edit > Copy
 expect-on Edit > Paste
+htype two
+wait 400
+menudump Edit
 expect-on Edit > Undo
+hkey cmd+z
 focusterm
 htype echo sel\n
 wait 600
