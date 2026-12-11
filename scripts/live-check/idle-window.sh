@@ -73,6 +73,9 @@ CATALOG="$HERE/Sources/LiveCheckCore/CheckCatalog+IdleWindow.swift"
 say "$BRANCH at $(git rev-parse --short HEAD); building the app (Debug, live-check hooks in) and the harness"
 make generate > /dev/null || die "make generate failed"
 make build > /dev/null || die "make build failed (see build/logs/build.log)"
+make release-build > build/logs/rel.out 2>&1 || { tail -n 60 build/logs/rel.out; die "release-build failed"; }
+APP="$WORKTREE/build/release/Kite.app"
+[ -d "$APP" ] || die "no Release app at $APP"
 [ -d "$APP" ] || die "no app at $APP"
 swift build -c release --package-path "$HERE" > /dev/null || die "harness build failed"
 BIN="$(swift build -c release --package-path "$HERE" --show-bin-path)"
@@ -124,6 +127,7 @@ if [ "$MODE" = dry ]; then
 fi
 
 mkdir -p "$EVID"
+{ echo "checked app: ${APP#"$WORKTREE"/}"; plutil -p "$APP/Contents/Info.plist" | grep -E "ShortVersion|BundleVersion"; ls "$APP/Contents/MacOS"; sw_vers; } > "$EVID/app.txt"
 summary() { # $1: stop reason or empty
     local file line status
     echo "================ IDLE WINDOW $STAMP ($BRANCH $(git rev-parse --short HEAD), $MODE) ================"
