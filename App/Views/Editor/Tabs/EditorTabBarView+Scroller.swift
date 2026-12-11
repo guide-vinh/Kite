@@ -9,17 +9,7 @@ extension EditorTabBarView {
     func scroller(_ layout: TerminalTabStripLayout, scroll: EditorTabStripScroll?, available: CGFloat) -> some View {
         ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
-                tabRow(
-                    minimum: layout.tabMinimumWidth,
-                    maxWidth: layout.tabMaximumWidth,
-                    frozen: layout.tabsOverflow ? nil : frozenWidths(room: available)
-                )
-                .scrollTargetLayout()
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    -proxy.frame(in: .scrollView).minX
-                } action: { offset in
-                    scrollOffset = offset
-                }
+                scrolledRow(layout, available: available)
             }
             .coordinateSpace(.named(Self.viewportSpace))
             .scrollDisabled(!layout.tabsOverflow)
@@ -45,14 +35,32 @@ extension EditorTabBarView {
                 }
             }
             .onDisappear { scrollOffset = nil }
-            .onHover { inside in
-                withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) { // A release re-flows smoothly, once.
-                    if inside {
-                        widthFreeze.pointerEntered(order: paneTabs.map(\.id))
-                    } else {
-                        widthFreeze.pointerExited()
-                    }
-                }
+            .onHover { hoverChanged($0) }
+        }
+    }
+
+    /// The chips inside the scroll view, reporting how far the strip is scrolled.
+    private func scrolledRow(_ layout: TerminalTabStripLayout, available: CGFloat) -> some View {
+        tabRow(
+            minimum: layout.tabMinimumWidth,
+            maxWidth: layout.tabMaximumWidth,
+            frozen: layout.tabsOverflow ? nil : frozenWidths(room: available)
+        )
+        .scrollTargetLayout()
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            -proxy.frame(in: .scrollView).minX
+        } action: { offset in
+            scrollOffset = offset
+        }
+    }
+
+    /// Freezes the chip widths while the pointer is over the strip; a release re-flows smoothly, once.
+    private func hoverChanged(_ inside: Bool) {
+        withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) {
+            if inside {
+                widthFreeze.pointerEntered(order: paneTabs.map(\.id))
+            } else {
+                widthFreeze.pointerExited()
             }
         }
     }
