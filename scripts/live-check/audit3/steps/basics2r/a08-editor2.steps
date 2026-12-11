@@ -14,7 +14,9 @@ wait 800
 shotscreen after the wheel
 expect-there ed:line number 60 end
 row E31 split, the same file in both panes follows
-hwheel 40 ed:<line number 1 end
+# B2RJUDGE2: after E28 lines 14-30 show; line 1 is above the editor, so its AX bounds put the wheel and the clicks on
+# line 3/4 outside the editor (run 48757150990: no split, no QQ). Wheel back up on a line that shows.
+hwheel 40 ed:<line number 20 end
 wait 800
 hclick 1 ed:>line number 3 end
 hkey cmd+backslash

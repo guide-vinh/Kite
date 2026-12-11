@@ -17,15 +17,18 @@ wait 1500
 expect-sh ! test -e b3/gone.txt
 expect-no-tree gone.txt
 row F29 drag a tree row to another app: a Finder window of another folder gets a copy
-setframe 40 40 700 520
+# B2RJUDGE2: run 48736066004 put Finder at x 760: only its sidebar showed, the drop at 880,300 hit the sidebar. Kite
+# keeps 0..720 (its least width), Finder starts at 560 under it, so Finder's file area is what shows right of Kite.
+setframe 0 40 600 520
 wait 600
 closefinder
-sh open out; sleep 3; ./movewin com.apple.finder 760 120; echo moved
+sh open out; sleep 3; ./movewin com.apple.finder 560 120; echo moved
 wait 1000
 windowsof com.apple.finder
 openapp
 wait 1000
-hdrag hold=900 tree:a.txt -> scr:880,300
+shotscreen before the row drag to Finder
+hdrag hold=900 tree:a.txt -> scr:900,360
 wait 2000
 shotscreen after the row drag to Finder
 sh ls out b3
