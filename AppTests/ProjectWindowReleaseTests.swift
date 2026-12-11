@@ -98,10 +98,48 @@ struct ProjectWindowReleaseTests {
     @Test func aHostedWindowClosedAtOnceIsReleased() async {
         var window: NSWindow? = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
         let weak = Weak(window)
+        let address = window.map { String(format: "0x%lx", UInt(bitPattern: ObjectIdentifier($0).hashValue)) } ?? "-"
         window?.close()
         window = nil
         await closeAndDrain(weak)
-        #expect(await released(weak), "control: a plain hosted window, never on screen")
+        let gone = await released(weak)
+        #expect(gone, "control: a plain hosted window, never on screen")
+        if !gone {
+            Issue.record(Comment(rawValue: Self.probeState(weak)))
+            let trace = await Task.detached { Self.leaksTrace(address) }.value
+            Issue.record(Comment(rawValue: "TIMINGLEAK leaks trace \(address):\n\(trace)"))
+        }
+    }
+
+    /// TIMINGLEAK experiment only.
+    private static func probeState(_ weak: Weak) -> String {
+        guard let kept = weak.object as? NSWindow else {
+            return "TIMINGLEAK state: released meanwhile"
+        }
+        return "TIMINGLEAK state: visible=\(kept.isVisible) number=\(kept.windowNumber) "
+            + "inAppWindows=\(NSApp.windows.contains(kept)) key=\(NSApp.keyWindow === kept) "
+            + "main=\(NSApp.mainWindow === kept) retain=\(CFGetRetainCount(kept)) "
+            + "content=\(kept.contentViewController.map { String(describing: type(of: $0)) } ?? "nil") "
+            + "active=\(NSApp.isActive) windows=\(NSApp.windows.count)"
+    }
+
+    /// TIMINGLEAK experiment only.
+    private nonisolated static func leaksTrace(_ address: String) -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/leaks")
+        process.arguments = ["\(ProcessInfo.processInfo.processIdentifier)", "--traceTree=\(address)"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        do {
+            try process.run()
+        } catch {
+            return "leaks did not run: \(error)"
+        }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        let text = String(decoding: data, as: UTF8.self)
+        return String(text.suffix(12000))
     }
 
     /// The window shell's retention is AppKit's: no SwiftUI, no Kite view, on screen for a moment, then closed.

@@ -276,6 +276,14 @@ feed_probe() { # <label>
 blocking
 gate_status=$?
 diag after-blocking
+section "DIAG ProjectWindowReleaseTests alone x8"
+for i in 1 2 3 4 5 6 7 8; do
+    TEST_RUNNER_KITE_TEST_HOST_SCREEN=offscreen KITE_SKIP_TIMING_BUDGET_TESTS=1 TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1 \
+        xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
+        -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
+        -disableAutomaticPackageResolution test-without-building -only-testing:KiteTests/ProjectWindowReleaseTests \
+        < /dev/null 2>&1 | grep -E 'TIMINGLEAK|aHostedWindowClosedAtOnceIsReleased|Suite ProjectWindowReleaseTests (passed|failed)' | head -80
+done
 hosted_only_step || gate_status=1
 diag after-hosted-only
 timing_report
