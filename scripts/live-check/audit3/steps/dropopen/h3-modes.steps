@@ -1,0 +1,77 @@
+# DROPOPEN, hosted (classic, real pointer): Tabs layout, split panes (the pane under the pointer), a tab dragged
+# between the panes, full screen, after a relaunch, a second window.
+sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf "alpha beta gamma\n\n\n\nsecond line\n" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
+project do-main
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+expect-tab a.txt
+expect-editor out-a
+dropfiles 500 do-out/b.txt -> (pane 1)
+wait 1500
+expect-tab b.txt
+expect-editor out-b
+outline tabs layout
+key cmd+backslash
+wait 2000
+expect-strip 2 1
+dropfiles 900 do-out/c.txt -> (pane 1)
+wait 1500
+expect-strip 2 1
+expect-tab c.txt
+expect-editor out-c
+shot left pane
+dropfiles 900 do-out/d.txt -> (pane 2)
+wait 1500
+expect-strip 2 2
+expect-editor out-d
+dropfiles 500 do-out/e.txt -> (strip 2)
+wait 1500
+expect-strip 2 3
+expect-editor out-e
+outline split panes
+drag AXButton:c.txt -> AXButton:d.txt
+wait 1500
+expect-strip 2 4
+shot a tab moved to the right pane
+fullscreen on
+wait 3000
+dropfiles 900 do-out/f.txt -> (pane 2)
+wait 1500
+expect-strip 2 5
+expect-editor out-f
+shotscreen full screen
+fullscreen off
+wait 3000
+quitrelaunch
+wait 3500
+expect-tab f.txt
+# the left pane may come back with its terminal in front, which would take the path
+clickat AXButton:a.txt = 30,10
+wait 1000
+dropfiles 500 do-out/g.txt -> (pane 1)
+wait 1500
+expect-tab g.txt
+expect-editor out-g
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+sh rm -rf do-second && mkdir -p do-second && echo t > do-second/second.txt && echo ok
+relaunch
+wait 3000
+project do-second
+wait 3000
+windows
+expect-tree second.txt
+dropfiles 900 do-out/h.txt -> (strip 1)
+wait 2000
+expect-tree second.txt
+expect-tab h.txt
+expect-editor out-h
+# a file of the project in the other window opens here, where it was dropped
+dropfiles 500 do-main/one.txt -> (pane 1)
+wait 2000
+expect-tree second.txt
+expect-tab one.txt
+windows
+shot second window
