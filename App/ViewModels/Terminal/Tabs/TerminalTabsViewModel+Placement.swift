@@ -104,6 +104,7 @@ extension TerminalTabsViewModel {
         }
         editorAreaOtherPaneTabID = terminalID
         updateViewedTab()
+        persistTabs() // Which terminal the other pane shows comes back on relaunch (PANERESTORE).
     }
 
     /// Whether tab `id` may take the keyboard on its own as it is shown: not while a card is open, not while a pill's

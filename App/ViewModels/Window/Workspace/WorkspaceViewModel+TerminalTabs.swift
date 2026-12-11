@@ -20,8 +20,13 @@ extension WorkspaceViewModel {
             self?.showTerminalInEditorArea(id)
         }
         let closed = terminal.onTabClosed
-        terminal.onTabClosed = { [weak editorTabs] id in
+        terminal.onTabClosed = { [weak editorTabs, weak terminal] id in
             closed?(id)
+            // The workspace closing ends every tab (`terminateAll`): the strip keeps them, so it is not written without
+            // its terminals (a pane left empty would un-split it, and Close Project then reopen lost the split).
+            guard terminal?.isClosed != true else {
+                return
+            }
             Task { await editorTabs?.removeTerminal(id) }
         }
         terminal.editorStripIndex = { [weak editorTabs] id in
@@ -141,7 +146,7 @@ extension WorkspaceViewModel {
     /// files, and the remembered active terminal is shown (else the first one when no tab is active), so a terminal
     /// chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
     private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
-        guard case let .restored(activeID, stripIndexes, secondaryPane) = entry else {
+        guard case let .restored(activeID, stripIndexes, secondaryPane, otherPaneShown) = entry else {
             toolWindows.revealEditorArea()
             Task { [editorTabs, terminal] in
                 await editorTabs.restore() // At once after the first run: it restores once per workspace.
@@ -158,7 +163,9 @@ extension WorkspaceViewModel {
             for tab in Self.restoreOrder(tabs, stripIndexes: stripIndexes) {
                 await editorTabs.insertTerminal(tab, activate: false, atSlot: stripIndexes[tab.id])
             }
-            editorTabs.restorePanes(ofTerminals: tabs, secondary: secondaryPane) // SPLIT: back in their panes.
+            editorTabs.restorePanes( // SPLIT: back in their panes, the other pane's shown one shown again.
+                ofTerminals: tabs, secondary: secondaryPane, otherPaneShown: otherPaneShown
+            )
             terminal.persistTabs() // A write before they were in the strip remembered them in the primary pane.
             let remembered = activeID.flatMap { id in tabs.first { $0.id == id } }
             let shown = remembered ?? (editorTabs.activeTab == nil ? tabs.first : nil)

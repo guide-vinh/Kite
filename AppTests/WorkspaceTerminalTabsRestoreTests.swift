@@ -123,4 +123,35 @@ struct WorkspaceTerminalTabsRestoreTests {
         #expect(!second.editorTabs.mayTakeFocusOnShow(in: .primary), "without taking the keyboard as it is shown")
         #expect(second.editorTabs.mayTakeFocusOnShow(in: .secondary))
     }
+
+    /// PANERESTORE p2 (run 48727974869): the left pane shows the second of two terminals while the right pane's file
+    /// has the keyboard. After the relaunch the left pane shows that terminal again, not the strip's first one.
+    @Test func theOtherPaneShowsItsTerminalAgainAfterARelaunch() async throws {
+        let fixture = WorkspaceFixture()
+        fixture.textFiles.setText("hello\n", at: Self.readme, fingerprint: FakeTextFileService.fingerprint(1))
+        let first = await launch(fixture)
+        await first.terminal.pendingNewTab?.value
+        for (tab, name) in zip(first.terminal.tabs, ["one", "two"]) {
+            first.terminal.beginRename(id: tab.id)
+            first.terminal.commitRename(id: tab.id, name: name)
+        }
+        await first.showTerminalsAsTabs().value
+        await first.editorTabs.open(Self.readme, mode: .permanent)
+        let file = try #require(first.editorTabs.activeTab)
+        #expect(await first.editorTabs.moveToOtherPane(file.id))
+        let two = try #require(first.terminal.tabs.last)
+        await first.editorTabs.activate(try #require(first.editorTabs.tab(forTerminal: two.id)).id)
+        await first.editorTabs.focus(.secondary)
+        #expect(first.editorTabs.activeTab?.url == Self.readme, "the file has the keyboard at quit")
+        #expect(first.editorTabs.activeTab(in: .primary)?.terminal?.customName == "two")
+        #expect(first.editorTabs.tabs(in: .primary).first?.terminal?.customName == "one", "not the pane's first tab")
+        first.close()
+
+        let second = await launch(fixture, tabs: 0)
+        defer { second.close() }
+        #expect(await Poll.until { second.editorTabs.terminalOrder.count == 2 && second.editorTabs.isSplit })
+        #expect(second.editorTabs.activeTab?.url == Self.readme)
+        #expect(second.editorTabs.activeTab(in: .primary)?.terminal?.customName == "two")
+        #expect(second.terminal.editorAreaOtherPaneTabID == second.editorTabs.activeTab(in: .primary)?.terminal?.id)
+    }
 }

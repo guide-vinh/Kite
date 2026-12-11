@@ -45,7 +45,8 @@ extension TerminalTabsViewModel {
             openRestoredTabs(
                 remembered.tabs, selectedIndex: remembered.selectedIndex, editorAreaActive: remembered.editorAreaActive,
                 stripIndexes: Self.stripIndexes(of: remembered.tabs, records: remembered.records),
-                secondaryPane: Self.secondaryPane(of: remembered.tabs, records: remembered.records)
+                secondaryPane: Self.secondaryPane(of: remembered.tabs, records: remembered.records),
+                otherPaneShown: Self.otherPaneShown(of: remembered.tabs, records: remembered.records)
             )
             restoredToEditorArea = remembered.tabs.contains { restored in
                 restored.isInEditorArea && tabs.contains { $0 === restored }
@@ -59,10 +60,11 @@ extension TerminalTabsViewModel {
     /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
     /// shell in each, as `openTab` does (`+Restore`); the editor area's ones go to its strip, `editorAreaActive` shown
     /// there, each at its remembered place among the files (`stripIndexes`), in its pane (`secondaryPane`: those in the
-    /// secondary one, SPLIT). Nothing while the environment is loading or after close.
+    /// secondary one, SPLIT), `otherPaneShown` shown again in the pane without the keyboard (PANERESTORE). Nothing
+    /// while the environment is loading or after close.
     func openRestoredTabs(
         _ restored: [TerminalTab], selectedIndex: Int, editorAreaActive: TerminalTab? = nil,
-        stripIndexes: [UUID: Int] = [:], secondaryPane: Set<UUID> = []
+        stripIndexes: [UUID: Int] = [:], secondaryPane: Set<UUID> = [], otherPaneShown: UUID? = nil
     ) {
         guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
             return
@@ -74,7 +76,8 @@ extension TerminalTabsViewModel {
         let upper = restored.filter(\.isInEditorArea)
         if !upper.isEmpty {
             onEditorAreaTabsAdded?(upper, .restored(
-                active: editorAreaActive?.id, stripIndexes: stripIndexes, secondaryPane: secondaryPane
+                active: editorAreaActive?.id, stripIndexes: stripIndexes, secondaryPane: secondaryPane,
+                otherPaneShown: otherPaneShown
             ))
         }
     }
@@ -122,6 +125,7 @@ extension TerminalTabsViewModel {
                     of: tab, isEditorAreaActive: tab.id == editorAreaActiveTabID,
                     editorStripIndex: editorStripIndex(tab.id),
                     isInSecondaryPane: editorStripPane(tab.id) == .secondary,
+                    isOtherPaneShown: tab.id == editorAreaOtherPaneTabID,
                     isAdoptedCoordinator: tab.id == adoptedCoordinatorTabID
                 )
             } : [],
@@ -140,7 +144,7 @@ extension TerminalTabsViewModel {
 
     private static func record(
         of tab: TerminalTab, isEditorAreaActive: Bool, editorStripIndex: Int?, isInSecondaryPane: Bool,
-        isAdoptedCoordinator: Bool
+        isOtherPaneShown: Bool, isAdoptedCoordinator: Bool
     ) -> TerminalTabRecord {
         TerminalTabRecord(
             customName: tab.customName,
@@ -152,6 +156,7 @@ extension TerminalTabsViewModel {
             isEditorAreaActive: isEditorAreaActive,
             editorStripIndex: editorStripIndex,
             isInSecondaryPane: isInSecondaryPane,
+            isEditorAreaOtherPaneShown: isOtherPaneShown,
             isAdoptedCoordinator: isAdoptedCoordinator
         )
     }
@@ -171,6 +176,13 @@ extension TerminalTabsViewModel {
         Set(zip(tabs, records).compactMap { tab, record in
             tab.isInEditorArea && record.isInSecondaryPane == true ? tab.id : nil
         })
+    }
+
+    /// The restored editor-area terminal the pane without the keyboard showed (PANERESTORE).
+    private static func otherPaneShown(of tabs: [TerminalTab], records: [TerminalTabRecord]) -> UUID? {
+        zip(tabs, records).first { tab, record in
+            tab.isInEditorArea && record.isEditorAreaOtherPaneShown == true
+        }?.0.id
     }
 
     /// Reads every running shell's folder at once; an answer replaces the tab's last known folder, a failure or a

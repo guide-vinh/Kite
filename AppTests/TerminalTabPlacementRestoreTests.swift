@@ -129,7 +129,7 @@ struct TerminalTabPlacementRestoreTests {
         var entries: [EditorAreaTerminalEntry] = []
         let viewModel = await openPanel { _, entry in entries.append(entry) }
         #expect(viewModel.editorAreaTabs.count == 2)
-        guard case let .restored(active, _, _) = entries.first else {
+        guard case let .restored(active, _, _, _) = entries.first else {
             Issue.record("the terminals were not restored into the editor area: \(entries)")
             return
         }

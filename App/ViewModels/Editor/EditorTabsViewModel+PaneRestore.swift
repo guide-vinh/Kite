@@ -21,8 +21,9 @@ extension EditorTabsViewModel {
     }
 
     /// Puts the restored editor-area terminals in their remembered panes: those in `secondary` in the secondary pane,
-    /// the others in the primary one; then the pane without the keyboard shows a tab.
-    func restorePanes(ofTerminals terminals: [TerminalTab], secondary: Set<UUID>) {
+    /// the others in the primary one; then the pane without the keyboard shows a tab: terminal `otherPaneShown` when it
+    /// is in that pane (the one it showed at quit, PANERESTORE), else as `showOtherPaneTab()` picks.
+    func restorePanes(ofTerminals terminals: [TerminalTab], secondary: Set<UUID>, otherPaneShown: UUID? = nil) {
         for terminal in terminals {
             if let tab = tab(forTerminal: terminal.id) {
                 panes.assign(tab.id, to: secondary.contains(terminal.id) ? .secondary : .primary)
@@ -33,6 +34,10 @@ extension EditorTabsViewModel {
         panes.normalize(order: tabs.map(\.id))
         if let active = activeTabID, isSplit, panes.pane(of: active) != panes.focusedPane {
             panes.focus(panes.pane(of: active), otherActive: nil) // The active tab's pane has the keyboard.
+        }
+        if let shown = otherPaneShown.flatMap(tab(forTerminal:)), isSplit,
+           panes.pane(of: shown.id) != panes.focusedPane {
+            panes.setOtherActive(shown.id)
         }
         showOtherPaneTab()
         rememberedOtherTabID = nil
