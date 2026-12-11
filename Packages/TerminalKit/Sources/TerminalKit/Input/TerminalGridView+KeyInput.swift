@@ -10,6 +10,7 @@ import TerminalCore
 /// `onInput`; typed text is never logged.
 extension TerminalGridView {
     override func keyDown(with event: NSEvent) {
+        IMEDiag.log("keyDown \(event.keyCode) [\(event.characters ?? "")] current=\(NSTextInputContext.current === inputContext) fr=\(window?.firstResponder === self)")
         // TE-IN-05: a ⌘ combination is a menu key or nothing; it never reaches the program, except ⌘← ⌘→ ⌘⌫, the
         // Mac's line-editing keys, which no menu took (FIXBASICS, `MacEditingKeys`).
         if event.modifierFlags.contains(.command) {
