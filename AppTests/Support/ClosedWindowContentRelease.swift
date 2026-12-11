@@ -19,8 +19,10 @@ enum ClosedWindowContentRelease {
                 guard let closed, !closed.isVisible else {
                     return
                 }
-                closed.contentViewController = nil
-                closed.contentView = nil
+                autoreleasepool {
+                    closed.contentViewController = nil
+                    closed.contentView = nil
+                }
             }
         }
     }

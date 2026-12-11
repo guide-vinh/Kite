@@ -96,12 +96,12 @@ struct ProjectWindowReleaseTests {
     }
 
     @Test func aHostedWindowClosedAtOnceIsReleased() async {
-        var window: NSWindow? = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
-        let weak = Weak(window)
-        let address = window.map { String(format: "0x%lx", UInt(bitPattern: Unmanaged.passUnretained($0).toOpaque())) } ?? "-"
-        Issue.record(Comment(rawValue: "TIMINGLEAK created retain=\(window.map { CFGetRetainCount($0) } ?? -1)"))
-        window?.close()
-        window = nil
+        // TIMINGLEAK experiment: what AppKit autoreleases while making and closing the window goes with this pool.
+        let (weak, address) = autoreleasepool {
+            let window = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
+            window.close()
+            return (Weak(window), String(format: "0x%lx", UInt(bitPattern: Unmanaged.passUnretained(window).toOpaque())))
+        }
         await closeAndDrain(weak)
         let gone = await released(weak)
         #expect(gone, "control: a plain hosted window, never on screen")
@@ -184,7 +184,7 @@ struct ProjectWindowReleaseTests {
     }
 
     private func closeAndDrain(_ window: Weak) async {
-        (window.object as? NSWindow)?.close()
+        autoreleasepool { (window.object as? NSWindow)?.close() }
         // The main run loop turns while this task sleeps: deferred teardown and autorelease pools drain.
         try? await Task.sleep(for: SnapshotRenderer.settleTime) // Never cancelled here; nothing to report.
     }
