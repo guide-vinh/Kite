@@ -37,6 +37,9 @@ row W29 Dock menu
 hright dock:
 wait 1000
 shotscreen Dock menu
+# A Mac app's Dock menu lists its windows and Quit (LIST.md W29); the Dock's own menu is read, as in basics2 w02.
+expect-dockmenu alder
+expect-dockmenu Quit
 hkey esc
 wait 600
 row W34 open -a with a folder and with a file

@@ -4,15 +4,16 @@ project b3
 wait 2500
 focusterm
 row T12 command click a folder path
+# Since FOLDERLINK (FR-TERM-107) a folder path opens in Finder, which LIST.md T12 allows ("Finder or tree").
+closefinder
+expect-no-finder
 htype clear; echo ./docs/ end\n
 wait 1000
 termcmdclick ./docs/
 wait 2000
 shotscreen after command click on a folder
-windows
-windowsof com.apple.finder
-expect-tree d.md
-closeapp com.apple.finder
+expect-finder docs
+closefinder
 openapp
 wait 1000
 row T19 option backspace deletes a word, command backspace the line
