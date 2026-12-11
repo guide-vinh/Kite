@@ -32,7 +32,8 @@ wait 1500
 expect-strip 2 3
 expect-editor out-e
 outline split panes
-drag AXButton:c.txt -> AXButton:d.txt
+# d.txt sits in the right strip's overflow (its AX frame is not on screen): drop on the right pane's visible tab e.txt
+drag AXButton:c.txt -> AXButton:e.txt
 wait 1500
 expect-strip 2 4
 shot a tab moved to the right pane
