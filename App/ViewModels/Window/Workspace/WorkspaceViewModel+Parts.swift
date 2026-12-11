@@ -1,7 +1,7 @@
 import Foundation
 
 /// The workspace's parts that `init` builds from the project and its services (the file tree, the version control
-/// panels, the editor), each built once.
+/// panels, the editor, the file actions), each built once.
 extension WorkspaceViewModel {
     /// The project's file tree (built once, in `init`).
     static func makeTree(
@@ -53,5 +53,16 @@ extension WorkspaceViewModel {
             logger: services.logger
         )
         return (detail, unsavedChanges, editorTabs)
+    }
+
+    /// The context menu actions of the file tree and the Changes rows (built once, in `init`).
+    static func makeActions(
+        project: Project, tree: FileTreeViewModel, terminal: TerminalTabsViewModel, services: WorkspaceServices,
+        errors: WorkspaceErrorReporter
+    ) -> FileTreeActionsViewModel {
+        FileTreeActionsViewModel(
+            projectRoot: project.url, tree: tree, terminal: terminal,
+            services: services.fileActions, errors: errors, logger: services.logger
+        )
     }
 }

@@ -138,10 +138,7 @@ final class WorkspaceViewModel {
         imageViewer = Self.makeImageViewer(services: services)
         tabImageViewer = Self.makeImageViewer(services: services)
         chat = services.chat.map { TerminalChatViewModel(terminal: terminal, services: $0) }
-        actions = FileTreeActionsViewModel(
-            projectRoot: project.url, tree: tree, terminal: terminal,
-            services: services.fileActions, errors: errors, logger: services.logger
-        )
+        actions = Self.makeActions(project: project, tree: tree, terminal: terminal, services: services, errors: errors)
         connectParts()
     }
 
