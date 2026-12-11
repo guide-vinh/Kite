@@ -1,0 +1,74 @@
+# BASICS2R a05-tree1 (hosted, classic, HID keys and pointer): New File in a folder, rename by key, drag a row, several rows, Copy Path, right-click mark
+sh rm -rf b3 && mkdir -p b3/docs b3/src && echo a > b3/a.txt && echo b > b3/b.txt && echo d > b3/docs/d.md && echo s > b3/src/s.swift && printf 'line\n' > b3/zz.txt && echo ok
+project b3
+wait 2500
+row F06 New File in a folder: made there, opened, selected
+hright tree:docs
+pick New File…
+wait 800
+shotscreen new file field
+htype fresh.md
+hkey return
+wait 1500
+expect-sh test -f b3/docs/fresh.md
+expect-tab fresh.md
+expect-tree fresh.md
+expect-tree-selected fresh.md
+shotscreen after New File
+row F10 rename by Return, Esc cancels
+hclick 1 tree:b.txt
+wait 400
+hkey return
+wait 800
+shotscreen after Return on a row
+focus
+hkey esc
+wait 600
+expect-sh test -f b3/b.txt
+expect-tree b.txt
+row F10 rename by shift F6
+hclick 1 tree:b.txt
+wait 400
+hkey shift+f6
+wait 800
+focus
+hkey cmd+a
+htype bb.txt
+hkey return
+wait 1000
+expect-sh test -f b3/bb.txt && ! test -e b3/b.txt
+expect-tree bb.txt
+row F19 drag a row onto a folder in the tree
+rowdrag 900 bb.txt -> src
+wait 1500
+shotscreen after the row drag
+sh find b3 -name 'bb.txt'
+expect-sh test -f b3/src/bb.txt
+row F20 several rows with shift and command click
+hclick 1 tree:a.txt
+wait 400
+hclick 1 tree:zz.txt +shift
+wait 600
+shotscreen shift click
+hclick 1 tree:docs +cmd
+wait 600
+shotscreen command click
+focus
+row F23 Copy Relative Path and Copy Path
+# BASICS2RJ: docs is open since F06 (New File in it); a tree-toggle here closed it.
+expect-tree d.md
+hright tree:d.md
+pick Copy Relative Path
+wait 500
+expect-paste docs/d.md
+hright tree:d.md
+pick Copy Path
+wait 500
+notepaste
+row F25 right click on a row that is not selected marks it
+hclick 1 tree:a.txt
+wait 400
+hright tree:zz.txt
+wait 600
+shotscreen right click on zz while a is selected
+hkey esc

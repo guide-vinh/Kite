@@ -6,9 +6,9 @@ import LiveCheckCore
 /// TREEFILES: files dragged from another process (`kite-drag-source`, in Finder's place) onto the Files tree with the
 /// real pointer. GitHub-hosted runner only: the drag would move a person's cursor.
 ///
-///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty) | (terminal)>
+///     dropfiles <hold ms> <path>;<path>… -> <row name | (empty) | (terminal) | (editor) | (tabs)>
 ///         (paths under the fixtures folder; `(empty)`: below the last row; rests there <hold ms>, takes a screenshot,
-///         then releases; FAIL unless the drag ended as a copy)
+///         then releases; FAIL unless the drag ended as a copy; `(editor)`, `(tabs)`: the first editor, its tab strip)
 ///     rowdrag <hold ms> <row name> -> <row name | (terminal)> (a drag of one of the tree's own rows)
 extension Audit3Steps {
     private static let emptyArea = "(empty)"
@@ -101,6 +101,14 @@ extension Audit3Steps {
             guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {
                 throw EditorCheckError.notFound("a terminal")
             }
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
+        if name == "(editor)" || name == "(tabs)" {
+            let window = focusedWindow ?? context.app.windows.first
+            let area = name == "(editor)"
+                ? editorAreas().first
+                : window.flatMap { EditorAX.all(under: $0) { $0.role == kAXGroupRole && $0.label == "Editor tabs" }.first }
+            guard let frame = area.flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(name) }
             return CGPoint(x: frame.midX, y: frame.midY)
         }
         if name == Self.emptyArea {

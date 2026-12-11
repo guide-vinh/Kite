@@ -1,0 +1,101 @@
+# BASICS2R a12-git2 (hosted, classic, HID keys and pointer): the branch control: switch, with changes, with unsaved text, new branch; a merge conflict
+sh rm -rf b3 && mkdir b3 && cd b3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf '1\n2\n3\n' > a.txt && echo free > free.txt && git add -A && git commit -qm init && git checkout -qb other && printf '1\nother\n3\n' > a.txt && echo x > only-other.txt && git add -A && git commit -qm other && git checkout -q main && echo ok
+project b3
+wait 2500
+row G09 switch branch, clean
+hclick 2 tree:a.txt
+wait 1000
+hclick 1 ~Branch main
+wait 1200
+shotscreen branch popup
+texts branch popup
+htype other
+wait 600
+hkey return
+wait 2500
+shotscreen after switching
+expect-sh cd b3 && test "$(git branch --show-current)" = other
+expect-tree only-other.txt
+has-ed other
+row G11 switch with unsaved text in an open file
+hclick 1 ed:>other
+htype UNSAVED
+hclick 1 ~Branch other
+wait 1200
+htype main
+wait 600
+hkey return
+wait 2500
+shotscreen switched with unsaved text
+texts switched with unsaved text
+sh cd b3 && git branch --show-current && cat a.txt
+has-ed UNSAVED
+row G10 switch with changes in the way
+sh cd b3 && git checkout -qf main && git clean -qfd && printf '1\nlocal\n3\n' > a.txt && echo ok
+wait 2500
+hkey esc
+hclick 1 ~Branch main
+wait 1200
+htype other
+wait 600
+hkey return
+wait 2500
+shotscreen changes in the way
+texts changes in the way
+sh cd b3 && git branch --show-current && git stash list && cat a.txt
+expect-sh cd b3 && (grep -q local a.txt || git stash list | grep -q .)
+hkey esc
+wait 500
+row G12 new branch
+sh cd b3 && git checkout -qf main && git stash clear && echo ok
+wait 2000
+hclick 1 ~Branch main
+wait 1200
+htype fresh-br
+wait 800
+shotscreen new branch row
+texts new branch row
+hkey return
+wait 2500
+sh cd b3 && git branch --show-current
+expect-sh cd b3 && test "$(git branch --show-current)" = fresh-br
+row G13 merge conflict: edit, stage, commit
+sh cd b3 && git checkout -qf main && printf '1\nmine\n3\n' > a.txt && git commit -qam mine && git merge other > /dev/null 2>&1; git status --porcelain
+wait 2500
+hkey cmd+0
+wait 1200
+shotscreen conflict
+texts conflict
+# BASICS2RJ: ⌘0 shows Changes, so the tree had no a.txt (run 48736079199); ⌘1 shows Files. a.txt still holds G11's
+# UNSAVED text, so the editor offers Reload for the merge's version on disk; take it.
+hkey cmd+1
+wait 800
+hclick 2 tree:a.txt
+wait 1200
+hclick 1 AXButton:Reload
+wait 1000
+has-ed <<<<<<<
+hclick 1 ed:>3
+hkey cmd+a
+htype 1\nresolved\n3\n
+hkey cmd+s
+wait 1000
+hkey cmd+0
+wait 1000
+texts after the edit
+# BASICS2RJ: a conflicted row offers "Mark resolved", not "Stage file" (GitChangeRowAction: .conflicted -> [.markResolved]).
+# B2RJUDGE2: ~a.txt matched the window "a.txt — b3" (run 48757150990); the row's label is "a.txt, Conflicted". The click
+# leaves the pointer on the row, so its hover button Mark resolved shows.
+hclick 1 a.txt, Conflicted
+wait 1500
+outline conflict row and diff
+hclick 1 AXButton:Mark resolved
+wait 1500
+sh cd b3 && git status --porcelain
+hclick 1 AXTextArea:Commit message
+wait 400
+shotscreen merge commit message
+hkey cmd+return
+wait 2000
+sh cd b3 && git log --oneline -3 && git status --porcelain
+expect-sh cd b3 && test "$(git rev-list --parents -n1 HEAD | wc -w | tr -d ' ')" = 3

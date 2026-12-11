@@ -1,0 +1,90 @@
+# BASICS2R a10-term2 (hosted, classic, HID keys and pointer): folder path click, word and line deletes, resize under top, drop a file, tabs
+sh rm -rf b3 drop /tmp/kt12 && mkdir -p b3/docs drop /tmp/kt12/docs && echo d > b3/docs/d.md && echo y > "drop/two words.txt" && printf 'line\n' > b3/zz.txt && echo ok
+project b3
+wait 2500
+focusterm
+row T12 command click a folder path
+# Since FOLDERLINK (FR-TERM-107) a folder path opens in Finder, which LIST.md T12 allows ("Finder or tree").
+# BASICS2RJ: FR-TERM-107 reads only paths that start with / or ~/ (TerminalImagePathDetector+Folders); run 48736079199
+# clicked ./docs/ only. The rooted path is the feature as built; ./docs/ stays as the check of a relative path (MISSING.md).
+closefinder
+expect-no-finder
+htype clear; echo /tmp/kt12/docs/ end\n
+wait 1000
+termcmdclick /tmp/kt12/docs/
+wait 2000
+shotscreen after command click on a rooted folder
+expect-finder docs
+closefinder
+openapp
+wait 1000
+focusterm
+expect-no-finder
+htype clear; echo ./docs/ end\n
+wait 1000
+termcmdclick ./docs/
+wait 2000
+shotscreen after command click on a relative folder
+expect-finder docs
+closefinder
+openapp
+wait 1000
+row T19 option backspace deletes a word, command backspace the line
+focusterm
+htype echo aa bb cc
+hkey opt+backspace
+htype dd > t19.txt\n
+wait 800
+sh cat b3/t19.txt
+expect-sh grep -qx 'aa bb dd' b3/t19.txt
+htype echo junk words
+hkey cmd+backspace
+htype echo ok2 > t19b.txt\n
+wait 800
+sh cat b3/t19b.txt
+expect-sh grep -qx ok2 b3/t19b.txt
+row T22 a file dropped on the terminal types its quoted path
+htype clear; echo DROP:\n
+wait 600
+dropfiles 1200 drop/two words.txt -> (terminal)
+wait 1200
+termtext after the drop
+has-term two\ words.txt
+shotscreen after the drop on the terminal
+hkey ctrl+c
+row T20 resize while top runs
+htype clear; top -l 0 -s 1\n
+wait 2500
+markframe
+hdrag win:-2,-2 -> win:-202,-152
+wait 2500
+shotscreen top after resize
+termtext top after resize
+htype q
+hkey ctrl+c
+wait 600
+row T25 new tab, rename, switch, close
+focusterm
+hkey cmd+t
+wait 1500
+texts two terminal tabs
+menu File > Rename Terminal Tab…
+wait 1000
+shotscreen rename field
+htype tabtwo
+hkey return
+wait 800
+expect-there ~Running, tabtwo
+hkey cmd+shift+[
+wait 600
+shotscreen after previous tab
+hkey cmd+shift+]
+wait 600
+# BASICS2RJ: with two tabs no element is named "Close Tab" alone (run 48736079199: "Running, tabtwo, zsh, Close Tab"; the x
+# has no element of its own), so close it from the tab's menu and check it went.
+hright ~AXButton:Running, tabtwo
+pick Close Tab
+wait 1000
+expect-gone ~AXButton:Running, tabtwo
+texts after closing a tab
+shotscreen after closing a tab

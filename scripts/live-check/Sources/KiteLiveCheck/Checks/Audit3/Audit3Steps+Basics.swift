@@ -17,7 +17,7 @@ import LiveCheckCore
 ///     expect-dockmenu <item title> (the open menu of the copy's Dock icon has it, after `hright dock:`)
 ///     expect-frontapp <bundle id part> | markframe | expect-moved | expect-unmoved
 /// Targets: ed:<text> term:<text> (the middle of its last occurrence; `<` or `>` after the colon: its start or end),
-/// tree:<row>, dock:, win:<dx>,<dy> (from the focused window's top left; negative: from the bottom right),
+/// tree:<row>, tab:<label prefix> (an editor tab of the focused window's strips), dock:, win:<dx>,<dy> (from the focused window's top left; negative: from the bottom right),
 /// scr:<x>,<y>, ~<name prefix>, <name>. `\n` is a line break in texts.
 extension Audit3Steps {
     static let shWait: Duration = .seconds(4)
@@ -34,7 +34,9 @@ extension Audit3Steps {
         case "hclick":
             let (count, tail) = Self.split(rest)
             let (target, modifiers) = Self.modifiers(tail)
-            try await hand.click(at: try point(target), count: Int(count) ?? 1, modifiers: modifiers)
+            let spot = try point(target)
+            context.log("hclick \(target) at \(Int(spot.x)),\(Int(spot.y))") // B2RJUDGE2: proves where a click landed.
+            try await hand.click(at: spot, count: Int(count) ?? 1, modifiers: modifiers)
         case "hright": try await handRightClick(rest)
         case "hmiddle": try await hand.click(at: try point(rest), button: .center)
         case "hhover":
@@ -175,7 +177,9 @@ extension Audit3Steps {
         guard let area = AXSearch.all(AXQuery(role: kAXTextAreaRole), under: context.app).first(where: { $0.label == "Editor" }),
               let frame = EditorAX.frame(area)
         else { throw EditorCheckError.notFound("the editor of zz.txt") }
-        try await hand.click(at: CGPoint(x: frame.minX + 80, y: frame.minY + 12))
+        // The area's frame is the whole document; once scrolled, click inside its scroll view (run 48736079199).
+        let shown = area.element(kAXParentAttribute).flatMap(EditorAX.frame).map { $0.intersection(frame) } ?? frame
+        try await hand.click(at: CGPoint(x: shown.minX + 80, y: shown.minY + 12))
         for key in ["cmd+a", "backspace"] { try await handKey(key) }
     }
 
@@ -222,6 +226,12 @@ extension Audit3Steps {
             guard let frame = attention.dockItem().flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(target) }
             return CGPoint(x: frame.midX, y: frame.midY)
         }
+        if target.hasPrefix("tab:") {
+            let name = String(target.dropFirst(4))
+            let tab = stripTabs().joined().first { ($0.title ?? $0.label ?? "").hasPrefix(name) }
+            guard let frame = tab.flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(target) }
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
         if target.hasPrefix("ed:") { return try textPoint(String(target.dropFirst(3)), in: editorAreas()) }
         if target.hasPrefix("term:") { return try textPoint(String(target.dropFirst(5)), in: terminalAreas()) }
         if target.hasPrefix("tree:") {
@@ -246,7 +256,7 @@ extension Audit3Steps {
         return CGPoint(x: frame.midX, y: frame.midY)
     }
 
-    private func editorAreas() -> [AXElement] {
+    func editorAreas() -> [AXElement] {
         orderedWindows.flatMap { window in
             AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { $0.label == "Editor" }
         }

@@ -1,0 +1,90 @@
+# BASICS2R a08-editor2 (hosted, classic, HID keys and pointer): wheel, split, tab strip, formatted paste, emoji panel, image paste in the terminal
+sh rm -rf b3 && mkdir -p b3 && seq 1 400 | sed 's/.*/line number & end/' > b3/long.txt && echo a > b3/a.txt && echo b > b3/b.txt && echo c > b3/c.txt && printf '# Title\n\nsome **bold** text\n' > b3/notes.md && printf 'line\n' > b3/zz.txt && screencapture -x -R0,0,60,60 b3/pic.png && echo ok
+project b3
+wait 2500
+row E28 the wheel in a long file
+hclick 2 tree:long.txt
+wait 1200
+shotscreen long file top
+# BASICS2RJ: "ed:line number 5" matched the last "line number 5" in the file (line 59, off screen), so the wheel and the
+# clicks below went to a point outside the editor (run 48736066004: no scroll, ⌘\ never reached the editor). Each line
+# now ends in " end", so "line number 5 end" names one line.
+hwheel -20 ed:<line number 5 end
+wait 800
+shotscreen after the wheel
+expect-there ed:line number 60 end
+row E31 split, the same file in both panes follows
+# B2RJUDGE2: after E28 lines 14-30 show; line 1 is above the editor, so its AX bounds put the wheel and the clicks on
+# line 3/4 outside the editor (run 48757150990: no split, no QQ). Wheel back up on a line that shows.
+hwheel 40 ed:<line number 20 end
+wait 800
+hclick 1 ed:>line number 3 end
+hkey cmd+backslash
+wait 1200
+expect-strip 2 1
+hclick 1 ed:>line number 4 end
+htype QQ
+wait 800
+editortext split
+has-ed line number 4 endQQ
+sh echo split
+shotscreen split with QQ
+hkey cmd+z
+row E32 tab strip: middle click closes, control Tab switches, right-click menu
+hclick 2 tree:a.txt
+wait 600
+hclick 2 tree:b.txt
+wait 600
+hclick 2 tree:c.txt
+wait 600
+texts tabs
+hmiddle tab:a.txt
+wait 800
+texts after middle click
+shotscreen after middle click
+hkey ctrl+tab
+wait 800
+shotscreen after control tab
+hright tab:b.txt
+wait 600
+pick Close Others
+wait 800
+shotscreen after Close Others
+row E33 paste text with formatting gives plain text
+hclick 2 tree:notes.md
+wait 1000
+hkey cmd+shift+v
+wait 1500
+shotscreen markdown preview
+hclick 1 Title
+hkey cmd+a
+hkey cmd+c
+notepaste
+row E34 emoji panel types an emoji
+hclick 2 tree:c.txt
+wait 800
+hclick 1 ed:>c
+hkey ctrl+cmd+space
+wait 2000
+shotscreen emoji panel
+htype thumbs
+wait 1200
+hkey return
+wait 1000
+hkey esc
+editortext after the emoji panel
+row T26 paste an image into the terminal
+hclick 2 tree:pic.png
+wait 1500
+shotscreen image open
+hclick 1 win:640,240
+hkey cmd+c
+wait 500
+focusterm
+htype clear\n
+wait 600
+hkey cmd+v
+wait 1500
+termtext after an image paste
+shotscreen terminal after an image paste
+hkey ctrl+c

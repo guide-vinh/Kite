@@ -1,0 +1,101 @@
+# BASICS2R a02-closequit (hosted, classic, HID keys and pointer): Settings ⌘W, red button and ⌘Q with unsaved text, ⌘W again and again, relaunch
+sh rm -rf b3 && mkdir -p b3 && echo one > b3/one.txt && echo two > b3/two.txt && echo ok
+project b3
+wait 2500
+row W19 command comma opens Settings, command W closes only Settings
+hclick 1 tree:one.txt
+hkey cmd+,
+wait 1500
+windows
+expect-shown-count 2
+hkey cmd+w
+wait 1200
+windows
+expect-shown b3
+expect-shown-count 1
+row W02 red button with unsaved text, Cancel keeps window and text
+hclick 2 tree:one.txt
+wait 1000
+hclick 1 ed:>one
+htype Z9
+windowbutton close b3
+wait 1500
+shotscreen close question
+texts close question
+hclick 1 AXButton:Cancel
+wait 800
+expect-shown b3
+has-ed oneZ9
+row W22 command Q with unsaved text, Cancel keeps it
+hclick 1 ed:>oneZ9
+hkey cmd+q
+wait 1500
+shotscreen quit question
+texts quit question
+hclick 1 AXButton:Cancel
+wait 800
+expect-shown b3
+has-ed oneZ9
+row W02 red button with unsaved text, Save writes
+windowbutton close b3
+wait 1500
+hclick 1 AXButton:Save
+wait 1500
+expect-sh grep -q oneZ9 b3/one.txt
+expect-not-shown b3
+row W01 red button with nothing running: window goes, app stays, tabs come back
+expect-sh pgrep -x KiteAgentCheck
+project b3
+wait 2500
+windows
+expect-tab one.txt
+windowbutton close b3
+wait 1500
+expect-not-shown b3
+expect-sh pgrep -x KiteAgentCheck
+project b3
+wait 2500
+row W17 command W again and again from a terminal: tab by tab, then the window, never the app
+focusterm
+hkey cmd+t
+wait 1500
+texts two terminal tabs
+hkey cmd+w
+wait 1200
+windows
+shotscreen after one command W
+texts after one command W
+expect-shown b3
+hkey cmd+w
+wait 1200
+windows
+shotscreen after two command W
+hkey cmd+w
+wait 1200
+windows
+shotscreen after three command W
+expect-sh pgrep -x KiteAgentCheck
+row W22 command Q with unsaved text, Save writes and quits
+project b3
+wait 2500
+hclick 2 tree:two.txt
+wait 1000
+hclick 1 ed:>two
+htype Y8
+setframe 60 60 820 540
+wait 600
+hkey cmd+q
+wait 1500
+shotscreen quit question 2
+hclick 1 AXButton:Save
+wait 3000
+expect-sh grep -q twoY8 b3/two.txt
+expect-sh ! pgrep -x KiteAgentCheck
+row W23 open Kite again after the quit: project, tab and frame back
+relaunch
+wait 3000
+windows
+shotscreen after relaunch
+expect-shown b3
+expect-tab two.txt
+expect-frame 60 60 820 540

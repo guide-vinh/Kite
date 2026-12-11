@@ -1,0 +1,78 @@
+# BASICS2R a15-menus (hosted, classic, HID keys and pointer): menu items on and off, Edit menu per focus, tooltips, notification after a long command
+sh rm -rf b3 && mkdir -p b3 && echo one > b3/one.txt && printf 'line\n' > b3/zz.txt && (cd b3 && git init -q -b main) && echo ok
+row S11 every menu without a project
+windows
+menudump File
+menudump Edit
+menudump View
+menudump Git
+menudump Navigate
+row S12 every menu with a project, nothing open
+project b3
+wait 2500
+hclick 1 tree:one.txt
+wait 400
+menudump File
+menudump Edit
+menudump View
+menudump Git
+menudump Navigate
+row S13 the Edit menu in the commit box, the editor and the terminal
+# B2RJUDGE2: run 48736091741 had an empty clipboard (Paste off is right then) and no edit to undo; text is copied
+# first (through zz.txt), the editor gets an edit before Undo is read, and the double click's selection is read.
+copytext CLIP13
+wait 400
+hkey cmd+0
+wait 1000
+hclick 1 AXTextArea:Commit message
+htype msg
+hkey cmd+a
+menudump Edit
+expect-on Edit > Copy
+expect-on Edit > Cut
+expect-on Edit > Select All
+hkey cmd+1
+wait 800
+hclick 2 tree:one.txt
+wait 1000
+hclick 2 ed:one
+wait 400
+notesel
+shotscreen double click on one
+expect-sel one
+menudump Edit
+expect-on Edit > Copy
+expect-on Edit > Paste
+htype two
+wait 400
+menudump Edit
+expect-on Edit > Undo
+hkey cmd+z
+focusterm
+htype echo sel\n
+wait 600
+hclick 2 term:sel
+menudump Edit
+expect-on Edit > Copy
+expect-on Edit > Paste
+expect-on Edit > Select All
+row S14 tooltips on icon buttons
+hhover ~View Options
+wait 2500
+shotscreen tooltip View Options
+hhover ~New Tab
+wait 2500
+shotscreen tooltip New Tab
+hhover ~Maximize Terminal
+wait 2500
+shotscreen tooltip Maximize Terminal
+row S16 a long command in the background gives a notification
+focusterm
+htype clear; sleep 33; echo DONE-LONG\n
+wait 800
+otherapp
+wait 40000
+shotscreen notification
+openapp
+wait 1000
+has-term DONE-LONG

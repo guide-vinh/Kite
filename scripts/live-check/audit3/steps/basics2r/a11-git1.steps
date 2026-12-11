@@ -1,0 +1,78 @@
+# BASICS2R a11-git1 (hosted, classic, HID keys and pointer): diff on click, discard with unsaved text, empty message, hunk, not a repository, terminal git, push
+sh rm -rf b3 nr && mkdir b3 nr && cd b3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && seq 1 30 > h.txt && printf '1\n2\n3\n' > a.txt && git add -A && git commit -qm init && echo A >> a.txt && sed -i '' -e 's/^2$/TWO/' -e 's/^29$/TWENTYNINE/' h.txt && cd .. && echo n > nr/n.txt && printf 'line\n' > nr/zz.txt && echo ok
+project b3
+wait 2500
+hkey cmd+0
+wait 1200
+texts changes
+row G01 click a changed file shows its diff
+hclick 1 ~a.txt
+wait 1500
+shotscreen diff of a.txt
+texts diff of a.txt
+expect-text A
+row G18 stage one hunk
+hclick 1 ~h.txt
+wait 1500
+shotscreen diff of h.txt
+outline hunks
+pressprefix Stage Hunk
+wait 1500
+sh cd b3 && git diff --cached
+expect-sh cd b3 && git diff --cached | grep -q '^+TWO' && ! git diff --cached | grep -q TWENTYNINE && git diff | grep -q TWENTYNINE
+shotscreen after Stage Hunk
+row G07 commit with an empty message
+sh cd b3 && git add -A && git rev-parse HEAD > ../head.txt
+wait 1500
+hclick 1 AXTextArea:Commit message
+hkey cmd+a
+hkey backspace
+hkey cmd+return
+wait 1500
+shotscreen empty message
+texts empty message
+expect-sh cd b3 && test "$(git rev-parse HEAD)" = "$(cat ../head.txt)"
+row G05 discard a file open in a tab with unsaved text
+sh cd b3 && git reset -q && echo ok
+# BASICS2RJ: ⌘0 (JetBrains keymap, the default) left the Changes list in the sidebar, so the tree had no a.txt; ⌘1 shows Files.
+hkey cmd+1
+wait 800
+hclick 2 tree:a.txt
+wait 1200
+hclick 1 ed:>A
+htype UNSAVED
+hkey cmd+0
+wait 1000
+# B2RJUDGE2: with a.txt open the window is titled "a.txt — b3", so ~a.txt hit the window's middle (no menu, run
+# 48757150990). The Changes row's own label names it.
+hright a.txt, Modified
+pick Discard…
+wait 1000
+shotscreen discard question with unsaved text
+texts discard question with unsaved text
+pressprefix Discard
+wait 1500
+sh cd b3 && cat a.txt
+expect-sh cd b3 && test "$(cat a.txt)" = "$(printf '1\n2\n3')"
+editortext after discard
+shotscreen after discard
+row G17 push, pull, fetch, history, blame
+menudump Git
+row G15 not a repository
+project nr
+wait 2500
+hkey cmd+0
+wait 1200
+shotscreen not a repository
+texts not a repository
+expect-text Not a git repository
+row G16 git init and commit in the terminal, the panel follows
+focusterm
+htype git init -q -b main && git -c user.name=QA -c user.email=qa@example.invalid add -A && git -c user.name=QA -c user.email=qa@example.invalid commit -qm first && echo DONE-G16\n
+wait 3000
+has-term DONE-G16
+expect-sh cd nr && git rev-parse HEAD
+shotscreen after git init in the terminal
+texts after git init
+expect-no-text Not a git repository
+expect-text Branch main

@@ -1,0 +1,54 @@
+# BASICS2R a03-dock (hosted, classic, HID keys and pointer): Window menu, two windows closed then Dock click (c16), Dock menu, open -a
+sh rm -rf alder birch b3 && mkdir -p alder birch b3 && echo alder > alder/alder.txt && echo birch > birch/birch.txt && echo b > b3/b3.txt && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+project alder
+wait 2500
+project birch
+wait 2500
+row W14 the Window menu lists both windows and brings one forward
+windows
+menudump Window
+menu Window > alder
+wait 1200
+windows
+expect-window alder
+menu Window > birch
+wait 1200
+windows
+expect-window birch
+row W25 two windows closed one after the other, then a Dock click
+windowbutton close birch
+wait 1500
+windowbutton close alder
+wait 2000
+windows
+sh lsappinfo front
+shotscreen after both windows closed
+dockclick
+wait 1500
+windows
+shotscreen after the Dock click
+expect-shown alder
+row W26 the last window closed: which app is in front
+sh lsappinfo info -only name "$(lsappinfo front)"
+expect-front
+row W29 Dock menu
+hright dock:
+wait 1000
+shotscreen Dock menu
+# A Mac app's Dock menu lists its windows and Quit (LIST.md W29); the Dock's own menu is read, as in basics2 w02.
+expect-dockmenu alder
+expect-dockmenu Quit
+hkey esc
+wait 600
+row W34 open -a with a folder and with a file
+sh app=$(ps -o comm= -p "$(pgrep -x KiteAgentCheck | head -1)" | sed 's|/Contents/MacOS/.*||'); echo "$app"; open -a "$app" b3; echo "open: $?"
+wait 3500
+windows
+expect-shown b3
+sh app=$(ps -o comm= -p "$(pgrep -x KiteAgentCheck | head -1)" | sed 's|/Contents/MacOS/.*||'); open -a "$app" birch/birch.txt; echo "open: $?"
+wait 3500
+windows
+shotscreen after open -a of a file
+expect-tab birch.txt
