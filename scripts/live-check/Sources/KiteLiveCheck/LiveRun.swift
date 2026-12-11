@@ -86,9 +86,15 @@ struct LiveRun {
     }
 
     private func loop(evidence: EvidenceStore) async throws -> RunSummary {
+        var options = LaunchOptions(appearance: command.appearance)
+        options.activates = command.mode.activatesCopy
         console.line("mode: \(command.mode.rawValue)" + Self.modeNote(command.mode))
         let background = command.mode == .background
-        let pid = try await launchCopy(background: background)
+        let pid = try await CopyLauncher(
+            paths: paths, tools: tools, console: console,
+            liveCheckHook: CopyHookPolicy.usesHook(mode: command.mode, environment: ProcessInfo.processInfo.environment),
+            background: background
+        ).launch(options)
         let gate = makeGate(pid: pid)
         let stealWatch = background ? FocusStealWatch(identity: paths.identity, console: console) : nil
         gate.stealWatch = stealWatch
@@ -109,31 +115,6 @@ struct LiveRun {
             summary.focusTakes = 0
             return summary
         }
-        var summary = await runInOrder(checks, resumer: resumer, starter: starter)
-        summary.focusTakes = stealWatch.map { $0.steals.count } ?? regainer.focusTakes
-        if let stealWatch {
-            reportSteals(stealWatch)
-        }
-        return summary
-    }
-
-    /// Launches the copy by path in the run's mode and returns its pid.
-    private func launchCopy(background: Bool) async throws -> pid_t {
-        var options = LaunchOptions(appearance: command.appearance)
-        options.activates = command.mode.activatesCopy
-        return try await CopyLauncher(
-            paths: paths, tools: tools, console: console,
-            liveCheckHook: CopyHookPolicy.usesHook(mode: command.mode, environment: ProcessInfo.processInfo.environment),
-            background: background
-        ).launch(options)
-    }
-
-    /// Runs the checks one after another (classic and background modes) until the last, an abort or a stop.
-    private func runInOrder(
-        _ checks: [CheckDefinition],
-        resumer: CheckResumer,
-        starter: FreshStarter
-    ) async -> RunSummary {
         var summary = RunSummary()
         for (index, definition) in checks.enumerated() {
             if Task.isCancelled {
@@ -156,13 +137,13 @@ struct LiveRun {
                 break
             }
         }
+        summary.focusTakes = stealWatch.map { $0.steals.count } ?? regainer.focusTakes
+        if let stealWatch {
+            console.line("background mode: focus taken by the harness \(stealWatch.steals.count) time(s)"
+                + (stealWatch.steals.isEmpty ? "" : " (\(stealWatch.steals.joined(separator: ", ")))")
+                + "; brought forward by the person \(stealWatch.byThePerson) time(s)")
+        }
         return summary
-    }
-
-    private func reportSteals(_ stealWatch: FocusStealWatch) {
-        console.line("background mode: focus taken by the harness \(stealWatch.steals.count) time(s)"
-            + (stealWatch.steals.isEmpty ? "" : " (\(stealWatch.steals.joined(separator: ", ")))")
-            + "; brought forward by the person \(stealWatch.byThePerson) time(s)")
     }
 
     private func makeGate(pid: pid_t) -> InputGate {
