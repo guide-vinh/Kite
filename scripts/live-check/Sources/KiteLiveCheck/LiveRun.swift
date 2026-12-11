@@ -95,7 +95,11 @@ struct LiveRun {
             liveCheckHook: CopyHookPolicy.usesHook(mode: command.mode, environment: ProcessInfo.processInfo.environment),
             background: background
         ).launch(options)
-        let gate = InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode)
+        let recovery = focusRecovery()
+        let gate = InputGate(
+            pid: pid, identity: paths.identity, console: console, mode: command.mode,
+            maxFocusLosses: recovery.maxFocusLosses
+        )
         let stealWatch = background ? FocusStealWatch(identity: paths.identity, console: console) : nil
         gate.stealWatch = stealWatch
         stealWatch?.start()
@@ -104,10 +108,12 @@ struct LiveRun {
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
             appearance: command.appearance
         )
-        let regainer = FocusRegainer(gate: gate, console: console)
+        let regainer = FocusRegainer(gate: gate, console: console, recovery: recovery)
         let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context, regainer: regainer)
         let starter = FreshStarter(context: context, regainer: regainer, console: console)
-        let resumer = CheckResumer(runner: runner, starter: starter, gate: gate, console: console)
+        let resumer = CheckResumer(
+            runner: runner, starter: starter, gate: gate, console: console, regainer: regainer, recovery: recovery
+        )
         let checks = selectedChecks()
         if command.mode == .focusSafe {
             var summary = await FocusSafeLoop(runner: runner, starter: starter, gate: gate, console: console)
@@ -144,6 +150,17 @@ struct LiveRun {
                 + "; brought forward by the person \(stealWatch.byThePerson) time(s)")
         }
         return summary
+    }
+
+    /// HARNESSSTUCK: the hosted recovery only in classic mode on the GitHub-hosted runner with the hosted flag
+    /// (`HostedRunner.detect`); focus-safe and background runs never activate anything, wherever they run.
+    private func focusRecovery() -> FocusRecoveryPolicy {
+        let hosted = command.mode == .classic ? HostedRunner.detect(environment: ProcessInfo.processInfo.environment) : nil
+        if hosted != nil {
+            console.line("hosted runner: after a focus loss the copy is re-activated and the check runs again once; "
+                + "if the copy still is not frontmost the check is NOT RUN and the run goes on")
+        }
+        return FocusRecoveryPolicy(hosted: hosted)
     }
 
     private static func modeNote(_ mode: RunMode) -> String {

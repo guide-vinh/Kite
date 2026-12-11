@@ -31,13 +31,17 @@ final class InputGate {
     var stealWatch: FocusStealWatch?
     lazy var hook = CopyHookClient(bundleID: identity.bundleID)
 
-    init(pid: pid_t, identity: CopyIdentity, console: Console, mode: RunMode = .classic) {
+    /// `maxFocusLosses`: `FocusRecoveryPolicy.maxFocusLosses` (unbounded on the hosted runner only).
+    init(
+        pid: pid_t, identity: CopyIdentity, console: Console, mode: RunMode = .classic,
+        maxFocusLosses: Int = Limits.maxFocusLosses
+    ) {
         self.mode = mode
         self.pid = pid
         self.identity = identity
         self.console = console
         frontmost = FrontmostAppReader(identity: identity)
-        focusGuard = FocusGuard(identity: identity)
+        focusGuard = FocusGuard(identity: identity, maxLosses: maxFocusLosses)
     }
 
     /// The frontmost app's bundle id, combined strictly (see `FrontmostAppReader`).
