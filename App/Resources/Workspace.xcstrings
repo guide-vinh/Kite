@@ -1379,6 +1379,40 @@
         }
       }
     },
+    "reopenClosedTab.error.fileMissing %@" : {
+      "comment" : "Banner when Reopen Closed Tab finds the closed tab's file gone. %@: the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” no longer exists, so its tab can’t be reopened."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không còn tồn tại nên không thể mở lại tab của nó."
+          }
+        }
+      }
+    },
+    "reopenClosedTab.menu.title" : {
+      "comment" : "File menu item (beside Close Tab) and tab context menu item that bring back the last tab closed in this project window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen Closed Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại tab đã đóng"
+          }
+        }
+      }
+    },
     "sessionsBoard.cannotReview" : {
       "comment" : "Sessions board card: why the selected session cannot be reviewed. %@: the reason, e.g. Not a git repository.",
       "localizations" : {

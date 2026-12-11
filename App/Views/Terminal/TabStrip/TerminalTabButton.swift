@@ -103,6 +103,7 @@ struct TerminalTabButton: View {
         Button(action: onClose) {
             Text("terminal.menu.closeTab", tableName: "Terminal")
         }
+        ReopenClosedTabMenuItem()
         if let sendToCoordinator {
             Divider()
             HubHandoffMenuItems(entry: sendToCoordinator)
