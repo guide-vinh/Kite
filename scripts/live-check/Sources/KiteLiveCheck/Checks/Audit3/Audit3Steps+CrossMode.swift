@@ -22,8 +22,30 @@ extension Audit3Steps {
     func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
         switch verb {
         case "termtext": termText(rest)
+        case "termclick": try await terminalClick(rest, flags: [])
+        case "termcmdclick": try await terminalClick(rest, flags: .maskCommand)
+        case "fullscreen": try await fullScreen(rest != "off")
+        case "updaterelaunch": try await updateRelaunch()
+        case "startstub": try await startStub(rest)
+        case "focusterm": try await focusTerminal(last: rest == "last")
+        case "closeviewer": try await closeViewer()
+        case "realkey":
+            guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
+            try await gate.sendReal(stroke, what: rest)
+        default:
+            if try expectCrossMode(verb, rest, verdict: &verdict) { return true }
+            return try await runState(verb, rest, verdict: &verdict)
+        }
+        return true
+    }
+
+    /// The `expect-…` verbs of this extension; `false` when `verb` is not one of them.
+    func expectCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) throws -> Bool {
+        switch verb {
         case "expect-term":
             verdict.expect(terminalTexts().contains { $0.contains(rest) }, "a terminal shows \"\(rest)\"")
+        case "expect-no-term":
+            verdict.expect(!terminalTexts().contains { $0.contains(rest) }, "no terminal shows \"\(rest)\"")
         case "expect-claude":
             verdict.expect(
                 terminalTexts().contains { ClaudeLaunchReading.showsLaunch(of: rest, in: $0) },
@@ -33,15 +55,6 @@ extension Audit3Steps {
             let title = focusedWindow?.title ?? "none"
             let isRight = title == rest || title.hasSuffix(Self.titleSeparator + rest) // "cm" is not "x — cm2".
             verdict.expect(isRight, "the focused window is \"\(rest)\" or \"… — \(rest)\" (is: \(title))")
-        case "expect-no-term":
-            verdict.expect(!terminalTexts().contains { $0.contains(rest) }, "no terminal shows \"\(rest)\"")
-        case "termclick": try await terminalClick(rest, flags: [])
-        case "termcmdclick": try await terminalClick(rest, flags: .maskCommand)
-        case "fullscreen": try await fullScreen(rest != "off")
-        case "updaterelaunch": try await updateRelaunch()
-        case "startstub": try await startStub(rest)
-        case "focusterm": try await focusTerminal(last: rest == "last")
-        case "closeviewer": try await closeViewer()
         case "expect-tab":
             let labels = stripTabs().joined().compactMap(\.label)
             verdict.expect(labels.contains { $0.contains(rest) }, "an editor tab \"\(rest)\" (tabs: \(labels))")
@@ -53,10 +66,7 @@ extension Audit3Steps {
                 counts.count >= parts[0] && counts[parts[0] - 1] == parts[1],
                 "editor strip \(parts[0]) holds \(parts[1]) tabs (strips: \(counts))"
             )
-        case "realkey":
-            guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
-            try await gate.sendReal(stroke, what: rest)
-        default: return try await runState(verb, rest, verdict: &verdict)
+        default: return false
         }
         return true
     }
