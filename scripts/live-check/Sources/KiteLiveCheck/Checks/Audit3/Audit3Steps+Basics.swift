@@ -175,7 +175,9 @@ extension Audit3Steps {
         guard let area = AXSearch.all(AXQuery(role: kAXTextAreaRole), under: context.app).first(where: { $0.label == "Editor" }),
               let frame = EditorAX.frame(area)
         else { throw EditorCheckError.notFound("the editor of zz.txt") }
-        try await hand.click(at: CGPoint(x: frame.minX + 80, y: frame.minY + 12))
+        // The area's frame is the whole document; once scrolled, click inside its scroll view (run 48736079199).
+        let shown = area.element(kAXParentAttribute).flatMap(EditorAX.frame).map { $0.intersection(frame) } ?? frame
+        try await hand.click(at: CGPoint(x: shown.minX + 80, y: shown.minY + 12))
         for key in ["cmd+a", "backspace"] { try await handKey(key) }
     }
 

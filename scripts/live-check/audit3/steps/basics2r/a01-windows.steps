@@ -84,8 +84,9 @@ hclick 1 tree:one.txt
 hkey opt+cmd+h
 wait 1500
 windowsof TextEdit
-sh lsappinfo info -only hidden TextEdit
-expect-sh lsappinfo info -only hidden TextEdit | grep -qi true
+# BASICS2RJ: `lsappinfo info -only hidden TextEdit` printed [ NULL ] (no such key, no app by that name); the key is "Hidden".
+sh lsappinfo info -long -app com.apple.TextEdit | grep Hidden
+expect-sh lsappinfo info -long -app com.apple.TextEdit | grep -q '"Hidden"=true'
 expect-front
 expect-shown b3
 closeapp TextEdit

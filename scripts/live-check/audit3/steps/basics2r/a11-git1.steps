@@ -34,6 +34,9 @@ texts empty message
 expect-sh cd b3 && test "$(git rev-parse HEAD)" = "$(cat ../head.txt)"
 row G05 discard a file open in a tab with unsaved text
 sh cd b3 && git reset -q && echo ok
+# BASICS2RJ: ⌘0 (JetBrains keymap, the default) left the Changes list in the sidebar, so the tree had no a.txt; ⌘1 shows Files.
+hkey cmd+1
+wait 800
 hclick 2 tree:a.txt
 wait 1200
 hclick 1 ed:>A
@@ -48,6 +51,7 @@ texts discard question with unsaved text
 pressprefix Discard
 wait 1500
 sh cd b3 && cat a.txt
+expect-sh cd b3 && test "$(cat a.txt)" = "$(printf '1\n2\n3')"
 editortext after discard
 shotscreen after discard
 row G17 push, pull, fetch, history, blame

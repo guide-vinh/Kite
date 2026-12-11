@@ -24,7 +24,7 @@ wait 1000
 texts after match case
 shotscreen after match case
 pressprefix Match Case
-pressprefix Regular Expression
+pressprefix Use Regular Expression
 hkey cmd+a
 htype need(
 wait 1500
