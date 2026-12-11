@@ -48,4 +48,15 @@ extension TerminalTabsViewModel {
         wireViewportMovability(of: session, in: tab) // After the agent state, which sets `onAgentSignal`.
         wireSecretPrompt(of: session, in: tab) // Chains the input, output and exit callbacks.
     }
+
+    /// Starts a new session with the same configuration in the same tab (same id and position). Always a plain
+    /// shell: a startup command is one-shot, so restarting a New AI Session tab does not type it again.
+    func restart(id: UUID) {
+        guard let environment, !isClosed, let tab = tabs.first(where: { $0.id == id }) else {
+            return
+        }
+        tab.surface.terminate()
+        launch(in: tab, environment: environment)
+        checkSecretPromptNow()
+    }
 }

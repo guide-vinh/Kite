@@ -167,19 +167,6 @@ final class TerminalTabsViewModel {
         appearanceSync.startObserving()
     }
 
-    /// The resolved environment, or `nil` while it is still loading.
-    var environment: ShellEnvironment? {
-        host.readyEnvironment
-    }
-
-    /// Shown when the environment is the app's own one because the login shell could not be captured.
-    var showsFallbackNotice: Bool {
-        guard case .fallback = environment?.source else {
-            return false
-        }
-        return !isFallbackNoticeDismissed
-    }
-
     /// Waits until the environment is ready, then opens the first tab (only on the first call that gets there).
     /// Called from the panel's `.task`; returns early when that task is cancelled.
     func activate() async {
@@ -269,17 +256,6 @@ final class TerminalTabsViewModel {
         }
         updateViewedTab()
         tabsDidChange()
-        checkSecretPromptNow()
-    }
-
-    /// Starts a new session with the same configuration in the same tab (same id and position). Always a plain
-    /// shell: a startup command is one-shot, so restarting a New AI Session tab does not type it again.
-    func restart(id: UUID) {
-        guard let environment, !isClosed, let tab = tabs.first(where: { $0.id == id }) else {
-            return
-        }
-        tab.surface.terminate()
-        launch(in: tab, environment: environment)
         checkSecretPromptNow()
     }
 
