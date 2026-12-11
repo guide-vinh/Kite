@@ -1,0 +1,4 @@
+steps/basics2r/a09-term1.steps
+steps/basics2r/a10-term2.steps
+steps/basics2r/a11-git1.steps
+steps/basics2r/a12-git2.steps
