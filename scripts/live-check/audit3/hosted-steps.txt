@@ -1,0 +1,6 @@
+steps/basics2r/a08-editor2.steps
+steps/basics2r/a11-git1.steps
+steps/basics2r/a12-git2.steps
+steps/basics2r/a14-settings.steps
+steps/basics2r/a15-menus.steps
+steps/basics2r/a16-rest.steps
