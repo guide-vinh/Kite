@@ -1,0 +1,52 @@
+# REOPENTAB r2 (hosted, classic, HID keys and pointer; Split layout, English, light): Reopen Closed Tab in the context
+# menu of an editor file tab and of a terminal panel tab (real right click), disabled while nothing is closed (the
+# logged menu shows [disabled] / [enabled]), and picking it brings the tab back.
+sh rm -rf rt2 && mkdir -p rt2 && cd rt2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'one\n' > one.txt && printf 'two\n' > two.txt && git add -A && git commit -qm init && echo ok
+project rt2
+wait 2500
+hclick 2 tree:one.txt
+wait 800
+hclick 2 tree:two.txt
+wait 800
+expect-strip 1 2
+row C1 the editor tab's context menu has Reopen Closed Tab, disabled with nothing closed
+hright AXButton:one.txt
+shotscreen editor tab menu, nothing closed
+key esc
+wait 400
+expect-off File > Reopen Closed Tab
+row C2 Reopen Closed Tab in the editor tab's context menu brings back the closed file
+hclick 1 ed:two
+wait 400
+hkey cmd+w
+wait 1000
+expect-strip 1 1
+hright AXButton:one.txt
+shotscreen editor tab menu, one closed
+pick Reopen Closed Tab
+wait 1500
+expect-strip 1 2
+expect-tab two.txt
+expect-off File > Reopen Closed Tab
+row C3 the terminal panel tab's context menu has Reopen Closed Tab and brings back a closed terminal
+focusterm
+hkey cmd+t
+wait 2000
+htype echo ctx-mark-$((3*3))\n
+wait 1200
+has-term ctx-mark-9
+hkey cmd+w
+wait 1500
+no-term ctx-mark-9
+hright ~AXButton:Running, zsh
+shotscreen terminal tab menu, one closed
+pick Reopen Closed Tab
+wait 3000
+shotscreen terminal reopened from its tab menu
+has-term ctx-mark-9
+expect-off File > Reopen Closed Tab
+row C4 with the list empty again the terminal tab's item is disabled
+hright ~AXButton:Running, zsh
+shotscreen terminal tab menu, nothing closed
+key esc
+wait 400
