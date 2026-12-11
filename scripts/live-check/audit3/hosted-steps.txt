@@ -1,0 +1,12 @@
+steps/dockreopen/c01-on-screen.steps
+steps/dockreopen/c02-closed-welcome.steps
+steps/dockreopen/c03-closed-all.steps
+steps/dockreopen/c04-closed-keys.steps
+steps/dockreopen/c05-minimized.steps
+steps/dockreopen/c06-minimized-active.steps
+steps/dockreopen/c07-hidden.steps
+steps/dockreopen/c08-none-known.steps
+steps/dockreopen/c09-no-icon-closed.steps
+steps/dockreopen/c10-no-icon-minimized.steps
+steps/dockreopen/c11-settings-minimized.steps
+steps/dockreopen/c12-settings-closed.steps
