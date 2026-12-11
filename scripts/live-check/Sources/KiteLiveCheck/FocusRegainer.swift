@@ -12,14 +12,16 @@ import LiveCheckCore
 final class FocusRegainer {
     private let gate: InputGate
     private let console: Console
-    private let recovery: FocusRecoveryPolicy
     private var policy = FocusRegainPolicy()
     private var hostedReactivations = 0
 
-    init(gate: InputGate, console: Console, recovery: FocusRecoveryPolicy) {
+    init(gate: InputGate, console: Console) {
         self.gate = gate
         self.console = console
-        self.recovery = recovery
+    }
+
+    private var recovery: FocusRecoveryPolicy {
+        gate.recovery
     }
 
     var reactivations: Int {

@@ -71,7 +71,8 @@ struct SourceRulesTests {
         }
         #expect(callers == ["KiteLiveCheck/LiveRun.swift"])
         let run = try #require(try Self.swiftFiles().first { $0.name == "KiteLiveCheck/LiveRun.swift" })
-        #expect(run.text.contains("command.mode == .classic ? HostedRunner.detect(environment: ProcessInfo.processInfo"))
+        #expect(run.text.contains("let environment = ProcessInfo.processInfo.environment"))
+        #expect(run.text.contains("command.mode == .classic ? HostedRunner.detect(environment: environment)"))
     }
 
     @Test func forbiddenPatternsAreAbsent() throws {

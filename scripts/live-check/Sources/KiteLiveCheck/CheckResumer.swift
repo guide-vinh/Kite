@@ -22,8 +22,10 @@ struct CheckResumer {
     let starter: FreshStarter
     let gate: InputGate
     let console: Console
-    let regainer: FocusRegainer
-    let recovery: FocusRecoveryPolicy
+
+    private var recovery: FocusRecoveryPolicy {
+        gate.recovery
+    }
 
     func run(_ definition: CheckDefinition) async throws -> Result {
         let pauser = LockPauser(console: console)
@@ -67,8 +69,9 @@ struct CheckResumer {
                 return .lockLimit(reason)
             }
             if case .focusLost = interruption, let hosted = recovery.hosted,
-               !gate.identity.isCopy(bundleID: gate.frontmostBundleID) {
-                switch try await regainer.reactivateHosted(hosted) {
+               !gate.identity.isCopy(bundleID: gate.frontmostBundleID)
+            {
+                switch try await starter.regainer.reactivateHosted(hosted) {
                 case .retry: return .ready
                 case let .notRun(reason): return .focusGaveUp(reason)
                 }
