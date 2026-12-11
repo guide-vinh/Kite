@@ -9,6 +9,7 @@ import SwiftUI
 /// without one the group is not shown.
 struct TerminalBehaviorSettingsSection: View {
     @Environment(TerminalBehaviorSettingsViewModel.self) private var viewModel: TerminalBehaviorSettingsViewModel?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if let viewModel {
@@ -60,14 +61,19 @@ struct TerminalBehaviorSettingsSection: View {
             SettingsSegmentedControl(
                 selection: Bindable(viewModel).newTabFolder,
                 options: viewModel.newTabFolderChoices,
-                title: { Text(Self.title(of: $0), tableName: "Settings") },
+                title: { Self.title(of: $0, locale: locale) },
                 label: title
             )
             .settingsControl(.terminalNewTabFolder)
         }
     }
 
-    private static func title(of choice: TerminalNewTabFolder) -> LocalizedStringKey {
+    private static func title(of choice: TerminalNewTabFolder, locale: Locale) -> String {
+        let bundle = LocalizedBundle.bundle(for: locale)
+        return String(localized: titleKey(of: choice), table: "Settings", bundle: bundle, locale: locale)
+    }
+
+    private static func titleKey(of choice: TerminalNewTabFolder) -> String.LocalizationValue {
         switch choice {
         case .projectFolder: "settings.terminal.behavior.newTabFolder.project"
         case .currentTabFolder: "settings.terminal.behavior.newTabFolder.current"

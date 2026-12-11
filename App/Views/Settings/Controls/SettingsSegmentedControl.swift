@@ -6,12 +6,13 @@ import SwiftUI
 ///
 /// One keyboard stop, like `NSSegmentedControl` (piece E4): with the keyboard focus it shows the 2 pt accent ring
 /// (`SettingsFocusRing`) and the arrow keys move the selection (`SettingsControlKeys`). A click picks an item.
-/// VoiceOver sees a native segmented picker named `label`: a radio group whose selected option is its value, inside
-/// the keyboard stop named `label` (`SettingsFocusStop`).
+/// Assistive apps see a radio group whose radio buttons are the drawn items, frame for frame
+/// (`SettingsSegmentedAccessibility`, SEGAX), inside the keyboard stop named `label` whose value is the selected option
+/// (`SettingsFocusStop`). Titles are strings, so the accessibility segments carry the same text the items draw.
 struct SettingsSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [Value]
-    let title: (Value) -> Text
+    let title: (Value) -> String
     let label: Text
     @FocusState private var isFocused: Bool
     @Environment(\.isEnabled) private var isEnabled
@@ -19,18 +20,8 @@ struct SettingsSegmentedControl<Value: Hashable>: View {
     var body: some View {
         SettingsSegmentedTrack(selection: $selection, options: options, title: title, isFocused: isFocused)
             .opacity(isEnabled ? Layout.fullOpacity : Layout.iconButtonDisabledOpacity) // Dims like the switch.
-            .accessibilityRepresentation {
-                Picker(selection: $selection) {
-                    ForEach(options, id: \.self) { option in
-                        title(option).tag(option)
-                    }
-                } label: {
-                    label
-                }
-                .pickerStyle(.segmented)
-            }
-            // After the representation (AUDIT3 ST15): the focus stop contains the picker, so the focus lands on it.
-            .settingsFocusStop(label: label, value: title(selection))
+            // The focus stop contains the radio group, so the focus lands on it (AUDIT3 ST15).
+            .settingsFocusStop(label: label, value: Text(verbatim: title(selection)))
             .focused($isFocused)
             .focusEffectDisabled()
             .onKeyPress(keys: SettingsControlKeys.segmentedKeys) { press in

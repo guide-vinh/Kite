@@ -101,7 +101,7 @@ struct GeneralSettingsView: View {
             SettingsSegmentedControl(
                 selection: $viewModel.projectOpenTarget,
                 options: ProjectOpenTarget.allCases,
-                title: { Text($0.titleKey, tableName: "Settings") },
+                title: { $0.title(bundle: LocalizedBundle.bundle(for: locale), locale: locale) },
                 label: title
             )
             .settingsControl(.projectOpenTarget)

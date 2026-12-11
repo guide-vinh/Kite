@@ -3,8 +3,8 @@ import Foundation
 import LiveCheckCore
 
 /// The Settings segmented controls in Accessibility (read-only). `SettingsSegmentedControl` draws its own track and
-/// hands Accessibility a stand-in, `.accessibilityRepresentation { Picker(…).pickerStyle(.segmented) }`: radio buttons
-/// named by their option. A SwiftUI stand-in names its elements by `AXDescription` (as every SwiftUI button the
+/// lays a radio group over it (`SettingsSegmentedAccessibility`, SEGAX): radio buttons named by their option, each
+/// with its drawn segment's frame. A stand-in names its elements by `AXDescription` (as every SwiftUI button the
 /// harness presses), not always by `AXTitle`, and its picker label is not always on the group, so an option is found
 /// by title or label, and a picker by the options it holds when no group carries its label (LC2: "Settings picker
 /// Text size" and the radio "Current window" were not found by label/title alone).
