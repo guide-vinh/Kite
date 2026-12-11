@@ -38,7 +38,9 @@ struct WorkspaceReopenClosedTabTests {
         let workspace = await workspace(fixture)
         defer { workspace.close() }
         let tab = workspace.terminal.tabs[0]
+        workspace.terminal.beginRename(id: tab.id)
         workspace.terminal.commitRename(id: tab.id, name: "build")
+        #expect(tab.customName == "build")
         try session(of: tab).shellWorkingDirectoryResult = Self.folder
         await workspace.terminal.requestCloseTab(id: tab.id).value
         #expect(workspace.closedTabs.canReopen)

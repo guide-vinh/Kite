@@ -14,8 +14,9 @@ extension EditorTabsViewModel {
         closing.compactMap(closedRecord(of:)).forEach { onClosedForReopen(.editor($0)) }
     }
 
-    /// Brings `closed` back with the keyboard in it. A tab of the same file that is open already is selected instead;
-    /// a file that is gone is reported in the banner (`ReopenClosedTabError`) and nothing opens.
+    /// Brings `closed` back with the keyboard in it, at the end of the remaining pane when its own pane is gone. A tab
+    /// of the same file that is open already is selected instead; a file that is gone is reported in the banner
+    /// (`ReopenClosedTabError`) and nothing opens.
     func reopen(_ closed: ClosedEditorTab) async {
         if let open = tab(for: closed.url) {
             await selectFromStrip(open.id)
@@ -27,7 +28,9 @@ extension EditorTabsViewModel {
         }
         let tab = reopenedTab(closed)
         let pane = existingPane(closed.place.pane)
-        let index = panes.orderIndex(forSlot: closed.place.slot, in: pane, order: tabs.map(\.id), moving: nil)
+        // A pane that is gone gave its tabs to the remaining one after its own: the tab goes at that pane's end.
+        let slot = pane == closed.place.pane ? closed.place.slot : Int.max
+        let index = panes.orderIndex(forSlot: slot, in: pane, order: tabs.map(\.id), moving: nil)
         insert(tab, atSlot: index, pane: pane)
         await selectFromStrip(tab.id)
         if let viewState = closed.viewState, self.tab(withID: tab.id) != nil {
