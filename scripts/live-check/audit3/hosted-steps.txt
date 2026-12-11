@@ -1,0 +1,10 @@
+steps/basics2r/a01-windows.steps
+steps/basics2r/a05-tree1.steps
+steps/basics2r/a06-tree2.steps
+steps/basics2r/a07-editor1.steps
+steps/basics2r/a08-editor2.steps
+steps/basics2r/a09-term1.steps
+steps/basics2r/a10-term2.steps
+steps/basics2r/a11-git1.steps
+steps/basics2r/a12-git2.steps
+steps/basics2r/a13-search.steps
