@@ -1,0 +1,30 @@
+# TELEX2 diagnostic (hosted only): Telex selected while the editor has the keys; editor first, then the terminal.
+sh rm -rf b2 && mkdir -p b2 && printf '1\n2\n3\n4\n' > b2/f.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; echo see f.txt:3\n
+wait 800
+hclick 1 term:f.txt:3 +cmd
+wait 1200
+hclick 1 ed:>4
+wait 500
+row E1 editor first
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 ed:>4
+hkey return
+htype tieengs Vieetj ddaay 
+wait 600
+editortext e1
+has-ed tiếng Việt đây
+row E2 terminal second
+focusterm
+htype echo tieengs Vieetj
+wait 600
+shotscreen e2 terminal second
+hkey return
+wait 800
+termtext e2
+has-term tiếng Việt
+hinput com.apple.keylayout.US
