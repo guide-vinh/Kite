@@ -709,8 +709,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-TREE-13 · File context menu
 - **Statement:** Kite shall open a context menu on a right-click in the Files tab: on a row for that item, on the
   empty area for the project root. Its items, in order and grouped by dividers: New File…, New Folder… | Reveal in
-  Finder, Open with Default App, Open Terminal Here | Copy Path, Copy Relative Path | Rename… | Move to Trash (⌘⌫
-  shown). There is no double-click action (reserved for the editor).
+  Finder, Open with Default App, Open Terminal Here | Copy (⌘C), Paste (⌘V), Duplicate (⌘D) (FR-TREE-27, TREEMENU) |
+  Copy Path, Copy Relative Path | Rename… | Move to Trash (⌘⌫ shown). There is no double-click action (reserved for the editor).
 - **Rationale:** DECISIONS 2026-10-30 "Scope added by the user".
 - **Acceptance:** (1) The menu model lists these items in this order and sections for every tree target. (2) The
   tree list uses `contextMenu(forSelectionType: URL.self)`: a row click gives that row, an empty-area click gives the
@@ -725,7 +725,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** Kite shall enable the context menu items per target: a folder enables everything and New File/New
   Folder/Open Terminal Here act in the folder; a file, package or symlink (never followed, also a link to a folder
   that the tree opens since FIXBASICS: `FileNode.isActionFolder`) enables everything and they act in its parent; the empty area (project root) enables only New File, New Folder, Open Terminal Here, Reveal
-  in Finder and Copy Path, and shows the other items disabled. Open Terminal Here is disabled while no terminal tab can
+  in Finder, Paste and Copy Path, and shows the other items disabled. Paste is disabled on every target while the
+  clipboard holds no files. Open Terminal Here is disabled while no terminal tab can
   be opened.
 - **Rationale:** DECISIONS 2026-10-30; design choice (brief 14): packages and symlinks behave as files; the root's
   limits stay visible.
@@ -898,7 +899,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** With the tree focused, Edit > Copy (⌘C) shall put the selected row's item on the clipboard as a file,
   Edit > Paste (⌘V) shall copy the clipboard's files (also a Finder Copy) into the selected folder (a selected file: its
   folder; no selection: the project root) through the drop's copy (FR-TREE-25, FR-TREE-26), and ⌘D shall duplicate the
-  selected row beside itself. An item pasted or duplicated into its own folder gets Finder's copy name ("notes
+  selected row beside itself. The row menu's Copy, Paste and Duplicate (FR-TREE-13) do the same on the clicked row
+  (Paste into the clicked folder, a clicked file's folder, or the root for the empty area) and are enabled exactly when
+  the keys work: Copy and Duplicate on a row, Paste while the clipboard holds files. An item pasted or duplicated into its own folder gets Finder's copy name ("notes
   copy.txt", then "notes copy 2.txt"; a folder "src copy"; VI "bản sao").
 - **Rationale:** basics2 F17, F18 (BASICS3): the Mac's Finder keys did nothing in the tree.
 - **Acceptance:** As in the statement; ⌘D is the tree's key in both presets (the Edit menu's Duplicate Line, same key,

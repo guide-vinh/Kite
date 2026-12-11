@@ -1,0 +1,28 @@
+# TREEMENU f05-treemenu (hosted, classic, pointer at the HID tap): the row menu's Copy, Paste and Duplicate do what
+# ⌘C, ⌘V and ⌘D do; Paste is enabled only while the clipboard holds files (the log lists each item's state and key).
+sh rm -rf b5 && mkdir -p b5/sub && echo one > b5/one.txt && echo two > b5/two.txt && cd b5 && git init -q -b main && echo ok
+project b5
+wait 2500
+row M01 Paste disabled without files on the clipboard
+# Copy Path leaves text, no files, on the copy's clipboard.
+hright tree:one.txt
+pick Copy Path
+wait 400
+hright tree:sub
+shotscreen row menu without files on the clipboard
+hkey esc
+row M02 menu Copy then menu Paste into a folder
+hright tree:one.txt
+pick Copy
+wait 400
+hright tree:sub
+shotscreen row menu with a file on the clipboard
+pick Paste
+wait 1000
+expect-sh test -f b5/sub/one.txt
+row M03 menu Duplicate
+hright tree:two.txt
+pick Duplicate
+wait 800
+expect-sh test -f 'b5/two copy.txt'
+tree after duplicate

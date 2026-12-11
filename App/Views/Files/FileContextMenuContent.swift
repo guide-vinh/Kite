@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The items of a file context menu (tree row, tree empty area or Changes row): sections separated by dividers,
-/// disabled items greyed out, Move to Trash destructive with its ⌘⌫ hint.
+/// disabled items greyed out, Move to Trash destructive with its ⌘⌫ hint, Copy, Paste and Duplicate with ⌘C, ⌘V, ⌘D.
 struct FileContextMenuContent: View {
     let menu: FileContextMenu
     let perform: (FileContextAction) -> Void
@@ -25,7 +25,7 @@ struct FileContextMenuContent: View {
             Text(item.action.title, tableName: "Workspace")
         }
         .disabled(!item.isEnabled)
-        if let shortcut = item.action.shortcutAction.flatMap(keymap.shortcut(for:)) {
+        if let shortcut = item.action.shortcut(in: keymap) {
             button.keyboardShortcut(shortcut.keyboardShortcut)
         } else {
             button

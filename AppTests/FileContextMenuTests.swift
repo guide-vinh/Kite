@@ -11,15 +11,19 @@ struct FileContextMenuTests {
     }
 
     private let treeOrder: [FileContextAction] = [
-        .newFile, .newFolder, .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copyPath, .copyRelativePath,
-        .rename, .moveToTrash,
+        .newFile, .newFolder, .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copy, .paste, .duplicate,
+        .copyPath, .copyRelativePath, .rename, .moveToTrash,
     ]
     private let changeOrder: [FileContextAction] = [
         .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copyPath, .copyRelativePath,
     ]
 
-    private func menu(_ target: FileContextTarget, canOpenTerminal: Bool = true) -> FileContextMenu {
-        FileContextMenu(target: target, projectRoot: root, canOpenTerminal: canOpenTerminal)
+    private func menu(
+        _ target: FileContextTarget,
+        canOpenTerminal: Bool = true,
+        canPaste: Bool = true
+    ) -> FileContextMenu {
+        FileContextMenu(target: target, projectRoot: root, canOpenTerminal: canOpenTerminal, canPaste: canPaste)
     }
 
     private func node(
@@ -45,7 +49,7 @@ struct FileContextMenuTests {
         #expect(menu.terminalDirectory == folder.url)
         #expect(menu.itemURL == folder.url)
         #expect(menu.relativePath == "src/lib")
-        #expect(menu.sections.count == 5)
+        #expect(menu.sections.count == 6)
     }
 
     @Test(arguments: [
@@ -76,7 +80,7 @@ struct FileContextMenuTests {
         let menu = menu(.treeBackground)
         #expect(menu.items.map(\.action) == treeOrder)
         let enabled = Set(menu.items.filter(\.isEnabled).map(\.action))
-        #expect(enabled == [.newFile, .newFolder, .openTerminalHere, .revealInFinder, .copyPath])
+        #expect(enabled == [.newFile, .newFolder, .openTerminalHere, .revealInFinder, .paste, .copyPath])
         #expect(menu.creationFolder == root)
         #expect(menu.terminalDirectory == root)
         #expect(menu.itemURL == root)
@@ -90,7 +94,35 @@ struct FileContextMenuTests {
         #expect(menu(.treeItem(file), canOpenTerminal: false).enabledItems.map(\.action)
             == treeOrder.filter { $0 != .openTerminalHere })
         #expect(menu(.treeBackground).enabledItems.map(\.action)
-            == [.newFile, .newFolder, .revealInFinder, .openTerminalHere, .copyPath])
+            == [.newFile, .newFolder, .revealInFinder, .openTerminalHere, .paste, .copyPath])
+    }
+
+    /// Copy, Paste and Duplicate are enabled exactly when their keys work: Copy and Duplicate on a row (never the
+    /// project root), Paste only while the clipboard holds files (FR-TREE-27).
+    @Test(arguments: [true, false])
+    func pasteIsEnabledOnlyWithFilesOnTheClipboard(canPaste: Bool) {
+        let file = node("a.txt", in: src)
+        let folder = node("lib", in: src, isDirectory: true)
+        for target in [FileContextTarget.treeItem(file), .treeItem(folder), .treeBackground] {
+            #expect(menu(target, canPaste: canPaste).isEnabled(.paste) == canPaste)
+        }
+        #expect(menu(.treeItem(file), canPaste: canPaste).isEnabled(.copy))
+        #expect(menu(.treeItem(file), canPaste: canPaste).isEnabled(.duplicate))
+        #expect(!menu(.treeBackground, canPaste: canPaste).isEnabled(.copy))
+        #expect(!menu(.treeBackground, canPaste: canPaste).isEnabled(.duplicate))
+        let change = menu(.change(url: file.url, exists: true), canPaste: canPaste)
+        #expect(!change.items.contains { [.copy, .paste, .duplicate].contains($0.action) })
+    }
+
+    /// The items show the keys that do the same in the tree, in both presets: ⌘C, ⌘V, ⌘D and ⌘⌫.
+    @Test(arguments: [KeymapPreset.kiteClassic, .jetBrains])
+    func clipboardItemsShowTheTreeKeys(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        #expect(FileContextAction.copy.shortcut(in: keymap) == Shortcut(key: "c", modifiers: [.command]))
+        #expect(FileContextAction.paste.shortcut(in: keymap) == Shortcut(key: "v", modifiers: [.command]))
+        #expect(FileContextAction.duplicate.shortcut(in: keymap) == ShortcutRegistry.duplicateTreeItem)
+        #expect(FileContextAction.moveToTrash.shortcut(in: keymap) == keymap.shortcut(for: .moveToTrash))
+        #expect(FileContextAction.copyPath.shortcut(in: keymap) == nil)
     }
 
     @Test func existingChangeIsReadOnlyWithEverythingEnabled() {

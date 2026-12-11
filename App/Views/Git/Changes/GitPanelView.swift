@@ -109,7 +109,7 @@ struct GitPanelView: View {
 
     /// The not-a-repository link: a new terminal tab in the project folder (the tree background's Open Terminal Here).
     private var openInTerminal: LabeledAction {
-        let menu = actions.menu(for: .treeBackground)
+        let menu = actions.menu(for: .treeBackground, canPaste: false) // Only its terminal item is used.
         return LabeledAction(
             title: Text("git.notARepository.openInTerminal", tableName: "Workspace"),
             isEnabled: menu.isEnabled(.openTerminalHere)

@@ -69,6 +69,23 @@
         }
       }
     },
+    "contextMenu.copy" : {
+      "comment" : "File tree row menu: put the item on the clipboard as a file (Finder's Copy, ⌘C).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
     "contextMenu.copyPath" : {
       "comment" : "Context menu: copy the item's absolute path to the clipboard.",
       "localizations" : {
@@ -99,6 +116,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sao chép đường dẫn tương đối"
+          }
+        }
+      }
+    },
+    "contextMenu.duplicate" : {
+      "comment" : "File tree row menu: copy the item beside itself under a copy name (Finder's Duplicate, ⌘D).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhân bản"
           }
         }
       }
@@ -184,6 +218,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở bằng ứng dụng mặc định"
+          }
+        }
+      }
+    },
+    "contextMenu.paste" : {
+      "comment" : "File tree row menu: copy the files on the clipboard into this folder (Finder's Paste, ⌘V).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán"
           }
         }
       }
