@@ -1,0 +1,4 @@
+steps/basics2/t04-links.steps
+steps/basics2r/a13-search.steps
+steps/basics2r/a14-settings.steps
+steps/basics2r/a15-menus.steps
