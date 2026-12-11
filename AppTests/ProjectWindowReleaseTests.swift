@@ -96,12 +96,22 @@ struct ProjectWindowReleaseTests {
     }
 
     @Test func aHostedWindowClosedAtOnceIsReleased() async {
+        AutoreleaseProbe.start() // WINREL probe only.
         var window: NSWindow? = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
         let weak = Weak(window)
+        if let window {
+            AutoreleaseProbe.target(window)
+        }
+        AutoreleaseProbe.markClose()
         window?.close()
         window = nil
         await closeAndDrain(weak)
-        #expect(await released(weak), "control: a plain hosted window, never on screen")
+        let gone = await Poll.until(timeout: Self.releaseTimeout) {
+            AutoreleaseProbe.postEvent()
+            return weak.object == nil
+        }
+        Issue.record("WINREL released \(gone)\n\(AutoreleaseProbe.report())")
+        #expect(gone, "control: a plain hosted window, never on screen")
     }
 
     /// The window shell's retention is AppKit's: no SwiftUI, no Kite view, on screen for a moment, then closed.
