@@ -1,0 +1,4 @@
+steps/panerestore/p1-tabs-h11.steps
+steps/panerestore/p2-tabs-terminals-left.steps
+steps/panerestore/p3-split-files.steps
+standard
