@@ -1,0 +1,9 @@
+steps/panerestore/p1-tabs-h11.steps
+steps/panerestore/p2-tabs-terminals-left.steps
+steps/panerestore/p3-split-files.steps
+steps/reopentab/r1-menu-key.steps
+steps/reopentab/r2-context-menus.steps
+steps/reopentab/r3-tabs-panes.steps
+steps/reopentab/r4-dark-vi.steps
+steps/reopentab/r5-windows.steps
+steps/smallux/u01-trash-hint.steps
