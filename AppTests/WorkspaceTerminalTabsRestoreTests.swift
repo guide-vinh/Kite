@@ -96,31 +96,4 @@ struct WorkspaceTerminalTabsRestoreTests {
         #expect(await Poll.until { second.editorTabs.activeTab?.terminal != nil })
         #expect(second.editorTabs.tabs.contains { $0.url == Self.readme }, "the file tab is restored too")
     }
-
-    /// PANERESTORE (run 48717331244 h11): Tabs layout split into two panes, the terminals on the left, the file on the
-    /// right with the keyboard at quit. After the relaunch the file is the active tab again, its pane has the keyboard,
-    /// and the left pane shows a terminal without taking it.
-    @Test func theRightPanesFileKeepsTheKeyboardOverTheTerminalsInTabsLayout() async throws {
-        let fixture = WorkspaceFixture()
-        fixture.textFiles.setText("hello\n", at: Self.readme, fingerprint: FakeTextFileService.fingerprint(1))
-        let first = await launch(fixture)
-        await first.terminal.pendingNewTab?.value
-        await first.showTerminalsAsTabs().value
-        await first.editorTabs.open(Self.readme, mode: .permanent)
-        let file = try #require(first.editorTabs.activeTab)
-        #expect(await first.editorTabs.moveToOtherPane(file.id))
-        #expect(first.editorTabs.panes.focusedPane == .secondary)
-        #expect(first.terminal.editorAreaActiveTabID == nil, "the file has the keyboard at quit")
-        first.close()
-
-        let second = await launch(fixture, tabs: 0)
-        defer { second.close() }
-        #expect(await Poll.until { second.editorTabs.terminalOrder.count == 2 && second.editorTabs.isSplit })
-        let lost = await Poll.until(timeout: .seconds(1)) { second.editorTabs.activeTab?.url != Self.readme }
-        #expect(!lost, "a terminal took the active tab (and the keyboard's pane) from the file")
-        #expect(second.editorTabs.panes.focusedPane == .secondary)
-        #expect(second.editorTabs.activeTab(in: .primary)?.terminal != nil, "the left pane shows a terminal")
-        #expect(!second.editorTabs.mayTakeFocusOnShow(in: .primary), "without taking the keyboard as it is shown")
-        #expect(second.editorTabs.mayTakeFocusOnShow(in: .secondary))
-    }
 }

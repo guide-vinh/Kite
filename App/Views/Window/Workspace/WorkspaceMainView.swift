@@ -46,8 +46,7 @@ struct WorkspaceMainView: View {
                     if let stripTab = tabs.tab(forTerminal: id) {
                         tabs.paneTookFocus(tabID: stripTab.id) // A click into the other pane's terminal.
                     }
-                },
-                paneMayTakeFocus: { [pane] in tabs.mayTakeFocusOnShow(in: pane) }
+                }
             )
         }
     }

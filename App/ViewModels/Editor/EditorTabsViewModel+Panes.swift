@@ -116,13 +116,6 @@ extension EditorTabsViewModel {
         isSplit && panes.focusedPane != pane
     }
 
-    /// Whether `pane`'s shown terminal may take the keyboard on its own as it is shown: unsplit, or `pane` has the
-    /// keyboard. The other pane's terminal never does (PANERESTORE): shown there after a relaunch, it would take the
-    /// keyboard and its pane from the tab that had them at quit (`paneTookFocus(tabID:)`).
-    func mayTakeFocusOnShow(in pane: EditorPane) -> Bool {
-        !canFocus(pane)
-    }
-
     /// ⌃⌘← / ⌃⌘→: `pane`'s shown tab (else its first) becomes the active tab, with the keyboard.
     func focus(_ pane: EditorPane) async {
         guard canFocus(pane), let id = panes.otherActiveTabID ?? tabs(in: pane).first?.id else {

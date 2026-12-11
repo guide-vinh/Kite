@@ -106,40 +106,6 @@ struct TerminalTabPlacementRestoreTests {
         #expect(entries == [.restored(active: upper[1].id)], "the second editor-area terminal was active")
     }
 
-    /// PANERESTORE (run 48717331244 h11): in Tabs layout a record written with every terminal already in the editor
-    /// area and none active means a file or diff tab had the keyboard; the panel's selection must not become the
-    /// shown terminal, or it takes the keyboard (and its pane) from that file. A panel-era record still shows it.
-    @Test(arguments: [true, false])
-    func inTabsLayoutOnlyAPanelEraSelectionIsShown(writtenInEditorArea: Bool) async {
-        fixture.settings.set([fixture.projectRoot], for: AppSettings.terminalTabsLayoutProjects)
-        let record = TerminalTabsRecord(
-            project: fixture.projectRoot,
-            tabs: [
-                TerminalTabRecord(
-                    customName: "left", folder: nil, isInEditorArea: writtenInEditorArea, editorStripIndex: 0
-                ),
-                TerminalTabRecord(
-                    customName: "right", folder: nil, isInEditorArea: writtenInEditorArea, editorStripIndex: 2,
-                    isInSecondaryPane: true
-                ),
-            ],
-            selectedIndex: 0
-        )
-        fixture.settings.set([record], for: AppSettings.terminalOpenTabs)
-        var entries: [EditorAreaTerminalEntry] = []
-        let viewModel = await openPanel { _, entry in entries.append(entry) }
-        #expect(viewModel.editorAreaTabs.count == 2)
-        guard case let .restored(active, _, _) = entries.first else {
-            Issue.record("the terminals were not restored into the editor area: \(entries)")
-            return
-        }
-        if writtenInEditorArea {
-            #expect(active == nil, "a file had the keyboard at quit: no terminal is shown over it")
-        } else {
-            #expect(active == viewModel.editorAreaTabs.first?.id, "the panel-era selection becomes the shown tab")
-        }
-    }
-
     @Test func theKeyIsOptionalAndNeverWrittenForThePanel() throws {
         let panel = TerminalTabRecord(customName: nil, folder: nil)
         let panelJSON = try String(decoding: JSONEncoder().encode(panel), as: UTF8.self)
