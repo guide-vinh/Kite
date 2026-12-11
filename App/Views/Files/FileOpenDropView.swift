@@ -1,11 +1,9 @@
 import AppKit
 
-/// A place where dropped files open (FR-PRJ-13): the editor area, a tab strip, Welcome. It takes drags of files from
-/// any
-/// app and from the Files tree, offers a copy (nothing is copied or moved: the files open) and hands them over once the
-/// drag is over (`WorkAfterDrag`). Clicks never reach it. In front of the editor it takes the files before the text
-/// view,
-/// which would insert them as text; text and tab drags carry no file and pass it by.
+/// A place where dropped files open (FR-PRJ-15): the editor area, a tab strip, Welcome. It takes drags of files from
+/// any app and from the Files tree, offers a copy (nothing is copied or moved: the files open) and hands them over once
+/// the drag is over (`WorkAfterDrag`). Clicks never reach it. In front of the editor it takes the files before the text
+/// view, which would insert them as text; text and tab drags carry no file and pass it by.
 final class FileOpenDropView: NSView {
     var onHover: @MainActor (Bool) -> Void = { _ in }
     /// `nil`: no drop is taken.

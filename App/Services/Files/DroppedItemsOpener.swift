@@ -1,6 +1,6 @@
 import Foundation
 
-/// Opens what was dropped on a window (FR-PRJ-13), files through `FileOpenRouter`, folders as projects. Nothing is
+/// Opens what was dropped on a window (FR-PRJ-15), files through `FileOpenRouter`, folders as projects. Nothing is
 /// copied
 /// or moved.
 @MainActor

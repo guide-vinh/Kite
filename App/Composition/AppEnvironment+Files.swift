@@ -41,7 +41,7 @@ extension AppEnvironment {
         }
     }
 
-    /// Opens what is dropped on a window (FR-PRJ-13).
+    /// Opens what is dropped on a window (FR-PRJ-15).
     static func droppedItemsOpener(
         windows: ProjectWindowsModel,
         picker: ProjectPickerViewModel,

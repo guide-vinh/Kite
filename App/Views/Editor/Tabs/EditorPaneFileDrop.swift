@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An editor pane's column as a drop target of files (FR-PRJ-13): the tab strip and everything under it, with the pane
+/// An editor pane's column as a drop target of files (FR-PRJ-15): the tab strip and everything under it, with the pane
 /// highlighted while files hover. A terminal tab's own area is left to the terminal, which inserts the path
 /// (FR-TERM-45). One area in front of it all: the editor's text view takes files itself, and so does the strip's
 /// `onDrop`, which AppKit offers every kind of item, whatever types it names.
