@@ -13,12 +13,16 @@ struct LabelCatalogTests {
         .appendingPathComponent("App/Resources")
 
     private static func english(_ key: String, table: String) throws -> String? {
+        try localized(key, table: table, language: "en")
+    }
+
+    private static func localized(_ key: String, table: String, language: String) throws -> String? {
         let data = try Data(contentsOf: resources.appendingPathComponent("\(table).xcstrings"))
         let root = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let strings = try #require(root["strings"] as? [String: Any])
         let entry = strings[key] as? [String: Any]
         let localizations = entry?["localizations"] as? [String: Any]
-        let unit = (localizations?["en"] as? [String: Any])?["stringUnit"] as? [String: Any]
+        let unit = (localizations?[language] as? [String: Any])?["stringUnit"] as? [String: Any]
         return unit?["value"] as? String
     }
 
@@ -35,6 +39,14 @@ struct LabelCatalogTests {
         let close = try Self.english("projectRail.action.closeProject", table: "ProjectRail")
         #expect(close == V1Labels.closeProjectAction)
         #expect(try Self.english("projectRail.accessibility.current", table: "ProjectRail") == V1Labels.currentProject)
+    }
+
+    /// CMNAME2: the editor strip read in a Vietnamese copy (crossmode h8, hosted 48717331244: "tabs: []").
+    @Test func editorStripInBothLanguages() throws {
+        #expect(try Self.english("editor.tabs.label", table: "Editor") == V1Labels.editorTabs)
+        let vietnamese = try Self.localized("editor.tabs.label", table: "Editor", language: "vi")
+        #expect(vietnamese == V1Labels.editorTabsVietnamese)
+        #expect(V1Labels.editorTabsAnyLanguage == [V1Labels.editorTabs, V1Labels.editorTabsVietnamese])
     }
 
     @Test func branchLineLabel() throws {

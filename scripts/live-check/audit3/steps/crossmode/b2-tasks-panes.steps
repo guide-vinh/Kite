@@ -10,7 +10,8 @@ axaction slow = Run “slow” in a new terminal tab
 wait 5000
 texts Split run task
 termtext Split run task
-expect-text slow, Close Tab
+# The run task's tab is named after the task: "Running, slow, zsh, Close Tab" (state, task, process).
+expect-text slow, zsh, Close Tab
 press Files
 wait 800
 # ===== Tabs: the same task =====
@@ -34,7 +35,7 @@ press New AI Session
 wait 5000
 termtext Tabs two ai sessions
 texts Tabs two ai sessions
-expect-term claude --name cm-2
+expect-claude cm-2
 # ===== right pane: a file left, the terminal right =====
 selectrow app.swift
 wait 1500

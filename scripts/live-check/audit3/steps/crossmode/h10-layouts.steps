@@ -1,0 +1,156 @@
+# CROSSMODE h10 (hosted, classic): b1 with a verdict on each row. The same feature walk in Split layout, then in Tabs
+# layout (⌃⌘T): AI session, Run task, bell, scrollback, maximize, diff tab, image preview, open from tree.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split: AI session start (stub claude via the fixture shell) =====
+press New AI Session
+wait 5000
+termtext Split ai session
+expect-claude cm
+# ===== Split: Run panel task (the row and Return) =====
+press Run
+wait 1500
+# Return runs the selected task while the list has the keyboard (RunPanelView): View > Tool Windows > Run gives it
+# the keyboard, as a person without the pointer does; an AX row selection alone does not (hosted 48717331244)
+menu View > Tool Windows > Run
+wait 600
+selectrow slow
+key return
+wait 5000
+texts Split run after
+termtext Split run after
+has-term slow-done
+press Files
+wait 800
+# ===== Split: bell in a tab that is not in view =====
+key cmd+t
+wait 2500
+type sleep 2; printf '\a'; echo bell-sent
+key return
+key cmd+t
+wait 4500
+texts Split bell
+expect-text Running, zsh, Needs you
+# viewing the tab clears its mark (so the Tabs walk's bell is its own); then a fresh tab for the scrollback
+press Running, zsh, Needs you
+wait 1000
+expect-no-text Needs you
+key cmd+t
+wait 2500
+# ===== Split: scrollback (the fresh tab, so its top is the command) =====
+type seq 1 300
+key return
+wait 1500
+key cmd+home
+wait 800
+termtext Split scrollback top
+has-term seq 1 300\n1\n2\n3
+key cmd+end
+wait 400
+# ===== Split: maximize =====
+press Maximize Terminal
+wait 1200
+shot Split maximized
+expect-there arrow.down.right.and.arrow.up.left
+press Maximize Terminal
+wait 1000
+expect-there arrow.up.left.and.arrow.down.right
+# ===== Split: diff tab and image preview =====
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 2000
+texts Split diff
+expect-tab app.swift, preview, diff
+expect-key-window app.swift — cm
+press Files
+wait 800
+selectrow pic.png
+wait 2000
+shot Split image
+expect-tab pic.png
+expect-key-window pic.png — cm
+# ===== Split: open from tree =====
+selectrow notes.md
+wait 1500
+expect-key-window notes.md — cm
+expect-tab notes.md
+# ===== switch to Tabs layout =====
+key ctrl+cmd+t
+wait 2500
+outline tabs after switch
+expect-there Show Terminals in Panel
+# ===== Tabs: AI session start (stub claude via the fixture shell) =====
+press New AI Session
+wait 5000
+termtext Tabs ai session
+expect-claude cm-2
+# ===== Tabs: Run panel task (the row and Return) =====
+press Run
+wait 1500
+# Return runs the selected task while the list has the keyboard (RunPanelView): View > Tool Windows > Run gives it
+# the keyboard, as a person without the pointer does; an AX row selection alone does not (hosted 48717331244)
+menu View > Tool Windows > Run
+wait 600
+selectrow slow
+key return
+wait 5000
+texts Tabs run after
+termtext Tabs run after
+has-term slow-done
+press Files
+wait 800
+# ===== Tabs: bell in a tab that is not in view =====
+key cmd+t
+wait 2500
+type sleep 2; printf '\a'; echo bell-sent
+key return
+key cmd+t
+wait 4500
+texts Tabs bell
+expect-text Running, zsh, Needs you
+# viewing the tab clears its mark (so the Tabs walk's bell is its own); then a fresh tab for the scrollback
+press Running, zsh, Needs you
+wait 1000
+expect-no-text Needs you
+key cmd+t
+wait 2500
+# ===== Tabs: scrollback (the fresh tab, so its top is the command) =====
+type seq 1 300
+key return
+wait 1500
+key cmd+home
+wait 800
+termtext Tabs scrollback top
+has-term seq 1 300\n1\n2\n3
+key cmd+end
+wait 400
+# ===== Tabs: maximize =====
+press Maximize Terminal
+wait 1200
+shot Tabs maximized
+expect-there arrow.down.right.and.arrow.up.left
+press Maximize Terminal
+wait 1000
+expect-there arrow.up.left.and.arrow.down.right
+# ===== Tabs: diff tab and image preview =====
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 2000
+texts Tabs diff
+expect-tab app.swift, preview, diff
+expect-key-window app.swift — cm
+press Files
+wait 800
+selectrow pic.png
+wait 2000
+shot Tabs image
+expect-tab pic.png
+expect-key-window pic.png — cm
+# ===== Tabs: open from tree =====
+selectrow notes.md
+wait 1500
+expect-key-window notes.md — cm
+expect-tab notes.md

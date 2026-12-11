@@ -1,0 +1,116 @@
+# CROSSMODE h6 (hosted, classic): b2 with a verdict on each row. Run task and New AI Session in Split and Tabs layout;
+# then the terminal in the right editor pane (⌘\) with the terminal rows, and editor rows while it holds that pane.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split: Run panel task (the row's "Run in a new terminal tab" action) =====
+press Run
+wait 1200
+axaction slow = Run “slow” in a new terminal tab
+wait 5000
+texts Split run task
+termtext Split run task
+# The task's tab is named after it: "Running, slow, zsh, Close Tab" (state, task, process); the task ran.
+expect-text slow, zsh, Close Tab
+has-term slow-done
+press Files
+wait 800
+# ===== Tabs: the same task (its tab becomes the active one) =====
+key ctrl+cmd+t
+wait 2500
+press Run
+wait 1200
+axaction slow = Run “slow” in a new terminal tab
+wait 5000
+texts Tabs run task
+outline Tabs run task
+expect-key-window slow — cm
+has-term slow-done
+shot Tabs run task
+press Files
+wait 800
+# ===== Tabs: two New AI Sessions; the second gets a new --name =====
+press New AI Session
+wait 5000
+press New AI Session
+wait 5000
+termtext Tabs two ai sessions
+expect-claude cm-2
+expect-key-window ✳ cm-2 — cm
+# ===== right pane: a file left, the terminal right =====
+selectrow app.swift
+wait 1500
+press Running, zsh
+wait 800
+key cmd+backslash
+wait 2000
+outline right pane split
+shot right pane split
+expect-strip 2 1
+expect-key-window zsh — cm
+# terminal rows in the right pane: scrollback top, a new tab, a bell in a tab not in view, maximize
+type seq 1 300; echo right-pane-out
+key return
+wait 1500
+key cmd+home
+wait 600
+termtext right pane scrollback top
+has-term right-pane-out\n1\n2\n3
+key cmd+end
+key cmd+t
+wait 2000
+outline right pane after cmd+t
+expect-strip 2 2
+type sleep 2; printf '\a'
+key return
+key cmd+t
+wait 4500
+texts right pane bell
+expect-strip 2 3
+expect-text Running, zsh, Needs you
+press Maximize Terminal
+wait 1200
+outline right pane maximized
+shot right pane maximized
+expect-there arrow.down.right.and.arrow.up.left
+press Maximize Terminal
+wait 1000
+outline right pane unmaximized
+expect-there arrow.up.left.and.arrow.down.right
+press New AI Session
+wait 5000
+outline right pane ai session
+termtext right pane ai session
+expect-claude cm-3
+expect-strip 2 4
+press Run
+wait 1200
+axaction all = Run “all” in a new terminal tab
+wait 4000
+outline right pane run task
+expect-strip 2 5
+expect-key-window all — cm
+press Files
+wait 800
+# editor rows while the right pane holds a terminal: they open in the focused (right) pane
+selectrow notes.md
+wait 1500
+outline right pane open from tree
+expect-strip 2 6
+expect-key-window notes.md — cm
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 1500
+outline right pane diff
+expect-tab app.swift, preview, diff
+expect-strip 2 7
+press Files
+wait 800
+selectrow pic.png
+wait 1500
+outline right pane image
+shot right pane image
+expect-key-window pic.png — cm
+expect-strip 1 5
+expect-tab pic.png

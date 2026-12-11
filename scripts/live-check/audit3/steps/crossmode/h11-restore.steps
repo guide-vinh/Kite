@@ -1,0 +1,58 @@
+# CROSSMODE h11 (hosted, classic): b3's quit + relaunch rows with verdicts. Split layout (maximized terminal, two
+# tabs), then Tabs layout (a file left, a terminal right, a diff tab, an image tab). b3's update relaunch rows
+# (`updaterelaunch`, the resumed claude stub) need the Debug build's command channel and stay in b3.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'notes\n' > notes.md && printf 'let x = 1\n' > src/main.swift && printf 'all:\n\techo hi\nslow:\n\t@sleep 2; echo slow-done\n' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10\nlet beta = 2\nlet gamma = 3\n' > app.swift && printf 'second\n' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+project cm
+wait 3000
+# ===== Split state =====
+key cmd+t
+wait 2000
+type echo split-second-tab
+key return
+press Maximize Terminal
+wait 1200
+outline Split before relaunch
+expect-there arrow.down.right.and.arrow.up.left
+has-term split-second-tab
+# ===== Split: quit + relaunch =====
+relaunch
+wait 5000
+windows
+outline Split after relaunch
+shot Split after relaunch
+expect-there arrow.down.right.and.arrow.up.left
+expect-text Running, zsh, Close Tab
+has-term split-second-tab
+# ===== Tabs state (⌃⌘T while maximized restores the layout first) =====
+key ctrl+cmd+t
+wait 2500
+selectrow app.swift
+wait 1500
+press Running, zsh
+wait 800
+key cmd+backslash
+wait 2000
+pressprefix Changes
+wait 1200
+selectrow app.swift
+wait 1500
+press Files
+wait 800
+selectrow pic.png
+wait 1500
+outline Tabs before relaunch
+shot Tabs before relaunch
+expect-strip 1 2
+expect-strip 2 3
+expect-key-window pic.png — cm
+# ===== Tabs: quit + relaunch =====
+relaunch
+wait 5000
+windows
+outline Tabs after relaunch
+shot Tabs after relaunch
+expect-strip 1 2
+expect-strip 2 3
+expect-key-window pic.png — cm
+expect-tab app.swift, preview, diff
+expect-there Show Terminals in Panel

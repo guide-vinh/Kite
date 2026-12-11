@@ -7,6 +7,9 @@ import LiveCheckCore
 /// click on text printed in a terminal (a link) with the real pointer, full screen, and the update relaunch.
 ///
 ///     termtext <label> | expect-term <text> | expect-no-term <text>
+///     expect-claude <name> (a terminal shows Kite's launch line of the Claude session <name>, `--settings` and the
+///     wrapped rows allowed: `ClaudeLaunchReading`) | expect-key-window <title> (the copy's focused window is titled
+///     <title>, or "<tab> — <title>")
 ///     termclick <text> | termcmdclick <text>   (real pointer in classic mode; the copy's hook click in background)
 ///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
 ///     focusterm [last] (real click inside the focused window's first, or last shown, terminal) | realkey <key> (a real HID key stroke)
@@ -19,10 +22,6 @@ extension Audit3Steps {
     func runCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
         switch verb {
         case "termtext": termText(rest)
-        case "expect-term":
-            verdict.expect(terminalTexts().contains { $0.contains(rest) }, "a terminal shows \"\(rest)\"")
-        case "expect-no-term":
-            verdict.expect(!terminalTexts().contains { $0.contains(rest) }, "no terminal shows \"\(rest)\"")
         case "termclick": try await terminalClick(rest, flags: [])
         case "termcmdclick": try await terminalClick(rest, flags: .maskCommand)
         case "fullscreen": try await fullScreen(rest != "off")
@@ -30,6 +29,32 @@ extension Audit3Steps {
         case "startstub": try await startStub(rest)
         case "focusterm": try await focusTerminal(last: rest == "last")
         case "closeviewer": try await closeViewer()
+        case "realkey":
+            guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
+            try await gate.sendReal(stroke, what: rest)
+        default:
+            if try expectCrossMode(verb, rest, verdict: &verdict) { return true }
+            return try await runState(verb, rest, verdict: &verdict)
+        }
+        return true
+    }
+
+    /// The `expect-…` verbs of this extension; `false` when `verb` is not one of them.
+    func expectCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) throws -> Bool {
+        switch verb {
+        case "expect-term":
+            verdict.expect(terminalTexts().contains { $0.contains(rest) }, "a terminal shows \"\(rest)\"")
+        case "expect-no-term":
+            verdict.expect(!terminalTexts().contains { $0.contains(rest) }, "no terminal shows \"\(rest)\"")
+        case "expect-claude":
+            verdict.expect(
+                terminalTexts().contains { ClaudeLaunchReading.showsLaunch(of: rest, in: $0) },
+                "a terminal shows Kite's launch line `claude … --name \(rest)`"
+            )
+        case "expect-key-window":
+            let title = focusedWindow?.title ?? "none"
+            let isRight = title == rest || title.hasSuffix(Self.titleSeparator + rest) // "cm" is not "x — cm2".
+            verdict.expect(isRight, "the focused window is \"\(rest)\" or \"… — \(rest)\" (is: \(title))")
         case "expect-tab":
             let labels = stripTabs().joined().compactMap(\.label)
             verdict.expect(labels.contains { $0.contains(rest) }, "an editor tab \"\(rest)\" (tabs: \(labels))")
@@ -41,10 +66,7 @@ extension Audit3Steps {
                 counts.count >= parts[0] && counts[parts[0] - 1] == parts[1],
                 "editor strip \(parts[0]) holds \(parts[1]) tabs (strips: \(counts))"
             )
-        case "realkey":
-            guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
-            try await gate.sendReal(stroke, what: rest)
-        default: return try await runState(verb, rest, verdict: &verdict)
+        default: return false
         }
         return true
     }
@@ -58,6 +80,9 @@ extension Audit3Steps {
             AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { Self.terminalLabels.contains($0.label ?? "") }
         }
     }
+
+    /// Between the active tab and the project in a project window's title ("app.swift — cm").
+    static let titleSeparator = " — "
 
     static let terminalLabels: Set<String> = ["Terminal", "Cửa sổ dòng lệnh"]
 
@@ -90,11 +115,13 @@ extension Audit3Steps {
 
     static let closeViewerLabel = "Close Image Viewer"
 
-    /// The tabs of each "Editor tabs" strip of the focused (else first) window, left pane first: the buttons in the strip's
-    /// scroll area (the strip's own buttons, New Tab and the like, sit outside it).
+    /// The tabs of each "Editor tabs" strip (in English or Vietnamese) of the focused (else first) window, left pane
+    /// first: the buttons in the strip's scroll area (the strip's own buttons, New Tab and the like, sit outside it).
     func stripTabs() -> [[AXElement]] {
         guard let window = focusedWindow ?? context.app.windows.first else { return [] }
-        let strips = EditorAX.all(under: window) { $0.role == kAXGroupRole && $0.label == "Editor tabs" }
+        let strips = EditorAX.all(under: window) { element in
+            element.role == kAXGroupRole && element.label.map(V1Labels.editorTabsAnyLanguage.contains) == true
+        }
         return strips.map { strip in
             let areas = strip.children.filter { $0.role == EditorAX.scrollAreaRole }
             return areas.flatMap { EditorAX.all(under: $0) { $0.role == kAXButtonRole } }

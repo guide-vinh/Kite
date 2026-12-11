@@ -28,6 +28,10 @@ public enum V1Labels {
     public static let closeTabAction = "Close Tab"
     /// `Editor.xcstrings` `editor.tabs.label`: the editor's tab bar group.
     public static let editorTabs = "Editor tabs"
+    /// The same key in Vietnamese: the strip of a copy run with the Vietnamese UI (crossmode h8).
+    public static let editorTabsVietnamese = "Các tab trình soạn thảo"
+    /// The strip's label in either UI language.
+    public static let editorTabsAnyLanguage: Set<String> = [editorTabs, editorTabsVietnamese]
     /// `projectSwitcher.accessibility.field`: the switcher's field.
     public static let switcherField = "Switch Project"
     /// The Welcome window's identifier (`explore` dump).
