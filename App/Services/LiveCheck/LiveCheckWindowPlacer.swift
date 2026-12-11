@@ -79,10 +79,13 @@ final class LiveCheckWindowPlacer: NSObject {
             let observer = CFRunLoopObserverCreateWithHandler(
                 kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, true, order
             ) { [weak self] _, _ in
-                // The main run loop calls its observers on the main thread.
-                MainActor.assumeIsolated {
-                    if self?.placeWindows() == true, wakes {
-                        CFRunLoopWakeUp(CFRunLoopGetMain())
+                // The main run loop calls its observers on the main thread. CFRunLoop gives observers no pool, so the
+                // windows read here are released at once rather than by the enclosing loop's pool (WINREL).
+                autoreleasepool {
+                    MainActor.assumeIsolated {
+                        if self?.placeWindows() == true, wakes {
+                            CFRunLoopWakeUp(CFRunLoopGetMain())
+                        }
                     }
                 }
             }
