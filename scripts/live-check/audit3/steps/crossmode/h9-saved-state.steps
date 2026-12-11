@@ -34,8 +34,9 @@ expect-strip 1 2
 expect-strip 2 2
 expect-key-window notes.md — cm
 has-ed slow-done
-# renamed terminal tab (the tab's menu, its rename field takes the keyboard)
-hright AXButton:Running, zsh
+# renamed terminal tab (the tab's menu, its rename field takes the keyboard); the shown pill reads
+# "Running, zsh, Close Tab", so the target is a prefix (hosted 48717331244)
+hright ~AXButton:Running, zsh
 pick Rename Tab…
 wait 600
 focus

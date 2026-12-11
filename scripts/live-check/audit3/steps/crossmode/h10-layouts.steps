@@ -11,6 +11,10 @@ expect-claude cm
 # ===== Split: Run panel task (the row and Return) =====
 press Run
 wait 1500
+# Return runs the selected task while the list has the keyboard (RunPanelView): View > Tool Windows > Run gives it
+# the keyboard, as a person without the pointer does; an AX row selection alone does not (hosted 48717331244)
+menu View > Tool Windows > Run
+wait 600
 selectrow slow
 key return
 wait 5000
@@ -85,6 +89,10 @@ expect-claude cm-2
 # ===== Tabs: Run panel task (the row and Return) =====
 press Run
 wait 1500
+# Return runs the selected task while the list has the keyboard (RunPanelView): View > Tool Windows > Run gives it
+# the keyboard, as a person without the pointer does; an AX row selection alone does not (hosted 48717331244)
+menu View > Tool Windows > Run
+wait 600
 selectrow slow
 key return
 wait 5000
