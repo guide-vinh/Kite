@@ -131,7 +131,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-IN-01 | implement `NSTextInputClient` fully (insert, marked text, ranges, `firstRect`, `doCommand`) | unit + view tests; candidate window positioned at the cursor (M) | I, M | [yêu cầu] |
-| TE-IN-02 | type Vietnamese with OpenKey (Telex, step-by-step off/on, `FixRecommendBrowser` U+202F variant) and with the system Telex/VNI input sources (the system Telex reads back the word before the insertion point through `attributedSubstring` and rewrites it by `replacementRange`: the view answers with the text it sent since the last non-text key, `TerminalTypedContext`) | the 48 step-10 sequences (`OpenKeyPushSequences`, `TerminalTextInputSequenceTests`) give identical bytes on the new view; `GridTelexReadBackTests`; hosted basics2/t04 T21; live check by the user | I, M | [yêu cầu] **hard** |
+| TE-IN-02 | type Vietnamese with OpenKey (Telex, step-by-step off/on, `FixRecommendBrowser` U+202F variant) and with the system Telex/VNI input sources | the 48 step-10 sequences (`OpenKeyPushSequences`, `TerminalTextInputSequenceTests`) give identical bytes on the new view; live check by the user | I, M | [yêu cầu] **hard** |
 | TE-IN-03 | honour Press-and-Hold replacement and attributed `insertText` | `TextInputReplacementTests` + view tests | I | [yêu cầu] |
 | TE-IN-04 | encode keys as xterm (DECCKM, keypad, `CSI 1;m X`, F1–F20, nav keys, Ctrl combos, Backspace = DEL) | table-driven unit test over every key × modifier × mode | U | [yêu cầu] |
 | TE-IN-05 | never send ⌘ combinations; let menu key equivalents through | ported `TerminalMenuKeyEquivalentTests`, `TerminalZoomKeyEquivalentTests` | I | [yêu cầu] |

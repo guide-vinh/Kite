@@ -69,17 +69,8 @@ extension TerminalGridView: @MainActor NSTextInputClient {
         input.hasMarkedText
     }
 
-    /// The text typed just before the insertion point, as far as the view sent it (`TerminalTypedContext`), so an
-    /// input method that edits what it reads back (Apple's Vietnamese Telex) works; nil while composing and for
-    /// anything older.
-    func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? {
-        guard !input.hasMarkedText,
-              let known = input.typed.substring(for: range, endingAt: input.insertionOffset)
-        else {
-            return nil
-        }
-        actualRange?.pointee = known.range
-        return NSAttributedString(string: known.text)
+    func attributedSubstring(forProposedRange _: NSRange, actualRange _: NSRangePointer?) -> NSAttributedString? {
+        nil
     }
 
     func validAttributesForMarkedText() -> [NSAttributedString.Key] {

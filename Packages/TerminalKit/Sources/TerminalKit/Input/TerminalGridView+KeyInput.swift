@@ -26,7 +26,6 @@ extension TerminalGridView {
             return
         }
         if TerminalShiftReturn.matches(event), inputBehavior().shiftReturnSendsNewline {
-            input.typed.forget()
             send(TerminalShiftReturn.newlineBytes(for: foregroundAgent()))
             return
         }
@@ -73,8 +72,6 @@ extension TerminalGridView {
         }
         if key.key == .backspace {
             input.noteBackspace()
-        } else {
-            input.typed.forget() // Return, an arrow, a control key: the line is no longer what was typed.
         }
         if key.key == .enter || key.key == .keypad(.enter) {
             onSubmitKey?(bytes) // G7: an agent turn is judged before the bytes reach the program.
