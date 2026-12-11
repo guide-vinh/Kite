@@ -1,0 +1,4 @@
+steps/telex2/d1-termapp.steps
+steps/telex2/d2-kite-term-first.steps
+steps/telex2/d3-kite-editor-first.steps
+steps/telex2/d4-probe.steps
