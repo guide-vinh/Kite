@@ -1,0 +1,5 @@
+steps/basics2/f04-tree2.steps
+steps/basics2/f05-treemenu.steps
+steps/basics2/g01-changes.steps
+steps/basics2/g02-branches.steps
+steps/basics2/g03-more.steps
