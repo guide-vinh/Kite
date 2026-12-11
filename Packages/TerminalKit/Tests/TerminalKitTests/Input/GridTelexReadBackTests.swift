@@ -74,4 +74,28 @@ struct GridTelexReadBackTests {
         harness.view.setMarkedText("c", selectedRange: NSRange(location: 1, length: 0), replacementRange: Self.none)
         #expect(Self.readBack(harness, length: 1) == nil)
     }
+
+    /// Replays Apple's Telex as the hosted probe logged it (TELEX2, run 48707237312 P-kite2): for each key it reads the
+    /// insertion point and the word before it (`attributedSubstring`), then writes the new word over that range, so
+    /// "echo tieengs Vieetj" reaches the shell as "echo tiếng Việt".
+    @Test func telexRewritesTheWordItReadsBack() throws {
+        let harness = try GridInputHarness()
+        var editor = LineEditorEcho()
+        let steps: [(read: String, write: String)] = [
+            ("", "e"), ("e", "ec"), ("ec", "ech"), ("ech", "echo"), ("", " "),
+            ("", "t"), ("t", "ti"), ("ti", "tie"), ("tie", "tiê"), ("tiê", "tiên"), ("tiên", "tiêng"),
+            ("tiêng", "tiếng"), ("", " "), ("", "V"), ("V", "Vi"), ("Vi", "Vie"), ("Vie", "Viê"), ("Viê", "Viêt"),
+            ("Viêt", "Việt"),
+        ]
+        for step in steps {
+            let read = (step.read as NSString).length
+            if read > 0 {
+                Self.telex(harness, read: read, expect: step.read, write: step.write)
+            } else {
+                harness.view.insertText(step.write, replacementRange: Self.none)
+            }
+        }
+        harness.feed(editor.consume(harness.bytes))
+        #expect(String(editor.line) == "echo tiếng Việt")
+    }
 }
