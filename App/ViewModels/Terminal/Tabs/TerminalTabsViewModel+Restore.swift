@@ -227,8 +227,11 @@ extension TerminalTabsViewModel {
         }
         let selected = record.selectedIndex.flatMap { restored.indices.contains($0) ? $0 : nil } ?? 0
         let active = zip(restored, entries).first { $0.1.isEditorAreaActive == true && $0.0.isInEditorArea }?.0
-        // As editor tabs (`+LayoutMode`): a panel-era selection becomes the strip's active terminal.
-        let shown = active ?? (showsTerminalsAsTabs ? restored[selected] : nil)
+        // As editor tabs (`+LayoutMode`): a panel-era selection (its tab was in the panel when written) becomes the
+        // strip's active terminal. One already in the editor area is not: no terminal was active there, so a file or
+        // diff tab had the keyboard and keeps it, in its pane (PANERESTORE, run 48717331244 h11).
+        let isPanelEra = entries[selected].isInEditorArea != true
+        let shown = active ?? (showsTerminalsAsTabs && isPanelEra ? restored[selected] : nil)
         return (restored, entries, selected, shown)
     }
 
