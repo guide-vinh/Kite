@@ -25,6 +25,10 @@ focus
 row T21 Vietnamese Telex in the terminal
 hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
 wait 1500
+# The harness selects Telex from another process: the view that has the keys at that moment is not attached to the
+# input method (no VIM_Extension call; Terminal.app the same, TELEX2 telex2/d9). A focus change attaches it.
+hclick 1 ed:>4
+wait 800
 focusterm
 htype echo tieengs Vieetj
 wait 600
