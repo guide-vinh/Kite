@@ -81,7 +81,8 @@ final class LiveCheckWindowPlacer: NSObject {
             ) { [weak self] _, _ in
                 // The main run loop calls its observers on the main thread.
                 MainActor.assumeIsolated {
-                    if self?.placeWindows() == true, wakes {
+                    let moved = autoreleasepool { self?.placeWindows() == true }
+                    if moved, wakes {
                         CFRunLoopWakeUp(CFRunLoopGetMain())
                     }
                 }
