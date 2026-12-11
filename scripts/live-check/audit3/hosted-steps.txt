@@ -1,0 +1,5 @@
+steps/reopentab/r1-menu-key.steps
+steps/reopentab/r2-context-menus.steps
+steps/reopentab/r3-tabs-panes.steps
+steps/reopentab/r4-dark-vi.steps
+steps/reopentab/r5-windows.steps
