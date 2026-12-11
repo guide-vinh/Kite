@@ -95,13 +95,21 @@ struct ProjectWindowReleaseTests {
         return (Weak(window), root, hosts, workspaces)
     }
 
+    /// The window lives only inside pooled run-loop turns (`PooledRunLoopPump`), as in the app, where each event has its
+    /// pool: AppKit autoreleases every window at each turn, and XCTest's wait keeps those until the test run ends
+    /// (WINREL).
     @Test func aHostedWindowClosedAtOnceIsReleased() async {
-        var window: NSWindow? = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
-        let weak = Weak(window)
-        window?.close()
-        window = nil
-        await closeAndDrain(weak)
-        #expect(await released(weak), "control: a plain hosted window, never on screen")
+        let released = await PooledRunLoopPump.run {
+            let weak = autoreleasepool { // What making and closing autoreleases goes before the wait.
+                let window = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
+                window.close()
+                return Weak(window)
+            }
+            return PooledRunLoopPump.turn(
+                until: { weak.object == nil }, timeout: SnapshotRenderer.settleTime + Self.releaseTimeout
+            )
+        }
+        #expect(released, "control: a plain hosted window, never on screen")
     }
 
     /// The window shell's retention is AppKit's: no SwiftUI, no Kite view, on screen for a moment, then closed.
