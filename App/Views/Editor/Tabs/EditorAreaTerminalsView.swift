@@ -22,6 +22,9 @@ struct EditorAreaTerminalsView: View {
     let focusRequest: Int
     /// A terminal of this pane took the keyboard (its pane becomes the focused one).
     var onFocused: (UUID) -> Void = { _ in }
+    /// Whether this pane's shown terminal may take the keyboard on its own as it is shown (read live): not in the
+    /// pane without the keyboard (`EditorTabsViewModel.mayTakeFocusOnShow(in:)`).
+    var paneMayTakeFocus: @MainActor () -> Bool = { true }
 
     var body: some View {
         // In Tabs layout the panel's notices are over the focused pane (`EditorPanesView`, `ContainerReveal`).
@@ -58,7 +61,7 @@ struct EditorAreaTerminalsView: View {
 
     private func content(_ tab: TerminalTab, isActive: Bool) -> some View {
         TerminalTabContentView(
-            tab: tab, isSelected: isActive, mayTakeFocus: { terminal.mayTakeFocus(tabID: tab.id) },
+            tab: tab, isSelected: isActive, mayTakeFocus: { paneMayTakeFocus() && terminal.mayTakeFocus(tabID: tab.id) },
             isPlacedHere: { tab.isInEditorArea && isInPane(tab) },
             onRestart: { terminal.restart(id: tab.id) },
             onFocusChange: { isFocused in
