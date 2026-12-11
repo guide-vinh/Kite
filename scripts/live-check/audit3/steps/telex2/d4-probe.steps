@@ -11,6 +11,7 @@ htype tieengs
 wait 1500
 hinput com.apple.keylayout.US
 sh pkill -f 'imeprobe kite '; sleep 1; grep -v -e validAttributes -e '^probe:   handled' probe-kite1.log | head -60
+sh log show --last 25s --style compact --info --debug --predicate 'process == "VIM_Extension"' | grep -v '^Timestamp' | cut -c1-220 | tail -25
 expect-sh test -s probe-kite1.log
 row P-kite2
 sh (./imeprobe kite 60 600 300 > probe-kite2.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-kite2.log
@@ -23,6 +24,7 @@ htype tieengs
 wait 1500
 hinput com.apple.keylayout.US
 sh pkill -f 'imeprobe kite '; sleep 1; grep -v -e validAttributes -e '^probe:   handled' probe-kite2.log | head -60
+sh log show --last 25s --style compact --info --debug --predicate 'process == "VIM_Extension"' | grep -v '^Timestamp' | cut -c1-220 | tail -25
 expect-sh test -s probe-kite2.log
 row P-rich1
 sh (./imeprobe rich 60 600 300 > probe-rich1.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-rich1.log
@@ -35,6 +37,7 @@ htype tieengs
 wait 1500
 hinput com.apple.keylayout.US
 sh pkill -f 'imeprobe rich '; sleep 1; grep -v -e validAttributes -e '^probe:   handled' probe-rich1.log | head -60
+sh log show --last 25s --style compact --info --debug --predicate 'process == "VIM_Extension"' | grep -v '^Timestamp' | cut -c1-220 | tail -25
 expect-sh test -s probe-rich1.log
 row P-kite3
 sh (./imeprobe kite 60 600 300 > probe-kite3.log 2>&1 < /dev/null &) ; sleep 4; head -1 probe-kite3.log
@@ -47,4 +50,5 @@ htype tieengs
 wait 1500
 hinput com.apple.keylayout.US
 sh pkill -f 'imeprobe kite '; sleep 1; grep -v -e validAttributes -e '^probe:   handled' probe-kite3.log | head -60
+sh log show --last 25s --style compact --info --debug --predicate 'process == "VIM_Extension"' | grep -v '^Timestamp' | cut -c1-220 | tail -25
 expect-sh test -s probe-kite3.log

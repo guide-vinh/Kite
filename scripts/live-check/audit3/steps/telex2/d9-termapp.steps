@@ -1,0 +1,22 @@
+# TELEX2 diagnostic (hosted only): does Apple's Vietnamese Telex compose in Terminal.app on this runner? Runs last.
+sh P="${GITHUB_WORKSPACE:-/Users/runner/work/Kite/Kite}"; swiftc -swift-version 5 "$P/scripts/live-check/audit3/probe/move-window.swift" -o movewin && echo built
+row A1 Terminal.app
+sh rm -f ~/tx2a.txt ~/tx2b.txt; open -a Terminal; sleep 5; ./movewin com.apple.Terminal 100 100
+wait 1000
+hclick 1 scr:400,300
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:400,300
+htype echo tieengs Vieetj >> ~/tx2a.txt\n
+wait 1500
+shotscreen terminal app first
+sh cat ~/tx2a.txt
+sh log show --last 25s --style compact --info --debug --predicate 'process == "VIM_Extension"' | grep -v '^Timestamp' | cut -c1-220 | tail -25
+expect-sh grep -q 'tiếng Việt' ~/tx2a.txt
+row A2 Terminal.app second line
+htype echo tieengs Vieetj >> ~/tx2b.txt\n
+wait 1500
+sh cat ~/tx2b.txt
+expect-sh grep -q 'tiếng Việt' ~/tx2b.txt
+hinput com.apple.keylayout.US
