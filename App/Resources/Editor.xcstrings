@@ -1294,6 +1294,24 @@
           }
         }
       }
+    },
+    "editor.tab.accessibility.folder" : {
+      "comment" : "VoiceOver label of an editor tab whose name repeats in the window. %1$@ is the file name, %2$@ the folder hint that tells it apart (e.g. \"docs\" or \"a/src\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, in %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, trong %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

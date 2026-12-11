@@ -3,12 +3,19 @@ import SwiftUI
 /// The chips of an editor tab band (`EditorTabBarView`): a file or diff tab's `EditorTabButton`, a terminal's
 /// `EditorTerminalTabButton` (TERMTAB), each with its menu, including the pane item (SPLIT).
 extension EditorTabBarView {
-    @ViewBuilder func button(for tab: EditorTab) -> some View {
+    @ViewBuilder func button(for tab: EditorTab, folderHints: [URL: String]) -> some View {
         if let terminal = tab.terminal {
             terminalButton(for: tab, terminal: terminal)
         } else {
-            fileButton(for: tab)
+            fileButton(for: tab, folderHint: folderHints[tab.displayURL])
         }
+    }
+
+    /// The folder hints of the window's file, diff and image tabs whose names repeat (both panes; terminals and
+    /// images without a file have no path), keyed by `EditorTab.displayURL`.
+    var folderHints: [URL: String] {
+        let named = tabs.tabs.filter { $0.terminal == nil && $0.fileName == $0.displayURL.lastPathComponent }
+        return EditorTabFolderHint.hints(for: named.map(\.displayURL))
     }
 
     /// TERMTAB: a terminal's chip, its actions those of the terminal panel's pill.
@@ -42,12 +49,13 @@ extension EditorTabBarView {
         )
     }
 
-    func fileButton(for tab: EditorTab) -> some View {
+    func fileButton(for tab: EditorTab, folderHint: String?) -> some View {
         let id = tab.id
         return EditorTabButton(
             tab: tab,
             isActive: id == paneActiveTabID,
             help: EditorTabLabel.help(for: tab.displayURL, projectRoot: viewModel.project.url),
+            folderHint: folderHint,
             chipNamespace: chipNamespace,
             menu: viewModel.editorTabMenu(for: tab)
         ) {

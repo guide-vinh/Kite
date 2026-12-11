@@ -45,6 +45,29 @@ struct FileTreeTrashKeyTests {
         window.close()
     }
 
+    /// S19 (ADR 2026-12-11 trash-confirm-default): "Move to Trash" is the alert's default button (Return); Esc
+    /// (checked live, smallux step) cancels. The sheet is attached before SwiftUI gives its buttons their key
+    /// equivalents, so this waits for them.
+    @Test func moveToTrashIsTheDefaultButton() async throws {
+        let (project, workspace, window) = try await focusedTree(.jetBrains)
+        let probe = AlertSheetProbe(window: window)
+        try window.sendEvent(RealKeyEvent.keyDown(for: Self.backspace))
+        #expect(await Poll.until { workspace.actions.pendingTrash != nil }, "the key reaches the tree")
+        let trash = String(localized: "trash.confirm.button", table: "Workspace")
+        let cancel = String(localized: "trash.confirm.cancel", table: "Workspace")
+        func button(_ title: String) -> NSButton? {
+            FirstClickProbe.views(of: NSButton.self, under: window.attachedSheet?.contentView)
+                .first { $0.title == title }
+        }
+        let settled = await Poll.until { button(trash)?.keyEquivalent == "\r" }
+        #expect(settled, "Return presses Move to Trash: \(button(trash)?.keyEquivalent.debugDescription ?? "none")")
+        #expect(button(cancel)?.keyEquivalent != "\r", "Cancel is not the default")
+        try await probe.press(cancel)
+        #expect(await project.fixture.fileOperator.calls.isEmpty)
+        await project.close()
+        window.close()
+    }
+
     @Test func backspaceUnderJetBrainsThenCancelMovesNothing() async throws {
         let (project, workspace, window) = try await focusedTree(.jetBrains)
         let probe = AlertSheetProbe(window: window)

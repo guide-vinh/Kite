@@ -1,0 +1,64 @@
+# SMALLUX u01 (hosted, classic, keys and pointer at the HID tap): S19 Return confirms Move to Trash, Esc cancels;
+# two tabs of the same name show their folder hint (label, chip, tooltip) in light, then in dark and Vietnamese.
+# Control: on 4d805660 rows U01 and U03..U05 fail (Return closes the question, no hint), U02 passes.
+sh rm -rf su && mkdir -p su/aa su/zz && printf 'alpha\n' > su/aa/dropped.txt && printf 'zulu\n' > su/zz/dropped.txt && printf 'solo\n' > su/solo.txt && printf 'gone\n' > su/gone.txt && printf 'kept\n' > su/kept.txt && echo ok
+project su
+wait 2000
+row U01 Return confirms Move to Trash
+hright tree:gone.txt
+pick Move to Trash
+wait 800
+shotscreen trash question light
+texts trash question
+hkey return
+wait 1200
+expect-sh ! test -e su/gone.txt
+expect-gone AXButton:Move to Trash
+expect-no-tree gone.txt
+row U02 Esc cancels Move to Trash
+hright tree:kept.txt
+pick Move to Trash
+wait 800
+hkey esc
+wait 800
+expect-gone AXButton:Move to Trash
+expect-sh test -f su/kept.txt
+expect-tree kept.txt
+row U03 two dropped.txt tabs show their folders, solo.txt none
+hclick 1 tree:aa
+hkey right
+wait 600
+hclick 2 tree:dropped.txt
+wait 1000
+hclick 1 tree:aa
+hkey left
+wait 600
+hclick 1 tree:zz
+hkey right
+wait 600
+hclick 2 tree:dropped.txt
+wait 1000
+hclick 2 tree:solo.txt
+wait 1000
+shotscreen two dropped tabs light
+texts two dropped tabs
+expect-label dropped.txt, in aa
+expect-label dropped.txt, in zz
+expect-tab solo.txt
+expect-no-label solo.txt, in
+row U04 tooltip of a hinted tab names its folder
+hhover ~dropped.txt, in aa
+wait 2500
+shotscreen tab tooltip aa
+row U05 dark appearance and Vietnamese
+relaunch dark vi
+wait 2500
+project su
+wait 3000
+hclick 2 tree:solo.txt
+wait 1000
+texts vi tabs
+shotscreen two dropped tabs dark vi
+expect-label dropped.txt, trong aa
+expect-label dropped.txt, trong zz
+expect-no-label dropped.txt, in
