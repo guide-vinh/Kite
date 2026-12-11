@@ -8,7 +8,11 @@ enum ProjectOpenTarget: String, CaseIterable, Codable, Sendable {
     case newWindow
 
     /// The option's title in the Settings picker (`Settings` table).
-    var titleKey: LocalizedStringKey {
+    func title(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(localized: titleKey, table: "Settings", bundle: bundle, locale: locale)
+    }
+
+    private var titleKey: String.LocalizationValue {
         switch self {
         case .currentWindow: "settings.general.openProjectsIn.currentWindow"
         case .newWindow: "settings.general.openProjectsIn.newWindow"

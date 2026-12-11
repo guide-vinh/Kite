@@ -6,6 +6,7 @@ import SwiftUI
 /// style, and Reduce Motion for the blink.
 struct TerminalCursorSettingsSection: View {
     @Bindable var viewModel: TerminalSettingsViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         SettingsGroup(title: Text("settings.terminal.cursor", tableName: "Settings")) {
@@ -26,14 +27,19 @@ struct TerminalCursorSettingsSection: View {
             SettingsSegmentedControl(
                 selection: $viewModel.cursorShape,
                 options: viewModel.cursorShapeChoices,
-                title: { Text(Self.title(of: $0), tableName: "Settings") },
+                title: { Self.title(of: $0, locale: locale) },
                 label: title
             )
             .settingsControl(.terminalCursorShape)
         }
     }
 
-    private static func title(of shape: TerminalCursorShape) -> LocalizedStringKey {
+    private static func title(of shape: TerminalCursorShape, locale: Locale) -> String {
+        let bundle = LocalizedBundle.bundle(for: locale)
+        return String(localized: titleKey(of: shape), table: "Settings", bundle: bundle, locale: locale)
+    }
+
+    private static func titleKey(of shape: TerminalCursorShape) -> String.LocalizationValue {
         switch shape {
         case .block: "settings.terminal.cursor.shape.block"
         case .bar: "settings.terminal.cursor.shape.bar"

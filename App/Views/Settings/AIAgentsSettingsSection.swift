@@ -68,7 +68,7 @@ struct AIAgentsSettingsSection: View {
             SettingsSegmentedControl(
                 selection: $viewModel.defaultAgent,
                 options: AIAgentChoice.allCases,
-                title: { Text(verbatim: $0.title(bundle: bundle, locale: locale)) },
+                title: { $0.title(bundle: bundle, locale: locale) },
                 label: title
             )
             .settingsControl(.defaultAgent)

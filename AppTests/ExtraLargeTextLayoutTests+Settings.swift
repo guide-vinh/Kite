@@ -19,11 +19,10 @@ extension ExtraLargeTextLayoutTests {
 
     private static func segmented<Value: Hashable>(
         _ options: [Value],
-        title: @escaping (Value) -> LocalizedStringKey
+        title: @escaping (Value) -> String
     ) -> some View {
         SettingsSegmentedControl(
-            selection: .constant(options[0]), options: options,
-            title: { Text(title($0), tableName: "Settings") }, label: Text(verbatim: "")
+            selection: .constant(options[0]), options: options, title: title, label: Text(verbatim: "")
         )
     }
 
@@ -33,15 +32,20 @@ extension ExtraLargeTextLayoutTests {
     }
 
     @Test func appearanceRowsFitTheSettingsWindow() throws {
+        let bundle = try LocalizationBundle.bundle(for: "vi")
+        let locale = Locale(identifier: "vi")
         let rows: [(String, CGFloat)] = try [
             ("settings.appearance.mode", Self.rowWidth(
-                "settings.appearance.mode", control: Self.segmented(AppearancePreference.allCases) { $0.titleKey }
+                "settings.appearance.mode",
+                control: Self.segmented(AppearancePreference.allCases) { $0.title(bundle: bundle, locale: locale) }
             )),
             ("settings.appearance.textSize", Self.rowWidth(
-                "settings.appearance.textSize", control: Self.segmented(UITextSize.allCases) { $0.titleKey }
+                "settings.appearance.textSize",
+                control: Self.segmented(UITextSize.allCases) { $0.title(bundle: bundle, locale: locale) }
             )),
             ("settings.appearance.sidebarSize", Self.rowWidth(
-                "settings.appearance.sidebarSize", control: Self.segmented(SidebarTextSize.allCases) { $0.titleKey }
+                "settings.appearance.sidebarSize",
+                control: Self.segmented(SidebarTextSize.allCases) { $0.title(bundle: bundle, locale: locale) }
             )),
             ("settings.appearance.editorSize", Self.rowWidth(
                 "settings.appearance.editorSize", control: Self.stepperControl
