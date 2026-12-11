@@ -4852,6 +4852,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Previous / Next Prompt (`jumpToPreviousPrompt`, `jumpToNextPrompt`) | ⌘↑ / ⌘↓ | ⌘↑ / ⌘↓ | X | View menu items enabled only while a terminal has focus: the program never receives the keys; the editor keeps ⌘↑ / ⌘↓ (plan 49 §7.4) [requirement]. FR-TERM-22 |
 | Clear Terminal (`clearTerminal`) | ⌘K | ⌘K | X | Edit menu item, as in Terminal.app; `.terminal` context like the prompt keys. FR-TERM-27 |
 | Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
+| Reopen Closed Tab (`reopenClosedTab`) | ⌥⇧⌘T | ⌥⇧⌘T | G | File menu item right after Close Tab, and in the context menu of every tab strip; disabled while the project's list is empty. ⇧⌘T stays New AI Session; ⌥⌘T is the system Hide Toolbar [design choice, REOPENTAB]. FR-KEY-15 |
 | Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |
 | Save (`save`) | ⌘S | ⌘S | G | FR-KEY-06 |
@@ -5085,6 +5086,31 @@ disjoint (FR-KEY-11).
   `ToolWindowsFocusFallbackWindowTests.swift` (all, no editor tab); `ToolWindowsFocusFallbackTests.swift` (all);
   `TextInputCompositionTests.swift` (both); `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorElseTheTerminal`. Esc during a real IME
   composition: pending (live).
+
+---
+
+### FR-KEY-15 · Reopen Closed Tab (⌥⇧⌘T)
+- **Statement:** File > Reopen Closed Tab (right after Close Tab / Close Window), ⌥⇧⌘T in both keymaps, and an item in
+  the context menu of the terminal panel's tabs, the editor's file tabs and the editor area's terminal tabs shall bring
+  back the last tab closed in this project window, a file or a terminal, newest first; again goes further back. Each
+  project keeps its own list, in memory only (gone when the project closes or Kite quits), at most
+  `Limits.maxClosedTabs` (20) entries. Close Others / Close Tabs to the Right note each tab; a close the user cancelled
+  notes nothing. A file comes back in the same pane if that pane still exists, at its place in the strip, with its
+  caret, scroll, soft wrap and Markdown preview; a file open again already is selected; a file that is gone shows a
+  banner and its entry is dropped; text the user chose not to save does not come back. A terminal comes back as a new
+  shell in the same folder with the tab's name, in the panel or the editor area where it was, with its old output above
+  it only while "Restore terminal output" is on (in memory, capped by the restore limits; FR-TERM-25 unchanged); it
+  never runs a command again and never resumes an AI session. Diff and image tabs are not kept. Every item is disabled
+  while the list is empty.
+- **Rationale:** REOPENTAB brief (Supervisor, 2026-12-09); the standard browser and IDE command.
+- **Acceptance:** As stated.
+- **Source:** ADR `docs/decisions/2026-12/2026-12-11-reopen-closed-tab.md`; `ClosedTabHistory.swift`,
+  `WorkspaceViewModel+ReopenClosedTab.swift`, `EditorTabsViewModel+Reopen.swift`, `TerminalTabsViewModel+Reopen.swift`,
+  `CloseCommands.swift`, `ReopenClosedTabMenuItem.swift`.
+- **Verification hint:** `ClosedTabHistoryTests.swift` (all), `EditorTabsReopenTests.swift` (all),
+  `WorkspaceReopenClosedTabTests.swift` (all), `ReopenClosedTabShortcutTests.swift` (both),
+  `ReopenClosedTabMenuTests.swift`, `EditorBufferViewStateTests.swift`; live rows `reopentab/*` (menu, ⌥⇧⌘T, context
+  menus, Split and Tabs, split panes, second window, dark, VI).
 
 ---
 
