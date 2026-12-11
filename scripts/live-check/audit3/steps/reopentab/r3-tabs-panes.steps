@@ -8,22 +8,23 @@ row P1 in the Tabs layout a closed terminal comes back as an editor-area tab
 key ctrl+cmd+t
 wait 2500
 outline Tabs layout
-focusterm
-htype echo tabs-mark-$((5+5))\n
-wait 1200
-has-term tabs-mark-10
 hkey cmd+t
 wait 2000
 expect-strip 1 2
 focusterm last
+htype echo tabs-mark-$((5+5))\n
+wait 1200
+has-term tabs-mark-10
 hkey cmd+w
 wait 1500
 expect-strip 1 1
+no-term tabs-mark-10
 hkey opt+shift+cmd+t
 wait 3000
 outline after reopening the editor-area terminal
 shotscreen editor-area terminal reopened
 expect-strip 1 2
+has-term tabs-mark-10
 row P2 the editor-area terminal tab's context menu has Reopen Closed Tab
 focusterm
 hkey cmd+w
@@ -66,16 +67,17 @@ hclick 1 AXButton:three.txt
 wait 500
 hkey cmd+w
 wait 1000
-hclick 1 AXButton:four.txt
-wait 500
+expect-strip 2 1
 hkey cmd+w
 wait 1500
 outline split gone
+expect-strip 1 4
 hkey opt+shift+cmd+t
 wait 1500
 hkey opt+shift+cmd+t
 wait 1500
 outline after reopening both
-shotscreen both back
+shotscreen both back, after two.txt
+expect-strip 1 6
 expect-tab three.txt
 expect-tab four.txt
