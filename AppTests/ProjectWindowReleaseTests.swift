@@ -99,7 +99,6 @@ struct ProjectWindowReleaseTests {
         var window: NSWindow? = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
         let weak = Weak(window)
         let address = window.map { String(format: "0x%lx", UInt(bitPattern: Unmanaged.passUnretained($0).toOpaque())) } ?? "-"
-        Issue.record(Comment(rawValue: "TIMINGLEAK created retain=\(window.map { CFGetRetainCount($0) } ?? -1)"))
         window?.close()
         window = nil
         await closeAndDrain(weak)
@@ -185,6 +184,13 @@ struct ProjectWindowReleaseTests {
 
     private func closeAndDrain(_ window: Weak) async {
         (window.object as? NSWindow)?.close()
+        // TIMINGLEAK experiment: an event ends the app's current -run iteration, which pops its autorelease pool.
+        if let event = NSEvent.otherEvent(
+            with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+            context: nil, subtype: 0, data1: 0, data2: 0
+        ) {
+            NSApp.postEvent(event, atStart: false)
+        }
         // The main run loop turns while this task sleeps: deferred teardown and autorelease pools drain.
         try? await Task.sleep(for: SnapshotRenderer.settleTime) // Never cancelled here; nothing to report.
     }
