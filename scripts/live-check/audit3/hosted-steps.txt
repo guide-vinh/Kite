@@ -1,0 +1,4 @@
+steps/dockreopen/c01-on-screen.steps
+steps/dockreopen/c02-closed-welcome.steps
+steps/harnessstuck/f01-focus-loss.steps
+standard
