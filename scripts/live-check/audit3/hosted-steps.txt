@@ -1,0 +1,4 @@
+steps/compare/1-dragonly.steps
+steps/compare/2-dragonly.steps
+steps/compare/3-rowout.steps
+steps/dropopen/h7-rowdrags.steps
