@@ -1,0 +1,4 @@
+steps/basics2r/a01-windows.steps
+steps/basics2r/a02-closequit.steps
+steps/basics2r/a03-dock.steps
+steps/basics2r/a04-open.steps
