@@ -120,38 +120,16 @@ final class WorkspaceViewModel {
         self.terminal = terminal
         let errors = WorkspaceErrorReporter()
         self.errors = errors
-        tree = FileTreeViewModel(
-            root: project.url, lister: services.lister, store: services.settings,
-            errors: errors, logger: services.logger
-        )
+        tree = Self.makeTree(project: project, services: services, errors: errors)
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
-        changes = GitChangesViewModel(
-            git: git, projectRoot: project.url, files: services.fileActions.fileOperations, errors: errors,
-            logger: services.logger
-        )
-        branchPopup = BranchPopupViewModel(
-            projectRoot: project.url, git: git, logger: services.logger,
-            now: branchClock.now, calendar: branchClock.calendar
-        )
-        commit = CommitViewModel(
-            git: git, pasteboard: services.fileActions.pasteboard, announcer: services.announcer,
-            logger: services.logger, drafts: services.settings
-        )
-        sessionChanges = SessionChangesViewModel(
-            terminal: terminal, git: git, errors: errors, logger: services.logger
-        )
-        baseChanges = BaseChangesViewModel(
-            projectRoot: project.url, git: git, errors: errors, logger: services.logger
+        (changes, branchPopup, commit, sessionChanges, baseChanges) = Self.makeGitPanels(
+            git: git, project: project, services: services, terminal: terminal, errors: errors, branchClock: branchClock
         )
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
-        detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
-        unsavedChanges = UnsavedChangesPrompter()
-        editorTabs = EditorTabsViewModel(
-            project: project.url, service: services.textFiles, previews: services.previews, settings: services.settings,
-            appearance: terminal.appearance, detail: detail, prompter: unsavedChanges, errors: errors,
-            logger: services.logger
+        (detail, unsavedChanges, editorTabs) = Self.makeEditor(
+            project: project, services: services, terminal: terminal, errors: errors
         )
         icons = FileIconStore(provider: services.fileIcons)
         toolWindows = ToolWindowsViewModel(store: services.settings, projectURL: project.url)
@@ -164,20 +142,7 @@ final class WorkspaceViewModel {
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
         )
-        connectSelection()
-        connectCommit()
-        connectEditorTabs()
-        connectSearch()
-        connectEditorActions()
-        connectToolWindows()
-        connectFocusMemory()
-        connectCommandHistory()
-        connectRun()
-        connectSessionChanges()
-        connectImageViewer()
-        connectChat()
-        connectTerminalTabs()
-        connectReopenClosedTab()
+        connectParts()
     }
 
     var projectName: String {
@@ -228,6 +193,24 @@ final class WorkspaceViewModel {
     }
 
     // MARK: Private
+
+    /// Wires the parts built in `init` to each other, in this fixed order (called once from `init`).
+    private func connectParts() {
+        connectSelection()
+        connectCommit()
+        connectEditorTabs()
+        connectSearch()
+        connectEditorActions()
+        connectToolWindows()
+        connectFocusMemory()
+        connectCommandHistory()
+        connectRun()
+        connectSessionChanges()
+        connectImageViewer()
+        connectChat()
+        connectTerminalTabs()
+        connectReopenClosedTab()
+    }
 
     /// Wires the version control panel's repository root and the selection shared by the tree, the Changes list,
     /// the file actions and the editor tabs (called once from `init`).

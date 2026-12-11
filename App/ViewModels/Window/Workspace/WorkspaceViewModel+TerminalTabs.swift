@@ -29,6 +29,12 @@ extension WorkspaceViewModel {
             }
             Task { await editorTabs?.removeTerminal(id) }
         }
+        connectEditorStripTerminals()
+    }
+
+    /// The editor strip's side of `connectTerminalTabs()`: where an editor-area terminal sits, and the strip's active
+    /// tab, other pane and close requests reported to the terminal panel.
+    private func connectEditorStripTerminals() {
         terminal.editorStripIndex = { [weak editorTabs] id in
             editorTabs?.tabs.firstIndex { $0.terminal?.id == id }
         }
