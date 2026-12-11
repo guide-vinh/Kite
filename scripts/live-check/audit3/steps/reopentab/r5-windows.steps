@@ -1,0 +1,41 @@
+# REOPENTAB r5 (hosted, classic, HID keys and pointer): two project windows (Open projects in: New window), each with
+# its own list: a tab closed in one window is not offered in the other.
+sh rm -rf rt5a rt5b && mkdir -p rt5a rt5b && printf 'alpha\n' > rt5a/a.txt && printf 'beta\n' > rt5b/b.txt && printf 'beta2\n' > rt5b/b2.txt && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 2500
+project rt5a
+wait 3000
+project rt5b
+wait 3000
+windows
+expect-shown-count 2
+row W1 a tab closed in the second window is offered there only
+hclick 2 tree:b.txt
+wait 800
+hclick 2 tree:b2.txt
+wait 800
+hclick 1 ed:beta2
+wait 400
+hkey cmd+w
+wait 1000
+expect-on File > Reopen Closed Tab
+hkey cmd+grave
+wait 1500
+windows
+expect-key-window rt5a
+expect-off File > Reopen Closed Tab
+hkey opt+shift+cmd+t
+wait 1500
+expect-no-text beta2
+row W2 back in the second window the tab comes back there
+hkey cmd+grave
+wait 1500
+windows
+expect-key-window rt5b
+expect-on File > Reopen Closed Tab
+hkey opt+shift+cmd+t
+wait 1500
+shotscreen second window reopened
+expect-tab b2.txt
+expect-off File > Reopen Closed Tab

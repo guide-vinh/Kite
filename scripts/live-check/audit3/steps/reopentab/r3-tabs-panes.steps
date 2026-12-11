@@ -1,0 +1,81 @@
+# REOPENTAB r3 (hosted, classic, HID keys and pointer; Tabs layout and split panes, English, light): a terminal of the
+# editor area comes back as an editor-area tab (its context menu and the shortcut); a file closed in the right pane of
+# a split comes back in that pane; once the split is gone it comes back in the remaining pane.
+sh rm -rf rt3 && mkdir -p rt3 && cd rt3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'one\n' > one.txt && printf 'two\n' > two.txt && printf 'three\n' > three.txt && printf 'four\n' > four.txt && git add -A && git commit -qm init && echo ok
+project rt3
+wait 2500
+row P1 in the Tabs layout a closed terminal comes back as an editor-area tab
+key ctrl+cmd+t
+wait 2500
+outline Tabs layout
+focusterm
+htype echo tabs-mark-$((5+5))\n
+wait 1200
+has-term tabs-mark-10
+hkey cmd+t
+wait 2000
+expect-strip 1 2
+focusterm last
+hkey cmd+w
+wait 1500
+expect-strip 1 1
+hkey opt+shift+cmd+t
+wait 3000
+outline after reopening the editor-area terminal
+shotscreen editor-area terminal reopened
+expect-strip 1 2
+row P2 the editor-area terminal tab's context menu has Reopen Closed Tab
+focusterm
+hkey cmd+w
+wait 1500
+no-term tabs-mark-10
+hright ~AXButton:Running, zsh
+shotscreen editor-area terminal tab menu
+pick Reopen Closed Tab
+wait 3000
+has-term tabs-mark-10
+expect-strip 1 2
+row P3 a file closed in the right pane of a split comes back in that pane
+hclick 2 tree:one.txt
+wait 800
+hclick 2 tree:two.txt
+wait 800
+hclick 2 tree:three.txt
+wait 800
+hclick 1 ed:three
+wait 400
+hkey cmd+backslash
+wait 2000
+hclick 2 tree:four.txt
+wait 1000
+outline split
+expect-strip 2 2
+hclick 1 AXButton:three.txt
+wait 600
+hkey cmd+w
+wait 1200
+expect-strip 2 1
+hkey opt+shift+cmd+t
+wait 1500
+outline after reopen in the split
+shotscreen reopened in the right pane
+expect-strip 2 2
+expect-tab three.txt
+row P4 once the split is gone the file comes back in the remaining pane
+hclick 1 AXButton:three.txt
+wait 500
+hkey cmd+w
+wait 1000
+hclick 1 AXButton:four.txt
+wait 500
+hkey cmd+w
+wait 1500
+outline split gone
+hkey opt+shift+cmd+t
+wait 1500
+hkey opt+shift+cmd+t
+wait 1500
+outline after reopening both
+shotscreen both back
+expect-tab three.txt
+expect-tab four.txt
