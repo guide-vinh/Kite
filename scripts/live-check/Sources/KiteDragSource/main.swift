@@ -5,7 +5,8 @@ import AppKit
 // Finder
 // drag does (copy, move, link and generic offered outside). The panel never activates this process, so the app under
 // test stays frontmost. `kite-drag-source <x> <y> --receive` shows the same panel as a drop target instead (another app
-// that takes files); it prints "received <offered operations> <URL>" for each file. It prints "ready", then "dropped <operation>" after each drag, and ends after its time limit.
+// that takes files); it prints "received <offered operations> <URL>" for each file. It prints "ready", then "dropped
+// <operation>" after each drag, and ends after its time limit.
 
 /// The panel's size; the harness starts its drag at the centre.
 let panelSide: CGFloat = 60
@@ -91,6 +92,7 @@ if arguments[3] == "--receive" {
     source.files = arguments.dropFirst(3).map { URL(fileURLWithPath: $0) }
     panel.contentView = source
 }
+
 panel.level = .floating
 panel.hidesOnDeactivate = false
 panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary] // Also over the app under test in full screen.
