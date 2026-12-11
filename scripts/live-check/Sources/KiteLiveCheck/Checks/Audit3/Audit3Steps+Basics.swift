@@ -163,7 +163,6 @@ extension Audit3Steps {
 
     // MARK: Reading
 
-
     private func handKey(_ spec: String) async throws {
         guard let stroke = Audit3KeySpec.parse(spec) else { throw EditorCheckError.notFound("key \(spec)") }
         try await hand.key(stroke)
@@ -254,12 +253,6 @@ extension Audit3Steps {
               let frame = EditorAX.frame(element), frame.width > 0
         else { throw EditorCheckError.notFound(target) }
         return CGPoint(x: frame.midX, y: frame.midY)
-    }
-
-    func editorAreas() -> [AXElement] {
-        orderedWindows.flatMap { window in
-            AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { $0.label == "Editor" }
-        }
     }
 
     private func textPoint(_ spec: String, in areas: [AXElement]) throws -> CGPoint {

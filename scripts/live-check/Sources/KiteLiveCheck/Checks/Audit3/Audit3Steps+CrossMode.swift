@@ -128,6 +128,13 @@ extension Audit3Steps {
         }
     }
 
+    /// The editors ("Editor" text areas) of every window, in window order (`ed:` targets, BASICS2; TREEDROP).
+    func editorAreas() -> [AXElement] {
+        orderedWindows.flatMap { window in
+            AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { $0.label == "Editor" }
+        }
+    }
+
     // MARK: Pointer
 
     /// A click on the middle of the last occurrence of `text` in the first terminal that shows it (the terminal's
