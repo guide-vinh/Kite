@@ -253,10 +253,37 @@ focus_report() {
     record REPORT test-focus "$([ "${hits:-1}" = 0 ] && echo 0 || echo 1)" "$(cut -c1-200 <<< "${line#test-focus: }")"
 }
 
+# TIMINGLEAK experiment only: machine state between steps.
+diag() { # <label>
+    section "DIAG $1"
+    uptime
+    sysctl vm.swapusage
+    ps -axo pid,ppid,pcpu,pmem,rss,etime,state,comm | sort -k3 -nr | head -25
+    echo "-- test hosts, xctest, spell, text input:"
+    ps -axo pid,ppid,pcpu,etime,state,comm | grep -iE 'Kite|xctest|swiftpm|Spell|TextInput|Accessib|ReportCrash|spindump|mds|photoanalysis|mediaanalysis|coreml|siri|intelligence' | grep -v grep
+    top -l 2 -s 3 -o cpu -n 15 -stats pid,command,cpu,threads,mem | tail -18
+}
+
+feed_probe() { # <label>
+    section "DIAG feed probe $1"
+    for i in 1 2 3; do
+        swift test --package-path Packages/TerminalKit --only-use-versions-from-resolved-file \
+            --filter RestoredScrollbackFeedTimingTests/kiteFeedsTheLargestRestoreWithinTheBudget 2>&1 \
+            | grep -E 'kite: |kiteFeeds.*(passed|failed) after'
+    done
+}
+
 blocking
 gate_status=$?
+diag after-blocking
 hosted_only_step || gate_status=1
+diag after-hosted-only
 timing_report
+feed_probe after-timing
+diag after-timing
+sleep 240
+diag after-wait
+feed_probe after-wait
 rendering_report
 report_make lint lint
 report_make verify-pins verify-pins

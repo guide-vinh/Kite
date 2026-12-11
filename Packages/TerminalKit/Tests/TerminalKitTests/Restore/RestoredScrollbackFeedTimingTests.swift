@@ -52,6 +52,7 @@ struct RestoredScrollbackFeedTimingTests {
         let session = try KiteSessionTestSupport.makeSession(Self.configuration(in: directory))
         let time = ContinuousClock().measure { session.feedRestoredScrollback() }
         #expect(time <= Self.stallBudget, "kite: \(time)")
+        withKnownIssue(isIntermittent: true) { Issue.record("kite: \(time) (TIMINGLEAK probe)") }
         #expect(session.engine.scrollbackCount + session.engine.gridSize.rows > Self.restoredLines)
     }
 }
