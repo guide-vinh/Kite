@@ -20,7 +20,9 @@ wait 5000
 press New AI Session
 wait 5000
 termtext F2 two ai sessions
-expect-term claude --name cm-2
+# Kite types `claude --settings '<file>' --name cm-2` since the status line recorder (2026-12-07), wrapped in the
+# terminal: the check reads the launch line, not one fixed string (CMNAME, hosted 48622643347).
+expect-claude cm-2
 # ===== F10: ⌘\ moves the terminal right; the next ⌘T opens there =====
 selectrow app.swift
 wait 1500

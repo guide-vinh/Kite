@@ -1,0 +1,56 @@
+# CROSSMODE h8 (hosted, classic): b5 with a verdict on each row. Dark appearance and Vietnamese UI: AI session, bell
+# mark, Tabs layout, git panel, diff tab and Run panel read in Vietnamese, with no English label left.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1
+let beta = 2
+let gamma = 3
+' > app.swift && printf 'notes
+' > notes.md && printf 'let x = 1
+' > src/main.swift && printf 'all:
+	echo hi
+slow:
+	@sleep 2; echo slow-done
+' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10
+let beta = 2
+let gamma = 3
+' > app.swift && printf 'second
+' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+relaunch dark vi
+wait 2500
+project cm
+wait 3000
+dump vi initial
+press Phiên AI mới
+wait 5000
+texts vi ai session
+expect-claude cm
+expect-text Claude đang chạy, ✳ cm
+key cmd+t
+wait 2000
+type sleep 2; printf '\a'
+key return
+key cmd+t
+wait 4500
+texts vi bell
+shot vi bell
+expect-text Đang chạy, zsh, Đang chờ bạn
+expect-no-text Needs you
+key ctrl+cmd+t
+wait 2500
+texts vi tabs
+shot vi tabs
+expect-text Hiện terminal trong khung dưới
+pressprefix Thay đổi
+wait 1200
+dump vi git panel
+expect-text Chưa stage gì
+selectrow app.swift
+wait 1500
+texts vi diff
+shot vi diff
+expect-tab app.swift, xem trước, diff
+press Chạy
+wait 1200
+dump vi run panel
+expect-text Tìm lại tác vụ
+expect-no-text Close Tab
+expect-no-text New AI Session

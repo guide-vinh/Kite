@@ -1,0 +1,74 @@
+# CROSSMODE h7 (hosted, classic): b4 with a verdict on each row. A second project window (Open projects in: New
+# window): terminal, AI session, bell, maximize, Tabs layout with the right pane, and ⌘` between the windows.
+sh rm -rf cm cm2 && mkdir -p cm/src cm2 && cd cm && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let alpha = 1
+let beta = 2
+let gamma = 3
+' > app.swift && printf 'notes
+' > notes.md && printf 'let x = 1
+' > src/main.swift && printf 'all:
+	echo hi
+slow:
+	@sleep 2; echo slow-done
+' > Makefile && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic.png >/dev/null 2>&1; git add -A && git commit -qm init && printf 'let alpha = 10
+let beta = 2
+let gamma = 3
+' > app.swift && printf 'second
+' > ../cm2/readme.txt && cp pic.png ../cm2/pic2.png && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 2500
+project cm
+wait 3000
+project cm2
+wait 3000
+windows
+outline second window
+expect-shown-count 2
+expect-key-window cm2
+press New AI Session
+wait 5000
+termtext second window ai
+expect-claude cm2
+key cmd+t
+wait 2000
+type sleep 2; printf '\a'
+key return
+key cmd+t
+wait 4500
+texts second window bell
+expect-text Running, zsh, Needs you
+expect-text a terminal needs you
+press Maximize Terminal
+wait 1200
+outline second window maximized
+expect-there arrow.down.right.and.arrow.up.left
+press Maximize Terminal
+wait 800
+expect-there arrow.up.left.and.arrow.down.right
+key ctrl+cmd+t
+wait 2500
+outline second window tabs
+expect-tab Claude running, ✳ cm2
+selectrow readme.txt
+wait 1500
+press Running, zsh
+wait 800
+key cmd+backslash
+wait 2000
+outline second window right pane
+expect-strip 2 1
+selectrow pic2.png
+wait 1500
+outline second window image
+expect-strip 2 2
+expect-key-window pic2.png — cm2
+key cmd+grave
+wait 1500
+windows
+expect-key-window cm
+key cmd+grave
+wait 1500
+windows
+expect-key-window pic2.png — cm2
+expect-shown-count 2
+shotwin cm
