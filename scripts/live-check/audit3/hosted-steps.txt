@@ -1,0 +1,8 @@
+steps/crossmode/b2-tasks-panes.steps
+steps/crossmode/h10-layouts.steps
+steps/crossmode/h11-restore.steps
+steps/crossmode/h6-tasks-panes.steps
+steps/crossmode/h7-windows.steps
+steps/crossmode/h8-dark-vi.steps
+steps/crossmode/h9-saved-state.steps
+steps/crossmode/t1-tabsfix.steps
