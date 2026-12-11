@@ -36,8 +36,9 @@ struct FileActionsSnapshotTests {
             let alert = NSAlert()
             alert.messageText = String(localized: "trash.confirm.title \("main.swift")", table: "Workspace")
             alert.informativeText = String(localized: "trash.confirm.message", table: "Workspace")
-            alert.addButton(withTitle: String(localized: "trash.confirm.button", table: "Workspace"))
-                .hasDestructiveAction = true
+            let trash = alert.addButton(withTitle: String(localized: "trash.confirm.button", table: "Workspace"))
+            trash.hasDestructiveAction = true
+            trash.keyEquivalent = "\r" // The default button (ADR 2026-12-11 trash-confirm-default).
             alert.addButton(withTitle: String(localized: "trash.confirm.cancel", table: "Workspace"))
             alert.window.appearance = NSAppearance(named: appearance)
             alert.layout()

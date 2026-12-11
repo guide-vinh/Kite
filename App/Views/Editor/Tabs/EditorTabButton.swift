@@ -9,11 +9,15 @@ import SwiftUI
 /// title is `SecondaryLabel` at full opacity (`TerminalPillTitleLook`). Click activates, double-click keeps a preview
 /// tab open, middle-click closes, right-click opens the tab menu; the tooltip is the project-relative path, only while
 /// it says more than the chip or the name is truncated (`HoverTooltip`, UX1-15). The hover is rechecked when the
-/// strip's tabs change under a still pointer (UX1-08).
+/// strip's tabs change under a still pointer (UX1-08). When another tab in the window has the same name, the chip
+/// shows a folder hint after the name in `SecondaryLabel` (`EditorTabFolderHint`), also read in the VoiceOver label;
+/// the tooltip's path holds it too.
 struct EditorTabButton: View {
     let tab: EditorTab
     let isActive: Bool
     let help: String
+    /// The folder that tells this tab from others of the same name, or `nil`.
+    var folderHint: String?
     /// Shared by the strip's chips so the raised plate moves from tab to tab.
     let chipNamespace: Namespace.ID
     let menu: EditorTabContextMenu
@@ -43,7 +47,12 @@ struct EditorTabButton: View {
         HStack(spacing: scale.length(Layout.editorTabChipInnerGap)) {
             glyph
                 .dimmedWhenInactive(.tab(isSelected: isActive))
-            title
+            HStack(spacing: scale.length(Layout.editorTabHintGap)) {
+                title
+                if let folderHint {
+                    hint(folderHint)
+                }
+            }
             if tab.diff != nil {
                 diffTag
                     .dimmedWhenInactive(.tab(isSelected: isActive))
@@ -77,7 +86,7 @@ struct EditorTabButton: View {
         .contextMenu {
             EditorTabContextMenuContent(menu: menu, perform: perform)
         }
-        .help(Text(verbatim: HoverTooltip.text(help, shown: tab.fileName, isTruncated: isTitleTruncated) ?? ""))
+        .help(Text(verbatim: HoverTooltip.text(help, shown: shownTitle, isTruncated: isTitleTruncated) ?? ""))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
@@ -128,6 +137,25 @@ struct EditorTabButton: View {
             .readsTruncation(ideal: Text(verbatim: tab.fileName).font(font), into: $isTitleTruncated)
     }
 
+    /// The folder hint after the name: `SecondaryLabel` at regular weight, cut before the name is
+    /// (`Layout.editorTabHintPriority`).
+    private func hint(_ text: String) -> some View {
+        let look = TerminalPillTitleLook.resolve(isSelected: isActive, controlActiveState: controlActiveState)
+        return Text(verbatim: text)
+            .font(typography.tabTitle(selected: false, isPreview: false))
+            .foregroundStyle(palette.secondaryLabel)
+            .opacity(look.opacity)
+            .lineLimit(1)
+            .truncationMode(.head)
+            .layoutPriority(Layout.editorTabHintPriority)
+            .accessibilityHidden(true) // In the chip's label.
+    }
+
+    /// The text the chip shows: the name, and the folder hint when there is one.
+    private var shownTitle: String {
+        folderHint.map { "\(tab.fileName) \($0)" } ?? tab.fileName
+    }
+
     /// The close button, or the unsaved-changes dot in its place (the dot gives way to the button on hover).
     private var trailingControl: some View {
         ZStack {
@@ -175,7 +203,8 @@ struct EditorTabButton: View {
     private var accessibilityLabel: String {
         let bundle = LocalizedBundle.bundle(for: locale)
         let label = EditorTabLabel.accessibilityLabel(
-            fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty, bundle: bundle, locale: locale
+            fileName: tab.fileName, folderHint: folderHint, isPreview: tab.isPreview, isDirty: tab.isDirty,
+            bundle: bundle, locale: locale
         )
         guard let diff = tab.diff else {
             return label

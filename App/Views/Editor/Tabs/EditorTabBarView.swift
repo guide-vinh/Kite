@@ -220,10 +220,11 @@ struct EditorTabBarView: View {
 
     /// The chips; `frozen` holds the kept width of each slot (`nil`: its natural width).
     func tabRow(minimum: CGFloat, maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
-        HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
+        let hints = folderHints // Once per row: the hints compare every tab of the window.
+        return HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
             ForEach(Array(paneTabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
-                button(for: tab)
+                button(for: tab, folderHints: hints)
                     .tabStripChip(
                         .editor(pane), id: tab.id, item: .editorTab(tab.id), handler: dragHandler,
                         isEnabled: tab.terminal.map { viewModel.terminal.renamingTabID != $0.id } ?? true

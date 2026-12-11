@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// Presents the file actions' name sheet (New File…, New Folder…, Rename…) and the Move to Trash confirmation.
-/// Nothing is trashed unless the dialog's destructive button is chosen.
+/// Nothing is trashed unless the dialog's destructive button is chosen. "Move to Trash" is the default button, so
+/// Return confirms (as in Xcode and VS Code: the item can be put back from the Trash); Esc cancels (ADR 2026-12-11
+/// trash-confirm-default).
 struct FileActionsPresenter: ViewModifier {
     let actions: FileTreeActionsViewModel
 
@@ -26,6 +28,7 @@ struct FileActionsPresenter: ViewModifier {
                 } label: {
                     Text("trash.confirm.button", tableName: "Workspace")
                 }
+                .keyboardShortcut(.defaultAction)
                 Button(role: .cancel, action: actions.cancelTrash) {
                     Text("trash.confirm.cancel", tableName: "Workspace")
                 }

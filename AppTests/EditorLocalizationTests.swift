@@ -28,8 +28,8 @@ struct EditorLocalizationTests {
         // + View > Fold, Unfold, Fold All, Unfold All (step 44 item 5) + Go to Line's past-the-end hint (UX2-55)
         // + the two Mark resolved messages (review C-m5) + the deleted-on-disk bar's Save and Close (AUDITBASIC 4)
         // + SPLIT's two tab menu items, four Window menu items and the divider's label.
-        // + the undecodable-image notice (AUDIT3 IM2).
-        #expect(english.count == 72)
+        // + the undecodable-image notice (AUDIT3 IM2) + a repeated name's folder hint label (SMALLUX).
+        #expect(english.count == 73)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
@@ -110,6 +110,21 @@ struct EditorLocalizationTests {
         #expect(label(false, false, english, enLocale) == "a.swift")
         #expect(label(true, false, vietnamese, viLocale) == "a.swift, xem trước")
         #expect(label(false, true, vietnamese, viLocale) == "a.swift, đã sửa")
+    }
+
+    /// A tab whose name repeats in the window reads its folder hint, before "edited" / "preview" (SMALLUX).
+    @Test func tabWithAFolderHintReadsItInBothLanguages() throws {
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        func label(_ isDirty: Bool, _ bundle: Bundle, _ locale: Locale) -> String {
+            EditorTabLabel.accessibilityLabel(
+                fileName: "dropped.txt", folderHint: "a/src", isPreview: false, isDirty: isDirty, bundle: bundle,
+                locale: locale
+            )
+        }
+        #expect(label(false, english, Locale(identifier: "en_US")) == "dropped.txt, in a/src")
+        #expect(label(true, english, Locale(identifier: "en_US")) == "dropped.txt, in a/src, edited")
+        #expect(label(false, vietnamese, Locale(identifier: "vi_VN")) == "dropped.txt, trong a/src")
     }
 
     @Test func tabTooltipIsTheProjectRelativePath() {

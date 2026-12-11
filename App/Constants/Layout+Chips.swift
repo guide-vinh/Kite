@@ -20,6 +20,10 @@ extension Layout {
     static let editorTabChipTrailingPadding: ScalableLength = 8
     /// Gap between a chip's glyph, title and close button.
     static let editorTabChipInnerGap: ScalableLength = 7
+    /// Gap between a chip's file name and its folder hint (`EditorTabFolderHint`).
+    static let editorTabHintGap: ScalableLength = 4
+    /// The folder hint's layout priority under the name's (0): the hint gives way first.
+    static let editorTabHintPriority: Double = -1
     /// Point size of a chip's file glyph.
     static let editorTabIconSize: ScalableLength = 14
     /// Point size of a chip's close glyph.

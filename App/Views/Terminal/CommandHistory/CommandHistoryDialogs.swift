@@ -2,8 +2,10 @@ import CoreKit
 import SwiftUI
 
 /// The Command History's questions in a project window (FR-TERM-21): the Clear History confirmation (destructive
-/// button; Esc or a dismissal cancels, nothing is deleted) and the alert of a failed remove or clear. A view of its
-/// own (placed in the window's background), so it never shares a view with the window's other confirmation dialogs.
+/// button; Cancel is the default button, so Return and Esc cancel: a cleared history cannot be put back, unlike a
+/// Move to Trash, ADR 2026-12-11 trash-confirm-default; a dismissal cancels, nothing is deleted) and the alert of a
+/// failed remove or clear. A view of its own (placed in the window's background), so it never shares a view with the
+/// window's other confirmation dialogs.
 struct CommandHistoryDialogs: View {
     let viewModel: CommandHistoryViewModel
     let projectName: String
@@ -25,6 +27,7 @@ struct CommandHistoryDialogs: View {
                 Button(role: .cancel, action: viewModel.cancelClear) {
                     Text("terminal.history.clear.cancel", tableName: "Terminal")
                 }
+                .keyboardShortcut(.defaultAction)
             } message: {
                 Text("terminal.history.clear.message", tableName: "Terminal")
             }
