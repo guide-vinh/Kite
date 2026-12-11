@@ -1,0 +1,5 @@
+steps/compare/1-dragonly.steps
+steps/compare/2-dragonly.steps
+steps/compare/3-dragonly.steps
+steps/compare/4-rowout.steps
+steps/compare/5-rowout.steps
