@@ -141,6 +141,10 @@ extension WorkspaceViewModel {
     /// files, and the remembered active terminal is shown (else the first one when no tab is active), so a terminal
     /// chip never sits over "No file open" (LIVE018); the keyboard stays where it is.
     private func addToEditorStrip(_ tabs: [TerminalTab], entry: EditorAreaTerminalEntry) {
+        if case let .reopened(place) = entry {
+            addReopenedToEditorStrip(tabs, at: place)
+            return
+        }
         guard case let .restored(activeID, stripIndexes, secondaryPane) = entry else {
             toolWindows.revealEditorArea()
             Task { [editorTabs, terminal] in

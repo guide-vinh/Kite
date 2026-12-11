@@ -30,6 +30,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// tab while an editor has focus or the keyboard is outside both, otherwise the window (see `CloseCommandRouter`
     /// and `TerminalCommands`).
     case closeTerminalTab
+    /// File > Reopen Closed Tab (`CloseCommands`, REOPENTAB): the last tab closed in the key window's project, a file
+    /// or a terminal, comes back (`WorkspaceViewModel+ReopenClosedTab`).
+    case reopenClosedTab
     /// Rename… of the selected file tree row, handled ONLY by the tree list while it has focus (never a menu key
     /// equivalent, which would take the key from the terminal). See `FileTreeView`.
     case renameItem

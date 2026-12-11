@@ -71,6 +71,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after a tab was removed (`closeTab`, `terminateAll`): its Chat closes with it (CHATVIEW privacy ADR).
     @ObservationIgnored var onTabClosed: (@MainActor (UUID) -> Void)?
+    /// A tab the user closed (and its id), for Reopen Closed Tab (`+Reopen`).
+    @ObservationIgnored var onClosedForReopen: (@MainActor (ClosedTerminalTab, UUID) -> Void)?
     /// Tabs that joined the editor area (opened or restored there, `+Placement`): the workspace adds them to the editor
     /// strip, as `entry` says (`EditorAreaTerminalEntry`).
     @ObservationIgnored var onEditorAreaTabsAdded: (@MainActor ([TerminalTab], EditorAreaTerminalEntry) -> Void)?
@@ -249,6 +251,7 @@ final class TerminalTabsViewModel {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else {
             return
         }
+        noteClosedForReopen(tabs[index], at: index)
         tabs[index].surface.terminate()
         forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         let panelIndex = panelTabs.firstIndex { $0.id == id }

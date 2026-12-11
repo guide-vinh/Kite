@@ -19,6 +19,7 @@ extension ShortcutAction {
         case .newAISessionInWorktree: "settings.keymap.action.newAISessionInWorktree"
         case .showCommandHistory: "settings.keymap.action.showCommandHistory"
         case .closeTerminalTab: "settings.keymap.action.closeTerminalTab"
+        case .reopenClosedTab: "settings.keymap.action.reopenClosedTab"
         case .renameItem: "settings.keymap.action.renameItem"
         case .moveToTrash: "settings.keymap.action.moveToTrash"
         case .moveToTrashAlternate: "settings.keymap.action.moveToTrashAlternate"

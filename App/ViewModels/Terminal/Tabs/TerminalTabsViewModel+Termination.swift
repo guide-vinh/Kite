@@ -55,6 +55,7 @@ extension TerminalTabsViewModel {
             guard let self, await confirmTermination(scope: .tab, ids: [id]) else {
                 return
             }
+            await readFolderForReopen(of: id) // REOPENTAB: back where the shell was.
             closeTab(id: id)
         }
     }

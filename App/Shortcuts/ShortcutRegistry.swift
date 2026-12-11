@@ -115,6 +115,12 @@ enum ShortcutRegistry {
     // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
     // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
     static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])
+    /// ⌥⇧⌘T, File > Reopen Closed Tab (REOPENTAB, ADR 2026-12-11-reopen-closed-tab), the same in both presets. ⇧⌘T,
+    /// the browsers' and VS Code's key, stays New AI Session; the T family is ⌘T, ⇧⌘T, ⌃⌘T, ⌃⇧⌘T, ⌃⌥⌘T and ⌃⌥⇧⌘T, and
+    /// ⌥⌘T is the system's Show / Hide Toolbar in the View menu. ⌥⇧⌘T: no binding of either preset uses it, it is not
+    /// reserved, and macOS has no default shortcut on it (conflict tests). A `.global` menu item: the terminal declines
+    /// every key equivalent, so it acts with a terminal focused and never reaches the running program.
+    static let reopenClosedTab = Shortcut(key: "t", modifiers: [.option, .shift, .command])
     /// ⇧⌘H, Command History… (FR-TERM-21), the same in both presets [design choice]: free in both (conflict tests);
     /// never ⌃R, which stays the shell's own history search.
     static let showCommandHistory = Shortcut(key: "h", modifiers: [.command, .shift])

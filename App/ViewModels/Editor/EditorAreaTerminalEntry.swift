@@ -10,4 +10,7 @@ enum EditorAreaTerminalEntry: Equatable {
     /// terminal was in the strip, among the files (DRAGTABS); one without an index follows the files. `secondaryPane`:
     /// the terminals that were in the secondary editor pane (SPLIT).
     case restored(active: UUID?, stripIndexes: [UUID: Int] = [:], secondaryPane: Set<UUID> = [])
+    /// Reopen Closed Tab (REOPENTAB): back at `place` (its pane while that exists), else after the active tab; it
+    /// becomes the active tab, with the keyboard.
+    case reopened(EditorStripPlace?)
 }
