@@ -311,7 +311,7 @@ stateDiagram-v2
 
 | State | Shown | Actions |
 |---|---|---|
-| **Running** | The live terminal (login shell in the project root, resolved environment, font from settings `terminal.fontName` / `terminal.fontSize`; system monospaced font when no name is set). The tab title follows the shell's window title (OSC 0/2), initially the shell's name. When the tab becomes visible, keyboard focus moves into the terminal. Resizing the panel resizes the terminal. | Typing; Edit > Copy / Paste / Select All through the responder chain; ⌘W closes the tab while the terminal has focus. |
+| **Running** | The live terminal (login shell in the project root, resolved environment, font from settings `terminal.fontName` / `terminal.fontSize`; system monospaced font when no name is set). The tab title follows the shell's window title (OSC 0/2), initially the shell's name. When the tab becomes visible, keyboard focus moves into the terminal; not a terminal shown in the editor pane without the keyboard (SPLIT), and not over the file or diff tab that had the keyboard at quit when terminals come back as tabs after a relaunch (PANERESTORE). Resizing the panel resizes the terminal. | Typing; Edit > Copy / Paste / Select All through the responder chain; ⌘W closes the tab while the terminal has focus. |
 | **Exited** | The terminal output stays; a bar below it reads "Process exited with code N." / "Process was terminated by signal N." / "Process ended with an unknown status." with a "Restart" button. | Restart starts a new shell in the same tab (same position); close. |
 | **Start error** | Instead of a terminal: "Terminal Unavailable", the error message (selectable) and "Try Again". Title falls back to "Terminal". | Try Again (same as Restart); close. |
 
