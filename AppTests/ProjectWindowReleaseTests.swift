@@ -98,7 +98,8 @@ struct ProjectWindowReleaseTests {
     @Test func aHostedWindowClosedAtOnceIsReleased() async {
         var window: NSWindow? = SnapshotRenderer.window(with: Color.clear, appearance: .aqua)
         let weak = Weak(window)
-        let address = window.map { String(format: "0x%lx", UInt(bitPattern: ObjectIdentifier($0).hashValue)) } ?? "-"
+        let address = window.map { String(format: "0x%lx", UInt(bitPattern: Unmanaged.passUnretained($0).toOpaque())) } ?? "-"
+        Issue.record(Comment(rawValue: "TIMINGLEAK created retain=\(window.map { CFGetRetainCount($0) } ?? -1)"))
         window?.close()
         window = nil
         await closeAndDrain(weak)
