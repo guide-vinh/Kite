@@ -22,7 +22,11 @@ struct EditorTabStripWholeChipHostedTests {
         let workspace = fixture.makeWorkspace(project: Self.root)
         for (index, name) in Self.names.enumerated() {
             let url = Self.root.appending(path: name, directoryHint: .notDirectory)
-            fixture.textFiles.setText("\(index)\n", at: url, fingerprint: FakeTextFileService.fingerprint(Int64(index + 1)))
+            fixture.textFiles.setText(
+                "\(index)\n",
+                at: url,
+                fingerprint: FakeTextFileService.fingerprint(Int64(index + 1))
+            )
             await workspace.editorTabs.open(url, mode: .permanent)
         }
         return workspace
@@ -54,8 +58,10 @@ struct EditorTabStripWholeChipHostedTests {
         try #require(chips.count == Self.names.count, "one probe per chip: \(chips.count) \(note)")
         let viewport = try viewport(in: window)
         let tolerance = Layout.measureTolerance
-        try #require(chips.contains { $0.maxX > viewport.maxX + tolerance || $0.minX < viewport.minX - tolerance },
-                     "the strip overflows \(note)")
+        try #require(
+            chips.contains { $0.maxX > viewport.maxX + tolerance || $0.minX < viewport.minX - tolerance },
+            "the strip overflows \(note)"
+        )
         let cut = chips.indices.filter { index in
             let chip = chips[index]
             let shown = min(chip.maxX, viewport.maxX) - max(chip.minX, viewport.minX)
@@ -64,8 +70,10 @@ struct EditorTabStripWholeChipHostedTests {
         }
         #expect(cut.isEmpty, "chips \(cut) cut at the viewport \(viewport.minX)...\(viewport.maxX) \(note)")
         let chosen = chips[selected]
-        #expect(chosen.minX >= viewport.minX - tolerance && chosen.maxX <= viewport.maxX + tolerance,
-                "the selected chip \(selected) shows whole \(note)")
+        #expect(
+            chosen.minX >= viewport.minX - tolerance && chosen.maxX <= viewport.maxX + tolerance,
+            "the selected chip \(selected) shows whole \(note)"
+        )
     }
 
     @Test(arguments: widths, [0, 2, 4])
