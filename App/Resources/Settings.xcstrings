@@ -1933,6 +1933,23 @@
         }
       }
     },
+    "settings.keymap.action.reopenClosedTab" : {
+      "comment" : "Settings → Keymap: name of the reopenClosedTab action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen Closed Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại tab đã đóng"
+          }
+        }
+      }
+    },
     "settings.keymap.action.replace" : {
       "comment" : "Settings → Keymap: name of the replace action in the shortcut table.",
       "localizations" : {

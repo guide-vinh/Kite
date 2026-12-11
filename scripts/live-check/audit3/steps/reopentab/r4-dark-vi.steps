@@ -1,0 +1,53 @@
+# REOPENTAB r4 (hosted, classic, HID keys and pointer; dark appearance, Vietnamese UI): the menu item and the tab
+# context menu read "Mở lại tab đã đóng", option-shift-command-T works, no English label is left. Tabs are picked by
+# their pill: `ed:` looks for the text area labelled "Editor", which reads in Vietnamese here.
+sh rm -rf rt4 && mkdir -p rt4 && cd rt4 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'một\n' > mot.txt && printf 'hai\n' > hai.txt && git add -A && git commit -qm init && echo ok
+relaunch dark vi
+wait 2500
+project rt4
+wait 3000
+hclick 2 tree:mot.txt
+wait 800
+hclick 2 tree:hai.txt
+wait 800
+row V1 the File menu shows Mở lại tab đã đóng, disabled with nothing closed
+menudump File
+menudump Tệp
+hright AXButton:mot.txt
+shotscreen vi editor tab menu, nothing closed
+key esc
+wait 400
+row V2 option-shift-command-T and the context menu item reopen in Vietnamese and dark
+hclick 1 AXButton:hai.txt
+wait 400
+hkey cmd+w
+wait 1000
+expect-strip 1 1
+hkey opt+shift+cmd+t
+wait 1500
+expect-strip 1 2
+expect-tab hai.txt
+hclick 1 AXButton:hai.txt
+wait 400
+hkey cmd+w
+wait 1000
+hright AXButton:mot.txt
+shotscreen vi editor tab menu, one closed
+pick Mở lại tab đã đóng
+wait 1500
+expect-strip 1 2
+expect-tab hai.txt
+shotscreen vi dark reopened
+row V3 a gone file reads in Vietnamese
+hclick 1 AXButton:hai.txt
+wait 400
+hkey cmd+w
+wait 1000
+sh rm rt4/hai.txt && echo ok
+wait 1500
+hkey opt+shift+cmd+t
+wait 1500
+shotscreen vi gone file banner
+expect-text không còn tồn tại
+expect-no-text no longer exists
+expect-no-text Reopen Closed Tab

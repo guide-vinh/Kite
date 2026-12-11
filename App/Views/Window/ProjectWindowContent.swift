@@ -57,6 +57,7 @@ struct ProjectWindowContent: View {
                     dismiss: viewModel.dismissError
                 )
             }
+            .environment(\.reopenClosedTabWorkspace, viewModel)
             .terminalTerminationDialog(viewModel.terminal.terminationPrompter)
             .updateWaitDialog(viewModel.terminal.updateWaitPrompter)
         }

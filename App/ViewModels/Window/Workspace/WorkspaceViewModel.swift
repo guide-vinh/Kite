@@ -32,6 +32,8 @@ final class WorkspaceViewModel {
     let icons: FileIconStore
     /// The terminal tabs of this workspace's bottom panel.
     let terminal: TerminalTabsViewModel
+    /// The project's closed tabs for Reopen Closed Tab (REOPENTAB), in memory only.
+    let closedTabs = ClosedTabHistory()
     /// The context menu actions of the file tree and the Changes rows (name sheet, Trash confirmation).
     let actions: FileTreeActionsViewModel
     let errors: WorkspaceErrorReporter
@@ -175,6 +177,7 @@ final class WorkspaceViewModel {
         connectImageViewer()
         connectChat()
         connectTerminalTabs()
+        connectReopenClosedTab()
     }
 
     var projectName: String {

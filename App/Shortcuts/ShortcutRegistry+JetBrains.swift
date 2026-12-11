@@ -20,6 +20,7 @@ extension ShortcutRegistry {
         case .newAISessionInWorktree: newAISessionInWorktree
         case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
+        case .reopenClosedTab: reopenClosedTab // REOPENTAB, the same in both presets.
         // ⇧F6, IntelliJ's Rename; Return does nothing new in the tree.
         case .renameItem: Shortcut(key: functionKey6, modifiers: [.shift])
         case .moveToTrash: moveToTrash

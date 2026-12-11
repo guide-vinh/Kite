@@ -69,6 +69,17 @@ extension EditorTabsViewModel {
         )
     }
 
+    /// Whether `url` is a file that still exists (off the main actor, the text service's `fingerprint(of:)`).
+    func fileExists(_ url: URL) async -> Bool {
+        do throws(TextFileError) {
+            return try await service.fingerprint(of: url) != nil
+        } catch {
+            // The file exists but could not be checked (e.g. no permission): keep the tab; loading it on activation
+            // reports the error in the banner.
+            return true
+        }
+    }
+
     // MARK: Private
 
     /// The record of `tab`: a file tab, or a diff tab other than a session diff; `nil` for any other tab.
@@ -114,15 +125,6 @@ extension EditorTabsViewModel {
         return kept
     }
 
-    private func fileExists(_ url: URL) async -> Bool {
-        do throws(TextFileError) {
-            return try await service.fingerprint(of: url) != nil
-        } catch {
-            // The file exists but could not be checked (e.g. no permission): keep the tab; loading it on activation
-            // reports the error in the banner.
-            return true
-        }
-    }
 
     /// Creates unloaded tabs for `entries`; only the first preview flag is kept (one preview tab per pane at most).
     /// `entries` hold diff tabs only while `diffService` is set (`restorableEntries`), so every entry makes a tab.

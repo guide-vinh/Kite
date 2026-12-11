@@ -1,0 +1,86 @@
+# REOPENTAB r1 (hosted, classic, HID keys and pointer; Split layout, English, light): File > Reopen Closed Tab and
+# option-shift-command-T bring back the last closed editor and terminal tabs, newest first; disabled with nothing closed;
+# a gone file is reported; a terminal comes back in its folder with its old output and never runs its command again.
+sh rm -rf rt1 && mkdir -p rt1 && cd rt1 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'one\n' > one.txt && printf 'two\nline2\nline3\n' > two.txt && printf 'three\n' > three.txt && printf 'gone\n' > gone.txt && git add -A && git commit -qm init && echo ok
+project rt1
+wait 2500
+row R1 with nothing closed File > Reopen Closed Tab is disabled
+menudump File
+expect-off File > Reopen Closed Tab
+hclick 2 tree:one.txt
+wait 800
+hclick 2 tree:two.txt
+wait 800
+hclick 2 tree:three.txt
+wait 800
+expect-strip 1 3
+row R1 File > Reopen Closed Tab brings back the closed file tab
+hclick 1 ed:three
+wait 500
+hkey cmd+w
+wait 1200
+expect-strip 1 2
+expect-on File > Reopen Closed Tab
+menudump File
+menu File > Reopen Closed Tab
+wait 1500
+shotscreen after File > Reopen Closed Tab
+expect-strip 1 3
+expect-tab three.txt
+has-ed three
+expect-off File > Reopen Closed Tab
+row R2 option-shift-command-T brings back closed file tabs newest first
+hclick 1 ed:three
+wait 400
+hkey cmd+w
+wait 1000
+hclick 1 ed:line3
+wait 400
+hkey cmd+w
+wait 1000
+expect-strip 1 1
+hkey opt+shift+cmd+t
+wait 1500
+expect-strip 1 2
+expect-tab two.txt
+has-ed line3
+hkey opt+shift+cmd+t
+wait 1500
+expect-strip 1 3
+expect-tab three.txt
+shotscreen after two option-shift-command-T
+expect-off File > Reopen Closed Tab
+row R3 a closed file that is gone is reported in the banner and nothing opens
+hclick 2 tree:gone.txt
+wait 800
+hclick 1 ed:gone
+wait 400
+hkey cmd+w
+wait 1000
+sh rm rt1/gone.txt && echo ok
+wait 1500
+hkey opt+shift+cmd+t
+wait 1500
+shotscreen gone file banner
+expect-text no longer exists
+expect-strip 1 3
+expect-off File > Reopen Closed Tab
+row R4 a closed terminal comes back in its folder with its old output, its command not run again
+focusterm
+htype echo ran >> runs.log; echo rt-mark-$((40+2))\n
+wait 1500
+has-term rt-mark-42
+expect-sh test "$(wc -l < rt1/runs.log)" -eq 1
+hkey cmd+w
+wait 1500
+no-term rt-mark-42
+expect-on File > Reopen Closed Tab
+hkey opt+shift+cmd+t
+wait 3000
+shotscreen reopened terminal
+has-term rt-mark-42
+htype echo dir-$(basename "$PWD")-$((1+1))\n
+wait 1500
+has-term dir-rt1-2
+expect-sh test "$(wc -l < rt1/runs.log)" -eq 1
+expect-off File > Reopen Closed Tab

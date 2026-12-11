@@ -141,7 +141,7 @@ public final class EditorController: NSObject {
 
     /// Shows the buffer's stored view state (selection clamped to the text); a buffer never shown before starts with
     /// the caret at the top.
-    private func restoreViewState() {
+    func restoreViewState() {
         defer { applyBufferRequests() }
         pendingReveal = nil
         guard let state = buffer.viewState else {

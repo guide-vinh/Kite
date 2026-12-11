@@ -35,6 +35,7 @@ extension EditorTabsViewModel {
         guard self.tab(withID: id) != nil else {
             return false // Closed meanwhile (e.g. by another close while the question was open).
         }
+        noteClosedForReopen([tab])
         await remove([tab])
         return true
     }
@@ -109,7 +110,7 @@ extension EditorTabsViewModel {
     // MARK: Private
 
     private func closeGroup(_ group: [EditorTab]) async {
-        await remove(group.filter { !$0.isDirty })
+        await removeNotingForReopen(group.filter { !$0.isDirty })
         let dirty = group.filter(\.isDirty)
         guard !dirty.isEmpty else {
             return
@@ -119,11 +120,17 @@ extension EditorTabsViewModel {
         }
         switch await resolveUnsaved(dirty, reason: .closeTab) {
         case .proceed:
-            await remove(dirty.filter(still))
+            await removeNotingForReopen(dirty.filter(still))
         case .saveFailed:
-            await remove(dirty.filter { still($0) && !$0.isDirty }) // The ones saved before the failure.
+            await removeNotingForReopen(dirty.filter { still($0) && !$0.isDirty }) // Saved before the failure.
         case .cancelled:
-            break
+            break // Cancelled: nothing closes, so nothing is noted for Reopen Closed Tab.
         }
+    }
+
+    /// Notes `closing` for Reopen Closed Tab (each its own entry), then removes it.
+    private func removeNotingForReopen(_ closing: [EditorTab]) async {
+        noteClosedForReopen(closing)
+        await remove(closing)
     }
 }

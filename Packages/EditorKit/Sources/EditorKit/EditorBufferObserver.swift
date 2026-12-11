@@ -11,4 +11,8 @@ protocol EditorBufferObserver: AnyObject {
     func bufferDidRequestNextOccurrence(_ buffer: EditorBuffer) -> Bool
     /// `performFold(_:)` was called: applies the folding command in the editor; `false` when nothing changed.
     func buffer(_ buffer: EditorBuffer, performFold action: EditorFoldAction) -> Bool
+    /// The selection and scroll origin the editor shows now.
+    var currentViewState: EditorViewState { get }
+    /// `requestViewState(_:)` was called: the editor shows the buffer's stored view state.
+    func bufferDidRequestViewState(_ buffer: EditorBuffer)
 }

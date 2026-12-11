@@ -76,6 +76,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored var onOtherPaneTabChange: (@MainActor (EditorTab?) -> Void)?
     /// Asks to close a terminal tab's terminal like the panel does (asks first when busy); returns whether it closed.
     @ObservationIgnored var onCloseTerminal: (@MainActor (UUID) async -> Bool)?
+    /// A file tab the user closed, for Reopen Closed Tab (`+Reopen`).
+    @ObservationIgnored var onClosedForReopen: (@MainActor (ClosedTab) -> Void)?
     /// Moves the workspace selection to an activated tab's file (set by `WorkspaceViewModel`; it does not reopen).
     @ObservationIgnored var onActivate: (@MainActor (URL) -> Void)?
     /// A diff tab was activated: the Changes list selects its row (set by `WorkspaceViewModel`).

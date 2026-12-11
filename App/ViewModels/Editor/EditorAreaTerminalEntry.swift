@@ -13,4 +13,7 @@ enum EditorAreaTerminalEntry: Equatable {
     case restored(
         active: UUID?, stripIndexes: [UUID: Int] = [:], secondaryPane: Set<UUID> = [], otherPaneShown: UUID? = nil
     )
+    /// Reopen Closed Tab (REOPENTAB): back at `place` (its pane while that exists), else after the active tab; it
+    /// becomes the active tab, with the keyboard.
+    case reopened(EditorStripPlace?)
 }

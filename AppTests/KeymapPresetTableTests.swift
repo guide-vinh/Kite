@@ -112,6 +112,7 @@ struct KeymapPresetTableTests {
             (.openLastTerminalImage, Shortcut(key: "i", modifiers: [.option, .command])),
             (.toggleChat, Shortcut(key: "c", modifiers: [.control, .command])), // CHATVIEW.
             (.moveTerminalTab, Shortcut(key: "t", modifiers: [.control, .command])), // TERMTAB.
+            (.reopenClosedTab, Shortcut(key: "t", modifiers: [.option, .shift, .command])), // REOPENTAB.
             (.splitEditorTab, Shortcut(key: "\\", modifiers: [.command])), // SPLIT.
             (.focusLeftEditorPane, Shortcut(key: KeyEquivalent.leftArrow.character, modifiers: [.control, .command])),
             (.focusRightEditorPane, Shortcut(key: KeyEquivalent.rightArrow.character, modifiers: [.control, .command])),
@@ -141,6 +142,7 @@ struct KeymapPresetTableTests {
             (.newAISessionInWorktree, Shortcut(key: "t", modifiers: [.control, .shift, .command])), // G5.
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
+            (.reopenClosedTab, Shortcut(key: "t", modifiers: [.option, .shift, .command])), // REOPENTAB.
             (.renameItem, Shortcut(key: f6, modifiers: [.shift])),
             (.moveToTrash, Shortcut(key: Self.delete, modifiers: [.command])),
             (.moveToTrashAlternate, Shortcut(key: Self.delete, modifiers: [])),

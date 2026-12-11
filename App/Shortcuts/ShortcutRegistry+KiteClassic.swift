@@ -19,6 +19,7 @@ extension ShortcutRegistry {
         case .newAISessionInWorktree: newAISessionInWorktree
         case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
+        case .reopenClosedTab: reopenClosedTab // REOPENTAB, the same in both presets.
         // Return, as in Finder; local to the focused tree list (`onKeyPress`), never a menu key equivalent.
         case .renameItem: Shortcut(key: KeyEquivalent.return.character, modifiers: [])
         case .moveToTrash: moveToTrash

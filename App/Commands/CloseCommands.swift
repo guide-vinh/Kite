@@ -33,6 +33,14 @@ struct CloseCommands: Commands {
                 closeLabel
             }
             .keyboardShortcut(keymap.shortcut(for: .closeTerminalTab))
+            // REOPENTAB (ADR 2026-12-11-reopen-closed-tab): the focused project's closed-tab list, disabled when empty.
+            Button {
+                workspace?.reopenClosedTab()
+            } label: {
+                Text("reopenClosedTab.menu.title", tableName: "Workspace")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .reopenClosedTab))
+            .disabled(!(workspace?.closedTabs.canReopen ?? false))
         }
     }
 
