@@ -1,6 +1,9 @@
 # PANERESTORE p3 (hosted, classic): Split layout (the terminal in the panel), the editor split into two panes with a
-# file each, the right one with the keyboard. After the relaunch b.swift keeps the keyboard (title), and keys typed
-# then reach no terminal.
+# file each, the right one with the keyboard. After the relaunch the right pane is the focused one again (title
+# b.swift, both strips back). PANERESTORE2: the panel's terminal then takes the keyboard as it is shown at launch, as
+# docs/spec/05-ui-states.md (terminal Running row) says for a shown panel terminal; the old last lines expected the
+# keys to reach no terminal, which no rule says (they failed on main too, run 48727748887). Whether the editor should
+# keep the keyboard over the panel's terminal at a relaunch is a PO decision, not checked here.
 sh rm -rf pr3 && mkdir -p pr3 && cd pr3 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let a = 1\n' > a.swift && printf 'let b = 2\n' > b.swift && git add -A && git commit -qm init && echo ok
 project pr3
 wait 3000
@@ -15,6 +18,7 @@ shot Split before relaunch
 expect-strip 1 1
 expect-strip 2 1
 expect-key-window b.swift — pr3
+expect-focus let b = 2
 # ===== quit + relaunch =====
 relaunch
 wait 5000
@@ -27,5 +31,5 @@ expect-key-window b.swift — pr3
 type zzq
 wait 1200
 shot after typing
-expect-no-term zzq
+expect-term zzq
 expect-key-window b.swift — pr3
