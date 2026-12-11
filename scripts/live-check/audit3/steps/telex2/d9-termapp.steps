@@ -1,0 +1,25 @@
+# TELEX2 control (hosted only): Apple's Vietnamese Telex in Terminal.app. A1 types into the window that had the keys
+# when the harness selected Telex (the input method is not attached: raw keys expected, logged only); A2 types into a
+# new window, whose view takes the keys after the switch.
+sh P="${GITHUB_WORKSPACE:-/Users/runner/work/Kite/Kite}"; swiftc -swift-version 5 "$P/scripts/live-check/audit3/probe/move-window.swift" -o movewin && echo built
+row A1 Terminal.app, the window that had the keys
+sh rm -f ~/tx2a.txt ~/tx2b.txt; open -a Terminal; sleep 5; ./movewin com.apple.Terminal 100 100
+wait 1000
+hclick 1 scr:400,300
+wait 800
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+hclick 1 scr:400,300
+htype echo tieengs Vieetj >> ~/tx2a.txt\n
+wait 1500
+sh echo "A1 wrote: $(cat ~/tx2a.txt)"
+row A2 Terminal.app, a new window after the switch
+hkey cmd+n
+wait 2500
+htype echo tieengs Vieetj >> ~/tx2b.txt\n
+wait 1500
+shotscreen terminal app new window
+sh echo "A2 wrote: $(cat ~/tx2b.txt)"
+expect-sh grep -q 'tiếng Việt' ~/tx2b.txt
+hinput com.apple.keylayout.US
+sh kill $(pgrep -x Terminal) 2>/dev/null; sleep 1; pgrep -x Terminal || echo 'Terminal quit'
