@@ -1,7 +1,8 @@
 #!/bin/bash
 # Self-test of scripts/gate.sh's hosted_only_tests and result_of (brief TESTFOCUS3): a parameterized `.hostedOnly` test
 # is named with its argument labels, as Swift Testing and -only-testing name it, and its result is read from the log.
-# Fixture files only; runs no test and no xcodebuild.
+# Also run_timing (TIMINGLEAK): the timing-budget tests run one at a time. Fixture files and stubs only; runs no test
+# and no xcodebuild.
 set -uo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -50,6 +51,19 @@ read -r verdict _ <<< "$(result_of "$work/hosted-only.log" plain)"
 if [ "$verdict" = passed ]; then pass "a plain test's result"; else fail "a plain test's result" "$verdict"; fi
 read -r verdict _ <<< "$(result_of "$work/hosted-only.log" two "first:_:")"
 if [ "$verdict" = missing ]; then pass "a test without a result is missing"; else fail "missing" "$verdict"; fi
+
+# TIMINGLEAK: the timing-budget tests run one at a time (run_timing), packages and app alike; stubs record how.
+eval "$(sed -n '/^run_timing() {/,/^}/p' "$script_dir/gate.sh")"
+swift() { echo "swift width=${SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-unset} $*" >> "$work/calls"; }
+xcodebuild() { echo "xcodebuild width=${TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-unset}" >> "$work/calls"; }
+(cd "$work" && mkdir -p scripts && printf '#!/bin/bash\necho dd\n' > scripts/derived-data-path.sh \
+    && chmod +x scripts/derived-data-path.sh \
+    && run_timing "$work/timing.log" <<< $'Packages/TerminalKit/Tests/T/FeedTests.swift feed\nAppTests/BarTests.swift bar')
+if grep -q '^swift width=1 .*--no-parallel' "$work/calls" && grep -q '^xcodebuild width=1$' "$work/calls"; then
+    pass "timing-budget tests run one at a time"
+else
+    fail "timing-budget tests run one at a time" "$(tr '\n' '|' < "$work/calls")"
+fi
 
 if command -v shellcheck > /dev/null 2>&1; then
     if shellcheck "$0"; then pass "shellcheck"; else fail "shellcheck" "see above"; fi

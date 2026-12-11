@@ -6,8 +6,8 @@
 #     2026-12-03-rendering-tests-do-not-block-the-gate), the per-log warning checks off (CHECK_WARNINGS=true) and the pin checks off
 #     (PIN_PREREQ=resolve-pins: the resolve still runs). Compiler settings are the project's own.
 #   REPORT (always run afterwards, never change the exit status):
-#     timing-budget   the tagged tests (scripts/check-timing-budget-tags.sh), run once; a failing one is rerun alone
-#                     once, and both results are reported;
+#     timing-budget   the tagged tests (scripts/check-timing-budget-tags.sh), run once, one at a time; a failing one is
+#                     rerun alone once, and both results are reported;
 #     rendering       opt-in (KITE_GATE_RENDERING_REPORT=1; otherwise the line says skipped): the suites with rendering
 #                     tests, run once by scripts/run-rendering-tests.sh; passed and failed counts, the failed tests named;
 #     lint            make lint;
@@ -110,7 +110,10 @@ rendering_report() {
     record REPORT rendering "$status" "${result#rendering: }"
 }
 
-# Runs the given tests ("<path> <function>" lines on stdin) once into <log>.
+# Runs the given tests ("<path> <function>" lines on stdin) once into <log>, one at a time: a budget measured while the
+# other tagged tests run beside it in the same process measures their load too (TIMINGLEAK: in one `swift test` the
+# 256 KiB restore feed shared the runner's 3 cores with aMarkUpdate…, terminate… and writeQueues…, and took up to
+# 169 ms against 50 ms; alone 39 to 69 ms on the same runners).
 run_timing() { # <log>
     local log=$1 path name pkg filters only=() package_tests=""
     while read -r path name; do
@@ -130,12 +133,14 @@ run_timing() { # <log>
         for name in $(awk -v pkg="$pkg" '$1 == pkg { print $2 }' <<< "$package_tests"); do
             filters+=(--filter "$name")
         done
-        swift test --package-path "Packages/$pkg" --only-use-versions-from-resolved-file "${filters[@]}" \
+        SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=1 swift test --package-path "Packages/$pkg" \
+            --only-use-versions-from-resolved-file --no-parallel "${filters[@]}" \
             >> "$log" 2>&1 < /dev/null
     done
     if [ "${#only[@]}" -gt 0 ]; then
-        # The same flags as `make test` (Makefile XCODEBUILD), without building again.
-        xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
+        # The same flags as `make test` (Makefile XCODEBUILD), without building again; one test at a time (above).
+        TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=1 \
+            xcodebuild -project Kite.xcodeproj -scheme Kite -configuration Debug -destination 'platform=macOS' \
             -derivedDataPath "$(scripts/derived-data-path.sh)" -clonedSourcePackagesDirPath build/SourcePackages \
             -disableAutomaticPackageResolution test-without-building "${only[@]}" \
             >> "$log" 2>&1 < /dev/null
