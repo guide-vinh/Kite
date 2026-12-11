@@ -27,6 +27,14 @@ if [ "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ] || [ "${GITHUB_ACTIONS:-}" !
     exit 3
 fi
 
+# HARNESSSTUCK (ADR 2026-12-11-hosted-focus-loss-costs-one-row): the hosted flag, set here only, after the refusal
+# above. With it (and the runner variables) the harness re-activates the copy after a focus loss and runs that row again
+# once, a copy still behind another app makes only that row NOT RUN (HostedRunner, FocusRecoveryPolicy), and
+# idle-window.sh goes on after a stopped part. Never set on a person's Mac (TESTFOCUS: the copy is not activated there).
+export KITE_LIVE_CHECK_HOSTED=1
+# The harness's hosted focus recovery (Timing.hostedFocusWaitLimit plus one re-activation) ends well inside this.
+export IDLE_FRONT_GRACE_S=${IDLE_FRONT_GRACE_S:-60}
+
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORKTREE=$(git -C "$HERE" rev-parse --show-toplevel) || { echo "hosted-pointer: not inside a checkout" >&2; exit 3; }
 MAIN=$(dirname "$(git -C "$WORKTREE" rev-parse --path-format=absolute --git-common-dir)")
@@ -81,8 +89,7 @@ else
         export IDLE_A3_STANDARD
         say "standard list after the step files: $IDLE_A3_STANDARD"
         # A step file may quit the copy on purpose (⌘Q rows): Finder then holds the front until the part ends. This VM
-        # has no person to protect, so the front-app guard waits longer here than on a PO's Mac.
-        export IDLE_FRONT_GRACE_S=${IDLE_FRONT_GRACE_S:-60}
+        # has no person to protect, so the front-app guard waits longer here than on a PO's Mac (IDLE_FRONT_GRACE_S above).
         say "A3 step files: ${IDLE_A3_STEPS:-none that exist}"
         # Keyboard navigation (System Settings > Keyboard), on in this throwaway VM only: the AUDIT3 Tab-walk rows
         # judge which controls take the focus, as a keyboard user sees them.

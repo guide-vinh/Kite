@@ -26,6 +26,9 @@
 # passed, 1 a check failed, 2 stopped, 3 setup. IDLE_A3_STEPS="<steps file> ..." runs those AUDIT3 A3.script step
 # files (scripts/live-check/audit3/steps), one classic part each (limit IDLE_A3_LIMIT_S, default 600 s), instead of
 # the checks above; with IDLE_A3_STANDARD=1 the checks above run after them, in the same run.
+# HARNESSSTUCK: on the GitHub-hosted runner with KITE_LIVE_CHECK_HOSTED=1 (set by hosted-pointer.sh only) a stopped part
+# costs only its own rows: its folder gets stopped.txt with the reason (pointer-verdict.py shows it on its NOT RUN
+# rows) and the next parts still run. Everywhere else a stop ends the whole run, as before.
 set -euo pipefail
 
 COPY_ID=com.kite.app.agentcheck
@@ -36,6 +39,11 @@ PART1_LIMIT_S=300 # TT.imagelink joined part 1 (IMGLINK)
 PART2_LIMIT_S=600 # TT.fsrestore joined part 2 (MAXRESTORE)
 POLL_S=0.25
 MODE=live
+CONTINUE_AFTER_STOP=0
+if [ "${KITE_LIVE_CHECK_HOSTED:-}" = 1 ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] \
+    && [ "${GITHUB_ACTIONS:-}" = true ]; then
+    CONTINUE_AFTER_STOP=1
+fi
 case "${1:-}" in
     --dry-run) MODE=dry ;;
     --background) MODE=background ;;
@@ -130,6 +138,7 @@ summary() { # $1: stop reason or empty
     done
     status=$(cat "$EVID"/*/results.txt 2> /dev/null | grep -c '^PASS | ' || true)
     echo "passed: $status of $(wc -l < "$EVID/requested.txt" | tr -d ' ')"
+    [ -z "$PART_STOPS" ] || echo "PARTS STOPPED (the next parts ran):$PART_STOPS"
     [ -z "${1:-}" ] || echo "STOPPED: $1"
     echo "evidence: $EVID"
 }
@@ -169,7 +178,14 @@ run_part() {
             echo "idle-window: STOP: $reason" >&2
             kill -INT -- "-$child" 2> /dev/null || true
             wait "$child" || true
-            STOPPED=$reason
+            [ -z "$WATCH" ] || { kill "$WATCH" 2> /dev/null || true; WATCH=""; }
+            mkdir -p "$EVID/$name"
+            echo "$reason" > "$EVID/$name/stopped.txt"
+            if [ "$CONTINUE_AFTER_STOP" = 1 ]; then
+                PART_STOPS="$PART_STOPS $name: $reason;"
+            else
+                STOPPED=$reason
+            fi
             return 2
         fi
         sleep "$POLL_S"
@@ -195,6 +211,7 @@ if [ -z "${IDLE_A3_STEPS:-}" ] || [ "${IDLE_A3_STANDARD:-0}" = 1 ] || [ "$MODE" 
 fi
 
 STOPPED=""
+PART_STOPS=""
 worst=0
 note_status() { [ "$1" -le "$worst" ] || worst=$1; }
 

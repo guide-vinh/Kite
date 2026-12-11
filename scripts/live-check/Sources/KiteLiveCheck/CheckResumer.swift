@@ -7,6 +7,9 @@ import LiveCheckCore
 /// relaunch it fresh (`FreshStarter.restartForResume`) and run the check again from its start, at most
 /// `Limits.maxCheckResumes` times. A wait that gives up makes the check NOT RUN with the reason (never FAIL); a lock
 /// pause past its limit also stops the run (`stopReason`: the remaining checks are NOT RUN with it).
+/// HARNESSSTUCK: on the GitHub-hosted runner only (`FocusRecoveryPolicy` with a `HostedRunner`), a focus loss
+/// re-activates the copy instead of waiting (`FocusRegainer.reactivateHosted`) and the check runs again once; a copy
+/// that still is not frontmost makes this check NOT RUN with the reason, and the next checks go on.
 @MainActor
 struct CheckResumer {
     struct Result {
@@ -20,6 +23,10 @@ struct CheckResumer {
     let gate: InputGate
     let console: Console
 
+    private var recovery: FocusRecoveryPolicy {
+        gate.recovery
+    }
+
     func run(_ definition: CheckDefinition) async throws -> Result {
         let pauser = LockPauser(console: console)
         if let reason = try await pauser.waitForUnlock() {
@@ -28,13 +35,13 @@ struct CheckResumer {
         var step = await runner.run(definition)
         var resumes = 0
         while let interruption = step.interruption {
-            guard CheckInterruption.mayResume(after: resumes) else {
+            guard CheckInterruption.mayResume(after: resumes, limit: recovery.maxResumes) else {
                 return Result(step: notRun(definition, interruption.exhaustedReason(resumes: resumes)), stopReason: nil)
             }
             resumes += 1
             console.line("\(definition.id): \(interruption.summary); resuming from its start "
-                + "(\(resumes) of \(Limits.maxCheckResumes))")
-            switch try await waitUntilReady(pauser) {
+                + "(\(resumes) of \(recovery.maxResumes))")
+            switch try await waitUntilReady(pauser, after: interruption) {
             case .ready:
                 break
             case let .lockLimit(reason):
@@ -54,13 +61,22 @@ struct CheckResumer {
         case focusGaveUp(String)
     }
 
-    /// Ready once the session is unlocked and the copy frontmost; else why not.
-    private func waitUntilReady(_ pauser: LockPauser) async throws -> Readiness {
+    /// Ready once the session is unlocked and the copy frontmost; else why not. On the hosted runner a focus loss
+    /// re-activates the copy rather than waiting for it.
+    private func waitUntilReady(_ pauser: LockPauser, after interruption: CheckInterruption) async throws -> Readiness {
         while true {
             if let reason = try await pauser.waitForUnlock() {
                 return .lockLimit(reason)
             }
-            switch try await FocusWaiter(gate: gate, console: console).waitForCopy() {
+            if case .focusLost = interruption, let hosted = recovery.hosted,
+               !gate.identity.isCopy(bundleID: gate.frontmostBundleID)
+            {
+                switch try await starter.regainer.reactivateHosted(hosted) {
+                case .retry: return .ready
+                case let .notRun(reason): return .focusGaveUp(reason)
+                }
+            }
+            switch try await FocusWaiter(gate: gate, console: console, policy: recovery.waitPolicy).waitForCopy() {
             case .frontmost: return .ready
             case let .gaveUp(reason): return .focusGaveUp(reason)
             case .locked: continue

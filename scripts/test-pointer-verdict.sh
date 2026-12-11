@@ -56,6 +56,12 @@ printf 'a3-hubicon-h1\tIW.term\tIW.term\n' >> "$work/norow/requested.txt"
 evidence extra hubicon/h1 PASS
 printf 'FAIL | IW.term | terminal | /Users/someone/x is wrong | -\n' >> "$work/extra/a3-hubicon-h1/results.txt"
 evidence empty
+# HARNESSSTUCK: idle-window.sh stopped a part (no results.txt, or results.txt without the row): stopped.txt names why.
+evidence stopped hubicon/h1 - hubicon/h2 PASS
+echo "part a3-hubicon-h1 passed 600 s" > "$work/stopped/a3-hubicon-h1/stopped.txt"
+evidence stoppednorow hubicon/h1 PASS
+printf 'a3-hubicon-h1\tIW.term\tIW.term\n' >> "$work/stoppednorow/requested.txt"
+echo "another app (com.apple.finder) took the front" > "$work/stoppednorow/a3-hubicon-h1/stopped.txt"
 
 expect "every row passed: green" pass 0 0 "verdict: green"
 expect "a failed row: red" fail 1 1 "verdict: red: 1 FAIL"
@@ -71,6 +77,21 @@ expect "an unrequested FAIL row counts, without the home folder" extra 0 1 "FAIL
 expect "nothing requested: red" empty 0 1 "verdict: red: no requested rows"
 expect "no evidence folder: red" missing 3 1 "no requested rows, harness exit 3 (setup)"
 expect "the harness stopped after its rows: red" pass 2 1 "harness exit 2 (stopped)"
+expect "a stopped part's row is NOT RUN with the stop reason" stopped 2 1 "NOT RUN hubicon/h1 part stopped: part a3-hubicon-h1 passed 600 s"
+expect "the rows after a stopped part keep their result" stopped 2 1 "PASS hubicon/h2"
+expect "a stopped part's missing row names the reason" stoppednorow 2 1 "NOT RUN IW.term part stopped: another app (com.apple.finder) took the front"
+
+# HARNESSSTUCK: idle-window.sh goes on after a stopped part only on the GitHub-hosted runner with the hosted flag; a
+# person's Mac (any variable missing) keeps the stop of the whole run.
+idle="$script_dir/live-check/idle-window.sh"
+gate=$(sed -n '/^CONTINUE_AFTER_STOP=0$/,/^fi$/p' "$idle")
+continues() { env -i KITE_LIVE_CHECK_HOSTED="$1" RUNNER_ENVIRONMENT="$2" GITHUB_ACTIONS="$3" bash -c "$gate"$'\necho $CONTINUE_AFTER_STOP'; }
+if [ "$(continues 1 github-hosted true)" = 1 ] && [ "$(continues "" github-hosted true)" = 0 ] \
+    && [ "$(continues 1 "" "")" = 0 ] && [ "$(continues 1 self-hosted true)" = 0 ] && [ "$(continues 1 github-hosted "")" = 0 ]; then
+    pass "idle-window.sh goes on after a stopped part on the hosted runner with the flag only"
+else
+    fail "idle-window.sh goes on after a stopped part on the hosted runner with the flag only" "gate: $gate"
+fi
 
 # The workflow (ADR 2026-12-10-gate-job-green-when-the-workflow-started): the checks' step hands a setup exit of the
 # script on as a not-run record, a step that cannot run records KITE_NOT_RUN and ends green, checkout and the package

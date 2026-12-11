@@ -10,6 +10,9 @@ public extension Timing {
     static let focusWaitPoll: Duration = .seconds(5)
     /// …for at most this long; then the check is NOT RUN.
     static let focusWaitLimit: Duration = .seconds(10 * 60)
+    /// HARNESSSTUCK, hosted runner only (`FocusRecoveryPolicy`): nobody brings the copy back there, so a wait for it
+    /// ends after this, well inside idle-window.sh's part limits and its hosted front-app grace.
+    static let hostedFocusWaitLimit: Duration = .seconds(15)
     /// Focus-safe mode: after the first pass, how long the queued checks wait for the copy to come to the front
     /// (polled every `focusWaitPoll`; a lock pause does not count) before they are reported QUEUED.
     static let focusQueueLimit: Duration = .seconds(20 * 60)

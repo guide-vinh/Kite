@@ -1,0 +1,10 @@
+# HARNESSSTUCK f01 (hosted, classic, TEST ONLY: proof of the hosted focus recovery, not a product row). Finder takes the
+# front in the middle of the row, then a key is due to the copy: the input gate refuses it (focus lost). The harness
+# re-activates the copy, relaunches it fresh and runs the row again once; Finder takes the front again, so the row ends
+# NOT RUN "copy not frontmost: interrupted again after 1 resumes" within seconds, and the rows after it still run.
+sh rm -rf alder && mkdir -p alder && echo alder > alder/alder.txt && echo ok
+project alder
+wait 2500
+otherapp
+key cmd+w
+expect-shown alder

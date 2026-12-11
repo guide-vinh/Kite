@@ -5,17 +5,23 @@ import LiveCheckCore
 /// verified `NSRunningApplication` of the copy's PID (bundle id checked), a bounded wait (`Timing.reactivateWait`),
 /// and "re-activated the copy (n of 2)" in the log; when the copy still is not frontmost, a wait for it
 /// (`FocusWaiter`, at most `Timing.focusWaitLimit`) before the check is NOT RUN. At most `Limits.maxReactivations` per
-/// run. The only file that
-/// activates the copy (enforced by `SourceRulesTests`); the launch itself is the run's first activation.
+/// run. HARNESSSTUCK: on the GitHub-hosted runner only (`reactivateHosted`, which needs a `HostedRunner`), the copy is
+/// also re-activated after a focus loss and when the bounded re-activations are used up (`FocusRecoveryPolicy`). The
+/// only file that activates the copy (enforced by `SourceRulesTests`); the launch itself is the run's first activation.
 @MainActor
 final class FocusRegainer {
     private let gate: InputGate
     private let console: Console
     private var policy = FocusRegainPolicy()
+    private var hostedReactivations = 0
 
     init(gate: InputGate, console: Console) {
         self.gate = gate
         self.console = console
+    }
+
+    private var recovery: FocusRecoveryPolicy {
+        gate.recovery
     }
 
     var reactivations: Int {
@@ -29,7 +35,7 @@ final class FocusRegainer {
     /// Times the run took the user's focus: the launch, plus every re-activation (before a check, or a fresh
     /// relaunch while the copy was not frontmost). Launches while the copy was frontmost take no focus.
     var focusTakes: Int {
-        1 + policy.reactivations
+        1 + policy.reactivations + hostedReactivations
     }
 
     /// A fresh relaunch that will activate the copy while it is not frontmost takes one re-activation.
@@ -43,6 +49,9 @@ final class FocusRegainer {
     func ensureFrontmost() async throws -> FocusRegainDecision {
         var waited: String?
         if !isCopyFrontmost, !policy.hasReactivationLeft, !gate.focusGuard.isExhausted {
+            if let hosted = recovery.hosted, try await reactivateHosted(hosted) == .retry {
+                return .proceed
+            }
             waited = try await waitForCopy()
         }
         let frontmost = gate.frontmostBundleID
@@ -68,6 +77,28 @@ final class FocusRegainer {
         return Self.detailed(after, waited)
     }
 
+    /// HARNESSSTUCK, GitHub-hosted runner only: the `HostedRunner` argument exists only where
+    /// `HostedRunner.detect` found the runner and the flag, so on a person's Mac this never runs (TESTFOCUS). One
+    /// `activate()` of the verified copy, the bounded wait (`Timing.reactivateWait`), then `.retry` when the copy is
+    /// frontmost, else `.notRun(reason)`.
+    func reactivateHosted(_ hosted: HostedRunner) async throws -> FocusRecoveryPolicy.Decision {
+        guard recovery.hosted == hosted else {
+            throw HarnessError.safetyRefusal("hosted re-activation outside a hosted run; not activating the copy")
+        }
+        let before = gate.frontmostBundleID
+        try activateCopy()
+        hostedReactivations += 1
+        console.line("hosted runner: re-activated the copy (\(hostedReactivations) so far); frontmost was "
+            + "\(before ?? "none")")
+        let expected = gate.identity.bundleID
+        _ = try await Waiter.until(timeout: Timing.reactivateWait) { gate.frontmostBundleID == expected }
+        let decision = recovery.afterReactivation(frontmostBundleID: gate.frontmostBundleID, copyBundleID: expected)
+        if case let .notRun(reason) = decision {
+            console.line(reason)
+        }
+        return decision
+    }
+
     /// A NOT RUN after a wait that gave up says so (the reason keeps the "copy not frontmost" prefix).
     private static func detailed(_ decision: FocusRegainDecision, _ waited: String?) -> FocusRegainDecision {
         guard case .notRun = decision, let waited else { return decision }
@@ -80,7 +111,7 @@ final class FocusRegainer {
 
     /// Waits for the copy: `nil` when it is frontmost, the give-up reason otherwise (the policy then counts the loss).
     private func waitForCopy() async throws -> String? {
-        switch try await FocusWaiter(gate: gate, console: console).waitForCopy() {
+        switch try await FocusWaiter(gate: gate, console: console, policy: recovery.waitPolicy).waitForCopy() {
         case .frontmost: nil
         case let .gaveUp(reason): reason
         case .locked: throw CheckInterrupted(kind: .interruption(.screenLocked))

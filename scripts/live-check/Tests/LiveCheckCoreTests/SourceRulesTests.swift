@@ -58,6 +58,23 @@ struct SourceRulesTests {
         }
     }
 
+    /// HARNESSSTUCK (TESTFOCUS boundary): the hosted re-activation needs a `HostedRunner`; the run asks for one in one
+    /// place only, from the real environment and in classic mode, and nothing else reads the hosted flag.
+    @Test func onlyTheRunDetectsTheHostedRunner() throws {
+        var callers: [String] = []
+        for file in try Self.swiftFiles() where file.name != "LiveCheckCore/HostedRunner.swift" {
+            let code = Self.code(file.text)
+            if code.contains(where: { $0.contains("HostedRunner.detect(") }) {
+                callers.append(file.name)
+            }
+            #expect(!code.contains { $0.contains("KITE_LIVE_CHECK_HOSTED") }, "\(file.name) reads the hosted flag")
+        }
+        #expect(callers == ["KiteLiveCheck/LiveRun.swift"])
+        let run = try #require(try Self.swiftFiles().first { $0.name == "KiteLiveCheck/LiveRun.swift" })
+        #expect(run.text.contains("let environment = ProcessInfo.processInfo.environment"))
+        #expect(run.text.contains("command.mode == .classic ? HostedRunner.detect(environment: environment)"))
+    }
+
     @Test func forbiddenPatternsAreAbsent() throws {
         let forbidden = [
             "print(", "try!", "as! ", "fatalError", "/Users/", "/opt/homebrew", "/usr/local", "pkill", "killall",

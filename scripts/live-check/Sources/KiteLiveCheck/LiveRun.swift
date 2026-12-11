@@ -95,7 +95,7 @@ struct LiveRun {
             liveCheckHook: CopyHookPolicy.usesHook(mode: command.mode, environment: ProcessInfo.processInfo.environment),
             background: background
         ).launch(options)
-        let gate = InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode)
+        let gate = makeGate(pid: pid)
         let stealWatch = background ? FocusStealWatch(identity: paths.identity, console: console) : nil
         gate.stealWatch = stealWatch
         stealWatch?.start()
@@ -144,6 +144,22 @@ struct LiveRun {
                 + "; brought forward by the person \(stealWatch.byThePerson) time(s)")
         }
         return summary
+    }
+
+    private func makeGate(pid: pid_t) -> InputGate {
+        InputGate(pid: pid, identity: paths.identity, console: console, mode: command.mode, recovery: focusRecovery())
+    }
+
+    /// HARNESSSTUCK: the hosted recovery only in classic mode on the GitHub-hosted runner with the hosted flag
+    /// (`HostedRunner.detect`); focus-safe and background runs never activate anything, wherever they run.
+    private func focusRecovery() -> FocusRecoveryPolicy {
+        let environment = ProcessInfo.processInfo.environment
+        let hosted = command.mode == .classic ? HostedRunner.detect(environment: environment) : nil
+        if hosted != nil {
+            console.line("hosted runner: after a focus loss the copy is re-activated and the check runs again once; "
+                + "if the copy still is not frontmost the check is NOT RUN and the run goes on")
+        }
+        return FocusRecoveryPolicy(hosted: hosted)
     }
 
     private static func modeNote(_ mode: RunMode) -> String {
