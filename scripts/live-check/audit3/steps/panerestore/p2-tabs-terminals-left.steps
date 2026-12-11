@@ -1,0 +1,37 @@
+# PANERESTORE p2 (hosted, classic): Tabs layout split with only terminals on the left and an image on the right with
+# the keyboard. After the relaunch the left pane shows a terminal again without taking the keyboard: pic2.png keeps it
+# (title), and keys typed then reach no terminal.
+sh rm -rf pr2 && mkdir -p pr2 && cd pr2 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'notes\n' > notes.md && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pic2.png >/dev/null 2>&1; git add -A && git commit -qm init && echo ok
+project pr2
+wait 3000
+key cmd+t
+wait 2000
+type echo second-left-tab
+key return
+wait 800
+key ctrl+cmd+t
+wait 2500
+selectrow pic2.png
+wait 1500
+key cmd+backslash
+wait 2000
+outline Tabs before relaunch
+shot Tabs before relaunch
+expect-strip 1 2
+expect-strip 2 1
+expect-key-window pic2.png — pr2
+# ===== quit + relaunch =====
+relaunch
+wait 5000
+windows
+outline Tabs after relaunch
+shot Tabs after relaunch
+expect-strip 1 2
+expect-strip 2 1
+expect-key-window pic2.png — pr2
+has-term second-left-tab
+type echo typed-after-relaunch
+wait 1200
+shot after typing
+expect-no-term typed-after-relaunch
+expect-key-window pic2.png — pr2
