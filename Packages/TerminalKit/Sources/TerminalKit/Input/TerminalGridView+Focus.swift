@@ -7,6 +7,7 @@ import TerminalCore
 extension TerminalGridView {
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
+        IMEDiag.log("becomeFirstResponder \(accepted)")
         if accepted {
             updateFocus(isFirstResponder: true)
         }
@@ -15,6 +16,7 @@ extension TerminalGridView {
 
     override func resignFirstResponder() -> Bool {
         let accepted = super.resignFirstResponder()
+        IMEDiag.log("resignFirstResponder \(accepted)")
         if accepted {
             updateFocus(isFirstResponder: false)
         }

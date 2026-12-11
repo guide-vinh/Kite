@@ -7,6 +7,7 @@ import TerminalCore
 /// is committed. Ranges count from a view-local insertion point (`TerminalInputState.insertionOffset`).
 extension TerminalGridView: @MainActor NSTextInputClient {
     func insertText(_ string: Any, replacementRange: NSRange) {
+        IMEDiag.log("insertText [\(Self.plainText(string))] repl=\(replacementRange) off=\(input.insertionOffset) marked=[\(input.markedText)]")
         let deletions = TextInputReplacement.backspaceCount(
             replacement: replacementRange, selection: selectedRange(), hasMarkedText: hasMarkedText()
         )
@@ -15,6 +16,7 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     }
 
     override func doCommand(by selector: Selector) {
+        IMEDiag.log("doCommand \(selector) off=\(input.insertionOffset) marked=[\(input.markedText)]")
         // A command while composing belongs to the composition; sending it would act ahead of uncommitted text.
         guard !input.hasMarkedText else {
             return
@@ -28,6 +30,7 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     }
 
     func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange _: NSRange) {
+        IMEDiag.log("setMarkedText [\(Self.plainText(string))] sel=\(selectedRange) off=\(input.insertionOffset) marked=[\(input.markedText)]")
         let text = Self.plainText(string)
         guard !text.isEmpty else {
             // The input method removed its composition: nothing to commit.
@@ -42,6 +45,7 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     /// Accepts the marked text as if inserted (Apple's contract) [design choice, Lead]; nothing when there is none,
     /// so an input method that commits with `insertText` and then calls `unmarkText` sends the text once.
     func unmarkText() {
+        IMEDiag.log("unmarkText off=\(input.insertionOffset) marked=[\(input.markedText)]")
         guard input.hasMarkedText else {
             return
         }
@@ -51,6 +55,7 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     }
 
     func selectedRange() -> NSRange {
+        IMEDiag.log("selectedRange off=\(input.insertionOffset) marked=[\(input.markedText)]")
         guard input.hasMarkedText else {
             return NSRange(location: input.insertionOffset, length: 0)
         }
@@ -59,6 +64,7 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     }
 
     func markedRange() -> NSRange {
+        IMEDiag.log("markedRange off=\(input.insertionOffset) marked=[\(input.markedText)]")
         guard input.hasMarkedText else {
             return NSRange(location: NSNotFound, length: 0)
         }
@@ -66,20 +72,24 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     }
 
     func hasMarkedText() -> Bool {
-        input.hasMarkedText
+        IMEDiag.log("hasMarkedText off=\(input.insertionOffset) marked=[\(input.markedText)]")
+        return input.hasMarkedText
     }
 
-    func attributedSubstring(forProposedRange _: NSRange, actualRange _: NSRangePointer?) -> NSAttributedString? {
-        nil
+    func attributedSubstring(forProposedRange range: NSRange, actualRange _: NSRangePointer?) -> NSAttributedString? {
+        IMEDiag.log("attributedSubstring \(range) off=\(input.insertionOffset) marked=[\(input.markedText)]")
+        return nil
     }
 
     func validAttributesForMarkedText() -> [NSAttributedString.Key] {
-        []
+        IMEDiag.log("validAttributes off=\(input.insertionOffset) marked=[\(input.markedText)]")
+        return []
     }
 
     /// The cursor cell, moved right by the marked text's columns before `range`'s start, one cell high, in screen
     /// coordinates (view coordinates without a window): where the candidate window opens.
     func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
+        IMEDiag.log("firstRect \(range) off=\(input.insertionOffset) marked=[\(input.markedText)]")
         actualRange?.pointee = range
         let cell = renderer.cellRect(row: cursor.row, column: cursor.column + markedColumns(before: range.location))
         guard let window else {
@@ -89,6 +99,7 @@ extension TerminalGridView: @MainActor NSTextInputClient {
     }
 
     func characterIndex(for _: NSPoint) -> Int {
-        NSNotFound
+        IMEDiag.log("characterIndex off=\(input.insertionOffset) marked=[\(input.markedText)]")
+        return NSNotFound
     }
 }

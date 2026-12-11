@@ -1,0 +1,35 @@
+# TELEX2 diagnostic (hosted only, diagnostic build): Kite's own input-method calls and the input method's log, side by side.
+sh rm -rf b2 && mkdir -p b2 && printf '1\n2\n3\n4\n' > b2/f.txt && echo ok
+project b2
+wait 2500
+focusterm
+htype clear; echo see f.txt:3\n
+wait 800
+hclick 1 term:f.txt:3 +cmd
+wait 1200
+row D1 terminal
+hinput com.apple.inputmethod.VietnameseIM.VietnameseTelex
+wait 1500
+focusterm
+sh date '+%Y-%m-%d %H:%M:%S' > t0.txt; cat t0.txt
+htype echo tieengs
+wait 800
+shotscreen d5 terminal
+sh log show --start "$(cat t0.txt)" --style compact --info --debug --predicate 'subsystem == "kite.imediag" OR process == "VIM_Extension"' | grep -v '^Timestamp' | sed -E 's/^[0-9-]+ ([0-9:.]+) +[A-Za-z]+ +/\1 /; s/\[[0-9]+:[0-9a-f]+\] //' | cut -c1-200 > ime.txt; wc -l ime.txt; sed -n 1,58p ime.txt
+sh sed -n 59,117p ime.txt
+sh sed -n 118,176p ime.txt
+sh sed -n 177,235p ime.txt
+hkey return
+wait 800
+termtext d5
+has-term tiếng
+row D2 editor
+hclick 1 ed:>4
+hkey return
+sh date '+%Y-%m-%d %H:%M:%S' > t1.txt
+htype tieengs 
+wait 600
+editortext d5e
+sh log show --start "$(cat t1.txt)" --style compact --info --debug --predicate 'process == "VIM_Extension"' | grep -v '^Timestamp' | sed -E 's/^[0-9-]+ ([0-9:.]+) +[A-Za-z]+ +/\1 /; s/\[[0-9]+:[0-9a-f]+\] //' | cut -c1-200 | sed -n 1,58p
+has-ed tiếng
+hinput com.apple.keylayout.US
