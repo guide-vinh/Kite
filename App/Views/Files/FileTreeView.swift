@@ -171,7 +171,7 @@ struct FileTreeView: View {
     /// The row's context menu items as accessibility actions (VoiceOver's Actions): the menu belongs to the list
     /// (`contextMenu(forSelectionType:)`), so a row offers no AXShowMenu of its own.
     private func accessibilityActions(for row: FileTreeRow) -> some View {
-        let menu = actions.menu(for: .treeItem(row.node))
+        let menu = actions.menu(for: .treeItem(row.node), canPaste: false) // Never reads the clipboard per row.
         return ForEach(menu.enabledItems) { item in
             Button {
                 actions.perform(item.action, from: menu)

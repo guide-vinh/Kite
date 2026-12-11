@@ -125,11 +125,12 @@ selected segment starts at Files for each workspace and is not persisted.
 |---|---|---|---|---|
 | Folder row | all | — | the folder | the folder |
 | File, package or symlink row | all | — | its parent | its parent |
-| Empty area (also the "This folder is empty." state) — the project root | New File…, New Folder…, Reveal in Finder, Open Terminal Here, Copy Path | Open with Default App, Copy Relative Path, Rename…, Move to Trash | the root | the root |
+| Empty area (also the "This folder is empty." state) — the project root | New File…, New Folder…, Reveal in Finder, Open Terminal Here, Paste, Copy Path | Open with Default App, Copy, Duplicate, Copy Relative Path, Rename…, Move to Trash | the root | the root |
 
 Menu order, dividers between groups: New File…, New Folder… · Reveal in Finder, Open with Default App, Open
-Terminal Here · Copy Path, Copy Relative Path · Rename… · Move to Trash (⌘⌫ hint, destructive style). Open Terminal
-Here is also disabled while no terminal tab can be opened (environment loading).
+Terminal Here · Copy (⌘C), Paste (⌘V), Duplicate (⌘D) · Copy Path, Copy Relative Path · Rename… · Move to Trash (⌘⌫
+hint, destructive style). Open Terminal Here is also disabled while no terminal tab can be opened (environment
+loading); Paste (pasted into the "New File/Folder create in" folder) while the clipboard holds no files (TREEMENU).
 
 | State | Shown |
 |---|---|

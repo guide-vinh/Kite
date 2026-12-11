@@ -2,9 +2,10 @@ import AppKit
 import CoreKit
 import Foundation
 
-/// Finder's Copy, Paste and Duplicate on the tree's selected row (BASICS3 F17, F18) and Undo of a rename (F16). The
-/// copies go through the drop's import (`FileTreeDropViewModel`): a taken name asks Replace / Keep Both / Stop, and an
-/// item pasted into its own folder gets a copy name ("notes copy.txt"), as in Finder.
+/// Finder's Copy, Paste and Duplicate on the tree's selected row (BASICS3 F17, F18) or on the row menu's clicked row
+/// (TREEMENU), and Undo of a rename (F16). The copies go through the drop's import (`FileTreeDropViewModel`): a taken
+/// name asks Replace / Keep Both / Stop, and an item pasted into its own folder gets a copy name ("notes copy.txt"), as
+/// in Finder.
 extension FileTreeActionsViewModel {
     /// The word of a copy's name ("notes copy.txt"), localized.
     static var copyWord: String {
@@ -21,7 +22,17 @@ extension FileTreeActionsViewModel {
         guard let item = selectedItem() else {
             return
         }
+        copy(item)
+    }
+
+    /// ⌘C and the row menu's Copy: puts `item` on the clipboard as a file.
+    func copy(_ item: URL) {
         services.pasteboard.write(fileURLs: [item])
+    }
+
+    /// Whether the clipboard holds files: ⌘V works and the row menu's Paste is enabled.
+    var hasFilesToPaste: Bool {
+        !services.pasteboard.fileURLs().isEmpty
     }
 
     /// ⌘V in the tree: copies the files on the clipboard into the selected folder (a selected file: its folder; no
@@ -31,6 +42,13 @@ extension FileTreeActionsViewModel {
     /// Returns the work (awaited by tests).
     @discardableResult
     func paste() -> Task<Void, Never>? {
+        paste(into: pasteFolder())
+    }
+
+    /// ⌘V and the row menu's Paste: copies the clipboard's files into `folder` (the menu's folder: the clicked folder,
+    /// a clicked file's folder, or the project root for the empty area). Returns the work (awaited by tests).
+    @discardableResult
+    func paste(into folder: URL) -> Task<Void, Never>? {
         var seen = Set<DirectoryKey>()
         let items = services.pasteboard.fileURLs().filter {
             seen.insert(DirectoryKey($0.resolvingSymlinksInPath())).inserted
@@ -38,7 +56,7 @@ extension FileTreeActionsViewModel {
         guard !items.isEmpty else {
             return nil
         }
-        return drops.drop(items, into: pasteFolder(), copyWord: Self.copyWord)
+        return drops.drop(items, into: folder, copyWord: Self.copyWord)
     }
 
     /// ⌘D in the tree: copies the selected item beside itself under a copy name. Returns the work (awaited by tests).
@@ -47,7 +65,13 @@ extension FileTreeActionsViewModel {
         guard let item = selectedItem() else {
             return nil
         }
-        return drops.drop([item], into: item.deletingLastPathComponent(), copyWord: Self.copyWord)
+        return duplicate(item)
+    }
+
+    /// ⌘D and the row menu's Duplicate: copies `item` beside itself under a copy name. Returns the work.
+    @discardableResult
+    func duplicate(_ item: URL) -> Task<Void, Never>? {
+        drops.drop([item], into: item.deletingLastPathComponent(), copyWord: Self.copyWord)
     }
 
     /// The item at `renamed` was renamed from `original`: Edit > Undo Rename (⌘Z in the tree) renames it back, and

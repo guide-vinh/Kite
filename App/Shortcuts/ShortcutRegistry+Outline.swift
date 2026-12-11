@@ -8,4 +8,7 @@ extension ShortcutRegistry {
     /// ⌘D on a tree row: Finder's Duplicate (BASICS3 F18). The Edit menu's Duplicate Line has the same key but is
     /// disabled unless an editor has the keyboard, so the key reaches the tree.
     static let duplicateTreeItem = Shortcut(key: "d", modifiers: [.command])
+    /// ⌘C and ⌘V on a tree row: the Edit menu's Copy and Paste (BASICS3 F17), shown on the row menu's items (TREEMENU).
+    static let copyTreeItem = Shortcut(key: "c", modifiers: [.command])
+    static let pasteTreeItem = Shortcut(key: "v", modifiers: [.command])
 }

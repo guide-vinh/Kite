@@ -7,6 +7,10 @@ enum FileContextAction: CaseIterable, Sendable, Hashable {
     case revealInFinder
     case openWithDefaultApp
     case openTerminalHere
+    /// Finder's Copy, Paste and Duplicate: what ⌘C, ⌘V and ⌘D do in the tree (FR-TREE-27), on the clicked row.
+    case copy
+    case paste
+    case duplicate
     case copyPath
     case copyRelativePath
     case rename
@@ -20,6 +24,9 @@ enum FileContextAction: CaseIterable, Sendable, Hashable {
         case .revealInFinder: "contextMenu.revealInFinder"
         case .openWithDefaultApp: "contextMenu.openWithDefaultApp"
         case .openTerminalHere: "contextMenu.openTerminalHere"
+        case .copy: "contextMenu.copy"
+        case .paste: "contextMenu.paste"
+        case .duplicate: "contextMenu.duplicate"
         case .copyPath: "contextMenu.copyPath"
         case .copyRelativePath: "contextMenu.copyRelativePath"
         case .rename: "contextMenu.rename"
@@ -27,9 +34,16 @@ enum FileContextAction: CaseIterable, Sendable, Hashable {
         }
     }
 
-    /// The shortcut shown next to the title (the key itself is handled elsewhere, see `ShortcutRegistry`).
-    var shortcutAction: ShortcutAction? {
-        self == .moveToTrash ? .moveToTrash : nil
+    /// The shortcut shown next to the title (the key itself is handled elsewhere, see `ShortcutRegistry`): Move to
+    /// Trash from `keymap`, and the tree's fixed Copy, Paste and Duplicate keys.
+    func shortcut(in keymap: Keymap) -> Shortcut? {
+        switch self {
+        case .moveToTrash: keymap.shortcut(for: .moveToTrash)
+        case .copy: ShortcutRegistry.copyTreeItem
+        case .paste: ShortcutRegistry.pasteTreeItem
+        case .duplicate: ShortcutRegistry.duplicateTreeItem
+        default: nil
+        }
     }
 
     /// Destructive actions are drawn as such (the system red role).

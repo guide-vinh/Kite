@@ -68,8 +68,17 @@ final class FileTreeActionsViewModel {
 
     // MARK: Menus
 
-    func menu(for target: FileContextTarget) -> FileContextMenu {
-        FileContextMenu(target: target, projectRoot: projectRoot, canOpenTerminal: terminal.canCreateTab)
+    /// The menu of `target`. `canPaste` `nil` reads the clipboard for a tree menu being opened (a Changes row has no
+    /// Paste); a tree row's accessibility actions pass `false`, so drawing a row never reads the clipboard (they offer
+    /// no Paste; ⌘V still works).
+    func menu(for target: FileContextTarget, canPaste: Bool? = nil) -> FileContextMenu {
+        let isChange = if case .change = target { true } else { false }
+        return FileContextMenu(
+            target: target,
+            projectRoot: projectRoot,
+            canOpenTerminal: terminal.canCreateTab,
+            canPaste: canPaste ?? (!isChange && hasFilesToPaste)
+        )
     }
 
     /// The tree's menu target for a right-click: the clicked row, or the empty area (project root).
@@ -103,6 +112,13 @@ final class FileTreeActionsViewModel {
             open(menu.itemURL)
         case .openTerminalHere:
             terminal.newTab(workingDirectory: menu.terminalDirectory)
+        case .copy:
+            copy(menu.itemURL)
+        case .paste:
+            guard let folder = menu.creationFolder else { return }
+            paste(into: folder)
+        case .duplicate:
+            duplicate(menu.itemURL)
         case .copyPath:
             services.pasteboard.write(ProjectRelativePath.absoluteText(of: menu.itemURL))
         case .copyRelativePath:
