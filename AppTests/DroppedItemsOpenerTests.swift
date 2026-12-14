@@ -88,6 +88,22 @@ struct DroppedItemsOpenerTests {
         fixture.projects.close()
     }
 
+    /// HANDBACK defect (a): the row selected before stayed selected, and a click on it did not bring its file back.
+    @Test func anOutsideFileTakesTheSelectionSoTheRowSelectedBeforeOpensItsFileAgain() async throws {
+        let fixture = FileOpenFixture()
+        _ = fixture.keyWindow([harbor])
+        let workspace = try #require(fixture.workspace(harbor))
+        let (row, outside) = (file("one.txt", in: harbor), file("a.txt", in: lantern))
+        [row, outside].forEach(fixture.setText)
+        await workspace.select(row).value
+        await opener(fixture).open([outside], in: harbor, pane: .primary)
+        #expect(workspace.editorTabs.activeTab?.url == outside)
+        #expect(workspace.selection == outside, "no row of the tree stays selected")
+        await workspace.select(row).value
+        #expect(workspace.editorTabs.activeTab?.url == row, "a click on the row brings its file back")
+        fixture.projects.close()
+    }
+
     @Test func aFileOfAnotherWindowsProjectOpensWhereItWasDropped() async {
         let fixture = FileOpenFixture()
         let target = fixture.projects.window([harbor])

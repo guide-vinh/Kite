@@ -91,7 +91,7 @@ struct FileOpenRouterTests {
         fixture.projects.close()
     }
 
-    @Test func aFileOutsideEveryProjectOpensInTheCurrentActiveProjectAndKeepsTheSelection() async {
+    @Test func aFileOutsideEveryProjectOpensInTheCurrentActiveProjectAndTakesTheSelection() async {
         let fixture = FileOpenFixture()
         let id = fixture.keyWindow([harbor, meadow])
         let selected = file("README.md", in: meadow)
@@ -103,7 +103,10 @@ struct FileOpenRouterTests {
         #expect(fixture.projects.fronted.ids == [id])
         #expect(fixture.tabs(of: meadow).active == outside)
         #expect(fixture.workspace(meadow)?.editorTabs.activeTab?.isPreview == false)
-        #expect(fixture.workspace(meadow)?.selection == selected, "the tree selection does not change")
+        #expect(
+            fixture.workspace(meadow)?.selection == outside,
+            "the selection moves to the file, so README.md's row is no longer selected (DROPOPEN4 defect a)"
+        )
         #expect(fixture.projects.windows.records.count == 1, "no project and no window is added")
         #expect(fixture.projects.windows.projects(in: id) == [harbor, meadow])
         fixture.projects.close()

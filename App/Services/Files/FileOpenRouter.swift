@@ -72,8 +72,7 @@ final class FileOpenRouter {
     }
 
     /// Opens `urls` in turn in `project`, in the editor pane they were dropped on (`DroppedItemsOpener`), also a file
-    /// of
-    /// another open project: the person chose the place.
+    /// of another open project: the person chose the place.
     func open(_ urls: [URL], droppedOn project: URL, pane: EditorPane) async {
         for url in urls {
             guard let file = await inspect(url) else { continue }
@@ -154,7 +153,8 @@ final class FileOpenRouter {
     }
 
     /// The remembered tabs first, then the file in a permanent tab (a tree double click when it `selects`; the tree
-    /// then reveals it: its folders expanded, its row selected and scrolled into view).
+    /// then reveals it: its folders expanded, its row selected and scrolled into view; otherwise the selection moves to
+    /// the file, which has no row, so no row stays selected).
     private static func show(_ delivery: FileOpenDelivery, in workspace: WorkspaceViewModel) async {
         await workspace.editorTabs.restore()
         if delivery.selects {
@@ -164,6 +164,9 @@ final class FileOpenRouter {
             await workspace.editorTabs.focus(pane)
         }
         await workspace.openPermanently(delivery.file).value
+        if !delivery.selects {
+            workspace.selectionFollows(delivery.file)
+        }
         await workspace.editorTabs.moveActiveTab(showing: delivery.file, to: delivery.pane)
     }
 

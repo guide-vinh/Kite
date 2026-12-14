@@ -273,8 +273,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   open project of any window (canonical paths, symbolic links resolved; nested roots: the deepest wins) opens in that
   project, which becomes the active project of its window; the window comes forward and the tree / Changes selection
   moves to the file as a tree click would; (2) otherwise, with a project window on screen, it opens in the current
-  window's active project (at a cold launch the restored window awaiting its view) and the tree selection stays — a
-  normal tab of that project (restored with it, its breadcrumb shows the whole path, Reveal in File Tree and Copy
+  window's active project (at a cold launch the restored window awaiting its view) and the selection moves to the
+  file as an activated tab's does, so no row of the tree stays selected and a click on the row selected before opens
+  its file again (ADR 2026-12-14 an-outside-file-takes-the-selection) — a normal tab of that project (restored with it, its breadcrumb shows the whole path, Reveal in File Tree and Copy
   Relative Path are disabled); (3) otherwise its folder opens as a project the normal way (validation, recents,
   "Open projects in"), its remembered tabs are restored, and the file opens after them — except when that folder is
   the home folder, a volume root or `/`: then nothing opens and the Welcome banner says "Kite opens a file in a
@@ -372,10 +373,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (FR-TERM-45), the Files tree keeps copying (FR-TREE-24), and text and tab drags work as before. Welcome takes files as
   well as folders: each file opens in the open project that holds it, else in its own project (FR-PRJ-11 case 3). The
   files open when the drag has ended, never during it. The window dropped on becomes the current one; errors show in it.
-- **Rationale:** ADR 2026-12-09 files-dropped-on-the-editor-open.
+  A file the tree does not show takes the selection as in FR-PRJ-11 case 2. The highlight lies under the path bar;
+  over a terminal tab it covers the strip. While a tab is dragged the panes take no files, so the tab reaches the strips
+  and their edges.
+- **Rationale:** ADR 2026-12-09 files-dropped-on-the-editor-open; ADR 2026-12-14 no-file-drop-area-during-a-tab-drag;
+  ADR 2026-12-14 an-outside-file-takes-the-selection.
 - **Acceptance:** As in the statement, in Split and Tabs layouts, split panes, full screen and a second window.
-- **Source:** `App/Views/FileOpenDropView.swift`, `App/Views/EditorPaneFileDrop.swift`,
-  `App/Services/DroppedItemsOpener.swift`, `App/Services/FileOpenRouter.swift`, `App/Views/WorkAfterDrag.swift`.
+- **Source:** `App/Views/Files/FileOpenDropView.swift`, `App/Views/Editor/Tabs/EditorPaneFileDrop.swift`,
+  `App/Views/Editor/Tabs/EditorPanesView.swift`, `App/Services/Files/DroppedItemsOpener.swift`,
+  `App/Services/Files/FileOpenRouter.swift`, `App/Views/Files/WorkAfterDrag.swift`.
 - **Verification hint:** `AppTests/FileOpenDropViewTests.swift`, `AppTests/DroppedItemsOpenerTests.swift` (all); real
   drags: `scripts/live-check/audit3/steps/dropopen/`, hosted run only.
 
