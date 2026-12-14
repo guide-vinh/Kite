@@ -41,6 +41,10 @@ final class RepeatingTick {
                 } catch {
                     return // Cancelled: stopped or released.
                 }
+                // stop() can come after the sleep returned but before this task got the main actor back.
+                guard !Task.isCancelled else {
+                    return
+                }
                 action()
             }
         }
