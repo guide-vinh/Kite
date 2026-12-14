@@ -41,8 +41,10 @@ expect-focused-tab --name beta
 cue alpha quit
 cue beta quit
 wait 2000
-# ===== dark Vietnamese: Tab walk, labels, Space =====
-relaunch dark vi
+# ===== dark, then dark Vietnamese: Tab walk, labels, Space =====
+# The stubs start in English (the harness finds a project window by its English labels) and stay running over the
+# Vietnamese relaunch, which resumes them as `session`.
+relaunch dark
 wait 4000
 project mb1
 wait 3000
@@ -55,15 +57,18 @@ cue delta idle
 wait 2000
 clickstatus
 expect-panel-open
-expect-label Claude Code trong mb1, gamma
-expect-label Claude Code trong mb1, delta
+tab-rows 2
+clickstatus
+expect-panel-closed
+relaunch dark vi
+wait 8000
+clickstatus
+expect-panel-open
+expect-label Claude Code trong mb1, session
 tab-rows 2
 realkey space
 wait 1500
 expect-panel-closed
-cue gamma quit
-cue delta quit
-wait 2000
 sh defaults delete com.kite.app.agentcheck projects.openTarget && echo ok
 relaunch light en
 wait 4000
