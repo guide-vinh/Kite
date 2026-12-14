@@ -39,17 +39,29 @@ extension Audit3Steps {
 
     /// `drag <name> -> <target>`: a real-pointer drag (classic mode, Mac idle) from the element's centre to the upper
     /// quarter of the target's frame, e.g. a rail tile onto the tile above it (AUDIT3 PR7). `(edge)`: the right edge
-    /// of the editor area, where a tab splits it.
+    /// of the editor area, where a tab splits it. `(strip n)`: the free end of the nth editor strip (`openDropPoint`).
+    /// A target ending in ` (middle)` is hit at its frame's centre instead (DROPOPEN4b: a chip's upper quarter is in
+    /// the window's title-bar area).
     func dragTo(_ rest: String) async throws {
         let parts = rest.components(separatedBy: " -> ")
         guard parts.count == 2 else { throw EditorCheckError.notFound("drag needs `name -> target`") }
         let source = try require(parts[0], prefix: false)
-        let target = parts[1] == "(edge)" ? try editorEdge() : try EditorAX.frame(require(parts[1], prefix: false))
+        let middleSuffix = " (middle)"
+        let atMiddle = parts[1].hasSuffix(middleSuffix)
+        let name = atMiddle ? String(parts[1].dropLast(middleSuffix.count)) : parts[1]
+        let target: CGRect?
+        if name == "(edge)" {
+            target = try editorEdge()
+        } else if name.hasPrefix("(strip ") {
+            target = try openDropPoint(name).map { CGRect(origin: $0, size: .zero) }
+        } else {
+            target = try EditorAX.frame(require(name, prefix: false))
+        }
         guard let from = EditorAX.frame(source), let to = target else {
             throw EditorCheckError.notFound("frames of \(parts[0]) and \(parts[1])")
         }
         let start = CGPoint(x: from.midX, y: from.midY)
-        let end = CGPoint(x: to.midX, y: to.minY + to.height / 4)
+        let end = CGPoint(x: to.midX, y: atMiddle ? to.midY : to.minY + to.height / 4)
         // Nobody uses a hosted runner: the last input there was the check's own.
         let isHosted = ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
         let idle = isHosted ? Duration.zero : Timing.pointerDragMinimumIdle
