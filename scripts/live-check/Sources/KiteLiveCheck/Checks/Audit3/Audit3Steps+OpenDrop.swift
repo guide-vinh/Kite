@@ -76,6 +76,7 @@ extension Audit3Steps {
             offered.contains(.copy) && words.last?.hasSuffix("/\(name)") == true,
             "another app got \(name) as a file it may copy (got: \(words))"
         )
+        try await receiver.finish()
     }
 
     func doubleClickRow(_ name: String) async throws {
