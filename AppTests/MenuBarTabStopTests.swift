@@ -51,7 +51,13 @@ struct MenuBarTabStopTests {
         defer { window.close() }
         window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: SnapshotRenderer.settleTime)
+        try await walkTabRing(rows, in: window, recorder: recorder)
+    }
 
+    // MARK: Private
+
+    /// Tab through `rows` (Return and Space open each), then ⇧Tab back (Space opens each).
+    private func walkTabRing(_ rows: [UUID], in window: NSWindow, recorder: Recorder) async throws {
         for index in rows.indices {
             window.selectNextKeyView(nil) // Tab.
             try await Task.sleep(for: Self.keySettle)
@@ -66,8 +72,6 @@ struct MenuBarTabStopTests {
             #expect(recorder.take(rows) == [index], "⇧Tab to row \(index), Space")
         }
     }
-
-    // MARK: Private
 
     private func press(_ key: KeyEquivalent, in window: NSWindow) async throws {
         try window.sendEvent(RealKeyEvent.keyDown(for: Shortcut(key: key.character, modifiers: [])))

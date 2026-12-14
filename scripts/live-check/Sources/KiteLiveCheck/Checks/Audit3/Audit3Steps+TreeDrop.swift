@@ -64,10 +64,7 @@ extension Audit3Steps {
         guard sides.count == 2, head.count == 2, let hold = Int(head[0]) else {
             throw EditorCheckError.notFound("dropfiles needs `<hold ms> <path>;… -> <row>` (\(rest))")
         }
-        let files = head[1].split(separator: ";").map { context.fixture(String($0)) }
-        for file in files where !context.paths.isInsideAgentFolder(file) {
-            throw HarnessError.safetyRefusal("dropfiles: \(file.path) is outside the agent folder")
-        }
+        let files = try agentFiles(head[1])
         let end = try dropPoint(sides[1])
         guard InputGate.windowOwner(at: end) == context.pid else {
             throw EditorCheckError.notFound("the copy's window under \(end)")
@@ -79,12 +76,7 @@ extension Audit3Steps {
         let source = try startSource(at: corner, files: files)
         defer { source.process.terminate() }
         let start = CGPoint(x: corner.x + Self.panelSide / 2, y: corner.y + Self.panelSide / 2)
-        // Its "ready" is too early: the panel may not be on screen yet, and the press would go to the copy under it.
-        let isUp = try await Waiter.until(timeout: Timing.dragSourceStart) {
-            WindowLocator.hasWindow(pid: source.process.processIdentifier, over: start)
-        }
-        guard isUp else { throw EditorCheckError.timedOut("the drag source's panel") }
-        try await Waiter.pause(Timing.pointerDragHold)
+        try await waitForPanel(of: source.process.processIdentifier, over: start)
         context.log("dropfiles \(files.map(\.lastPathComponent)) \(start) -> \(end)")
         try await gate.pointerDrag(
             from: start, to: end, steps: Limits.pointerDragSteps, hold: .milliseconds(hold)
@@ -99,6 +91,25 @@ extension Audit3Steps {
             "the files were dropped on \(sides[1]) as a copy"
         )
         try await source.finish()
+    }
+
+    /// The fixture files of `list` (`a;b;…`); every one must be inside the agent folder.
+    private func agentFiles(_ list: String) throws -> [URL] {
+        let files = list.split(separator: ";").map { context.fixture(String($0)) }
+        for file in files where !context.paths.isInsideAgentFolder(file) {
+            throw HarnessError.safetyRefusal("dropfiles: \(file.path) is outside the agent folder")
+        }
+        return files
+    }
+
+    /// Waits until the drag source's panel is on screen over `start`, then holds still before the press.
+    private func waitForPanel(of pid: pid_t, over start: CGPoint) async throws {
+        // Its "ready" is too early: the panel may not be on screen yet, and the press would go to the copy under it.
+        let isUp = try await Waiter.until(timeout: Timing.dragSourceStart) {
+            WindowLocator.hasWindow(pid: pid, over: start)
+        }
+        guard isUp else { throw EditorCheckError.timedOut("the drag source's panel") }
+        try await Waiter.pause(Timing.pointerDragHold)
     }
 
     func dropPoint(_ name: String) throws -> CGPoint {

@@ -111,202 +111,64 @@ final class AppEnvironment {
     private(set) var liveCheckWindowPlacer: LiveCheckWindowPlacer?
     #endif
 
+    /// Builds every part in the order of `+Assembly` and `+WindowAssembly`, then wires what needs the finished
+    /// environment (`connectParts`).
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
-        #if DEBUG
-        // The live-check copy relaunched by Sparkle keeps the harness's fixture shell (`LiveCheckShellPolicy`).
-        let processEnvironment = LiveCheckShellPolicy.environment(
-            processEnvironment, bundleID: bundle.bundleIdentifier ?? ""
+        let context = Self.context(bundle: bundle, processEnvironment: processEnvironment)
+        (appName, launchTimer) = (context.appName, context.launchTimer)
+        (settingsErrors, settingsStore) = (context.settingsErrors, context.store)
+        (terms, appearanceSettings, keymapSettings, updates, terminalSettings) = Self.settingsParts(context)
+        let shell = Self.shellParts(context)
+        (shellEnvironmentLoader, repositoryTrust, claudeSessionLocator) = (shell.loader, shell.trust, shell.locator)
+        (chatViews, chatSettings, projectIcons) = (shell.chatViews, shell.chatSettings, shell.icons)
+        let terminal = Self.terminalParts(context)
+        (terminalEngineSettings, terminalSecureInput, terminalBehaviorSettings, terminalAttention) = (
+            terminal.engine, terminal.secureInput, terminal.behavior, terminal.attention
         )
-        #endif
-        let appName = Self.appName(from: bundle)
-        let subsystem = bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName
-        let loggerFactory = LoggerFactory(subsystem: subsystem)
-        let logger = loggerFactory.logger(for: .app)
-        launchTimer = LaunchTimer(logger: logger)
-        let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
-        let settingsErrors = SettingsErrorCenter()
-        self.settingsErrors = settingsErrors
-        let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger, errors: settingsErrors)
-        settingsStore = store
-        let terms = Self.terms(store: store, isUnderTest: isUnderTest)
-        self.terms = terms
-        let appearance = AppearanceSettingsViewModel(
-            store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
+        (terminalNotificationSettings, terminalSessionProvider) = (terminal.notificationSettings, terminal.provider)
+        (settingsNavigation, searchEverywhere) = Self.searchParts()
+        (projectPicker, recentsAvailability) = Self.pickerParts(context, shell: shell)
+        workspaces = Self.registry(
+            context, shell: shell, terminal: terminal, appearance: appearanceSettings,
+            searchEverywhere: searchEverywhere, updates: updates
         )
-        appearanceSettings = appearance
-        keymapSettings = KeymapSettingsViewModel(store: store)
-        updates = Self.updates(bundle: bundle, isUnderTest: isUnderTest, store: store, logger: logger)
-        terminalSettings = TerminalSettingsViewModel(
-            appearance: appearance, fontLister: FontManagerMonospacedFontLister()
+        terminationGuard = Self.terminationGuard(registry: workspaces, services: shell.services)
+        doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: workspaces)
+        let window = Self.windowParts(context, picker: projectPicker, registry: workspaces, shell: shell, terms: terms)
+        (projectWindowSwitcher, projectWindows, generalSettings, projectWindowRouter) = (
+            window.switcher, window.windows, window.general, window.router
         )
-        let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
-        let loader = Self.shellEnvironmentLoader(
-            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory,
-            shellIntegration: Self.shellIntegrationPreparer(
-                bundle: bundle, isUnderTest: isUnderTest, logger: logger
-            )
+        (coordinator, coordinatorIntro, hubHandoff) = Self.hubParts(
+            context, window: window, picker: projectPicker, registry: workspaces, terms: terms
         )
-        shellEnvironmentLoader = loader
-        let trust = RepositoryTrustViewModel(store: store)
-        repositoryTrust = trust
-        var services = Self.workspaceServices(
-            isUnderTest: isUnderTest,
-            runner: runner, store: store, trust: trust, loggerFactory: loggerFactory, logger: logger
+        let windowCoordinator: ProjectWindowCoordinator
+        (fileOpener, droppedItems, windowCoordinator, worktrees, projectRail, sessionsBoard) = Self.fileParts(
+            context, window: window, picker: projectPicker, registry: workspaces, shell: shell,
+            attention: terminalAttention
         )
-        services.commandHistory = Self.commandHistoryStore(
-            bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
+        (hubDashboard, menuBar, projectSwitcher) = Self.dashboardParts(
+            context, window: window, shell: shell, picker: projectPicker, registry: workspaces, rail: projectRail,
+            board: sessionsBoard, hub: (coordinator, hubHandoff), appearance: appearanceSettings
         )
-        let agentSessions = Self.agentSessionReaders(
-            isUnderTest: isUnderTest, loader: loader, store: store, logger: loggerFactory.logger(for: .processKit)
-        )
-        claudeSessionLocator = agentSessions.locator
-        (chatViews, chatSettings, services.chat) = Self.chat(
-            locator: agentSessions.locator, facts: agentSessions.facts, store: store, loggerFactory: loggerFactory
-        )
-        let icons = Self.projectIconStore(store: store)
-        projectIcons = icons
-        services.projectIcons = icons
-        let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
-        let keyOptions = TerminalKeyOptions(store: store)
-        terminalEngineSettings = TerminalEngineSettingsViewModel(
-            store: store, scrollback: scrollback, keyOptions: keyOptions
-        )
-        let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, logger: logger)
-        terminalSecureInput = secureInput
-        terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
-        terminalBehaviorSettings.onSecureInputChange = { secureInput.update() }
-        let notifications = Self.terminalNotifications(isUnderTest: isUnderTest, store: store, logger: logger)
-        terminalAttention = notifications.center
-        terminalNotificationSettings = notifications.settings
-        let linkRouter = TerminalEditorLinkRouter(logger: logger)
-        let sessionProvider = Self.terminalSessionProvider(
-            store: store, loggers: loggerFactory, linkRouter: linkRouter,
-            live: (scrollback, keyOptions), program: TerminalProgramIdentity(bundle: bundle),
-            clipboardName: Self.clipboardName(bundle: bundle)
-        )
-        terminalSessionProvider = sessionProvider
-        self.appName = appName
-        let navigation = SettingsNavigationViewModel()
-        settingsNavigation = navigation
-        let searchContext = Self.searchEverywhereContext(settingsNavigation: navigation)
-        searchEverywhere = searchContext
-        let branches = Self.recentBranches(loader: loader, services: services, logger: logger)
-        let picker = Self.projectPicker(
-            store: store, appName: appName, recentBranches: branches, restoresOpenProjects: !isUnderTest,
-            logger: logger, settingsErrors: settingsErrors
-        )
-        projectPicker = picker
-        recentsAvailability = RecentProjectsAvailabilityTrigger(mainMenu: { NSApp.mainMenu }) { [weak picker] in
-            await picker?.refreshAvailability()
-        }
-        let openProjects = OpenProjectsLookup()
-        let registry = Self.workspaceRegistry(
-            store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, searchEverywhere: searchContext, logger: logger, loggerSubsystem: subsystem,
-            settingsErrors: settingsErrors, attention: notifications.center, secureInput: secureInput,
-            scrollback: Self.terminalScrollbackStore(
-                bundle: bundle,
-                isUnderTest: isUnderTest,
-                logger: logger
-            ), openProjects: openProjects, updateResumes: Self.updateRelaunchResumes(store: store, bundle: bundle),
-            claudeLaunch: Self.claudeLaunchSettings(
-                bundle: bundle, isUnderTest: isUnderTest, runner: runner, store: store,
-                logger: loggerFactory.logger(for: .processKit)
-            )
-        )
-        openProjects.registry = registry
-        Self.recordUpdateResumes(on: updates, registry: registry, store: store, bundle: bundle)
-        Self.holdUpdateRelaunch(on: updates, registry: registry, appName: appName, logger: logger)
-        workspaces = registry
-        linkRouter.lookup = registry
-        terminationGuard = TerminationGuard(
-            workspaces: { registry.openWorkspaces }, beforeQuit: Self.flushBeforeQuit(services.commandHistory)
-        )
-        doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
-        let switcher = AppKitProjectWindowSwitcher()
-        projectWindowSwitcher = switcher
-        let windows = Self.projectWindows(store: store, logger: logger, picker: picker, registry: registry)
-        projectWindows = windows
-        let hubChooser = Self.coordinatorFolderChooser(windows: windows)
-        generalSettings = GeneralSettingsViewModel(
-            store: store, installError: { loader.shellIntegrationError }, coordinatorFolderPicker: hubChooser
-        )
-        Self.follow(generalSettings, with: icons)
-        projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
-            switcher.bringForward(window: $0)
-        }
-        projectWindowRouter.isMinimized = { switcher.isMinimized(window: $0) }
-        Self.holdOpens(of: projectWindowRouter, until: terms)
-        coordinator = Self.coordinatorLauncher(
-            store: store, picker: picker, registry: registry, router: projectWindowRouter,
-            logger: logger
-        )
-        coordinatorIntro = Self.coordinatorIntro(.init(
-            store: store, launcher: coordinator, chooser: hubChooser, registry: registry, windows: windows,
-            terms: terms, generalSettings: generalSettings
-        ))
-        hubHandoff = Self.hubHandoff(.init(
-            store: store, registry: registry, windows: windows, switcher: switcher, launcher: coordinator,
-            generalSettings: generalSettings, logger: logger
-        ))
-        fileOpener = Self.fileOpenRouter(
-            windows: windows, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
-        )
-        droppedItems = Self.droppedItemsOpener(
-            windows: windows, picker: picker, registry: registry, router: projectWindowRouter, files: fileOpener
-        )
-        Self.routeTerminalNotifications(
-            of: notifications.center,
-            windows: windows,
-            registry: registry,
-            switcher: switcher
-        )
-        let coordinator = ProjectWindowCoordinator(windows: windows, workspaces: registry, fronting: switcher)
-        worktrees = Self.worktreeActions(.init(
-            loader: loader, services: services, picker: picker, registry: registry, windows: windows,
-            router: projectWindowRouter, windowCoordinator: coordinator, logger: logger
-        ))
-        let rail = ProjectRailViewModel(
-            source: registry, switcher: coordinator, revealer: WorkspaceFileRevealer(),
-            pasteboard: GeneralPasteboardWriter(name: Self.clipboardName(bundle: bundle)), opener: picker,
-            settings: store, announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
-        )
-        projectRail = rail
-        let board = Self.sessionsBoard(
-            registry: registry, windows: windows, switcher: switcher, rail: rail, timer: FocusJumpTimer(logger: logger)
-        )
-        sessionsBoard = board
-        hubDashboard = Self.hubDashboard(.init(
-            store: store, registry: registry, windows: windows, switcher: switcher, picker: picker,
-            router: projectWindowRouter, board: board, handoff: hubHandoff, launcher: self.coordinator,
-            generalSettings: generalSettings, watcher: services.watcher, logger: logger
-        ))
-        menuBar = Self.menuBarSessions(.init(
-            store: store, registry: registry, windows: windows, switcher: switcher,
-            projectRouter: projectWindowRouter, rail: rail, appearance: appearance,
-            factsReader: agentSessions.facts,
-            usageReader: Self.accountUsageReader(
-                bundle: bundle, isUnderTest: isUnderTest, facts: agentSessions.facts
-            ),
-            boardIsVisible: { [weak board] in board?.isVisible ?? false }
-        ), appName: appName, isUnderTest: isUnderTest, logger: logger)
-        let projectSwitcher = ProjectSwitcherViewModel(
-            source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
-        )
-        self.projectSwitcher = projectSwitcher
+        connectParts(windowCoordinator: windowCoordinator, bundle: bundle, logger: context.logger)
+    }
+
+    /// The live-check hook and window placer (Debug, the harness's copy only), and what a closed project tells the
+    /// window switcher, the quick switcher and the rail.
+    private func connectParts(windowCoordinator: ProjectWindowCoordinator, bundle: Bundle, logger: Logger) {
         #if DEBUG
         liveCheckHook = Self.liveCheckHook(
-            bundle: bundle, keymap: keymapSettings, registry: registry, dashboard: hubDashboard, rail: rail,
-            board: board, updates: updates, logger: logger
+            bundle: bundle, keymap: keymapSettings, registry: workspaces, dashboard: hubDashboard,
+            rail: projectRail, board: sessionsBoard, updates: updates, logger: logger
         )
         liveCheckWindowPlacer = LiveCheckWindowPlacer.installIfRequested(
             bundle: bundle, arguments: ProcessInfo.processInfo.arguments, logger: logger
         )
         #endif
-        coordinator.didCloseProject = { url in
-            switcher.unregister(url)
+        windowCoordinator.didCloseProject = { [projectWindowSwitcher, projectSwitcher, projectRail] url in
+            projectWindowSwitcher.unregister(url)
             projectSwitcher.projectClosed(url)
-            rail.projectsDidChange()
+            projectRail.projectsDidChange()
         }
     }
 
@@ -333,44 +195,5 @@ final class AppEnvironment {
             scrollback: live.scrollback, openImage: { linkRouter.openImage($0) }, pasteboardName: clipboardName,
             keyOptions: live.keys
         )
-    }
-
-    /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.
-    /// Both report their failures to `errors`.
-    private static func settingsStore(
-        isUnderTest: Bool, logger: Logger, errors: SettingsErrorCenter
-    ) -> any SettingsStore {
-        if isUnderTest {
-            logger.info("Running under tests with in-memory settings; nothing is persisted")
-            return InMemorySettingsStore(logger: logger) { errors.deliver($0) }
-        }
-        // Composition root: the only place in the app that touches the process-wide defaults database.
-        // Everything else receives it through the injected `SettingsStore`.
-        return UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger) { errors.deliver($0) }
-    }
-
-    /// Sets `NSApp.appearance`, except under tests: the hosted test app keeps the host's appearance (tests set the
-    /// appearance of their own windows).
-    private static func appearanceApplier(isUnderTest: Bool) -> any AppAppearanceApplying {
-        isUnderTest ? InertAppearanceApplier() : AppKitAppearanceApplier()
-    }
-
-    /// The real login-shell environment loader. Only the shell path and failure reasons are logged, never values.
-    private static func shellEnvironmentLoader(
-        runner: FoundationProcessRunner,
-        processEnvironment: [String: String],
-        loggerFactory: LoggerFactory,
-        shellIntegration: ShellIntegrationPreparer?
-    ) -> ShellEnvironmentLoader {
-        ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(
-            runner: runner,
-            shellResolver: LoginShellResolver(
-                environment: processEnvironment,
-                accountShellPath: LoginShellResolver.accountShellPath
-            ),
-            inheritedEnvironment: processEnvironment,
-            systemValues: .live(),
-            logger: loggerFactory.logger(for: .processKit)
-        ), shellIntegrationPreparer: shellIntegration)
     }
 }

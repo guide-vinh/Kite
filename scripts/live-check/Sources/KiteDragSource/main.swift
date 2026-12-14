@@ -49,26 +49,6 @@ final class DragSourceView: NSView, NSDraggingSource {
     }
 }
 
-final class DropTargetView: NSView {
-    override func draw(_: NSRect) {
-        NSColor.systemTeal.setFill()
-        bounds.fill()
-    }
-
-    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        sender.draggingSourceOperationMask.intersection(.copy)
-    }
-
-    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        let board = sender.draggingPasteboard
-        let files = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
-        for file in files {
-            say("received \(sender.draggingSourceOperationMask.rawValue) \(file.path)")
-        }
-        return !files.isEmpty
-    }
-}
-
 let arguments = CommandLine.arguments
 guard arguments.count > 3, let left = Double(arguments[1]), let top = Double(arguments[2]) else {
     FileHandle.standardError.write(Data("usage: kite-drag-source <x> <y> <file>...\n".utf8))
