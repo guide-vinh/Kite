@@ -114,6 +114,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored let agentHooks = TerminalAgentHooks()
     /// The session baselines' snapshot service and hold limit (`+SessionBaseline`); set by the workspace.
     @ObservationIgnored let baselineHooks = AISessionBaselineHooks()
+    /// The keyboard at launch in Split layout (`+LaunchKeyboard`, SPLITKEY); set by the workspace.
+    @ObservationIgnored let launchKeyboard = TerminalLaunchKeyboardHooks()
     /// Where the tabs are remembered (`+Restore`); `nil` (tests, renders): nothing is read or written.
     @ObservationIgnored let memory: TerminalTabsMemory?
     @ObservationIgnored let projectRoot: URL
@@ -220,6 +222,7 @@ final class TerminalTabsViewModel {
             return
         }
         focusClaimTabID = nil
+        launchKeyboard.heldTabID = nil // The user's choice: the tab shown takes the keyboard again (SPLITKEY).
         guard !tab.isInEditorArea else {
             onRevealEditorAreaTab?(id)
             return

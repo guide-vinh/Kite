@@ -17,12 +17,20 @@ struct TerminalTabsRecord: Codable, Sendable, Equatable {
     let tabs: [TerminalTabRecord]
     /// Index into `tabs` of the selected tab; `nil` when none was selected.
     let selectedIndex: Int?
+    /// Whether an editor tab (a file, a diff or an editor-area terminal) had the keyboard when the record was written
+    /// (SPLITKEY, `TerminalLaunchKeyboard`); `nil` in a record written before it existed. Optional within version 4:
+    /// an older build ignores the key.
+    let editorHadKeyboard: Bool?
 
-    init(project: URL, tabs: [TerminalTabRecord], selectedIndex: Int?, version: Int = Self.currentVersion) {
+    init(
+        project: URL, tabs: [TerminalTabRecord], selectedIndex: Int?, editorHadKeyboard: Bool? = nil,
+        version: Int = Self.currentVersion
+    ) {
         self.version = version
         self.project = project
         self.tabs = tabs
         self.selectedIndex = selectedIndex
+        self.editorHadKeyboard = editorHadKeyboard
     }
 
     /// `records` with `record` stored for its project: moved to the front (most recently written first), other

@@ -200,6 +200,7 @@ final class WorkspaceViewModel {
         connectEditorActions()
         connectToolWindows()
         connectFocusMemory()
+        connectLaunchKeyboard()
         connectCommandHistory()
         connectRun()
         connectSessionChanges()

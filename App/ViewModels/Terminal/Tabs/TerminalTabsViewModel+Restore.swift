@@ -34,6 +34,7 @@ extension TerminalTabsViewModel {
                 onFirstTabsSettledOutsideEditorArea?() // MAXRESTORE: else the workspace's strip restore reports.
             }
         }
+        let launchKeyboardRule = rememberedLaunchKeyboard() // SPLITKEY: before this session writes the record.
         await removeOrphanedScrollback()
         let remembered = await rememberedTabs()
         guard tabs.isEmpty, !isClosed else {
@@ -48,6 +49,7 @@ extension TerminalTabsViewModel {
                 secondaryPane: Self.secondaryPane(of: remembered.tabs, records: remembered.records),
                 otherPaneShown: Self.otherPaneShown(of: remembered.tabs, records: remembered.records)
             )
+            applyLaunchKeyboard(launchKeyboardRule)
             restoredToEditorArea = remembered.tabs.contains { restored in
                 restored.isInEditorArea && tabs.contains { $0 === restored }
             }
@@ -129,7 +131,8 @@ extension TerminalTabsViewModel {
                     isAdoptedCoordinator: tab.id == adoptedCoordinatorTabID
                 )
             } : [],
-            selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
+            selectedIndex: tabs.firstIndex { $0.id == selectedTabID },
+            editorHadKeyboard: launchKeyboard.editorHasKeyboard()
         )
         let stored = memory.store.value(for: AppSettings.terminalOpenTabs)
         let updated = TerminalTabsRecord.storing(record, in: stored, limit: Limits.maxRememberedTerminalTabProjects)
