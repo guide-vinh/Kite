@@ -1,0 +1,18 @@
+# DEFECTS0116, hosted (classic, macOS keyboard navigation on): one Tab per session row of the menu bar panel, each with a
+# whole ring, one ⇧Tab back; Space opens the focused row.
+sh rm -rf us5 && mkdir -p us5 && (cd us5 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add a.txt && git commit -qm init) && echo ok
+project us5
+wait 3000
+stub claude alpha
+key cmd+t
+wait 2000
+stub claude beta
+cue alpha idle
+cue beta idle
+wait 2000
+clickstatus
+expect-panel-open
+tab-rows 2
+realkey space
+wait 1500
+expect-panel-closed
