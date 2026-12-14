@@ -163,14 +163,11 @@ final class TerminalTabsViewModel {
         self.loggerSubsystem = loggerSubsystem
         self.logger = logger
         self.aiSession = aiSession
-        appearanceSync.sessions = { [weak self] in
-            self?.tabs.compactMap(\.session) ?? []
-        }
+        appearanceSync.sessions = { [weak self] in self?.tabs.compactMap(\.session) ?? [] }
         appearanceSync.startObserving()
     }
 
-    /// Waits until the environment is ready, then opens the first tab (only on the first call that gets there).
-    /// Called from the panel's `.task`; returns early when that task is cancelled.
+    /// Waits for the environment, then opens the first tabs (first call only); the panel's `.task`, ends if cancelled.
     func activate() async {
         guard await waitForEnvironment() != nil, !didOpenFirstTab, !isClosed else {
             return
