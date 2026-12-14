@@ -1,0 +1,36 @@
+# SPLITKEY p4 (hosted, classic): Split layout (the terminal in the panel), the editor split into two panes with a file
+# each, then a click into the panel's terminal gives it the keyboard. After the relaunch the panel terminal has the
+# keyboard again (ADR 2026-12-14-split-keyboard-after-relaunch): keys typed then reach it, the editor panes and their
+# strips are back as they were.
+sh rm -rf pr4 && mkdir -p pr4 && cd pr4 && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'let c = 3\n' > c.swift && printf 'let d = 4\n' > d.swift && git add -A && git commit -qm init && echo ok
+project pr4
+wait 3000
+hclick 2 tree:c.swift
+wait 800
+hclick 2 tree:d.swift
+wait 800
+hkey cmd+backslash
+wait 1500
+expect-strip 1 1
+expect-strip 2 1
+expect-focus let d = 4
+focusterm
+wait 800
+type echo p4-before-relaunch
+key return
+wait 1200
+outline Split terminal before relaunch
+shot Split terminal before relaunch
+expect-term p4-before-relaunch
+# ===== quit + relaunch =====
+relaunch
+wait 5000
+windows
+outline Split terminal after relaunch
+shot Split terminal after relaunch
+expect-strip 1 1
+expect-strip 2 1
+type zzp4
+wait 1200
+shot after typing
+expect-term zzp4
