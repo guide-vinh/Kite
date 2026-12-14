@@ -49,7 +49,9 @@ final class ChipPointerMonitor {
         switch event.type {
         case .leftMouseDown:
             let point = event.locationInWindow
-            let inside = view.bounds.contains(view.convert(point, from: nil))
+            // Only where the chip shows: not a hidden view's, nor the part a scroll view clips (DROPFOCUS).
+            let shown = view.isHiddenOrHasHiddenAncestor ? .zero : view.bounds.intersection(view.visibleRect)
+            let inside = shown.contains(view.convert(point, from: nil))
             pressedAt = inside ? point : nil
             pressTimestamp = inside ? event.timestamp : nil
             started = false

@@ -8,15 +8,34 @@ import Foundation
 extension WorkspaceViewModel {
     /// A drag of `item` started from a chip of `strip` (`nil`: no chip, tests) by the press `press` (the mouse-down's
     /// timestamp; `nil`: no press, tests). Returns whether the drag began; the chip starts its drag session only then.
+    /// A chip whose tab is no longer in its strip begins nothing, and one press begins one drag (DROPFOCUS: two chips'
+    /// monitors took the same press, the second begin replaced the dragged tab while AppKit kept the first session,
+    /// so the drop's payload named another tab and nothing moved).
     @discardableResult
     func beginTabDrag(
         _ item: TabStripDragState.Item, from strip: TabStripDragState.Strip? = nil, press: TimeInterval? = nil
     ) -> Bool {
+        if let strip, !isTab(item, in: strip) {
+            services.logger.info("Tab drag: the chip's tab is no longer in its strip; not begun")
+            return false
+        }
         let isTerminal = switch item {
         case .panelTerminal: true
         case let .editorTab(id): editorTabs.tab(withID: id)?.terminal != nil
         }
         return tabDrag.begin(item, isTerminal: isTerminal, press: press)
+    }
+
+    /// Whether `item` is a tab of `strip` now (a chip's view outlived its tab's move: it never begins a drag).
+    private func isTab(_ item: TabStripDragState.Item, in strip: TabStripDragState.Strip) -> Bool {
+        switch (item, strip.editorPane) {
+        case let (.panelTerminal(id), nil):
+            terminal.panelTabs.contains { $0.id == id }
+        case let (.editorTab(id), pane?):
+            editorTabs.tab(withID: id) != nil && editorTabs.panes.pane(of: id) == pane
+        case (.panelTerminal, _?), (.editorTab, nil):
+            false
+        }
     }
 
     /// Drops `item` (the tab dragged when the drop happened) into `slot` of `strip` when `payload` names it; nothing
