@@ -63,37 +63,41 @@ expect-panel-closed
 cue gamma quit
 cue delta quit
 wait 2000
+# Only mb1 stays open, so the typed lines go to mb1's terminal (run 49246875271 typed them into mb2's).
+close mb2
+wait 2500
 relaunch dark vi
 wait 4000
 project mb1
 wait 3000
 # the harness's stub verb finds the project window by English labels: type the line instead (the copy's fixture shell
-# resolves claude to the stub), as attention/bg5-dark-vi does
-type claude --name gamma
+# resolves claude to the stub), as attention/bg5-dark-vi does. New names: a typed start does not clear an earlier quit
+# cue, and gamma/delta's quit cues ended the typed stubs at once (run 49246875271: "Stub session ended.").
+type claude --name epsilon
 key return
 wait 2500
 key cmd+t
 wait 2000
-type claude --name delta
+type claude --name zeta
 key return
 wait 2500
-sh ps -axo command | grep -c '[-]-name gamma\|[-]-name delta'; echo stubs counted
-cue gamma idle
-cue delta idle
+sh ps -axo command | grep -c '[-]-name epsilon\|[-]-name zeta'; echo stubs counted
+cue epsilon idle
+cue zeta idle
 wait 3000
 shot VI before the panel
 clickstatus
 expect-panel-open
 texts VI panel
 shot VI panel
-expect-label Claude Code trong mb1, gamma
-expect-label Claude Code trong mb1, delta
+expect-label Claude Code trong mb1, epsilon
+expect-label Claude Code trong mb1, zeta
 tab-rows 2
 realkey space
 wait 1500
 expect-panel-closed
-cue gamma quit
-cue delta quit
+cue epsilon quit
+cue zeta quit
 wait 2000
 sh defaults delete com.kite.app.agentcheck projects.openTarget && echo ok
 relaunch light en
