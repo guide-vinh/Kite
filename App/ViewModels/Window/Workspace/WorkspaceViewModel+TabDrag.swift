@@ -6,14 +6,17 @@ import Foundation
 /// same strip only reorders it. A file or diff tab moves only within the editor strip. Both strips' orders are written
 /// for the restore.
 extension WorkspaceViewModel {
-    /// A drag of `item` started (a strip's `.onDrag`).
-    func beginTabDrag(_ item: TabStripDragState.Item) {
-        switch item {
-        case .panelTerminal:
-            tabDrag.begin(item, isTerminal: true)
-        case let .editorTab(id):
-            tabDrag.begin(item, isTerminal: editorTabs.tab(withID: id)?.terminal != nil)
+    /// A drag of `item` started from a chip of `strip` (`nil`: no chip, tests) by the press `press` (the mouse-down's
+    /// timestamp; `nil`: no press, tests). Returns whether the drag began; the chip starts its drag session only then.
+    @discardableResult
+    func beginTabDrag(
+        _ item: TabStripDragState.Item, from strip: TabStripDragState.Strip? = nil, press: TimeInterval? = nil
+    ) -> Bool {
+        let isTerminal = switch item {
+        case .panelTerminal: true
+        case let .editorTab(id): editorTabs.tab(withID: id)?.terminal != nil
         }
+        return tabDrag.begin(item, isTerminal: isTerminal, press: press)
     }
 
     /// Drops `item` (the tab dragged when the drop happened) into `slot` of `strip` when `payload` names it; nothing

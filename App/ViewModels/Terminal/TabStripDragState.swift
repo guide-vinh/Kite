@@ -74,9 +74,11 @@ final class TabStripDragState {
         self.pollInterval = pollInterval
     }
 
-    /// A drag of `item` started; `isTerminal`: it shows a terminal (only those may drop into the panel). The drag ends
-    /// when the mouse button is up.
-    func begin(_ item: Item, isTerminal: Bool) {
+    /// A drag of `item` started by the press `press` (the mouse-down's timestamp; `nil`: none known); `isTerminal`: it
+    /// shows a terminal (only those may drop into the panel). The drag ends when the mouse button is up. Returns
+    /// whether the drag began.
+    @discardableResult
+    func begin(_ item: Item, isTerminal: Bool, press _: TimeInterval? = nil) -> Bool {
         dragged = item
         draggedIsTerminal = isTerminal
         target = nil
@@ -91,6 +93,7 @@ final class TabStripDragState {
             }
             self?.end()
         }
+        return true
     }
 
     /// Ends the drag: no dragged tab, no line.

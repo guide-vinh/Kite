@@ -5,7 +5,8 @@ import Foundation
 /// (a strip shown on its own, renders) leaves dragging out. `trace` notes each step in Debug builds (`TabDragTrace`).
 struct TabStripDragHandler {
     let state: TabStripDragState
-    let begin: @MainActor (TabStripDragState.Item) -> Void
+    /// Begins the drag of a chip's tab from its strip by a press (the mouse-down's timestamp); whether it began.
+    let begin: @MainActor (TabStripDragState.Item, TabStripDragState.Strip, TimeInterval) -> Bool
     /// Drops the tab dragged at the drop into a slot of a strip when the payload names it.
     let drop: @MainActor (TabStripDragState.Item?, TabStripDragState.Strip, Int, String?) -> Void
     /// Whether the dragged tab can split the editor area at an edge (SPLIT).
@@ -19,9 +20,10 @@ struct TabStripDragHandler {
         state = workspace.tabDrag
         let trace = TabDragTrace(subsystem: TabDragTrace.appSubsystem)
         self.trace = trace
-        begin = { [weak workspace] item in
-            trace.note("onDrag begin")
-            workspace?.beginTabDrag(item)
+        begin = { [weak workspace] item, strip, press in
+            let began = workspace?.beginTabDrag(item, from: strip, press: press) ?? false
+            trace.note(began ? "onDrag begin" : "onDrag begin refused", strip: strip)
+            return began
         }
         drop = { [weak workspace] item, strip, slot, payload in
             trace.note(item == nil ? "reorder: no dragged tab" : "reorder", strip: strip, slot: slot)

@@ -12,6 +12,8 @@ import AppKit
 final class ChipPointerMonitor {
     private var monitor: Any?
     private var pressedAt: NSPoint?
+    /// The timestamp of the mouse-down that pressed the chip (the press's identity), until the next mouse-down.
+    private(set) var pressTimestamp: TimeInterval?
     private var started = false
     private let trace: TabDragTrace
 
@@ -49,6 +51,7 @@ final class ChipPointerMonitor {
             let point = event.locationInWindow
             let inside = view.bounds.contains(view.convert(point, from: nil))
             pressedAt = inside ? point : nil
+            pressTimestamp = inside ? event.timestamp : nil
             started = false
             if inside {
                 trace.note(event.clickCount == 0 ? "mouse down on chip, click count 0" : "mouse down on chip")

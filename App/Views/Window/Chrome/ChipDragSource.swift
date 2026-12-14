@@ -8,10 +8,13 @@ import AppKit
 @MainActor
 final class ChipDragSource: NSObject, NSDraggingSource {
     let item: TabStripDragState.Item
+    /// The strip the chip is in.
+    let strip: TabStripDragState.Strip
     let handler: TabStripDragHandler
 
-    init(item: TabStripDragState.Item, handler: TabStripDragHandler) {
+    init(item: TabStripDragState.Item, strip: TabStripDragState.Strip, handler: TabStripDragHandler) {
         self.item = item
+        self.strip = strip
         self.handler = handler
     }
 
@@ -23,9 +26,12 @@ final class ChipDragSource: NSObject, NSDraggingSource {
         return pasteboardItem
     }
 
-    /// Starts the drag from `view` (the chip's area) with `event` (the drag event that crossed the start distance).
-    func begin(from view: NSView, with event: NSEvent) {
-        handler.begin(item)
+    /// Starts the drag from `view` (the chip's area) with `event` (the drag event that crossed the start distance) of
+    /// the press `press` (its mouse-down's timestamp), when the workspace began it.
+    func begin(from view: NSView, with event: NSEvent, press: TimeInterval) {
+        guard handler.begin(item, strip, press) else {
+            return
+        }
         let draggingItem = NSDraggingItem(pasteboardWriter: pasteboardItem())
         draggingItem.setDraggingFrame(view.bounds, contents: Self.picture(of: view))
         view.beginDraggingSession(with: [draggingItem], event: event, source: self)
