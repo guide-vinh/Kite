@@ -115,6 +115,13 @@ extension TerminalTabsViewModel {
         renamingTabID == nil && (focusClaimTabID == nil || focusClaimTabID == id) && mayTakeFocusOnShow()
     }
 
+    /// An explicit request gave editor-area terminal `id` the keyboard (a strip click, Show Next Tab, the acting
+    /// terminal): it holds the claim from now on (FOCUSRACE). A claim left by an earlier move whose terminal never
+    /// reported its focus (gained and lost before the report ran) would keep it from taking the keyboard as it is shown.
+    func claimFocus(tabID id: UUID) {
+        focusClaimTabID = id
+    }
+
     /// File → New Terminal in Editor Area: a tab in the project root, opened and shown in the editor area. Refused room
     /// (git runs) hands the retry to `deferUserTab`, as ⌘T does.
     func newTabInEditorArea() {

@@ -63,6 +63,9 @@ extension EditorTabsViewModel {
     /// Asks the active terminal tab's view to take the keyboard (the focused pane's area answers
     /// `terminalFocusRequest`).
     func requestTerminalFocus() {
+        if let id = activeTab?.terminal?.id {
+            onTerminalFocusRequest?(id) // That terminal holds the move claim now (FOCUSRACE).
+        }
         terminalFocusRequest = EditorTerminalFocusRequest(
             count: terminalFocusRequest.count + 1, pane: panes.focusedPane
         )
