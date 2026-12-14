@@ -240,6 +240,10 @@ say "idle: starting (stops at once on a touch); evidence in $EVID"
 
 if [ -n "${IDLE_A3_STEPS:-}" ]; then
     # AUDIT3 rows (BASICS): instead of the idle-window checks, one A3.script part per step file (classic mode).
+    # The dragtabs trace (Debug builds log it) is kept for these rows too (DROPOPEN4 run 8).
+    log stream --style compact --predicate "subsystem == \"$COPY_ID\" AND category == \"dragtabs\"" \
+        > "$EVID/dragtabs-a3-$STAMP.log" 2> /dev/null &
+    A3_TRACE=$!
     status=0
     for steps in $IDLE_A3_STEPS; do
         [ -f "$steps" ] || die "no step file $steps"
@@ -248,6 +252,7 @@ if [ -n "${IDLE_A3_STEPS:-}" ]; then
         note_status "$status"; status=0
         [ -z "$STOPPED" ] || break
     done
+    kill "$A3_TRACE" 2> /dev/null || true
     if [ "${IDLE_A3_STANDARD:-0}" != 1 ] || [ -n "$STOPPED" ]; then
         summary "$STOPPED"
         exit "$worst"

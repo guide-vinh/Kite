@@ -1,0 +1,64 @@
+# DROPOPEN4 run 8, hosted (classic, real pointer): a tab dragged from one editor pane onto a chip of the other pane,
+# with the files opened by tree double-clicks only (no drops), so 0.1.17's code (next0118) runs it too. Which pane has
+# the keyboard before the drag varies: A the target (right) pane, as in h3 step 36; B the source (left) pane, focused by
+# a click on its chip; C right to left with the source (right) pane focused. Old defect or DROPOPEN regression: compare
+# the next0118 app with the tip app; dragtabs-a3-*.log keeps the Debug trace.
+sh rm -rf pf1 pf2 pf3 && mkdir -p pf1 pf2 pf3 && for p in pf1 pf2 pf3; do for n in a b c; do echo $p-$n > $p/$n.txt; done; done && echo ok
+project pf1
+wait 3000
+key ctrl+cmd+t
+wait 2500
+doubleclick a.txt
+wait 1200
+doubleclick b.txt
+wait 1200
+key cmd+backslash
+wait 2000
+doubleclick c.txt
+wait 1500
+expect-strip 2 2
+expect-editor pf1-c
+drag AXButton:a.txt -> AXButton:c.txt
+wait 1500
+expect-strip 2 3
+shot A target pane focused
+close pf1
+wait 2500
+project pf2
+wait 3000
+key ctrl+cmd+t
+wait 2500
+doubleclick a.txt
+wait 1200
+doubleclick b.txt
+wait 1200
+key cmd+backslash
+wait 2000
+doubleclick c.txt
+wait 1500
+expect-strip 2 2
+clickat AXButton:a.txt = 30,10
+wait 1200
+drag AXButton:a.txt -> AXButton:c.txt
+wait 1500
+expect-strip 2 3
+shot B source pane focused
+close pf2
+wait 2500
+project pf3
+wait 3000
+key ctrl+cmd+t
+wait 2500
+doubleclick a.txt
+wait 1200
+doubleclick b.txt
+wait 1200
+key cmd+backslash
+wait 2000
+doubleclick c.txt
+wait 1500
+expect-strip 2 2
+drag AXButton:c.txt -> AXButton:a.txt
+wait 1500
+expect-strip 2 1
+shot C right to left, source pane focused
