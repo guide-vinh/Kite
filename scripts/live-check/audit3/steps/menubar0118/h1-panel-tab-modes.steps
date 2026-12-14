@@ -42,8 +42,6 @@ cue alpha quit
 cue beta quit
 wait 2000
 # ===== dark, then dark Vietnamese: Tab walk, labels, Space =====
-# The stubs start in English (the harness finds a project window by its English labels) and stay running over the
-# Vietnamese relaunch, which resumes them as `session`.
 relaunch dark
 wait 4000
 project mb1
@@ -60,15 +58,39 @@ expect-panel-open
 tab-rows 2
 clickstatus
 expect-panel-closed
+# Stop the stubs before the Vietnamese relaunch: a quit with running sessions is held by the quit question, the
+# harness force-quits, and restored tabs only offer Resume (no live session, no panel row; run 49235392284).
+cue gamma quit
+cue delta quit
+wait 2000
 relaunch dark vi
-wait 8000
+wait 4000
+project mb1
+wait 3000
+# the harness's stub verb finds the project window by English labels: type the line instead (the copy's fixture shell
+# resolves claude to the stub), as attention/bg5-dark-vi does
+type claude --name gamma
+key return
+wait 2500
+key cmd+t
+wait 2000
+type claude --name delta
+key return
+wait 2500
+cue gamma idle
+cue delta idle
+wait 2000
 clickstatus
 expect-panel-open
-expect-label Claude Code trong mb1, session
+expect-label Claude Code trong mb1, gamma
+expect-label Claude Code trong mb1, delta
 tab-rows 2
 realkey space
 wait 1500
 expect-panel-closed
+cue gamma quit
+cue delta quit
+wait 2000
 sh defaults delete com.kite.app.agentcheck projects.openTarget && echo ok
 relaunch light en
 wait 4000
