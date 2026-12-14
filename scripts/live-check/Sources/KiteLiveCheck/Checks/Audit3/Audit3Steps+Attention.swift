@@ -17,6 +17,7 @@ import LiveCheckCore
 ///     expect-focused-tab <marker> (the keyboard in a shown terminal that shows <marker>, no board card)
 ///     openrow <name> (AXPress; also background: the background copy never activates, BOARDCLICK) | clickrow <name> |
 ///         panelrow <name> | rowaction <name> = <action>   (classic only: each activates the copy)
+///     clickpanelrow <name> (one real-pointer click on the menu bar panel's row, MENUBAR0118: no eaten click)
 ///     timed-click <name> = <marker> (A8: real-pointer click on the board row, then the focus polled every 5 ms)
 extension Audit3Steps {
     var attention: AttentionReader {
@@ -42,8 +43,8 @@ extension Audit3Steps {
         case "expect-focused-tab": try await expectFocusedTab(rest, &verdict)
         case "openrow": try gate.press(try boardRow(rest)) // BOARDCLICK: the background copy never activates.
         case "panelrow": try activating(verb) { try gate.press(try panelRow(rest)) }
-        case "clickrow":
-            let frame = try frame(of: try boardRow(rest), rest)
+        case "clickrow", "clickpanelrow":
+            let frame = try frame(of: try verb == "clickrow" ? boardRow(rest) : panelRow(rest), rest)
             try await gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.midY))
         case "rowaction": try rowAction(rest)
         case "timed-click": try await timedClick(rest, &verdict)

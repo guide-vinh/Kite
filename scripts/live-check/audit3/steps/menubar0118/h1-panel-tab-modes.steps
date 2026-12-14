@@ -1,0 +1,69 @@
+# MENUBAR0118 (hosted, classic, macOS keyboard navigation on in this VM only): the menu bar panel's session rows with
+# two project windows (Open projects in: New window), then dark Vietnamese. Each row is one Tab stop with a whole ring,
+# ⇧Tab goes back one row (tab-rows), the rows keep their VoiceOver labels, Return and Space open the focused row, and
+# one real-pointer click on a row opens it (no eaten click).
+sh rm -rf mb1 mb2 && for p in mb1 mb2; do mkdir -p $p && (cd $p && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf 'x\n' > a.txt && git add a.txt && git commit -qm init); done && echo ok
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 2500
+project mb1
+wait 3000
+stub claude alpha
+project mb2
+wait 3000
+stub claude beta
+cue alpha idle
+cue beta idle
+wait 2000
+windows
+# ===== second window in front: Tab walk, labels, Return =====
+clickstatus
+expect-panel-open
+expect-label Claude Code in mb1, alpha
+expect-label Claude Code in mb2, beta
+tab-rows 2
+realkey return
+wait 1500
+expect-panel-closed
+# ===== one real-pointer click on a row opens it =====
+clickstatus
+expect-panel-open
+clickpanelrow alpha
+wait 1500
+expect-panel-closed
+expect-focused-tab --name alpha
+clickstatus
+expect-panel-open
+clickpanelrow beta
+wait 1500
+expect-panel-closed
+expect-focused-tab --name beta
+cue alpha quit
+cue beta quit
+wait 2000
+# ===== dark Vietnamese: Tab walk, labels, Space =====
+relaunch dark vi
+wait 4000
+project mb1
+wait 3000
+stub claude gamma
+key cmd+t
+wait 2000
+stub claude delta
+cue gamma idle
+cue delta idle
+wait 2000
+clickstatus
+expect-panel-open
+expect-label Claude Code trong mb1, gamma
+expect-label Claude Code trong mb1, delta
+tab-rows 2
+realkey space
+wait 1500
+expect-panel-closed
+cue gamma quit
+cue delta quit
+wait 2000
+sh defaults delete com.kite.app.agentcheck projects.openTarget && echo ok
+relaunch light en
+wait 4000
