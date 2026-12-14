@@ -1,5 +1,6 @@
 import AppKit
 @testable import Kite
+import SwiftUI
 import Testing
 
 /// The drop area that opens files (FR-PRJ-15), its drag-destination methods called directly: nothing is dragged.
@@ -110,6 +111,28 @@ struct FileOpenDropViewTests {
         let hit = content.hitTest(content.superview?.convert(centre, from: nil) ?? centre)
         #expect(hit?.isDescendant(of: scroll) == true, "a click on the text")
         await shot.close()
+    }
+
+    /// While a tab is dragged the pane has no area: in front of the strips it kept the tab from their `onDrop` (hosted
+    /// run 48765560149, a tab dragged to the other pane did not move). It is back after the drag.
+    @Test(arguments: [false, true])
+    func aPaneHasNoAreaWhileATabIsDragged(isTabDragged: Bool) async throws {
+        let side = Layout.editorTabBandHeight.base * 4
+        let pane = Color.clear.frame(width: side, height: side).modifier(EditorPaneFileDrop(
+            project: URL(filePath: "/project"), pane: .primary, bandHeight: Layout.editorTabBandHeight.base,
+            showsTerminal: false, takesFiles: !isTabDragged, isHovered: .constant(false)
+        ))
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: side, height: side), styleMask: [.borderless], backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: pane)
+        window.orderFront(nil)
+        defer { window.close() }
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let content = try #require(window.contentView)
+        #expect(Self.descendants(of: content).contains { $0 is FileOpenDropView } == !isTabDragged)
     }
 
     /// Back to front, as AppKit draws them.
