@@ -132,6 +132,14 @@ extension EditorTabsViewModel {
         focusActiveEditor()
     }
 
+    /// A file dropped on `pane` that already had its tab in the other pane: the tab goes to the pane it was dropped on.
+    /// Nothing for `nil`, without a split or when the active tab shows another file.
+    func moveActiveTab(showing file: URL, to pane: EditorPane?) async {
+        guard let pane, isSplit, let tab = activeTab, tab.isFile, tab.url == file, panes.pane(of: tab.id) != pane
+        else { return }
+        await move(tab.id, to: pane, atSlot: nil)
+    }
+
     /// The editor or terminal of tab `id` took the keyboard (a click into it): its pane becomes the focused one.
     func paneTookFocus(tabID id: UUID) {
         guard isSplit, id == panes.otherActiveTabID else {

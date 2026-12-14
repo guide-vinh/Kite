@@ -1,0 +1,39 @@
+# DROPOPEN4, hosted (classic, real pointer): Tabs layout split, c.txt last opened in the left pane, the keyboard in the
+# right pane; after a relaunch the left pane shows c.txt again (ADR 2026-12-11-other-pane-terminal-after-relaunch:
+# the pane without the keyboard shows the tab it showed at quit), and a file dropped there opens.
+sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf "alpha beta gamma\n\n\n\nsecond line\n" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
+project do-main
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+expect-tab a.txt
+dropfiles 500 do-out/b.txt -> (pane 1)
+wait 1500
+expect-tab b.txt
+key cmd+backslash
+wait 2000
+expect-strip 2 1
+dropfiles 900 do-out/c.txt -> (pane 1)
+wait 1500
+expect-editor out-c
+dropfiles 900 do-out/d.txt -> (pane 2)
+wait 1500
+expect-strip 2 2
+expect-editor out-d
+expect-editor out-c
+shot before the quit
+quitrelaunch
+wait 3500
+shot after the relaunch
+expect-strip 2 2
+expect-editor out-d
+expect-editor out-c
+dropfiles 900 do-out/g.txt -> (pane 1)
+wait 1500
+expect-tab g.txt
+expect-editor out-g
+expect-editor out-d
+expect-no-term do-out/g.txt
+shot a drop after the relaunch

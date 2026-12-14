@@ -1,0 +1,123 @@
+# DROPOPEN4b, hosted (classic, real pointer): a tab dragged from one editor pane onto the other pane's strip (h3 step
+# 36). Four fresh projects, each split as left [zsh, a, d] (d shown) and right [b, c] (c shown); only the shown chip of
+# a narrow pane is on screen. 1: d onto chip c's upper quarter (the harness's drag, h3's drop); 2: the same drop at
+# chip c's middle; 3: d onto the right strip's free end; 4: c onto chip d's upper quarter (right to left); 5: h3's
+# own sequence (c into pane 1, d into pane 2, e onto strip 2, then c onto chip e) in a folder without git.
+sh rm -rf do-out pt1 pt2 pt3 pt4 pt5 && mkdir -p do-out pt1 pt2 pt3 pt4 pt5 && for n in a b c d e; do echo out-$n > do-out/$n.txt; done && for p in pt1 pt2 pt3 pt4 pt5; do echo x > $p/one.txt; done && echo ok
+project pt1
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+dropfiles 900 do-out/b.txt -> (pane 1)
+wait 1500
+key cmd+backslash
+wait 2000
+dropfiles 900 do-out/d.txt -> (pane 1)
+wait 1500
+dropfiles 500 do-out/c.txt -> (strip 2)
+wait 1500
+expect-strip 1 3
+expect-strip 2 2
+expect-editor out-c
+drag AXButton:d.txt -> AXButton:c.txt
+wait 1500
+expect-strip 2 3
+shot 1 upper quarter of a chip of the other pane
+close pt1
+wait 2500
+project pt2
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+dropfiles 900 do-out/b.txt -> (pane 1)
+wait 1500
+key cmd+backslash
+wait 2000
+dropfiles 900 do-out/d.txt -> (pane 1)
+wait 1500
+dropfiles 500 do-out/c.txt -> (strip 2)
+wait 1500
+expect-strip 1 3
+expect-strip 2 2
+expect-editor out-c
+drag AXButton:d.txt -> AXButton:c.txt (middle)
+wait 1500
+expect-strip 2 3
+shot 2 middle of a chip of the other pane
+close pt2
+wait 2500
+project pt3
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+dropfiles 900 do-out/b.txt -> (pane 1)
+wait 1500
+key cmd+backslash
+wait 2000
+dropfiles 900 do-out/d.txt -> (pane 1)
+wait 1500
+dropfiles 500 do-out/c.txt -> (strip 2)
+wait 1500
+expect-strip 1 3
+expect-strip 2 2
+expect-editor out-c
+drag AXButton:d.txt -> (strip 2)
+wait 1500
+expect-strip 2 3
+shot 3 free end of the other strip
+close pt3
+wait 2500
+project pt4
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+dropfiles 900 do-out/b.txt -> (pane 1)
+wait 1500
+key cmd+backslash
+wait 2000
+dropfiles 900 do-out/d.txt -> (pane 1)
+wait 1500
+dropfiles 500 do-out/c.txt -> (strip 2)
+wait 1500
+expect-strip 1 3
+expect-strip 2 2
+expect-editor out-c
+drag AXButton:c.txt -> AXButton:d.txt
+wait 1500
+expect-strip 1 4
+shot 4 right to left, upper quarter
+close pt4
+wait 2500
+project pt5
+wait 3000
+key ctrl+cmd+t
+wait 2500
+dropfiles 500 do-out/a.txt -> (strip 1)
+wait 1500
+dropfiles 500 do-out/b.txt -> (pane 1)
+wait 1500
+key cmd+backslash
+wait 2000
+dropfiles 900 do-out/c.txt -> (pane 1)
+wait 1500
+dropfiles 900 do-out/d.txt -> (pane 2)
+wait 1500
+dropfiles 500 do-out/e.txt -> (strip 2)
+wait 1500
+expect-strip 1 3
+expect-strip 2 3
+expect-editor out-e
+drag AXButton:c.txt -> AXButton:e.txt
+wait 1500
+expect-strip 2 4
+shot 5 h3 sequence
+close pt5
+wait 2500

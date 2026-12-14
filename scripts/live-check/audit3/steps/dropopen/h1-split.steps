@@ -1,0 +1,57 @@
+# DROPOPEN, hosted (classic, real pointer), Split layout: files from another process, and a tree row, dropped on the
+# empty editor area, on code and on the tab strip open in permanent tabs; the open text, the terminal and the tree stay.
+sh rm -rf do-out do-main && mkdir -p do-out/box do-main/docs && for n in a b c d e f g h i j k l m; do echo out-$n > do-out/$n.txt; done && echo in > do-out/box/inner.txt && printf "# Title\n\nSome text\n" > do-out/notes.md && echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -D > do-out/pic.png && cd do-main && git init -q -b main && git config user.name QA && git config user.email qa@example.invalid && printf "alpha beta gamma\n\n\n\nsecond line\n" > one.txt && echo two > two.txt && echo d > docs/guide.txt && git add . && git commit -qm init && echo two changed > two.txt && echo ok
+project do-main
+wait 3000
+dropfiles 500 do-out/a.txt -> (pane 1)
+wait 1500
+expect-tab a.txt
+expect-editor out-a
+clickat AXStaticText:one.txt = 10,6
+wait 1500
+expect-editor alpha beta gamma
+# text dragged inside the editor still moves
+textdrag gamma -> second
+wait 1000
+editortext after the text drag
+expect-no-editor alpha beta gamma
+expect-editor gammasecond line
+key cmd+z
+wait 800
+expect-editor alpha beta gamma
+dropfiles 900 do-out/b.txt -> (pane 1)
+wait 1500
+editortext after a drop on code
+shot after a drop on code
+expect-tab b.txt
+expect-editor out-b
+expect-no-editor b.txt
+clickat AXButton:one.txt = 30,10
+wait 1500
+editortext the document that was under the drop
+expect-editor alpha beta gamma
+expect-no-editor b.txt
+dropfiles 500 do-out/c.txt -> (strip 1)
+wait 1500
+expect-tab c.txt
+expect-editor out-c
+dropfiles 300 do-out/d.txt;do-out/e.txt -> (pane 1)
+wait 1500
+expect-tab d.txt
+expect-tab e.txt
+expect-editor out-e
+rowdrag 500 two.txt -> (pane 1)
+wait 1500
+expect-tab two.txt
+expect-editor two changed
+# the terminal takes the path, the tree a copy
+dropfiles 300 do-out/f.txt -> (terminal)
+wait 1200
+expect-term do-out/f.txt
+dropfiles 500 do-out/g.txt -> (empty)
+wait 1500
+expect-tree g.txt
+sh cat do-out/*.txt | tr "\n" " "; ls do-main do-out; cat do-main/one.txt
+sh test ! -e do-main/b.txt && test -e do-out/b.txt && test "$(head -1 do-main/one.txt)" = "alpha beta gamma" && echo ok > do-main/proof.txt
+expect-tree proof.txt
+shot end

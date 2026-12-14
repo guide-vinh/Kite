@@ -18,6 +18,8 @@ struct EditorPanesView<Banner: View>: View {
 
     /// The divider's place while it is dragged; `nil` otherwise (the stored place).
     @State private var liveFraction: Double?
+    /// The panes files hover over (`EditorPaneFileDrop`).
+    @State private var fileHover: Set<EditorPane> = []
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -87,15 +89,46 @@ struct EditorPanesView<Banner: View>: View {
             if isFocused, ContainerReveal.terminalNoticesHost(in: viewModel.containerLayout) == .editorArea {
                 TerminalNoticesView(viewModel: viewModel.terminal) // Tabs layout: the panel is hidden (F7).
             }
-            WorkspaceMainView(viewModel: viewModel, pane: pane)
-                // [layout] step 24: the main area takes only the height left under the top row and the banner, even
-                // when its content (Get Info, the project summary) is taller: that content is cut off at the bottom.
-                // The mask ignores the safe area, so only the bottom overflow is cut: the content's background still
-                // reaches up under the top row (as `.clipped()` would not allow).
-                .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
-                .mask { Rectangle().ignoresSafeArea() }
+            mainArea(pane)
         }
         .accessibilityElement(children: .contain)
+        .modifier(EditorPaneFileDrop(
+            project: viewModel.project.url, pane: pane, bandHeight: bandHeight, showsTerminal: showsTerminal(in: pane),
+            takesFiles: !viewModel.tabDrag.isDragging, isHovered: hoverBinding(pane)
+        ))
+    }
+
+    private func mainArea(_ pane: EditorPane) -> some View {
+        WorkspaceMainView(viewModel: viewModel, pane: pane)
+            // [layout] step 24: the main area takes only the height left under the top row and the banner, even
+            // when its content (Get Info, the project summary) is taller: that content is cut off at the bottom.
+            // The mask ignores the safe area, so only the bottom overflow is cut: the content's background still
+            // reaches up under the top row (as `.clipped()` would not allow).
+            .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+            .mask { Rectangle().ignoresSafeArea() }
+            .overlay {
+                // Under the path bar, so its border crosses no text (FR-PRJ-15).
+                if fileHover.contains(pane), !showsTerminal(in: pane) {
+                    EditorDropHighlight()
+                }
+            }
+    }
+
+    private func showsTerminal(in pane: EditorPane) -> Bool {
+        viewModel.editorTabs.activeTab(in: pane)?.terminal != nil
+    }
+
+    private func hoverBinding(_ pane: EditorPane) -> Binding<Bool> {
+        Binding(
+            get: { fileHover.contains(pane) },
+            set: { isHovered in
+                if isHovered {
+                    fileHover.insert(pane)
+                } else {
+                    fileHover.remove(pane)
+                }
+            }
+        )
     }
 
     /// The pane's tab's breadcrumb under its band, unless Settings > Appearance > Show path bar is off; a diff tab's

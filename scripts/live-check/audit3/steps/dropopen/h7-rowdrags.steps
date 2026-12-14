@@ -1,0 +1,71 @@
+# DROPOPEN, hosted (classic, real pointer): tree rows dragged again and again, inside the tree, to another app and onto the
+# terminal, with files opened right after: Kite must stay alive (crash in run 48138146656, h5-tree).
+sh rm -rf do-tree && mkdir -p do-tree && cd do-tree && for n in $(seq -w 10 79); do echo t$n > t$n.txt; done && echo ok
+project do-tree
+wait 3000
+rowdrag-straight 300 t12.txt -> t15.txt
+wait 300
+doubleclick t12.txt
+wait 800
+expect-tab t12.txt
+rowout t12.txt
+rowdrag 300 t12.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t13.txt -> t16.txt
+wait 300
+doubleclick t13.txt
+wait 800
+expect-tab t13.txt
+rowout t13.txt
+rowdrag 300 t13.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t14.txt -> t17.txt
+wait 300
+doubleclick t14.txt
+wait 800
+expect-tab t14.txt
+rowout t14.txt
+rowdrag 300 t14.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t15.txt -> t18.txt
+wait 300
+doubleclick t15.txt
+wait 800
+expect-tab t15.txt
+rowout t15.txt
+rowdrag 300 t15.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t16.txt -> t19.txt
+wait 300
+doubleclick t16.txt
+wait 800
+expect-tab t16.txt
+rowout t16.txt
+rowdrag 300 t16.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t17.txt -> t20.txt
+wait 300
+doubleclick t17.txt
+wait 800
+expect-tab t17.txt
+rowout t17.txt
+rowdrag 300 t17.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t18.txt -> t21.txt
+wait 300
+doubleclick t18.txt
+wait 800
+expect-tab t18.txt
+rowout t18.txt
+rowdrag 300 t18.txt -> (terminal)
+wait 800
+rowdrag-straight 300 t19.txt -> t22.txt
+wait 300
+doubleclick t19.txt
+wait 800
+expect-tab t19.txt
+rowout t19.txt
+rowdrag 300 t19.txt -> (terminal)
+wait 800
+wait 3000
+expect-tree t10.txt

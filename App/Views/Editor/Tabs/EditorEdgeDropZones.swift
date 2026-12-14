@@ -11,7 +11,6 @@ struct EditorEdgeDropZones: View {
     let isSplit: Bool
     let primaryWidth: CGFloat
     @Environment(\.uiScale) private var scale
-    @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -50,11 +49,7 @@ struct EditorEdgeDropZones: View {
     }
 
     private func highlight(frame: CGRect) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
-        return shape
-            .fill(palette.accent.opacity(Layout.editorEdgeDropHighlightFillOpacity))
-            .overlay(shape.strokeBorder(palette.accent, lineWidth: Layout.editorEdgeDropHighlightStroke))
-            .padding(Layout.editorEdgeDropHighlightInset)
+        EditorDropHighlight()
             .frame(width: frame.width, height: frame.height)
             .offset(x: frame.minX, y: frame.minY)
             .allowsHitTesting(false)
