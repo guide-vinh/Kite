@@ -76,6 +76,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored var onOtherPaneTabChange: (@MainActor (EditorTab?) -> Void)?
     /// Asks to close a terminal tab's terminal like the panel does (asks first when busy); returns whether it closed.
     @ObservationIgnored var onCloseTerminal: (@MainActor (UUID) async -> Bool)?
+    /// The active terminal tab was asked to take the keyboard (set by `WorkspaceViewModel`: it claims the keyboard).
+    @ObservationIgnored var onTerminalFocusRequest: (@MainActor (UUID) -> Void)?
     /// A file tab the user closed, for Reopen Closed Tab (`+Reopen`).
     @ObservationIgnored var onClosedForReopen: (@MainActor (ClosedTab) -> Void)?
     /// Moves the workspace selection to an activated tab's file (set by `WorkspaceViewModel`; it does not reopen).

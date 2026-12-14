@@ -29,6 +29,9 @@ extension WorkspaceViewModel {
             }
             Task { await editorTabs?.removeTerminal(id) }
         }
+        editorTabs.onTerminalFocusRequest = { [weak terminal] id in
+            terminal?.claimFocus(tabID: id)
+        }
         connectEditorStripTerminals()
     }
 

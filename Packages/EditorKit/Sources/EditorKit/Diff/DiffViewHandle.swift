@@ -42,6 +42,11 @@ public final class DiffViewHandle {
         observer?.handleDidRequest()
     }
 
+    /// Drops a focus request not applied yet: the keyboard was asked for elsewhere since.
+    public func withdrawFocusRequest() {
+        isFocusRequested = false
+    }
+
     /// The hunk the keyboard acts on (the parsed diff's order): the one ⌥↓ / ⌥↑ went to last while it is on screen,
     /// else the one at the top of the view. `nil` without a view or hunks.
     public var currentHunk: Int? {

@@ -61,8 +61,13 @@ extension EditorTabsViewModel {
     }
 
     /// Asks the active tab's editor to take keyboard focus (now, or once it is on screen); a terminal tab's terminal
-    /// takes it. A tab without text (a notice) has no editor; nothing happens.
+    /// takes it. A tab without text (a notice) has no editor; nothing happens. Requests of other tabs still waiting for
+    /// their editor end here (FOCUSRACE): the latest request owns the keyboard.
     func focusActiveEditor() {
+        for tab in tabs where tab.id != activeTabID {
+            tab.editor.document?.buffer.withdrawFocusRequest()
+            tab.diff?.handle.withdrawFocusRequest()
+        }
         activeEditor?.document?.buffer.requestFocus()
         activeTab?.diff?.handle.requestFocus()
         if activeTab?.terminal != nil {

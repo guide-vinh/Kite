@@ -16,6 +16,12 @@ public extension EditorBuffer {
         observer?.bufferDidRequestViewChange(self)
     }
 
+    /// Drops a focus request not applied yet: the keyboard was asked for elsewhere since, so this editor must not take
+    /// it when it reaches a window later.
+    func withdrawFocusRequest() {
+        isFocusRequested = false
+    }
+
     /// Go to Line: puts the caret at the 1-based `line` and `column` (characters; a line past the last is the last
     /// line, a column past the line's end is its end), scrolls it into view and gives the editor keyboard focus.
     func goTo(line: Int, column: Int = 1) {
