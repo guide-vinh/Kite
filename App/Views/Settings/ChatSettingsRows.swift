@@ -26,7 +26,7 @@ struct ChatSettingsRows: View {
             SettingsSegmentedControl(
                 selection: Bindable(viewModel).layout,
                 options: ChatLayout.allCases,
-                title: { Text(verbatim: $0.title(bundle: bundle, locale: locale)) },
+                title: { $0.title(bundle: bundle, locale: locale) },
                 label: title
             )
             .settingsControl(.chatLayout)

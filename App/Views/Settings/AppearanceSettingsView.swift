@@ -50,7 +50,7 @@ struct AppearanceSettingsView: View {
             SettingsSegmentedControl(
                 selection: $appearance.appearance,
                 options: AppearancePreference.allCases,
-                title: { Text($0.titleKey, tableName: "Settings") },
+                title: { $0.title(bundle: LocalizedBundle.bundle(for: locale), locale: locale) },
                 label: title
             )
             .settingsControl(.appearanceMode)
@@ -63,7 +63,7 @@ struct AppearanceSettingsView: View {
             SettingsSegmentedControl(
                 selection: $appearance.uiTextSize,
                 options: UITextSize.allCases,
-                title: { Text($0.titleKey, tableName: "Settings") },
+                title: { $0.title(bundle: LocalizedBundle.bundle(for: locale), locale: locale) },
                 label: title
             )
             .settingsControl(.uiTextSize)
@@ -101,7 +101,7 @@ struct AppearanceSettingsView: View {
             SettingsSegmentedControl(
                 selection: $appearance.sidebarTextSize,
                 options: SidebarTextSize.allCases,
-                title: { Text($0.titleKey, tableName: "Settings") },
+                title: { $0.title(bundle: LocalizedBundle.bundle(for: locale), locale: locale) },
                 label: title
             )
             .settingsControl(.sidebarTextSize)

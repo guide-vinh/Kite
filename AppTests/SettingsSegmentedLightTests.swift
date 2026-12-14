@@ -22,7 +22,7 @@ struct SettingsSegmentedLightTests {
         var body: some View {
             SettingsSegmentedControl(
                 selection: $selection, options: [0, 1, 2],
-                title: { Text(verbatim: "Option \($0)") }, label: Text(verbatim: "Harness")
+                title: { "Option \($0)" }, label: Text(verbatim: "Harness")
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(SettingsSegmentedLightTests.palette.asset(.cardBackground))

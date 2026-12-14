@@ -31,7 +31,7 @@ struct TerminalEngineSettingsSection: View {
             SettingsSegmentedControl(
                 selection: Bindable(viewModel).optionAsMeta,
                 options: viewModel.optionAsMetaChoices,
-                title: { Text(Self.title(of: $0), tableName: "Settings") },
+                title: { Self.title(of: $0, locale: locale) },
                 label: title
             )
             .settingsControl(.optionAsMeta)
@@ -59,7 +59,12 @@ struct TerminalEngineSettingsSection: View {
         Text("settings.terminal.engine.kiteOnly", tableName: "Settings")
     }
 
-    private static func title(of choice: KiteOptionAsMeta) -> LocalizedStringKey {
+    private static func title(of choice: KiteOptionAsMeta, locale: Locale) -> String {
+        let bundle = LocalizedBundle.bundle(for: locale)
+        return String(localized: titleKey(of: choice), table: "Settings", bundle: bundle, locale: locale)
+    }
+
+    private static func titleKey(of choice: KiteOptionAsMeta) -> String.LocalizationValue {
         switch choice {
         case .off: "settings.terminal.engine.optionAsMeta.off"
         case .left: "settings.terminal.engine.optionAsMeta.left"
