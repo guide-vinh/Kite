@@ -28,7 +28,7 @@ struct TabStripChipDrag: ViewModifier {
                     handler.state.setChipFrame(frame, of: id, in: strip)
                 }
                 // The drag source (AppKit: `.onDrag` never started in the title-bar row), out of the drag region.
-                .background(WindowMoveBlocker(drag: isEnabled ? (item, handler) : nil))
+                .background(WindowMoveBlocker(drag: isEnabled ? (item, strip, handler) : nil))
         } else {
             content
         }

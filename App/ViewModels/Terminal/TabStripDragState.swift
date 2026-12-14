@@ -66,6 +66,8 @@ final class TabStripDragState {
     @ObservationIgnored private let isPointerDown: @MainActor () -> Bool
     @ObservationIgnored private let pollInterval: Duration
     @ObservationIgnored private var endWatch: Task<Void, Never>?
+    /// The press (mouse-down timestamp) that began the drag; `nil` when none was given.
+    @ObservationIgnored private var press: TimeInterval?
 
     /// `isPointerDown`: whether the mouse button that started the drag is still down (the app passes
     /// `NSEvent.pressedMouseButtons`; tests a fake).
@@ -74,9 +76,17 @@ final class TabStripDragState {
         self.pollInterval = pollInterval
     }
 
-    /// A drag of `item` started; `isTerminal`: it shows a terminal (only those may drop into the panel). The drag ends
-    /// when the mouse button is up.
-    func begin(_ item: Item, isTerminal: Bool) {
+    /// A drag of `item` started by the press `press` (the mouse-down's timestamp; `nil`: none known); `isTerminal`: it
+    /// shows a terminal (only those may drop into the panel). The drag ends when the mouse button is up. Returns
+    /// whether the drag began.
+    @discardableResult
+    func begin(_ item: Item, isTerminal: Bool, press: TimeInterval? = nil) -> Bool {
+        // One press, one drag: another chip under the same press (its monitor saw it too) must not replace the tab of
+        // the drag session that already started (DROPFOCUS).
+        guard press == nil || press != self.press || !isDragging else {
+            return false
+        }
+        self.press = press
         dragged = item
         draggedIsTerminal = isTerminal
         target = nil
@@ -91,6 +101,7 @@ final class TabStripDragState {
             }
             self?.end()
         }
+        return true
     }
 
     /// Ends the drag: no dragged tab, no line.

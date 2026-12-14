@@ -81,7 +81,9 @@ struct ChipDragSourceTests {
     @Test func theDragCarriesThePayloadUnderTheTabDragTypeWithinKiteOnly() async throws {
         let harness = try await TopRowHarness.make(opensFile: true)
         let id = try #require(harness.workspace.editorTabs.activeTabID)
-        let source = ChipDragSource(item: .editorTab(id), handler: TabStripDragHandler(workspace: harness.workspace))
+        let source = ChipDragSource(
+            item: .editorTab(id), strip: .editor, handler: TabStripDragHandler(workspace: harness.workspace)
+        )
         let type = NSPasteboard.PasteboardType(TabStripDragItem.type.identifier)
         let data = try #require(source.pasteboardItem().data(forType: type))
         #expect(String(bytes: data, encoding: .utf8) == TabStripDragState.payload(of: .editorTab(id)))

@@ -58,9 +58,10 @@ final class WindowMoveBlockerView: NSView {
         pointer.start(over: self, onDragStart: dragSource == nil ? nil : startDrag)
     }
 
-    /// Starts the chip's drag session with the drag event that crossed the start distance.
+    /// Starts the chip's drag session with the drag event that crossed the start distance, of the press the monitor
+    /// saw (every chip's monitor sees the same mouse-down, so its timestamp names the press).
     private func startDrag(_ event: NSEvent) {
-        dragSource?.begin(from: self, with: event)
+        dragSource?.begin(from: self, with: event, press: pointer.pressTimestamp ?? event.timestamp)
     }
 
     override func layout() {
