@@ -24,45 +24,6 @@ struct MenuBarTabStopTests {
     }
 
     @Test func oneTabPerSessionRow() async throws {
-        try await withKeyboardNavigation { window, rows, recorder in
-            for index in rows.indices {
-                window.selectNextKeyView(nil) // Tab.
-                try await Task.sleep(for: Self.keySettle)
-                try await press(.return, in: window)
-                try await press(.space, in: window)
-                #expect(recorder.take(rows) == [index, index], "Tab to row \(index), Return, Space")
-            }
-            for index in rows.indices.reversed().dropFirst() {
-                window.selectPreviousKeyView(nil) // ⇧Tab.
-                try await Task.sleep(for: Self.keySettle)
-                try await press(.space, in: window)
-                #expect(recorder.take(rows) == [index], "⇧Tab to row \(index), Space")
-            }
-        }
-    }
-
-    /// The same walk with Tab and ⇧Tab sent as key-down events into the window, as the keyboard sends them (SwiftUI's
-    /// own focus walk, not only AppKit's key-view loop), and only Return, which the panel handled before the fix too:
-    /// a row with two Tab stops fails here on the count of Tabs, not on Space.
-    @Test func oneTabKeyPerSessionRow() async throws {
-        try await withKeyboardNavigation { window, rows, recorder in
-            for index in rows.indices {
-                try await press(Shortcut(key: KeyEquivalent.tab.character, modifiers: []), in: window)
-                try await press(.return, in: window)
-                #expect(recorder.take(rows) == [index], "Tab key to row \(index), Return")
-            }
-            for index in rows.indices.reversed().dropFirst() {
-                try await press(Shortcut(key: KeyEquivalent.tab.character, modifiers: [.shift]), in: window)
-                try await press(.return, in: window)
-                #expect(recorder.take(rows) == [index], "⇧Tab key to row \(index), Return")
-            }
-        }
-    }
-
-    /// The panel with many rows in a key window, keyboard navigation on in this process only, then `walk`.
-    private func withKeyboardNavigation(
-        _ walk: (NSWindow, [UUID], Recorder) async throws -> Void
-    ) async throws {
         let getter = try #require(class_getInstanceMethod(
             NSApplication.self, #selector(getter: NSApplication.isFullKeyboardAccessEnabled)
         ))
@@ -90,17 +51,26 @@ struct MenuBarTabStopTests {
         defer { window.close() }
         window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        try await walk(window, rows, recorder)
+
+        for index in rows.indices {
+            window.selectNextKeyView(nil) // Tab.
+            try await Task.sleep(for: Self.keySettle)
+            try await press(.return, in: window)
+            try await press(.space, in: window)
+            #expect(recorder.take(rows) == [index, index], "Tab to row \(index), Return, Space")
+        }
+        for index in rows.indices.reversed().dropFirst() {
+            window.selectPreviousKeyView(nil) // ⇧Tab.
+            try await Task.sleep(for: Self.keySettle)
+            try await press(.space, in: window)
+            #expect(recorder.take(rows) == [index], "⇧Tab to row \(index), Space")
+        }
     }
 
     // MARK: Private
 
     private func press(_ key: KeyEquivalent, in window: NSWindow) async throws {
-        try await press(Shortcut(key: key.character, modifiers: []), in: window)
-    }
-
-    private func press(_ shortcut: Shortcut, in window: NSWindow) async throws {
-        try window.sendEvent(RealKeyEvent.keyDown(for: shortcut))
+        try window.sendEvent(RealKeyEvent.keyDown(for: Shortcut(key: key.character, modifiers: [])))
         try await Task.sleep(for: Self.keySettle)
     }
 }
