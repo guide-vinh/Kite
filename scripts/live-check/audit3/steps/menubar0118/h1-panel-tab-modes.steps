@@ -77,11 +77,15 @@ wait 2000
 type claude --name delta
 key return
 wait 2500
+sh ps -axo command | grep -c '[-]-name gamma\|[-]-name delta'; echo stubs counted
 cue gamma idle
 cue delta idle
-wait 2000
+wait 3000
+shot VI before the panel
 clickstatus
 expect-panel-open
+texts VI panel
+shot VI panel
 expect-label Claude Code trong mb1, gamma
 expect-label Claude Code trong mb1, delta
 tab-rows 2
