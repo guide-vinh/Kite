@@ -1,0 +1,100 @@
+# TREEKEYS k1-basics (hosted, classic, real pointer and HID keys): the Files tree's keyboard basics, one row each (area
+# review after TREEQL Q00, Return-rename an old defect). Every row starts from its own click on its own file, after an
+# Esc that closes any sheet a failed row left, so no row depends on the one before it. Not covered: ⌘O, which is Open
+# Folder… in Kite (a modal open panel), so the Finder open key is checked as ⌘↓ on a folder.
+sh rm -rf tk && mkdir -p tk/kdir tk/odir tk/pdir && echo in > tk/kdir/inner-k.txt && echo in > tk/odir/inner-o.txt && echo pin > tk/pdir/pin.txt && for f in k1-rename k2-esc k3-trash k4-up k5-down k6-copy quill; do echo "$f" > "tk/$f.txt"; done && echo ok
+project tk
+wait 2500
+tree rows
+row K01 Return on a selected row opens the rename sheet and renames
+hclick 1 tree:k1-rename.txt
+wait 600
+hkey return
+wait 1200
+focus
+shotscreen K01 after Return
+hkey cmd+a
+htype k1 renamed.txt
+hkey return
+wait 1500
+expect-sh test -f 'tk/k1 renamed.txt' && ! test -e tk/k1-rename.txt
+expect-tree k1 renamed.txt
+row K02 Esc in the rename sheet cancels: the name stays
+hkey esc
+wait 600
+hright tree:k2-esc.txt
+pick Rename…
+wait 1000
+expect-there AXButton:Cancel
+hkey cmd+a
+htype k2 changed.txt
+hkey esc
+wait 1000
+expect-gone AXButton:Cancel
+expect-sh test -f tk/k2-esc.txt && ! test -e 'tk/k2 changed.txt'
+expect-tree k2-esc.txt
+row K03 command delete moves the selected row to the Trash after the confirmation
+hkey esc
+wait 600
+hclick 1 tree:k3-trash.txt
+wait 600
+hkey cmd+backspace
+wait 1200
+shotscreen K03 trash confirmation
+click AXButton:Move to Trash
+wait 1500
+expect-sh ! test -e tk/k3-trash.txt
+expect-no-tree k3-trash.txt
+row K04 command down on a closed folder opens it (Finder's open key)
+hkey esc
+wait 600
+hclick 1 tree:odir
+wait 600
+hkey cmd+down
+wait 1200
+expect-tree inner-o.txt
+row K05 down and up move the selection
+hkey esc
+wait 600
+hclick 1 tree:k4-up.txt
+wait 600
+expect-tree-selected k4-up.txt
+hkey down
+wait 600
+expect-tree-selected k5-down.txt
+hkey up
+wait 600
+expect-tree-selected k4-up.txt
+row K06 right opens a folder, left closes it
+hkey esc
+wait 600
+hclick 1 tree:kdir
+wait 600
+hkey right
+wait 1200
+expect-tree inner-k.txt
+hkey left
+wait 1200
+expect-no-tree inner-k.txt
+expect-tree-selected kdir
+row K07 type-select: typed letters select the row whose name starts with them
+hkey esc
+wait 600
+hclick 1 tree:k4-up.txt
+wait 600
+htype qu
+wait 800
+expect-tree-selected quill.txt
+row K08 command C copies the row as a file (checked by command V into another folder)
+hkey esc
+wait 600
+hclick 1 tree:k6-copy.txt
+wait 600
+hkey cmd+c
+wait 600
+hclick 1 tree:pdir
+wait 600
+hkey cmd+v
+wait 1500
+expect-sh test -f tk/pdir/k6-copy.txt && test -f tk/k6-copy.txt
+shotscreen K08 after paste
