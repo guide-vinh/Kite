@@ -41,7 +41,10 @@ wait 600
 hkey cmd+backspace
 wait 1200
 shotscreen K03 trash confirmation
-click AXButton:Move to Trash
+# Step fault (Peer 4): `click` posts its events to the copy's process, which never reached the alert's button (run
+# 49530668326: the alert stayed up, nothing trashed); `hclick` is the real pointer at the HID tap, as in a16-rest.
+expect-there AXButton:Move to Trash
+hclick 1 AXButton:Move to Trash
 wait 1500
 expect-sh ! test -e tk/k3-trash.txt
 expect-no-tree k3-trash.txt
@@ -90,10 +93,14 @@ hkey esc
 wait 600
 hclick 1 tree:k6-copy.txt
 wait 600
+focus
 hkey cmd+c
 wait 600
+focus
+sh osascript -l JavaScript -e 'ObjC.import("AppKit"); var items = $.NSPasteboard.generalPasteboard.pasteboardItems; var out = []; for (var i = 0; i < items.count; i++) { var it = items.objectAtIndex(i); out.push(ObjC.unwrap(it.types).map(function (t) { return ObjC.unwrap(t) }).join(",") + " = " + ObjC.unwrap(it.stringForType("public.file-url"))) } "items " + items.count + ": " + out.join(" ; ")'
 hclick 1 tree:pdir
 wait 600
+focus
 hkey cmd+v
 wait 1500
 expect-sh test -f tk/pdir/k6-copy.txt && test -f tk/k6-copy.txt

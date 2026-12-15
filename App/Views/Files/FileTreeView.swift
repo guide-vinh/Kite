@@ -150,6 +150,7 @@ struct FileTreeView: View {
         case .expand, .collapse: moveByArrow(opens: action == .expand)
         case .duplicate: actions.duplicateSelection()
         case .quickLook: return actions.quickLook.space() ? .handled : .ignored
+        case .open: openSelection()
         }
         return .handled
     }
@@ -158,6 +159,18 @@ struct FileTreeView: View {
     private func openByDoubleClick(_ url: URL) {
         Task {
             if await !viewModel.toggleFolder(at: url) {
+                onOpenPermanently(url)
+            }
+        }
+    }
+
+    /// ⌘↓ on the selected row (Finder's Open): a folder opens, a file opens in a permanent tab.
+    private func openSelection() {
+        guard let url = selection.wrappedValue else {
+            return
+        }
+        Task {
+            if await !viewModel.openRow(at: url) {
                 onOpenPermanently(url)
             }
         }

@@ -13,4 +13,8 @@ extension ShortcutRegistry {
     static let pasteTreeItem = Shortcut(key: "v", modifiers: [.command])
     /// Space on a tree row: Finder's Quick Look (TREEQL); Space again closes the panel.
     static let quickLookTreeItem = Shortcut(key: KeyEquivalent.space.character, modifiers: [])
+    /// ⌘↓ on a tree row: Finder's Open (ADR 2026-12-15 tree-command-down-opens): a folder opens, a file opens in a
+    /// tab. View > Next Prompt has the same key but is enabled only while a terminal has the keyboard
+    /// (`ShortcutContext.terminal`), so with the tree focused the key reaches the tree.
+    static let openTreeItem = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])
 }

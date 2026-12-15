@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The keys the focused file tree list handles itself (`FileTreeView.onKeyPress`), from the current keymap: Rename
 /// (Return in Kite classic, ⇧F6 in JetBrains) and the second Move to Trash key (⌫ in JetBrains); and the fixed outline
-/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS) and Finder's Duplicate ⌘D (BASICS3). ⌘⌫ is the File
+/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS), Finder's Duplicate ⌘D (BASICS3) and Open ⌘↓. ⌘⌫ is the File
 /// menu's Move to Trash, not one of these. Space is Quick Look (`ShortcutRegistry.quickLookTreeItem`, TREEQL); what it
 /// does is `FileTreeSpaceDecision`'s call.
 enum FileTreeKeyAction: Equatable, Sendable {
@@ -16,6 +16,8 @@ enum FileTreeKeyAction: Equatable, Sendable {
     case duplicate
     /// Space: Quick Look on the selected row, or closes the panel.
     case quickLook
+    /// ⌘↓: opens the selected row, as in Finder (a folder opens, a file opens in a tab).
+    case open
 
     /// The keys to listen for in `keymap` (bound actions only, and the outline keys).
     static func keys(in keymap: Keymap) -> Set<KeyEquivalent> {
@@ -24,7 +26,7 @@ enum FileTreeKeyAction: Equatable, Sendable {
         }
         let fixed = [
             ShortcutRegistry.expandTreeRow, ShortcutRegistry.collapseTreeRow, ShortcutRegistry.duplicateTreeItem,
-            ShortcutRegistry.quickLookTreeItem,
+            ShortcutRegistry.quickLookTreeItem, ShortcutRegistry.openTreeItem,
         ].flatMap(\.pressedKeys)
         return Set(bound + fixed)
     }
@@ -48,6 +50,9 @@ enum FileTreeKeyAction: Equatable, Sendable {
         }
         if ShortcutRegistry.quickLookTreeItem.matches(key: key, modifiers: modifiers) {
             return .quickLook
+        }
+        if ShortcutRegistry.openTreeItem.matches(key: key, modifiers: modifiers) {
+            return .open
         }
         return nil
     }
