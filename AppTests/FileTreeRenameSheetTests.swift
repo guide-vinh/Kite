@@ -14,7 +14,7 @@ struct FileTreeRenameSheetTests {
     private static let returnKey = Shortcut(key: KeyEquivalent.return.character, modifiers: [])
 
     /// The real window, Kite classic, README.md selected; the tree list focused when `focused`.
-    private func window(focused: Bool) async throws -> (SnapshotProject, WorkspaceViewModel, NSWindow) {
+    private func openWindow(focused: Bool) async throws -> (SnapshotProject, WorkspaceViewModel, NSWindow) {
         let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
         project.fixture.store.set(true, for: AppSettings.sidebarVisible)
         project.fixture.store.set(false, for: AppSettings.terminalVisible)
@@ -36,7 +36,7 @@ struct FileTreeRenameSheetTests {
     private func expectSheetStays(
         _ name: String, focused: Bool, start: (WorkspaceViewModel, NSWindow) throws -> Void
     ) async throws {
-        let (project, workspace, window) = try await window(focused: focused)
+        let (project, workspace, window) = try await openWindow(focused: focused)
         try start(workspace, window)
         let lines = await SheetTimeline.record(window, actions: workspace.actions)
         let end = SheetTimeline.describe(window, actions: workspace.actions)

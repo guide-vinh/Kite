@@ -9,7 +9,7 @@ enum SheetTimeline {
 
     /// Polls every `Poll.interval` for `span` and returns the changes, e.g. `0ms prompt sheet NSTableView`.
     static func record(
-        _ window: NSWindow, actions: FileTreeActionsViewModel, for span: Duration = span
+        _ window: NSWindow, actions: FileTreeActionsViewModel, for span: Duration = SheetTimeline.span
     ) async -> [String] {
         let clock = ContinuousClock()
         let start = clock.now
