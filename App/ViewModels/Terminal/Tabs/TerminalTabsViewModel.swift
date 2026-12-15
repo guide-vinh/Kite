@@ -191,6 +191,7 @@ final class TerminalTabsViewModel {
         let tab = makeTab(workingDirectory: workingDirectory)
         tab.isInEditorArea = inEditorArea
         tabs.append(tab)
+        launchKeyboard.heldTabID = nil // A new tab is the user's choice too: the launch hold ends (SPLITKEY).
         if !inEditorArea {
             selectedTabID = tab.id
         }
@@ -218,8 +219,7 @@ final class TerminalTabsViewModel {
         guard let tab = tabs.first(where: { $0.id == id }) else {
             return
         }
-        focusClaimTabID = nil
-        launchKeyboard.heldTabID = nil // The user's choice: the tab shown takes the keyboard again (SPLITKEY).
+        endFocusIntents() // The user's choice: the tab shown takes the keyboard again (SPLITKEY).
         guard !tab.isInEditorArea else {
             onRevealEditorAreaTab?(id)
             return
@@ -270,7 +270,7 @@ final class TerminalTabsViewModel {
             focusedTabID = tabID
             lastFocusedTabID = tabID
             noteTabUsed(tabID)
-            focusClaimTabID = nil
+            endFocusIntents(gainedBy: tabID)
         } else if focusedTabID == tabID {
             focusedTabID = nil
         }

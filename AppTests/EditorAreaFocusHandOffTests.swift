@@ -68,4 +68,21 @@ struct EditorAreaFocusHandOffTests {
         #expect(workspace.editorTabs.activeTab?.terminal?.id == terminal.id)
         #expect(!buffer.isFocusRequested, "the file's editor must not take the keyboard when it reaches a window later")
     }
+
+    @Test func aRequestForTheTerminalThatHasTheKeyboardLeavesNoClaimBehind() async throws {
+        let workspace = await launch(WorkspaceFixture())
+        defer { workspace.close() }
+        let terminal = try #require(workspace.terminal.tabs.last)
+        let strip = try #require(workspace.editorTabs.tab(forTerminal: terminal.id))
+        await workspace.editorTabs.selectFromStrip(strip.id)
+        workspace.terminal.updateFocus(tabID: terminal.id, isFocused: true) // Its view took the keyboard.
+
+        await workspace.editorTabs.selectFromStrip(strip.id) // A click on its tab again: no focus change to report.
+
+        #expect(workspace.terminal.focusClaimTabID == nil, "a claim its terminal never reports would linger")
+        workspace.terminal.closeTab(id: terminal.id)
+        for neighbour in workspace.terminal.tabs {
+            #expect(workspace.terminal.mayTakeFocus(tabID: neighbour.id), "the terminal shown next takes the keyboard")
+        }
+    }
 }

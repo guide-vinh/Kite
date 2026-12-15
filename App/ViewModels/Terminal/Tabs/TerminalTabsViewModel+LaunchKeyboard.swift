@@ -32,4 +32,20 @@ extension TerminalTabsViewModel {
     func isHeldAtLaunch(_ id: UUID) -> Bool {
         focusClaimTabID == nil && launchKeyboard.heldTabID == id
     }
+
+    /// The user chose a tab (a selection): a move's claim and the launch hold end, so the tab shown takes the keyboard.
+    func endFocusIntents() {
+        focusClaimTabID = nil
+        launchKeyboard.heldTabID = nil
+    }
+
+    /// Terminal `id`'s view gained the keyboard: a move's claim is done, and so is the hold when `id` is the held tab
+    /// (the user clicked into it). Left in place, the hold kept it from taking the keyboard when it was shown again
+    /// (⌘T then closing the new tab left the keyboard nowhere). Another terminal's focus keeps the hold (SPLITKEY).
+    func endFocusIntents(gainedBy id: UUID) {
+        focusClaimTabID = nil
+        if launchKeyboard.heldTabID == id {
+            launchKeyboard.heldTabID = nil
+        }
+    }
 }

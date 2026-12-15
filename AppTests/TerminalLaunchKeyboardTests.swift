@@ -110,6 +110,28 @@ struct TerminalLaunchKeyboardTests {
         #expect(viewModel.mayTakeFocus(tabID: held.id), "the user's selection shows it with the keyboard")
     }
 
+    @Test func aClickIntoTheHeldTerminalEndsTheHold() async throws {
+        remember(editorHadKeyboard: true)
+        let viewModel = await openPanel()
+        let held = try #require(viewModel.selectedTab)
+        let other = try #require(viewModel.tabs.first { $0.id != held.id })
+        viewModel.updateFocus(tabID: other.id, isFocused: true)
+        #expect(!viewModel.mayTakeFocus(tabID: held.id), "another terminal's focus keeps the hold")
+        viewModel.updateFocus(tabID: held.id, isFocused: true) // The user clicks into the held terminal.
+        viewModel.updateFocus(tabID: held.id, isFocused: false) // ⌘T: the new tab takes the keyboard from it.
+        #expect(viewModel.mayTakeFocus(tabID: held.id), "shown again, it takes the keyboard again")
+    }
+
+    @Test func aNewTabEndsTheHoldSoClosingItHandsTheKeyboardBack() async throws {
+        remember(editorHadKeyboard: true)
+        let viewModel = await openPanel()
+        let held = try #require(viewModel.selectedTab)
+        let opened = try #require(viewModel.openTab(workingDirectory: nil)) // ⌘T.
+        viewModel.closeTab(id: opened.id)
+        #expect(viewModel.selectedTabID == held.id)
+        #expect(viewModel.mayTakeFocus(tabID: held.id), "the selection shown again takes the keyboard")
+    }
+
     @Test func everyRecordSaysWhetherAnEditorTabHadTheKeyboard() async {
         let viewModel = await openPanel()
         viewModel.launchKeyboard.editorHasKeyboard = { true }
