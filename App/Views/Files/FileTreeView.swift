@@ -8,8 +8,7 @@ import UniformTypeIdentifiers
 /// Right-click opens the file context menu: on a row for that item, on the empty area for the project root; each
 /// row also offers the menu's enabled items as accessibility actions (VoiceOver's Actions). The
 /// keymap's Rename key (Return or ⇧F6) and second Move to Trash key (⌫, JetBrains) act on the selected row (handled
-/// here, only while the list has focus, `FileTreeKeyAction`; the Rename key is taken before the window sends it on,
-/// `FileTreeRenameKeyCatcher`, as Return never reached `onKeyPress`); ⌘⌫ is the File menu's Move to Trash, fed by
+/// here, only while the list has focus, `FileTreeKeyAction`); ⌘⌫ is the File menu's Move to Trash, fed by
 /// `\.fileTreeActions`, which is published only while the list has focus.
 ///
 /// A single click selects the row (the file opens in the preview tab) and gives the list the keyboard: the row's
@@ -130,9 +129,6 @@ struct FileTreeView: View {
         .onChange(of: undoManager) { _, manager in
             actions.undoManager = manager
         }
-        .background {
-            FileTreeRenameKeyCatcher(isActive: isListFocused, keymap: keymap, rename: renameByKey)
-        }
         .focused($isListFocused)
         .toolWindowFocus(focus, isFocused: $isListFocused)
         .focusedValue(\.fileTreeActions, isListFocused ? actions : nil)
@@ -156,15 +152,6 @@ struct FileTreeView: View {
         case .quickLook: return actions.quickLook.space() ? .handled : .ignored
         }
         return .handled
-    }
-
-    /// The Rename key from `FileTreeRenameKeyCatcher`: `false` when no rename started (no selected row).
-    private func renameByKey() -> Bool {
-        guard actions.hasSelection else {
-            return false
-        }
-        actions.renameSelection()
-        return actions.namePrompt != nil
     }
 
     /// A double click: a folder opens or closes (FIXBASICS), a file opens in a permanent tab.
