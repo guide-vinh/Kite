@@ -5,4 +5,15 @@ import Foundation
 struct InertQuickLookPresenter: QuickLookPresenting {
     @MainActor
     func preview(_: [URL], at _: Int) {}
+
+    @MainActor
+    func preview(_: [URL], at _: Int, follower _: QuickLookFollower) {}
+
+    @MainActor
+    func isShowing(for _: UUID) -> Bool {
+        false
+    }
+
+    @MainActor
+    func close(for _: UUID) {}
 }

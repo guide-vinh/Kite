@@ -3,7 +3,8 @@ import SwiftUI
 /// The keys the focused file tree list handles itself (`FileTreeView.onKeyPress`), from the current keymap: Rename
 /// (Return in Kite classic, ⇧F6 in JetBrains) and the second Move to Trash key (⌫ in JetBrains); and the fixed outline
 /// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS) and Finder's Duplicate ⌘D (BASICS3). ⌘⌫ is the File
-/// menu's Move to Trash, not one of these.
+/// menu's Move to Trash, not one of these. Space is Quick Look (`ShortcutRegistry.quickLookTreeItem`, TREEQL); what it
+/// does is `FileTreeSpaceDecision`'s call.
 enum FileTreeKeyAction: Equatable, Sendable {
     case rename
     case moveToTrash
@@ -13,14 +14,18 @@ enum FileTreeKeyAction: Equatable, Sendable {
     case collapse
     /// ⌘D: copies the selected row beside itself ("notes copy.txt").
     case duplicate
+    /// Space: Quick Look on the selected row, or closes the panel.
+    case quickLook
 
     /// The keys to listen for in `keymap` (bound actions only, and the outline keys).
     static func keys(in keymap: Keymap) -> Set<KeyEquivalent> {
         let bound = [ShortcutAction.renameItem, .moveToTrashAlternate].flatMap {
             keymap.shortcut(for: $0)?.pressedKeys ?? []
         }
-        let fixed = [ShortcutRegistry.expandTreeRow, ShortcutRegistry.collapseTreeRow, ShortcutRegistry.duplicateTreeItem]
-            .flatMap(\.pressedKeys)
+        let fixed = [
+            ShortcutRegistry.expandTreeRow, ShortcutRegistry.collapseTreeRow, ShortcutRegistry.duplicateTreeItem,
+            ShortcutRegistry.quickLookTreeItem,
+        ].flatMap(\.pressedKeys)
         return Set(bound + fixed)
     }
 
@@ -40,6 +45,9 @@ enum FileTreeKeyAction: Equatable, Sendable {
         }
         if ShortcutRegistry.duplicateTreeItem.matches(key: key, modifiers: modifiers) {
             return .duplicate
+        }
+        if ShortcutRegistry.quickLookTreeItem.matches(key: key, modifiers: modifiers) {
+            return .quickLook
         }
         return nil
     }

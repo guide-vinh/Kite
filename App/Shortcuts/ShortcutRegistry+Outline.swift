@@ -11,4 +11,6 @@ extension ShortcutRegistry {
     /// ⌘C and ⌘V on a tree row: the Edit menu's Copy and Paste (BASICS3 F17), shown on the row menu's items (TREEMENU).
     static let copyTreeItem = Shortcut(key: "c", modifiers: [.command])
     static let pasteTreeItem = Shortcut(key: "v", modifiers: [.command])
+    /// Space on a tree row: Finder's Quick Look (TREEQL); Space again closes the panel.
+    static let quickLookTreeItem = Shortcut(key: KeyEquivalent.space.character, modifiers: [])
 }

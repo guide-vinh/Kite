@@ -109,19 +109,17 @@ struct FileTreeView: View {
         .contextMenu(forSelectionType: URL.self) { urls in
             contextMenu(for: urls)
         }
-        .onKeyPress(keys: FileTreeKeyAction.keys(in: keymap)) { press in
-            let action = FileTreeKeyAction.action(key: press.key, modifiers: press.modifiers, keymap: keymap)
-            guard let action, actions.hasSelection else {
-                return .ignored
+        .onKeyPress(keys: FileTreeKeyAction.keys(in: keymap), action: handleKey)
+        .onKeyPress(phases: .down) { press in // TREEQL: a letter typed starts a type-select, which keeps Space.
+            if FileTreeSpaceDecision.isTypeSelectKey(press.characters, modifiers: press.modifiers) {
+                actions.quickLook.typeSelectKeyTyped()
             }
-            switch action {
-            case .rename: actions.renameSelection()
-            case .moveToTrash: actions.trashSelection() // Asks first, like the menu item.
-            case .expand, .collapse: moveByArrow(opens: action == .expand)
-            case .duplicate: actions.duplicateSelection()
-            }
-            return .handled
+            return .ignored
         }
+        .onChange(of: selection.wrappedValue) { _, url in
+            actions.quickLook.selectionChanged(to: url) // An open Quick Look panel follows the selection.
+        }
+        .onDisappear { actions.quickLook.close() } // The window closed or another sidebar tab shows.
         .onCopyCommand { // BASICS3 F17: Edit > Copy and ⌘C copy the row as a file.
             actions.copySelection()
             return [] // A provider would add a second, copied file (FileTreeActionsViewModel.copySelection).
@@ -138,6 +136,22 @@ struct FileTreeView: View {
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, typography.treeRowHeight)
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
+    }
+
+    /// A tree key (`FileTreeKeyAction`) on the selected row; Space is Quick Look's (`FileTreeSpaceDecision`).
+    private func handleKey(_ press: KeyPress) -> KeyPress.Result {
+        let action = FileTreeKeyAction.action(key: press.key, modifiers: press.modifiers, keymap: keymap)
+        guard let action, actions.hasSelection else {
+            return .ignored
+        }
+        switch action {
+        case .rename: actions.renameSelection()
+        case .moveToTrash: actions.trashSelection() // Asks first, like the menu item.
+        case .expand, .collapse: moveByArrow(opens: action == .expand)
+        case .duplicate: actions.duplicateSelection()
+        case .quickLook: return actions.quickLook.space() ? .handled : .ignored
+        }
+        return .handled
     }
 
     /// A double click: a folder opens or closes (FIXBASICS), a file opens in a permanent tab.

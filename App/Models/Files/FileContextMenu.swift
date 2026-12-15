@@ -15,6 +15,8 @@ import Foundation
 ///   and Copy Relative Path only. Reveal/Open/Terminal are disabled for a deleted file; Copy Relative Path is
 ///   disabled for a file outside the project root (repository root above the project folder).
 /// Open Terminal Here is also disabled while no terminal tab can be opened (`canOpenTerminal`).
+/// Quick Look (tree only, TREEQL, after Open with Default App): enabled on every row, a folder too (as Finder, ADR
+/// 2026-12-15 tree-quick-look); shown disabled on the empty area (the project root, like Open with Default App).
 /// Copy, Paste and Duplicate (tree only, TREEMENU) are enabled exactly when ⌘C, ⌘V and ⌘D work (FR-TREE-27): Copy and
 /// Duplicate on a row, never the project root; Paste only while the clipboard holds files (`canPaste`).
 struct FileContextMenu: Equatable, Sendable {
@@ -94,10 +96,14 @@ struct FileContextMenu: Equatable, Sendable {
         if case .change = target {
             return [open, copy]
         }
+        let treeOpen = open.flatMap { item in
+            item.action == .openWithDefaultApp
+                ? [item, FileContextMenuItem(action: .quickLook, isEnabled: !isBackground)] : [item]
+        }
         return [
             [FileContextMenuItem(action: .newFile, isEnabled: true),
              FileContextMenuItem(action: .newFolder, isEnabled: true)],
-            open,
+            treeOpen,
             [FileContextMenuItem(action: .copy, isEnabled: !isBackground),
              FileContextMenuItem(action: .paste, isEnabled: canPaste),
              FileContextMenuItem(action: .duplicate, isEnabled: !isBackground)],

@@ -62,7 +62,8 @@ extension WorkspaceViewModel {
     ) -> FileTreeActionsViewModel {
         FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
-            services: services.fileActions, errors: errors, logger: services.logger
+            services: services.fileActions, quickLook: services.previews.quickLook, errors: errors,
+            logger: services.logger
         )
     }
 }
