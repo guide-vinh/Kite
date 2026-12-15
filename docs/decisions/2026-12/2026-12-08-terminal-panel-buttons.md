@@ -14,7 +14,8 @@
   - Like the Terminal key, a click first closes an open card (Peer).
   - In a strip too narrow for one tab of `Layout.editorTabMinWidth` beside "»" (split panes at the minimum window), the
     tabs get narrower instead, so the active one keeps its "×" in view (Peer).
-  - The glyph of Hide is an arrow down to a line (Peer).
+  - The glyph of Hide is a chevron down (`chevron.down`; replaced the first arrow down to a line on 2026-12-15, see
+    2026-12-15-hide-terminal-chevron.md).
   - The Terminal key keeps its behaviour, and the shown state stays app-wide (FR-LAY-08).
 - **Alternatives considered:** A minus for Hide: next to "+" it reads as Remove Tab. Calling the key's toggle: the first
   click would only move the keyboard when the editor or Files has it.
