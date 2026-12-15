@@ -239,6 +239,23 @@
         }
       }
     },
+    "contextMenu.quickLook" : {
+      "comment" : "File tree row menu: show the item in the system's Quick Look panel (Finder's Quick Look; Space does the same).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem nhanh"
+          }
+        }
+      }
+    },
     "contextMenu.rename" : {
       "comment" : "File tree context menu: rename the item (opens the name sheet).",
       "localizations" : {

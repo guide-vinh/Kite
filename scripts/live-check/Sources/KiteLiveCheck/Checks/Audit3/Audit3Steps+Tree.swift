@@ -47,14 +47,17 @@ extension Audit3Steps {
         return true
     }
 
-    /// The rows of the focused (else first) window's Files tree.
+    /// The rows of the Files tree of the focused window, else of the main window (the project window behind a focused
+    /// panel such as Quick Look, TREEQL), else of the first window.
     func treeRows() -> [AXElement] {
         (treeOutline()?.children ?? []).filter { $0.role == kAXRowRole }
     }
 
     private func treeOutline() -> AXElement? {
-        (focusedWindow ?? context.app.windows.first)
-            .flatMap { AXSearch.first(AXQuery(role: kAXOutlineRole), under: $0) }
+        let main = context.app.windows.first { $0.bool(kAXMainAttribute) == true }
+        return [focusedWindow, main, context.app.windows.first].lazy
+            .compactMap { $0.flatMap { AXSearch.first(AXQuery(role: kAXOutlineRole), under: $0) } }
+            .first
     }
 
     private func selectedTreeNames() -> [String] {

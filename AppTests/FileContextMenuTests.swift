@@ -11,8 +11,8 @@ struct FileContextMenuTests {
     }
 
     private let treeOrder: [FileContextAction] = [
-        .newFile, .newFolder, .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copy, .paste, .duplicate,
-        .copyPath, .copyRelativePath, .rename, .moveToTrash,
+        .newFile, .newFolder, .revealInFinder, .openWithDefaultApp, .quickLook, .openTerminalHere, .copy, .paste,
+        .duplicate, .copyPath, .copyRelativePath, .rename, .moveToTrash,
     ]
     private let changeOrder: [FileContextAction] = [
         .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copyPath, .copyRelativePath,
@@ -85,6 +85,24 @@ struct FileContextMenuTests {
         #expect(menu.terminalDirectory == root)
         #expect(menu.itemURL == root)
         #expect(menu.relativePath == nil)
+    }
+
+    /// TREEQL: Quick Look follows Open with Default App on a tree row, a folder included (Finder); on the empty area
+    /// (the project root) it is shown disabled; a Changes row has none.
+    @Test func quickLookIsOnEveryTreeRowAndDisabledOnTheProjectRoot() {
+        let file = node("a.txt", in: src)
+        let folder = node("lib", in: src, isDirectory: true)
+        for target in [FileContextTarget.treeItem(file), .treeItem(folder)] {
+            let menu = menu(target)
+            #expect(menu.isEnabled(.quickLook))
+            let open = menu.sections[1].map(\.action)
+            #expect(open == [.revealInFinder, .openWithDefaultApp, .quickLook, .openTerminalHere])
+        }
+        let background = menu(.treeBackground)
+        #expect(background.items.contains { $0.action == .quickLook })
+        #expect(!background.isEnabled(.quickLook))
+        let change = menu(.change(url: file.url, exists: true))
+        #expect(!change.items.contains { $0.action == .quickLook })
     }
 
     /// A tree row's accessibility actions: the enabled items, in menu order.

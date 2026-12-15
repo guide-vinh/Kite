@@ -24,6 +24,8 @@ final class FileTreeActionsViewModel {
 
     /// Files dropped on the tree.
     let drops: FileTreeDropViewModel
+    /// Space and the row menu's Quick Look (TREEQL).
+    let quickLook: FileTreeQuickLookViewModel
     /// The workspace's current selection (set by `WorkspaceViewModel`).
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
     /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: every editor tab at or
@@ -52,6 +54,7 @@ final class FileTreeActionsViewModel {
         tree: FileTreeViewModel,
         terminal: TerminalTabsViewModel,
         services: FileActionServices,
+        quickLook presenter: any QuickLookPresenting,
         errors: WorkspaceErrorReporter,
         logger: Logger
     ) {
@@ -64,6 +67,10 @@ final class FileTreeActionsViewModel {
         drops = FileTreeDropViewModel(
             root: projectRoot, tree: tree, importer: services.importer, errors: errors, logger: logger
         )
+        quickLook = FileTreeQuickLookViewModel(presenter: presenter, tree: tree)
+        quickLook.currentSelection = { [weak self] in self?.currentSelection?() }
+        quickLook.onSelect = { [weak self] url in self?.onSelect?(url) }
+        quickLook.isRenaming = { [weak self] in self?.namePrompt != nil }
     }
 
     // MARK: Menus
@@ -114,6 +121,8 @@ final class FileTreeActionsViewModel {
             services.revealer.reveal(menu.itemURL)
         case .openWithDefaultApp:
             open(menu.itemURL)
+        case .quickLook:
+            quickLook.show(menu.itemURL)
         case .openTerminalHere:
             terminal.newTab(workingDirectory: menu.terminalDirectory)
         case .copy:

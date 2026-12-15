@@ -12,6 +12,18 @@ extension FileTreeViewModel {
         return true
     }
 
+    /// ⌘↓ on the row at `url` (Finder's Open): a closed folder opens, an open one stays open. Returns `false` when the
+    /// row is not a folder (the view opens the file in a tab).
+    func openRow(at url: URL) async -> Bool {
+        guard let row = row(at: url), row.node.isExpandable else {
+            return false
+        }
+        if !row.isExpanded {
+            await toggleExpansion(of: row.node)
+        }
+        return true
+    }
+
     /// → (`opens`) or ← on the row at `url`. → opens a closed folder; ← closes an open one. Returns the row to select
     /// instead: for ← on a file or a closed folder, the folder it is in when that folder is a row; else `nil`.
     func moveByArrow(opens: Bool, at url: URL) async -> URL? {

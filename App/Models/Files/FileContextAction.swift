@@ -6,6 +6,8 @@ enum FileContextAction: CaseIterable, Sendable, Hashable {
     case newFolder
     case revealInFinder
     case openWithDefaultApp
+    /// Finder's Quick Look: the system panel on the row (TREEQL; Space in the tree does the same).
+    case quickLook
     case openTerminalHere
     /// Finder's Copy, Paste and Duplicate: what ⌘C, ⌘V and ⌘D do in the tree (FR-TREE-27), on the clicked row.
     case copy
@@ -23,6 +25,7 @@ enum FileContextAction: CaseIterable, Sendable, Hashable {
         case .newFolder: "contextMenu.newFolder"
         case .revealInFinder: "contextMenu.revealInFinder"
         case .openWithDefaultApp: "contextMenu.openWithDefaultApp"
+        case .quickLook: "contextMenu.quickLook"
         case .openTerminalHere: "contextMenu.openTerminalHere"
         case .copy: "contextMenu.copy"
         case .paste: "contextMenu.paste"

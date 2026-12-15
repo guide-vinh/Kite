@@ -1,0 +1,113 @@
+# TREEQL q1 (hosted, classic, real pointer and HID keys), Split layout: Quick Look from the Files tree. Space opens the
+# panel (the window titled Quick Look; the file proven by a text in the panel, else the project window's title), ↓
+# moves the selection and the panel follows, Space and Esc close it, the tree keeps the keyboard after it closes, the
+# first click after an Esc close selects the row (Q07, Q17), the row menu's Quick Look (a folder too), and Space in the
+# rename sheet types a space. In-run control: every row checks the panel is absent before the key that opens it.
+sh rm -rf tq && mkdir -p tq/box && printf 'alpha-body\n' > tq/ql-alpha.txt && printf 'beta-body\n' > tq/ql-beta.txt && printf 'gamma-body\n' > tq/ql-gamma.txt && echo in > tq/box/inner.txt && printf 'zz-body\n' > tq/zz-rename.txt && echo ok
+project tq
+wait 2500
+tree rows
+row Q00 Return on a row opens the rename sheet before any Quick Look (baseline for Q07)
+hclick 1 tree:zz-rename.txt
+wait 600
+hkey return
+wait 1200
+windows
+focus
+shotscreen Q00 after Return before any Quick Look
+hkey cmd+a
+htype zz renamed.txt
+hkey return
+wait 1500
+expect-tree zz renamed.txt
+row Q01 Space on a selected row opens Quick Look on that file
+hclick 1 tree:ql-alpha.txt
+wait 600
+expect-tree-selected ql-alpha.txt
+expect-no-quicklook
+hkey space
+wait 2000
+windows
+keystate Q01 panel open
+dump Q01 panel
+expect-quicklook ql-alpha.txt = alpha-body
+shotscreen Q01 quick look open
+row Q02 down arrow while the panel is open selects the next file and the panel follows
+hkey down
+wait 1500
+expect-tree-selected ql-beta.txt
+expect-quicklook ql-beta.txt = beta-body
+row Q03 Space closes the panel and the tree keeps the keyboard (no focus steal)
+hkey space
+wait 1500
+windows
+expect-no-quicklook
+hkey down
+wait 800
+expect-tree-selected ql-gamma.txt
+expect-no-quicklook
+shotscreen Q03 after close
+row Q04 Esc closes the panel, and the first click after it selects the row
+hkey space
+wait 2000
+expect-quicklook ql-gamma.txt = gamma-body
+hkey esc
+wait 1500
+expect-no-quicklook
+keystate Q04 after esc
+hclick 1 tree:ql-alpha.txt
+wait 600
+keystate Q04 after click
+expect-tree-selected ql-alpha.txt
+row Q05 the row menu offers Quick Look; on a folder it shows the folder
+hright tree:box
+pick Quick Look
+wait 2000
+windows
+expect-quicklook box
+shotscreen Q05 folder in quick look
+hkey esc
+wait 1500
+expect-no-quicklook
+row Q06 row menu Quick Look on a file shows it and leaves the selection
+hright tree:ql-beta.txt
+pick Quick Look
+wait 2000
+expect-quicklook ql-beta.txt = beta-body
+hkey esc
+wait 1500
+expect-no-quicklook
+keystate Q06 after esc
+expect-tree-selected ql-alpha.txt
+row Q17 the first click after Esc closed a menu-opened panel selects the row (not eaten)
+hclick 1 tree:ql-gamma.txt
+wait 600
+keystate Q17 after click
+expect-tree-selected ql-gamma.txt
+shotscreen Q17 first click after esc
+row Q07 Space typed in the rename sheet is a space, no Quick Look
+# The sheet opens from the row menu: Return-rename is the old defect K01 (fails on the base too, runs 49527660411 and
+# 49530682997), guarded by Q00 and treekeys K01; this row checks Space inside the sheet (TREEQL).
+hright tree:ql-gamma.txt
+pick Rename…
+wait 1000
+expect-there AXButton:Cancel
+windows
+focus
+shotscreen Q07 after Return
+hkey cmd+a
+htype ql new.txt
+wait 400
+expect-no-quicklook
+shotscreen Q07 rename sheet with a space
+hkey return
+wait 1500
+expect-tree ql new.txt
+expect-no-quicklook
+row Q08 Space in the terminal types a space, no Quick Look
+focusterm
+htype echo tq one two
+wait 600
+expect-term echo tq one two
+expect-no-quicklook
+hkey ctrl+c

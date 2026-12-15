@@ -11,4 +11,10 @@ extension ShortcutRegistry {
     /// ⌘C and ⌘V on a tree row: the Edit menu's Copy and Paste (BASICS3 F17), shown on the row menu's items (TREEMENU).
     static let copyTreeItem = Shortcut(key: "c", modifiers: [.command])
     static let pasteTreeItem = Shortcut(key: "v", modifiers: [.command])
+    /// Space on a tree row: Finder's Quick Look (TREEQL); Space again closes the panel.
+    static let quickLookTreeItem = Shortcut(key: KeyEquivalent.space.character, modifiers: [])
+    /// ⌘↓ on a tree row: Finder's Open (ADR 2026-12-15 tree-command-down-opens): a folder opens, a file opens in a
+    /// tab. View > Next Prompt has the same key but is enabled only while a terminal has the keyboard
+    /// (`ShortcutContext.terminal`), so with the tree focused the key reaches the tree.
+    static let openTreeItem = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])
 }

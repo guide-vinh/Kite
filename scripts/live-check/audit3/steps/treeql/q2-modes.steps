@@ -1,0 +1,122 @@
+# TREEQL q2 (hosted, classic, real pointer and HID keys): Quick Look from the tree in the Tabs layout, with split editor
+# panes, in full screen (the panel over the full-screen window), dark + Vietnamese (the menu's "Xem nhanh"), and in a
+# second project window: ⌘W with the panel key closes the panel (Q16), a click on another row with the panel open
+# selects it and the panel follows without taking the key (Q18), closing the window closes the panel (Q19).
+# Relaunch: pruned, Quick Look keeps no state.
+sh rm -rf tq2 tq3 && mkdir -p tq2 tq3 && printf 'mone-body\n' > tq2/m-one.txt && printf 'mtwo-body\n' > tq2/m-two.txt && printf 'vfour-two\n' > tq2/v-four.txt && printf 'wthree-body\n' > tq3/w-three.txt && printf 'vfour-three\n' > tq3/v-four.txt && echo ok
+project tq2
+wait 2500
+key ctrl+cmd+t
+wait 2000
+outline tabs layout
+row Q11 Tabs layout: Space opens Quick Look, Space closes it
+hclick 1 tree:m-one.txt
+wait 600
+expect-no-quicklook
+hkey space
+wait 2000
+expect-quicklook m-one.txt = mone-body
+shotscreen Q11 tabs layout
+hkey space
+wait 1500
+expect-no-quicklook
+row Q12 split editor panes: Space opens on the selected row, down arrow follows
+key cmd+backslash
+wait 2000
+hclick 1 tree:m-one.txt
+wait 600
+hkey space
+wait 2000
+expect-quicklook m-one.txt = mone-body
+hkey down
+wait 1500
+expect-tree-selected m-two.txt
+expect-quicklook m-two.txt = mtwo-body
+shotscreen Q12 split panes
+hkey space
+wait 1500
+expect-no-quicklook
+row Q13 full screen: the panel shows over the full-screen window and closes
+fullscreen on
+wait 3000
+hclick 1 tree:m-one.txt
+wait 600
+hkey space
+wait 2500
+expect-quicklook m-one.txt = mone-body
+shotscreen Q13 full screen
+hkey space
+wait 1500
+expect-no-quicklook
+hkey down
+wait 800
+expect-tree-selected m-two.txt
+fullscreen off
+wait 3000
+row Q14 dark and Vietnamese: the row menu says Xem nhanh and opens the panel
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch dark vi
+wait 3000
+openfixture tq2
+wait 3000
+hright tree:v-four.txt
+pick Xem nhanh
+wait 2000
+expect-quicklook v-four.txt = vfour-two
+shotscreen Q14 dark vietnamese
+hkey esc
+wait 1500
+expect-no-quicklook
+row Q15 second window: Space in the second window's tree opens and closes the panel
+openfixture tq3
+wait 3500
+windows
+hclick 1 tree:w-three.txt
+wait 600
+expect-no-quicklook
+hkey space
+wait 2000
+expect-quicklook w-three.txt = wthree-body
+shotscreen Q15 second window
+hkey space
+wait 1500
+expect-no-quicklook
+row Q16 the panel is the key window: cmd+W closes the panel and keeps the project window (ADR tree-quick-look)
+hclick 1 tree:w-three.txt
+wait 400
+hkey space
+wait 2000
+expect-quicklook w-three.txt = wthree-body
+hkey cmd+w
+wait 2000
+windows
+expect-no-quicklook
+expect-window tq3
+row Q18 a click on another row while the panel is open selects it, the panel follows and does not take the key back
+hkey space
+wait 2000
+expect-quicklook w-three.txt = wthree-body
+# The panel opens over the whole tree on the 1024x768 runner (run 49511831104: the click landed in the panel), so it is
+# moved off the tree first (setframe acts on the focused window, the panel); the click still goes to the tree while the
+# panel is open, which is the behaviour this row checks.
+setframe 560 380 420 300
+wait 800
+windows
+shotscreen Q18 panel moved off the tree
+expect-quicklook w-three.txt = wthree-body
+hclick 1 tree:v-four.txt
+wait 1500
+keystate Q18 after click
+expect-tree-selected v-four.txt
+expect-quicklook v-four.txt = vfour-three
+expect-focus AXOutline
+hkey down
+wait 1200
+expect-tree-selected w-three.txt
+expect-quicklook w-three.txt = wthree-body
+shotscreen Q18 click with the panel open
+row Q19 closing the project window with the panel open closes the panel (FileTreeView.onDisappear)
+windowbutton close tq3
+wait 2500
+windows
+expect-no-quicklook
