@@ -86,8 +86,12 @@ keystate Q17 after click
 expect-tree-selected ql-gamma.txt
 shotscreen Q17 first click after esc
 row Q07 Space typed in the rename sheet is a space, no Quick Look
-hkey return
-wait 1200
+# The sheet opens from the row menu: Return-rename is the old defect K01 (fails on the base too, runs 49527660411 and
+# 49530682997), guarded by Q00 and treekeys K01; this row checks Space inside the sheet (TREEQL).
+hright tree:ql-gamma.txt
+pick Rename…
+wait 1000
+expect-there AXButton:Cancel
 windows
 focus
 shotscreen Q07 after Return
