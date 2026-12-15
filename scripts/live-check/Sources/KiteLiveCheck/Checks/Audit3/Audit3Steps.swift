@@ -17,8 +17,7 @@ import LiveCheckCore
 ///     texts <label> | outline <label> | dump <label> | shot <label> | shotwin <title part>
 ///     relaunch [light|dark] [en|vi] | sh <command run in the fixtures folder>
 ///     expect-text <text> | expect-no-text <text> | expect-window <title part> | expect-focus <text>
-///     expect-quicklook <title> | expect-no-quicklook <title> (a window of the copy titled exactly <title>: the Quick
-///     Look panel shows that file, TREEQL; a project window's title is never a bare file name)
+///     expect-quicklook <file> [= <word>] | expect-no-quicklook | keystate <label> (`+QuickLook`, TREEQL)
 ///     termtext | expect-term | expect-no-term | termclick | termcmdclick | fullscreen | updaterelaunch (`+CrossMode`)
 ///     stub | cue | attention | expect-board | expect-panel | expect-status | expect-marks | expect-dock
 ///     expect-focused-tab | openrow | clickrow | panelrow | rowaction | timed-click (`+Attention`)
@@ -64,6 +63,7 @@ struct Audit3Steps {
         case "windows": logWindows()
         default:
             if try await runReadout(verb, rest) { break }
+            if runQuickLook(verb, rest, verdict: &verdict) { break }
             if try await runBasics(verb, rest, verdict: &verdict) { break }
             if try await !runCrossMode(verb, rest, verdict: &verdict) {
                 try expectation(verb, rest, verdict: &verdict)
@@ -108,11 +108,6 @@ struct Audit3Steps {
             verdict.expect(allTexts().contains { $0.contains(rest) }, "a text containing \"\(rest)\" shows")
         case "expect-no-text":
             verdict.expect(!allTexts().contains { $0.contains(rest) }, "no text containing \"\(rest)\" shows")
-        case "expect-quicklook", "expect-no-quicklook":
-            let titles = context.app.windows.map { $0.title ?? "" }
-            let wanted = verb == "expect-quicklook"
-            let what = "\(wanted ? "a" : "no") window titled \"\(rest)\" (is: \(titles))"
-            verdict.expect(titles.contains(rest) == wanted, what)
         case "expect-window":
             verdict.expect(context.app.windows.contains { ($0.title ?? "").contains(rest) }, "a window \"\(rest)\"")
         case "expect-focus":

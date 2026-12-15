@@ -15,6 +15,30 @@ final class QuickLookPanelPresenter: NSObject, QuickLookPresenting, QLPreviewPan
     private var files: [URL] = []
     /// The source the panel follows; `nil` while it shows files handed over without one (the terminal's images).
     private var follower: QuickLookFollower?
+    /// Gives the keyboard back to the window the panel opened over once the panel has closed itself (Esc).
+    private let keyReturn = QuickLookKeyReturn()
+    private var resignObserver: (any NSObjectProtocol)?
+
+    override init() {
+        super.init()
+        resignObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            guard note.object is QLPreviewPanel else {
+                return
+            }
+            MainActor.assumeIsolated {
+                self?.panelResignedKey()
+            }
+        }
+    }
+
+    private func panelResignedKey() {
+        guard QLPreviewPanel.sharedPreviewPanelExists(), let panel = QLPreviewPanel.shared() else {
+            return
+        }
+        keyReturn.panelResignedKey(panel: panel)
+    }
 
     func preview(_ files: [URL], at index: Int) {
         show(files, at: index, follower: nil)
@@ -50,6 +74,10 @@ final class QuickLookPanelPresenter: NSObject, QuickLookPresenting, QLPreviewPan
         panel.delegate = self
         panel.reloadData()
         panel.currentPreviewItemIndex = min(max(index, 0), files.count - 1)
+        guard !panel.isVisible else {
+            return // Following a click in the tree: the panel shows the row and the clicked window keeps the key.
+        }
+        keyReturn.remember(keyWindow: NSApp.keyWindow, panel: panel)
         panel.makeKeyAndOrderFront(nil)
     }
 

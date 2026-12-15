@@ -23,5 +23,11 @@
   list does not give, and a second control path beside G11's data source. Showing all visible rows with an index (the
   panel's own arrows): rejected, the panel's index and the tree's selection would drift apart; Finder shows the
   selection only.
-- **Consequences:** The QL panel window's title is the file name; live rows check it (`expect-quicklook`). Multi-select
+- **Consequences:** The QL panel window's AX title is the panel's name ("Quick Look", "Xem Nhanh"), not the file
+  name; live rows find the panel by that title and prove the file by a text inside it (`expect-quicklook`, finisher).
+  (5, finisher) The panel is the key window while it is open: ⌘W closes the panel and keeps the project window, as in
+  Finder; closing the project window while the panel shows closes the panel (`onDisappear`). When the panel closes
+  itself (Esc) with no key window left, `QuickLookKeyReturn` gives the key back to the window it opened over, so the
+  first click on a row selects it. While the panel is already open, following the selection does not make it key
+  again (a click in the tree keeps the keyboard in the tree). Multi-select
   (missing-features item 4) can hand several URLs to the same follower later. Quick Look on Changes rows is a follow-up.
