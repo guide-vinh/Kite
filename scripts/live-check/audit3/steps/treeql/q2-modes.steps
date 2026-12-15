@@ -96,6 +96,14 @@ row Q18 a click on another row while the panel is open selects it, the panel fol
 hkey space
 wait 2000
 expect-quicklook w-three.txt = wthree-body
+# The panel opens over the whole tree on the 1024x768 runner (run 49511831104: the click landed in the panel), so it is
+# moved off the tree first (setframe acts on the focused window, the panel); the click still goes to the tree while the
+# panel is open, which is the behaviour this row checks.
+setframe 560 380 420 300
+wait 800
+windows
+shotscreen Q18 panel moved off the tree
+expect-quicklook w-three.txt = wthree-body
 hclick 1 tree:v-four.txt
 wait 1500
 keystate Q18 after click

@@ -1,0 +1,9 @@
+# TREEQL verb control 1 (EXPECTED TO FAIL): expect-quicklook with no panel open must fail. Not a release row.
+sh rm -rf tv1 && mkdir -p tv1 && printf 'alpha-body\n' > tv1/ql-alpha.txt && echo ok
+project tv1
+wait 2500
+row V1 expect-quicklook fails when no Quick Look panel is open
+hclick 1 tree:ql-alpha.txt
+wait 800
+expect-no-quicklook
+expect-quicklook ql-alpha.txt = alpha-body

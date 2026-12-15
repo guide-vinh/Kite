@@ -3,10 +3,23 @@
 # moves the selection and the panel follows, Space and Esc close it, the tree keeps the keyboard after it closes, the
 # first click after an Esc close selects the row (Q07, Q17), the row menu's Quick Look (a folder too), and Space in the
 # rename sheet types a space. In-run control: every row checks the panel is absent before the key that opens it.
-sh rm -rf tq && mkdir -p tq/box && printf 'alpha-body\n' > tq/ql-alpha.txt && printf 'beta-body\n' > tq/ql-beta.txt && printf 'gamma-body\n' > tq/ql-gamma.txt && echo in > tq/box/inner.txt && echo ok
+sh rm -rf tq && mkdir -p tq/box && printf 'alpha-body\n' > tq/ql-alpha.txt && printf 'beta-body\n' > tq/ql-beta.txt && printf 'gamma-body\n' > tq/ql-gamma.txt && echo in > tq/box/inner.txt && printf 'zz-body\n' > tq/zz-rename.txt && echo ok
 project tq
 wait 2500
 tree rows
+row Q00 Return on a row opens the rename sheet before any Quick Look (baseline for Q07)
+hclick 1 tree:zz-rename.txt
+wait 600
+hkey return
+wait 1200
+windows
+focus
+shotscreen Q00 after Return before any Quick Look
+hkey cmd+a
+htype zz renamed.txt
+hkey return
+wait 1500
+expect-tree zz renamed.txt
 row Q01 Space on a selected row opens Quick Look on that file
 hclick 1 tree:ql-alpha.txt
 wait 600
@@ -75,6 +88,9 @@ shotscreen Q17 first click after esc
 row Q07 Space typed in the rename sheet is a space, no Quick Look
 hkey return
 wait 1200
+windows
+focus
+shotscreen Q07 after Return
 hkey cmd+a
 htype ql new.txt
 wait 400
