@@ -1,0 +1,79 @@
+# TREEQL q1 (hosted, classic, real pointer and HID keys), Split layout: Quick Look from the Files tree. Space opens the
+# panel (a window titled exactly the file name), ↓ moves the selection and the panel follows, Space and Esc close it,
+# the tree keeps the keyboard after it closes, the row menu's Quick Look (a folder too), and Space in the rename sheet
+# types a space. In-run control: every row checks the panel is absent before the key that opens it.
+sh rm -rf tq && mkdir -p tq/box && printf 'alpha\n' > tq/ql-alpha.txt && printf 'beta\n' > tq/ql-beta.txt && printf 'gamma\n' > tq/ql-gamma.txt && echo in > tq/box/inner.txt && echo ok
+project tq
+wait 2500
+tree rows
+row Q01 Space on a selected row opens Quick Look on that file
+hclick 1 tree:ql-alpha.txt
+wait 600
+expect-tree-selected ql-alpha.txt
+expect-no-quicklook ql-alpha.txt
+hkey space
+wait 2000
+windows
+expect-quicklook ql-alpha.txt
+shotscreen Q01 quick look open
+row Q02 down arrow while the panel is open selects the next file and the panel follows
+hkey down
+wait 1500
+expect-tree-selected ql-beta.txt
+expect-quicklook ql-beta.txt
+expect-no-quicklook ql-alpha.txt
+row Q03 Space closes the panel and the tree keeps the keyboard (no focus steal)
+hkey space
+wait 1500
+windows
+expect-no-quicklook ql-beta.txt
+hkey down
+wait 800
+expect-tree-selected ql-gamma.txt
+expect-no-quicklook ql-gamma.txt
+shotscreen Q03 after close
+row Q04 Esc closes the panel
+hkey space
+wait 2000
+expect-quicklook ql-gamma.txt
+hkey esc
+wait 1500
+expect-no-quicklook ql-gamma.txt
+row Q05 the row menu offers Quick Look; on a folder it shows the folder
+hright tree:box
+pick Quick Look
+wait 2000
+windows
+expect-quicklook box
+shotscreen Q05 folder in quick look
+hkey esc
+wait 1500
+expect-no-quicklook box
+row Q06 row menu Quick Look on a file
+hright tree:ql-beta.txt
+pick Quick Look
+wait 2000
+expect-quicklook ql-beta.txt
+hkey esc
+wait 1500
+row Q07 Space typed in the rename sheet is a space, no Quick Look
+hclick 1 tree:ql-alpha.txt
+wait 600
+hkey return
+wait 1200
+hkey cmd+a
+htype ql new.txt
+wait 400
+expect-no-quicklook ql-alpha.txt
+shotscreen Q07 rename sheet with a space
+hkey return
+wait 1500
+expect-tree ql new.txt
+expect-no-quicklook ql new.txt
+row Q08 Space in the terminal types a space, no Quick Look
+focusterm
+htype echo tq one two
+wait 600
+expect-term echo tq one two
+expect-no-quicklook ql new.txt
+hkey ctrl+c

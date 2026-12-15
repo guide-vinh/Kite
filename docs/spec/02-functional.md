@@ -732,7 +732,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-TREE-13 · File context menu
 - **Statement:** Kite shall open a context menu on a right-click in the Files tab: on a row for that item, on the
   empty area for the project root. Its items, in order and grouped by dividers: New File…, New Folder… | Reveal in
-  Finder, Open with Default App, Open Terminal Here | Copy (⌘C), Paste (⌘V), Duplicate (⌘D) (FR-TREE-27, TREEMENU) |
+  Finder, Open with Default App, Quick Look (FR-TREE-29), Open Terminal Here | Copy (⌘C), Paste (⌘V), Duplicate (⌘D) (FR-TREE-27, TREEMENU) |
   Copy Path, Copy Relative Path | Rename… | Move to Trash (⌘⌫ shown). There is no double-click action (reserved for the editor).
 - **Rationale:** DECISIONS 2026-10-30 "Scope added by the user".
 - **Acceptance:** (1) The menu model lists these items in this order and sections for every tree target. (2) The
@@ -951,6 +951,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 Added by the user on 2026-10-30 (DECISIONS "Scope added by the user"). Text files open in the main area in a native
 code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileServicing` (ADR 0025).
 
+
+### FR-TREE-29 · Quick Look from the tree
+Space on the selected row of the focused tree shall show the item in the system's Quick Look panel (a folder too, as
+Finder); Space again, Esc or the panel's close button shall close it. While the panel is open, ↑ and ↓ (typed in the
+tree or in the panel) shall move the selection to the row above or below and the panel shall show it. The row menu
+shall offer Quick Look after Open with Default App (disabled on the empty area). Space shall not open Quick Look while
+the name sheet is open or within `Timing.treeTypeSelectWindow` of a letter typed in the list (type-select); Space in
+the terminal or the editor is unchanged. The panel shall close when the tree goes away (window closed, other sidebar
+tab), and the tree shall keep the keyboard after the panel closes. TREEQL, ADR 2026-12-15 tree-quick-look.
 ### FR-EDIT-01 · Open a text file in the editor
 - **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, directly
   under the editor tab strip (name and unsaved-changes dot in the tab; Info button with the Get Info block in a

@@ -1,0 +1,96 @@
+# TREEQL q2 (hosted, classic, real pointer and HID keys): Quick Look from the tree in the Tabs layout, with split editor
+# panes, in full screen (the panel over the full-screen window), dark + Vietnamese (the menu's "Xem nhanh"), and in a
+# second project window. Relaunch: pruned, Quick Look keeps no state.
+sh rm -rf tq2 tq3 && mkdir -p tq2 tq3 && printf 'one\n' > tq2/m-one.txt && printf 'two\n' > tq2/m-two.txt && printf 'four\n' > tq2/v-four.txt && printf 'three\n' > tq3/w-three.txt && printf 'four\n' > tq3/v-four.txt && echo ok
+project tq2
+wait 2500
+key ctrl+cmd+t
+wait 2000
+outline tabs layout
+row Q11 Tabs layout: Space opens Quick Look, Space closes it
+hclick 1 tree:m-one.txt
+wait 600
+expect-no-quicklook m-one.txt
+hkey space
+wait 2000
+expect-quicklook m-one.txt
+shotscreen Q11 tabs layout
+hkey space
+wait 1500
+expect-no-quicklook m-one.txt
+row Q12 split editor panes: Space opens on the selected row, down arrow follows
+key cmd+backslash
+wait 2000
+hclick 1 tree:m-one.txt
+wait 600
+hkey space
+wait 2000
+expect-quicklook m-one.txt
+hkey down
+wait 1500
+expect-tree-selected m-two.txt
+expect-quicklook m-two.txt
+shotscreen Q12 split panes
+hkey space
+wait 1500
+expect-no-quicklook m-two.txt
+row Q13 full screen: the panel shows over the full-screen window and closes
+fullscreen on
+wait 3000
+hclick 1 tree:m-one.txt
+wait 600
+hkey space
+wait 2500
+expect-quicklook m-one.txt
+shotscreen Q13 full screen
+hkey space
+wait 1500
+expect-no-quicklook m-one.txt
+hkey down
+wait 800
+expect-tree-selected m-two.txt
+fullscreen off
+wait 3000
+row Q14 dark and Vietnamese: the row menu says Xem nhanh and opens the panel
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch dark vi
+wait 3000
+openfixture tq2
+wait 3000
+hright tree:v-four.txt
+pick Xem nhanh
+wait 2000
+expect-quicklook v-four.txt
+shotscreen Q14 dark vietnamese
+hkey esc
+wait 1500
+expect-no-quicklook v-four.txt
+row Q15 second window: Space in the second window's tree opens and closes the panel
+openfixture tq3
+wait 3500
+windows
+hclick 1 tree:w-three.txt
+wait 600
+expect-no-quicklook w-three.txt
+hkey space
+wait 2000
+expect-quicklook w-three.txt
+shotscreen Q15 second window
+hkey space
+wait 1500
+expect-no-quicklook w-three.txt
+row Q16 closing the window with the panel open closes the panel
+hkey space
+wait 2000
+expect-quicklook w-three.txt
+hkey esc
+wait 800
+hclick 1 tree:w-three.txt
+wait 400
+hkey space
+wait 2000
+expect-quicklook w-three.txt
+key cmd+w
+wait 2500
+windows
+expect-no-quicklook w-three.txt
