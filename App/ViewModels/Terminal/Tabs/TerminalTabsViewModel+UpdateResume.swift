@@ -25,7 +25,7 @@ extension TerminalTabsViewModel {
             guard !isClosed, let offer = resumeOffer(ofTab: tab.id) else {
                 continue
             }
-            await typeResumeLine(offer.line, in: tab)
+            await typeResumeLine(await resumeLine(of: offer), in: tab)
         }
     }
 
@@ -102,7 +102,7 @@ extension TerminalTabsViewModel {
             guard isReadyForUpdateResume(tab) else {
                 continue
             }
-            switch await typeResumeLine(offer.line, in: tab, reportsBusy: false) {
+            switch await typeResumeLine(await resumeLine(of: offer), in: tab, reportsBusy: false) {
             case .typed, .toolNotFound:
                 return
             case .busy, .unavailable:

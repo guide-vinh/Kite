@@ -47,8 +47,8 @@ struct UpdateRelaunchDriver {
     }
 
     /// Starts the claude stub `name` in the shown tab and writes its Claude pid file naming `sessionID`.
-    func startStub(_ name: String, sessionID: String, cwd: URL) async throws {
-        try await stubs.start(.claude, name: name)
+    func startStub(_ name: String, sessionID: String, cwd: URL, extra: [String] = []) async throws {
+        try await stubs.start(.claude, name: name, extra: extra)
         let tree = try await workspace.processTree()
         guard let row = tree.descendants(of: context.pid).first(where: {
             AgentStubCommand.isStubRow($0.arguments, kind: .claude, name: name, layout: stubs.layout)
@@ -75,8 +75,13 @@ struct UpdateRelaunchDriver {
 
     /// The session ids the claude stubs under the copy were resumed with (`--resume <id>`), in pid order.
     func resumedSessionIDs() async throws -> [String] {
+        try await resumedRows().map(\.id)
+    }
+
+    /// The resumed claude stubs' session ids with their whole argument lines (RCRESUME), in pid order.
+    func resumedRows() async throws -> [(id: String, arguments: String)] {
         try await workspace.processTree().descendants(of: context.pid).sorted { $0.pid < $1.pid }
-            .compactMap { fixture.resumedSessionID(arguments: $0.arguments) }
+            .compactMap { row in fixture.resumedSessionID(arguments: row.arguments).map { ($0, row.arguments) } }
     }
 
     /// The copy's stored value of `key` (JSON text), or nil.

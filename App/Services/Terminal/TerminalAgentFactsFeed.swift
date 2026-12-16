@@ -7,16 +7,20 @@ import Foundation
 @MainActor
 struct TerminalAgentFactsFeed {
     let reader: any AgentSessionFactsReading
+    /// Reads each Claude agent's `--remote-control` and `--add-dir` from its process (RCRESUME); none in tests.
+    let launchOptions: any AgentLaunchOptionsReading
     let isWanted: @MainActor () -> Bool
     /// The wall clock the tool's dates (a process start) are measured against; replaced in tests.
     let wallClock: @MainActor () -> Date
 
     init(
         reader: any AgentSessionFactsReading,
+        launchOptions: any AgentLaunchOptionsReading = NoAgentLaunchOptionsReader(),
         wallClock: @escaping @MainActor () -> Date = { Date() },
         isWanted: @escaping @MainActor () -> Bool
     ) {
         self.reader = reader
+        self.launchOptions = launchOptions
         self.wallClock = wallClock
         self.isWanted = isWanted
     }

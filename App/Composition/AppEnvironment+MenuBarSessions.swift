@@ -46,7 +46,11 @@ extension AppEnvironment {
             startDetection: { rail.startPolling() }
         )
         let boardIsVisible = parts.boardIsVisible
-        parts.registry.agentFacts = TerminalAgentFactsFeed(reader: parts.factsReader) { [weak viewModel] in
+        let launchOptions: any AgentLaunchOptionsReading = isUnderTest
+            ? NoAgentLaunchOptionsReader() : SysctlAgentLaunchOptionsReader(logger: logger)
+        parts.registry.agentFacts = TerminalAgentFactsFeed(
+            reader: parts.factsReader, launchOptions: launchOptions
+        ) { [weak viewModel] in
             (viewModel?.isShown ?? false) || boardIsVisible()
         }
         let host: any MenuBarStatusItemHosting = isUnderTest

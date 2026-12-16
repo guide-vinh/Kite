@@ -100,6 +100,22 @@ public struct UpdateRelaunchFixture: Sendable, Equatable {
         return words[option + 1].trimmingCharacters(in: CharacterSet(charactersIn: "'\""))
     }
 
+    /// Whether a resumed stub's `arguments` carry Remote Control named `name` and the folder `folder` (RCRESUME:
+    /// `--remote-control <name>`, `--add-dir <folder>`, as Kite's Resume types them again).
+    public static func carriesLaunchOptions(
+        _ arguments: String, remoteControlName name: String, folder: String
+    ) -> Bool {
+        arguments.contains("\(remoteControlOption) \(name)") && arguments.contains("\(addDirectoryOption) \(folder)")
+    }
+
+    /// Whether `arguments` carry Remote Control at all.
+    public static func carriesRemoteControl(_ arguments: String) -> Bool {
+        arguments.split(separator: " ").contains { $0 == remoteControlOption }
+    }
+
+    public static let remoteControlOption = "--remote-control"
+    public static let addDirectoryOption = "--add-dir"
+
     /// The build number after `build` (the copy's `CFBundleVersion`, bumped so the relaunch is "another build" as an
     /// installed update is); `nil` when it is not a number.
     public static func nextBuild(after build: String) -> String? {

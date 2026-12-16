@@ -15,11 +15,11 @@ struct L2StubDriver {
     }
 
     /// Types the export and start line into the shown tab and waits for the stub's process.
-    func start(_ kind: AgentStubKind, name: String) async throws {
+    func start(_ kind: AgentStubKind, name: String, extra: [String] = []) async throws {
         guard FileManager.default.isExecutableFile(atPath: layout.script(kind).path) else {
             throw V1CheckError.notFound("the \(kind.program) stub at \(layout.script(kind).path) (fixtures not built?)")
         }
-        guard let line = AgentStubCommand.exportAndStart(kind, name: name, layout: layout),
+        guard let line = AgentStubCommand.exportAndStart(kind, name: name, layout: layout, extra: extra),
               AgentStubCommand.startsOnlyAStub(line, layout: layout)
         else { throw HarnessError.safetyRefusal("the \(kind.program) stub line for \(name) is not a stub-only line") }
         let staleCue = layout.cueFile(name: name)

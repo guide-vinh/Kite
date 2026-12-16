@@ -4,6 +4,8 @@ import LiveCheckCore
 /// AR.relaunch (AUTORESUME): two claude stubs with Claude pid files (ids A, B); the update relaunch through the hook
 /// writes the marker, the quit is answered, the build is bumped (an installed update) and the copy launched again; each
 /// restored tab then runs `claude --resume <its id>` (the stub, the fixture PATH has no other claude) on its own.
+/// RCRESUME: the first stub starts with `--remote-control arhub --add-dir <the fixture repo>`; its resume must carry
+/// both again, and the second (started without) must not get Remote Control.
 struct AutoResumeRelaunchCheck: Check {
     let id = "AR.relaunch"
     private static let sessions = [
@@ -12,6 +14,8 @@ struct AutoResumeRelaunchCheck: Check {
     ]
 
     private static let storedNil = "null"
+    /// RCRESUME: the Remote Control name the first stub starts with.
+    private static let remoteControlName = "arhub"
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let driver = UpdateRelaunchDriver(context: context)
@@ -26,7 +30,11 @@ struct AutoResumeRelaunchCheck: Check {
             verdict.require(claude == stubPath, "claude resolves to the stub in the copy's tabs", seen: claude ?? "-")
             guard claude == stubPath else { return } // Never relaunch into a resume that could reach another claude.
             let folder = context.paths.fixtures.appending(path: FixtureContents.inSyncRepo)
-            try await driver.startStub(Self.sessions[0].name, sessionID: Self.sessions[0].id, cwd: folder)
+            let launch = [UpdateRelaunchFixture.remoteControlOption, Self.remoteControlName,
+                          UpdateRelaunchFixture.addDirectoryOption, folder.path]
+            try await driver.startStub(
+                Self.sessions[0].name, sessionID: Self.sessions[0].id, cwd: folder, extra: launch
+            )
             _ = try await driver.t43.terminal.newTab()
             try await driver.startStub(Self.sessions[1].name, sessionID: Self.sessions[1].id, cwd: folder)
             try await beforeRelaunch(driver, &verdict)
@@ -35,6 +43,7 @@ struct AutoResumeRelaunchCheck: Check {
             originalBuild = build
             try await relaunch(driver, from: build, &verdict)
             try await afterRelaunch(driver, &verdict)
+            try await launchOptionsCameBack(driver, folder: folder.path, &verdict)
         })
     }
 
@@ -44,9 +53,11 @@ struct AutoResumeRelaunchCheck: Check {
         var tabs = ""
         let known = try await Waiter.until(timeout: Timing.updateRelaunchFactsWait) {
             tabs = try await driver.pref(UpdateRelaunchLabels.openTabsKey) ?? ""
-            return ids.allSatisfy(tabs.contains)
+            return ids.allSatisfy(tabs.contains) && tabs.contains(Self.remoteControlName)
         }
-        verdict.require(known, "the tabs' record names both session ids", seen: tabs)
+        verdict.require(
+            known, "the tabs' record names both session ids and the first one's Remote Control", seen: tabs
+        )
         let reply = try await driver.sendUpdateRelaunch()
         verdict.note("hook: \(reply.detail)")
         var marker = ""
@@ -92,6 +103,27 @@ struct AutoResumeRelaunchCheck: Check {
         await driver.t43.terminal.captureProjectWindow()
         let tree = try await driver.workspace.processTree().descendants(of: driver.context.pid)
         driver.writeEvidence("ar-processes-after-relaunch.txt", text: tree.map(\.arguments).joined(separator: "\n"))
+    }
+
+    /// RCRESUME: the first session's resume carries `--remote-control arhub --add-dir <folder>`; the second gets no
+    /// Remote Control.
+    @MainActor
+    private func launchOptionsCameBack(
+        _ driver: UpdateRelaunchDriver, folder: String, _ verdict: inout TerminalVerdict
+    ) async throws {
+        let rows = try await driver.resumedRows()
+        let first = rows.first { $0.id == Self.sessions[0].id }?.arguments ?? ""
+        let second = rows.first { $0.id == Self.sessions[1].id }?.arguments ?? ""
+        verdict.require(
+            UpdateRelaunchFixture.carriesLaunchOptions(first, remoteControlName: Self.remoteControlName, folder: folder),
+            "the first tab's resume carries --remote-control \(Self.remoteControlName) and its --add-dir folder",
+            seen: first.isEmpty ? "no resumed stub" : first
+        )
+        verdict.require(
+            !second.isEmpty && !UpdateRelaunchFixture.carriesRemoteControl(second),
+            "the second tab's resume has no --remote-control (it was started without)",
+            seen: second.isEmpty ? "no resumed stub" : second
+        )
     }
 
     @MainActor

@@ -27,7 +27,25 @@ extension TerminalTabsViewModel {
         guard let tab = tabs.first(where: { $0.id == id }), let offer = resumeOffer(ofTab: id) else {
             return
         }
-        await typeResumeLine(offer.line, in: tab)
+        await typeResumeLine(await resumeLine(of: offer), in: tab)
+    }
+
+    /// `offer`'s line with only the `--add-dir` folders that are still folders (RCRESUME); the others are left out and
+    /// counted in the log, never named.
+    func resumeLine(of offer: TerminalAgentResume) async -> String {
+        let folders = offer.launch.additionalDirectories
+        guard !folders.isEmpty else {
+            return offer.line
+        }
+        let exists = memory?.folderExists ?? { url in await TerminalTabsMemory.directoryExists(url) }
+        var kept: Set<URL> = []
+        for folder in folders where await exists(folder) {
+            kept.insert(folder)
+        }
+        if kept.count < folders.count {
+            logger.info("Resume leaves out \(folders.count - kept.count) --add-dir folders that are gone")
+        }
+        return offer.with(launch: offer.launch.keepingDirectories { kept.contains($0) }).line
     }
 
     /// The offer bar's dismiss: the offer goes, and is not offered at the next launch.
@@ -65,6 +83,9 @@ extension TerminalTabsViewModel {
         var next: TerminalAgentResume?
         if let kind {
             next = kind == tab.runningAgent?.kind ? tab.runningAgent : TerminalAgentResume(kind: kind)
+            if next != tab.runningAgent {
+                tab.launchOptionsProcess = nil // Another agent: its own arguments are read (`+AgentFacts`).
+            }
         }
         var changed = false
         if next != tab.runningAgent {
@@ -84,7 +105,7 @@ extension TerminalTabsViewModel {
         guard let sessionID, let running = tab.runningAgent, running.sessionID != sessionID else {
             return
         }
-        tab.runningAgent = TerminalAgentResume(kind: running.kind, sessionID: sessionID)
+        tab.runningAgent = TerminalAgentResume(kind: running.kind, sessionID: sessionID, launch: running.launch)
         persistTabs()
     }
 

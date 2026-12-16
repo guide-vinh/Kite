@@ -65,22 +65,49 @@ extension TerminalTabsViewModel {
             facts?.context, key: AgentContextSeriesKey(terminalSessionID: sessionID, process: process), now: now
         )
         noteAgentSessionID(facts?.sessionID, in: tab) // G4: the id the next launch's Resume types (`+Resume`).
+        await refreshLaunchOptions(of: tab, process: process, folder: folder, feed: feed)
     }
 
-    /// G4: the session id of each agent tab that has none yet, read alone.
+    /// G4: the session id of each agent tab that has none yet, read alone; RCRESUME: the launch options of each agent
+    /// process not read yet.
     private func refreshResumeIDs(using feed: TerminalAgentFactsFeed) async {
-        for tab in tabs where agentKind(ofTab: tab.id) != nil && tab.runningAgent?.sessionID == nil {
-            guard let session = tab.session, let reporter = session as? any AgentProcessReporting,
+        for tab in tabs where agentKind(ofTab: tab.id) != nil {
+            let needsID = tab.runningAgent?.sessionID == nil
+            guard needsID || tab.runningAgent?.kind == .claude,
+                  let session = tab.session, let reporter = session as? any AgentProcessReporting,
                   let process = await reporter.agentProcess()
             else {
                 continue
             }
             let sessionID = session.id
-            let id = await feed.reader.sessionID(for: process, workingDirectory: folder(of: tab, session: session))
-            guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
-                continue // The tab restarted, or its agent ended, while the file was read.
+            let folder = await folder(of: tab, session: session)
+            if needsID {
+                let id = await feed.reader.sessionID(for: process, workingDirectory: folder)
+                guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
+                    continue // The tab restarted, or its agent ended, while the file was read.
+                }
+                noteAgentSessionID(id, in: tab)
             }
-            noteAgentSessionID(id, in: tab)
+            await refreshLaunchOptions(of: tab, process: process, folder: folder, feed: feed)
+        }
+    }
+
+    /// RCRESUME (FR-TERM-108): reads `process`'s `--remote-control` and `--add-dir` once per process and keeps them
+    /// with the tab's running agent, written with the record when they changed.
+    private func refreshLaunchOptions(
+        of tab: TerminalTab, process: AgentProcessIdentity, folder: URL, feed: TerminalAgentFactsFeed
+    ) async {
+        guard tab.launchOptionsProcess != process, let sessionID = tab.session?.id else {
+            return
+        }
+        let options = await feed.launchOptions.launchOptions(of: process, workingDirectory: folder)
+        guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil, let running = tab.runningAgent else {
+            return // The tab restarted, or its agent ended, while the process was read.
+        }
+        tab.launchOptionsProcess = process
+        if let options, options != running.launch { // Unread (`nil`): what is known stays.
+            tab.runningAgent = running.with(launch: options)
+            persistTabs()
         }
     }
 

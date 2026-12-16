@@ -103,6 +103,9 @@ final class TerminalTab: Identifiable {
     /// from the facts; `nil` while none runs, and since the last attach or failure. Remembered in the tab's record, so
     /// the next launch offers Resume. Nothing on screen reads it.
     @ObservationIgnored var runningAgent: TerminalAgentResume?
+    /// The agent process whose launch options `runningAgent` holds (RCRESUME, `+AgentFacts`): its arguments do not
+    /// change while it runs, so they are read once per process. Memory only.
+    @ObservationIgnored var launchOptionsProcess: AgentProcessIdentity?
     /// The restored tab's Resume offer (G4): the session its record names, until the user resumes or dismisses it, or
     /// an agent runs in the tab. Kept across shell restarts; observable, the offer bar follows it.
     var resumeOffer: TerminalAgentResume?
@@ -245,6 +248,7 @@ final class TerminalTab: Identifiable {
         agentSeenSince = nil
         lastOutputAt = nil
         runningAgent = nil
+        launchOptionsProcess = nil
         noteAgentFacts(nil)
         forgetContextSamples()
     }
