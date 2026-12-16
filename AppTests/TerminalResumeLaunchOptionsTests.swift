@@ -50,8 +50,8 @@ struct TerminalResumeLaunchOptionsTests {
         viewModel.terminateAll()
     }
 
-    /// RCRESUME2: Remote Control turned on inside the session shows only in its pid file, read on every probe; the
-    /// arguments stay read once, and the file's session name is the Remote Control name.
+    /// RCRESUME2: Remote Control turned on inside the session shows only in its pid file; once the id is known it is
+    /// not read each round (G4, menu bar off) but right before the quit, and the file's session name is its name.
     @Test func remoteControlTurnedOnInsideTheSessionComesFromThePidFile() async throws {
         let viewModel = await restoredPanel([TerminalTabRecord(customName: nil, folder: nil)])
         let tab = try #require(viewModel.tabs.first)
@@ -68,6 +68,8 @@ struct TerminalResumeLaunchOptionsTests {
         #expect(storedTabs.first?.agentRemoteControl != true, "not on yet")
         options.setSession(AgentSessionRemoteControl(isOn: true, name: "Hako"), pid: 8)
         await viewModel.refreshAgentFacts(using: feed)
+        #expect(storedTabs.first?.agentRemoteControl != true, "the id is known: nothing is read each round")
+        await viewModel.captureAgentLaunchOptions(using: feed)
         let launch = AgentLaunchOptions(
             remoteControl: true, remoteControlName: "Hako", additionalDirectories: [Self.kept]
         )

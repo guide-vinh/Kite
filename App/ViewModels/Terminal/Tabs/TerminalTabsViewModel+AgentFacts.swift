@@ -68,32 +68,46 @@ extension TerminalTabsViewModel {
         await refreshLaunchOptions(of: tab, process: process, folder: folder, feed: feed)
     }
 
-    /// G4: the session id of each agent tab that has none yet, read alone; RCRESUME: the launch options of each agent
-    /// process not read yet.
+    /// G4: the session id of each agent tab that has none yet, read alone; RCRESUME: in the same read, that process's
+    /// launch options. Nothing is read for a tab whose id is known (Remote Control turned on later is read at quit,
+    /// `captureAgentLaunchOptions(using:)`).
     private func refreshResumeIDs(using feed: TerminalAgentFactsFeed) async {
-        for tab in tabs where agentKind(ofTab: tab.id) != nil {
-            let needsID = tab.runningAgent?.sessionID == nil
-            guard needsID || tab.runningAgent?.kind == .claude,
-                  let session = tab.session, let reporter = session as? any AgentProcessReporting,
+        for tab in tabs where agentKind(ofTab: tab.id) != nil && tab.runningAgent?.sessionID == nil {
+            guard let session = tab.session, let reporter = session as? any AgentProcessReporting,
                   let process = await reporter.agentProcess()
             else {
                 continue
             }
             let sessionID = session.id
             let folder = await folder(of: tab, session: session)
-            if needsID {
-                let id = await feed.reader.sessionID(for: process, workingDirectory: folder)
-                guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
-                    continue // The tab restarted, or its agent ended, while the file was read.
-                }
-                noteAgentSessionID(id, in: tab)
+            let id = await feed.reader.sessionID(for: process, workingDirectory: folder)
+            guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
+                continue // The tab restarted, or its agent ended, while the file was read.
             }
+            noteAgentSessionID(id, in: tab)
             await refreshLaunchOptions(of: tab, process: process, folder: folder, feed: feed)
         }
     }
 
+    /// RCRESUME2 (FR-TERM-108): right before the app quits (⌘Q or an update relaunch), each Claude tab's launch options
+    /// and its pid file's Remote Control are read once more and written with the record, so Remote Control turned on
+    /// inside a session comes back on resume. Not read every round: the menu bar may be off (G4).
+    func captureAgentLaunchOptions(using feed: TerminalAgentFactsFeed?) async {
+        guard let feed else {
+            return
+        }
+        for tab in tabs where tab.runningAgent?.kind == .claude {
+            guard let session = tab.session, let reporter = session as? any AgentProcessReporting,
+                  let process = await reporter.agentProcess()
+            else {
+                continue
+            }
+            await refreshLaunchOptions(of: tab, process: process, folder: folder(of: tab, session: session), feed: feed)
+        }
+    }
+
     /// RCRESUME (FR-TERM-108): reads `process`'s `--remote-control` and `--add-dir` once per process; RCRESUME2: reads
-    /// what its pid file says about Remote Control on every call (it can be turned on inside the session) and adds
+    /// what its pid file says about Remote Control on each call (it can be turned on inside the session) and adds
     /// it. Kept with the tab's running agent, written with the record when they changed.
     private func refreshLaunchOptions(
         of tab: TerminalTab, process: AgentProcessIdentity, folder: URL, feed: TerminalAgentFactsFeed
