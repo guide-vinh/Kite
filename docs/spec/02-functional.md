@@ -3990,6 +3990,10 @@ OSC 52 clipboard handling and title reports are security requirements: see
   type again: `--remote-control` on or off, the name given to it, and every `--add-dir` folder. Kite reads them from the
   running `claude` process's own arguments (`KERN_PROCARGS2`, current user only, once per process), so a session the
   user started by hand counts as much as one Kite typed; nothing else of the arguments is kept or logged.
+- Remote Control turned on inside a running session (`/remote-control`) never shows in the arguments: Kite also reads
+  that one process's Claude Code pid file (`sessions/<pid>.json` in its config folder, on every probe round). A
+  non-empty `bridgeSessionId` turns Remote Control on; the arguments' name wins, else the file's `name`. A missing,
+  unreadable or unknown-shaped file falls back to the arguments, shows no error and logs one line by name only.
 - Resume, Resume All and the update resume type `claude --resume <id> --remote-control [name] --add-dir <folder> …`,
   every value through `ShellWord`. A folder that is no longer a folder is left out (the log counts it, never names it);
   a name that cannot be typed safely or reads as an option is left out while Remote Control stays on.

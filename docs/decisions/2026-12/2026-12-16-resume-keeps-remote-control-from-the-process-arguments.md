@@ -25,3 +25,21 @@
   `--remote-control-session-name-prefix` and `--name` are not carried (out of the brief). A session already resumed
   without the options before this fix cannot get them back. Arguments of a platform binary or another user's process
   are not read. A relative `--add-dir` is read against the tab's shell folder at read time, not the process's own cwd.
+
+## Addendum RCRESUME2 (2026-12-16, Supervisor follow-up; recorded by the RCRESUME2 Peer)
+- **Context:** The PO turns Remote Control on inside a running session (`/remote-control`); none of the PO's sessions
+  had `--remote-control` in `argv`, so the argument source alone restored nothing for them.
+- **Decision:** Remote Control is also read from Claude Code's own pid file `sessions/<pid>.json`, found by the existing
+  `ClaudeSessionLocator` (the same candidate config folders and start-time check as the session id; only that one
+  file per folder, no folder listing; the home folder from `FileManager`). `ClaudeSessionRemoteControlParser` (pure)
+  looks at two keys only: a non-empty string `bridgeSessionId` = on, a non-empty string `name` = the session's name,
+  used as the RC name when the arguments give none. Any other shape of those keys counts as absent; junk is `nil`.
+  RC on = `--remote-control` in `argv` OR the file's bridge. The arguments stay read once per process; the file is read
+  on every probe round, since RC can be turned on (or off) at any time. Missing, unreadable or unknown-shaped file:
+  the arguments are the fallback, no error is shown, the locator logs one failure by name (no content, no path).
+- **Why this source:** it is the only place the in-session switch shows; Kite already reads this file for the session
+  id and status. **Risk:** the file is Claude Code's internal, undocumented format and may change without notice; the
+  arguments remain the fallback, and a renamed key only means RC turned on in-session is not restored again.
+- **Consequences:** a session that turned RC off again resumes without it (the file's bridge is gone). The RC name
+  restored from the file is the session name, which may differ from a name the user typed after `/remote-control`.
+
