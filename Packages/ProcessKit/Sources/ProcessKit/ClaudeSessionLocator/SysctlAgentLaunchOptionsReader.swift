@@ -6,16 +6,25 @@ import os
 /// (RCRESUME, FR-TERM-108; ADR 2026-12-16 resume-keeps-remote-control-from-the-process-arguments), off the main actor:
 /// the `KERN_PROCARGS2` buffer (`ProcessArgumentsSysctl`, current user and start time checked) goes to
 /// `ProcessArgumentsParser`, then `ClaudeLaunchArguments`; the buffer is wiped and nothing else of it is kept (no
-/// prompt, no other option, no environment). Failures answer `nil` and are logged by name and errno only.
+/// prompt, no other option, no environment). Failures answer `nil` and are logged by name and errno only. RCRESUME2:
+/// `sessionRemoteControl` asks the Claude session locator for what the process's pid file says.
 public struct SysctlAgentLaunchOptionsReader: AgentLaunchOptionsReading {
     let log: any AgentSessionFactsLogging
+    /// RCRESUME2: finds the process's `sessions/<pid>.json`, the source of Remote Control turned on inside a session.
+    let sessionFiles: (any ClaudeSessionLocating)?
 
-    public init(logger: Logger) {
+    public init(logger: Logger, sessionFiles: (any ClaudeSessionLocating)? = nil) {
         log = OSLogAgentSessionFactsLog(logger: logger)
+        self.sessionFiles = sessionFiles
     }
 
-    init(log: any AgentSessionFactsLogging) {
+    init(log: any AgentSessionFactsLogging, sessionFiles: (any ClaudeSessionLocating)? = nil) {
         self.log = log
+        self.sessionFiles = sessionFiles
+    }
+
+    public func sessionRemoteControl(of process: AgentProcessIdentity) async -> AgentSessionRemoteControl? {
+        await sessionFiles?.sessionRemoteControl(of: process)
     }
 
     public func launchOptions(of process: AgentProcessIdentity, workingDirectory: URL?) async -> AgentLaunchOptions? {

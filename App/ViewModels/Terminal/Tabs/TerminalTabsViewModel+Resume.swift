@@ -85,6 +85,7 @@ extension TerminalTabsViewModel {
             next = kind == tab.runningAgent?.kind ? tab.runningAgent : TerminalAgentResume(kind: kind)
             if next != tab.runningAgent {
                 tab.launchOptionsProcess = nil // Another agent: its own arguments are read (`+AgentFacts`).
+                tab.launchArguments = nil
             }
         }
         var changed = false

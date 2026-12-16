@@ -106,6 +106,9 @@ final class TerminalTab: Identifiable {
     /// The agent process whose launch options `runningAgent` holds (RCRESUME, `+AgentFacts`): its arguments do not
     /// change while it runs, so they are read once per process. Memory only.
     @ObservationIgnored var launchOptionsProcess: AgentProcessIdentity?
+    /// What that process's arguments said (`nil`: unread), so the pid file's Remote Control (RCRESUME2), read on
+    /// every probe, is added to the same arguments each time. Memory only.
+    @ObservationIgnored var launchArguments: AgentLaunchOptions?
     /// The restored tab's Resume offer (G4): the session its record names, until the user resumes or dismisses it, or
     /// an agent runs in the tab. Kept across shell restarts; observable, the offer bar follows it.
     var resumeOffer: TerminalAgentResume?
@@ -249,6 +252,7 @@ final class TerminalTab: Identifiable {
         lastOutputAt = nil
         runningAgent = nil
         launchOptionsProcess = nil
+        launchArguments = nil
         noteAgentFacts(nil)
         forgetContextSamples()
     }

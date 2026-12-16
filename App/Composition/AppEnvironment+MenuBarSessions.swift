@@ -19,6 +19,8 @@ extension AppEnvironment {
         let appearance: AppearanceSettingsViewModel
         /// Reads the AI tool's own session files (FR-TERM-89).
         let factsReader: any AgentSessionFactsReading
+        /// Finds a Claude process's own pid file; RCRESUME2 reads Remote Control turned on inside a session there.
+        let claudeLocator: any ClaudeSessionLocating
         /// Reads the AI tools' account usage; `nil` under tests.
         let usageReader: (any AccountUsageReading)?
         /// Whether a sessions board is on screen (G3): the facts are wanted then too.
@@ -47,7 +49,8 @@ extension AppEnvironment {
         )
         let boardIsVisible = parts.boardIsVisible
         let launchOptions: any AgentLaunchOptionsReading = isUnderTest
-            ? NoAgentLaunchOptionsReader() : SysctlAgentLaunchOptionsReader(logger: logger)
+            ? NoAgentLaunchOptionsReader()
+            : SysctlAgentLaunchOptionsReader(logger: logger, sessionFiles: parts.claudeLocator)
         parts.registry.agentFacts = TerminalAgentFactsFeed(
             reader: parts.factsReader, launchOptions: launchOptions
         ) { [weak viewModel] in

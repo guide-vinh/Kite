@@ -18,11 +18,12 @@ extension ClaudeSessionLocator {
         do throws(AgentSessionFactsError) {
             let data = try fileReader.contents(of: file, maxBytes: ProcessKitLimits.agentPidFileMaxBytes)
             // `try?`: a pid file that does not decode is malformed (it may be half written); reported as `.malformed`.
-            guard let record = try? JSONDecoder().decode(ClaudePidRecord.self, from: data),
+            guard var record = try? JSONDecoder().decode(ClaudePidRecord.self, from: data),
                   ClaudeProjectFolder.isSafeSessionID(record.sessionId)
             else {
                 throw .malformed
             }
+            record.remoteControl = ClaudeSessionRemoteControlParser.remoteControl(in: data)
             guard let started = record.startedAt.date,
                   abs(started.timeIntervalSince(process.startedAt)) <= AgentSessionFactsReader.startTolerance
             else {

@@ -34,4 +34,16 @@ public struct AgentLaunchOptions: Sendable, Equatable {
             additionalDirectories: additionalDirectories.filter(keep)
         )
     }
+
+    /// These options with what the session's pid file says (RCRESUME2): Remote Control is on when the arguments or
+    /// the file say so; the name is the arguments' one, else the file's. `nil` (no file read) changes nothing.
+    public func adding(_ session: AgentSessionRemoteControl?) -> AgentLaunchOptions {
+        guard let session, session.isOn else {
+            return self
+        }
+        return AgentLaunchOptions(
+            remoteControl: true, remoteControlName: remoteControl ? remoteControlName ?? session.name : session.name,
+            additionalDirectories: additionalDirectories
+        )
+    }
 }

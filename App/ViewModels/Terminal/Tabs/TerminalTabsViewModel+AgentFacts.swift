@@ -92,20 +92,27 @@ extension TerminalTabsViewModel {
         }
     }
 
-    /// RCRESUME (FR-TERM-108): reads `process`'s `--remote-control` and `--add-dir` once per process and keeps them
-    /// with the tab's running agent, written with the record when they changed.
+    /// RCRESUME (FR-TERM-108): reads `process`'s `--remote-control` and `--add-dir` once per process; RCRESUME2: reads
+    /// what its pid file says about Remote Control on every call (it can be turned on inside the session) and adds
+    /// it. Kept with the tab's running agent, written with the record when they changed.
     private func refreshLaunchOptions(
         of tab: TerminalTab, process: AgentProcessIdentity, folder: URL, feed: TerminalAgentFactsFeed
     ) async {
-        guard tab.launchOptionsProcess != process, let sessionID = tab.session?.id else {
+        guard let sessionID = tab.session?.id else {
             return
         }
-        let options = await feed.launchOptions.launchOptions(of: process, workingDirectory: folder)
+        let isNewProcess = tab.launchOptionsProcess != process
+        let arguments = isNewProcess
+            ? await feed.launchOptions.launchOptions(of: process, workingDirectory: folder) : tab.launchArguments
+        let session = await feed.launchOptions.sessionRemoteControl(of: process)
         guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil, let running = tab.runningAgent else {
             return // The tab restarted, or its agent ended, while the process was read.
         }
         tab.launchOptionsProcess = process
-        if let options, options != running.launch { // Unread (`nil`): what is known stays.
+        tab.launchArguments = arguments
+        // Unread arguments (`nil`): what is known stays, and only the pid file can add Remote Control to it.
+        let options = (arguments ?? running.launch).adding(session)
+        if options != running.launch {
             tab.runningAgent = running.with(launch: options)
             persistTabs()
         }

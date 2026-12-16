@@ -50,6 +50,32 @@ struct TerminalResumeLaunchOptionsTests {
         viewModel.terminateAll()
     }
 
+    /// RCRESUME2: Remote Control turned on inside the session shows only in its pid file, read on every probe; the
+    /// arguments stay read once, and the file's session name is the Remote Control name.
+    @Test func remoteControlTurnedOnInsideTheSessionComesFromThePidFile() async throws {
+        let viewModel = await restoredPanel([TerminalTabRecord(customName: nil, folder: nil)])
+        let tab = try #require(viewModel.tabs.first)
+        let session = try #require(fixture.session(of: tab))
+        session.agentProcessResult = AgentProcessIdentity(pid: 8, startedAt: Date(), kind: .claude)
+        viewModel.noteForegroundActivity([TerminalBusyTab(tabID: tab.id, title: "", processNames: ["claude"])])
+        let reader = FakeAgentSessionFactsReader()
+        reader.setFacts(AgentSessionFacts(sessionID: Self.id), pid: 8)
+        let options = FakeAgentLaunchOptionsReader()
+        options.set(AgentLaunchOptions(additionalDirectories: [Self.kept]), pid: 8)
+        options.setSession(AgentSessionRemoteControl(isOn: false, name: "Hako"), pid: 8)
+        let feed = TerminalAgentFactsFeed(reader: reader, launchOptions: options, isWanted: { false })
+        await viewModel.refreshAgentFacts(using: feed)
+        #expect(storedTabs.first?.agentRemoteControl != true, "not on yet")
+        options.setSession(AgentSessionRemoteControl(isOn: true, name: "Hako"), pid: 8)
+        await viewModel.refreshAgentFacts(using: feed)
+        let launch = AgentLaunchOptions(
+            remoteControl: true, remoteControlName: "Hako", additionalDirectories: [Self.kept]
+        )
+        #expect(storedTabs.map(\.agent) == [TerminalAgentResume(kind: .claude, sessionID: Self.id, launch: launch)])
+        #expect(options.reads == 1, "the arguments of one process are still read once")
+        viewModel.terminateAll()
+    }
+
     @Test func resumeTypesRemoteControlAndTheFoldersStillThere() async throws {
         let launch = AgentLaunchOptions(
             remoteControl: true, remoteControlName: "Hako hub", additionalDirectories: [Self.kept, Self.gone]
