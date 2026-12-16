@@ -58,6 +58,24 @@ struct UpdateRelaunchTests {
         #expect((object["startedAt"] as? NSNumber)?.int64Value == 1_764_800_000_123)
     }
 
+    /// RCRESUME2: the third AR stub's pid file says Remote Control was turned on inside the session; the others don't.
+    @Test func thePidRecordCanSayRemoteControlIsOn() throws {
+        let started = Date(timeIntervalSince1970: 1_764_800_000)
+        let plain = try UpdateRelaunchFixture.pidRecord(sessionID: Self.id, cwd: "/agent", startedAt: started)
+        let plainObject = try #require(try JSONSerialization.jsonObject(with: plain) as? [String: Any])
+        #expect(plainObject["bridgeSessionId"] == nil && plainObject["name"] == nil)
+        let data = try UpdateRelaunchFixture.pidRecord(
+            sessionID: Self.id, cwd: "/agent", startedAt: started, remoteControlName: "arfile"
+        )
+        let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect((object["bridgeSessionId"] as? String)?.isEmpty == false)
+        #expect(object["name"] as? String == "arfile")
+        let resumed = "/agent/interp/claude /agent/stubs/bin/claude --resume \(Self.id) --remote-control arfile"
+        #expect(UpdateRelaunchFixture.carriesRemoteControl(resumed, named: "arfile"))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl(resumed, named: "arhub"))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl("/agent/stubs/bin/claude --resume x", named: "arfile"))
+    }
+
     @Test func theResumedIDIsReadFromTheStubsArguments() {
         let interp = "/agent/stubs/interp/claude/bash"
         #expect(fixture.resumedSessionID(arguments: "\(interp) /agent/stubs/bin/claude --resume \(Self.id)") == Self.id)

@@ -47,7 +47,10 @@ struct UpdateRelaunchDriver {
     }
 
     /// Starts the claude stub `name` in the shown tab and writes its Claude pid file naming `sessionID`.
-    func startStub(_ name: String, sessionID: String, cwd: URL, extra: [String] = []) async throws {
+    /// RCRESUME2: `remoteControlName` writes the pid file as Claude Code does after `/remote-control` in the session.
+    func startStub(
+        _ name: String, sessionID: String, cwd: URL, extra: [String] = [], remoteControlName: String? = nil
+    ) async throws {
         try await stubs.start(.claude, name: name, extra: extra)
         let tree = try await workspace.processTree()
         guard let row = tree.descendants(of: context.pid).first(where: {
@@ -55,7 +58,9 @@ struct UpdateRelaunchDriver {
         }), let started = Self.startTime(of: row.pid) else {
             throw V1CheckError.notFound("the claude stub \(name)'s process and start time")
         }
-        let record = try UpdateRelaunchFixture.pidRecord(sessionID: sessionID, cwd: cwd.path, startedAt: started)
+        let record = try UpdateRelaunchFixture.pidRecord(
+            sessionID: sessionID, cwd: cwd.path, startedAt: started, remoteControlName: remoteControlName
+        )
         try record.write(to: fixture.sessionsFolder.appending(path: "\(row.pid).json"), options: .atomic)
         context.log("stub \(name) pid \(row.pid): Claude pid file with session \(sessionID)")
     }

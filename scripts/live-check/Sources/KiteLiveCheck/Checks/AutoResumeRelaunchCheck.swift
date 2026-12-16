@@ -5,17 +5,22 @@ import LiveCheckCore
 /// writes the marker, the quit is answered, the build is bumped (an installed update) and the copy launched again; each
 /// restored tab then runs `claude --resume <its id>` (the stub, the fixture PATH has no other claude) on its own.
 /// RCRESUME: the first stub starts with `--remote-control arhub --add-dir <the fixture repo>`; its resume must carry
-/// both again, and the second (started without) must not get Remote Control.
+/// both again, and the second (started without) must not get Remote Control. RCRESUME2: the third starts without
+/// `--remote-control`, but its pid file says Remote Control was turned on inside the session (`bridgeSessionId`, name
+/// `arfile`); its resume must carry `--remote-control arfile`.
 struct AutoResumeRelaunchCheck: Check {
     let id = "AR.relaunch"
     private static let sessions = [
         (name: "arone", id: "0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c10"),
         (name: "artwo", id: "5d1e9a7b-2c4f-4e8a-b3d6-9f0a1c2e3b4d"),
+        (name: "arthree", id: "9c3a5e7f-1b2d-4f6a-8e0c-2d4b6f8a0c1e"),
     ]
 
     private static let storedNil = "null"
     /// RCRESUME: the Remote Control name the first stub starts with.
     private static let remoteControlName = "arhub"
+    /// RCRESUME2: the session name the third stub's pid file gives with its Remote Control bridge.
+    private static let sessionFileName = "arfile"
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let driver = UpdateRelaunchDriver(context: context)
@@ -37,6 +42,11 @@ struct AutoResumeRelaunchCheck: Check {
             )
             _ = try await driver.t43.terminal.newTab()
             try await driver.startStub(Self.sessions[1].name, sessionID: Self.sessions[1].id, cwd: folder)
+            _ = try await driver.t43.terminal.newTab()
+            try await driver.startStub(
+                Self.sessions[2].name, sessionID: Self.sessions[2].id, cwd: folder,
+                remoteControlName: Self.sessionFileName
+            )
             try await beforeRelaunch(driver, &verdict)
             try driver.clearResumedStubCue()
             let build = try await driver.build()
@@ -54,18 +64,20 @@ struct AutoResumeRelaunchCheck: Check {
         let known = try await Waiter.until(timeout: Timing.updateRelaunchFactsWait) {
             tabs = try await driver.pref(UpdateRelaunchLabels.openTabsKey) ?? ""
             return ids.allSatisfy(tabs.contains) && tabs.contains(Self.remoteControlName)
+                && tabs.contains(Self.sessionFileName)
         }
         verdict.require(
-            known, "the tabs' record names both session ids and the first one's Remote Control", seen: tabs
+            known, "the tabs' record names every session id, the first one's and the third one's Remote Control",
+            seen: tabs
         )
         let reply = try await driver.sendUpdateRelaunch()
         verdict.note("hook: \(reply.detail)")
         var marker = ""
         let written = try await Waiter.until(timeout: Timing.updateRelaunchMarkerWait) {
             marker = try await driver.pref(UpdateRelaunchLabels.markerKey) ?? ""
-            return marker.contains("\"tabIndex\":0") && marker.contains("\"tabIndex\":1")
+            return Self.sessions.indices.allSatisfy { marker.contains("\"tabIndex\":\($0)") }
         }
-        verdict.require(written, "the running copy writes the relaunch marker naming both tabs", seen: marker)
+        verdict.require(written, "the running copy writes the relaunch marker naming every tab", seen: marker)
         let quit = try await driver.waitForQuit(timeout: Timing.updateRelaunchQuitWait)
         verdict.require(quit, "the copy quits for the relaunch (Terminate answered)", seen: quit ? "quit" : "runs")
         driver.writeEvidence("ar-marker.json", text: marker)
@@ -106,7 +118,7 @@ struct AutoResumeRelaunchCheck: Check {
     }
 
     /// RCRESUME: the first session's resume carries `--remote-control arhub --add-dir <folder>`; the second gets no
-    /// Remote Control.
+    /// Remote Control; RCRESUME2: the third gets `--remote-control arfile` from its pid file.
     @MainActor
     private func launchOptionsCameBack(
         _ driver: UpdateRelaunchDriver, folder: String, _ verdict: inout TerminalVerdict
@@ -114,6 +126,7 @@ struct AutoResumeRelaunchCheck: Check {
         let rows = try await driver.resumedRows()
         let first = rows.first { $0.id == Self.sessions[0].id }?.arguments ?? ""
         let second = rows.first { $0.id == Self.sessions[1].id }?.arguments ?? ""
+        let third = rows.first { $0.id == Self.sessions[2].id }?.arguments ?? ""
         verdict.require(
             UpdateRelaunchFixture.carriesLaunchOptions(first, remoteControlName: Self.remoteControlName, folder: folder),
             "the first tab's resume carries --remote-control \(Self.remoteControlName) and its --add-dir folder",
@@ -123,6 +136,11 @@ struct AutoResumeRelaunchCheck: Check {
             !second.isEmpty && !UpdateRelaunchFixture.carriesRemoteControl(second),
             "the second tab's resume has no --remote-control (it was started without)",
             seen: second.isEmpty ? "no resumed stub" : second
+        )
+        verdict.require(
+            UpdateRelaunchFixture.carriesRemoteControl(third, named: Self.sessionFileName),
+            "the third tab's resume carries --remote-control \(Self.sessionFileName) from its pid file (RCRESUME2)",
+            seen: third.isEmpty ? "no resumed stub" : third
         )
     }
 

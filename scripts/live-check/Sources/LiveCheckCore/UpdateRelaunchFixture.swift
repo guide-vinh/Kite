@@ -82,13 +82,26 @@ public struct UpdateRelaunchFixture: Sendable, Equatable {
     }
 
     /// Claude Code's pid file for a stub `pid` started at `startedAt` in `cwd` (epoch milliseconds, as Claude writes).
-    public static func pidRecord(sessionID: String, cwd: String, startedAt: Date) throws -> Data {
-        let record: [String: Any] = [
+    /// RCRESUME2: with `remoteControlName`, the file also says what Claude Code writes when Remote Control is turned
+    /// on inside the session: a `bridgeSessionId` and the session's `name`.
+    public static func pidRecord(
+        sessionID: String, cwd: String, startedAt: Date, remoteControlName: String? = nil
+    ) throws -> Data {
+        var record: [String: Any] = [
             "sessionId": sessionID, "cwd": cwd,
             "startedAt": Int64((startedAt.timeIntervalSince1970 * 1000).rounded()), "status": "idle",
         ]
+        if let remoteControlName {
+            record[bridgeSessionKey] = stubBridgeSessionID
+            record[sessionNameKey] = remoteControlName
+        }
         return try JSONSerialization.data(withJSONObject: record, options: [.sortedKeys])
     }
+
+    static let bridgeSessionKey = "bridgeSessionId"
+    static let sessionNameKey = "name"
+    /// An invented bridge id (the stub has no Remote Control; Kite only checks that one is there).
+    static let stubBridgeSessionID = "session_arstub000000000000000000"
 
     /// The session id a process's arguments resume with the claude stub (`<interp> <bin>/claude --resume <id>`), or
     /// `nil` for any other process.
@@ -106,6 +119,11 @@ public struct UpdateRelaunchFixture: Sendable, Equatable {
         _ arguments: String, remoteControlName name: String, folder: String
     ) -> Bool {
         arguments.contains("\(remoteControlOption) \(name)") && arguments.contains("\(addDirectoryOption) \(folder)")
+    }
+
+    /// Whether a resumed stub's `arguments` carry `--remote-control <name>` (RCRESUME2: the name from its pid file).
+    public static func carriesRemoteControl(_ arguments: String, named name: String) -> Bool {
+        arguments.contains("\(remoteControlOption) \(name)")
     }
 
     /// Whether `arguments` carry Remote Control at all.
