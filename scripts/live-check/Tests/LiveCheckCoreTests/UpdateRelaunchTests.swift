@@ -72,4 +72,31 @@ struct UpdateRelaunchTests {
         #expect(UpdateRelaunchFixture.nextBuild(after: "13") == "14")
         #expect(UpdateRelaunchFixture.nextBuild(after: "1.2") == nil)
     }
+
+    @Test func theResumeCarriesRemoteControlAndTheFolder() {
+        let resumed = "/agent/interp/claude /agent/stubs/bin/claude --settings /tmp/s.json --resume \(Self.id)"
+            + " --remote-control arhub --add-dir /agent/fixtures/in sync"
+        let folder = "/agent/fixtures/in sync"
+        #expect(UpdateRelaunchFixture.carriesLaunchOptions(resumed, remoteControlName: "arhub", folder: folder))
+        #expect(UpdateRelaunchFixture.carriesRemoteControl(resumed))
+        let plain = "/agent/interp/claude /agent/stubs/bin/claude --resume \(Self.id)"
+        #expect(!UpdateRelaunchFixture.carriesLaunchOptions(plain, remoteControlName: "arhub", folder: "/agent/fixtures"))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl(plain))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl(plain + " --remote-control-session-name-prefix x"))
+    }
+
+    @Test func aStubStartsWithQuotedExtraWordsOnly() {
+        let root = "/tmp/kite-checkout/build/live-check/agent/stubs"
+        let layout = AgentStubLayout(root: URL(fileURLWithPath: root))
+        let line = AgentStubCommand.start(.claude, name: "arone", layout: layout, extra: ["--remote-control", "/a b"])
+        #expect(line == "'\(root)/bin/claude' --name arone '--remote-control' '/a b'")
+        let typed = AgentStubCommand.exportAndStart(.claude, name: "arone", layout: layout, extra: ["/a b"]) ?? ""
+        #expect(AgentStubCommand.startsOnlyAStub(typed, layout: layout))
+        for word in ["it's", "a;b", "a\\b", "", "Dự án", "a\nb"] {
+            #expect(AgentStubCommand.start(.claude, name: "arone", layout: layout, extra: [word]) == nil)
+        }
+        let row = "/agent/interp/claude \(root)/bin/claude --name arone --remote-control arhub"
+        #expect(AgentStubCommand.isStubRow(row, kind: .claude, name: "arone", layout: layout))
+        #expect(!AgentStubCommand.isStubRow(row, kind: .claude, name: "aron", layout: layout))
+    }
 }
