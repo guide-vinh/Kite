@@ -58,6 +58,24 @@ struct UpdateRelaunchTests {
         #expect((object["startedAt"] as? NSNumber)?.int64Value == 1_764_800_000_123)
     }
 
+    /// RCRESUME2: the third AR stub's pid file says Remote Control was turned on inside the session; the others don't.
+    @Test func thePidRecordCanSayRemoteControlIsOn() throws {
+        let started = Date(timeIntervalSince1970: 1_764_800_000)
+        let plain = try UpdateRelaunchFixture.pidRecord(sessionID: Self.id, cwd: "/agent", startedAt: started)
+        let plainObject = try #require(try JSONSerialization.jsonObject(with: plain) as? [String: Any])
+        #expect(plainObject["bridgeSessionId"] == nil && plainObject["name"] == nil)
+        let data = try UpdateRelaunchFixture.pidRecord(
+            sessionID: Self.id, cwd: "/agent", startedAt: started, remoteControlName: "arfile"
+        )
+        let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect((object["bridgeSessionId"] as? String)?.isEmpty == false)
+        #expect(object["name"] as? String == "arfile")
+        let resumed = "/agent/interp/claude /agent/stubs/bin/claude --resume \(Self.id) --remote-control arfile"
+        #expect(UpdateRelaunchFixture.carriesRemoteControl(resumed, named: "arfile"))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl(resumed, named: "arhub"))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl("/agent/stubs/bin/claude --resume x", named: "arfile"))
+    }
+
     @Test func theResumedIDIsReadFromTheStubsArguments() {
         let interp = "/agent/stubs/interp/claude/bash"
         #expect(fixture.resumedSessionID(arguments: "\(interp) /agent/stubs/bin/claude --resume \(Self.id)") == Self.id)
@@ -71,5 +89,32 @@ struct UpdateRelaunchTests {
     @Test func theNextBuildIsOneMore() {
         #expect(UpdateRelaunchFixture.nextBuild(after: "13") == "14")
         #expect(UpdateRelaunchFixture.nextBuild(after: "1.2") == nil)
+    }
+
+    @Test func theResumeCarriesRemoteControlAndTheFolder() {
+        let resumed = "/agent/interp/claude /agent/stubs/bin/claude --settings /tmp/s.json --resume \(Self.id)"
+            + " --remote-control arhub --add-dir /agent/fixtures/in sync"
+        let folder = "/agent/fixtures/in sync"
+        #expect(UpdateRelaunchFixture.carriesLaunchOptions(resumed, remoteControlName: "arhub", folder: folder))
+        #expect(UpdateRelaunchFixture.carriesRemoteControl(resumed))
+        let plain = "/agent/interp/claude /agent/stubs/bin/claude --resume \(Self.id)"
+        #expect(!UpdateRelaunchFixture.carriesLaunchOptions(plain, remoteControlName: "arhub", folder: "/agent/fixtures"))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl(plain))
+        #expect(!UpdateRelaunchFixture.carriesRemoteControl(plain + " --remote-control-session-name-prefix x"))
+    }
+
+    @Test func aStubStartsWithQuotedExtraWordsOnly() {
+        let root = "/tmp/kite-checkout/build/live-check/agent/stubs"
+        let layout = AgentStubLayout(root: URL(fileURLWithPath: root))
+        let line = AgentStubCommand.start(.claude, name: "arone", layout: layout, extra: ["--remote-control", "/a b"])
+        #expect(line == "'\(root)/bin/claude' --name arone '--remote-control' '/a b'")
+        let typed = AgentStubCommand.exportAndStart(.claude, name: "arone", layout: layout, extra: ["/a b"]) ?? ""
+        #expect(AgentStubCommand.startsOnlyAStub(typed, layout: layout))
+        for word in ["it's", "a;b", "a\\b", "", "Dự án", "a\nb"] {
+            #expect(AgentStubCommand.start(.claude, name: "arone", layout: layout, extra: [word]) == nil)
+        }
+        let row = "/agent/interp/claude \(root)/bin/claude --name arone --remote-control arhub"
+        #expect(AgentStubCommand.isStubRow(row, kind: .claude, name: "arone", layout: layout))
+        #expect(!AgentStubCommand.isStubRow(row, kind: .claude, name: "aron", layout: layout))
     }
 }

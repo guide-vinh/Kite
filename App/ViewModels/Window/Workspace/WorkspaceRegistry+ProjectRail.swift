@@ -28,4 +28,12 @@ extension WorkspaceRegistry: ProjectRailSource {
             .running(processNames: $0.processNames, includesClaude: $0.includesClaude, includesCodex: $0.includesCodex)
         }
     }
+
+    /// RCRESUME2 (FR-TERM-108): before the app quits, every open project's Claude tabs write their Remote Control and
+    /// `--add-dir` folders with the record (`TerminalTabsViewModel.captureAgentLaunchOptions(using:)`).
+    func captureAgentLaunchOptions() async {
+        for workspace in openWorkspaces {
+            await workspace.terminal.captureAgentLaunchOptions(using: agentFacts)
+        }
+    }
 }

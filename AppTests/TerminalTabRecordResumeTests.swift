@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 @testable import Kite
 import Testing
@@ -60,5 +61,34 @@ struct TerminalTabRecordResumeTests {
         #expect(!TerminalAgentResume(kind: .claude, sessionID: "c0de2").resumesByID)
         #expect(!TerminalAgentResume(kind: .claude).resumesByID)
         #expect(TerminalAgentResume(kind: .codex, sessionID: "bad id").line == "codex resume")
+    }
+
+    @Test func theLaunchOptionsRoundTrip() throws {
+        let launch = AgentLaunchOptions(
+            remoteControl: true, remoteControlName: "Hako hub",
+            additionalDirectories: [URL(filePath: "/projects/Dự án", directoryHint: .isDirectory)]
+        )
+        let agent = TerminalAgentResume(kind: .claude, sessionID: Self.id, launch: launch)
+        let record = TerminalTabsRecord(
+            project: Self.project, tabs: [TerminalTabRecord(customName: nil, folder: nil, agent: agent)],
+            selectedIndex: 0
+        )
+        let decoded = try JSONDecoder().decode(TerminalTabsRecord.self, from: JSONEncoder().encode(record))
+        #expect(decoded.tabs.first?.agent == agent)
+        #expect(decoded.version == 4)
+    }
+
+    @Test func aRecordWithoutTheLaunchOptionsResumesWithoutThem() throws {
+        let json = """
+        [{"version":4,"project":"file:///projects/kite/",\
+        "tabs":[{"customName":null,"folder":null,"agentKind":"claude","agentSessionID":"\(Self.id)"}],\
+        "selectedIndex":0}]
+        """
+        let records = try JSONDecoder().decode([TerminalTabsRecord].self, from: Data(json.utf8))
+        let tab = try #require(records.first?.tabs.first)
+        #expect(tab.agentRemoteControl == nil)
+        #expect(tab.agentAdditionalDirectories == nil)
+        #expect(tab.agent == TerminalAgentResume(kind: .claude, sessionID: Self.id))
+        #expect(tab.agent?.line == "claude --resume \(Self.id)")
     }
 }

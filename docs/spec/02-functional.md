@@ -3985,6 +3985,21 @@ OSC 52 clipboard handling and title reports are security requirements: see
 
 ## ENV — Shell environment
 
+### FR-TERM-108 · A resumed Claude Code session keeps Remote Control and its added folders
+- A Claude Code tab remembers, with its session id (FR-TERM-94), what the session was started with that a resume must
+  type again: `--remote-control` on or off, the name given to it, and every `--add-dir` folder. Kite reads them from the
+  running `claude` process's own arguments (`KERN_PROCARGS2`, current user only, once per process), so a session the
+  user started by hand counts as much as one Kite typed; nothing else of the arguments is kept or logged.
+- Remote Control turned on inside a running session (`/remote-control`) never shows in the arguments: Kite also reads
+  that one process's Claude Code pid file (`sessions/<pid>.json` in its config folder, on every probe round). A
+  non-empty `bridgeSessionId` turns Remote Control on; the arguments' name wins, else the file's `name`. A missing,
+  unreadable or unknown-shaped file falls back to the arguments, shows no error and logs one line by name only.
+- Resume, Resume All and the update resume type `claude --resume <id> --remote-control [name] --add-dir <folder> …`,
+  every value through `ShellWord`. A folder that is no longer a folder is left out (the log counts it, never names it);
+  a name that cannot be typed safely or reads as an option is left out while Remote Control stays on.
+- Codex lines and the session picker (no or an invalid id) are unchanged. An older record without these fields resumes
+  as before. ADR 2026-12-16 resume-keeps-remote-control-from-the-process-arguments.
+
 ### FR-ENV-01 · Resolve the login shell
 - **Statement:** Kite shall take the user's login shell from `$SHELL` if it is an absolute path to an executable
   non-directory file. Otherwise it uses the account's shell from the user database (`getpwuid_r(getuid())`), with

@@ -72,6 +72,18 @@ public actor ClaudeSessionLocator: ClaudeSessionLocating {
         }
     }
 
+    /// RCRESUME2: Remote Control as the pid record matching `process` says, read again on each call (the PO turns it on
+    /// inside a session). Only that one `sessions/<pid>.json` per candidate folder is read, no folder is listed; when
+    /// none matches, `outcome` logs one failure by name and the answer is `nil` (the arguments are the fallback).
+    public func sessionRemoteControl(of process: AgentProcessIdentity) async -> AgentSessionRemoteControl? {
+        guard process.kind == .claude,
+              case let .found(found) = await outcome(for: process, findsTranscript: false)
+        else {
+            return nil
+        }
+        return found.record.remoteControl
+    }
+
     /// The first candidate folder whose pid record matches `process`, with the record and (when `findsTranscript`)
     /// the transcript file; else the folders looked in. One failure is logged: the first that is not `.missing`, else
     /// `.missing`.

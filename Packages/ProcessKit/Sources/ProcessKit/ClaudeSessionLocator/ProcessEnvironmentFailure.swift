@@ -1,4 +1,4 @@
-/// Why a process's environment was not read (CHATVIEW), for the log by name only.
+/// Why a process's environment (CHATVIEW) or arguments (RCRESUME) were not read, for the log by name only.
 enum ProcessEnvironmentFailure: String, Sendable, Equatable {
     /// The process is gone (or its pid now belongs to a process started at another time).
     case noSuchProcess

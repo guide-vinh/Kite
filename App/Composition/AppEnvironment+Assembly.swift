@@ -155,11 +155,14 @@ extension AppEnvironment {
         return registry
     }
 
-    /// Asks before quitting while a window has unsaved changes; flushes the command history first.
+    /// Asks before quitting while a window has unsaved changes; before the app goes, writes each Claude tab's Remote
+    /// Control with the record (RCRESUME2) and flushes the command history.
     static func terminationGuard(registry: WorkspaceRegistry, services: WorkspaceServices) -> TerminationGuard {
-        TerminationGuard(
-            workspaces: { registry.openWorkspaces }, beforeQuit: flushBeforeQuit(services.commandHistory)
-        )
+        let flush = flushBeforeQuit(services.commandHistory)
+        return TerminationGuard(workspaces: { registry.openWorkspaces }, beforeQuit: {
+            await registry.captureAgentLaunchOptions()
+            await flush?()
+        })
     }
 
     /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.

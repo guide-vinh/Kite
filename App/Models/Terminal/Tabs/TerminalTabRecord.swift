@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// One remembered terminal tab (`TerminalTabsRecord`): the name the user gave it, the folder its shell was in, when its
@@ -42,6 +43,15 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
     /// (never written `false`): not. Added within version 4 like `isInEditorArea`.
     let isAdoptedCoordinator: Bool?
 
+    /// `true` when the agent ran with `--remote-control` (RCRESUME, FR-TERM-108); `nil` (never written `false`): not,
+    /// and in every older record. Added within version 4 like `isInEditorArea`: an older build ignores the key.
+    let agentRemoteControl: Bool?
+    /// The name given to `--remote-control`, when one was (RCRESUME); `nil`: none. Added within version 4.
+    let agentRemoteControlName: String?
+    /// The agent's `--add-dir` folders (RCRESUME); `nil` (never written empty): none. Added within version 4. Checked
+    /// again before the resume types them (a folder that is gone is left out).
+    let agentAdditionalDirectories: [URL]?
+
     init(
         customName: String?, folder: URL?, scrollbackID: UUID? = nil, claudeSessionName: String? = nil,
         agent: TerminalAgentResume? = nil, isInEditorArea: Bool = false,
@@ -54,6 +64,10 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
         self.claudeSessionName = claudeSessionName
         agentKind = agent?.kind.rawValue
         agentSessionID = agent?.sessionID
+        let launch = agent?.launch ?? .none
+        agentRemoteControl = launch.remoteControl ? true : nil
+        agentRemoteControlName = launch.remoteControlName
+        agentAdditionalDirectories = launch.additionalDirectories.isEmpty ? nil : launch.additionalDirectories
         self.isInEditorArea = isInEditorArea ? true : nil
         self.isEditorAreaActive = isInEditorArea && isEditorAreaActive ? true : nil
         self.editorStripIndex = isInEditorArea ? editorStripIndex : nil
@@ -64,6 +78,10 @@ struct TerminalTabRecord: Codable, Sendable, Equatable {
 
     /// The AI session the restored tab offers to resume; `nil` when none ran or its kind is unknown.
     var agent: TerminalAgentResume? {
-        TerminalAgentResume(recordKind: agentKind, sessionID: agentSessionID)
+        let launch = AgentLaunchOptions(
+            remoteControl: agentRemoteControl ?? false, remoteControlName: agentRemoteControlName,
+            additionalDirectories: agentAdditionalDirectories ?? []
+        )
+        return TerminalAgentResume(recordKind: agentKind, sessionID: agentSessionID, launch: launch)
     }
 }

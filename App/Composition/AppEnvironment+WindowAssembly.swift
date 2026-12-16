@@ -100,7 +100,7 @@ extension AppEnvironment {
         let menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher,
             projectRouter: window.router, rail: rail, appearance: appearance,
-            factsReader: shell.facts,
+            factsReader: shell.facts, claudeLocator: shell.locator,
             usageReader: Self.accountUsageReader(
                 bundle: context.bundle, isUnderTest: context.isUnderTest, facts: shell.facts
             ),

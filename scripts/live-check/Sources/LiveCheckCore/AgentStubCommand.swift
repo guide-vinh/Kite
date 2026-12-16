@@ -22,15 +22,34 @@ public enum AgentStubCommand {
     public static let whichLine =
         "printf 'L2-%s:%s\(whichSuffix)\\n' which \"$(command -v claude)\" which \"$(command -v codex)\""
 
-    /// `'<bin>/<kind>' --name <name>`, or `nil` when the name is not a safe word or the layout is not usable.
-    public static func start(_ kind: AgentStubKind, name: String, layout: AgentStubLayout) -> String? {
-        guard AgentStubLayout.isSafeName(name), layout.problem() == nil else { return nil }
-        return "'\(layout.script(kind).path)' --name \(name)"
+    /// `'<bin>/<kind>' --name <name>`, then each of `extra` in single quotes (RCRESUME: the options a real session was
+    /// started with), or `nil` when the name is not a safe word, an extra word is not `isSafeExtra`, or the layout is
+    /// not usable.
+    public static func start(
+        _ kind: AgentStubKind, name: String, layout: AgentStubLayout, extra: [String] = []
+    ) -> String? {
+        guard AgentStubLayout.isSafeName(name), extra.allSatisfy(isSafeExtra), layout.problem() == nil else {
+            return nil
+        }
+        return (["'\(layout.script(kind).path)' --name \(name)"] + extra.map { "'\($0)'" }).joined(separator: " ")
     }
 
+    /// Whether `word` can follow the stub's name in single quotes: printable ASCII without `'`, `;` or a backslash.
+    public static func isSafeExtra(_ word: String) -> Bool {
+        !word.isEmpty && word.unicodeScalars.allSatisfy { scalar in
+            scalar.value >= asciiSpace && scalar.value < asciiDelete && !unsafeExtraScalars.contains(scalar)
+        }
+    }
+
+    private static let asciiSpace: UInt32 = 0x20
+    private static let asciiDelete: UInt32 = 0x7F
+    private static let unsafeExtraScalars: Set<Unicode.Scalar> = ["'", ";", "\\"]
+
     /// The export line and the start line together (one Return).
-    public static func exportAndStart(_ kind: AgentStubKind, name: String, layout: AgentStubLayout) -> String? {
-        start(kind, name: name, layout: layout).map { "\(exportPath(layout)); \($0)" }
+    public static func exportAndStart(
+        _ kind: AgentStubKind, name: String, layout: AgentStubLayout, extra: [String] = []
+    ) -> String? {
+        start(kind, name: name, layout: layout, extra: extra).map { "\(exportPath(layout)); \($0)" }
     }
 
     /// Whether `line` starts a program inside the stubs' bin folder and nothing else could run first: the line's
@@ -70,7 +89,8 @@ public enum AgentStubCommand {
         name: String,
         layout: AgentStubLayout
     ) -> Bool {
-        arguments.hasSuffix("\(layout.script(kind).path) --name \(name)")
+        let row = "\(layout.script(kind).path) --name \(name)"
+        return arguments.hasSuffix(row) || arguments.contains(row + " ") // RCRESUME: extra words may follow.
     }
 
     /// Any stub row, whatever its kind and name.

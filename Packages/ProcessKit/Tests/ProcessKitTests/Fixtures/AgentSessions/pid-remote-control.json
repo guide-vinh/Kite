@@ -1,0 +1,15 @@
+{
+  "pid": 4242,
+  "sessionId": "0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c10",
+  "cwd": "/Volumes/Work/sample-app",
+  "startedAt": 1795165200000,
+  "version": "9.9.9",
+  "kind": "interactive",
+  "name": "Sample hub",
+  "nameSource": "user",
+  "status": "idle",
+  "statusUpdatedAt": 1795165260000,
+  "bridgeSessionId": "session_invented0000000000000000",
+  "bridgeExtra": {"nested": [1, 2, 3]},
+  "messagingSocketPath": "/nowhere/sock"
+}
