@@ -40,7 +40,7 @@ public enum ClaudeLaunchLine {
     }
 
     /// The folder's path without the trailing `/` a directory URL carries (the root stays `/`).
-    private static func path(of directory: URL) -> String {
+    static func path(of directory: URL) -> String {
         let path = directory.path(percentEncoded: false)
         guard path.count > pathSeparator.count, path.hasSuffix(pathSeparator) else {
             return path

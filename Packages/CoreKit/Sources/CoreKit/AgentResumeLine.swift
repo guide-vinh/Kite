@@ -15,6 +15,8 @@ public enum AgentResumeLine {
     /// The length of a UUID's text form (`8-4-4-4-12`).
     private static let sessionIDLength = 36
     private static let separator = " "
+    private static let optionPrefix = "-"
+    private static let pathSeparator = "/"
 
     /// The tool's picker: `claude --resume` or `codex resume`.
     public static func picker(for kind: AgentToolKind) -> String {
@@ -24,12 +26,37 @@ public enum AgentResumeLine {
         }
     }
 
-    /// The picker followed by `sessionID` when it is a valid id; the picker alone otherwise.
-    public static func line(for kind: AgentToolKind, sessionID: String?) -> String {
+    /// The picker followed by `sessionID` when it is a valid id; the picker alone otherwise. A Claude Code session
+    /// resumed by id also gets back what it was started with (RCRESUME, FR-TERM-108): `--remote-control [name]` and one
+    /// `--add-dir <folder>` per folder of `launch`, each value through `ShellWord`. A name `ShellWord` cannot type, or
+    /// that reads as an option, is left out (Remote Control stays on); so is a folder that is not absolute or cannot be
+    /// typed. The picker and Codex lines never carry them.
+    public static func line(
+        for kind: AgentToolKind, sessionID: String?, launch: AgentLaunchOptions = .none
+    ) -> String {
         guard let sessionID, isValidSessionID(sessionID), let word = ShellWord.quoted(sessionID) else {
             return picker(for: kind)
         }
-        return [picker(for: kind), word].joined(separator: separator)
+        let extra = kind == .claude ? launchWords(launch) : []
+        return ([picker(for: kind), word] + extra).joined(separator: separator)
+    }
+
+    /// `--remote-control [name]`, then `--add-dir <folder>` per folder.
+    private static func launchWords(_ launch: AgentLaunchOptions) -> [String] {
+        var words: [String] = []
+        if launch.remoteControl {
+            words.append(ClaudeLaunchArguments.remoteControlOption)
+            if let name = launch.remoteControlName, !name.hasPrefix(optionPrefix), let word = ShellWord.quoted(name) {
+                words.append(word)
+            }
+        }
+        for directory in launch.additionalDirectories where directory.isFileURL {
+            let path = ClaudeLaunchLine.path(of: directory)
+            if path.hasPrefix(pathSeparator), let word = ShellWord.quoted(path) {
+                words += [ClaudeLaunchLine.addDirectoryOption, word]
+            }
+        }
+        return words
     }
 
     /// Whether `id` has a UUID's text form (either letter case), the form Claude Code and Codex give their sessions.

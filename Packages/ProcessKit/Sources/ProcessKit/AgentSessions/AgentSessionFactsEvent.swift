@@ -9,4 +9,6 @@ enum AgentSessionFactsEvent: Sendable, Equatable {
     case codexCandidates(Int)
     /// A Claude Code process's `CLAUDE_CONFIG_DIR` could not be read: why, and the errno (0 when none applies).
     case processEnvironmentUnread(ProcessEnvironmentFailure, errno: Int32)
+    /// A Claude Code process's arguments (RCRESUME: Remote Control, `--add-dir`) could not be read: why, and the errno.
+    case processArgumentsUnread(ProcessEnvironmentFailure, errno: Int32)
 }

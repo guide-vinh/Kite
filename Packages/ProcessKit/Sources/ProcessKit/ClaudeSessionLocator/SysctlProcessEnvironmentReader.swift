@@ -1,66 +1,19 @@
 import CoreKit
-import Darwin
 import Foundation
 
 /// Reads `CLAUDE_CONFIG_DIR` from a Claude Code process's `KERN_PROCARGS2` buffer (CHATVIEW; ADR 2026-12-02
 /// claude-config-folder-from-the-process-environment): only a process of the current user that started when the
-/// identity says. The buffer is handed to `ProcessArgumentsEnvironmentParser`, then wiped and dropped; nothing else
-/// of it is kept. Failures answer `nil` and are logged by name and errno only, never with a value.
+/// identity says (`ProcessArgumentsSysctl`). The buffer is handed to `ProcessArgumentsEnvironmentParser`, then wiped
+/// and dropped; nothing else of it is kept. Failures answer `nil` and are logged by name and errno only, never with a
+/// value.
 struct SysctlProcessEnvironmentReader: ProcessEnvironmentReading {
     let log: any AgentSessionFactsLogging
 
     func claudeConfigFolder(of process: AgentProcessIdentity) -> URL? {
-        guard let owner = Self.owner(of: process) else {
-            log.record(.processEnvironmentUnread(.noSuchProcess, errno: errno))
-            return nil
+        let log = log
+        let sysctl = ProcessArgumentsSysctl { failure, code in
+            log.record(.processEnvironmentUnread(failure, errno: code))
         }
-        guard owner == getuid() else {
-            log.record(.processEnvironmentUnread(.otherUser, errno: 0))
-            return nil
-        }
-        guard let size = argumentsMaxBytes() else {
-            return nil
-        }
-        var buffer = [UInt8](repeating: 0, count: size)
-        defer {
-            buffer.withUnsafeMutableBytes { bytes in
-                _ = memset_s(bytes.baseAddress, bytes.count, 0, bytes.count)
-            }
-        }
-        var length = size
-        var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, process.pid]
-        guard sysctl(&name, u_int(name.count), &buffer, &length, nil, 0) == 0 else {
-            log.record(.processEnvironmentUnread(.sysctlFailed, errno: errno))
-            return nil
-        }
-        return ProcessArgumentsEnvironmentParser.claudeConfigFolder(in: Array(buffer.prefix(min(length, size))))
-    }
-
-    /// The owner's uid of the process, when it runs and started within the tolerance of `process.startedAt` (a
-    /// reused pid does not).
-    private static func owner(of process: AgentProcessIdentity) -> uid_t? {
-        let tolerance = ProcessKitTiming.agentStartTimeTolerance / .seconds(1)
-        guard let info = ProcessBSDInfo(pid: process.pid),
-              abs(info.startedAt.timeIntervalSince(process.startedAt)) <= tolerance
-        else {
-            return nil
-        }
-        return info.owner
-    }
-
-    /// `kern.argmax`, the largest arguments + environment buffer, when it is usable.
-    private func argumentsMaxBytes() -> Int? {
-        var value: Int32 = 0
-        var length = MemoryLayout<Int32>.size
-        var name: [Int32] = [CTL_KERN, KERN_ARGMAX]
-        guard sysctl(&name, u_int(name.count), &value, &length, nil, 0) == 0 else {
-            log.record(.processEnvironmentUnread(.sysctlFailed, errno: errno))
-            return nil
-        }
-        guard value > 0, Int(value) <= ProcessKitLimits.processArgumentsMaxBytes else {
-            log.record(.processEnvironmentUnread(.bufferSize, errno: 0))
-            return nil
-        }
-        return Int(value)
+        return sysctl.read(process, parse: ProcessArgumentsEnvironmentParser.claudeConfigFolder(in:))
     }
 }
