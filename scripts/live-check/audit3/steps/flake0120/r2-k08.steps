@@ -1,0 +1,57 @@
+# FLAKE0120 round 2 proof (gate branch only, never main): K08's ⌘C then ⌘V on pdir, three times on fresh fixtures.
+sh rm -rf tk && mkdir -p tk/pdir && echo pin > tk/pdir/pin.txt && echo c > tk/k6-copy.txt && echo ok
+project tk
+wait 2500
+tree rows
+row R1 command C then command V on pdir (copy 1)
+hkey esc
+wait 600
+hclick 1 tree:k6-copy.txt
+wait 600
+focus
+hkey cmd+c
+wait 600
+focus
+hclick 1 tree:pdir
+wait 600
+focus
+menudump Edit
+hkey cmd+v
+wait 1500
+expect-sh test -f tk/pdir/k6-copy.txt && test -f tk/k6-copy.txt && ! test -e "tk/pdir/k6-copy copy.txt"
+sh rm -f tk/pdir/k6-copy.txt && echo ok
+wait 1500
+row R2 command C then command V on pdir (copy 2)
+hkey esc
+wait 600
+hclick 1 tree:k6-copy.txt
+wait 600
+focus
+hkey cmd+c
+wait 600
+focus
+hclick 1 tree:pdir
+wait 600
+focus
+menudump Edit
+hkey cmd+v
+wait 1500
+expect-sh test -f tk/pdir/k6-copy.txt && test -f tk/k6-copy.txt && ! test -e "tk/pdir/k6-copy copy.txt"
+sh rm -f tk/pdir/k6-copy.txt && echo ok
+wait 1500
+row R3 command C then command V on pdir (copy 3)
+hkey esc
+wait 600
+hclick 1 tree:k6-copy.txt
+wait 600
+focus
+hkey cmd+c
+wait 600
+focus
+hclick 1 tree:pdir
+wait 600
+focus
+menudump Edit
+hkey cmd+v
+wait 1500
+expect-sh test -f tk/pdir/k6-copy.txt && test -f tk/k6-copy.txt && ! test -e "tk/pdir/k6-copy copy.txt"
