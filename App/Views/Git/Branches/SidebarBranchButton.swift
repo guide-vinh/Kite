@@ -28,6 +28,11 @@ struct SidebarBranchButton: View {
                     .help(Text(verbatim: tooltip(line)))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: line.accessibilityLabel))
+            } else {
+                // FLAKE0120: the status is not known yet. Without a view here the Group is empty, the frame below
+                // applies to nothing, and the header grew by 15 pt when the status came, moving the tree under a
+                // click (hosted a14, runs 49561144254 and 49462888487: a double click on the first row missed it).
+                Color.clear
             }
         }
         .frame(height: scale.length(Layout.branchButtonHeight))
