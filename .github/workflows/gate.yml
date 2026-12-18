@@ -157,8 +157,9 @@ jobs:
 
       - name: Bootstrap
         if: env.KITE_NOT_RUN == ''
-        # Installs only what is missing on the image (xcodegen is not on it; swiftformat is); never sudo, never
-        # upgrades an installed tool. Homebrew installs from the image's own tap snapshot (no auto-update). No Metal
+        # Installs only what is missing on the image (xcodegen is not on it); never sudo, never upgrades an installed
+        # tool. swiftformat is the release pinned in .swiftformat-version (version and SHA-256 of swiftformat.zip),
+        # put first on PATH, so hosted lint and gate-local run the same version. Homebrew installs from the image's own tap snapshot (no auto-update). No Metal
         # Toolchain: Kite has no .metal sources and no SwiftTerm since TE-MIG-05 (ADR 2026-12-04-remove-swiftterm).
         shell: bash
         env:
@@ -169,8 +170,19 @@ jobs:
           set -uo pipefail
           not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
           trap 'status=$?; [ "$status" -eq 0 ] || not_run "bootstrap" "a command failed (exit $status); see the step log"' EXIT
+          read -r sf_version sf_sha < .swiftformat-version
+          sf_dir="$RUNNER_TEMP/swiftformat-$sf_version"
+          mkdir -p "$sf_dir"
+          curl -fsSL -o "$sf_dir/swiftformat.zip" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/$sf_version/swiftformat.zip" \
+            || not_run bootstrap "the download of swiftformat $sf_version failed"
+          echo "$sf_sha  $sf_dir/swiftformat.zip" | shasum -a 256 -c - \
+            || not_run bootstrap "swiftformat.zip $sf_version does not match the pinned SHA-256"
+          unzip -o -q "$sf_dir/swiftformat.zip" -d "$sf_dir" || not_run bootstrap "unzip of swiftformat $sf_version failed"
+          echo "$sf_dir" >> "$GITHUB_PATH"
+          echo "swiftformat: pinned $sf_version in $sf_dir"
           installed=()
-          for tool in swiftformat xcodegen; do
+          for tool in xcodegen; do
             if command -v "$tool" > /dev/null 2>&1; then
               echo "$tool: present"
               continue
@@ -191,9 +203,6 @@ jobs:
       - name: Tool versions
         if: env.KITE_NOT_RUN == ''
         shell: bash
-        env:
-          # The swiftformat version on the dev Mac; a different runner version is a warning, not a failure.
-          SWIFTFORMAT_EXPECTED: "0.64.4"
         run: |
           set -uo pipefail
           not_run() { echo "KITE_NOT_RUN=$1: ${2//$'\n'/ }" >> "$GITHUB_ENV"; echo "gate: not run: $1: $2"; exit 0; }
@@ -211,8 +220,10 @@ jobs:
           echo "xcodegen $(xcodegen --version)"
           swiftformat_version=$(swiftformat --version)
           echo "swiftformat $swiftformat_version"
-          if [ "$swiftformat_version" != "$SWIFTFORMAT_EXPECTED" ]; then
-            echo "::warning::gate: swiftformat $swiftformat_version on the runner, $SWIFTFORMAT_EXPECTED on the dev Mac"
+          # make lint refuses any other version; this line only names it early.
+          sf_pinned=$(cut -d' ' -f1 .swiftformat-version)
+          if [ "$swiftformat_version" != "$sf_pinned" ]; then
+            echo "::warning::gate: swiftformat $swiftformat_version, pinned $sf_pinned"
           fi
           # make lint does not use swiftlint; printed only when present.
           if command -v swiftlint > /dev/null 2>&1; then echo "swiftlint $(swiftlint version)"; fi
