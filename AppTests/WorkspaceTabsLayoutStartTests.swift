@@ -62,7 +62,8 @@ struct WorkspaceTabsLayoutStartTests {
         #expect(lines == ["claude --name alpha", "claude --name alpha-2"], "the second session gets its own name")
         #expect(started.map(\.claudeSessionName) == ["alpha", "alpha-2"], "each new tab is tagged")
         #expect(workspace.terminal.tabs.first?.claudeSessionName == nil, "the first, plain tab is not tagged")
-        #expect(started.allSatisfy(\.isInEditorArea))
+        let allInEditorArea = started.allSatisfy(\.isInEditorArea)
+        #expect(allInEditorArea)
     }
 
     @Test func theCoordinatorInTabsLayoutTagsItsOwnTab() async throws {
