@@ -129,7 +129,6 @@ final class ImagePathClickTests {
         #expect(harness.links.calls == [.openImage(file(outside + "/shot.png"), exists: true, .quickLook)])
         let plain = try #require(harness.view.menu(for: harness.mouseEvent(.rightMouseDown, column: 1.5, row: 0.5)))
         #expect(plain.items.first?.title == "Copy", "no image items off the path")
-
     }
 
     // MARK: Harnesses

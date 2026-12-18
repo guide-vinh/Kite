@@ -33,7 +33,7 @@ extension Audit3Steps {
                 lines += text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
             }
             readoutLines(lines)
-        case "setframe": try await setFrame(try Self.frameArguments(rest))
+        case "setframe": try await setFrame(Self.frameArguments(rest))
         case "expect-frame":
             let wanted = try Self.frameArguments(rest)
             let frame = relativeFrame()
@@ -85,7 +85,12 @@ extension Audit3Steps {
     private func relativeFrame() -> CGRect? {
         guard let window = focusedWindow, let frame = EditorAX.frame(window), let visible = visibleFrame(of: window)
         else { return nil }
-        return CGRect(x: frame.minX - visible.minX, y: frame.minY - visible.minY, width: frame.width, height: frame.height)
+        return CGRect(
+            x: frame.minX - visible.minX,
+            y: frame.minY - visible.minY,
+            width: frame.width,
+            height: frame.height
+        )
     }
 
     private func visibleFrame(of window: AXElement) -> CGRect? {

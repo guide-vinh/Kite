@@ -6,9 +6,9 @@ import Foundation
 /// (`WorkspaceViewModel+TerminalTabs`); a pane none of whose tabs came back (a session diff is never remembered, a
 /// file may be gone, git may be unavailable, terminal restore may be off) leaves the area unsplit.
 extension EditorTabsViewModel {
-    /// Puts the restored file and diff tabs (the strip's tabs, in `entries`' order) in their remembered panes and the divider at
-    /// its remembered place. Called before the remembered active tab is activated, which focuses its pane. When every
-    /// restored file was in the secondary pane, they wait in the primary one for the terminals that filled
+    /// Puts the restored file and diff tabs (the strip's tabs, in `entries`' order) in their remembered panes and the
+    /// divider at its remembered place. Called before the remembered active tab is activated, which focuses its pane.
+    /// When every restored file was in the secondary pane, they wait in the primary one for the terminals that filled
     /// the primary pane (`pendingSecondaryTabIDs`), so the area never shows an empty pane meanwhile.
     func restorePanes(ofFiles entries: [EditorTabRecord]) {
         restoreDividerFraction()
@@ -36,7 +36,8 @@ extension EditorTabsViewModel {
             panes.focus(panes.pane(of: active), otherActive: nil) // The active tab's pane has the keyboard.
         }
         if let shown = otherPaneShown.flatMap(tab(forTerminal:)), isSplit,
-           panes.pane(of: shown.id) != panes.focusedPane {
+           panes.pane(of: shown.id) != panes.focusedPane
+        {
             panes.setOtherActive(shown.id)
         }
         showOtherPaneTab()

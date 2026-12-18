@@ -5,9 +5,9 @@ import os
 /// status and the time only — never a path, an argument, the environment or output.
 enum GitCommandTrace {
     #if DEBUG
-    static let level = OSLogType.default
+        static let level = OSLogType.default
     #else
-    static let level = OSLogType.debug
+        static let level = OSLogType.debug
     #endif
     static let millisecondsPerSecond = 1000.0
     static let attosecondsPerMillisecond = 1e15

@@ -4,7 +4,8 @@ import Foundation
 import TerminalKit
 import Testing
 
-/// The Kite terminal settings keys (T10 Round B): defaults, stored values round-trip, an undecodable stored value reads as the default, and the Kite options read from them are clamped.
+/// The Kite terminal settings keys (T10 Round B): defaults, stored values round-trip, an undecodable stored value reads
+/// as the default, and the Kite options read from them are clamped.
 struct TerminalEngineSettingsKeysTests {
     private let store = FakeSettingsStore()
 

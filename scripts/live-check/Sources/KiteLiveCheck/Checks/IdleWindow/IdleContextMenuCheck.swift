@@ -2,8 +2,8 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// IW.ctx (IDLEWIN, classic mode): the file tree's context menu (a real right click on the row, refused "needs idle"
-/// in background mode as it pops over the person's screen). iw-tree holds a.txt: the menu lists New File…, Rename…, Move
+/// IW.ctx (IDLEWIN, classic mode): the file tree's context menu (a real right click on the row, refused "needs idle" in
+/// background mode as it pops over the person's screen). iw-tree holds a.txt: the menu lists New File…, Rename…, Move
 /// to Trash and Copy Path (listed only: the harness never reads the pasteboard); New File…, Rename… and Move to Trash
 /// (answered Cancel) do what they say on disk.
 struct IdleContextMenuCheck: Check {
@@ -30,11 +30,11 @@ struct IdleContextMenuCheck: Check {
             files.remove("\(Self.project)/\(Self.renamed)")
         }
         return try await driver.session([Self.project], restore: restore) { verdict in
-                try await kit.step("menu", &verdict) { try await menu(kit, driver, &$0) }
-                try await kit.step("New File", &verdict) { try await newFile(kit, driver, files, &$0) }
-                try await kit.step("Rename", &verdict) { try await rename(kit, driver, files, &$0) }
-                try await kit.step("Move to Trash", &verdict) { try await trash(kit, driver, files, &$0) }
-            }
+            try await kit.step("menu", &verdict) { try await menu(kit, driver, &$0) }
+            try await kit.step("New File", &verdict) { try await newFile(kit, driver, files, &$0) }
+            try await kit.step("Rename", &verdict) { try await rename(kit, driver, files, &$0) }
+            try await kit.step("Move to Trash", &verdict) { try await trash(kit, driver, files, &$0) }
+        }
     }
 
     /// A real right click (right mouse down and up with the real pointer) in the middle of `row`, as a person opens
@@ -54,7 +54,8 @@ struct IdleContextMenuCheck: Check {
     {
         let element = try await driver.waitForRow(named: row, in: Self.project)
         try await rightClick(element, named: row, driver)
-        guard let menu = try await kit.openContextMenu() else { throw EditorCheckError.notFound("context menu of \(row)") }
+        guard let menu = try await kit.openContextMenu()
+        else { throw EditorCheckError.notFound("context menu of \(row)") }
         let titles = menu.children.compactMap(\.title)
         kit.context.log("context menu of \(row): \(titles.joined(separator: " | "))")
         guard let item = menu.children.first(where: { $0.title == title }) else {
@@ -78,7 +79,10 @@ struct IdleContextMenuCheck: Check {
         try await rightClick(element, named: Self.first, driver)
         let titles = try await kit.openContextMenu()?.children.compactMap(\.title) ?? []
         try await driver.gate.send(KeyStroke(.escape))
-        verdict.expect(Set(Self.items).isSubset(of: titles), "the row's context menu lists \(Self.items.joined(separator: ", ")) (saw \(titles.joined(separator: " | ")))")
+        verdict.expect(
+            Set(Self.items).isSubset(of: titles),
+            "the row's context menu lists \(Self.items.joined(separator: ", ")) (saw \(titles.joined(separator: " | ")))"
+        )
     }
 
     /// Types `name` into the name field the action opened and presses Return.
@@ -94,8 +98,12 @@ struct IdleContextMenuCheck: Check {
     }
 
     @MainActor
-    private func newFile(_ kit: IdleWindowSupport, _ driver: EditorDriver, _ files: AuditBasicSupport,
-                         _ verdict: inout EditorVerdict) async throws {
+    private func newFile(
+        _ kit: IdleWindowSupport,
+        _ driver: EditorDriver,
+        _ files: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         try await choose("New File…", on: Self.first, kit, driver)
         try await enterName(Self.created, kit, driver)
         let made = try await Waiter.until(timeout: IdleWindowSupport.waitForUI) {
@@ -105,8 +113,12 @@ struct IdleContextMenuCheck: Check {
     }
 
     @MainActor
-    private func rename(_ kit: IdleWindowSupport, _ driver: EditorDriver, _ files: AuditBasicSupport,
-                        _ verdict: inout EditorVerdict) async throws {
+    private func rename(
+        _ kit: IdleWindowSupport,
+        _ driver: EditorDriver,
+        _ files: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         try await choose("Rename…", on: Self.created, kit, driver)
         try await enterName(Self.renamed, kit, driver)
         let moved = try await Waiter.until(timeout: IdleWindowSupport.waitForUI) {
@@ -116,8 +128,12 @@ struct IdleContextMenuCheck: Check {
     }
 
     @MainActor
-    private func trash(_ kit: IdleWindowSupport, _ driver: EditorDriver, _ files: AuditBasicSupport,
-                       _ verdict: inout EditorVerdict) async throws {
+    private func trash(
+        _ kit: IdleWindowSupport,
+        _ driver: EditorDriver,
+        _ files: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         try await choose("Move to Trash", on: Self.renamed, kit, driver)
         let asked = try await driver.answerIfAsked([Self.cancel])
         verdict.expect(asked != nil, "Move to Trash asks first")

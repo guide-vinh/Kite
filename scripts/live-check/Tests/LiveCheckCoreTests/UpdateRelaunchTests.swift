@@ -98,7 +98,11 @@ struct UpdateRelaunchTests {
         #expect(UpdateRelaunchFixture.carriesLaunchOptions(resumed, remoteControlName: "arhub", folder: folder))
         #expect(UpdateRelaunchFixture.carriesRemoteControl(resumed))
         let plain = "/agent/interp/claude /agent/stubs/bin/claude --resume \(Self.id)"
-        #expect(!UpdateRelaunchFixture.carriesLaunchOptions(plain, remoteControlName: "arhub", folder: "/agent/fixtures"))
+        #expect(!UpdateRelaunchFixture.carriesLaunchOptions(
+            plain,
+            remoteControlName: "arhub",
+            folder: "/agent/fixtures"
+        ))
         #expect(!UpdateRelaunchFixture.carriesRemoteControl(plain))
         #expect(!UpdateRelaunchFixture.carriesRemoteControl(plain + " --remote-control-session-name-prefix x"))
     }

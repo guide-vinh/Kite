@@ -84,7 +84,10 @@ struct TabStripDragStateTests {
         #expect(TabStripDragItem.type.identifier.hasSuffix(".tab-drag"))
         #expect(TabStripDragItem.type.conforms(to: .data))
         #expect(!TabStripDragItem.type.conforms(to: .text))
-        #expect(Bundle.main.object(forInfoDictionaryKey: TabStripDragItem.infoKey) as? String
-            == TabStripDragItem.type.identifier, "declared in the app's Info.plist")
+        #expect(
+            Bundle.main.object(forInfoDictionaryKey: TabStripDragItem.infoKey) as? String
+                == TabStripDragItem.type.identifier,
+            "declared in the app's Info.plist"
+        )
     }
 }

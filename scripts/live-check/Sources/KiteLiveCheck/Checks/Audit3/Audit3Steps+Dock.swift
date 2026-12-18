@@ -5,16 +5,15 @@ import LiveCheckCore
 
 /// DOCKREOPEN: the steps that leave the copy and come back to it by its Dock icon. GitHub-hosted runner only.
 ///
-///     windowbutton close|minimize <title> (a real click on that button of the window so titled)
-///     otherapp (Finder comes to the front) | dockclick (a real click on the copy's Dock icon) | openapp (the running copy opened as
-///     `open -a` does, through Launch Services) | opencopy <path> (a fixture item opened with the copy, as a Dock drop does)
-///     closekeys (⌘W until no window is left) | clickpanel [<button>] (the menu bar item, then that button of its panel)
-///     dropdock <path> (a file or folder of the fixtures dragged onto the copy's Dock icon)
-///     expect-front | expect-not-front (the copy is, is not the frontmost app)
-///     expect-shown <title> | expect-not-shown <title> (a window so titled is on screen: the window server's list)
-///     expect-shown-count <n> (titled windows of the copy on screen) | expect-minimized <title>
-///     termsrelaunch (a relaunch without the terms accepted)
-/// `<title>`: a project's name, or `(welcome)`. Every expectation waits `dockWait` for the state, after `dockSettle`.
+/// windowbutton close|minimize <title> (a real click on that button of the window so titled) otherapp (Finder comes to
+/// the front) | dockclick (a real click on the copy's Dock icon) | openapp (the running copy opened as `open -a` does,
+/// through Launch Services) | opencopy <path> (a fixture item opened with the copy, as a Dock drop does) closekeys (⌘W
+/// until no window is left) | clickpanel [<button>] (the menu bar item, then that button of its panel) dropdock <path>
+/// (a file or folder of the fixtures dragged onto the copy's Dock icon) expect-front | expect-not-front (the copy is,
+/// is not the frontmost app) expect-shown <title> | expect-not-shown <title> (a window so titled is on screen: the
+/// window server's list) expect-shown-count <n> (titled windows of the copy on screen) | expect-minimized <title>
+/// termsrelaunch (a relaunch without the terms accepted) `<title>`: a project's name, or `(welcome)`. Every expectation
+/// waits `dockWait` for the state, after `dockSettle`.
 extension Audit3Steps {
     private static let dockWait: Duration = .seconds(4)
     /// Past the Dock's minimise and restore animation, so a state on its way out is not read as the result.
@@ -34,7 +33,7 @@ extension Audit3Steps {
         case "opencopy": try await openWithCopy(rest)
         case "dockclick":
             logDockState("before")
-            try await gate.hostedClick(at: try dockIconCentre())
+            try await gate.hostedClick(at: dockIconCentre())
             try await Waiter.pause(Self.dockSettle)
             logDockState("after")
         case "closekeys": try await closeAllByKey()
@@ -56,7 +55,10 @@ extension Audit3Steps {
             let wanted = verb == "expect-front"
             let copy = context.identity.bundleID
             let matched = try await Waiter.until(timeout: Self.dockWait) { (gate.frontmostBundleID == copy) == wanted }
-            verdict.expect(matched, "the copy is \(wanted ? "" : "not ")in front (is: \(gate.frontmostBundleID ?? "?"))")
+            verdict.expect(
+                matched,
+                "the copy is \(wanted ? "" : "not ")in front (is: \(gate.frontmostBundleID ?? "?"))"
+            )
         case "expect-shown", "expect-not-shown":
             let wanted = verb == "expect-shown"
             let matched = try await Waiter.until(timeout: Self.dockWait) {
@@ -67,7 +69,8 @@ extension Audit3Steps {
             let matched = try await Waiter.until(timeout: Self.dockWait) { shownTitles().count == Int(rest) }
             verdict.expect(matched, "\(rest) window(s) on screen (on screen: \(shownTitles()))")
         case "expect-minimized":
-            let matched = try await Waiter.until(timeout: Self.dockWait) { minimizedTitles().contains { matches($0, rest) } }
+            let matched = try await Waiter
+                .until(timeout: Self.dockWait) { minimizedTitles().contains { matches($0, rest) } }
             verdict.expect(matched, "\(rest) is minimised (minimised: \(minimizedTitles()))")
         default: return try await runFinder(verb, rest, verdict: &verdict)
         }
@@ -192,7 +195,7 @@ extension Audit3Steps {
         guard isUp else { throw EditorCheckError.timedOut("the drag source's panel") }
         try await Waiter.pause(Timing.pointerDragHold)
         try await gate.pointerDrag(
-            from: Self.dragPanelMiddle, to: try dockIconCentre(), steps: Limits.pointerDragSteps, hold: Self.dockSettle
+            from: Self.dragPanelMiddle, to: dockIconCentre(), steps: Limits.pointerDragSteps, hold: Self.dockSettle
         )
         try await Waiter.pause(Self.dockSettle)
         context.log("drag source: \(source.output.split(separator: "\n").joined(separator: ", "))")

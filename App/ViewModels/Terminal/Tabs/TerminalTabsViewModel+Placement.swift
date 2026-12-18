@@ -119,9 +119,9 @@ extension TerminalTabsViewModel {
 
     /// An explicit request gave editor-area terminal `id` the keyboard (a strip click, Show Next Tab, the acting
     /// terminal): it holds the claim from now on (FOCUSRACE). A claim left by an earlier move whose terminal never
-    /// reported its focus (gained and lost before the report ran) would keep it from taking the keyboard as it is shown.
-    /// A request for the terminal that already has the keyboard ends every claim instead: its view reports no change,
-    /// so its claim would never end and every other terminal would refuse the keyboard as it is shown.
+    /// reported its focus (gained and lost before the report ran) would keep it from taking the keyboard as it is
+    /// shown. A request for the terminal that already has the keyboard ends every claim instead: its view reports no
+    /// change, so its claim would never end and every other terminal would refuse the keyboard as it is shown.
     func claimFocus(tabID id: UUID) {
         focusClaimTabID = focusedTabID == id ? nil : id
     }

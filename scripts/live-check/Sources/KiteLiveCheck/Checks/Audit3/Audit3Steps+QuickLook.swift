@@ -52,12 +52,18 @@ extension Audit3Steps {
         context.log("quick look panel texts: \(texts.prefix(Self.loggedPanelTexts).map { "\"\($0)\"" })")
         if !texts.isEmpty {
             let shown = texts.contains { text in words.contains { text.contains($0) } }
-            verdict.expect(shown, "the Quick Look panel shows \(words) (panel texts: \(texts.prefix(Self.loggedPanelTexts)))")
+            verdict.expect(
+                shown,
+                "the Quick Look panel shows \(words) (panel texts: \(texts.prefix(Self.loggedPanelTexts)))"
+            )
             return
         }
         let titles = windowTitles()
         let proof = titles.contains { $0.hasPrefix("\(file) — ") }
-        verdict.expect(proof, "the Quick Look panel is open (no texts to AX) and the project window shows \(file) (\(titles))")
+        verdict.expect(
+            proof,
+            "the Quick Look panel is open (no texts to AX) and the project window shows \(file) (\(titles))"
+        )
     }
 
     private func windowTitles() -> [String] {

@@ -118,10 +118,7 @@ final class EditorViewModel {
     /// the service refuses, and the banner appears instead of an error.
     @discardableResult
     func save() async -> Bool {
-        guard let document else {
-            return false
-        }
-        guard canSave else {
+        guard let document, canSave else {
             return false
         }
         isSaving = true
@@ -136,7 +133,8 @@ final class EditorViewModel {
     }
 
     /// The editor configuration for `document`: font family (the terminal's) and editor size from the shared,
-    /// observable `AppearanceSettingsViewModel` (live in every window), tab width from the shared editor options, soft wrap from this
+    /// observable `AppearanceSettingsViewModel` (live in every window), tab width from the shared editor options, soft
+    /// wrap from this
     /// tab (`wrapsLines`), Show Whitespace and auto-close from the shared editor options, editability and
     /// highlighting from the document, colors from `palette`.
     func configuration(for document: EditorDocument, palette: SyntaxPalette) -> EditorConfiguration {

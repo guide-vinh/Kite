@@ -49,13 +49,12 @@ extension Audit3Steps {
         let middleSuffix = " (middle)"
         let atMiddle = parts[1].hasSuffix(middleSuffix)
         let name = atMiddle ? String(parts[1].dropLast(middleSuffix.count)) : parts[1]
-        let target: CGRect?
-        if name == "(edge)" {
-            target = try editorEdge()
+        let target: CGRect? = if name == "(edge)" {
+            try editorEdge()
         } else if name.hasPrefix("(strip ") {
-            target = try openDropPoint(name).map { CGRect(origin: $0, size: .zero) }
+            try openDropPoint(name).map { CGRect(origin: $0, size: .zero) }
         } else {
-            target = try EditorAX.frame(require(name, prefix: false))
+            try EditorAX.frame(require(name, prefix: false))
         }
         guard let from = EditorAX.frame(source), let to = target else {
             throw EditorCheckError.notFound("frames of \(parts[0]) and \(parts[1])")
@@ -83,7 +82,7 @@ extension Audit3Steps {
         let element = try require(name, prefix: prefix)
         do {
             try gate.showMenu(element)
-        } catch InputGateError.accessibilityFailed(_, let code) where code == -25205 || code == -25204 {
+        } catch let InputGateError.accessibilityFailed(_, code) where code == -25205 || code == -25204 {
             // A context menu tracks in a modal loop, so AXShowMenu often answers "cannot complete" while it is open.
             context.log("AXShowMenu answered \(code); looking for the open menu anyway")
         }
@@ -136,7 +135,8 @@ extension Audit3Steps {
     func clickAt(_ rest: String) async throws {
         let parts = rest.components(separatedBy: " = ")
         let offsets = parts.last?.split(separator: ",").compactMap { Double($0) } ?? []
-        guard parts.count == 2, offsets.count == 2 else { throw EditorCheckError.notFound("clickat needs `name = dx,dy`") }
+        guard parts.count == 2,
+              offsets.count == 2 else { throw EditorCheckError.notFound("clickat needs `name = dx,dy`") }
         let element = try require(parts[0], prefix: false)
         guard let frame = EditorAX.frame(element) else { throw EditorCheckError.notFound("frame of \(parts[0])") }
         try await gate.pointerClick(at: CGPoint(x: frame.minX + offsets[0], y: frame.minY + offsets[1]))
@@ -156,7 +156,7 @@ extension Audit3Steps {
     func setValue(_ rest: String) throws {
         let parts = rest.components(separatedBy: " = ")
         guard parts.count == 2 else { throw EditorCheckError.notFound("setvalue needs `name = text`") }
-        try gate.setValue(parts[1], on: try require(parts[0], prefix: false))
+        try gate.setValue(parts[1], on: require(parts[0], prefix: false))
     }
 
     /// The items of a menu-bar menu or submenu, e.g. `File` or `File > Open Recent`.
@@ -188,14 +188,15 @@ extension Audit3Steps {
 
     func logWindows() {
         for window in context.app.windows {
-            let frame = EditorAX.frame(window).map { "\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
+            let frame = EditorAX.frame(window)
+                .map { "\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
             let focused = focusedWindow.map { CFEqual($0.raw, window.raw) } ?? false
             context.log("window \"\(window.title ?? "")\" \(frame ?? "?") subrole=\(window.subrole ?? "-")"
                 + (focused ? " [focused]" : ""))
         }
     }
 
-    func readout(_ label: String, values: Bool) {
+    func readout(_ label: String, values _: Bool) {
         let support = AuditBasicSupport(context: context)
         var lines = ["# texts: \(label)"]
         for window in orderedWindows {

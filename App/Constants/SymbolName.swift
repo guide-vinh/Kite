@@ -22,8 +22,9 @@ enum SymbolName {
     static let terminalsInPanel = "rectangle.bottomthird.inset.filled"
     /// The terminal panel's toggle (the editor strip, split layout): a window with its bottom panel filled.
     static let terminalPanel = "square.bottomthird.inset.filled"
-    /// Hide Terminal (the panel header): a chevron down, collapse the panel. Not an arrow down to a line, which reads as
-    /// Download; not a minus, which beside "+" reads as Remove Tab; not a panel rectangle, as Terminals as Tabs is one.
+    /// Hide Terminal (the panel header): a chevron down, collapse the panel. Not an arrow down to a line, which reads
+    /// as Download; not a minus, which beside "+" reads as Remove Tab; not a panel rectangle, as Terminals as Tabs is
+    /// one.
     static let hideTerminal = "chevron.down"
     /// A terminal tab whose bell rang while the tab was not in view.
     static let terminalBell = "bell.fill"

@@ -128,7 +128,11 @@ struct AutoResumeRelaunchCheck: Check {
         let second = rows.first { $0.id == Self.sessions[1].id }?.arguments ?? ""
         let third = rows.first { $0.id == Self.sessions[2].id }?.arguments ?? ""
         verdict.require(
-            UpdateRelaunchFixture.carriesLaunchOptions(first, remoteControlName: Self.remoteControlName, folder: folder),
+            UpdateRelaunchFixture.carriesLaunchOptions(
+                first,
+                remoteControlName: Self.remoteControlName,
+                folder: folder
+            ),
             "the first tab's resume carries --remote-control \(Self.remoteControlName) and its --add-dir folder",
             seen: first.isEmpty ? "no resumed stub" : first
         )

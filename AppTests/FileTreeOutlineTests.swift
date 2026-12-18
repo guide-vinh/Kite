@@ -15,7 +15,10 @@ struct FileTreeOutlineTests {
     }
 
     private func loadedTree() async -> FileTreeViewModel {
-        await lister.setChildren([FileNodeFactory.folder("a", in: root), FileNodeFactory.file("c.txt", in: root)], of: root)
+        await lister.setChildren(
+            [FileNodeFactory.folder("a", in: root), FileNodeFactory.file("c.txt", in: root)],
+            of: root
+        )
         await lister.setChildren([FileNodeFactory.file("a1.txt", in: folderA)], of: folderA)
         let tree = FileTreeViewModel(
             root: root, lister: lister, store: FakeSettingsStore(), errors: WorkspaceErrorReporter(),

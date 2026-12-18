@@ -19,7 +19,8 @@ public struct SparkleLocalFeed: Sendable, Equatable {
         public static let feedURL = "SUFeedURL"
         public static let publicEDKey = "SUPublicEDKey"
         /// Launch Services' environment for the app: Sparkle relaunches the copy through Launch Services
-        /// (`NSWorkspace openURL:`), which passes none of the harness's variables, so the fixture shell comes from here.
+        /// (`NSWorkspace openURL:`), which passes none of the harness's variables, so the fixture shell comes from
+        /// here.
         public static let launchEnvironment = "LSEnvironment"
         public static let bundleVersion = "CFBundleVersion"
         public static let shortVersion = "CFBundleShortVersionString"
@@ -61,8 +62,9 @@ public struct SparkleLocalFeed: Sendable, Equatable {
         folder.appending(path: "update-\(build).zip")
     }
 
-    /// The appcast with one item: the update `build` (shown as `shortVersion`) at `archive` (its served URL), `length` bytes, signed
-    /// with `signature` (base64 EdDSA). `minimumSystemVersion` is the copy's own (`LSMinimumSystemVersion`).
+    /// The appcast with one item: the update `build` (shown as `shortVersion`) at `archive` (its served URL), `length`
+    /// bytes, signed with `signature` (base64 EdDSA). `minimumSystemVersion` is the copy's own
+    /// (`LSMinimumSystemVersion`).
     public static func appcastText(
         title: String, build: String, shortVersion: String, archive: URL, length: Int, signature: String,
         minimumSystemVersion: String

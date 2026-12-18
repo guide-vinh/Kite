@@ -34,7 +34,10 @@ struct EditorTabWidthSettingTests {
 
     /// An open editor's configuration reads the shared value, and a view building it is told of a change.
     @Test func openEditorsFollowTheTabWidth() async throws {
-        let settings = AppearanceSettingsViewModel(store: FakeSettingsStore(), appearanceApplier: FakeAppearanceApplier())
+        let settings = AppearanceSettingsViewModel(
+            store: FakeSettingsStore(),
+            appearanceApplier: FakeAppearanceApplier()
+        )
         let fixture = EditorFixture(appearance: settings)
         let document = try await fixture.openFile()
         let palette = EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)

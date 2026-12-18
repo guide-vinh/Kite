@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the user can do from a Coordinator dashboard row or decision card (HUBV2). None of them sends anything: Answer
-/// in Coordinator types a draft line at the Coordinator's prompt, Send to Coordinator… opens the existing handoff sheet,
-/// the others go to a window or start a session there. Pure (`HubDashboardActionTests`).
+/// in Coordinator types a draft line at the Coordinator's prompt, Send to Coordinator… opens the existing handoff
+/// sheet, the others go to a window or start a session there. Pure (`HubDashboardActionTests`).
 enum HubDashboardAction: Sendable, Equatable, CaseIterable {
     /// Types a draft about the decision at the Coordinator's prompt (no Return).
     case answer

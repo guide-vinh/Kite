@@ -3,7 +3,8 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// The Get Info size uses `FileSizeText` (binary units, the same as the size limits in the notices) in the given locale.
+/// The Get Info size uses `FileSizeText` (binary units, the same as the size limits in the notices) in the given
+/// locale.
 struct FileDetailSizeTests {
     private let home = URL(filePath: "/home/user", directoryHint: .isDirectory)
     private let file = URL(filePath: "/home/user/Kite/archive.zip")

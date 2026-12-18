@@ -50,7 +50,7 @@ struct HubDashboardRowLines: View {
 
     /// "T-21 · Release 2.4 · release/2.4", the branch in the accent text colour; `nil` when none is known.
     private var taskLine: Text? {
-        let task = [row.taskID, row.taskTitle].compactMap { $0 }.joined(separator: Self.separator)
+        let task = [row.taskID, row.taskTitle].compactMap(\.self).joined(separator: Self.separator)
         var line = AttributedString(task)
         line.foregroundColor = palette.secondaryLabel
         if let branch = row.branch {

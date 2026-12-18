@@ -22,7 +22,8 @@ extension V1Workspace {
         (1 ... count).map { "p\($0)" }
     }
 
-    /// Ends the session: ⌃C in each named project's terminal (switching by its tile), closes every project. Errors are logged, not thrown, so the check's own outcome stays.
+    /// Ends the session: ⌃C in each named project's terminal (switching by its tile), closes every project. Errors are
+    /// logged, not thrown, so the check's own outcome stays.
     func endSession(stopping names: [String]) async {
         do {
             for name in names {

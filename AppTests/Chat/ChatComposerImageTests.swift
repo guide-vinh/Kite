@@ -14,7 +14,7 @@ struct ChatComposerImageTests {
         let fixture = await TerminalChatFixture()
         fixture.sessions[0].foregroundActivityResult = .running(processNames: ["claude"], includesClaude: true)
         _ = try #require(await fixture.openClaudeChat())
-        return (fixture, try #require(fixture.chat.composer(forTab: fixture.claudeTab)))
+        return try (fixture, #require(fixture.chat.composer(forTab: fixture.claudeTab)))
     }
 
     private func pasted(_ byte: UInt8 = 1) -> ChatImageAttachment {

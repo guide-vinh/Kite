@@ -51,7 +51,8 @@ struct FileTypeSymbolTests {
         #expect(FileTypeSymbol.folder.symbolName == "folder.fill")
     }
 
-    /// Links to files first (FIXBASICS: a link to a folder is a folder), then packages, then folders, then the file table.
+    /// Links to files first (FIXBASICS: a link to a folder is a folder), then packages, then folders, then the file
+    /// table.
     @Test func treeItemsPreferLinkThenPackageThenFolder() {
         let item = FileTypeSymbol.item
         #expect(item("Sources", true, false, true) == .folder)

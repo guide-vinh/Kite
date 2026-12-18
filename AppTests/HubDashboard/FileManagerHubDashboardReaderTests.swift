@@ -11,7 +11,10 @@ struct FileManagerHubDashboardReaderTests {
     private let fileManager = FileManager.default
 
     init() throws {
-        root = fileManager.temporaryDirectory.appending(path: "hubv2-reader-\(UUID().uuidString)", directoryHint: .isDirectory)
+        root = fileManager.temporaryDirectory.appending(
+            path: "hubv2-reader-\(UUID().uuidString)",
+            directoryHint: .isDirectory
+        )
         hub = root.appending(path: "Kite Hub", directoryHint: .isDirectory)
         try fileManager.createDirectory(at: hub, withIntermediateDirectories: true)
     }

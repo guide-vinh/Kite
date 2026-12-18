@@ -12,7 +12,10 @@ struct AuditBasicCloseCheck: Check {
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let kit = AuditBasicSupport(context: context)
-        try await kit.makeRepo(Self.repo, files: ["code.txt": "    indented line\n", "Sample.swift": FixtureContents.sampleSwift])
+        try await kit.makeRepo(
+            Self.repo,
+            files: ["code.txt": "    indented line\n", "Sample.swift": FixtureContents.sampleSwift]
+        )
         try kit.write("    indented line\nchanged\n", to: "\(Self.repo)/code.txt")
         let driver = kit.driver
         var verdict = EditorVerdict()
@@ -39,7 +42,8 @@ struct AuditBasicCloseCheck: Check {
         kit.context.log("commit field after Summary, Return (36), body: \(String(reflecting: fieldText))")
         try await driver.clearCommitField(in: Self.repo)
         if let window = driver.projectWindow(Self.repo),
-           let files = EditorAX.first(under: window, { $0.title == "Files" || $0.label == "Files" }) {
+           let files = EditorAX.first(under: window, { $0.title == "Files" || $0.label == "Files" })
+        {
             try driver.gate.press(files)
             try await kit.pause()
         }
@@ -50,10 +54,13 @@ struct AuditBasicCloseCheck: Check {
         try await kit.pause()
         let afterKey = try driver.text(in: Self.repo)
         kit.context.log("editor after Return (36): \(String(reflecting: afterKey))")
-        verdict.expect(afterKey != before, "Return (key code 36) in the editor inserts a line break (\(String(reflecting: afterKey)))")
+        verdict.expect(
+            afterKey != before,
+            "Return (key code 36) in the editor inserts a line break (\(String(reflecting: afterKey)))"
+        )
         try await driver.gate.type("\r")
         try await kit.pause()
-        verdict.note("after \\r typed (key code 0): \(String(reflecting: try driver.text(in: Self.repo)))")
+        try verdict.note("after \\r typed (key code 0): \(String(reflecting: driver.text(in: Self.repo)))")
         kit.recordTexts(driver.projectWindow(Self.repo), "after the Return keys in the editor")
         await kit.shot("editor after the Return keys")
     }
@@ -124,10 +131,18 @@ struct AuditBasicCloseCheck: Check {
             try await kit.pause(.seconds(1))
             let reading = context.app.childrenReading
             let windows = context.app.windows.map { $0.title ?? "?" }
-            context.log("t+\(second)s: AX error \(reading.error.rawValue), windows \(windows), alive \(context.copyIsAlive)")
-            if reading.error != .success { unresponsive += 1 }
+            context
+                .log(
+                    "t+\(second)s: AX error \(reading.error.rawValue), windows \(windows), alive \(context.copyIsAlive)"
+                )
+            if reading.error != .success {
+                unresponsive += 1
+            }
         }
-        verdict.expect(unresponsive == 0, "the copy answers Accessibility every second for 12 s after Don't Save (\(unresponsive) misses)")
+        verdict.expect(
+            unresponsive == 0,
+            "the copy answers Accessibility every second for 12 s after Don't Save (\(unresponsive) misses)"
+        )
         verdict.expect(driver.projectWindow(Self.repo) == nil, "the project window is gone after Don't Save")
         if unresponsive > 0 {
             let result = try await context.tools.shell.run(context.tools.tool("sample"), [String(context.pid), "3"])

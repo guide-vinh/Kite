@@ -53,7 +53,11 @@ struct CopyShellGuardTests {
     /// Run 7's case: the person's PATH found the real tool first.
     @Test(arguments: [
         ("/opt/homebrew/bin/claude", "/agent/stubs/bin/codex", "claude resolves to /opt/homebrew/bin/claude"),
-        ("/agent/stubs/bin/claude", "/Users/person/.local/bin/codex", "codex resolves to /Users/person/.local/bin/codex"),
+        (
+            "/agent/stubs/bin/claude",
+            "/Users/person/.local/bin/codex",
+            "codex resolves to /Users/person/.local/bin/codex"
+        ),
         ("claude", "/agent/stubs/bin/codex", "claude resolves to claude"), // A function or an alias.
         ("", "/agent/stubs/bin/codex", "claude resolves to nothing"),
         ("/agent/stubs/bin/claude-real", "/agent/stubs/bin/codex", "claude resolves to /agent/stubs/bin/claude-real"),

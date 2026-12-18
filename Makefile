@@ -644,7 +644,7 @@ replay-claude:
 		|| { echo "replay-claude: the entry test did not run (no 'done' line in the log)"; exit 1; }
 
 lint:
-	swiftformat --lint .
+	swiftformat --lint . --cache ignore # a stale cache once passed files that fail (LINT0120)
 	scripts/check-terminal-core-imports.sh
 	scripts/check-recorder-sources.sh
 	scripts/check-no-tracked-recordings.sh

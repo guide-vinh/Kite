@@ -8,7 +8,10 @@ extension AppEnvironment {
     func makeTitlebarDoubleClickMonitor() -> TitlebarDoubleClickMonitor {
         let subsystem = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
         let logger = LoggerFactory(subsystem: subsystem).logger(for: .app)
-        return TitlebarDoubleClickMonitor(installer: AppKitEventMonitorInstaller(), trace: TitlebarDoubleClickTrace(logger: logger)) {
+        return TitlebarDoubleClickMonitor(
+            installer: AppKitEventMonitorInstaller(),
+            trace: TitlebarDoubleClickTrace(logger: logger)
+        ) {
             TitlebarDoubleClickAction.currentSystem()
         }
     }

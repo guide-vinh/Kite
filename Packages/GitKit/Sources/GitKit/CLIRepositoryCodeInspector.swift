@@ -71,7 +71,10 @@ public struct CLIRepositoryCodeInspector: RepositoryCodeInspecting {
         guard lines.count == Self.locationLineCount, lines.allSatisfy({ !$0.isEmpty }) else {
             throw .parseFailed(detail: "rev-parse lines")
         }
-        return (URL(filePath: lines[0], directoryHint: .isDirectory), URL(filePath: lines[1], directoryHint: .isDirectory))
+        return (
+            URL(filePath: lines[0], directoryHint: .isDirectory),
+            URL(filePath: lines[1], directoryHint: .isDirectory)
+        )
     }
 
     private func configuredCode(in root: URL) async throws(GitError) -> RepositoryCodeConfig.Parsed {

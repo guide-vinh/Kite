@@ -54,7 +54,7 @@ struct EditorDiffTabRestoreTests {
         #expect(second.active == "a.swift" && second.tabs.activeTab?.diff == nil)
     }
 
-    @Test func restoreWaitsForGitWhenDiffTabsWereRemembered() async throws {
+    @Test func restoreWaitsForGitWhenDiffTabsWereRemembered() async {
         let store = FakeSettingsStore()
         let diffs = await service()
         let first = Fixture(store: store)

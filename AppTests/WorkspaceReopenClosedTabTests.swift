@@ -18,7 +18,11 @@ struct WorkspaceReopenClosedTabTests {
             loader: loader, sessionProvider: fixture.sessionProvider,
             appearance: AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier()),
             projectRoot: Self.project, logger: WorkspaceFixture.logger, aiSession: .inert(settings: fixture.store),
-            memory: TerminalTabsMemory(store: fixture.store, folderExists: { _ in true }, folderReadTimeout: .seconds(1))
+            memory: TerminalTabsMemory(
+                store: fixture.store,
+                folderExists: { _ in true },
+                folderReadTimeout: .seconds(1)
+            )
         )
         let workspace = fixture.makeWorkspace(project: Self.project, loader: loader, terminal: terminal)
         await workspace.environmentLoader.load()
@@ -105,7 +109,7 @@ struct WorkspaceReopenClosedTabTests {
         #expect(workspace.closedTabs.entries.isEmpty, "the strip's close is noted once, by the terminal")
     }
 
-    @Test func filesAndTerminalsShareOneListNewestFirst() async throws {
+    @Test func filesAndTerminalsShareOneListNewestFirst() async {
         let fixture = WorkspaceFixture()
         let file = Self.project.appending(path: "a.swift")
         fixture.textFiles.setText("a\n", at: file, fingerprint: FakeTextFileService.fingerprint(1))
@@ -123,7 +127,7 @@ struct WorkspaceReopenClosedTabTests {
         #expect(workspace.editorTabs.tabs.map(\.url) == [file])
     }
 
-    @Test func eachProjectHasItsOwnList() async throws {
+    @Test func eachProjectHasItsOwnList() async {
         let fixture = WorkspaceFixture()
         let first = await workspace(fixture)
         defer { first.close() }

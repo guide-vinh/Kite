@@ -97,5 +97,4 @@ struct TerminalCopyCleanTests {
         #expect(try !view.performKeyEquivalent(with: Self.optionCommandCEvent(window: window)))
         #expect(session.engine.takeReplies().isEmpty)
     }
-
 }

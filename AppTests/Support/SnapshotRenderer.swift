@@ -1,7 +1,7 @@
 import AppKit
 @testable import Kite
-@testable import TerminalKit
 import SwiftUI
+@testable import TerminalKit
 import Testing
 
 /// Snapshot fixtures run in one of two modes (brief RV1-P3 B):

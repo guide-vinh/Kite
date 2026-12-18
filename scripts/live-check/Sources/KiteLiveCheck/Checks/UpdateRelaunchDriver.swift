@@ -4,9 +4,9 @@ import Foundation
 import LiveCheckCore
 
 /// AR.relaunch / UW.wait (AUTORESUME, UPDATEWAIT): the copy runs with the fixture shell (`UpdateRelaunchFixture`: only
-/// the stubs and the system folders on PATH, `CLAUDE_CONFIG_DIR` in the fixture), stubs get Claude pid files, the update
-/// relaunch goes through the copy's `updateRelaunch` hook command, and the copy's build is bumped as an installed update
-/// bumps it. Only the agent folder, the copy and the copy's own preferences domain are touched.
+/// the stubs and the system folders on PATH, `CLAUDE_CONFIG_DIR` in the fixture), stubs get Claude pid files, the
+/// update relaunch goes through the copy's `updateRelaunch` hook command, and the copy's build is bumped as an
+/// installed update bumps it. Only the agent folder, the copy and the copy's own preferences domain are touched.
 @MainActor
 struct UpdateRelaunchDriver {
     let t43: T43Driver
@@ -120,7 +120,7 @@ struct UpdateRelaunchDriver {
                     context.log("Terminate / Cancel question shown; Terminate (AXPress, the copy is active)")
                     do {
                         try context.gate.press(button)
-                    } catch InputGateError.accessibilityFailed(_, let code) where code == -25205 || code == -25204 {
+                    } catch let InputGateError.accessibilityFailed(_, code) where code == -25205 || code == -25204 {
                         // The copy quits while it answers the press (hosted run 47575512419): the loop sees it gone.
                         context.log("AXPress on Terminate answered \(code); the copy may be quitting")
                     }
@@ -158,7 +158,8 @@ struct UpdateRelaunchDriver {
     /// The update question's sheet in any copy window: its texts, or nil when none shows.
     func updateQuestionTexts() -> [String]? {
         for window in workspace.app.windows
-            where TerminalAX.button(UpdateRelaunchLabels.whenTheyFinish, under: window) != nil {
+            where TerminalAX.button(UpdateRelaunchLabels.whenTheyFinish, under: window) != nil
+        {
             return TerminalAX.texts(under: window)
         }
         return nil

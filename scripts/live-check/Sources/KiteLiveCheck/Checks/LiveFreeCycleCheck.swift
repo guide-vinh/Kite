@@ -2,9 +2,9 @@ import Foundation
 import LiveCheckCore
 
 /// LF.cycle (CMDBACKTICK): p1, p2 and p3 open in one project window; ⌘` (command channel, key code 50) shows the next
-/// project in rail order and ⇧⌘` the previous one, wrapping around at both ends. The shown project is read by AX (window
-/// title and the tile's "current project"); each step's window is captured. IW.cycle (IDLEWIN) is the same check with
-/// real key events (`realKeys`), refused "needs idle" in background mode.
+/// project in rail order and ⇧⌘` the previous one, wrapping around at both ends. The shown project is read by AX
+/// (window title and the tile's "current project"); each step's window is captured. IW.cycle (IDLEWIN) is the same
+/// check with real key events (`realKeys`), refused "needs idle" in background mode.
 struct LiveFreeCycleCheck: Check {
     let id: String
     let realKeys: Bool
@@ -34,8 +34,12 @@ struct LiveFreeCycleCheck: Check {
     {
         var verdict = TerminalVerdict()
         _ = try await Waiter.until(timeout: Timing.projectOpenTimeout) { tileNames(workspace) == names }
-        verdict.require(tileNames(workspace) == names, "the rail lists p1, p2, p3", seen: tileNames(workspace)
-            .joined(separator: ", "))
+        verdict.require(
+            tileNames(workspace) == names,
+            "the rail lists p1, p2, p3",
+            seen: tileNames(workspace)
+                .joined(separator: ", ")
+        )
         guard var shown = shownIndex(workspace, names) else {
             verdict.require(false, "one project shows", seen: "none")
             return verdict.outcome
@@ -55,8 +59,11 @@ struct LiveFreeCycleCheck: Check {
             let moved = try await Waiter.until(timeout: Timing.projectOpenTimeout) {
                 workspace.isShowing(names[expected])
             }
-            verdict.require(moved, "\(stroke) from \(names[shown]) shows \(names[expected])",
-                            seen: shownIndex(workspace, names).map { names[$0] } ?? "none")
+            verdict.require(
+                moved,
+                "\(stroke) from \(names[shown]) shows \(names[expected])",
+                seen: shownIndex(workspace, names).map { names[$0] } ?? "none"
+            )
             _ = await context.screenshot(windowTitle: workspace.frontWindow?.title)
             shown = expected
         }

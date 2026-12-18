@@ -54,7 +54,8 @@ final class HubDashboardViewModel {
         self.dependencies = dependencies
         hubFolderPath = dependencies.store.value(for: AppSettings.aiCoordinatorFolder)
         hiddenHubs = dependencies.store.value(for: AppSettings.coordinatorDashboardHiddenHubs)
-        preferredWidth = HubDashboardPlacement.clamped(dependencies.store.value(for: AppSettings.coordinatorDashboardWidth))
+        preferredWidth = HubDashboardPlacement
+            .clamped(dependencies.store.value(for: AppSettings.coordinatorDashboardWidth))
     }
 
     // MARK: Hub

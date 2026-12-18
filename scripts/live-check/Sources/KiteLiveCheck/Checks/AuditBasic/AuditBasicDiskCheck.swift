@@ -86,7 +86,7 @@ struct AuditBasicDiskCheck: Check {
     private func tree(_ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
         let created = "new file \u{00FC}.txt"
         try kit.write("x\n", to: "\(Self.project)/\(created)")
-        verdict.expect(try await waitRow(created, kit, present: true), "a file created on disk shows in the tree")
+        await verdict.expect(try waitRow(created, kit, present: true), "a file created on disk shows in the tree")
         let renamed = "renamed \u{00E9} file.txt"
         try FileManager.default.moveItem(
             at: kit.context.fixture("\(Self.project)/\(created)"), to: kit.context.fixture("\(Self.project)/\(renamed)")
@@ -95,7 +95,7 @@ struct AuditBasicDiskCheck: Check {
         let oldGone = try await waitRow(created, kit, present: false)
         verdict.expect(newShown && oldGone, "a rename on disk replaces the row (new \(newShown), old gone \(oldGone))")
         kit.remove("\(Self.project)/\(renamed)")
-        verdict.expect(try await waitRow(renamed, kit, present: false), "a file deleted on disk leaves the tree")
+        await verdict.expect(try waitRow(renamed, kit, present: false), "a file deleted on disk leaves the tree")
         let folder = try kit.driver.row(named: "nested", in: Self.project)
         do {
             try kit.driver.gate.setAttribute(kAXDisclosingAttribute, to: kCFBooleanTrue, on: folder)
@@ -109,11 +109,14 @@ struct AuditBasicDiskCheck: Check {
         let inner = try await waitRow("inner.txt", kit, present: true)
         verdict.expect(inner, "expanding nested shows inner.txt")
         try kit.write("y\n", to: "\(Self.project)/nested/second.txt")
-        verdict.expect(try await waitRow("second.txt", kit, present: true), "a file created in an expanded folder shows")
+        await verdict.expect(
+            try waitRow("second.txt", kit, present: true),
+            "a file created in an expanded folder shows"
+        )
         await kit.shot("tree after the disk changes, nested expanded")
         do {
             try kit.driver.gate.setAttribute(kAXDisclosingAttribute, to: kCFBooleanFalse, on: folder)
-            verdict.expect(try await waitRow("inner.txt", kit, present: false), "collapsing nested hides inner.txt")
+            await verdict.expect(try waitRow("inner.txt", kit, present: false), "collapsing nested hides inner.txt")
         } catch {
             verdict.note("collapsing nested refused: \(error.localizedDescription)")
         }

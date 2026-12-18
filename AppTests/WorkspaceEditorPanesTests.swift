@@ -157,7 +157,7 @@ struct WorkspaceEditorPanesTests {
         #expect(workspace.editorTabs.isSplit)
         await workspace.showTerminalsInPanel().value
         #expect(await Poll.until { !workspace.editorTabs.isSplit })
-        #expect(workspace.editorTabs.tabs.allSatisfy { $0.isFile })
+        #expect(workspace.editorTabs.tabs.allSatisfy(\.isFile))
     }
 
     @Test func terminalsAndFilesComeBackInTheirPanes() async throws {

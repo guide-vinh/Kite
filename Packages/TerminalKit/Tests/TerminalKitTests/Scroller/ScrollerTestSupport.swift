@@ -5,7 +5,8 @@ import TerminalCore
 @testable import TerminalKit
 import Testing
 
-/// Helpers for the overlay scroller tests (brief TS): a settable clock and style, a known font, and offscreen captures of a view with its subviews.
+/// Helpers for the overlay scroller tests (brief TS): a settable clock and style, a known font, and offscreen captures
+/// of a view with its subviews.
 @MainActor
 enum ScrollerTestSupport {
     static let frame = NSRect(x: 0, y: 0, width: 643, height: 240)

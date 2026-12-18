@@ -90,8 +90,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored var onDiffHunk: (@MainActor (GitHunkAction, GitHunkSelection, String) -> Void)?
     /// Builds diff tabs' loaders; `nil` until git is available (set by `WorkspaceViewModel`).
     @ObservationIgnored var diffService: (any GitDiffProviding)?
-    /// Waits for git and returns its diff service (set by `WorkspaceViewModel`); restore asks for it only when diff tabs
-    /// were remembered and `diffService` is not set yet (DIFFRESTORE).
+    /// Waits for git and returns its diff service (set by `WorkspaceViewModel`); restore asks for it only when diff
+    /// tabs were remembered and `diffService` is not set yet (DIFFRESTORE).
     @ObservationIgnored var resolveDiffService: (@MainActor () async -> (any GitDiffProviding)?)?
     /// The workspace selection (set by `WorkspaceViewModel`): Get Info after the last tab closed.
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?

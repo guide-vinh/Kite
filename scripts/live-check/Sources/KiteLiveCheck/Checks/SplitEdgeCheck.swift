@@ -4,8 +4,8 @@ import LiveCheckCore
 
 /// SP.edge (SPLIT): editor-sample with Sample.swift and README.md open, unsplit. The real pointer drags README.md's
 /// chip to the editor area's right edge (`SplitPanes.edgeDropPoint`, below the tab band), hovers
-/// `Timing.splitEdgeHover` (the window captured then: the drop highlight) and lets go: README.md in the right band. Then
-/// that chip onto the left band's Sample.swift chip (the slot after it): one band again. Each drag runs only while
+/// `Timing.splitEdgeHover` (the window captured then: the drop highlight) and lets go: README.md in the right band.
+/// Then that chip onto the left band's Sample.swift chip (the slot after it): one band again. Each drag runs only while
 /// the person has been idle (`SplitDriver.drag`); otherwise NOT RUN with the reason (always in `--mode background`).
 struct SplitEdgeCheck: Check {
     let id = "SP.edge"
@@ -39,7 +39,8 @@ struct SplitEdgeCheck: Check {
             verdict.expect(false, "README.md's chip and room below the band — \(driver.readout())")
             return nil
         }
-        driver.context.log("edge drop: band \(EditorGeometry.describe(bandFrame)), content bottom \(bottom), end \(end)")
+        driver.context
+            .log("edge drop: band \(EditorGeometry.describe(bandFrame)), content bottom \(bottom), end \(end)")
         let context = driver.context
         let refusal = try await driver.drag(
             from: CGPoint(x: chip.midX, y: chip.midY), to: end, hover: Timing.splitEdgeHover
@@ -47,7 +48,9 @@ struct SplitEdgeCheck: Check {
             let shot = await context.screenshot(windowTitle: driver.editor.projectWindow(SplitDriver.project)?.title)
             context.log("hovering the right edge, screenshot: \(shot.url?.path ?? "none") \(shot.note ?? "")")
         }
-        if let refusal { return refusal }
+        if let refusal {
+            return refusal
+        }
         let split = try await driver.wait { driver.isSplit() }
         await driver.record("dropped at the right edge")
         verdict.expect(split, "dropped at the right edge: README.md in the right band — \(driver.readout())")

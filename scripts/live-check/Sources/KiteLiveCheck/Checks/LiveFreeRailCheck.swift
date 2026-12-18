@@ -22,7 +22,11 @@ struct LiveFreeRailCheck: Check {
     }
 
     @MainActor
-    private func verdict(_ context: CheckContext, _ workspace: V1Workspace, names: [String]) async throws -> CheckOutcome {
+    private func verdict(
+        _ context: CheckContext,
+        _ workspace: V1Workspace,
+        names: [String]
+    ) async throws -> CheckOutcome {
         var verdict = TerminalVerdict()
         _ = try await Waiter.until(timeout: Timing.projectOpenTimeout) {
             tileNames(workspace).count >= names.count

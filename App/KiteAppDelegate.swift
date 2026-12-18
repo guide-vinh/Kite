@@ -37,8 +37,8 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A click on the Dock icon (`ProjectWindowRouter.reopenApp`): returns whether Kite handled it; `nil` until the first
-    /// window started.
+    /// A click on the Dock icon (`ProjectWindowRouter.reopenApp`): returns whether Kite handled it; `nil` until the
+    /// first window started.
     var reopenApp: (@MainActor () -> Bool)?
 
     /// Splits the system's URLs into folders and files, off the main actor (a fake in tests).
@@ -88,9 +88,9 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     private static let menuItemIndexKey = "NSMenuItemIndex"
     private var isReinstallScheduled = false
     #if DEBUG
-    /// TESTHOSTSCREEN: keeps the test host's windows off the main display (`LiveCheckWindowPlacer+TestHost`); `nil`
-    /// outside the test host.
-    private var testHostWindowPlacer: LiveCheckWindowPlacer?
+        /// TESTHOSTSCREEN: keeps the test host's windows off the main display (`LiveCheckWindowPlacer+TestHost`); `nil`
+        /// outside the test host.
+        private var testHostWindowPlacer: LiveCheckWindowPlacer?
     #endif
 
     /// Before any scene's window exists: in the test host only, keeps Kite in the background
@@ -98,11 +98,11 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_: Notification) {
         AppActivator.keepTestHostInBackground()
         #if DEBUG
-        let subsystem = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
-        testHostWindowPlacer = LiveCheckWindowPlacer.installForTestHost(
-            environment: ProcessInfo.processInfo.environment,
-            logger: LoggerFactory(subsystem: subsystem).logger(for: .app)
-        )
+            let subsystem = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
+            testHostWindowPlacer = LiveCheckWindowPlacer.installForTestHost(
+                environment: ProcessInfo.processInfo.environment,
+                logger: LoggerFactory(subsystem: subsystem).logger(for: .app)
+            )
         #endif
     }
 

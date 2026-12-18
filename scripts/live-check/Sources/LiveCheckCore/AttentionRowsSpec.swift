@@ -35,9 +35,10 @@ public struct AttentionRowsSpec: Sendable, Equatable {
         }
         var parsed: [Entry] = []
         for part in trimmed.split(separator: Self.entrySeparator) {
-            let pieces = part.split(separator: Self.stateSeparator, maxSplits: 1, omittingEmptySubsequences: false).map {
-                $0.trimmingCharacters(in: .whitespaces)
-            }
+            let pieces = part.split(separator: Self.stateSeparator, maxSplits: 1, omittingEmptySubsequences: false)
+                .map {
+                    $0.trimmingCharacters(in: .whitespaces)
+                }
             guard let name = pieces.first, !name.isEmpty else { return nil }
             let state = pieces.count > 1 && !pieces[1].isEmpty ? pieces[1] : nil
             parsed.append(Entry(name: name, state: state))

@@ -1,13 +1,13 @@
 import Foundation
 
-/// The update feed and its signing key, as the build wrote them into Info.plist (`SUFeedURL`, `SUPublicEDKey`, from
-/// the `KITE_SPARKLE_FEED_URL` / `KITE_SPARKLE_PUBLIC_KEY` build settings in `project.yml`). Debug leaves both empty;
+/// The update feed and its signing key, as the build wrote them into Info.plist (`SUFeedURL`, `SUPublicEDKey`, from the
+/// `KITE_SPARKLE_FEED_URL` / `KITE_SPARKLE_PUBLIC_KEY` build settings in `project.yml`). Debug leaves both empty;
 /// Release has the feed, and the key once the user pasted it. Only a complete configuration starts the real updater.
 /// The optional fallback feed (`KITEFallbackFeedURL`, from `KITE_SPARKLE_FALLBACK_FEED_URL`) is loaded when the feed
-/// fails to load (ADR 2026-12-03 update-feed-fallback); it follows the feed's rules and is never required.
-/// An `http` feed on the loopback address is taken only when the caller allows it (`allowsLoopbackFeed`): the
-/// live-check copy of a Debug build, so a real Sparkle install can be checked from a feed the harness serves on this Mac
-/// (ADR 2026-12-05 local-feed-for-the-copy; Sparkle itself refuses `file` URLs).
+/// fails to load (ADR 2026-12-03 update-feed-fallback); it follows the feed's rules and is never required. An `http`
+/// feed on the loopback address is taken only when the caller allows it (`allowsLoopbackFeed`): the live-check copy of
+/// a Debug build, so a real Sparkle install can be checked from a feed the harness serves on this Mac (ADR 2026-12-05
+/// local-feed-for-the-copy; Sparkle itself refuses `file` URLs).
 struct UpdateFeedConfiguration: Equatable, Sendable {
     /// Sparkle's Info.plist keys (Sparkle reads the same keys itself when it starts).
     enum InfoKey {

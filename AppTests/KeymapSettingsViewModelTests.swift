@@ -127,9 +127,8 @@ struct KeymapSettingsViewModelTests {
     }
 
     /// The tree's own keys follow the preset: Return renames in Kite classic, ⇧F6 in JetBrains (where Return does
-    /// nothing), and ⌫ alone trashes only in JetBrains. → and ← (open and close a folder, FIXBASICS, FR-TREE-01) are the
-    /// tree's keys in both presets (`FileTreeOutlineTests`), and so is Finder's Duplicate ⌘D (BASICS3,
-    /// FR-TREE-27).
+    /// nothing), and ⌫ alone trashes only in JetBrains. → and ← (open and close a folder, FIXBASICS, FR-TREE-01) are
+    /// the tree's keys in both presets (`FileTreeOutlineTests`), and so is Finder's Duplicate ⌘D (BASICS3, FR-TREE-27).
     @Test func fileTreeKeysFollowThePreset() {
         let classic = ShortcutRegistry.keymap(for: .kiteClassic)
         let jetBrains = ShortcutRegistry.keymap(for: .jetBrains)

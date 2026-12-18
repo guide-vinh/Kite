@@ -30,15 +30,15 @@ struct RunTasksSection: View {
 
     private var header: some View {
         RunSectionHeaderView(
-                title: Text("run.tasks.title", tableName: "Run"),
-                count: viewModel.detection?.tasks.count,
-                button: RunHeaderButton(
-                    title: Text("run.tasks.refresh", tableName: "Run"),
-                    systemImage: SymbolName.runRefresh,
-                    isEnabled: !viewModel.isDetecting
-                ) {
-                    _ = viewModel.refresh()
-                }
-            )
+            title: Text("run.tasks.title", tableName: "Run"),
+            count: viewModel.detection?.tasks.count,
+            button: RunHeaderButton(
+                title: Text("run.tasks.refresh", tableName: "Run"),
+                systemImage: SymbolName.runRefresh,
+                isEnabled: !viewModel.isDetecting
+            ) {
+                _ = viewModel.refresh()
+            }
+        )
     }
 }

@@ -2,7 +2,8 @@ import AppKit
 import CoreText
 
 /// The cascade entry that draws `⎾ ⎿` (`TerminalKitDefaults.cellFittedScalars`) at cell height in a text view
-/// that draws with the cascade (TE-REN-02). Kite's own renderer paints them as paths instead (`TerminalBoxDrawingTable`, TE-REN-03).
+/// that draws with the cascade (TE-REN-02). Kite's own renderer paints them as paths instead
+/// (`TerminalBoxDrawingTable`, TE-REN-03).
 ///
 /// No macOS font draws `⎿` across a narrow cell: Apple Symbols' stops at the cap height (0…7.0 pt at 13 pt, while
 /// the cell top is 13 pt above the baseline); Hiragino's (CoreText's own fallback) is full height but made for a

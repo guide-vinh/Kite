@@ -27,7 +27,7 @@ extension TerminalTabsViewModel {
         guard let tab = tabs.first(where: { $0.id == id }), let offer = resumeOffer(ofTab: id) else {
             return
         }
-        await typeResumeLine(await resumeLine(of: offer), in: tab)
+        await typeResumeLine(resumeLine(of: offer), in: tab)
     }
 
     /// `offer`'s line with only the `--add-dir` folders that are still folders (RCRESUME); the others are left out and

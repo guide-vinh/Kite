@@ -7,7 +7,8 @@ import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`) for brief 50 W3, the cursor:
 /// - `cursor-kite-<shape>-<light|dark>.png`: a prompt with the cursor after it, per shape, focused in a key-looking
-///   window, blink off (steady: the blink phase would otherwise depend on timing); `-hollow` is the block with another first responder (L3);
+///   window, blink off (steady: the blink phase would otherwise depend on timing); `-hollow` is the block with another
+/// first responder (L3);
 /// - `cursor-settings-terminal-<size>-<language>-<light|dark>.png`: the whole Settings → Terminal pane at Small and
 ///   Extra Large, English and Vietnamese; `cursor-settings-terminal-underline-…` with Underline chosen (the preview's
 ///   cursor follows).

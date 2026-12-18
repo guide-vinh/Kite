@@ -29,8 +29,11 @@ struct ClaudeSessionRemoteControlParserTests {
 
     @Test func anEmptyNullOrOddlyShapedBridgeIsOff() {
         for bridge in [#""""#, "null", "42", "true", #"{"id":"x"}"#, #"["x"]"#] {
-            #expect(Self.parse(#"{"bridgeSessionId":\#(bridge),"name":"n"}"#)
-                == AgentSessionRemoteControl(isOn: false, name: "n"), "bridge \(bridge)")
+            #expect(
+                Self.parse(#"{"bridgeSessionId":\#(bridge),"name":"n"}"#)
+                    == AgentSessionRemoteControl(isOn: false, name: "n"),
+                "bridge \(bridge)"
+            )
         }
         #expect(Self.parse(#"{"bridgeSessionId":"session_x","name":7}"#) == AgentSessionRemoteControl(isOn: true))
     }

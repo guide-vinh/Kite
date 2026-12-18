@@ -52,5 +52,4 @@ struct TerminalContextMenuTests {
         view.copyLastCommandOutput(nil)
         #expect(pasteboard.string(forType: .string) == "a.txt\nb.txt")
     }
-
 }

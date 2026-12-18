@@ -126,7 +126,8 @@ extension Audit3Steps {
             let window = focusedWindow ?? context.app.windows.first
             let area = name == "(editor)"
                 ? editorAreas().first
-                : window.flatMap { EditorAX.all(under: $0) { $0.role == kAXGroupRole && $0.label == "Editor tabs" }.first }
+                : window
+                .flatMap { EditorAX.all(under: $0) { $0.role == kAXGroupRole && $0.label == "Editor tabs" }.first }
             guard let frame = area.flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(name) }
             return CGPoint(x: frame.midX, y: frame.midY)
         }

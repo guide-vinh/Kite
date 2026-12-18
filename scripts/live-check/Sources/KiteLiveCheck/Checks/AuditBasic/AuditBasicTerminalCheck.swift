@@ -26,14 +26,19 @@ struct AuditBasicTerminalCheck: Check {
     }
 
     @MainActor
-    private func steps(_ workspace: V1Workspace, _ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
+    private func steps(
+        _ workspace: V1Workspace,
+        _ kit: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         let typed = "echo AB1 \u{4E2D}\u{6587} vi\u{1EC7}t \u{1F44D} end"
         try await workspace.run(typed)
         let echoed = try await workspace.waitForText { $0.contains("AB1 \u{4E2D}\u{6587} vi\u{1EC7}t \u{1F44D} end\n") }
         verdict.expect(echoed, "typed Unicode echoes back unchanged (wide, Vietnamese, emoji)")
         let printf = #"printf 'AB2 wide:[\344\270\255\346\226\207]| \033[31mred\033[0m \033[1;32mbold\033[0m \033[38;5;208mc256\033[0m \033[38;2;0;128;255mtrue\033[0m|end\n'"#
         try await workspace.run(printf)
-        let colours = try await workspace.waitForText { $0.contains("AB2 wide:[\u{4E2D}\u{6587}]| red bold c256 true|end") }
+        let colours = try await workspace
+            .waitForText { $0.contains("AB2 wide:[\u{4E2D}\u{6587}]| red bold c256 true|end") }
         verdict.expect(colours, "colour escapes print the words only, wide chars intact")
         await kit.shot("terminal: Unicode and colours (grid may be blank while covered)")
         try await workspace.run("seq 1 3000; echo AB3-done")
@@ -47,19 +52,28 @@ struct AuditBasicTerminalCheck: Check {
     }
 
     @MainActor
-    private func newTab(_ workspace: V1Workspace, _ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
+    private func newTab(
+        _ workspace: V1Workspace,
+        _ kit: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         guard let window = workspace.frontWindow else { return }
         let before = workspace.terminalTabCount(in: window)
         try await workspace.context.gate.send(KeyStroke(.t, [.command]))
-        let added = try await Waiter.until(timeout: .seconds(5)) { workspace.terminalTabCount(in: window) == before + 1 }
+        let added = try await Waiter
+            .until(timeout: .seconds(5)) { workspace.terminalTabCount(in: window) == before + 1 }
         verdict.expect(added, "⌘T adds a terminal tab (\(before) → \(workspace.terminalTabCount(in: window)))")
         try await kit.pause(.seconds(2))
-        verdict.expect(try await workspace.shellAnswers(tag: "ABTAB"), "the new tab's shell answers")
+        await verdict.expect(try workspace.shellAnswers(tag: "ABTAB"), "the new tab's shell answers")
         await kit.shot("second terminal tab")
     }
 
     @MainActor
-    private func resize(_ workspace: V1Workspace, _ kit: AuditBasicSupport, _ verdict: inout EditorVerdict) async throws {
+    private func resize(
+        _ workspace: V1Workspace,
+        _ kit: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         guard let window = workspace.frontWindow, let size = EditorAX.frame(window)?.size else { return }
         try await workspace.run("echo AB4 cols=$(tput cols)")
         _ = try await workspace.waitForText { $0.contains("AB4 cols=") && !$0.contains("AB4 cols=$") }
@@ -70,8 +84,10 @@ struct AuditBasicTerminalCheck: Check {
         try await workspace.run("echo AB5 cols=$(tput cols)")
         _ = try await workspace.waitForText { $0.contains("AB5 cols=") && !$0.contains("AB5 cols=$") }
         let narrow = Self.cols(after: "AB5 cols=", in: workspace.terminalText)
-        verdict.expect((narrow ?? 0) > 0 && (narrow ?? 0) < (wide ?? 0),
-                       "a narrower window gives the shell fewer columns (\(String(describing: wide)) → \(String(describing: narrow)))")
+        verdict.expect(
+            (narrow ?? 0) > 0 && (narrow ?? 0) < (wide ?? 0),
+            "a narrower window gives the shell fewer columns (\(String(describing: wide)) → \(String(describing: narrow)))"
+        )
         await kit.shot("narrower window")
         if let back = EditorAX.sizeValue(size) {
             try workspace.context.gate.setAttribute(kAXSizeAttribute, to: back, on: window)

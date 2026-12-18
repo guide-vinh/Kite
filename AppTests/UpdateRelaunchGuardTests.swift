@@ -54,7 +54,7 @@ struct UpdateRelaunchGuardTests {
         return (checker, relaunchGuard, updates)
     }
 
-    @Test func withNoBusyTerminalTheRelaunchGoesOnWithoutAQuestion() async throws {
+    @Test func withNoBusyTerminalTheRelaunchGoesOnWithoutAQuestion() async {
         let script = Script(probes: [[]])
         let (checker, relaunchGuard, updates) = wire(script)
         defer { withExtendedLifetime(updates) {} }
@@ -64,7 +64,7 @@ struct UpdateRelaunchGuardTests {
         #expect(script.questions.isEmpty)
     }
 
-    @Test func updateWhenTheyFinishRelaunchesOnceNoneIsBusy() async throws {
+    @Test func updateWhenTheyFinishRelaunchesOnceNoneIsBusy() async {
         let script = Script(probes: [[Self.busyTab], [Self.busyTab], [Self.busyTab], []], choice: .whenTheyFinish)
         let (checker, relaunchGuard, updates) = wire(script)
         defer { withExtendedLifetime(updates) {} }
@@ -76,7 +76,7 @@ struct UpdateRelaunchGuardTests {
         #expect(script.sleeps == 3)
     }
 
-    @Test func updateNowRelaunchesAtOnce() async throws {
+    @Test func updateNowRelaunchesAtOnce() async {
         let script = Script(probes: [[Self.busyTab]], choice: .now)
         let (checker, relaunchGuard, updates) = wire(script)
         defer { withExtendedLifetime(updates) {} }
@@ -87,7 +87,7 @@ struct UpdateRelaunchGuardTests {
         #expect(script.sleeps == 0)
     }
 
-    @Test func laterKeepsTheRelaunchHeld() async throws {
+    @Test func laterKeepsTheRelaunchHeld() async {
         let script = Script(probes: [[Self.busyTab]], choice: .later)
         let (checker, relaunchGuard, updates) = wire(script)
         defer { withExtendedLifetime(updates) {} }

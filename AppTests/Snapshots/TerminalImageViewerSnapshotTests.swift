@@ -8,7 +8,8 @@ import TerminalUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), G11 (FR-TERM-100): a real Kite terminal view with Claude Code style
-/// output that printed three renders, the pointer held with ⌘ over the second path (underlined once the file was found), in
+/// output that printed three renders, the pointer held with ⌘ over the second path (underlined once the file was
+/// found), in
 /// Kite Sky Medium light and Extra Large dark (targeted: `TerminalImageViewerSnapshotTests/viewer()`).
 /// - `g11-viewer-…`: the chosen placement, the viewer pane over the terminal's trailing half ("2 of 3").
 /// - `g11-editor-…`: the alternative, the same image in the editor area above the terminal, for the ADR's comparison.

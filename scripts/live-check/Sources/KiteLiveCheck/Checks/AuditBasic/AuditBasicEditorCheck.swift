@@ -71,14 +71,19 @@ struct AuditBasicEditorCheck: Check {
         if afterReturn == before {
             try await driver.gate.type("\r")
             try await kit.pause()
-            context(kit).log("after typed \\r (keyCode 0): length → \(try driver.text(in: Self.project).utf16.count)")
+            try context(kit).log("after typed \\r (keyCode 0): length → \(driver.text(in: Self.project).utf16.count)")
             try await driver.gate.send(KeyStroke(.returnKey))
             try await kit.pause()
-            context(kit).log("second Return (keyCode 36): length → \(try driver.text(in: Self.project).utf16.count)")
-            context(kit).log("focused: \(driver.app.focusedElement?.role ?? "-") \(driver.app.focusedElement?.label ?? "-")")
+            try context(kit).log("second Return (keyCode 36): length → \(driver.text(in: Self.project).utf16.count)")
+            context(kit)
+                .log("focused: \(driver.app.focusedElement?.role ?? "-") \(driver.app.focusedElement?.label ?? "-")")
         }
-        let newLine = EditorTextLines.range(ofLine: 6, in: afterReturn).map { (afterReturn as NSString).substring(with: $0) }
-        verdict.expect(newLine == "        ", "Return after an 8-space line indents the new line by 8 (got \(String(reflecting: newLine)))")
+        let newLine = EditorTextLines.range(ofLine: 6, in: afterReturn)
+            .map { (afterReturn as NSString).substring(with: $0) }
+        verdict.expect(
+            newLine == "        ",
+            "Return after an 8-space line indents the new line by 8 (got \(String(reflecting: newLine)))"
+        )
         _ = try await driver.type("abc", in: Self.project) { $0.contains("        abc") }
         let typed = try driver.text(in: Self.project)
         verdict.expect(typed.contains("        abc\n"), "typed abc lands on the new line")
@@ -89,10 +94,16 @@ struct AuditBasicEditorCheck: Check {
         try await kit.pause()
         let tabbed = try driver.text(in: Self.project)
         let inserted = tabbed.dropFirst(tabbed.commonPrefix(with: typed).count)
-        verdict.note("Tab after abc: text grew by \(tabbed.utf16.count - typed.utf16.count) UTF-16 units \(String(reflecting: inserted.prefix(12)))")
+        verdict
+            .note(
+                "Tab after abc: text grew by \(tabbed.utf16.count - typed.utf16.count) UTF-16 units \(String(reflecting: inserted.prefix(12)))"
+            )
         try await driver.gate.send(KeyStroke(.delete))
         try await kit.pause()
-        verdict.note("Delete after Tab: length \(try driver.text(in: Self.project).utf16.count) (typed \(typed.utf16.count))")
+        try verdict
+            .note(
+                "Delete after Tab: length \(driver.text(in: Self.project).utf16.count) (typed \(typed.utf16.count))"
+            )
     }
 
     @MainActor
@@ -115,7 +126,7 @@ struct AuditBasicEditorCheck: Check {
             try await kit.pause()
             let after = try driver.text(in: Self.project)
             verdict.expect(after != before, "Edit > \(undo) (AXPress) changes the text")
-        } catch InputGateError.needsIdle(let reason) {
+        } catch let InputGateError.needsIdle(reason) {
             verdict.note("Edit > Undo not run: \(reason)")
         }
     }

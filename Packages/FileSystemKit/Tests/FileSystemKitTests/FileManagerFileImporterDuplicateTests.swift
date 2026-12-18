@@ -44,8 +44,13 @@ struct FileManagerFileImporterDuplicateTests {
         #expect(try names(folder) == ["in.txt"])
     }
 
-    @Test(arguments: [("a.txt", false, 1, "a copy.txt"), ("a.txt", false, 2, "a copy 2.txt"), (".env", false, 1, ".env copy"),
-                      ("v1.2", true, 3, "v1.2 copy 3"), ("x.tar.gz", false, 1, "x.tar copy.gz")])
+    @Test(arguments: [
+        ("a.txt", false, 1, "a copy.txt"),
+        ("a.txt", false, 2, "a copy 2.txt"),
+        (".env", false, 1, ".env copy"),
+        ("v1.2", true, 3, "v1.2 copy 3"),
+        ("x.tar.gz", false, 1, "x.tar copy.gz"),
+    ])
     func duplicateNames(name: String, isFolder: Bool, number: Int, expected: String) {
         #expect(DuplicateName.candidate(name, word: word, number: number, isFolder: isFolder) == expected)
     }

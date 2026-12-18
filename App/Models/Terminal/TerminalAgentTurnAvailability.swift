@@ -21,7 +21,12 @@ enum TerminalAgentTurnAvailability: Equatable, Sendable {
         case .noFocus:
             String(localized: "terminal.menu.needsTerminalFocus", table: "Terminal", bundle: bundle, locale: locale)
         case .sessionKeepsNoTurns:
-            String(localized: "terminal.menu.sessionKeepsNoAgentTurns", table: "Terminal", bundle: bundle, locale: locale)
+            String(
+                localized: "terminal.menu.sessionKeepsNoAgentTurns",
+                table: "Terminal",
+                bundle: bundle,
+                locale: locale
+            )
         case .available:
             nil
         }

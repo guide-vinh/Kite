@@ -8,8 +8,8 @@ import Testing
 /// English, light and dark, `readme-<shot>-<light|dark>.png`:
 /// - `chat`: the terminal panel (`TerminalPanelView`) with a Claude Code session in the invented project Lumen and its
 ///   Chat beside the terminal (layout B), scrolled to its end: the tool rows, the image the agent read, a code block
-///   and the linked render shown inline (`ChatPaneSnapshotSample`), the terminal a real unstarted view showing the same session
-///   (`ReadmeSnapshotSample.chatTerminalText`);
+///   and the linked render shown inline (`ChatPaneSnapshotSample`), the terminal a real unstarted view showing the same
+///   session (`ReadmeSnapshotSample.chatTerminalText`);
 /// - `editor-terminal`: the Quillnote project window (`WebsiteSnapshotWindow`) with the diff of `NoteStore.swift` and
 ///   the third agent tab moved into the editor area's strip beside it, active, showing its test run; the panel keeps
 ///   the other two tabs.

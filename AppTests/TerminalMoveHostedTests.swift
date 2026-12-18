@@ -1,8 +1,8 @@
 import AppKit
 @testable import Kite
 import SwiftUI
-import Testing
 import TerminalUI
+import Testing
 
 /// TERMTAB in a hosted window (BLANKTERM): a terminal moved to the editor area with ⌃⌘T and back again is shown in
 /// the panel's container: in the window, not hidden, with a frame. The live check TT.move found it blank (no text
@@ -72,7 +72,10 @@ struct TerminalMoveHostedTests {
         let upper = view.superview
 
         await workspace.toggleTerminalPlacement(tab.id)?.value
-        #expect(await Poll.until { isShown(view, in: window) && view.superview !== upper }, "shown in the panel again: \(describe(view, upper: upper, in: window))")
+        #expect(
+            await Poll.until { isShown(view, in: window) && view.superview !== upper },
+            "shown in the panel again: \(describe(view, upper: upper, in: window))"
+        )
         #expect(tab.hostedView === view)
     }
 }

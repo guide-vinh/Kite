@@ -4,7 +4,8 @@ import Testing
 
 /// Step 50 X1b, A9: main-thread cost of one streaming frame on each engine, for the fixed Claude-style spinner run
 /// (`ClaudeStyleFixture.frameCount` frames, 80 × 24) and the fixed Codex-style history run
-/// (`CodexStyleFixture.insertionCount` insertions): the chunk fed through the engine's real output path plus the drawing (`AgentFrameDrawer`). `streamingRuns` runs on a
+/// (`CodexStyleFixture.insertionCount` insertions): the chunk fed through the engine's real output path plus the
+/// drawing (`AgentFrameDrawer`). `streamingRuns` runs on a
 /// fresh engine each; median and 95th percentile per run and over all runs (`KITE-AGENT streaming` lines). The
 /// 95th percentile over all runs must stay within `AgentFixtureLimits.maxStreamingFrameMilliseconds`.
 /// Serialized so no two timed loops share the main actor's turns. Opt-in like the other timing suites
@@ -27,7 +28,7 @@ struct AgentStreamingCostTests {
 
     private nonisolated static let pairs = AgentEngineKind.allCases.flatMap { kind in Run.allCases.map { (kind, $0) } }
     private static let percentile95 = 0.95
-    /// Repetitions of the filter over the whole run, so its cost per frame rises above the clock's resolution.
+    // Repetitions of the filter over the whole run, so its cost per frame rises above the clock's resolution.
 
     static func percentile(_ values: [Double], _ fraction: Double) -> Double {
         let sorted = values.sorted()

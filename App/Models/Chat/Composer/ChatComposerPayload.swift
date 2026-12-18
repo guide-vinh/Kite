@@ -12,7 +12,7 @@ enum ChatComposerPayload {
     static func text(message: String?, imagePaths: [String]) -> String? {
         let paths = imagePaths.map(TerminalShellEscaping.escaped(path:))
             .joined(separator: TerminalShellEscaping.separator)
-        let parts = [message, paths.isEmpty ? nil : paths].compactMap { $0 }
+        let parts = [message, paths.isEmpty ? nil : paths].compactMap(\.self)
         return parts.isEmpty ? nil : parts.joined(separator: pathsSeparator)
     }
 }

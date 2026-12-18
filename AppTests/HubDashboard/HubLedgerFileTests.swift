@@ -36,7 +36,8 @@ struct HubLedgerFileTests {
     }
 
     @Test func theEmptyTemplateHasNoEntries() {
-        let parsed = HubLedgerFile.parse("| project | task | status | last report | decisions waiting |\n|---|---|---|---|---|\n")
+        let parsed = HubLedgerFile
+            .parse("| project | task | status | last report | decisions waiting |\n|---|---|---|---|---|\n")
         #expect(parsed == HubLedgerFile(entries: []))
         #expect(HubLedgerFile.parse("no table") == HubLedgerFile(entries: []))
     }

@@ -5,11 +5,11 @@ import SwiftUI
 /// (`TerminalTabsViewModel+CommandBlocks`):
 /// - Edit: Clear Terminal (⌘K), Copy Clean (⌥⌘C, step 50 A11), Select Output of Last Command, Copy Output of Last
 ///   Command (no keys);
-/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓), Previous Agent Turn (⌥⌘↑), Next Agent Turn (⌥⌘↓, G7: disabled on
-///   a session without agent-turn marks, `TerminalAgentTurnAvailability`); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll
-/// to Top
-///   (⌘Home), Scroll to Bottom (⌘End) (KX-03), disabled also while the focused terminal shows the alternate screen,
-///   which has no scrollback (`TerminalScrollbackAvailability`); Open Last Image in Terminal Output (⌥⌘I, G11).
+/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓), Previous Agent Turn (⌥⌘↑), Next Agent Turn (⌥⌘↓, G7: disabled on a
+///   session without agent-turn marks, `TerminalAgentTurnAvailability`); Scroll Page Up (⌘PgUp), Scroll Page Down
+///   (⌘PgDn), Scroll to Top (⌘Home), Scroll to Bottom (⌘End) (KX-03), disabled also while the focused terminal shows
+///   the alternate screen, which has no scrollback (`TerminalScrollbackAvailability`); Open Last Image in Terminal
+///   Output (⌥⌘I, G11).
 ///
 /// The keyed items are `.terminal` shortcuts (`ShortcutContext`): enabled exactly while a terminal has keyboard focus,
 /// so the menu takes ⌘↑ ⌘↓ ⌘K before the terminal view and the running program never receives them (plan 49 §7.4);

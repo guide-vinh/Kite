@@ -46,8 +46,8 @@ struct Audit3Steps {
         case "shiftshift": try await shiftShift()
         case "type": try await gate.type(rest)
         case "wait": try await Waiter.pause(.milliseconds(Int(rest) ?? 500))
-        case "press": try gate.press(try require(rest, prefix: false, pressable: true))
-        case "pressprefix": try gate.press(try require(rest, prefix: true, pressable: true))
+        case "press": try gate.press(require(rest, prefix: false, pressable: true))
+        case "pressprefix": try gate.press(require(rest, prefix: true, pressable: true))
         case "selectrow": try selectRow(rest)
         case "click": try await click(rest)
         case "drag": try await dragTo(rest)
@@ -62,9 +62,15 @@ struct Audit3Steps {
         case "tabwalk": try await tabWalk(Int(rest) ?? 8)
         case "windows": logWindows()
         default:
-            if try await runReadout(verb, rest) { break }
-            if runQuickLook(verb, rest, verdict: &verdict) { break }
-            if try await runBasics(verb, rest, verdict: &verdict) { break }
+            if try await runReadout(verb, rest) {
+                break
+            }
+            if runQuickLook(verb, rest, verdict: &verdict) {
+                break
+            }
+            if try await runBasics(verb, rest, verdict: &verdict) {
+                break
+            }
             if try await !runCrossMode(verb, rest, verdict: &verdict) {
                 try expectation(verb, rest, verdict: &verdict)
             }
@@ -77,7 +83,9 @@ struct Audit3Steps {
         switch verb {
         case "extras":
             let items = context.app.element("AXExtrasMenuBar")?.children ?? []
-            context.log("menu bar extras: " + (items.isEmpty ? "(none)" : items.map { AXTreeDump.describe($0) }.joined(separator: " | ")))
+            context
+                .log("menu bar extras: " +
+                    (items.isEmpty ? "(none)" : items.map { AXTreeDump.describe($0) }.joined(separator: " | ")))
         case "pressextra": // The copy's menu bar status item (AXPress opens its panel).
             guard let item = context.app.element("AXExtrasMenuBar")?.children.first else {
                 throw EditorCheckError.notFound("the copy's menu bar status item")
@@ -146,8 +154,12 @@ struct Audit3Steps {
         }
         for window in orderedWindows {
             let hit = EditorAX.first(under: window) { element in
-                if let role, element.role != role { return false }
-                if pressable, !element.actionNames.contains(kAXPressAction) { return false }
+                if let role, element.role != role {
+                    return false
+                }
+                if pressable, !element.actionNames.contains(kAXPressAction) {
+                    return false
+                }
                 let names = [element.title, element.label, element.identifier, element.help, element.valueText]
                 return names.compactMap(\.self).contains { prefix ? $0.hasPrefix(name) : $0 == name }
             }
@@ -175,10 +187,15 @@ struct Audit3Steps {
     /// `AXFocused` (SwiftUI's own keyboard focus, which assistive apps follow by that attribute).
     func describeFocus() -> String {
         guard let focused = context.app.focusedElement else { return "(none)" }
-        let frame = EditorAX.frame(focused).map { " frame=\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
+        let frame = EditorAX.frame(focused)
+            .map { " frame=\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
         var text = AXTreeDump.describe(focused, values: true) + (frame ?? "")
         if focused.subrole == "AXHostingView" || focused.role == kAXGroupRole,
-           let inner = EditorAX.first(under: focused, { $0.bool(kAXFocusedAttribute) == true && !CFEqual($0.raw, focused.raw) }) {
+           let inner = EditorAX.first(
+               under: focused,
+               { $0.bool(kAXFocusedAttribute) == true && !CFEqual($0.raw, focused.raw) }
+           )
+        {
             text += " → AXFocused: " + AXTreeDump.describe(inner, values: true)
         }
         return text

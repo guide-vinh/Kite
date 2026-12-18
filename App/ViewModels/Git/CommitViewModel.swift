@@ -20,6 +20,7 @@ final class CommitViewModel: QuickOpenFieldModel {
             }
         }
     }
+
     /// The field has the keyboard (its ring, ⌘↩).
     var isFieldFocused = false
     private(set) var isCommitting = false

@@ -81,10 +81,10 @@ enum TerminalTestSupport {
         )
     }
 
-    /// Polls on the main actor (which lets the main queue deliver the session's callbacks) until `condition`, looking at
-    /// most `pollLimit` times. The budget counts the waiter's own looks, not wall time: each look waits its turn on
-    /// the main actor, behind everything queued there before it (the event being waited for included), so a main
-    /// actor kept busy by other tests delays the wait but cannot use up its budget (brief T18, Fix round 4).
+    /// Polls on the main actor (which lets the main queue deliver the session's callbacks) until `condition`, looking
+    /// at most `pollLimit` times. The budget counts the waiter's own looks, not wall time: each look waits its turn on
+    /// the main actor, behind everything queued there before it (the event being waited for included), so a main actor
+    /// kept busy by other tests delays the wait but cannot use up its budget (brief T18, Fix round 4).
     static func waitUntil(_ condition: () -> Bool) async throws -> Bool {
         for _ in 0 ..< pollLimit {
             if condition() {

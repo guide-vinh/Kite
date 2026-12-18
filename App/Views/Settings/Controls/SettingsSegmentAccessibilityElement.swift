@@ -2,9 +2,9 @@ import AppKit
 
 /// One segment of `SettingsSegmentedControl` as assistive apps see it (SEGAX): a radio button named by its option,
 /// whose frame is the segment as drawn. `SettingsSegmentedAccessibilityView` owns it and sets its frame from the drawn
-/// items' layout, so a VoiceOver cursor or an accessibility click lands on the segment it names. `NSAccessibilityElement`
-/// is not main-actor isolated, but AppKit sends it every accessibility request on the main thread, so the overrides
-/// that reach the view or the selection assume the main actor.
+/// items' layout, so a VoiceOver cursor or an accessibility click lands on the segment it names.
+/// `NSAccessibilityElement` is not main-actor isolated, but AppKit sends it every accessibility request on the main
+/// thread, so the overrides that reach the view or the selection assume the main actor.
 final class SettingsSegmentAccessibilityElement: NSAccessibilityElement {
     /// The drawn segment, in the owning view's (flipped) coordinates.
     var frameInView: CGRect = .zero

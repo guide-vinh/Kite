@@ -104,4 +104,3 @@ struct TitlebarDoubleClickTests {
         #expect(asked == 0) // The setting is read only for a double click on a band.
     }
 }
-

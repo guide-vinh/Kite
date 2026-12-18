@@ -39,8 +39,8 @@ extension WorkspaceViewModel {
     }
 
     /// Drops `item` (the tab dragged when the drop happened) into `slot` of `strip` when `payload` names it; nothing
-    /// for a foreign drop or a file or diff tab over the panel. Ends the drag. Returns the move's task (tests await it);
-    /// `nil` when nothing moves asynchronously.
+    /// for a foreign drop or a file or diff tab over the panel. Ends the drag. Returns the move's task (tests await
+    /// it); `nil` when nothing moves asynchronously.
     @discardableResult
     func dropDraggedTab(
         _ item: TabStripDragState.Item?, on strip: TabStripDragState.Strip, atSlot slot: Int, payload: String?

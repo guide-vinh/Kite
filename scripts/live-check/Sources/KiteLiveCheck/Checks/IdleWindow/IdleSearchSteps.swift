@@ -36,7 +36,10 @@ struct IdleSearchSteps {
         let stroke = kit.key(of: Self.openQuicklyItem, fallback: KeyStroke(.o, [.command, .shift]))
         try await driver.gate.sendReal(stroke, what: "Open Quickly (\(stroke))")
         let shown = try await kit.waitForElement(named: Self.searchEverywhere)
-        verdict.expect(shown, "Open Quickly's key (Go to File) opens Search Everywhere on Files (focused: \(kit.focusedDescription()))")
+        verdict.expect(
+            shown,
+            "Open Quickly's key (Go to File) opens Search Everywhere on Files (focused: \(kit.focusedDescription()))"
+        )
         guard shown else { return }
         try await driver.gate.type(Self.target)
         try await Waiter.pause(.seconds(1))

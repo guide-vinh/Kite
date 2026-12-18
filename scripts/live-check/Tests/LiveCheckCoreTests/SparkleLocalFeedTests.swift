@@ -4,8 +4,10 @@ import Testing
 
 /// AR.sparkle (SPARKLEINSTALL): the local feed's places, its appcast and the hook commands of the real install.
 struct SparkleLocalFeedTests {
-    private let feed = SparkleLocalFeed(agentFolder: URL(filePath: "/agent", directoryHint: .isDirectory),
-                                        appFolderName: "KiteAgentCheck.app")
+    private let feed = SparkleLocalFeed(
+        agentFolder: URL(filePath: "/agent", directoryHint: .isDirectory),
+        appFolderName: "KiteAgentCheck.app"
+    )
 
     @Test func everythingLivesInTheFeedFolderOfTheAgentFolder() {
         #expect(feed.folder.path == "/agent/sparkle-feed")
@@ -15,9 +17,9 @@ struct SparkleLocalFeedTests {
     }
 
     @Test func theAppcastOffersOneSignedItemOfTheNextBuild() throws {
-        let text = SparkleLocalFeed.appcastText(
+        let text = try SparkleLocalFeed.appcastText(
             title: "KiteAgentCheck", build: "17", shortVersion: "0.1.13",
-            archive: try #require(URL(string: "http://127.0.0.1:49152/update-17.zip")),
+            archive: #require(URL(string: "http://127.0.0.1:49152/update-17.zip")),
             length: 1234, signature: "c2ln+/=", minimumSystemVersion: "14.0"
         )
         #expect(text.contains("<sparkle:version>17</sparkle:version>"))

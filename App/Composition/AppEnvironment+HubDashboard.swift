@@ -59,12 +59,18 @@ extension AppEnvironment {
 
     private static func hubDashboardActions(_ parts: HubDashboardParts) -> HubDashboardActions {
         let (registry, picker, router, handoff) = (parts.registry, parts.picker, parts.router, parts.handoff)
-        let notifications = TerminalNotificationRouter(windows: parts.windows, workspaces: registry) { [switcher = parts.switcher] in
+        let notifications = TerminalNotificationRouter(
+            windows: parts.windows,
+            workspaces: registry
+        ) { [switcher = parts.switcher] in
             switcher.bringForward(window: $0)
         }
         let hubErrors = { @MainActor [store = parts.store] () -> WorkspaceErrorReporter? in
             let path = store.value(for: AppSettings.aiCoordinatorFolder)
-            return path.isEmpty ? nil : registry.existingWorkspace(for: URL(filePath: path, directoryHint: .isDirectory))?.errors
+            return path.isEmpty ? nil : registry.existingWorkspace(for: URL(
+                filePath: path,
+                directoryHint: .isDirectory
+            ))?.errors
         }
         let starter = hubSupervisorStarter(parts, hubErrors: hubErrors)
         return HubDashboardActions(

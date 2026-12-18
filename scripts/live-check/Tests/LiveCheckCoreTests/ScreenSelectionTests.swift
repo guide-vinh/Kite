@@ -12,7 +12,8 @@ struct ScreenSelectionTests {
     )
 
     static func external(id: UInt32 = 2, at origin: CGPoint, width: CGFloat = 2560, height: CGFloat = 1440)
-        -> ScreenGeometry {
+        -> ScreenGeometry
+    {
         let frame = CGRect(origin: origin, size: CGSize(width: width, height: height))
         // No menu bar on a secondary screen; a 70 pt Dock at its bottom.
         return ScreenGeometry(
@@ -107,8 +108,10 @@ struct ScreenSelectionTests {
         #expect(ScreenCoordinates.cocoa(fromQuartz: quartz, primaryHeight: 982) == Self.leftBelow.frame)
         let window = CGRect(x: -2000, y: 400, width: 1100, height: 700)
         #expect(ScreenCoordinates.screen(holdingQuartz: window, in: screens) == Self.leftBelow)
-        #expect(ScreenCoordinates.screen(holdingQuartz: CGRect(x: 5000, y: 5000, width: 10, height: 10),
-                                         in: screens) == nil)
+        #expect(ScreenCoordinates.screen(
+            holdingQuartz: CGRect(x: 5000, y: 5000, width: 10, height: 10),
+            in: screens
+        ) == nil)
         // The primary is the screen at (0, 0) whatever the list order.
         #expect(ScreenCoordinates.primary(of: [Self.leftBelow, Self.laptop]) == Self.laptop)
     }

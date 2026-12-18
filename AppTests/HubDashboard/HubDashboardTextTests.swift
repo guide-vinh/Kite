@@ -19,7 +19,8 @@ struct HubDashboardTextTests {
             Self.row(.working(progress: nil)), Self.row(.needsYou), Self.row(.needsYou), Self.row(.notOpen),
         ])
         let en = Locale(identifier: "en")
-        #expect(HubDashboardText.summary(snapshot, bundle: english, locale: en) == "1 working · 2 need you · 1 not open")
+        #expect(HubDashboardText
+            .summary(snapshot, bundle: english, locale: en) == "1 working · 2 need you · 1 not open")
         #expect(HubDashboardText.summary(HubDashboardSnapshot(rows: [Self.row(.needsYou)]), bundle: english, locale: en)
             == "1 needs you")
         #expect(HubDashboardText.summary(snapshot, bundle: vietnamese, locale: Locale(identifier: "vi"))
@@ -34,7 +35,8 @@ struct HubDashboardTextTests {
         #expect(HubDashboardText.action(.answer, bundle: english) == "Answer in Coordinator")
         #expect(HubDashboardText.action(.start, bundle: vietnamese) == "Mở Supervisor")
         #expect(HubDashboardText.problem(.missing, bundle: english) == "STATUS.md is missing")
-        #expect(HubDashboardText.problem(.tooLarge, file: "ledger.md", bundle: vietnamese) == "ledger.md quá lớn, không đọc")
+        #expect(HubDashboardText
+            .problem(.tooLarge, file: "ledger.md", bundle: vietnamese) == "ledger.md quá lớn, không đọc")
         #expect(ShortcutAction.toggleCoordinatorDashboard.title(bundle: english) == "Coordinator Dashboard")
         #expect(ShortcutAction.toggleCoordinatorDashboard.title(bundle: vietnamese) == "Bảng điều phối")
     }
@@ -43,7 +45,8 @@ struct HubDashboardTextTests {
         let english = try LocalizationBundle.bundle(for: "en")
         let draft = HubDashboardText.answerDraft(project: "harbor", decision: "Relax two\ntolerances?", bundle: english)
         #expect(draft == "About harbor's decision “Relax two tolerances?”: ")
-        #expect(HubDashboardError.coordinatorNotRunning.message(locale: Locale(identifier: "vi")).contains("agent tổng"))
+        #expect(HubDashboardError.coordinatorNotRunning.message(locale: Locale(identifier: "vi"))
+            .contains("agent tổng"))
     }
 
     @Test func footerSaysHowFreshTheFilesAre() throws {

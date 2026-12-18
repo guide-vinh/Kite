@@ -13,7 +13,8 @@ final class DropTargetView: NSView {
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         let board = sender.draggingPasteboard
-        let files = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        let files = board
+            .readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
         for file in files {
             say("received \(sender.draggingSourceOperationMask.rawValue) \(file.path)")
         }

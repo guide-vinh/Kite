@@ -22,8 +22,8 @@ final class TitlebarDragShield: NSControl {
         nil
     }
 
-    // AppKit counts a control's area as blocking only while it accepts first responder (`refusesFirstResponder` or
-    // `acceptsFirstResponder` false take it out of the region, measured), so it keeps that and refuses to become one.
+    /// AppKit counts a control's area as blocking only while it accepts first responder (`refusesFirstResponder` or
+    /// `acceptsFirstResponder` false take it out of the region, measured), so it keeps that and refuses to become one.
     override var canBecomeKeyView: Bool {
         false
     }

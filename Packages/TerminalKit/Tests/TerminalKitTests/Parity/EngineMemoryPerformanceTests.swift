@@ -4,7 +4,8 @@ import Foundation
 import Testing
 
 /// Brief KE-D item 1: the memory one Kite terminal view takes for the parity stream (`ParityStream`, KE-B), alone in
-/// the test process (KE-B's shared-process deltas were unreliable); run one test per `swift test` invocation (`--filter EngineMemoryPerformanceTests/classic`) so each shape gets a fresh process too.
+/// the test process (KE-B's shared-process deltas were unreliable); run one test per `swift test` invocation (`--filter
+/// EngineMemoryPerformanceTests/classic`) so each shape gets a fresh process too.
 ///
 /// After an unreported warm-up of `warmUpFrames` frames on a throwaway view of the same engine (released and drained),
 /// `phys_footprint` is read before the measured view is made, after the last frame, and after the view is released and

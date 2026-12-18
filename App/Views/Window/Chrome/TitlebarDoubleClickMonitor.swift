@@ -7,7 +7,8 @@ import AppKit
 /// zoomed, in any window).
 ///
 /// A plain double click whose point lies in the band and on empty space (`TitlebarDoubleClickTarget`: the window's own
-/// hit test finds a window-drag view or bare title-bar chrome; buttons, tabs, pills, fields keep their own clicks) runs the action read at that click
+/// hit test finds a window-drag view or bare title-bar chrome; buttons, tabs, pills, fields keep their own clicks) runs
+/// the action read at that click
 /// (`TitlebarDoubleClickAction`) and is consumed, so AppKit never runs the action a second time. Every other event goes
 /// on unchanged. Full screen, sheets and panels are left alone. Installed by `KiteApp` once a window appears and
 /// removed when the app terminates (`KiteAppDelegate`), as `DoubleShiftMonitor`.
@@ -96,9 +97,13 @@ final class TitlebarDoubleClickMonitor {
         guard titlebarHeight > 0 else {
             return (false, "no title bar") // No title bar over the content.
         }
-        let band = TitlebarDoubleClickTarget.bandHeight(titlebarHeight: titlebarHeight, hasToolbar: window.toolbar != nil)
+        let band = TitlebarDoubleClickTarget.bandHeight(
+            titlebarHeight: titlebarHeight,
+            hasToolbar: window.toolbar != nil
+        )
         let bandDetail = "title bar \(Int(titlebarHeight)) band \(Int(band))"
-        guard TitlebarDoubleClickTarget.isInBand(distanceFromTop: window.frame.height - point.y, bandHeight: band) else {
+        guard TitlebarDoubleClickTarget.isInBand(distanceFromTop: window.frame.height - point.y, bandHeight: band)
+        else {
             return (false, "\(bandDetail), below the band")
         }
         let hit = Self.hit(at: point, in: window)

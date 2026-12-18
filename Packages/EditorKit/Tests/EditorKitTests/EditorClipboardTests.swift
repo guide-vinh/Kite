@@ -59,8 +59,11 @@ struct EditorClipboardTests {
             pasteboard.releaseGlobally()
         }
         let paste = NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        let plain = NSMenuItem(title: "Paste as Plain Text", action: #selector(NSTextView.pasteAsPlainText(_:)),
-                               keyEquivalent: "")
+        let plain = NSMenuItem(
+            title: "Paste as Plain Text",
+            action: #selector(NSTextView.pasteAsPlainText(_:)),
+            keyEquivalent: ""
+        )
         #expect(!harness.textView.validateUserInterfaceItem(paste))
         #expect(!harness.textView.validateMenuItem(plain))
         harness.textView.setSelectedRange(NSRange(location: 0, length: 5))

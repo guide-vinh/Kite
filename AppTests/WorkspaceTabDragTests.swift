@@ -111,7 +111,7 @@ struct WorkspaceTabDragTests {
         #expect(record?.tabs.map(\.url) == [Self.notes, Self.readme], "the files' order is written")
     }
 
-    @Test func aForeignPayloadMovesNothing() async throws {
+    @Test func aForeignPayloadMovesNothing() async {
         let fixture = WorkspaceFixture()
         let workspace = await launch(fixture)
         defer { workspace.close() }

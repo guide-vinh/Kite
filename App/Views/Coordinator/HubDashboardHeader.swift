@@ -17,7 +17,8 @@ struct HubDashboardHeader: View {
                     .foregroundStyle(palette.label)
                     .accessibilityAddTraits(.isHeader)
                 if let summary = snapshot.map({ HubDashboardText.summary($0, bundle: bundle, locale: locale) }),
-                   !summary.isEmpty {
+                   !summary.isEmpty
+                {
                     Text(verbatim: summary)
                         .uiFont(Typography.menuBarRowDetail)
                         .foregroundStyle(palette.secondaryLabel)

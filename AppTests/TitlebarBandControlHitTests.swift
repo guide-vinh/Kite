@@ -89,7 +89,10 @@ struct TitlebarBandControlHitTests {
     private func bandControls(in window: NSWindow) -> [(object: NSObject, info: AccessibilityNodeInfo)] {
         guard let contentView = window.contentView else { return [] }
         let titlebarHeight = contentView.bounds.height - window.contentLayoutRect.height
-        let band = TitlebarDoubleClickTarget.bandHeight(titlebarHeight: titlebarHeight, hasToolbar: window.toolbar != nil)
+        let band = TitlebarDoubleClickTarget.bandHeight(
+            titlebarHeight: titlebarHeight,
+            hasToolbar: window.toolbar != nil
+        )
         return AccessibilityNodeWalker.elements(in: window).filter { element in
             let frame = element.info.screenFrame
             guard let role = element.info.role, Self.controlRoles.contains(role), frame.width > 0 else { return false }

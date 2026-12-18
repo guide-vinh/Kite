@@ -53,7 +53,8 @@ enum WindowLocator {
                 return WindowCoverage.visibleShare(of: window.bounds, under: above)
             }
             if let boundsInfo = entry[kCGWindowBounds as String] as? NSDictionary,
-               let bounds = CGRect(dictionaryRepresentation: boundsInfo) {
+               let bounds = CGRect(dictionaryRepresentation: boundsInfo)
+            {
                 above.append(bounds)
             }
         }

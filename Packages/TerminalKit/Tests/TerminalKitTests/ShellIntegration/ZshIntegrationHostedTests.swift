@@ -95,5 +95,4 @@ struct ZshIntegrationHostedTests {
         #expect(!FileManager.default.fileExists(atPath: harness.wrapper.appending(path: ".zsh_history")
                 .path(percentEncoded: false)))
     }
-
 }

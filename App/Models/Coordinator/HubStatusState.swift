@@ -12,7 +12,14 @@ enum HubStatusState: Sendable, Equatable {
     /// A state the dashboard does not know, or none.
     case other
 
-    private static let waitingWords = ["waiting-po", "waiting po", "waiting on po", "waiting for po", "needs po", "chờ po"]
+    private static let waitingWords = [
+        "waiting-po",
+        "waiting po",
+        "waiting on po",
+        "waiting for po",
+        "needs po",
+        "chờ po",
+    ]
     private static let runningWords = ["running", "working", "in progress", "đang chạy", "đang làm"]
     private static let idleWords = ["idle", "done", "xong", "nghỉ"]
     private static let blockedWords = ["blocked", "bị chặn", "vướng"]

@@ -4,11 +4,12 @@ import Foundation
 import LiveCheckCore
 
 /// AR.sparkle (SPARKLEINSTALL, ADR 2026-12-05 local-feed-for-the-copy): a real Sparkle install in the copy from a feed
-/// the harness serves on 127.0.0.1 (`LoopbackFeedServer`; Sparkle refuses `file` URLs). While the copy is quit, its Info.plist gets the feed, a throwaway EdDSA public key (CryptoKit, made in
-/// memory for this driver, never written anywhere; the real release key and the keychain are never used) and the
-/// fixture shell as `LSEnvironment`, then the copy is signed again (ad hoc) and registered. The update is the copy itself
-/// with the next build, signed ad hoc, zipped with `ditto` and signed with the throwaway key. Everything is under the
-/// agent folder; `restoreCopy` takes the keys out again.
+/// the harness serves on 127.0.0.1 (`LoopbackFeedServer`; Sparkle refuses `file` URLs). While the copy is quit, its
+/// Info.plist gets the feed, a throwaway EdDSA public key (CryptoKit, made in memory for this driver, never written
+/// anywhere; the real release key and the keychain are never used) and the fixture shell as `LSEnvironment`, then the
+/// copy is signed again (ad hoc) and registered. The update is the copy itself with the next build, signed ad hoc,
+/// zipped with `ditto` and signed with the throwaway key. Everything is under the agent folder; `restoreCopy` takes the
+/// keys out again.
 @MainActor
 struct SparkleInstallDriver {
     let relaunch: UpdateRelaunchDriver
@@ -18,7 +19,10 @@ struct SparkleInstallDriver {
 
     init(context: CheckContext) {
         relaunch = UpdateRelaunchDriver(context: context)
-        feed = SparkleLocalFeed(agentFolder: context.paths.agentFolder, appFolderName: context.paths.identity.appFolderName)
+        feed = SparkleLocalFeed(
+            agentFolder: context.paths.agentFolder,
+            appFolderName: context.paths.identity.appFolderName
+        )
         server = LoopbackFeedServer(folder: feed.folder)
     }
 
@@ -32,7 +36,11 @@ struct SparkleInstallDriver {
     func prepareCopy() async throws {
         try requireQuitCopy()
         try FileManager.default.createDirectory(at: feed.folder, withIntermediateDirectories: true)
-        try await server.start(folder: feed.folder, python: context.tools.tool("python3"), timeout: Timing.sparkleWindowWait)
+        try await server.start(
+            folder: feed.folder,
+            python: context.tools.tool("python3"),
+            timeout: Timing.sparkleWindowWait
+        )
         guard let appcastURL = server.url(feed.appcast.lastPathComponent) else {
             throw HarnessError.launchFailed("no loopback URL for the appcast")
         }
@@ -50,7 +58,10 @@ struct SparkleInstallDriver {
         try await writeDefaults(["AppleLanguages", "-array", "en"])
         let terms = Data(String(TermsPreAcceptance.acceptedVersion).utf8).map { String(format: "%02x", $0) }.joined()
         try await writeDefaults([TermsPreAcceptance.key, "-data", terms])
-        context.log("copy prepared for a local Sparkle install: feed \(appcastURL.absoluteString), fixture shell, \(screen.note)")
+        context
+            .log(
+                "copy prepared for a local Sparkle install: feed \(appcastURL.absoluteString), fixture shell, \(screen.note)"
+            )
     }
 
     /// Safety before anything is installed: launches the prepared copy through Launch Services as Sparkle's relaunch
@@ -173,7 +184,8 @@ struct SparkleInstallDriver {
             try requireQuitCopy()
             let plist = context.paths.copyInfoPlist.path
             for key in [SparkleLocalFeed.InfoKey.feedURL, SparkleLocalFeed.InfoKey.publicEDKey,
-                        SparkleLocalFeed.InfoKey.launchEnvironment] {
+                        SparkleLocalFeed.InfoKey.launchEnvironment]
+            {
                 _ = try await context.tools.shell.run(context.tools.tool("plutil"), ["-remove", key, plist])
             }
             if let build {

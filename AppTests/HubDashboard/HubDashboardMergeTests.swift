@@ -8,10 +8,17 @@ import Testing
 @MainActor
 struct HubDashboardMergeTests {
     private static let moment = MenuBarMoment(instant: .now, date: Date(timeIntervalSince1970: 1_000_000))
-    private static let lighthouse = HubDashboardFixtures.home.appending(path: "code/lighthouse", directoryHint: .isDirectory)
+    private static let lighthouse = HubDashboardFixtures.home.appending(
+        path: "code/lighthouse",
+        directoryHint: .isDirectory
+    )
     private static let harbor = URL(filePath: "/tmp/kite-tests/code/harbor", directoryHint: .isDirectory)
 
-    private static func tab(_ session: String?, _ state: TerminalAgentState, title: String = "✳ Claude") -> MenuBarTabFacts {
+    private static func tab(
+        _ session: String?,
+        _ state: TerminalAgentState,
+        title: String = "✳ Claude"
+    ) -> MenuBarTabFacts {
         MenuBarTabFacts(
             tabID: UUID(), title: title, sessionName: session, agent: .claude, agentState: state, bellMarked: false,
             stateSince: nil, seenSince: nil
@@ -22,7 +29,11 @@ struct HubDashboardMergeTests {
         let hub = HubDashboardFixtures.hub
         return HubDashboardSources(
             hub: hub,
-            projects: .success(HubProjectsFile.parse(HubDashboardFixtures.projects, hub: hub, home: HubDashboardFixtures.home)),
+            projects: .success(HubProjectsFile.parse(
+                HubDashboardFixtures.projects,
+                hub: hub,
+                home: HubDashboardFixtures.home
+            )),
             ledger: .success(HubLedgerFile.parse(HubDashboardFixtures.ledger)),
             statuses: statuses, readAt: moment.date
         )
@@ -48,7 +59,11 @@ struct HubDashboardMergeTests {
         (.idle, .idle, .idle),
         (.other, .idle, .idle),
     ])
-    func stateFollowsTheApprovedOrder(status: HubStatusState?, live: MenuBarSessionState?, expected: HubSupervisorState) {
+    func stateFollowsTheApprovedOrder(
+        status: HubStatusState?,
+        live: MenuBarSessionState?,
+        expected: HubSupervisorState
+    ) {
         #expect(HubSupervisorState.state(status: status, live: live) == expected)
     }
 
@@ -107,7 +122,11 @@ struct HubDashboardMergeTests {
             hub: hub, projects: .success(HubProjectsFile.parse(text, hub: hub, home: HubDashboardFixtures.home)),
             ledger: .failure(HubFileFailure(problem: .missing)), statuses: [:], readAt: Self.moment.date
         )
-        let live = [MenuBarProjectFacts(url: hub, name: "hub", agentTabs: [Self.tab(CoordinatorHub.sessionName, .idle)])]
+        let live = [MenuBarProjectFacts(
+            url: hub,
+            name: "hub",
+            agentTabs: [Self.tab(CoordinatorHub.sessionName, .idle)]
+        )]
         let snapshot = HubDashboardSnapshot(
             sources: sources, live: HubLiveSessions(projects: live, moment: Self.moment), calendar: .current
         )
@@ -117,7 +136,8 @@ struct HubDashboardMergeTests {
 
     @Test func rowsCarryStatusLedgerAndReasons() throws {
         let modified = Date(timeIntervalSince1970: 999_000)
-        let status = HubStatusFile.parse("state: blocked\ndoing: Two snapshot tests fail\nbranch: fix/snapshots\ndirect: PO")
+        let status = HubStatusFile
+            .parse("state: blocked\ndoing: Two snapshot tests fail\nbranch: fix/snapshots\ndirect: PO")
         let snapshot = Self.snapshot(statuses: [
             "harbor": .loaded(status, modified: modified), "orchard": .problem(.folderMissing),
         ])
@@ -137,7 +157,8 @@ struct HubDashboardMergeTests {
     @Test func linesNotUnderstoodAndStrayLedgerLinesAreKept() {
         let snapshot = Self.snapshot()
         #expect(snapshot.otherLines == [
-            "| | stray | ~/code/stray | | | |", "| broken row | only two |", "tidewater · T-17 Settings migration · done",
+            "| | stray | ~/code/stray | | | |", "| broken row | only two |",
+            "tidewater · T-17 Settings migration · done",
         ])
     }
 

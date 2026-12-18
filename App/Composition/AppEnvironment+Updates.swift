@@ -48,12 +48,13 @@ extension AppEnvironment {
     }
 
     /// A feed on the loopback address is taken only by the live-check copy of a Debug build (ADR 2026-12-05
-    /// local-feed-for-the-copy): the harness serves it on this Mac and installs a real update from it. Never in Release.
+    /// local-feed-for-the-copy): the harness serves it on this Mac and installs a real update from it. Never in
+    /// Release.
     static func allowsLoopbackFeed(bundle: Bundle) -> Bool {
         #if DEBUG
-        bundle.bundleIdentifier.map(LiveCheckHookPolicy.isCopy(bundleID:)) ?? false
+            bundle.bundleIdentifier.map(LiveCheckHookPolicy.isCopy(bundleID:)) ?? false
         #else
-        false
+            false
         #endif
     }
 }

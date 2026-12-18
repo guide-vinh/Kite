@@ -66,7 +66,8 @@ struct FileTreeActionsClipboardTests {
     }
 
     /// ⌘V is a tree key too: the Edit menu's Paste looks only at the general pasteboard, so in the live-check copy
-    /// (named pasteboard) it is off and the key reaches the list, which pastes (FLAKE0120, K08 failed on every Debug run).
+    /// (named pasteboard) it is off and the key reaches the list, which pastes (FLAKE0120, K08 failed on every Debug
+    /// run).
     @Test func commandVIsATreeKeyInEveryPreset() {
         for preset in [KeymapPreset.kiteClassic, .jetBrains] {
             let keymap = ShortcutRegistry.keymap(for: preset)

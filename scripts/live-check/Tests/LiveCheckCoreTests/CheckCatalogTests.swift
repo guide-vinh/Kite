@@ -108,7 +108,10 @@ struct CheckCatalogTests {
         let soak = try #require(catalog.check(id: "V1.soak"))
         #expect(soak.timeout == Timing.soakTimeout)
         #expect(Timing.soakTimeout > Timing.soakDuration)
-        #expect(catalog.checks.filter { !$0.id.hasPrefix("V1.") && !AuditBasicCatalogTests.ownTimeout.contains($0.id) && $0.id != "A3.script" }
+        #expect(catalog.checks
+            .filter {
+                !$0.id.hasPrefix("V1.") && !AuditBasicCatalogTests.ownTimeout.contains($0.id) && $0.id != "A3.script"
+            }
             .allSatisfy { $0.timeout == Timing.checkTimeout })
         let v1 = Dictionary(uniqueKeysWithValues: catalog.checks.map { ($0.id, $0.timeout) })
         #expect(v1["V1.replay"] == Timing.replayTimeout && v1["V1.claude"] == Timing.claudeCheckTimeout)

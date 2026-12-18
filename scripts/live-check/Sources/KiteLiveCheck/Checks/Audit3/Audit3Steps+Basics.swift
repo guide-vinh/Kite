@@ -10,27 +10,31 @@ import LiveCheckCore
 ///     hdrag [hold=<ms>] <target> -> <target> [+mods] (the press is held that long before and after the move)
 ///     hdock <app name | (copy)> <path> (the path dragged onto that Dock icon; the source stays alive for `dockRest`)
 ///     copytext <text> | expect-paste <text> | notepaste (through `zz.txt` of the project, with ⌘C and ⌘V in Kite)
-///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part> | closeapp <bundle id part>
+///     expect-sel <text> (the focused element's selected text) | notesel | windowsof <bundle id part> | closeapp
+/// <bundle id part>
 ///     expect-sh <command> (run in the fixtures folder until it succeeds, at most `Timing.treeWait` or 4 s)
 ///     has-ed <text> | no-ed <text> | has-term <text> | no-term <text> (an editor or terminal shows it; waits 4 s)
 ///     expect-on <menu path> | expect-off <menu path> | expect-there <target> | expect-gone <target>
 ///     expect-dockmenu <item title> (the open menu of the copy's Dock icon has it, after `hright dock:`)
 ///     expect-frontapp <bundle id part> | markframe | expect-moved | expect-unmoved
 /// Targets: ed:<text> term:<text> (the middle of its last occurrence; `<` or `>` after the colon: its start or end),
-/// tree:<row>, tab:<label prefix> (an editor tab of the focused window's strips), dock:, win:<dx>,<dy> (from the focused window's top left; negative: from the bottom right),
+/// tree:<row>, tab:<label prefix> (an editor tab of the focused window's strips), dock:, win:<dx>,<dy> (from the
+/// focused window's top left; negative: from the bottom right),
 /// scr:<x>,<y>, ~<name prefix>, <name>. `\n` is a line break in texts.
 extension Audit3Steps {
     static let shWait: Duration = .seconds(4)
     static let dockRest: Duration = .seconds(6)
 
-    private var hand: HostedHand { HostedHand(gate: gate) }
+    private var hand: HostedHand {
+        HostedHand(gate: gate)
+    }
 
     func runBasics(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
         switch verb {
         case "row": context.log("ROW \(rest)")
         case "hkey": try await repeatedKey(rest)
         case "htype": try await hand.type(Self.unescape(rest))
-        case "hinput": context.log("input source: \(try await hand.selectInputSource(rest))")
+        case "hinput": try await context.log("input source: \(hand.selectInputSource(rest))")
         case "hclick":
             let (count, tail) = Self.split(rest)
             let (target, modifiers) = Self.modifiers(tail)
@@ -38,19 +42,22 @@ extension Audit3Steps {
             context.log("hclick \(target) at \(Int(spot.x)),\(Int(spot.y))") // B2RJUDGE2: proves where a click landed.
             try await hand.click(at: spot, count: Int(count) ?? 1, modifiers: modifiers)
         case "hright": try await handRightClick(rest)
-        case "hmiddle": try await hand.click(at: try point(rest), button: .center)
+        case "hmiddle": try await hand.click(at: point(rest), button: .center)
         case "hhover":
-            try await hand.move(to: try point(rest))
+            try await hand.move(to: point(rest))
         case "hwheel":
             let (lines, target) = Self.split(rest)
-            try await hand.wheel(lines: Int32(lines) ?? -3, at: try point(target))
+            try await hand.wheel(lines: Int32(lines) ?? -3, at: point(target))
         case "hdrag": try await handDrag(rest)
         case "hdock": try await dropOnDockIcon(rest)
-        case "copytext": // Typed into the scratch file and copied there: the harness itself never touches the clipboard.
+        case "copytext": // Typed into the scratch file and copied there: the harness itself never touches the
+            // clipboard.
             try await openScratch()
             try await hand.type(Self.unescape(rest))
-            for key in ["cmd+a", "cmd+c"] { try await handKey(key) }
-        case "notepaste": context.log("pasted: \(Self.escape(try await pastedText()))")
+            for key in ["cmd+a", "cmd+c"] {
+                try await handKey(key)
+            }
+        case "notepaste": try await context.log("pasted: \(Self.escape(pastedText()))")
         case "windowsof": logWindows(of: rest)
         case "closeapp": try await closeOtherApp(rest)
         case "expect-dockmenu":
@@ -66,7 +73,8 @@ extension Audit3Steps {
     /// `hkey <key> [count]`: the key pressed count times, a rest after each.
     private func repeatedKey(_ rest: String) async throws {
         let parts = rest.split(separator: " ").map(String.init)
-        guard let stroke = Audit3KeySpec.parse(parts.first ?? "") else { throw EditorCheckError.notFound("key \(rest)") }
+        guard let stroke = Audit3KeySpec.parse(parts.first ?? "")
+        else { throw EditorCheckError.notFound("key \(rest)") }
         for _ in 0 ..< (parts.count > 1 ? Int(parts[1]) ?? 1 : 1) {
             try await hand.key(stroke)
             try await Waiter.pause(HostedHand.rest)
@@ -75,7 +83,7 @@ extension Audit3Steps {
 
     /// `hright <target>`: a right click, then the open menu's items logged.
     private func handRightClick(_ rest: String) async throws {
-        try await hand.click(at: try point(rest), button: .right)
+        try await hand.click(at: point(rest), button: .right)
         try await Waiter.pause(.milliseconds(500))
         let menu = rest == "dock:" ? dockMenu() : openMenu()
         let items = menu.map { $0.children.map(MenuBarDump.describe) } ?? ["(no open menu found)"]
@@ -97,7 +105,7 @@ extension Audit3Steps {
         }
         let sides = path.components(separatedBy: " -> ")
         guard sides.count == 2 else { throw EditorCheckError.notFound("hdrag needs `a -> b`") }
-        let (start, end) = (try point(sides[0]), try point(sides[1]))
+        let (start, end) = try (point(sides[0]), point(sides[1]))
         context.log("hdrag \(start) -> \(end)")
         try await hand.drag(from: start, to: end, modifiers: modifiers, hold: hold)
     }
@@ -109,11 +117,18 @@ extension Audit3Steps {
         context.log("windows of \(rest): \(titles)")
     }
 
-    private func runBasicExpectation(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
+    private func runBasicExpectation(
+        _ verb: String,
+        _ rest: String,
+        verdict: inout EditorVerdict
+    ) async throws -> Bool {
         switch verb {
         case "expect-paste":
             let pasted = try await pastedText()
-            verdict.expect(pasted == Self.unescape(rest), "⌘V gives \"\(rest)\" (gave: \(Self.escape(pasted).prefix(300)))")
+            verdict.expect(
+                pasted == Self.unescape(rest),
+                "⌘V gives \"\(rest)\" (gave: \(Self.escape(pasted).prefix(300)))"
+            )
         case "expect-sel":
             let wanted = Self.unescape(rest)
             let isThere = try await Waiter.until(timeout: Self.shWait) { (selectedText ?? "") == wanted }
@@ -126,22 +141,32 @@ extension Audit3Steps {
             let isRight = try await Waiter.until(timeout: Self.shWait) {
                 (verb.hasSuffix("ed") ? editorTexts() : terminalTexts()).contains { $0.contains(wanted) } == isIn
             }
-            verdict.expect(isRight, "\(verb.hasSuffix("ed") ? "an editor" : "a terminal") \(isIn ? "shows" : "does not show") \"\(rest)\"")
+            verdict.expect(
+                isRight,
+                "\(verb.hasSuffix("ed") ? "an editor" : "a terminal") \(isIn ? "shows" : "does not show") \"\(rest)\""
+            )
         case "expect-on", "expect-off":
             let item = AXSearch.menuItem(path: rest.components(separatedBy: " > "), in: context.app)
             let state = item.map { $0.bool(kAXEnabledAttribute) == true ? "on" : "off" } ?? "missing"
-            verdict.expect(state == (verb == "expect-on" ? "on" : "off"), "\(rest) is \(verb.dropFirst(7)) (is \(state))")
+            verdict.expect(
+                state == (verb == "expect-on" ? "on" : "off"),
+                "\(rest) is \(verb.dropFirst(7)) (is \(state))"
+            )
         case "expect-there", "expect-gone":
             let wanted = verb == "expect-there"
             let isRight = try await Waiter.until(timeout: Self.shWait) { ((try? point(rest)) != nil) == wanted }
             verdict.expect(isRight, "\(rest) is \(wanted ? "there" : "not there")")
         case "expect-frontapp":
-            let isRight = try await Waiter.until(timeout: Self.shWait) { gate.frontmostBundleID?.contains(rest) == true }
+            let isRight = try await Waiter
+                .until(timeout: Self.shWait) { gate.frontmostBundleID?.contains(rest) == true }
             verdict.expect(isRight, "the app in front is \(rest) (is \(gate.frontmostBundleID ?? "none"))")
         case "expect-moved", "expect-unmoved":
             let old = try String(contentsOf: frameFile, encoding: .utf8)
             let now = frameText
-            verdict.expect((old != now) == (verb == "expect-moved"), "\(verb.dropFirst(7)): frame was \(old), is \(now)")
+            verdict.expect(
+                (old != now) == (verb == "expect-moved"),
+                "\(verb.dropFirst(7)): frame was \(old), is \(now)"
+            )
         default: return false
         }
         return true
@@ -171,15 +196,18 @@ extension Audit3Steps {
 
     /// `zz.txt` of the project, open, focused and empty.
     private func openScratch() async throws {
-        try await hand.click(at: try point("tree:zz.txt"), count: 2)
+        try await hand.click(at: point("tree:zz.txt"), count: 2)
         try await Waiter.pause(.seconds(1))
-        guard let area = AXSearch.all(AXQuery(role: kAXTextAreaRole), under: context.app).first(where: { $0.label == "Editor" }),
-              let frame = EditorAX.frame(area)
+        guard let area = AXSearch.all(AXQuery(role: kAXTextAreaRole), under: context.app)
+            .first(where: { $0.label == "Editor" }),
+            let frame = EditorAX.frame(area)
         else { throw EditorCheckError.notFound("the editor of zz.txt") }
         // The area's frame is the whole document; once scrolled, click inside its scroll view (run 48736079199).
         let shown = area.element(kAXParentAttribute).flatMap(EditorAX.frame).map { $0.intersection(frame) } ?? frame
         try await hand.click(at: CGPoint(x: shown.minX + 80, y: shown.minY + 12))
-        for key in ["cmd+a", "backspace"] { try await handKey(key) }
+        for key in ["cmd+a", "backspace"] {
+            try await handKey(key)
+        }
     }
 
     private func pastedText() async throws -> String {
@@ -190,9 +218,17 @@ extension Audit3Steps {
         return context.app.focusedElement?.valueText ?? "(nothing focused)"
     }
 
-    private var selectedText: String? { context.app.focusedElement?.string(kAXSelectedTextAttribute) }
-    private var frameFile: URL { context.paths.fixtures.appending(path: ".markframe") }
-    private var frameText: String { focusedWindow.flatMap(EditorAX.frame).map { "\($0)" } ?? "none" }
+    private var selectedText: String? {
+        context.app.focusedElement?.string(kAXSelectedTextAttribute)
+    }
+
+    private var frameFile: URL {
+        context.paths.fixtures.appending(path: ".markframe")
+    }
+
+    private var frameText: String {
+        focusedWindow.flatMap(EditorAX.frame).map { "\($0)" } ?? "none"
+    }
 
     private func markFrame() throws {
         try frameText.write(to: frameFile, atomically: true, encoding: .utf8)
@@ -222,7 +258,8 @@ extension Audit3Steps {
 
     private func point(_ target: String) throws -> CGPoint {
         if target == "dock:" {
-            guard let frame = attention.dockItem().flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(target) }
+            guard let frame = attention.dockItem().flatMap(EditorAX.frame)
+            else { throw EditorCheckError.notFound(target) }
             return CGPoint(x: frame.midX, y: frame.midY)
         }
         if target.hasPrefix("tab:") {
@@ -231,8 +268,12 @@ extension Audit3Steps {
             guard let frame = tab.flatMap(EditorAX.frame) else { throw EditorCheckError.notFound(target) }
             return CGPoint(x: frame.midX, y: frame.midY)
         }
-        if target.hasPrefix("ed:") { return try textPoint(String(target.dropFirst(3)), in: editorAreas()) }
-        if target.hasPrefix("term:") { return try textPoint(String(target.dropFirst(5)), in: terminalAreas()) }
+        if target.hasPrefix("ed:") {
+            return try textPoint(String(target.dropFirst(3)), in: editorAreas())
+        }
+        if target.hasPrefix("term:") {
+            return try textPoint(String(target.dropFirst(5)), in: terminalAreas())
+        }
         if target.hasPrefix("tree:") {
             guard let frame = treeRow(String(target.dropFirst(5))).flatMap(EditorAX.frame) else {
                 throw EditorCheckError.notFound(target)
@@ -242,10 +283,13 @@ extension Audit3Steps {
         if target.hasPrefix("win:") || target.hasPrefix("scr:") {
             let parts = target.dropFirst(4).split(separator: ",").compactMap { Double($0) }
             guard parts.count == 2 else { throw EditorCheckError.notFound(target) }
-            if target.hasPrefix("scr:") { return CGPoint(x: parts[0], y: parts[1]) }
+            if target.hasPrefix("scr:") {
+                return CGPoint(x: parts[0], y: parts[1])
+            }
             guard let frame = focusedWindow.flatMap(EditorAX.frame) else { throw EditorCheckError.notFound("a window") }
             return CGPoint(
-                x: (parts[0] < 0 ? frame.maxX : frame.minX) + parts[0], y: (parts[1] < 0 ? frame.maxY : frame.minY) + parts[1]
+                x: (parts[0] < 0 ? frame.maxX : frame.minX) + parts[0],
+                y: (parts[1] < 0 ? frame.maxY : frame.minY) + parts[1]
             )
         }
         let isPrefix = target.hasPrefix("~")
@@ -279,7 +323,7 @@ extension Audit3Steps {
         } else {
             guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first,
                   let item = AXElement.application(pid: dock.processIdentifier).children.flatMap(\.children)
-                  .first(where: { $0.title == app }), let frame = EditorAX.frame(item)
+                      .first(where: { $0.title == app }), let frame = EditorAX.frame(item)
             else { throw EditorCheckError.notFound("\(app) in the Dock") }
             end = CGPoint(x: frame.midX, y: frame.midY)
         }

@@ -28,7 +28,8 @@ extension AppEnvironment {
     }
 
     /// A row goes where a notification click goes (`TerminalNotificationRouter`); Open Kite brings Kite and a
-    /// project window forward as a Dock click does (`ProjectWindowRouter.reopenApp`); detection is the rail's one poller.
+    /// project window forward as a Dock click does (`ProjectWindowRouter.reopenApp`); detection is the rail's one
+    /// poller.
     static func menuBarSessions(
         _ parts: MenuBarSessionsParts, appName: String, isUnderTest: Bool, logger: Logger
     ) -> MenuBarStatusItemController {

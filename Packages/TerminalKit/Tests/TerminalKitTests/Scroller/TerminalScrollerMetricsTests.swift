@@ -55,5 +55,4 @@ struct TerminalScrollerMetricsTests {
         #expect(TerminalScrollerMetrics.gridScrollDelta(toPosition: 1, in: middle) == -25)
         #expect(TerminalScrollerMetrics.gridScrollDelta(toPosition: -3, in: middle) == 75, "clamped to the top")
     }
-
 }

@@ -22,8 +22,11 @@ struct ClaudeSessionLocatorRemoteControlTests {
         let before = try #require(await locator.sessionRemoteControl(of: process))
         #expect(!before.isOn, "started without Remote Control")
         try Self.install("pid-remote-control.json", in: sandbox.claude)
-        #expect(await locator.sessionRemoteControl(of: process)
-            == AgentSessionRemoteControl(isOn: true, name: "Sample hub"), "turned on inside the session")
+        #expect(
+            await locator.sessionRemoteControl(of: process)
+                == AgentSessionRemoteControl(isOn: true, name: "Sample hub"),
+            "turned on inside the session"
+        )
     }
 
     @Test func aMissingOrJunkFileIsNilAndLoggedOnceByName() async throws {

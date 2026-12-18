@@ -34,7 +34,8 @@ struct UpdateWaitCheck: Check {
 
     @MainActor
     private func ask(_ driver: UpdateRelaunchDriver, _ verdict: inout TerminalVerdict, _ round: String) async throws
-        -> Bool {
+        -> Bool
+    {
         let reply = try await driver.sendUpdateRelaunch()
         verdict.require(
             reply.detail == UpdateRelaunchLabels.heldReply, "\(round): the app holds the relaunch", seen: reply.detail

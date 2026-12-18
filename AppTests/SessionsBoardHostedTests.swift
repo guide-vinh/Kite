@@ -139,7 +139,8 @@ struct SessionsBoardHostedTests {
         try FirstClickProbe.click(at: point, in: host.windows[0])
         let focused = await Poll.until(timeout: .seconds(2)) { host.windows[0].firstResponder === host.terminals[0] }
         let seconds = ProcessInfo.processInfo.systemUptime - start
-        print("[SessionsBoardHostedTests] same-window click to focus: \(Int(seconds * 1000)) ms") // The report's number.
+        print("[SessionsBoardHostedTests] same-window click to focus: \(Int(seconds * 1000)) ms") // The report's
+        // number.
         #expect(focused, "the click landed on harbor's terminal")
         #expect(!card.isPresented)
         #expect(seconds < Self.sameWindowClickToFocusBudget, "click to focus: \(Int(seconds * 1000)) ms")

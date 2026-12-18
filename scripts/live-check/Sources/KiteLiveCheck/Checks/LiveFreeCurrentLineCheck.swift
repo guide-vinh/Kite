@@ -32,7 +32,10 @@ struct LiveFreeCurrentLineCheck: Check {
             }
             let caretLine = Self.placedLines.upperBound + Self.arrowPresses
             let want = EditorTextLines.range(ofLine: caretLine, in: sample)?.location
-            verdict.expect(try driver.caret(in: project)?.location == want, "caret at the start of line \(caretLine + 1)")
+            verdict.expect(
+                try driver.caret(in: project)?.location == want,
+                "caret at the start of line \(caretLine + 1)"
+            )
             try await expectOneBand(driver, project, caretLine, "after 5 placements and 2 ↓", &verdict)
             try await driver.openFile(FixtureContents.readmeFile, in: project)
             try await driver.openFile(FixtureContents.sampleSwiftFile, in: project)
@@ -60,7 +63,8 @@ struct LiveFreeCurrentLineCheck: Check {
         guard let editor, let window = try EditorAX.frame(driver.requireWindow(project)) else {
             throw EditorCheckError.notFound("editor and window frames of \(project)")
         }
-        driver.context.log("\(what): editor \(EditorGeometry.describe(editor)), window \(EditorGeometry.describe(window))")
+        driver.context
+            .log("\(what): editor \(EditorGeometry.describe(editor)), window \(EditorGeometry.describe(window))")
         var samples: [Int: [UInt8]] = [:]
         for line in Self.sampledLines {
             guard let frame = try driver.lineFrame(line, in: project), frame.height > 0 else { continue }
@@ -71,7 +75,8 @@ struct LiveFreeCurrentLineCheck: Check {
             samples[line] = color
         }
         let banded = CurrentLineBands.banded(samples)
-        driver.context.log("\(what): sampled lines \(samples.keys.sorted().map { $0 + 1 }), banded \(banded.map { $0 + 1 })")
+        driver.context
+            .log("\(what): sampled lines \(samples.keys.sorted().map { $0 + 1 }), banded \(banded.map { $0 + 1 })")
         verdict.expect(samples.count >= Self.placedLines.count, "\(what): \(samples.count) lines sampled")
         verdict.expect(
             banded == [caretLine],

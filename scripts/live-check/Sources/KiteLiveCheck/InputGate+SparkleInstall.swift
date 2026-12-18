@@ -1,8 +1,8 @@
 import Foundation
 import LiveCheckCore
 
-/// AR.sparkle (SPARKLEINSTALL): Check for Updates… and Sparkle's window buttons through the copy's hook. Background mode
-/// only; the copy's answer is returned (a button not shown yet is not an error: the check tries again).
+/// AR.sparkle (SPARKLEINSTALL): Check for Updates… and Sparkle's window buttons through the copy's hook. Background
+/// mode only; the copy's answer is returned (a button not shown yet is not an error: the check tries again).
 extension InputGate {
     func checkForUpdatesThroughHook() async throws -> HookReply {
         guard mode == .background else {

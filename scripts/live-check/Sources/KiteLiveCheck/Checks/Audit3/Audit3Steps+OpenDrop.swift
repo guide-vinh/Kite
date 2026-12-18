@@ -47,7 +47,8 @@ extension Audit3Steps {
     func editorEdge() throws -> CGRect? {
         guard let middle = try openDropPoint("(pane 1)"), let strip = try openDropPoint("(strip 1)") else { return nil }
         let window = (focusedWindow ?? context.app.windows.first).flatMap(EditorAX.frame)
-        return window.map { CGRect(x: $0.maxX - Self.edgeInset, y: strip.y, width: 0, height: (middle.y - strip.y) * 4) }
+        return window
+            .map { CGRect(x: $0.maxX - Self.edgeInset, y: strip.y, width: 0, height: (middle.y - strip.y) * 4) }
     }
 
     func dragRowOut(_ name: String, _ verdict: inout EditorVerdict) async throws {

@@ -21,7 +21,7 @@ struct RecentProjectsAvailabilityTriggerTests {
         )
     }
 
-    @Test func mainMenuTrackingMarksAGoneFolderMissing() async throws {
+    @Test func mainMenuTrackingMarksAGoneFolderMissing() async {
         let center = NotificationCenter()
         let mainMenu = NSMenu(title: "Main")
         let picker = picker()
@@ -37,7 +37,7 @@ struct RecentProjectsAvailabilityTriggerTests {
         ])
     }
 
-    @Test func startChecksOnceAndFollowsTheNotifications() async throws {
+    @Test func startChecksOnceAndFollowsTheNotifications() async {
         let center = NotificationCenter()
         let mainMenu = NSMenu(title: "Main")
         let calls = CallRecorder<String>()

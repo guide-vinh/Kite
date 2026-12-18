@@ -23,13 +23,20 @@ enum RepositoryTrustSamples {
     static let mixed = RepositoryCodeReport(repositoryID: repositoryID, items: [
         RepositoryCodeItem(kind: .hook, name: "pre-commit"),
         RepositoryCodeItem(kind: .command, name: "gpg.program", value: "/home/sample/.local/bin/sign-commits"),
-        RepositoryCodeItem(kind: .command, name: "filter.vault.clean", value: "sh /home/sample/tools/vault.sh --encrypt"),
+        RepositoryCodeItem(
+            kind: .command,
+            name: "filter.vault.clean",
+            value: "sh /home/sample/tools/vault.sh --encrypt"
+        ),
         RepositoryCodeItem(kind: .command, name: "merge.lockfile.driver", value: "lockmerge %O %A %B"),
     ])
 
     static let empty = RepositoryCodeReport(repositoryID: repositoryID, items: [])
 
-    static func request(_ report: RepositoryCodeReport, action: RepositoryTrustAction = .commit) -> RepositoryTrustRequest {
+    static func request(
+        _ report: RepositoryCodeReport,
+        action: RepositoryTrustAction = .commit
+    ) -> RepositoryTrustRequest {
         RepositoryTrustRequest(action: action, report: report, origin: project)
     }
 }

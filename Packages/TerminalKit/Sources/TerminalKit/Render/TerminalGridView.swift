@@ -210,7 +210,9 @@ final class TerminalGridView: NSView {
     }
 
     /// The display link is paused (nothing to draw). Read by tests.
-    var isDisplayLinkPaused: Bool { displayLink?.isPaused ?? true }
+    var isDisplayLinkPaused: Bool {
+        displayLink?.isPaused ?? true
+    }
 
     /// New font or size (zoom): re-measures cells, recomputes the grid (reporting it through `onGridSizeChange` and
     /// resizing the engine) and repaints everything.
