@@ -216,11 +216,6 @@ final class InputGate {
         event.postToPid(pid)
     }
 
-    /// BASICS2, hosted runner only. No focus guard.
-    func postHosted(_ event: CGEvent) throws {
-        try HostedHand(gate: self).requireHosted(); event.post(tap: .cghidEventTap)
-    }
-
     func checkFocus() throws {
         guard SessionReader.current().isUsable else {
             console.line("input refused: \(SessionLockState.lockedReason)")
