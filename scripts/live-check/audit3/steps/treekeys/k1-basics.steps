@@ -1,18 +1,18 @@
 # TREEKEYS k1-basics (hosted, classic, real pointer and HID keys): the Files tree's keyboard basics, one row each (area
-# review after TREEQL Q00, Return-rename an old defect). Every row starts from its own click on its own file, after an
+# review after TREEQL Q00; Rename is ⇧F6 in the default JetBrains keymap, ADR 0030, kept by the PO 2026-12-18). Every row starts from its own click on its own file, after an
 # Esc that closes any sheet a failed row left, so no row depends on the one before it. Not covered: ⌘O, which is Open
 # Folder… in Kite (a modal open panel), so the Finder open key is checked as ⌘↓ on a folder.
 sh rm -rf tk && mkdir -p tk/kdir tk/odir tk/pdir && echo in > tk/kdir/inner-k.txt && echo in > tk/odir/inner-o.txt && echo pin > tk/pdir/pin.txt && for f in k1-rename k2-esc k3-trash k4-up k5-down k6-copy quill; do echo "$f" > "tk/$f.txt"; done && echo ok
 project tk
 wait 2500
 tree rows
-row K01 Return on a selected row opens the rename sheet and renames
+row K01 shift F6 on a selected row opens the rename sheet and renames (default JetBrains keymap, ADR 0030; PO 2026-12-18)
 hclick 1 tree:k1-rename.txt
 wait 600
-hkey return
+hkey shift+f6
 wait 1200
 focus
-shotscreen K01 after Return
+shotscreen K01 after shift F6
 hkey cmd+a
 htype k1 renamed.txt
 hkey return

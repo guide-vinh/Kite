@@ -866,12 +866,13 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `FileContextMenuTests.swift::relativePathIsSlashSeparatedWithoutDotPrefix`. The real `NSWorkspace` / `NSPasteboard`
   adapters: manual (pending).
 
-### FR-TREE-23 · Keyboard: Return renames, ⌘⌫ moves to the Trash
-- **Statement:** Kite shall start Rename… for the selected row when Return is pressed while the tree list has focus
-  (handled by the list, never a menu key equivalent, so the terminal keeps Return). File > Move to Trash (⌘⌫) asks to
+### FR-TREE-23 · Keyboard: the keymap's Rename key renames, ⌘⌫ moves to the Trash
+- **Statement:** Kite shall start Rename… for the selected row when the active keymap preset's Rename key is pressed
+  while the tree list has focus: ⇧F6 in the default JetBrains preset (ADR 0030; Return does nothing new there), Return
+  in the presets that bind it (handled by the list, never a menu key equivalent, so the terminal keeps Return). File > Move to Trash (⌘⌫) asks to
   trash the selected row; it is enabled only while the tree list has focus, a row is selected and no terminal view
-  has focus. Both are defined in `ShortcutRegistry`; their hints read "↩" and "⌘⌫".
-- **Rationale:** DECISIONS 2026-10-30; `CLAUDE.md §4` (one shortcut registry).
+  has focus. Both are defined in `ShortcutRegistry`; their hints follow the preset ("⇧F6" or "↩", and "⌘⌫").
+- **Rationale:** DECISIONS 2026-10-30; ADR 0030 kept by the PO 2026-12-18 (docs/decisions/2026-12/2026-12-18-tree-rename-key-follows-the-keymap.md); `CLAUDE.md §4` (one shortcut registry).
 - **Acceptance:** As in the statement.
 - **Source:** `App/Shortcuts/ShortcutRegistry.swift`, `App/Commands/FileCommands.swift`,
   `App/Commands/TrashCommandRouter.swift`, `App/Views/Files/FileTreeView.swift`.

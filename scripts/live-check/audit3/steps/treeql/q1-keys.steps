@@ -7,14 +7,14 @@ sh rm -rf tq && mkdir -p tq/box && printf 'alpha-body\n' > tq/ql-alpha.txt && pr
 project tq
 wait 2500
 tree rows
-row Q00 Return on a row opens the rename sheet before any Quick Look (baseline for Q07)
+row Q00 shift F6 on a row opens the rename sheet before any Quick Look (baseline for Q07; JetBrains Rename, ADR 0030)
 hclick 1 tree:zz-rename.txt
 wait 600
-hkey return
+hkey shift+f6
 wait 1200
 windows
 focus
-shotscreen Q00 after Return before any Quick Look
+shotscreen Q00 after shift F6 before any Quick Look
 hkey cmd+a
 htype zz renamed.txt
 hkey return
@@ -86,8 +86,8 @@ keystate Q17 after click
 expect-tree-selected ql-gamma.txt
 shotscreen Q17 first click after esc
 row Q07 Space typed in the rename sheet is a space, no Quick Look
-# The sheet opens from the row menu: Return-rename is the old defect K01 (fails on the base too, runs 49527660411 and
-# 49530682997), guarded by Q00 and treekeys K01; this row checks Space inside the sheet (TREEQL).
+# The sheet opens from the row menu (the rename key is guarded by Q00 and treekeys K01: ⇧F6 in the default JetBrains
+# keymap, ADR 0030, kept by the PO 2026-12-18); this row checks Space inside the sheet (TREEQL).
 hright tree:ql-gamma.txt
 pick Rename…
 wait 1000
