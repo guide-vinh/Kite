@@ -646,7 +646,8 @@ replay-claude:
 lint:
 	@want=$$(cut -d' ' -f1 .swiftformat-version); have=$$(swiftformat --version); [ "$$have" = "$$want" ] \
 		|| { echo "lint: swiftformat $$have, the pinned version is $$want (.swiftformat-version)"; exit 1; }
-	swiftformat --lint . --cache ignore # a stale cache once passed files that fail (LINT0120)
+	# --config: gate-local's checkout sits under build/, which the main checkout's .swiftformat excludes (PIN0120).
+	swiftformat --lint . --cache ignore --config .swiftformat # no cache: a stale one once passed failing files
 	scripts/check-terminal-core-imports.sh
 	scripts/check-recorder-sources.sh
 	scripts/check-no-tracked-recordings.sh
