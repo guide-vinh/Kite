@@ -146,11 +146,11 @@ struct KeymapSettingsViewModelTests {
         #expect(FileTreeKeyAction.action(key: "d", modifiers: [], keymap: classic) == nil, "only ⌘D duplicates")
         #expect(FileTreeKeyAction.action(key: .space, modifiers: [], keymap: classic) == .quickLook)
         #expect(FileTreeKeyAction.action(key: .space, modifiers: [], keymap: jetBrains) == .quickLook)
-        #expect(FileTreeKeyAction.keys(in: classic) == [.return, .rightArrow, .leftArrow, "d", .space, .downArrow])
+        #expect(FileTreeKeyAction.keys(in: classic) == [.return, .rightArrow, .leftArrow, "d", .space, .downArrow, "v"])
         #expect(FileTreeKeyAction.action(key: Shortcut.pressedDelete, modifiers: [], keymap: jetBrains) == .moveToTrash)
         #expect(
             FileTreeKeyAction.keys(in: jetBrains)
-                == [f6, .delete, Shortcut.pressedDelete, .rightArrow, .leftArrow, "d", .space, .downArrow]
+                == [f6, .delete, Shortcut.pressedDelete, .rightArrow, .leftArrow, "d", .space, .downArrow, "v"]
         )
     }
 

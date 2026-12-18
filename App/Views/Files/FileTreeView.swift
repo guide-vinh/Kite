@@ -125,6 +125,7 @@ struct FileTreeView: View {
             return [] // A provider would add a second, copied file (FileTreeActionsViewModel.copySelection).
         }
         .onPasteCommand(of: [.fileURL]) { _ in _ = actions.paste() } // Reads the clipboard the copy uses.
+        // The menu's Paste is on only for files on the general pasteboard; else ⌘V reaches `handleKey` (`.paste`).
         .onAppear { actions.undoManager = undoManager } // BASICS3 F16: Edit > Undo Rename.
         .onChange(of: undoManager) { _, manager in
             actions.undoManager = manager
@@ -141,10 +142,14 @@ struct FileTreeView: View {
     /// A tree key (`FileTreeKeyAction`) on the selected row; Space is Quick Look's (`FileTreeSpaceDecision`).
     private func handleKey(_ press: KeyPress) -> KeyPress.Result {
         let action = FileTreeKeyAction.action(key: press.key, modifiers: press.modifiers, keymap: keymap)
+        if action == .paste { // No selection pastes into the project root, as the menu's Paste does.
+            return actions.paste() == nil ? .ignored : .handled
+        }
         guard let action, actions.hasSelection else {
             return .ignored
         }
         switch action {
+        case .paste: return .ignored // Handled above.
         case .rename: actions.renameSelection()
         case .moveToTrash: actions.trashSelection() // Asks first, like the menu item.
         case .expand, .collapse: moveByArrow(opens: action == .expand)

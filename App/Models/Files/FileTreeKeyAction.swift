@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The keys the focused file tree list handles itself (`FileTreeView.onKeyPress`), from the current keymap: Rename
 /// (Return in Kite classic, ⇧F6 in JetBrains) and the second Move to Trash key (⌫ in JetBrains); and the fixed outline
-/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS), Finder's Duplicate ⌘D (BASICS3) and Open ⌘↓. ⌘⌫ is the File
-/// menu's Move to Trash, not one of these. Space is Quick Look (`ShortcutRegistry.quickLookTreeItem`, TREEQL); what it
+/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS), Finder's Duplicate ⌘D (BASICS3) and Open ⌘↓, and ⌘V when the
+/// Edit menu's Paste is off (`paste`). ⌘⌫ is the File menu's Move to Trash, not one of these. Space is Quick Look (`ShortcutRegistry.quickLookTreeItem`, TREEQL); what it
 /// does is `FileTreeSpaceDecision`'s call.
 enum FileTreeKeyAction: Equatable, Sendable {
     case rename
@@ -18,6 +18,10 @@ enum FileTreeKeyAction: Equatable, Sendable {
     case quickLook
     /// ⌘↓: opens the selected row, as in Finder (a folder opens, a file opens in a tab).
     case open
+    /// ⌘V reaching the list: the Edit menu's Paste is off because it looks only at the general pasteboard
+    /// (`onPasteCommand(of: [.fileURL])`), while the tree copies to the live-check copy's named pasteboard
+    /// (`AppEnvironment.clipboardName`). The key still pastes what the tree's ⌘C copied (FLAKE0120, K08).
+    case paste
 
     /// The keys to listen for in `keymap` (bound actions only, and the outline keys).
     static func keys(in keymap: Keymap) -> Set<KeyEquivalent> {
@@ -26,7 +30,7 @@ enum FileTreeKeyAction: Equatable, Sendable {
         }
         let fixed = [
             ShortcutRegistry.expandTreeRow, ShortcutRegistry.collapseTreeRow, ShortcutRegistry.duplicateTreeItem,
-            ShortcutRegistry.quickLookTreeItem, ShortcutRegistry.openTreeItem,
+            ShortcutRegistry.quickLookTreeItem, ShortcutRegistry.openTreeItem, ShortcutRegistry.pasteTreeItem,
         ].flatMap(\.pressedKeys)
         return Set(bound + fixed)
     }
@@ -53,6 +57,9 @@ enum FileTreeKeyAction: Equatable, Sendable {
         }
         if ShortcutRegistry.openTreeItem.matches(key: key, modifiers: modifiers) {
             return .open
+        }
+        if ShortcutRegistry.pasteTreeItem.matches(key: key, modifiers: modifiers) {
+            return .paste
         }
         return nil
     }
