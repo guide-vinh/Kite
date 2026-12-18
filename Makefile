@@ -644,7 +644,9 @@ replay-claude:
 		|| { echo "replay-claude: the entry test did not run (no 'done' line in the log)"; exit 1; }
 
 lint:
-	swiftformat --lint .
+	@want=$$(cut -d' ' -f1 .swiftformat-version); have=$$(swiftformat --version); [ "$$have" = "$$want" ] \
+		|| { echo "lint: swiftformat $$have, the pinned version is $$want (.swiftformat-version)"; exit 1; }
+	swiftformat --lint . --cache ignore # a stale cache once passed files that fail (LINT0120)
 	scripts/check-terminal-core-imports.sh
 	scripts/check-recorder-sources.sh
 	scripts/check-no-tracked-recordings.sh
