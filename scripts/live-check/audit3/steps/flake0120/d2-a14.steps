@@ -1,0 +1,15 @@
+# FLAKE0120 diagnostic (gate branch only, never main): the sidebar while the project's git status is not known yet.
+sh rm -rf b3 && mkdir -p b3 && printf 'func a() {\n\treturn   \n}' > b3/a.swift && printf 'line\n' > b3/zz.txt && echo ok
+project b3
+shotscreen at once
+outline at once
+shotscreen after the outline
+wait 300
+shotscreen 300 ms later
+wait 2500
+shotscreen after 2.5 s
+outline after 2.5 s
+row D3 double click on a.swift opens it
+hclick 2 tree:a.swift
+wait 1000
+has-ed return

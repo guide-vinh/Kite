@@ -1,0 +1,31 @@
+# FLAKE0120 diagnostic (gate branch only, never main): which pasteboard the tree's ⌘C writes in this build, and whether
+# Edit > Paste is on for the tree after it.
+sh rm -rf tk && mkdir -p tk/pdir && echo pin > tk/pdir/pin.txt && echo c > tk/k6-copy.txt && echo ok
+project tk
+wait 2500
+tree rows
+row D1 command C then command V on pdir
+hclick 1 tree:k6-copy.txt
+wait 600
+focus
+sh osascript -l JavaScript -e 'ObjC.import("AppKit"); var items = $.NSPasteboard.generalPasteboard.pasteboardItems; var out = []; for (var i = 0; i < items.count; i++) { var it = items.objectAtIndex(i); out.push(ObjC.unwrap(it.types).map(function (t) { return ObjC.unwrap(t) }).join(",") + " = " + ObjC.unwrap(it.stringForType("public.file-url"))) } "general items " + items.count + ": " + out.join(" ; ")'
+sh osascript -l JavaScript -e 'ObjC.import("AppKit"); var items = $.NSPasteboard.pasteboardWithName("com.kite.app.agentcheck.clipboard").pasteboardItems; var out = []; for (var i = 0; i < items.count; i++) { var it = items.objectAtIndex(i); out.push(ObjC.unwrap(it.types).map(function (t) { return ObjC.unwrap(t) }).join(",") + " = " + ObjC.unwrap(it.stringForType("public.file-url"))) } "named items " + items.count + ": " + out.join(" ; ")'
+hkey cmd+c
+wait 600
+focus
+sh osascript -l JavaScript -e 'ObjC.import("AppKit"); var items = $.NSPasteboard.generalPasteboard.pasteboardItems; var out = []; for (var i = 0; i < items.count; i++) { var it = items.objectAtIndex(i); out.push(ObjC.unwrap(it.types).map(function (t) { return ObjC.unwrap(t) }).join(",") + " = " + ObjC.unwrap(it.stringForType("public.file-url"))) } "general items " + items.count + ": " + out.join(" ; ")'
+sh osascript -l JavaScript -e 'ObjC.import("AppKit"); var items = $.NSPasteboard.pasteboardWithName("com.kite.app.agentcheck.clipboard").pasteboardItems; var out = []; for (var i = 0; i < items.count; i++) { var it = items.objectAtIndex(i); out.push(ObjC.unwrap(it.types).map(function (t) { return ObjC.unwrap(t) }).join(",") + " = " + ObjC.unwrap(it.stringForType("public.file-url"))) } "named items " + items.count + ": " + out.join(" ; ")'
+hclick 1 tree:pdir
+wait 600
+focus
+menudump Edit
+hkey cmd+v
+wait 1500
+expect-sh test -f tk/pdir/k6-copy.txt
+row D2 the row menu's Paste on pdir after the same command C
+hkey esc
+wait 600
+hright tree:pdir
+pick Paste
+wait 1500
+expect-sh test -f tk/pdir/k6-copy.txt
