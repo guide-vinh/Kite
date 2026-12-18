@@ -3,18 +3,16 @@ import CoreGraphics
 import Foundation
 import LiveCheckCore
 
-/// The ONLY way the harness sends input to anything. Before every single event it asks `FocusGuard` whether the
-/// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise (`.screenLocked`, no loss counted, while the
-/// screen is locked). Key and mouse events are posted to the copy's PID (`postToPid`), never globally; Accessibility
-/// actions only on elements of the copy's PID (and Finder's close buttons for `closeapp`, hosted). One exception
-/// (HARNESS2): the copy's own open-panel service instance (`OpenPanelServiceLocator`), which serves the open panel's
-/// file browser and Go to sheet, may get key events and Accessibility actions too. No other file may call
-/// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
-///
-/// Background mode (LIVEFREE, `RunMode.background`): no frontmost check (the person uses the Mac); Accessibility
-/// actions and values still only on the copy's elements, keys and typing through the copy's command channel
-/// (`CopyHookClient`, never a window-server event), and every step `BackgroundInput` has no route for throws
-/// `.needsIdle`. Each step is noted to `stealWatch`, which counts a copy that comes to the front right after one.
+/// The ONLY way the harness sends input. Before every event it asks `FocusGuard` whether the copy is frontmost and
+/// throws `.focusLost` / `.runAborted` otherwise (`.screenLocked`, no loss counted, while the screen is locked). Keys
+/// and mouse go to the copy's PID (`postToPid`), never globally; Accessibility actions only on the copy's elements (and
+/// Finder's close buttons for `closeapp`, hosted), plus (HARNESS2) the copy's own open-panel service instance
+/// (`OpenPanelServiceLocator`: the open panel's file browser and Go to sheet). No other file may call `CGEvent…post`,
+/// `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
+/// Background mode (LIVEFREE, `RunMode.background`): no frontmost check (the person uses the Mac); Accessibility only
+/// on the copy's elements, keys and typing through its command channel (`CopyHookClient`, never a window-server
+/// event); a step `BackgroundInput` has no route for throws `.needsIdle`. Each step is noted to `stealWatch`, which
+/// counts a copy that comes to the front right after one.
 @MainActor
 final class InputGate {
     private(set) var pid: pid_t
@@ -24,13 +22,11 @@ final class InputGate {
     private(set) var focusGuard: FocusGuard
     /// Focus-safe mode: a copy that is not frontmost refuses the event with `.needsFocus` (no loss counted).
     let mode: RunMode
-    /// Focus-safe mode: events refused because the copy was not frontmost, over the run. `CheckRunner` turns a check
-    /// with a refusal into QUEUED even when its own code caught the error, since its verdict lacks those steps.
+    /// Focus-safe mode: events refused (copy not frontmost) over the run; `CheckRunner` makes such a check QUEUED.
     private(set) var focusRefusals = 0
     /// Background mode: told about every step, so a copy that comes to the front right after one is caught.
     var stealWatch: FocusStealWatch?
     lazy var hook = CopyHookClient(bundleID: identity.bundleID)
-
     /// HARNESSSTUCK: what the run does after a focus loss (`FocusRecoveryPolicy`; hosted runner only differs).
     let recovery: FocusRecoveryPolicy
 
@@ -214,6 +210,11 @@ final class InputGate {
     func post(_ event: CGEvent) throws {
         try checkFocus()
         event.postToPid(pid)
+    }
+
+    /// BASICS2, hosted runner only. No focus guard.
+    func postHosted(_ event: CGEvent) throws {
+        try HostedHand(gate: self).requireHosted(); event.post(tap: .cghidEventTap)
     }
 
     func checkFocus() throws {
