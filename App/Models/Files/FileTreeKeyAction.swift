@@ -2,9 +2,9 @@ import SwiftUI
 
 /// The keys the focused file tree list handles itself (`FileTreeView.onKeyPress`), from the current keymap: Rename
 /// (Return in Kite classic, ⇧F6 in JetBrains) and the second Move to Trash key (⌫ in JetBrains); and the fixed outline
-/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS), Finder's Duplicate ⌘D (BASICS3) and Open ⌘↓, and ⌘V when the
-/// Edit menu's Paste is off (`paste`). ⌘⌫ is the File menu's Move to Trash, not one of these. Space is Quick Look (`ShortcutRegistry.quickLookTreeItem`, TREEQL); what it
-/// does is `FileTreeSpaceDecision`'s call.
+/// keys → and ← (`ShortcutRegistry.expandTreeRow`, FIXBASICS), Finder's Duplicate ⌘D (BASICS3) and Open ⌘↓, and ⌘V when
+/// the Edit menu's Paste is off (`paste`). ⌘⌫ is the File menu's Move to Trash, not one of these. Space is Quick Look
+/// (`ShortcutRegistry.quickLookTreeItem`, TREEQL); what it does is `FileTreeSpaceDecision`'s call.
 enum FileTreeKeyAction: Equatable, Sendable {
     case rename
     case moveToTrash
