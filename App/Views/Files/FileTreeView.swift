@@ -11,16 +11,15 @@ import UniformTypeIdentifiers
 /// here, only while the list has focus, `FileTreeKeyAction`); ⌘⌫ is the File menu's Move to Trash, fed by
 /// `\.fileTreeActions`, which is published only while the list has focus.
 ///
-/// A press on a row in the key window goes straight to the list's table (`TreeRowPressMonitor`, behind the list in
-/// `TreeDropView`): the table selects, takes ⌘- and ⇧-clicks and drags the PRESSED row's file URL (`FileTreeDragItem`),
-/// e.g. onto a terminal, which types its path; a drag that starts on a row that is not selected drags that row and
-/// selects it (Finder's rule). A single click selects the row (the file opens in the preview tab) and gives the list
-/// the keyboard, so → acts on it (FIXBASICS7); a selection made by the app (reveal, following the editor) does not take
-/// the keyboard. A double click on a file row opens it in a permanent tab (`onOpenPermanently`), on a folder row opens
-/// or closes the folder; → and ← open and close the selected folder (FIXBASICS). Both come from the monitor's click
-/// (`pressTree`), so Return stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary
-/// action can also fire on Return). The click that activates the window is the rows' own (UX1-12): their first-click
-/// chrome and taps do the same there.
+/// A single click selects the row (the file opens in the preview tab) and gives the list the keyboard: the row's
+/// gestures keep the click from the outline's own mouse-down, so without that the keyboard stayed in the terminal
+/// or the editor and → went there (FIXBASICS7); a selection made by the app (reveal, following the editor) does
+/// not take the keyboard. A double click on a file row opens it in a
+/// permanent tab (`onOpenPermanently`), on a folder row opens or closes the folder; → and ← open and close the
+/// selected folder (FIXBASICS). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
+/// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
+/// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path; a drag that
+/// starts on a row that is not selected selects that row first (`TreeRowPress`, Finder's rule).
 ///
 /// Several rows (TREEMULTI-A): `List` takes ⌘- and ⇧-clicks and ⇧↑/⇧↓, ⌘A selects every visible row
 /// (`SelectAllKeyCatcher`), all read through `FileTreeSelectionViewModel`; the row menu, ⌘C and Move to Trash act
@@ -43,7 +42,6 @@ struct FileTreeView: View {
     @Environment(\.sidebarTypography) private var typography
     @Environment(\.keymap) private var keymap
     @Environment(\.undoManager) private var undoManager
-    @Environment(\.uiScale) private var scale
 
     var body: some View {
         VStack(spacing: 0) {
@@ -62,9 +60,7 @@ struct FileTreeView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(TreeDropArea(
-            drops: actions.drops, tree: viewModel, rowCount: viewModel.rows.count, pressTree: pressTree
-        ))
+        .background(TreeDropArea(drops: actions.drops, tree: viewModel, rowCount: viewModel.rows.count))
         .overlay {
             if actions.drops.target?.isRoot(viewModel.root) == true {
                 TreeDropHighlight(isWholeTree: true)
@@ -104,15 +100,15 @@ struct FileTreeView: View {
                         Task { await viewModel.toggleExpansion(of: row.node) }
                     }
                 }
-                .takesFirstClick() // UX1-12: the activating click; in the key window the table has the press.
+                .takesFirstClick() // UX1-12.
                 .accessibilityActions {
                     accessibilityActions(for: row)
                 }
                 .tag(row.id)
                 // Step 50 W2: onto a terminal. The list drags its rows itself (not `onDrag`, see `FileTreeDragItem`).
                 .itemProvider { FileTreeDragItem.provider(for: row.node.url) }
-                .simultaneousGesture(TapGesture(count: 1).onEnded { // The activating click (`pressTree` else).
-                    isListFocused = true
+                .simultaneousGesture(TapGesture(count: 1).onEnded {
+                    isListFocused = true // FIXBASICS7: a click on a row gives the tree the keyboard (→ ←).
                 })
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     openByDoubleClick(row.node.url)
@@ -177,21 +173,6 @@ struct FileTreeView: View {
         case .open: openSelection()
         }
         return .handled
-    }
-
-    /// The tree a press on a row acts on (`TreeRowPressMonitor`): a click gives the tree the keyboard (FIXBASICS7: → ←
-    /// then act on the row), a second click opens the row.
-    private var pressTree: TreeRowPressTree {
-        TreeRowPressTree(
-            rows: { [viewModel] in viewModel.rows },
-            indent: scale.length(Layout.treeIndentPerLevel),
-            disclosureWidth: scale.length(Layout.treeDisclosureWidth)
-        ) { url, clickCount in
-            isListFocused = true
-            if clickCount == 2 {
-                openByDoubleClick(url)
-            }
-        }
     }
 
     /// A double click: a folder opens or closes (FIXBASICS), a file opens in a permanent tab.

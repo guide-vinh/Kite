@@ -2,108 +2,54 @@ import AppKit
 @testable import Kite
 import Testing
 
-/// TREEMOVE B3a round 2: a press on a Files tree row in the key window goes straight to the list's table, which then
-/// drags the PRESSED row (held back by the rows' gestures, it dragged the row under the moved pointer); a press on the
-/// disclosure button, a right click, an activating click and a press off the rows stay the window's. A click that ends
-/// on its row tells the tree (keyboard, double click). The events are fed to `TreeRowPressMonitor.handle` with a fake
-/// table press, never posted and never tracked by a table: no drag starts.
+/// TREEMOVE B3a: the list's table drags its selected rows, so a drag that starts on a row that is not selected selects
+/// that row first (Finder's rule); a drag of a selected row and a plain click leave the selection alone. The events are
+/// fed to `TreeRowPressMonitor.handle`, never posted: no drag starts.
 @MainActor
 struct TreeRowPressTests {
-    private static let root = URL(fileURLWithPath: "/tmp/tm")
-
-    private func forTable(
-        active: Bool = true, _ modifiers: NSEvent.ModifierFlags = [], pressed: Int? = 2, table: Int = 4,
-        tree: Int = 4, x: CGFloat = 100, disclosure: ClosedRange<CGFloat>? = nil
-    ) -> Int? {
-        TreeRowPress.rowForTable(
-            isActiveKeyWindow: active, modifiers: modifiers, pressed: pressed, rowsInTable: table, rowsInTree: tree,
-            x: x, disclosure: disclosure
-        )
+    @Test func aPlainPressOnARowThatIsNotSelectedSelectsIt() {
+        #expect(TreeRowPress.rowToSelect(pressed: 2, selected: [0], modifiers: []) == 2)
+        #expect(TreeRowPress.rowToSelect(pressed: 2, selected: [], modifiers: []) == 2)
+        #expect(TreeRowPress.rowToSelect(pressed: 2, selected: [0], modifiers: .option) == 2, "⌥ (a copy) too")
     }
 
-    @Test func aPressOnARowInTheKeyWindowIsTheTables() {
-        #expect(forTable() == 2)
-        for modifier in [NSEvent.ModifierFlags.command, .shift, .option] {
-            #expect(forTable(modifier) == 2, "⌘, ⇧ and ⌥ presses are the table's own")
+    @Test func aPressOnTheSelectionOrOffTheRowsSelectsNothing() {
+        #expect(TreeRowPress.rowToSelect(pressed: 0, selected: [0], modifiers: []) == nil)
+        #expect(TreeRowPress.rowToSelect(pressed: 1, selected: [0, 1], modifiers: []) == nil)
+        #expect(TreeRowPress.rowToSelect(pressed: nil, selected: [0], modifiers: []) == nil)
+        #expect(TreeRowPress.rowToSelect(pressed: -1, selected: [0], modifiers: []) == nil)
+    }
+
+    @Test func aPressWithCommandShiftOrControlSelectsNothing() {
+        for modifier in [NSEvent.ModifierFlags.command, .shift, .control] {
+            #expect(TreeRowPress.rowToSelect(pressed: 2, selected: [0], modifiers: modifier) == nil)
         }
-        #expect(forTable(x: 40, disclosure: 10 ... 30) == 2, "beside the disclosure button")
     }
 
-    @Test func otherPressesStayTheWindows() {
-        #expect(forTable(active: false) == nil, "the activating click is the rows' own (UX1-12)")
-        #expect(forTable(.control) == nil, "a right click")
-        #expect(forTable(pressed: nil) == nil)
-        #expect(forTable(pressed: -1) == nil, "off the rows")
-        #expect(forTable(pressed: 4) == nil, "past the tree's rows")
-        #expect(forTable(table: 5) == nil, "the rows are being updated")
-        #expect(forTable(x: 20, disclosure: 10 ... 30) == nil, "on the disclosure button")
-    }
-
-    @Test func theDisclosureSpanFollowsTheDepth() {
-        let span = TreeRowPress.disclosureSpan(
-            rowMinX: 0, contentInset: 16, depth: 2, isExpandable: true, indent: 14, width: 12, slop: 4
-        )
-        #expect(span == 40 ... 60)
-        #expect(TreeRowPress.disclosureSpan(
-            rowMinX: 0, contentInset: 16, depth: 2, isExpandable: false, indent: 14, width: 12, slop: 4
-        ) == nil, "a file row has no button")
-    }
-
-    private func makeMonitor(clicks: @escaping (URL, Int) -> Void) -> TreeRowPressMonitor {
-        let rows = (0 ..< 4).map { index in
-            FileTreeRow(node: FileNodeFactory.file("f\(index).txt", in: Self.root), depth: 0, isExpanded: false)
-        }
+    @Test func theFirstDragEventSelectsThePressedRow() throws {
+        let fixture = RowsTableFixture(rows: 4)
+        fixture.table.selectRowIndexes([0], byExtendingSelection: false)
         let monitor = TreeRowPressMonitor()
-        monitor.tree = TreeRowPressTree(rows: { rows }, indent: 14, disclosureWidth: 12) { url, count in
-            clicks(url, count)
-        }
-        return monitor
+        try monitor.handle(#require(fixture.event(.leftMouseDown, atRow: 2))) { _ in fixture.table }
+        #expect(fixture.table.selectedRowIndexes == [0], "the press alone selects nothing")
+        try monitor.handle(#require(fixture.event(.leftMouseDragged, atRow: 2))) { _ in fixture.table }
+        #expect(fixture.table.selectedRowIndexes == [2], "the table then drags row 2, not row 0")
     }
 
-    @Test func aPressGoesToTheTableAtOnceAndAClickOnItsRowTellsTheTree() throws {
+    @Test func aClickOrADragOfTheSelectedRowLeavesTheSelection() throws {
         let fixture = RowsTableFixture(rows: 4)
-        var clicked: [String] = []
-        let monitor = makeMonitor { clicked.append("\($0.lastPathComponent) \($1)") }
-        var delivered: [Int] = []
-        let down = try #require(fixture.event(.leftMouseDown, atRow: 2))
-        let up = try #require(fixture.event(.leftMouseUp, atRow: 2))
-        let taken = monitor.handle(down, table: fixture.table, isActiveKeyWindow: true) { table, event in
-            delivered.append(table.row(at: table.convert(event.locationInWindow, from: nil)))
-            return up
-        }
-        #expect(taken == nil, "the window never sees the press")
-        #expect(delivered == [2], "the table got the press on row 2 itself")
-        #expect(clicked == ["f2.txt 1"])
-        let second = try #require(fixture.event(.leftMouseDown, atRow: 2, clickCount: 2))
-        _ = monitor.handle(second, table: fixture.table, isActiveKeyWindow: true) { _, _ in up }
-        #expect(clicked == ["f2.txt 1", "f2.txt 2"], "a double click opens the row")
-    }
-
-    @Test func aDragIsNoClick() throws {
-        let fixture = RowsTableFixture(rows: 4)
-        var clicked: [String] = []
-        let monitor = makeMonitor { clicked.append("\($0.lastPathComponent) \($1)") }
-        let down = try #require(fixture.event(.leftMouseDown, atRow: 1))
-        let elsewhere = try #require(fixture.event(.leftMouseUp, atRow: 3))
-        _ = monitor.handle(down, table: fixture.table, isActiveKeyWindow: true) { _, _ in elsewhere }
-        _ = monitor.handle(down, table: fixture.table, isActiveKeyWindow: true) { _, _ in nil } // Still down.
-        let dragged = try #require(fixture.event(.leftMouseDragged, atRow: 1))
-        let up = try #require(fixture.event(.leftMouseUp, atRow: 1))
-        _ = monitor.handle(dragged, table: nil, isActiveKeyWindow: true) { _, _ in nil }
-        _ = monitor.handle(up, table: nil, isActiveKeyWindow: true) { _, _ in nil }
-        #expect(clicked.isEmpty, "released on another row, or dragged before the release")
-    }
-
-    @Test func aPressLeftToTheWindowIsNotDelivered() throws {
-        let fixture = RowsTableFixture(rows: 4)
-        let monitor = makeMonitor { _, _ in }
-        let down = try #require(fixture.event(.leftMouseDown, atRow: 2))
-        var delivered = false
-        let passed = monitor.handle(down, table: fixture.table, isActiveKeyWindow: false) { _, _ in
-            delivered = true
-            return nil
-        }
-        #expect(passed === down && !delivered, "an activating click goes to the rows as before")
-        #expect(monitor.handle(down, table: nil, isActiveKeyWindow: true) { _, _ in nil } === down, "not the tree's")
+        fixture.table.selectRowIndexes([0, 1], byExtendingSelection: false)
+        let monitor = TreeRowPressMonitor()
+        try monitor.handle(#require(fixture.event(.leftMouseDown, atRow: 2))) { _ in fixture.table }
+        try monitor.handle(#require(fixture.event(.leftMouseUp, atRow: 2))) { _ in fixture.table }
+        try monitor.handle(#require(fixture.event(.leftMouseDragged, atRow: 2))) { _ in fixture.table }
+        #expect(fixture.table.selectedRowIndexes == [0, 1], "a release forgets the press")
+        try monitor.handle(#require(fixture.event(.leftMouseDown, atRow: 1))) { _ in fixture.table }
+        try monitor.handle(#require(fixture.event(.leftMouseDragged, atRow: 1))) { _ in fixture.table }
+        #expect(fixture.table.selectedRowIndexes == [0, 1], "the selection is dragged as it is")
+        let commandPress = try #require(fixture.event(.leftMouseDown, atRow: 3, modifiers: .command))
+        monitor.handle(commandPress) { _ in fixture.table }
+        try monitor.handle(#require(fixture.event(.leftMouseDragged, atRow: 3))) { _ in fixture.table }
+        #expect(fixture.table.selectedRowIndexes == [0, 1], "⌘ is the table's own")
     }
 }
