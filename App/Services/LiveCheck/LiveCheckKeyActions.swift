@@ -48,17 +48,8 @@
                 workspace.terminal.newTab()
             case .openLastTerminalImage: // IMGLINK: the menu item's call.
                 workspace.openLastTerminalImage()
-            case .splitEditorTab: // SPLIT: the menu items' calls.
-                guard workspace.splitActiveEditorTab() != nil else {
-                    return LiveCheckHookReply(isDone: false, detail: "splitEditorTab: the active tab cannot move")
-                }
-            case .focusLeftEditorPane, .focusRightEditorPane:
-                guard workspace.focusEditorPane(action == .focusLeftEditorPane ? .primary : .secondary) != nil else {
-                    return LiveCheckHookReply(
-                        isDone: false,
-                        detail: "\(action): not split, or that pane has the keyboard"
-                    )
-                }
+            case .splitEditorTab, .focusLeftEditorPane, .focusRightEditorPane:
+                return performPane(action, on: workspace)
             case .nextProject, .previousProject:
                 guard cycleProject(action == .nextProject ? .next : .previous, workspace.project.url) else {
                     return LiveCheckHookReply(isDone: false, detail: "\(action): fewer than two projects")
@@ -79,6 +70,23 @@
                     isDone: false,
                     detail: "\(action): no background route (needs the app active)"
                 )
+            }
+            return LiveCheckHookReply(isDone: true, detail: "background route: \(action)")
+        }
+
+        /// SPLIT: the editor pane items' calls (Split Editor Tab, Focus Left / Right Pane).
+        private func performPane(_ action: ShortcutAction, on workspace: WorkspaceViewModel) -> LiveCheckHookReply {
+            if action == .splitEditorTab {
+                guard workspace.splitActiveEditorTab() != nil else {
+                    return LiveCheckHookReply(isDone: false, detail: "splitEditorTab: the active tab cannot move")
+                }
+            } else {
+                guard workspace.focusEditorPane(action == .focusLeftEditorPane ? .primary : .secondary) != nil else {
+                    return LiveCheckHookReply(
+                        isDone: false,
+                        detail: "\(action): not split, or that pane has the keyboard"
+                    )
+                }
             }
             return LiveCheckHookReply(isDone: true, detail: "background route: \(action)")
         }

@@ -135,8 +135,9 @@ final class TerminalGridView: NSView {
     private var fontName: String
     private var fontSize: Double
     private var reportedGrid: (columns: Int, rows: Int)?
-    private let linkTarget = TerminalDisplayLinkTarget()
-    private var displayLink: CADisplayLink?
+    /// The display link that takes frames (`+DisplayLink`) and its target.
+    let linkTarget = TerminalDisplayLinkTarget()
+    var displayLink: CADisplayLink?
 
     /// - Parameter wakeScheduler: how the coalesced wake reaches the main actor (a seam for tests).
     init(
@@ -209,11 +210,6 @@ final class TerminalGridView: NSView {
         applyFonts()
     }
 
-    /// The display link is paused (nothing to draw). Read by tests.
-    var isDisplayLinkPaused: Bool {
-        displayLink?.isPaused ?? true
-    }
-
     /// New font or size (zoom): re-measures cells, recomputes the grid (reporting it through `onGridSizeChange` and
     /// resizing the engine) and repaints everything.
     func apply(fontName: String, size: Double) {
@@ -261,24 +257,6 @@ final class TerminalGridView: NSView {
             setNeedsDisplay(rect)
         }
         updateCursorOverlay(invalidated: rects)
-    }
-
-    private func startDisplayLink() {
-        linkTarget.view = self
-        let link = displayLink(target: linkTarget, selector: #selector(TerminalDisplayLinkTarget.tick(_:)))
-        link.isPaused = true
-        link.add(to: .main, forMode: .common)
-        displayLink = link
-    }
-
-    /// The engine has output (one coalesced wake): wake the display link, then let the owner read host changes.
-    func outputDidArrive() {
-        displayLink?.isPaused = false
-        onWake?()
-    }
-
-    func pauseDisplayLink() {
-        displayLink?.isPaused = true
     }
 
     /// Stores the frame's rows and cursor; returns the rows whose drawing changed (before neighbours are added).

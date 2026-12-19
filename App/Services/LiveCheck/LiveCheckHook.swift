@@ -123,21 +123,7 @@
         private func sendKey(_ command: LiveCheckHookCommand, to window: NSWindow) -> LiveCheckHookReply {
             let flags = NSEvent.ModifierFlags(rawValue: command.modifierFlags)
             guard flags.contains(.command) else {
-                // A sheet's buttons answer Return and Escape by their key equivalents, which AppKit offers only to the
-                // key window and AXPress cannot reach while the app is inactive (UW.wait): the button is clicked
-                // directly.
-                if let sheet = Self.visibleSheet() {
-                    guard let button = Self.button(in: sheet, where: { $0.keyEquivalent == command.characters }) else {
-                        return LiveCheckHookReply(isDone: false, detail: "no button for the key in the sheet")
-                    }
-                    button.performClick(nil)
-                    return LiveCheckHookReply(isDone: true, detail: "key equivalent in the sheet")
-                }
-                post(
-                    keyCode: command.keyCode, flags: flags, characters: command.characters,
-                    ignoring: command.charactersIgnoringModifiers, to: window
-                )
-                return LiveCheckHookReply(isDone: true, detail: "key sent to the window \(Self.describe(window))")
+                return sendPlainKey(command, flags: flags, to: window)
             }
             guard let event = Self.keyEvent(
                 .keyDown, keyCode: command.keyCode, flags: flags, characters: command.characters,
@@ -162,6 +148,26 @@
                 return LiveCheckHookReply(isDone: false, detail: "the keymap binds no action to the key")
             }
             return keyActions.perform(action, in: window)
+        }
+
+        /// A key stroke without ⌘: to the visible sheet's button with that key equivalent, else to the window.
+        private func sendPlainKey(
+            _ command: LiveCheckHookCommand, flags: NSEvent.ModifierFlags, to window: NSWindow
+        ) -> LiveCheckHookReply {
+            // A sheet's buttons answer Return and Escape by their key equivalents, which AppKit offers only to the key
+            // window and AXPress cannot reach while the app is inactive (UW.wait): the button is clicked directly.
+            if let sheet = Self.visibleSheet() {
+                guard let button = Self.button(in: sheet, where: { $0.keyEquivalent == command.characters }) else {
+                    return LiveCheckHookReply(isDone: false, detail: "no button for the key in the sheet")
+                }
+                button.performClick(nil)
+                return LiveCheckHookReply(isDone: true, detail: "key equivalent in the sheet")
+            }
+            post(
+                keyCode: command.keyCode, flags: flags, characters: command.characters,
+                ignoring: command.charactersIgnoringModifiers, to: window
+            )
+            return LiveCheckHookReply(isDone: true, detail: "key sent to the window \(Self.describe(window))")
         }
 
         private func post(
