@@ -156,6 +156,18 @@ struct SparkleInstallCheck: Check {
             FixtureContents.inSyncRepo,
             what: "after Sparkle's relaunch"
         )
+        try await requireResumed(driver, &verdict)
+        let tree = try await driver.relaunch.workspace.processTree().descendants(of: context.pid)
+        driver.relaunch.writeEvidence(
+            "sp-processes-after-install.txt",
+            text: tree.map(\.arguments).joined(separator: "\n")
+        )
+        await driver.relaunch.t43.terminal.captureProjectWindow()
+    }
+
+    /// After the relaunch each tab resumes its own session, the tabs are back and the relaunch marker is gone.
+    @MainActor
+    private func requireResumed(_ driver: SparkleInstallDriver, _ verdict: inout TerminalVerdict) async throws {
         var resumed: [String] = []
         _ = try await Waiter.until(timeout: Timing.updateRelaunchResumeWait) {
             resumed = try await driver.relaunch.resumedSessionIDs()
@@ -170,12 +182,6 @@ struct SparkleInstallCheck: Check {
         let marker = try await driver.relaunch.pref(UpdateRelaunchLabels.markerKey)
         let gone = marker == nil || marker == Self.storedNil // The store writes a removed value as JSON null.
         verdict.require(gone, "the marker is gone after the relaunch", seen: marker ?? "no value")
-        let tree = try await driver.relaunch.workspace.processTree().descendants(of: context.pid)
-        driver.relaunch.writeEvidence(
-            "sp-processes-after-install.txt",
-            text: tree.map(\.arguments).joined(separator: "\n")
-        )
-        await driver.relaunch.t43.terminal.captureProjectWindow()
     }
 
     /// The relaunched copy has no `-KiteLiveCheckScreen`: its windows must still be on the harness's screen (its

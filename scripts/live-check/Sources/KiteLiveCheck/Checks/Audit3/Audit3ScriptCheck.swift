@@ -21,14 +21,7 @@ struct Audit3ScriptCheck: Check {
             guard !line.isEmpty, !line.hasPrefix("#") else { continue }
             context.log("step \(index + 1): \(line)")
             let before = (verdict.passed.count, verdict.failed.count)
-            defer { // BASICS2: each expectation in the log, under its row.
-                for fact in verdict.passed.dropFirst(before.0) {
-                    context.log("EXPECT ok: \(fact)")
-                }
-                for fact in verdict.failed.dropFirst(before.1) {
-                    context.log("EXPECT FAILED: \(fact)")
-                }
-            }
+            defer { Self.logExpectations(of: verdict, after: before, in: context) }
             do {
                 try await steps.run(line, verdict: &verdict)
             } catch let error as InputGateError {
@@ -49,5 +42,17 @@ struct Audit3ScriptCheck: Check {
             }
         }
         return verdict.outcome
+    }
+
+    /// BASICS2: each expectation of a step in the log, under its row.
+    private static func logExpectations(
+        of verdict: EditorVerdict, after before: (passed: Int, failed: Int), in context: CheckContext
+    ) {
+        for fact in verdict.passed.dropFirst(before.passed) {
+            context.log("EXPECT ok: \(fact)")
+        }
+        for fact in verdict.failed.dropFirst(before.failed) {
+            context.log("EXPECT FAILED: \(fact)")
+        }
     }
 }

@@ -90,20 +90,25 @@ struct AuditBasicEditorCheck: Check {
         kit.recordTexts(driver.projectWindow(Self.project), "typed: tab should show unsaved")
         context(kit).log("window title after typing: \(driver.windowTitle(Self.project))")
         await kit.shot("after typing: dirty mark on the tab, gutter numbers follow the new line")
+        try await tabThenDelete(after: typed, kit, &verdict)
+    }
+
+    /// Tab after the typed text, then Delete: what each does is noted, not judged.
+    @MainActor
+    private func tabThenDelete(
+        after typed: String, _ kit: AuditBasicSupport, _ verdict: inout EditorVerdict
+    ) async throws {
+        let driver = kit.driver
         try await driver.gate.send(KeyStroke(.tab))
         try await kit.pause()
         let tabbed = try driver.text(in: Self.project)
         let inserted = tabbed.dropFirst(tabbed.commonPrefix(with: typed).count)
-        verdict
-            .note(
-                "Tab after abc: text grew by \(tabbed.utf16.count - typed.utf16.count) UTF-16 units \(String(reflecting: inserted.prefix(12)))"
-            )
+        let grown = tabbed.utf16.count - typed.utf16.count
+        verdict.note("Tab after abc: text grew by \(grown) UTF-16 units \(String(reflecting: inserted.prefix(12)))")
         try await driver.gate.send(KeyStroke(.delete))
         try await kit.pause()
-        try verdict
-            .note(
-                "Delete after Tab: length \(driver.text(in: Self.project).utf16.count) (typed \(typed.utf16.count))"
-            )
+        let length = try driver.text(in: Self.project).utf16.count
+        verdict.note("Delete after Tab: length \(length) (typed \(typed.utf16.count))")
     }
 
     @MainActor

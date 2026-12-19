@@ -291,13 +291,4 @@ final class InputGate {
     func warpCursor(_ point: CGPoint) {
         CGWarpMouseCursorPosition(point)
     }
-
-    private func requireCopy(_ element: AXElement) throws {
-        guard let owner = element.pid,
-              owner == pid || OpenPanelServiceLocator.isCopysService(owner, copy: pid)
-        else {
-            throw InputGateError
-                .elementNotInCopy("element pid \(element.pid.map(String.init) ?? "unknown"), copy \(pid)")
-        }
-    }
 }

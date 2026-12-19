@@ -61,21 +61,25 @@ struct Audit3Steps {
         case "focus": context.log("focus: \(describeFocus())")
         case "tabwalk": try await tabWalk(Int(rest) ?? 8)
         case "windows": logWindows()
-        default:
-            if try await runReadout(verb, rest) {
-                break
-            }
-            if runQuickLook(verb, rest, verdict: &verdict) {
-                break
-            }
-            if try await runBasics(verb, rest, verdict: &verdict) {
-                break
-            }
-            if try await !runCrossMode(verb, rest, verdict: &verdict) {
-                try expectation(verb, rest, verdict: &verdict)
-            }
+        default: try await runGroups(verb, rest, verdict: &verdict)
         }
         try await Waiter.pause(Self.stepGap)
+    }
+
+    /// The verbs of the step groups (readouts, Quick Look, basics, cross mode) in turn, else an expectation.
+    private func runGroups(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws {
+        if try await runReadout(verb, rest) {
+            return
+        }
+        if runQuickLook(verb, rest, verdict: &verdict) {
+            return
+        }
+        if try await runBasics(verb, rest, verdict: &verdict) {
+            return
+        }
+        if try await !runCrossMode(verb, rest, verdict: &verdict) {
+            try expectation(verb, rest, verdict: &verdict)
+        }
     }
 
     /// The menu bar extras, readouts, pictures, relaunch and shell verbs; false for any other verb.

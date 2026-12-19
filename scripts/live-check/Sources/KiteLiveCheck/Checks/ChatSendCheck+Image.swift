@@ -39,6 +39,15 @@ extension ChatSendCheck {
             seen: "\(written.count) new in \(folder.path)"
         )
         guard let file = written.first else { return }
+        try await expectSent(file, context, workspace, screen, &verdict)
+    }
+
+    /// The stub got the message and the image's path in one paste, and the image file is still there.
+    @MainActor
+    private func expectSent(
+        _ file: URL, _ context: CheckContext, _ workspace: V1Workspace, _ screen: ChatSendScreen,
+        _ verdict: inout TerminalVerdict
+    ) async throws {
         try await showTerminal(context, screen)
         // The path as the copy built it, or with symlinks resolved (/var is /private/var).
         let expected = Set([file.path, file.resolvingSymlinksInPath().path].map {
