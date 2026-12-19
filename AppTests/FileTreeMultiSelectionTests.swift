@@ -66,7 +66,12 @@ struct FileTreeMultiSelectionTests {
     }
 
     @Test func oneConfirmationTrashesAllAndOneUndoPutsAllBack() async throws {
-        let fixture = WorkspaceFixture()
+        // The files have readable details, as on disk: the editor may show a.txt's Get Info, which the empty fake
+        // reports as unreadable on the banner (gate 50469904688), and the banner must stay empty here.
+        let infos = Dictionary(uniqueKeysWithValues: ["a.txt", "b.txt", "c.txt"].map {
+            (url($0), FileInfo(url: url($0), isDirectory: false, size: 1, modificationDate: nil))
+        })
+        let fixture = WorkspaceFixture(fileInfo: FakeFileInfoProvider(infos: infos))
         let (workspace, task) = await start(fixture)
         defer { task.cancel() }
         let undoManager = UndoManager()

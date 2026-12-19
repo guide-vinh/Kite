@@ -5,6 +5,10 @@
 # the tree of one window, no layout state), relaunch and update relaunch (the selection is not saved, ADR
 # 2026-12-19-tree-selection-not-saved).
 sh rm -rf tm && mkdir -p tm && for f in m1-one m2-two m3-three m4-four m5-five zz; do echo "$f" > "tm/$f.txt"; done && echo ok
+# The preview tab is off by default (AppSettings.editorUsesPreviewTab): M01 and M09 check it, so it is on here.
+sh defaults write com.kite.app.agentcheck editor.usesPreviewTab -data $(printf true | xxd -p)
+relaunch
+wait 2500
 project tm
 wait 2500
 tree rows
