@@ -961,6 +961,18 @@ shall offer Quick Look after Open with Default App (disabled on the empty area).
 the name sheet is open or within `Timing.treeTypeSelectWindow` of a letter typed in the list (type-select); Space in
 the terminal or the editor is unchanged. The panel shall close when the tree goes away (window closed, other sidebar
 tab), and the tree shall keep the keyboard after the panel closes. TREEQL, ADR 2026-12-15 tree-quick-look.
+### FR-TREE-30 · Several rows selected in the tree
+⌘-click shall add a row to the tree's selection or take it out, ⇧-click and ⇧↑/⇧↓ shall select the rows from the anchor
+(the last row clicked alone or ⌘-clicked), and ⌘A in the focused tree shall select every visible row. A plain click
+shall select one row and open it as before; several rows open nothing and the editor keeps the primary row's file
+(the single-row keys → ←, Rename, Quick Look, ⌘↓ act on it). Rows that vanish on a refresh drop out; the selection is
+not saved across relaunch (ADR 2026-12-19 tree-selection-not-saved). A right-click on a selected row shall open the menu
+for all selected rows: Open with Default App, Copy (⌘C), Copy Path and Copy Relative Path (one line per item) and Move
+to Trash act on all; New File, New Folder, Reveal in Finder, Quick Look, Open Terminal Here, Paste, Duplicate and
+Rename are shown disabled. A right-click on a row outside several selected rows shall select that row first. Move to
+Trash (menu, ⌘⌫, the keymap's trash key) shall ask ONE confirmation naming the count, and one Edit > Undo shall put
+every trashed item back; an item whose old place is taken by something created since is not put back (a banner names
+it, nothing is overwritten) and the rest are (ADR 2026-12-19 trash-undo-one-step). TREEMULTI-A.
 ### FR-EDIT-01 · Open a text file in the editor
 - **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, directly
   under the editor tab strip (name and unsaved-changes dot in the tab; Info button with the Get Info block in a
