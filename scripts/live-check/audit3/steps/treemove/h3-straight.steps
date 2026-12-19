@@ -1,0 +1,71 @@
+# TREEMOVE B3a round 2, hosted (classic, real pointer): a tree row dragged on the straight line from the row
+# (down and to the side, no first move to the side: IW.chatdrop's path) carries the PRESSED row's file, never the
+# row below it (round 1's app gave Chat the row below). Every dragged row has a row under it whose name is checked
+# absent. Cases: the tree not focused (the terminal has the keyboard) and focused; the row not selected (sel.txt
+# selected and open) and selected. Targets: a terminal and another app; the composer is h2-chat's.
+# Also a click on a row gives the tree the keyboard (FIXBASICS7: → opens the folder) and a double click opens a file.
+sh rm -rf tm3 && mkdir -p tm3/dir && cd tm3 && for n in sel ta tb tc td te tf tg th ra rb rc rd; do echo "$n-body" > $n.txt; done && echo in-body > dir/inner.txt && echo ok
+project tm3
+wait 3000
+# ===== a terminal, the tree NOT focused, the row not selected =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+expect-editor sel-body
+focusterm
+wait 800
+rowdrag-straight 300 ta.txt -> (terminal)
+wait 1200
+shot terminal after ta (tree not focused, not selected)
+expect-term tm3/ta.txt
+expect-no-term tm3/tb.txt
+expect-no-term tm3/sel.txt
+expect-tree-selected ta.txt
+# ===== a terminal, the tree focused, the row not selected =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+rowdrag-straight 300 tc.txt -> (terminal)
+wait 1200
+expect-term tm3/tc.txt
+expect-no-term tm3/td.txt
+# ===== a terminal, the tree focused, the row selected =====
+clickat AXStaticText:te.txt = 10,6
+wait 1500
+rowdrag-straight 300 te.txt -> (terminal)
+wait 1200
+expect-term tm3/te.txt
+expect-no-term tm3/tf.txt
+# ===== a terminal, the tree NOT focused, the row selected =====
+clickat AXStaticText:tg.txt = 10,6
+wait 1500
+focusterm
+wait 800
+rowdrag-straight 300 tg.txt -> (terminal)
+wait 1200
+shot terminal after tg (tree not focused, selected)
+expect-term tm3/tg.txt
+expect-no-term tm3/th.txt
+# ===== another app, the tree NOT focused, the row not selected =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+focusterm
+wait 800
+rowout-straight ra.txt
+wait 800
+# ===== another app, the tree focused, the row selected =====
+clickat AXStaticText:rc.txt = 10,6
+wait 1500
+rowout-straight rc.txt
+wait 800
+# ===== a click gives the tree the keyboard; a double click opens =====
+focusterm
+wait 800
+clickat AXStaticText:dir = 10,6
+wait 1200
+realkey right
+wait 1200
+expect-tree inner.txt
+doubleclick td.txt
+wait 1500
+expect-tab td.txt
+expect-editor td-body
+shot end

@@ -21,6 +21,19 @@ struct RowDragTargetTests {
         #expect(RowDragTarget.target(ofStep: "rowout t20.txt") == nil)
     }
 
+    /// h2-chat's second drop fell below the window: the composer, grown by a thumbnail, reached past its bottom edge.
+    @Test func aDropLetsGoInsideTheWindow() {
+        let window = CGRect(x: 0, y: 0, width: 1000, height: 700)
+        #expect(RowDragTarget.visibleMiddle(of: CGRect(x: 600, y: 600, width: 300, height: 240), in: window)
+            == CGPoint(x: 750, y: 650))
+        #expect(
+            RowDragTarget.visibleMiddle(of: CGRect(x: 600, y: 100, width: 300, height: 40), in: window)
+                == CGPoint(x: 750, y: 120),
+            "a composer inside: its middle"
+        )
+        #expect(RowDragTarget.visibleMiddle(of: CGRect(x: 600, y: 720, width: 300, height: 40), in: window) == nil)
+    }
+
     /// A misspelt target would only show on a hosted runner, as a row that could not start.
     @Test func everyDragLineOfTheStepFilesHasAKnownTarget() throws {
         let steps = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

@@ -1,7 +1,10 @@
 # TREEMOVE B3a, hosted (classic, real pointer): a tree row dropped on Chat's composer carries ITS file (IW.chatdrop's
 # reverted failure: "another row's file in 2 of 2 runs"), while another row (sel.txt) is selected and open in the
 # editor; then the same with the dragged row selected. An image shows in the composer as "Image <name>".
-sh rm -rf cm && mkdir -p cm && cd cm && printf 'sel-body\n' > sel.txt && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pb.png >/dev/null 2>&1; cp pb.png ps.png && echo ok
+# Round 2: the same on the straight line from the row (IW.chatdrop's path, down and to the side), the composer
+# focused (the tree not) and the row not selected, then the tree focused and the row selected; the row under each
+# dragged row (qb.png, qd.png) must not arrive (round 1's app delivered the row below).
+sh rm -rf cm && mkdir -p cm && cd cm && printf 'sel-body\n' > sel.txt && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pb.png >/dev/null 2>&1; for n in ps qa qb qc qd; do cp pb.png $n.png; done && echo ok
 project cm
 wait 3000
 startstub tmchat 4c7e9a2b-8d3f-4e51-9b6a-2f0c1d8e7a54
@@ -23,3 +26,21 @@ rowdrag 300 ps.png -> (composer)
 wait 1500
 shot composer after the selected row
 expect-text Image ps.png
+# ===== round 2: straight, the composer focused, the row not selected =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+clickat AXTextArea:Message to Claude = 20,10
+wait 800
+rowdrag-straight 300 qa.png -> (composer)
+wait 1500
+shot composer after qa (straight, composer focused)
+expect-text Image qa.png
+expect-no-text Image qb.png
+# ===== round 2: straight, the tree focused, the row selected =====
+clickat AXStaticText:qc.png = 10,6
+wait 1500
+rowdrag-straight 300 qc.png -> (composer)
+wait 1500
+shot composer after qc (straight, selected)
+expect-text Image qc.png
+expect-no-text Image qd.png
