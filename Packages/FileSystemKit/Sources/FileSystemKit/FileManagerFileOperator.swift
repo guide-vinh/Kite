@@ -91,6 +91,24 @@ public struct FileManagerFileOperator: FileOperating {
         }
     }
 
+    @concurrent
+    @discardableResult
+    public func moveItem(_ item: URL, to destination: URL, root: URL) async throws(FileSystemError) -> URL {
+        do throws(FileSystemError) {
+            guard item.standardizedFileURL.path(percentEncoded: false) != root.standardizedFileURL
+                .path(percentEncoded: false)
+            else {
+                throw .projectRootNotModifiable(item)
+            }
+            try ProjectContainment.checkFolder(destination.deletingLastPathComponent(), root: root)
+            try ItemRenamer.rename(item.standardizedFileURL, to: destination.standardizedFileURL)
+            logger.info("Moved item to \(destination.path(percentEncoded: false), privacy: .private)")
+            return destination
+        } catch {
+            throw failed("Moving an item", error)
+        }
+    }
+
     // MARK: Private
 
     /// Validates `name` and the folder, then returns the new item's URL inside `directory`.
