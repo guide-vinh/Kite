@@ -12,22 +12,19 @@ extension FileTreeActionsViewModel {
         String(localized: "tree.duplicate.copyWord", table: "Workspace")
     }
 
-    /// ⌘C in the tree: puts the selected item on the clipboard as a file.
+    /// ⌘C in the tree: puts the selected items on the clipboard as files (all selected rows, TREEMULTI-A).
     ///
     /// The Edit menu's Copy gets no item provider (`FileTreeView`'s `onCopyCommand` returns none): SwiftUI writes a
     /// provider of a file URL to the clipboard as a copy of the file in its drag cache, beside this write (runs
     /// 48511081449 and 48516061718 f04: "…/Caches/com.apple.SwiftUI.Drag-…/two.txt", also for a provider of the URL
     /// as data), and ⌘V then pasted that copy too and asked "two.txt already exists".
     func copySelection() {
-        guard let item = selectedItem() else {
+        let rootKey = DirectoryKey(projectRoot)
+        let items = selection.selectedURLs.filter { node(at: $0) != nil && DirectoryKey($0) != rootKey }
+        guard !items.isEmpty else {
             return
         }
-        copy(item)
-    }
-
-    /// ⌘C and the row menu's Copy: puts `item` on the clipboard as a file.
-    func copy(_ item: URL) {
-        services.pasteboard.write(fileURLs: [item])
+        services.pasteboard.write(fileURLs: items)
     }
 
     /// Whether the clipboard holds files: ⌘V works and the row menu's Paste is enabled.
@@ -59,11 +56,12 @@ extension FileTreeActionsViewModel {
         return drops.drop(items, into: folder, copyWord: Self.copyWord)
     }
 
-    /// ⌘D in the tree: copies the selected item beside itself under a copy name. Returns the work (awaited by tests).
+    /// ⌘D in the tree: copies the selected item beside itself under a copy name (one selected row only). Returns the
+    /// work (awaited by tests).
     @discardableResult
     func duplicateSelection() -> Task<Void, Never>? {
-        guard let item = selectedItem() else {
-            return nil
+        guard !selection.isMultiple, let item = selectedItem() else {
+            return nil // Several rows: Duplicate is for one item, as in the row menu.
         }
         return duplicate(item)
     }

@@ -47,6 +47,11 @@ actor TemporaryTrashFileOperator: FileOperating {
         return destination
     }
 
+    @discardableResult
+    func moveItem(_ item: URL, to destination: URL, root: URL) async throws(FileSystemError) -> URL {
+        try await base.moveItem(item, to: destination, root: root)
+    }
+
     /// What the fake trash holds: the file names.
     func contents() -> [String] {
         let files = FileManager.default.enumerator(at: trash, includingPropertiesForKeys: nil)?.allObjects as? [URL]
