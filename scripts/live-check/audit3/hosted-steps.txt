@@ -1,0 +1,7 @@
+steps/dropopen/h5-tree.steps
+steps/dropopen/h7-rowdrags.steps
+steps/treefiles/h1-drop.steps
+steps/treefiles/h4-rows.steps
+steps/treemove/h1-rightfile.steps
+steps/treemove/h2-chat.steps
+standard
