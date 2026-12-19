@@ -23,10 +23,9 @@ final class FileTreeViewModel {
     private(set) var revealRequest: TreeRevealRequest?
 
     let root: URL
-    /// Called when "Show hidden files" or "Respect .gitignore" changes (the workspace rebuilds the Quick Open index
-    /// and repeats a Find in Files search with the new scope).
+    /// Hidden files or .gitignore option changed: the workspace rebuilds Quick Open and repeats Find in Files.
     @ObservationIgnored var onOptionsChange: (@MainActor () -> Void)?
-    /// After the rows are recomputed: the several-row selection drops rows that vanished (TREEMULTI-A).
+    /// After the rows are recomputed: the selection drops rows that vanished (TREEMULTI-A).
     @ObservationIgnored var onRowsRebuilt: (@MainActor () -> Void)?
     @ObservationIgnored let rootKey: DirectoryKey
     /// The listed folders and the expanded ones; changed only by this type and its extensions (`+Expansion`).
