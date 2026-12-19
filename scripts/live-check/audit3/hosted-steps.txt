@@ -1,0 +1,13 @@
+steps/dropopen/h1-split.steps
+steps/dropopen/h10-selection.steps
+steps/dropopen/h11-panetab.steps
+steps/dropopen/h12-panefocus.steps
+steps/dropopen/h2-kinds.steps
+steps/dropopen/h3-modes.steps
+steps/dropopen/h4-dark-vi.steps
+steps/dropopen/h5-tree.steps
+steps/dropopen/h6-edge.steps
+steps/dropopen/h7-rowdrags.steps
+steps/dropopen/h8-tabs.steps
+steps/dropopen/h9-relaunch.steps
+steps/menubar0118/h1-panel-tab-modes.steps
