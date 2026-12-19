@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// The targets of the audit3 drag steps (`rowdrag`, `rowdrag-straight`, `dropfiles`), after ` -> `: a tree row by its
@@ -23,6 +24,18 @@ public enum RowDragTarget {
         guard target.hasSuffix(")"), parts.count == 2, numbered.contains(String(parts[0])), let number = Int(parts[1])
         else { return false }
         return number >= 1
+    }
+
+    /// Where a drag onto `target` lets go: the middle of the part of `target` inside `window` (global coordinates, y
+    /// down), so a composer that grew past the window's bottom edge is still hit (TREEMOVE B3a h2-chat: a thumbnail
+    /// made
+    /// the composer taller and its middle fell below the window); `nil` when no part of it is inside.
+    public static func visibleMiddle(of target: CGRect, in window: CGRect) -> CGPoint? {
+        let visible = target.intersection(window)
+        guard !visible.isNull, !visible.isEmpty else {
+            return nil
+        }
+        return CGPoint(x: visible.midX, y: visible.midY)
     }
 
     /// The target of a drag step's line (`nil`: not a drag step).

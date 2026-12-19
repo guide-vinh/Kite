@@ -12,7 +12,7 @@ import LiveCheckCore
 ///     expect-tree-selected <row name | (none)> (several rows: names in tree order joined by " | ")
 ///     expect-paste-paths <name> | <name> … (⌘V into the scratch file gives one absolute path per line, each ending in
 ///         "/<name>", in that order: Copy Path of several rows) | dropfiles … | rowdrag … (`+TreeDrop`)
-///     rowout … | doubleclick … | treewheel … | textdrag … (`+OpenDrop`)
+///     rowout … | rowout-straight … | doubleclick … | treewheel … | textdrag … (`+OpenDrop`)
 extension Audit3Steps {
     private static let noRow = "(none)"
     private static let rowSeparator = " | "
@@ -49,7 +49,7 @@ extension Audit3Steps {
             verdict.expect(matched, "⌘V gives the paths of \(names) (gave: \(Self.escape(pasted).prefix(300)))")
         case "dropfiles": try await dropFiles(rest, &verdict)
         case "rowdrag", "rowdrag-straight": try await dragRow(rest, straight: verb != "rowdrag")
-        case "rowout": try await dragRowOut(rest, &verdict)
+        case "rowout", "rowout-straight": try await dragRowOut(rest, straight: verb != "rowout", &verdict)
         case "doubleclick": try await doubleClickRow(rest)
         case "treewheel": try await wheelOverTree(rest, &verdict)
         case "textdrag": try await dragText(rest)

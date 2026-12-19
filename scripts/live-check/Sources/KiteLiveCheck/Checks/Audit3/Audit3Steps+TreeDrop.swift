@@ -120,10 +120,11 @@ extension Audit3Steps {
         if name == RowDragTarget.composer {
             let window = focusedWindow ?? context.app.windows.first
             let query = AXQuery(role: kAXTextAreaRole, label: ChatSendFixture.composerLabel)
-            guard let frame = window.flatMap({ AXSearch.first(query, under: $0) }).flatMap(EditorAX.frame) else {
-                throw EditorCheckError.notFound("the Chat composer")
-            }
-            return CGPoint(x: frame.midX, y: frame.midY)
+            guard let frame = window.flatMap({ AXSearch.first(query, under: $0) }).flatMap(EditorAX.frame),
+                  let bounds = window.flatMap(EditorAX.frame),
+                  let point = RowDragTarget.visibleMiddle(of: frame, in: bounds)
+            else { throw EditorCheckError.notFound("the Chat composer inside the window") }
+            return point
         }
         if name == Self.terminal {
             guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {

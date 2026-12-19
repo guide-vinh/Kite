@@ -899,7 +899,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `App/ViewModels/Files/FileTreeDropViewModel.swift`, `App/Views/Files/TreeDropHighlight.swift`.
 - **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all), `TreeRowPressTests.swift`;
   real pointer: live-check steps `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`; the tree's own rows:
-  `dropopen/h5-tree`, `h7-rowdrags`, `treemove/h1-rightfile`, `treemove/h2-chat`.
+  `dropopen/h5-tree`, `h7-rowdrags`, `treemove/h1-rightfile`, `treemove/h2-chat`, `treemove/h3-straight`.
 
 ### FR-TREE-25 · Drop files from Finder: the copy
 - **Statement:** After a drop, once the drag has ended, Kite shall copy each item into the highlighted folder, off the

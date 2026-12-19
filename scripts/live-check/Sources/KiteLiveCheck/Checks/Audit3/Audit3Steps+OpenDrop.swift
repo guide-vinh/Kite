@@ -7,6 +7,7 @@ import LiveCheckCore
 ///
 ///     rowout <row name> (a tree row dragged to another app, `kite-drag-source --receive`; FAIL unless that app got the
 ///         row's file URL, with the copy operation offered)
+///     rowout-straight <row name> (the same on the straight line from the row, diagonally down: no move to the side)
 ///     doubleclick <row name> | treewheel <lines> (FAIL unless the tree's rows moved by the wheel)
 ///     textdrag <word> -> <word> (the first editor text area: double clicks the first word, then drags that selection
 ///         to the start of the second)
@@ -51,7 +52,8 @@ extension Audit3Steps {
             .map { CGRect(x: $0.maxX - Self.edgeInset, y: strip.y, width: 0, height: (middle.y - strip.y) * 4) }
     }
 
-    func dragRowOut(_ name: String, _ verdict: inout EditorVerdict) async throws {
+    /// `straight`: on the straight line from the row to the receiver (diagonally down), without the move to the side.
+    func dragRowOut(_ name: String, straight: Bool = false, _ verdict: inout EditorVerdict) async throws {
         try requireHosted("rowout")
         let start = try dropPoint(name)
         guard let window = focusedWindow.flatMap(EditorAX.frame) else {
@@ -67,7 +69,7 @@ extension Audit3Steps {
         guard isUp else { throw EditorCheckError.timedOut("the receiver's panel") }
         try await Waiter.pause(Timing.pointerDragHold)
         let side = CGPoint(x: end.x, y: start.y)
-        try await gate.pointerDrag(from: start, by: side, to: end, steps: Limits.pointerDragSteps)
+        try await gate.pointerDrag(from: start, by: straight ? nil : side, to: end, steps: Limits.pointerDragSteps)
         _ = try await Waiter.until(timeout: Timing.dragSourceStart) { receiver.output.contains("received") }
         context.log("receiver: \(receiver.output.split(separator: "\n").joined(separator: ", "))")
         let words = receiver.output.split(separator: "\n").first { $0.hasPrefix("received") }?

@@ -27,11 +27,14 @@ final class RowsTableFixture: NSObject, NSTableViewDataSource {
         return table.convert(NSPoint(x: rect.midX, y: rect.midY), to: nil)
     }
 
-    /// A left-mouse event of `type` at the middle of `row`, with `modifiers` held; it is fed, never posted.
-    func event(_ type: NSEvent.EventType, atRow row: Int, modifiers: NSEvent.ModifierFlags = []) -> NSEvent? {
+    /// A left-mouse event of `type` at the middle of `row`, with `modifiers` held, as the `clickCount`th click; it is
+    /// fed, never posted.
+    func event(
+        _ type: NSEvent.EventType, atRow row: Int, modifiers: NSEvent.ModifierFlags = [], clickCount: Int = 1
+    ) -> NSEvent? {
         NSEvent.mouseEvent(
             with: type, location: centre(ofRow: row), modifierFlags: modifiers, timestamp: 0, windowNumber: 0,
-            context: nil, eventNumber: 0, clickCount: type == .leftMouseDragged ? 0 : 1, pressure: 1
+            context: nil, eventNumber: 0, clickCount: type == .leftMouseDragged ? 0 : clickCount, pressure: 1
         )
     }
 }
