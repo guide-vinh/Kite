@@ -9,10 +9,13 @@ import LiveCheckCore
 ///         shows; FAIL when it takes longer than <ms>, or never shows)
 ///     tree-toggle <folder name> (its disclosure button, AXPress) | tree-count <rows>
 ///     expect-tree <row name> | expect-no-tree <row name> (exact names; both wait `Timing.treeWait` for it)
-///     expect-tree-selected <row name | (none)> | dropfiles … | rowdrag … (`+TreeDrop`)
+///     expect-tree-selected <row name | (none)> (several rows: names in tree order joined by " | ")
+///     expect-paste-paths <name> | <name> … (⌘V into the scratch file gives one absolute path per line, each ending in
+///         "/<name>", in that order: Copy Path of several rows) | dropfiles … | rowdrag … (`+TreeDrop`)
 ///     rowout … | doubleclick … | treewheel … | textdrag … (`+OpenDrop`)
 extension Audit3Steps {
     private static let noRow = "(none)"
+    private static let rowSeparator = " | "
 
     /// The verbs of this extension; `false` when `verb` is not one of them.
     func runTree(_ verb: String, _ rest: String, verdict: inout EditorVerdict) async throws -> Bool {
@@ -33,9 +36,17 @@ extension Audit3Steps {
             let matched = try await Waiter.until(timeout: Timing.treeWait) { (treeRow(rest) != nil) == wanted }
             verdict.expect(matched, "the tree \(wanted ? "shows" : "does not show") \"\(rest)\" (is: \(treeNames()))")
         case "expect-tree-selected":
-            let wanted = rest == Self.noRow ? [] : [rest]
+            let wanted = rest == Self.noRow ? [] : rest.components(separatedBy: Self.rowSeparator)
             let matched = try await Waiter.until(timeout: Timing.treeWait) { selectedTreeNames() == wanted }
             verdict.expect(matched, "the tree's selection is \(wanted) (is: \(selectedTreeNames()))")
+        case "expect-paste-paths":
+            let pasted = try await pastedText()
+            let lines = pasted.components(separatedBy: "\n")
+            let names = rest.components(separatedBy: Self.rowSeparator)
+            let matched = lines.count == names.count && zip(lines, names).allSatisfy { line, name in
+                line.hasPrefix("/") && line.hasSuffix("/\(name)")
+            }
+            verdict.expect(matched, "⌘V gives the paths of \(names) (gave: \(Self.escape(pasted).prefix(300)))")
         case "dropfiles": try await dropFiles(rest, &verdict)
         case "rowdrag", "rowdrag-straight": try await dragRow(rest, straight: verb != "rowdrag")
         case "rowout": try await dragRowOut(rest, &verdict)

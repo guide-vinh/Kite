@@ -1,0 +1,36 @@
+# TREEMULTI-A t2 (hosted, classic, real pointer and HID keys): Tabs layout, dark, Vietnamese. ⌘-click selects several
+# rows, the Move to Trash dialog names the count in Vietnamese (ONE dialog), ONE ⌘Z puts both back. Pruned cells as in t1.
+sh rm -rf tm2 && mkdir -p tm2 && for f in n1-one n2-two n3-three n4-four; do echo "$f" > "tm2/$f.txt"; done && echo ok
+relaunch dark vi
+wait 2500
+project tm2
+wait 2500
+key ctrl+cmd+t
+wait 2000
+outline tabs layout
+row N01 Tabs layout dark Vietnamese: command-click selects several rows
+hkey esc
+hclick 1 tree:n1-one.txt
+wait 1000
+expect-tree-selected n1-one.txt
+expect-tab n1-one.txt
+hclick 1 tree:n3-three.txt +cmd
+wait 600
+expect-tree-selected n1-one.txt | n3-three.txt
+row N02 Move to Trash of two rows: one dialog in Vietnamese naming the count
+hkey cmd+backspace
+wait 1200
+expect-text Chuyển 2 mục vào Thùng rác?
+shotscreen N02 one trash dialog dark Vietnamese
+expect-there AXButton:Chuyển vào Thùng rác
+hclick 1 AXButton:Chuyển vào Thùng rác
+wait 2000
+expect-gone AXButton:Chuyển vào Thùng rác
+expect-sh ! test -e tm2/n1-one.txt && ! test -e tm2/n3-three.txt && test -f tm2/n2-two.txt
+row N03 command Z puts both back in one step
+hclick 1 tree:n2-two.txt
+wait 800
+hkey cmd+z
+wait 2500
+expect-sh test -f tm2/n1-one.txt && test -f tm2/n3-three.txt
+expect-tree n3-three.txt
