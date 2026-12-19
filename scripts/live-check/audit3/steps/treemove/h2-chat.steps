@@ -1,0 +1,25 @@
+# TREEMOVE B3a, hosted (classic, real pointer): a tree row dropped on Chat's composer carries ITS file (IW.chatdrop's
+# reverted failure: "another row's file in 2 of 2 runs"), while another row (sel.txt) is selected and open in the
+# editor; then the same with the dragged row selected. An image shows in the composer as "Image <name>".
+sh rm -rf cm && mkdir -p cm && cd cm && printf 'sel-body\n' > sel.txt && sips -s format png -z 64 64 /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns --out pb.png >/dev/null 2>&1; cp pb.png ps.png && echo ok
+project cm
+wait 3000
+startstub tmchat 4c7e9a2b-8d3f-4e51-9b6a-2f0c1d8e7a54
+wait 5000
+press Chat
+wait 2500
+shot chat open
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+expect-editor sel-body
+rowdrag 300 pb.png -> (composer)
+wait 1500
+shot composer after the row not selected
+expect-text Image pb.png
+expect-text Remove image
+clickat AXStaticText:ps.png = 10,6
+wait 1500
+rowdrag 300 ps.png -> (composer)
+wait 1500
+shot composer after the selected row
+expect-text Image ps.png

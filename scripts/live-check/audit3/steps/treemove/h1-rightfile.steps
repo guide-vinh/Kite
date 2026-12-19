@@ -1,0 +1,51 @@
+# TREEMOVE B3a, hosted (classic, real pointer): a tree row dragged onto a terminal, the editor and another app carries
+# ITS file, also while another row (sel.txt) is selected and open in the editor. The list's table drags its selected
+# rows, so a drag that starts on a row that is not selected selects that row first (Finder's rule). Per target: the
+# row NOT selected first (the case the reverted 0bbd4b43 got wrong), then the same with the dragged row selected.
+sh rm -rf tm-rows && mkdir -p tm-rows && cd tm-rows && for n in sel tb ts eb es rb rs; do echo "$n-body" > $n.txt; done && echo ok
+project tm-rows
+wait 3000
+# ===== a terminal =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+expect-editor sel-body
+rowdrag 300 tb.txt -> (terminal)
+wait 1200
+shot terminal after the row not selected
+expect-term tm-rows/tb.txt
+expect-no-term tm-rows/sel.txt
+clickat AXStaticText:ts.txt = 10,6
+wait 1500
+rowdrag 300 ts.txt -> (terminal)
+wait 1200
+expect-term tm-rows/ts.txt
+expect-no-term tm-rows/sel.txt
+# ===== the editor =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+expect-editor sel-body
+rowdrag 300 eb.txt -> (editor)
+wait 1500
+shot editor after the row not selected
+expect-tab eb.txt
+expect-editor eb-body
+clickat AXStaticText:es.txt = 10,6
+wait 1500
+rowdrag 300 es.txt -> (editor)
+wait 1500
+expect-tab es.txt
+expect-editor es-body
+# ===== another app =====
+clickat AXStaticText:sel.txt = 10,6
+wait 1500
+expect-editor sel-body
+rowout rb.txt
+wait 800
+expect-tree-selected rb.txt
+clickat AXStaticText:rs.txt = 10,6
+wait 1500
+rowout rs.txt
+wait 800
+expect-tree-selected rs.txt
+expect-tree sel.txt
+shot end
