@@ -49,7 +49,7 @@ final class FileTreeSelectionViewModel {
 
     /// The list changed its selection.
     func listChanged(_ urls: Set<URL>) {
-        let next = current.applying(urls, rows: rowURLs)
+        let next = TreeSelection(single: urls.first) // CONTROL: one row only, as before.
         state = next
         guard next.isMultiple else {
             onSelect?(next.primary)

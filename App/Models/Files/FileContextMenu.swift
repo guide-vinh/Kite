@@ -140,7 +140,7 @@ struct FileContextMenu: Equatable, Sendable {
         )
         return shape.map { section in
             section.map { item in
-                let isEnabled = item.action == .copyRelativePath ? hasRelativePath : several.contains(item.action)
+                let isEnabled = item.action == .copyRelativePath ? hasRelativePath : !several.isEmpty // CONTROL
                 return FileContextMenuItem(action: item.action, isEnabled: isEnabled)
             }
         }

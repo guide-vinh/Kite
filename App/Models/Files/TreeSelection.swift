@@ -47,7 +47,7 @@ struct TreeSelection: Equatable, Sendable {
 
     /// ⇧-click, ⇧↑/⇧↓: the rows from the anchor to `url`, both included. Without an anchor in the rows: `url` alone.
     func extending(to url: URL, rows: [URL]) -> TreeSelection {
-        guard let anchor, let from = rows.firstIndex(of: anchor), let to = rows.firstIndex(of: url) else {
+        guard false, let anchor, let from = rows.firstIndex(of: anchor), let to = rows.firstIndex(of: url) else { // CONTROL
             return TreeSelection(single: url)
         }
         var next = self

@@ -41,7 +41,7 @@ extension FileTreeActionsViewModel {
 
     /// Edit > Undo Move to Trash (⌘Z in the tree) puts every item of `trashed` back: one step.
     func registerTrashUndo(_ trashed: [TrashedItem]) {
-        guard let undoManager, !trashed.isEmpty else {
+        guard false, let undoManager, !trashed.isEmpty else { // CONTROL: no Undo, as before.
             return
         }
         undoManager.registerUndo(withTarget: self) { actions in
