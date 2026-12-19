@@ -12,7 +12,8 @@ import LiveCheckCore
 ///         then releases; FAIL unless the drag ended as a copy; `(editor)`, `(tabs)`: the first editor, its tab strip)
 ///         (`(pane n)`, `(strip n)`: the nth editor pane's content, the free end of its tab strip, `+OpenDrop`;
 ///         `(window)`: the middle of the focused window, for Welcome)
-///     rowdrag <hold ms> <row name> -> <any target of dropfiles> (a drag of one of the tree's own rows)
+///     rowdrag <hold ms> <row name> -> <any target of dropfiles | (composer)> (a drag of one of the tree's own rows;
+///         `(composer)`: the focused window's Chat composer, `RowDragTarget`)
 ///     rowdrag-straight … (the same on the straight line: without the first move to the side)
 extension Audit3Steps {
     private static let emptyArea = "(empty)"
@@ -115,6 +116,14 @@ extension Audit3Steps {
     func dropPoint(_ name: String) throws -> CGPoint {
         if let point = try openDropPoint(name) {
             return point
+        }
+        if name == RowDragTarget.composer {
+            let window = focusedWindow ?? context.app.windows.first
+            let query = AXQuery(role: kAXTextAreaRole, label: ChatSendFixture.composerLabel)
+            guard let frame = window.flatMap({ AXSearch.first(query, under: $0) }).flatMap(EditorAX.frame) else {
+                throw EditorCheckError.notFound("the Chat composer")
+            }
+            return CGPoint(x: frame.midX, y: frame.midY)
         }
         if name == Self.terminal {
             guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {

@@ -3,12 +3,17 @@ import AppKit
 /// The file tree's drop area (FR-TREE-24), an AppKit view behind the list: it takes file drags for the whole area, asks
 /// the list's table which row is under the pointer, and scrolls the list while the drag rests near its top or bottom
 /// edge. Clicks never reach it. (SwiftUI's drop modifiers report a place, but neither the row nor the drag's source.)
+///
+/// It also prepares the table's own row drags (`FileTreeDragItem`): a press on a row that is not selected selects it at
+/// its first drag event (`TreeRowPressMonitor`), and the rows are offered inside the app as copies.
 final class TreeDropView: NSView {
     var drops: FileTreeDropViewModel?
     /// How many rows the tree has; while the table shows another number it is being updated and no row is certain.
     var rowCount: @MainActor () -> Int = { 0 }
     /// Holds the dropped files until their drag is over.
     private let afterDrag = WorkAfterDrag()
+    /// Selects a pressed row that is not selected before the table drags it.
+    private let rowPress = TreeRowPressMonitor()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -22,6 +27,27 @@ final class TreeDropView: NSView {
 
     override func hitTest(_: NSPoint) -> NSView? {
         nil
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window == nil {
+            rowPress.stop()
+        } else {
+            rowPress.start(over: self) { [weak self] location in self?.table(at: location) }
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        offerRowsAsCopies()
+    }
+
+    /// The list's table drags its rows (`FileTreeDragItem`) and offers them inside the app as a move only, which a
+    /// terminal or the editor area, asking for a copy, could not take. Nothing in Kite moves a dragged row.
+    func offerRowsAsCopies() {
+        table(at: convert(NSPoint(x: bounds.midX, y: bounds.midY), to: nil))?
+            .setDraggingSourceOperationMask(.copy, forLocal: true)
     }
 
     // MARK: NSDraggingDestination

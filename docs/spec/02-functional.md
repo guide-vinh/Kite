@@ -888,13 +888,18 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   area the project folder. The target folder's row and the rows inside it get an accent plate; for the project folder
   the whole tree gets a border. A collapsed folder opens after the drag rested on it for `Timing.treeSpringOpenDelay`
   (700 ms). Near the top or bottom edge the tree scrolls. A drag that started in Kite, or that may not be copied, is
-  refused; a tree row dragged onto a terminal works as in FR-TERM-45.
-- **Rationale:** PO 2026-12-08; ADR 2026-12-08 files-dropped-on-the-tree-are-copied.
+  refused; a tree row dragged onto a terminal works as in FR-TERM-45. The tree's rows are dragged by the list's table:
+  a row dragged and released inside the tree changes nothing, whatever its direction (no highlight stays, the next
+  row drag and a right click work); a drag that starts on a row that is not selected selects that row and carries its
+  file (onto a terminal, the editor, Chat's composer, another app), a drag of the selected row carries the selection.
+- **Rationale:** PO 2026-12-08; ADR 2026-12-08 files-dropped-on-the-tree-are-copied; ADR 2026-12-19
+  the-tree-s-table-drags-the-pressed-row.
 - **Acceptance:** As in the statement.
 - **Source:** `App/Views/Files/TreeDropView.swift`, `App/Models/Files/TreeDropTarget.swift`,
   `App/ViewModels/Files/FileTreeDropViewModel.swift`, `App/Views/Files/TreeDropHighlight.swift`.
-- **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all); real pointer: live-check steps
-  `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`.
+- **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all), `TreeRowPressTests.swift`;
+  real pointer: live-check steps `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`; the tree's own rows:
+  `dropopen/h5-tree`, `h7-rowdrags`, `treemove/h1-rightfile`, `treemove/h2-chat`.
 
 ### FR-TREE-25 · Drop files from Finder: the copy
 - **Statement:** After a drop, once the drag has ended, Kite shall copy each item into the highlighted folder, off the
@@ -2948,7 +2953,8 @@ it, nothing is overwritten) and the rest are (ADR 2026-12-19 trash-undo-one-step
   space, then one trailing space; for text, the text. While such a drag hovers, the view shows an accent edge and wash
   (`TerminalDropHighlightView`); other drags (an image alone, a project rail tile) get no highlight and do nothing.
   The drop puts keyboard focus in that terminal. A tab whose shell is not running (not started, exited, failed) takes
-  no drop. File tree rows drag their file URL; selection and rename are unchanged.
+  no drop. File tree rows drag their file URL; a drag that starts on a row that is not selected selects that row
+  first (Finder's rule, FR-TREE-24); rename is unchanged.
 - **Rationale:** Step 50 W2: give Claude Code a file or screenshot by dropping it.
 - **Acceptance:** (1) escaping fixtures, read back by a real `sh`; (2) through the drag-destination
   methods: files → escaped bytes, bracketed when asked; text → text; image alone → no highlight, nothing; in-app text

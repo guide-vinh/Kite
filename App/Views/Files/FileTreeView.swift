@@ -18,7 +18,8 @@ import UniformTypeIdentifiers
 /// permanent tab (`onOpenPermanently`), on a folder row opens or closes the folder; → and ← open and close the
 /// selected folder (FIXBASICS). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
 /// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
-/// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path.
+/// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path; a drag that
+/// starts on a row that is not selected selects that row first (`TreeRowPress`, Finder's rule).
 ///
 /// Several rows (TREEMULTI-A): `List` takes ⌘- and ⇧-clicks and ⇧↑/⇧↓, ⌘A selects every visible row
 /// (`SelectAllKeyCatcher`), all read through `FileTreeSelectionViewModel`; the row menu, ⌘C and Move to Trash act
@@ -59,7 +60,7 @@ struct FileTreeView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(TreeDropArea(drops: actions.drops, tree: viewModel))
+        .background(TreeDropArea(drops: actions.drops, tree: viewModel, rowCount: viewModel.rows.count))
         .overlay {
             if actions.drops.target?.isRoot(viewModel.root) == true {
                 TreeDropHighlight(isWholeTree: true)
@@ -104,7 +105,8 @@ struct FileTreeView: View {
                     accessibilityActions(for: row)
                 }
                 .tag(row.id)
-                .onDrag { FileTreeDragItem.provider(for: row.node.url) } // Step 50 W2: onto a terminal.
+                // Step 50 W2: onto a terminal. The list drags its rows itself (not `onDrag`, see `FileTreeDragItem`).
+                .itemProvider { FileTreeDragItem.provider(for: row.node.url) }
                 .simultaneousGesture(TapGesture(count: 1).onEnded {
                     isListFocused = true // FIXBASICS7: a click on a row gives the tree the keyboard (→ ←).
                 })
