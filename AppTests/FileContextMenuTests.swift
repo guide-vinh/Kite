@@ -196,4 +196,26 @@ struct FileContextMenuTests {
             == "/projects/kite/src")
         #expect(ProjectRelativePath.absoluteText(of: URL(filePath: "/", directoryHint: .isDirectory)) == "/")
     }
+
+    // MARK: Several rows (TREEMULTI-A)
+
+    @Test func severalRowsEnableOnlyWhatActsOnEveryItem() {
+        let items = [node("a.txt", in: root), node("src", in: root, isDirectory: true), node("b.txt", in: src)]
+        let several = menu(.treeItems(items), canOpenTerminal: true, canPaste: true)
+        #expect(several.items.map(\.action) == treeOrder, "the same shape as one row")
+        #expect(several.enabledItems.map(\.action) == [
+            .openWithDefaultApp, .copy, .copyPath, .copyRelativePath, .moveToTrash,
+        ])
+        #expect(several.itemURLs == items.map(\.url))
+        #expect(several.relativePath == "a.txt\nsrc\nsrc/b.txt")
+        #expect(several.creationFolder == nil)
+    }
+
+    @Test func severalRowsWithOneOutsideTheProjectHaveNoRelativePath() {
+        let outside = node("x.txt", in: URL(filePath: "/elsewhere", directoryHint: .isDirectory))
+        let several = menu(.treeItems([node("a.txt", in: root), outside]))
+        #expect(several.relativePath == nil)
+        #expect(!several.isEnabled(.copyRelativePath))
+        #expect(several.isEnabled(.copyPath))
+    }
 }

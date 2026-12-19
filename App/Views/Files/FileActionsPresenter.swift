@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Presents the file actions' name sheet (New File…, New Folder…, Rename…) and the Move to Trash confirmation.
+/// Presents the file actions' name sheet (New File…, New Folder…, Rename…) and the Move to Trash confirmation (one
+/// dialog for several items, naming their count, TREEMULTI-A).
 /// Nothing is trashed unless the dialog's destructive button is chosen. "Move to Trash" is the default button, so
 /// Return confirms (as in Xcode and VS Code: the item can be put back from the Trash); Esc cancels (ADR 2026-12-11
 /// trash-confirm-default).
@@ -18,7 +19,7 @@ struct FileActionsPresenter: ViewModifier {
                 )
             }
             .confirmationDialog(
-                Text("trash.confirm.title \(actions.pendingTrash?.displayName ?? "")", tableName: "Workspace"),
+                trashTitle(actions.pendingTrash),
                 isPresented: trashBinding,
                 titleVisibility: .visible,
                 presenting: actions.pendingTrash
@@ -32,9 +33,21 @@ struct FileActionsPresenter: ViewModifier {
                 Button(role: .cancel, action: actions.cancelTrash) {
                     Text("trash.confirm.cancel", tableName: "Workspace")
                 }
-            } message: { _ in
-                Text("trash.confirm.message", tableName: "Workspace")
+            } message: { request in
+                if request.items.count > 1 {
+                    Text("trash.confirm.messageMany", tableName: "Workspace")
+                } else {
+                    Text("trash.confirm.message", tableName: "Workspace")
+                }
             }
+    }
+
+    private func trashTitle(_ request: TrashRequest?) -> Text {
+        let count = request?.items.count ?? 0
+        guard count > 1 else {
+            return Text("trash.confirm.title \(request?.displayName ?? "")", tableName: "Workspace")
+        }
+        return Text("trash.confirm.titleMany \(count)", tableName: "Workspace")
     }
 
     private var promptText: Binding<String> {

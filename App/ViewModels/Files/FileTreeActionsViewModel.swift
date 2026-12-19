@@ -19,15 +19,23 @@ final class FileTreeActionsViewModel {
 
     /// Selects a URL in the workspace (set by `WorkspaceViewModel`, which owns the selection).
     @ObservationIgnored var onSelect: (@MainActor (URL?) -> Void)? {
-        didSet { drops.onSelect = onSelect }
+        didSet {
+            drops.onSelect = onSelect
+            selection.onSelect = onSelect
+        }
     }
 
     /// Files dropped on the tree.
     let drops: FileTreeDropViewModel
     /// Space and the row menu's Quick Look (TREEQL).
     let quickLook: FileTreeQuickLookViewModel
+    /// The tree's several-row selection (TREEMULTI-A).
+    let selection: FileTreeSelectionViewModel
     /// The workspace's current selection (set by `WorkspaceViewModel`).
-    @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
+    @ObservationIgnored var currentSelection: (@MainActor () -> URL?)? {
+        didSet { selection.currentSelection = currentSelection }
+    }
+
     /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: every editor tab at or
     /// under it follows, keeping its buffer).
     @ObservationIgnored var onItemRenamed: (@MainActor (URL, URL) -> Void)?
@@ -68,6 +76,7 @@ final class FileTreeActionsViewModel {
             root: projectRoot, tree: tree, importer: services.importer, errors: errors, logger: logger
         )
         quickLook = FileTreeQuickLookViewModel(presenter: presenter, tree: tree)
+        selection = FileTreeSelectionViewModel(tree: tree)
         quickLook.currentSelection = { [weak self] in self?.currentSelection?() }
         quickLook.onSelect = { [weak self] url in self?.onSelect?(url) }
         quickLook.isRenaming = { [weak self] in self?.namePrompt != nil }
@@ -92,12 +101,14 @@ final class FileTreeActionsViewModel {
         )
     }
 
-    /// The tree's menu target for a right-click: the clicked row, or the empty area (project root).
-    func treeTarget(for selection: Set<URL>) -> FileContextTarget {
-        guard let url = selection.first, let node = node(at: url) else {
+    /// The tree's menu target for a right-click: the clicked row, the selected rows when the clicked row is one of
+    /// several selected (`urls`, from `List`), or the empty area (project root).
+    func treeTarget(for urls: Set<URL>) -> FileContextTarget {
+        let nodes = tree.rows.map(\.node).filter { urls.contains($0.url) }
+        guard let node = nodes.first else {
             return .treeBackground
         }
-        return .treeItem(node)
+        return nodes.count == 1 ? .treeItem(node) : .treeItems(nodes)
     }
 
     /// The Changes row's menu target: its absolute URL is the repository root + its repository-relative path.
@@ -116,24 +127,24 @@ final class FileTreeActionsViewModel {
         case .rename:
             beginRename(menu.itemURL)
         case .moveToTrash:
-            requestTrash(menu.itemURL)
+            requestTrash(menu.itemURLs)
         case .revealInFinder:
             services.revealer.reveal(menu.itemURL)
         case .openWithDefaultApp:
-            open(menu.itemURL)
+            menu.itemURLs.forEach(open)
         case .quickLook:
             quickLook.show(menu.itemURL)
         case .openTerminalHere:
             terminal.newTab(workingDirectory: menu.terminalDirectory)
         case .copy:
-            copy(menu.itemURL)
+            services.pasteboard.write(fileURLs: menu.itemURLs)
         case .paste:
             guard let folder = menu.creationFolder else { return }
             paste(into: folder)
         case .duplicate:
             duplicate(menu.itemURL)
         case .copyPath:
-            services.pasteboard.write(ProjectRelativePath.absoluteText(of: menu.itemURL))
+            services.pasteboard.write(menu.itemURLs.map(ProjectRelativePath.absoluteText(of:)).joined(separator: "\n"))
         case .copyRelativePath:
             guard let relativePath = menu.relativePath else { return }
             services.pasteboard.write(relativePath)
@@ -169,10 +180,9 @@ final class FileTreeActionsViewModel {
         beginRename(selection)
     }
 
-    /// ⌘⌫ in the tree: asks to move the selected row to the Trash.
+    /// ⌘⌫ in the tree: asks to move the selected rows to the Trash (one confirmation for all).
     func trashSelection() {
-        guard let selection = currentSelection?(), node(at: selection) != nil else { return }
-        requestTrash(selection)
+        requestTrash(selection.selectedURLs.filter { node(at: $0) != nil })
     }
 
     // MARK: Name sheet
@@ -219,34 +229,25 @@ final class FileTreeActionsViewModel {
 
     // MARK: Trash
 
-    func requestTrash(_ item: URL) {
-        guard DirectoryKey(item) != DirectoryKey(projectRoot) else { return }
-        pendingTrash = TrashRequest(item: item)
+    /// Asks once to move `items` to the Trash; the project root is never one of them.
+    func requestTrash(_ items: [URL]) {
+        let rootKey = DirectoryKey(projectRoot)
+        let request = TrashRequest(items: items.filter { DirectoryKey($0) != rootKey })
+        guard !request.items.isEmpty else { return }
+        pendingTrash = request
     }
 
     func cancelTrash() {
         pendingTrash = nil
     }
 
-    /// The user confirmed `request` in the dialog: moves its item to the Trash. When the item is or contains files open
-    /// with unsaved changes, asks Save / Don't Save / Cancel first; Cancel or a failed save trashes nothing.
+    /// The user confirmed `request` in the dialog: moves its items to the Trash, as one Undo step
+    /// (`FileTreeActionsViewModel+Trash`).
     func confirmTrash(_ request: TrashRequest) async {
         if pendingTrash?.id == request.id {
             pendingTrash = nil
         }
-        guard await confirmTrashingItem?(request.item) ?? true else {
-            return
-        }
-        do throws(FileSystemError) {
-            try await services.fileOperations.moveToTrash(request.item, root: projectRoot)
-        } catch {
-            logger.error("Move to Trash failed")
-            errors.report(error)
-            return
-        }
-        clearSelection(ifInside: request.item)
-        await onItemTrashed?(request.item)
-        await tree.refresh(request.item.deletingLastPathComponent())
+        await trash(request.items)
     }
 
     // MARK: Private
@@ -281,7 +282,7 @@ final class FileTreeActionsViewModel {
         }
     }
 
-    private func clearSelection(ifInside item: URL) {
+    func clearSelection(ifInside item: URL) {
         guard let selection = currentSelection?() else { return }
         let itemKey = DirectoryKey(item)
         let selectionKey = DirectoryKey(selection)

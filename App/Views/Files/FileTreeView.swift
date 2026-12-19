@@ -20,6 +20,10 @@ import UniformTypeIdentifiers
 /// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
 /// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path.
 ///
+/// Several rows (TREEMULTI-A): `List` takes ⌘- and ⇧-clicks and ⇧↑/⇧↓, ⌘A selects every visible row
+/// (`SelectAllKeyCatcher`), all read through `FileTreeSelectionViewModel`; the row menu, ⌘C and Move to Trash act
+/// on all of them, the single-row keys on the primary row.
+///
 /// Files dragged in from another app are copied into the folder under the pointer (`TreeDropArea`, behind the list).
 struct FileTreeView: View {
     let viewModel: FileTreeViewModel
@@ -83,9 +87,12 @@ struct FileTreeView: View {
     }
 
     private var rowsList: some View {
-        List(selection: selection) {
+        let selected = actions.selection.listSelection
+        return List(selection: listSelection) {
             ForEach(viewModel.rows) { row in
-                SidebarListRow(style: selectionStyle(of: row), isDropTarget: isDropTarget(row)) {
+                SidebarListRow(
+                    style: selectionStyle(isSelected: selected.contains(row.id)), isDropTarget: isDropTarget(row)
+                ) {
                     FileTreeRowView(row: row, status: statusLetters.status(
                         for: row.node.url, isDirectory: row.node.isDirectory
                     )) {
@@ -117,7 +124,13 @@ struct FileTreeView: View {
             return .ignored
         }
         .onChange(of: selection.wrappedValue) { _, url in
+            actions.selection.workspaceSelectionChanged(to: url) // Selected elsewhere: the several rows are dropped.
             actions.quickLook.selectionChanged(to: url) // An open Quick Look panel follows the selection.
+        }
+        .background {
+            SelectAllKeyCatcher(isActive: isListFocused) { // ⌘A: every visible row.
+                actions.selection.selectAll()
+            }
         }
         .onDisappear { actions.quickLook.close() } // The window closed or another sidebar tab shows.
         .onCopyCommand { // BASICS3 F17: Edit > Copy and ⌘C copy the row as a file.
@@ -193,7 +206,9 @@ struct FileTreeView: View {
         }
     }
 
+    /// The menu of `urls` (`List` passes the selection when the clicked row is in it, else the clicked row).
     private func contextMenu(for urls: Set<URL>) -> some View {
+        Task { actions.selection.menuOpened(on: urls) } // After the build: a row outside the selection becomes it.
         let menu = actions.menu(for: actions.treeTarget(for: urls))
         return FileContextMenuContent(menu: menu) { action in
             actions.perform(action, from: menu)
@@ -217,9 +232,17 @@ struct FileTreeView: View {
         actions.drops.target?.covers(row, root: viewModel.root) ?? false
     }
 
-    private func selectionStyle(of row: FileTreeRow) -> RowSelectionStyle {
+    /// The list's selection: several rows, or the workspace's one selected URL (`FileTreeSelectionViewModel`).
+    private var listSelection: Binding<Set<URL>> {
+        Binding(
+            get: { actions.selection.listSelection },
+            set: { actions.selection.listChanged($0) }
+        )
+    }
+
+    private func selectionStyle(isSelected: Bool) -> RowSelectionStyle {
         RowSelectionStyle(
-            isSelected: row.id == selection.wrappedValue,
+            isSelected: isSelected,
             isListFocused: isListFocused,
             isWindowKey: controlActiveState == .key
         )

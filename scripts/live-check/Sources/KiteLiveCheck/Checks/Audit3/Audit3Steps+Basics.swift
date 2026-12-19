@@ -222,7 +222,7 @@ extension Audit3Steps {
         }
     }
 
-    private func pastedText() async throws -> String {
+    func pastedText() async throws -> String {
         try await openScratch()
         context.log("scratch focus before ⌘V: \(describeFocus())")
         try await handKey("cmd+v")

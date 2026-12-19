@@ -1,0 +1,104 @@
+# TREEMULTI-A t1 (hosted, classic, real pointer and HID keys), Split layout: several rows selected in the Files tree.
+# ⌘-click, ⇧-click, ⇧↓, ⌘A, the row menu's Copy Path / Copy Relative Path on 3 rows, Move to Trash of 3 with ONE
+# dialog naming the count, ONE ⌘Z putting all 3 back, and a plain click still opening the preview tab. Every row starts
+# from its own plain click. Pruned cells: split editor panes, full screen and a second window (the selection belongs to
+# the tree of one window, no layout state), relaunch and update relaunch (the selection is not saved, ADR
+# 2026-12-19-tree-selection-not-saved).
+sh rm -rf tm && mkdir -p tm && for f in m1-one m2-two m3-three m4-four m5-five zz; do echo "$f" > "tm/$f.txt"; done && echo ok
+project tm
+wait 2500
+tree rows
+row M01 a plain click selects one row and opens it in the preview tab
+hkey esc
+hclick 1 tree:m1-one.txt
+wait 1000
+expect-tree-selected m1-one.txt
+expect-tab m1-one.txt, preview
+row M02 command-click adds rows to the selection and takes one out
+hclick 1 tree:m3-three.txt +cmd
+wait 600
+hclick 1 tree:m4-four.txt +cmd
+wait 600
+expect-tree-selected m1-one.txt | m3-three.txt | m4-four.txt
+shotscreen M02 three rows by command-click
+hclick 1 tree:m4-four.txt +cmd
+wait 600
+expect-tree-selected m1-one.txt | m3-three.txt
+row M03 shift-click selects the rows from the clicked row
+hkey esc
+hclick 1 tree:m2-two.txt
+wait 800
+hclick 1 tree:m4-four.txt +shift
+wait 600
+expect-tree-selected m2-two.txt | m3-three.txt | m4-four.txt
+row M04 shift down extends the selection one row at a time
+hkey esc
+hclick 1 tree:m1-one.txt
+wait 800
+hkey shift+down
+wait 400
+hkey shift+down
+wait 600
+expect-tree-selected m1-one.txt | m2-two.txt | m3-three.txt
+row M05 command A in the tree selects every visible row
+hkey cmd+a
+wait 800
+expect-tree-selected m1-one.txt | m2-two.txt | m3-three.txt | m4-four.txt | m5-five.txt | zz.txt
+row M06 Move to Trash of three rows asks ONCE, naming the count, and trashes all three
+hkey esc
+hclick 1 tree:m1-one.txt
+wait 800
+hclick 1 tree:m2-two.txt +cmd
+wait 400
+hclick 1 tree:m3-three.txt +cmd
+wait 600
+hkey cmd+backspace
+wait 1200
+expect-text Move 3 items to the Trash?
+shotscreen M06 one trash dialog for three rows
+expect-there AXButton:Move to Trash
+hclick 1 AXButton:Move to Trash
+wait 2000
+expect-gone AXButton:Move to Trash
+expect-sh ! test -e tm/m1-one.txt && ! test -e tm/m2-two.txt && ! test -e tm/m3-three.txt
+expect-no-tree m2-two.txt
+row M07 command Z puts all three back in one step
+hclick 1 tree:m4-four.txt
+wait 800
+hkey cmd+z
+wait 2500
+expect-sh test -f tm/m1-one.txt && test -f tm/m2-two.txt && test -f tm/m3-three.txt
+expect-tree m1-one.txt
+expect-tree m3-three.txt
+shotscreen M07 after one undo
+row M08 Copy Path and Copy Relative Path on three rows: one path per line
+hkey esc
+hclick 1 tree:m1-one.txt
+wait 800
+hclick 1 tree:m2-two.txt +cmd
+wait 400
+hclick 1 tree:m3-three.txt +cmd
+wait 600
+hright tree:m2-two.txt
+wait 600
+pick Copy Path
+wait 600
+expect-paste-paths m1-one.txt | m2-two.txt | m3-three.txt
+hkey esc
+hclick 1 tree:m1-one.txt
+wait 800
+hclick 1 tree:m2-two.txt +cmd
+wait 400
+hclick 1 tree:m3-three.txt +cmd
+wait 600
+hright tree:m3-three.txt
+wait 600
+pick Copy Relative Path
+wait 600
+expect-paste m1-one.txt\nm2-two.txt\nm3-three.txt
+row M09 after several rows, a plain click selects one row again and opens it in the preview tab
+hkey esc
+hclick 1 tree:m5-five.txt
+wait 1000
+expect-tree-selected m5-five.txt
+expect-tab m5-five.txt, preview
