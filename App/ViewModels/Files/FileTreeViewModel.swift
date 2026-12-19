@@ -26,6 +26,8 @@ final class FileTreeViewModel {
     /// Called when "Show hidden files" or "Respect .gitignore" changes (the workspace rebuilds the Quick Open index
     /// and repeats a Find in Files search with the new scope).
     @ObservationIgnored var onOptionsChange: (@MainActor () -> Void)?
+    /// After the rows are recomputed: the several-row selection drops rows that vanished (TREEMULTI-A).
+    @ObservationIgnored var onRowsRebuilt: (@MainActor () -> Void)?
     @ObservationIgnored let rootKey: DirectoryKey
     /// The listed folders and the expanded ones; changed only by this type and its extensions (`+Expansion`).
     @ObservationIgnored var loaded: [DirectoryKey: LoadedDirectory] = [:]
@@ -282,6 +284,7 @@ final class FileTreeViewModel {
         appendRows(of: rootKey, depth: 0, into: &result)
         rows = result
         persistExpansion()
+        onRowsRebuilt?()
     }
 
     private func appendRows(of key: DirectoryKey, depth: Int, into result: inout [FileTreeRow]) {

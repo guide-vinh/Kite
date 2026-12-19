@@ -253,6 +253,9 @@ final class WorkspaceViewModel {
         actions.currentSelection = { [weak self] in
             self?.selection
         }
+        actions.selection.onFollow = { [weak self] url in
+            self?.selectionFollows(url) // Several tree rows: the primary row, without opening it.
+        }
         editorTabs.onActivate = { [weak self] url in
             self?.selection = url
         }

@@ -41,6 +41,7 @@ struct AppErrorMessageLocaleTests {
         expectFollowsLocale(FileOpenError.notFound(path: "/work/a.txt"))
         expectFollowsLocale(FileOpenError.unreadable(path: "/work/a.txt"))
         expectFollowsLocale(FileActionError.openFailed(path: "/work/a.txt"))
+        expectFollowsLocale(FileActionError.putBackRefused(name: "a.txt"))
     }
 
     @Test func coordinatorErrorsFollowTheGivenLocale() {

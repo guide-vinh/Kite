@@ -17,17 +17,23 @@ import Foundation
 /// Open Terminal Here is also disabled while no terminal tab can be opened (`canOpenTerminal`).
 /// Quick Look (tree only, TREEQL, after Open with Default App): enabled on every row, a folder too (as Finder, ADR
 /// 2026-12-15 tree-quick-look); shown disabled on the empty area (the project root, like Open with Default App).
+/// Several selected rows (TREEMULTI-A): Open with Default App, Copy, Copy Path, Copy Relative Path (one line per item;
+/// disabled when one lies outside the project) and Move to Trash act on all; the rest is shown DISABLED (they make
+/// sense for one item only).
 /// Copy, Paste and Duplicate (tree only, TREEMENU) are enabled exactly when ⌘C, ⌘V and ⌘D work (FR-TREE-27): Copy and
 /// Duplicate on a row, never the project root; Paste only while the clipboard holds files (`canPaste`).
 struct FileContextMenu: Equatable, Sendable {
     let target: FileContextTarget
-    /// The item the actions act on: the row's URL, or the project root for the empty area.
+    /// The item the actions act on: the row's URL, or the project root for the empty area (several rows: the first).
     let itemURL: URL
+    /// Every item the actions act on: `[itemURL]`, or the selected rows in tree order.
+    let itemURLs: [URL]
     /// Where New File… / New Folder… create; `nil` on Changes rows (no creation there).
     let creationFolder: URL?
     /// The working directory of Open Terminal Here.
     let terminalDirectory: URL
-    /// "Copy Relative Path" text: relative to the project root, `/`-separated; `nil` for the root or outside it.
+    /// "Copy Relative Path" text: relative to the project root, `/`-separated, one line per item; `nil` for the root
+    /// or when an item lies outside it.
     let relativePath: String?
     /// Items in display order; a divider separates two sections.
     let sections: [[FileContextMenuItem]]
@@ -40,6 +46,10 @@ struct FileContextMenu: Equatable, Sendable {
             let folder = node.isActionFolder ? node.url : node.url.deletingLastPathComponent()
             creationFolder = folder
             terminalDirectory = folder
+        case let .treeItems(nodes):
+            itemURL = nodes.first?.url ?? projectRoot
+            creationFolder = nil
+            terminalDirectory = itemURL.deletingLastPathComponent()
         case .treeBackground:
             itemURL = projectRoot
             creationFolder = projectRoot
@@ -49,7 +59,13 @@ struct FileContextMenu: Equatable, Sendable {
             creationFolder = nil
             terminalDirectory = url.deletingLastPathComponent()
         }
-        relativePath = ProjectRelativePath.text(of: itemURL, root: projectRoot)
+        itemURLs = if case let .treeItems(nodes) = target {
+            nodes.map(\.url)
+        } else {
+            [itemURL]
+        }
+        let relativePaths = itemURLs.compactMap { ProjectRelativePath.text(of: $0, root: projectRoot) }
+        relativePath = relativePaths.count == itemURLs.count ? relativePaths.joined(separator: "\n") : nil
         sections = Self.sections(
             for: target,
             hasRelativePath: relativePath != nil,
@@ -96,6 +112,9 @@ struct FileContextMenu: Equatable, Sendable {
         if case .change = target {
             return [open, copy]
         }
+        if case .treeItems = target {
+            return severalItemSections(hasRelativePath: hasRelativePath)
+        }
         let treeOpen = open.flatMap { item in
             item.action == .openWithDefaultApp
                 ? [item, FileContextMenuItem(action: .quickLook, isEnabled: !isBackground)] : [item]
@@ -111,5 +130,19 @@ struct FileContextMenu: Equatable, Sendable {
             [FileContextMenuItem(action: .rename, isEnabled: !isBackground)],
             [FileContextMenuItem(action: .moveToTrash, isEnabled: !isBackground)],
         ]
+    }
+
+    /// The tree menu's shape for several rows: only what acts on every item is enabled.
+    private static func severalItemSections(hasRelativePath: Bool) -> [[FileContextMenuItem]] {
+        let several: Set<FileContextAction> = [.openWithDefaultApp, .copy, .copyPath, .moveToTrash]
+        let shape = sections(
+            for: .treeBackground, hasRelativePath: true, canOpenTerminal: true, canPaste: true
+        )
+        return shape.map { section in
+            section.map { item in
+                let isEnabled = item.action == .copyRelativePath ? hasRelativePath : several.contains(item.action)
+                return FileContextMenuItem(action: item.action, isEnabled: isEnabled)
+            }
+        }
     }
 }

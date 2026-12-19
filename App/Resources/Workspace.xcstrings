@@ -392,6 +392,23 @@
         }
       }
     },
+    "fileAction.error.putBackRefused %@" : {
+      "comment" : "Banner when Undo of Move to Trash did not put an item back. %@ = the item's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was not put back from the Trash: an item with that name is at its place now."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đưa “%@” từ Thùng rác về được: hiện đã có một mục trùng tên ở chỗ cũ."
+          }
+        }
+      }
+    },
     "git.ahead" : {
       "comment" : "Commits ahead of the upstream branch, when none are behind. %@: ahead (locale-formatted).",
       "localizations" : {
@@ -1822,6 +1839,23 @@
         }
       }
     },
+    "trash.confirm.messageMany" : {
+      "comment" : "Message of the Move to Trash confirmation for several items.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can restore them from the Trash in Finder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có thể khôi phục các mục này từ Thùng rác trong Finder."
+          }
+        }
+      }
+    },
     "trash.confirm.title %@" : {
       "comment" : "Title of the Move to Trash confirmation. %@ = the item's name.",
       "localizations" : {
@@ -1835,6 +1869,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuyển “%@” vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "trash.confirm.titleMany %lld" : {
+      "comment" : "Title of the Move to Trash confirmation for several selected items. %lld = how many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld item to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld items to the Trash?"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Chuyển %lld mục vào Thùng rác?"
+                }
+              }
+            }
           }
         }
       }
@@ -1971,6 +2041,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đổi tên"
+          }
+        }
+      }
+    },
+    "tree.undo.trash" : {
+      "comment" : "Edit menu: the action name after a Move to Trash in the file tree, one or several items (\"Undo Move to Trash\").",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác"
           }
         }
       }
