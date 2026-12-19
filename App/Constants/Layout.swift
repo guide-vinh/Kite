@@ -100,6 +100,9 @@ enum Layout {
     static let sidebarRowInsets = EdgeInsets()
     /// Width reserved for the disclosure chevron of a tree row (leaf rows keep the same space empty).
     static let treeDisclosureWidth: ScalableLength = 12
+    /// Room on each side of a tree row's disclosure button where a press is still the button's, not the list's table's
+    /// (`TreeRowPress.disclosureSpan`).
+    static let treeDisclosureHitSlop: CGFloat = 4
     /// Width of one tree indent guide line.
     static let treeIndentGuideWidth: CGFloat = 1
     /// Width of the name sheet (New File…, New Folder…, Rename…).

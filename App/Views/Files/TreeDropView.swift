@@ -4,16 +4,21 @@ import AppKit
 /// the list's table which row is under the pointer, and scrolls the list while the drag rests near its top or bottom
 /// edge. Clicks never reach it. (SwiftUI's drop modifiers report a place, but neither the row nor the drag's source.)
 ///
-/// It also prepares the table's own row drags (`FileTreeDragItem`): a press on a row that is not selected selects it at
-/// its first drag event (`TreeRowPressMonitor`), and the rows are offered inside the app as copies.
+/// It also prepares the table's own row drags (`FileTreeDragItem`): a press on a row goes straight to the table
+/// (`TreeRowPressMonitor`), and the rows are offered inside the app as copies.
 final class TreeDropView: NSView {
     var drops: FileTreeDropViewModel?
     /// How many rows the tree has; while the table shows another number it is being updated and no row is certain.
     var rowCount: @MainActor () -> Int = { 0 }
     /// Holds the dropped files until their drag is over.
     private let afterDrag = WorkAfterDrag()
-    /// Selects a pressed row that is not selected before the table drags it.
+    /// Hands a press on a row straight to the list's table.
     private let rowPress = TreeRowPressMonitor()
+    /// The tree the presses act on (`TreeRowPressMonitor`).
+    var pressTree: TreeRowPressTree {
+        get { rowPress.tree }
+        set { rowPress.tree = newValue }
+    }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -34,7 +39,7 @@ final class TreeDropView: NSView {
         if window == nil {
             rowPress.stop()
         } else {
-            rowPress.start(over: self) { [weak self] location in self?.table(at: location) }
+            rowPress.start(over: self) { [weak self] location in self?.pressedTable(at: location) }
         }
     }
 
@@ -103,6 +108,16 @@ final class TreeDropView: NSView {
     private static func row(in table: NSTableView, at location: NSPoint) -> Int? {
         let row = table.row(at: table.convert(location, from: nil))
         return row >= 0 ? row : nil
+    }
+
+    /// The list's table when a press at `location` (window coordinates) is in the tree's area and lands in the table,
+    /// with nothing over it; `nil` otherwise.
+    private func pressedTable(at location: NSPoint) -> NSTableView? {
+        guard bounds.contains(convert(location, from: nil)), let table = table(at: location),
+              let frameView = window?.contentView?.superview,
+              let hit = frameView.hitTest(frameView.superview?.convert(location, from: nil) ?? location)
+        else { return nil }
+        return hit.isDescendant(of: table) ? table : nil
     }
 
     /// The list's table when it is under `location` (window coordinates); `nil` over the empty state.

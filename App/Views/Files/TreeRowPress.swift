@@ -1,21 +1,46 @@
 import AppKit
 
-/// Which row a press in the Files tree selects before the list's table drags (TREEMOVE B3a, Finder's rule): a drag that
-/// starts on a row that is not selected drags that row and selects it; a drag that starts on a selected row drags the
-/// selection, which is left alone. The list's table drags its selected rows: the rows' own gestures
-/// (`takesFirstClick`, the taps in `FileTreeView`) keep a press from selecting before the drag, so without this the
-/// table handed over the row selected before (ADR 2026-12-19-the-tree-s-table-drags-the-pressed-row). Pure.
+/// Which left presses in the Files tree go straight to the list's table (TREEMOVE B3a round 2, ADR
+/// 2026-12-19-the-tree-s-table-drags-the-pressed-row). The rows' SwiftUI gestures (`takesFirstClick`, the taps in
+/// `FileTreeView`) held a press back from the table until the pointer had moved, and the table then dragged the row
+/// under the pointer by that time: a drag going down onto Chat's composer carried the row below the pressed one. A
+/// press the table gets at once drags the pressed row with its own picture, selects it first when it is not selected
+/// (Finder's rule), and keeps the table's ⌘- and ⇧-clicks. Pure.
 enum TreeRowPress {
-    /// The modifiers that make a press something other than a plain press: ⌘ and ⇧ change the selection themselves,
-    /// ⌃ is a right click.
-    static let otherPresses: NSEvent.ModifierFlags = [.command, .shift, .control]
+    /// A press with ⌃ is a right click: the list's menu takes it as before.
+    static let menuPress: NSEvent.ModifierFlags = .control
 
-    /// The row to select at the first drag event of a press on row `pressed` (`nil`: off the rows), with `selected`
-    /// selected then; `nil` when the selection stays as it is.
-    static func rowToSelect(pressed: Int?, selected: IndexSet, modifiers: NSEvent.ModifierFlags) -> Int? {
-        guard let pressed, pressed >= 0, !selected.contains(pressed) else {
+    /// The row whose press goes straight to the table, or `nil` to leave the press to the window as before: the window
+    /// is not the key window of the active app (the activating click is the rows' own, UX1-12), ⌃ is held, the press is
+    /// off the rows, the table and the tree disagree on the rows (being updated), or it is on a folder's disclosure
+    /// button (`disclosure`, the span of x in the table's coordinates; the button is SwiftUI's).
+    static func rowForTable(
+        isActiveKeyWindow: Bool, modifiers: NSEvent.ModifierFlags, pressed: Int?, rowsInTable: Int, rowsInTree: Int,
+        x: CGFloat, disclosure: ClosedRange<CGFloat>?
+    ) -> Int? {
+        guard isActiveKeyWindow, !modifiers.contains(menuPress), let pressed, pressed >= 0, pressed < rowsInTree,
+              rowsInTable == rowsInTree
+        else {
             return nil
         }
-        return modifiers.isDisjoint(with: otherPresses) ? pressed : nil
+        if let disclosure, disclosure.contains(x) {
+            return nil
+        }
+        return pressed
+    }
+
+    /// Where a row's disclosure button is, as x in the table's coordinates, with `slop` on both sides; `nil` for a row
+    /// without one. `rowMinX`: the row's leading edge; `contentInset`: where the list starts a row's content
+    /// (`Layout.sidebarListContentInset`); then `depth` indents of `indent`, then the button, `width` wide
+    /// (`FileTreeRowView`).
+    static func disclosureSpan(
+        rowMinX: CGFloat, contentInset: CGFloat, depth: Int, isExpandable: Bool, indent: CGFloat, width: CGFloat,
+        slop: CGFloat
+    ) -> ClosedRange<CGFloat>? {
+        guard isExpandable else {
+            return nil
+        }
+        let start = rowMinX + contentInset + CGFloat(depth) * indent
+        return (start - slop) ... (start + width + slop)
     }
 }
