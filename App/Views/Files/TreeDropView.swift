@@ -34,7 +34,7 @@ final class TreeDropView: NSView {
         if window == nil {
             rowPress.stop()
         } else {
-            rowPress.start(over: self) { [weak self] location in self?.table(at: location) }
+            rowPress.stop() // CONTROL (TREEMOVE B3a): no press selects a row before the table drags.
         }
     }
 
