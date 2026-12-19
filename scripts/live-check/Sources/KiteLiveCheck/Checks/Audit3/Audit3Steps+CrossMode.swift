@@ -12,10 +12,10 @@ import LiveCheckCore
 ///     <title>, or "<tab> — <title>")
 ///     termclick <text> | termcmdclick <text>   (real pointer in classic mode; the copy's hook click in background)
 ///     fullscreen on|off | updaterelaunch | startstub <name> <session id>
-///     focusterm [last] (real click inside the focused window's first, or last shown, terminal) | realkey <key> (a real HID key stroke)
-///     expect-strip <pane> <count> (the focused (else first) window's <pane>th editor tab strip, 1 = left, holds <count> tabs)
-///     expect-tab <text> (a tab of the focused window's editor strips has a label containing <text>)
-///     closeviewer (Esc only while an image viewer shows; with none shown the Esc would reach the shell, whose
+///     focusterm [last] (real click inside the focused window's first, or last shown, terminal) | realkey <key> (a real
+///     HID key stroke) expect-strip <pane> <count> (the focused (else first) window's <pane>th editor tab strip, 1 =
+///     left, holds <count> tabs) expect-tab <text> (a tab of the focused window's editor strips has a label containing
+///     <text>) closeviewer (Esc only while an image viewer shows; with none shown the Esc would reach the shell, whose
 ///     line editor then eats the next key: the TABSFIX finding behind CROSSMODE F15)
 extension Audit3Steps {
     /// The verbs of this extension; `false` when `verb` is not one of them.
@@ -33,7 +33,9 @@ extension Audit3Steps {
             guard let stroke = Audit3KeySpec.parse(rest) else { throw EditorCheckError.notFound("key \(rest)") }
             try await gate.sendReal(stroke, what: rest)
         default:
-            if try expectCrossMode(verb, rest, verdict: &verdict) { return true }
+            if try expectCrossMode(verb, rest, verdict: &verdict) {
+                return true
+            }
             return try await runState(verb, rest, verdict: &verdict)
         }
         return true
@@ -77,7 +79,8 @@ extension Audit3Steps {
     /// window first.
     func terminalAreas() -> [AXElement] {
         orderedWindows.flatMap { window in
-            AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window).filter { Self.terminalLabels.contains($0.label ?? "") }
+            AXSearch.all(AXQuery(role: kAXTextAreaRole), under: window)
+                .filter { Self.terminalLabels.contains($0.label ?? "") }
         }
     }
 
@@ -93,7 +96,8 @@ extension Audit3Steps {
     func termText(_ label: String) {
         var lines = ["# terminal texts: \(label)"]
         for (index, area) in terminalAreas().enumerated() {
-            let frame = EditorAX.frame(area).map { "\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
+            let frame = EditorAX.frame(area)
+                .map { "\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" }
             lines.append("## terminal \(index + 1) at \(frame ?? "?")")
             lines += (area.valueText ?? "").split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         }
@@ -149,7 +153,10 @@ extension Audit3Steps {
                 throw EditorCheckError.notFound("AXBoundsForRange of \"\(text)\" in a terminal")
             }
             let point = CGPoint(x: bounds.midX, y: bounds.midY)
-            context.log("terminal click on \"\(text)\" at \(Int(point.x)),\(Int(point.y)) (bounds \(bounds)), flags \(flags.rawValue)")
+            context
+                .log(
+                    "terminal click on \"\(text)\" at \(Int(point.x)),\(Int(point.y)) (bounds \(bounds)), flags \(flags.rawValue)"
+                )
             let modifiers: KeyModifiers = flags.isEmpty ? [] : [.command]
             if gate.mode == .background {
                 try await gate.clickThroughHook(at: point, modifiers: modifiers) // mouseDown on the view at the point.
@@ -173,7 +180,10 @@ extension Audit3Steps {
             throw EditorCheckError.notFound("a terminal in the copy's windows")
         }
         try await gate.pointerClick(at: CGPoint(x: frame.minX + frame.width * 0.75, y: frame.maxY - 8))
-        context.log("focus click in the terminal at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))")
+        context
+            .log(
+                "focus click in the terminal at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
+            )
     }
 
     static func bounds(of area: AXElement, location: Int, length: Int) -> CGRect? {
@@ -219,9 +229,9 @@ extension Audit3Steps {
         let reply = try await driver.sendUpdateRelaunch()
         context.log("update relaunch: \(reply.detail)")
         _ = try await Waiter.until(timeout: Timing.updateRelaunchMarkerWait) {
-            (try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "").contains("tabIndex")
+            try await (driver.pref(UpdateRelaunchLabels.markerKey) ?? "").contains("tabIndex")
         }
-        context.log("relaunch marker: \(try await driver.pref(UpdateRelaunchLabels.markerKey) ?? "none")")
+        try await context.log("relaunch marker: \(driver.pref(UpdateRelaunchLabels.markerKey) ?? "none")")
         guard try await driver.waitForQuit(timeout: Timing.updateRelaunchQuitWait) else {
             throw EditorCheckError.timedOut("the copy quitting for the update relaunch")
         }

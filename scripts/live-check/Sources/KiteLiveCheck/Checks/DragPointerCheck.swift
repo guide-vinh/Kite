@@ -46,7 +46,9 @@ struct DragPointerCheck: Check {
         }
         let window = driver.windowFrame()
         let end = CGPoint(x: last.frame.maxX - Limits.dtPointerDropInset, y: last.frame.midY)
-        if let refusal = try await driver.drag(from: center(first.frame), to: end) { return refusal }
+        if let refusal = try await driver.drag(from: center(first.frame), to: end) {
+            return refusal
+        }
         await driver.record("a. file tabs")
         let expected = Array(DragPointerDriver.files.dropFirst()) + [DragPointerDriver.files[0]]
         verdict.require(
@@ -69,7 +71,9 @@ struct DragPointerCheck: Check {
         }
         let window = driver.windowFrame()
         let end = CGPoint(x: pills[1].maxX - Limits.dtPointerDropInset, y: pills[1].midY)
-        if let refusal = try await driver.drag(from: center(pills[0]), to: end) { return refusal }
+        if let refusal = try await driver.drag(from: center(pills[0]), to: end) {
+            return refusal
+        }
         await driver.record("c. pills")
         verdict.require(driver.selectedPill() == 1, "the dragged (selected) pill is now second", seen: driver.readout())
         requireWindowStill(driver, window, &verdict)
@@ -89,7 +93,9 @@ struct DragPointerCheck: Check {
         }
         let window = driver.windowFrame()
         let up = CGPoint(x: strip.minX + Limits.dragTabsEditorDropInset, y: strip.midY)
-        if let refusal = try await driver.drag(from: center(pill), to: up) { return refusal }
+        if let refusal = try await driver.drag(from: center(pill), to: up) {
+            return refusal
+        }
         await driver.record("b. terminal up")
         let isUp = try await driver.tabs.waitForPlacement(top: 1, panel: 1)
         verdict.require(isUp, "the pill is a terminal tab in the editor strip", seen: driver.readout())
@@ -98,7 +104,9 @@ struct DragPointerCheck: Check {
               let plus = TerminalAX.button(TerminalLabels.newTabButton, under: windowElement)
                   .flatMap(TerminalAX.frame(of:))
         else { return nil }
-        if let refusal = try await driver.drag(from: center(chip), to: center(plus)) { return refusal }
+        if let refusal = try await driver.drag(from: center(chip), to: center(plus)) {
+            return refusal
+        }
         await driver.record("b. terminal down")
         let isDown = try await driver.tabs.waitForPlacement(top: 0, panel: 2)
         verdict.require(isDown, "dragged back, it is a pill again", seen: driver.readout())
@@ -119,7 +127,9 @@ struct DragPointerCheck: Check {
             }
             let start = CGPoint(x: sidebar.maxX + Limits.dtPointerDropInset / 2, y: sidebar.midY)
             let end = CGPoint(x: start.x + move, y: start.y)
-            if let refusal = try await driver.drag(from: start, to: end) { return refusal }
+            if let refusal = try await driver.drag(from: start, to: end) {
+                return refusal
+            }
             await driver.record("d. divider \(label)")
             let after = driver.sidebarFrame()
             verdict.require(
@@ -145,11 +155,15 @@ struct DragPointerCheck: Check {
         let start = CGPoint(x: last.maxX + Limits.dtPointerEmptyInset, y: last.midY)
         let delta = CGVector(dx: Limits.dtPointerMove, dy: Limits.dtPointerMove / 2)
         let end = CGPoint(x: start.x + delta.dx, y: start.y + delta.dy)
-        if let refusal = try await driver.drag(from: start, to: end) { return refusal }
+        if let refusal = try await driver.drag(from: start, to: end) {
+            return refusal
+        }
         await driver.record("e. empty strip space")
         let moved = driver.windowFrame().map { DragPointerFrames.moved(window, $0, by: delta) } == true
         verdict.require(moved, "the window moved with the drag", seen: driver.readout())
-        if moved, let refusal = try await driver.drag(from: end, to: start) { return refusal }
+        if moved, let refusal = try await driver.drag(from: end, to: start) {
+            return refusal
+        }
         await driver.record("e. moved back")
         return nil
     }

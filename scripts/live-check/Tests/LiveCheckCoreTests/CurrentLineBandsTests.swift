@@ -36,6 +36,9 @@ struct CurrentLineBandsTests {
         let wide = CGRect(x: 0, y: 0, width: 900, height: 600)
         #expect(CurrentLineBands.point(line: line, editor: editor, window: wide, inset: 60) == CGPoint(x: 440, y: 108))
         let narrow = CGRect(x: 0, y: 0, width: 300, height: 600) // A text area wider than the window.
-        #expect(CurrentLineBands.point(line: line, editor: editor, window: narrow, inset: 60) == CGPoint(x: 240, y: 108))
+        #expect(CurrentLineBands.point(line: line, editor: editor, window: narrow, inset: 60) == CGPoint(
+            x: 240,
+            y: 108
+        ))
     }
 }

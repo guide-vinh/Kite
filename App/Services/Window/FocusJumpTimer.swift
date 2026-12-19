@@ -69,7 +69,8 @@ final class FocusJumpTimer {
             jump?.firstIdle = time
         }
         if let view = current.view, let responder = view.window?.firstResponder as? NSView,
-           responder.isDescendant(of: view) {
+           responder.isDescendant(of: view)
+        {
             finish(focused: true)
         } else if time - current.start > Limits.focusJumpTimeout {
             finish(focused: false)
@@ -82,17 +83,17 @@ final class FocusJumpTimer {
         removeObserver()
         signposter.endInterval(Self.intervalName, current.state)
         #if DEBUG
-        let end = now()
-        let ms = { (time: TimeInterval) in Int(((time - current.start) * Self.millisecondsPerSecond).rounded()) }
-        let marks = current.marks.map { "\($0.0)=\(ms($0.1))" }.joined(separator: " ")
-        let age = current.eventAge.map { Int(($0 * Self.millisecondsPerSecond).rounded()) } ?? -1
-        logger.notice(
-            """
-            Focus jump: \(focused ? "focused" : "not focused", privacy: .public) after \(ms(end), privacy: .public) ms \
-            (event age \(age, privacy: .public) ms, first idle \(current.firstIdle.map(ms) ?? -1, privacy: .public) ms, \
-            \(marks, privacy: .public))
-            """
-        )
+            let end = now()
+            let ms = { (time: TimeInterval) in Int(((time - current.start) * Self.millisecondsPerSecond).rounded()) }
+            let marks = current.marks.map { "\($0.0)=\(ms($0.1))" }.joined(separator: " ")
+            let age = current.eventAge.map { Int(($0 * Self.millisecondsPerSecond).rounded()) } ?? -1
+            logger.notice(
+                """
+                Focus jump: \(focused ? "focused" : "not focused", privacy: .public) after \(ms(end), privacy: .public) ms \
+                (event age \(age, privacy: .public) ms, first idle \(current.firstIdle.map(ms) ?? -1, privacy: .public) ms, \
+                \(marks, privacy: .public))
+                """
+            )
         #endif
     }
 

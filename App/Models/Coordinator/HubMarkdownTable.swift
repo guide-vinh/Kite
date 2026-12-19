@@ -57,7 +57,10 @@ struct HubMarkdownTable: Sendable, Equatable {
             var rows: [Row] = []
             index += 2
             while index < lines.count, isPipeLine(lines[index]) {
-                rows.append(Row(cells: cells(of: lines[index]), line: lines[index].trimmingCharacters(in: .whitespaces)))
+                rows.append(Row(
+                    cells: cells(of: lines[index]),
+                    line: lines[index].trimmingCharacters(in: .whitespaces)
+                ))
                 index += 1
             }
             tables.append(HubMarkdownTable(header: header, rows: rows))

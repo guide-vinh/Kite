@@ -4,8 +4,8 @@ import Foundation
 ///
 /// Tests run nested in XCTest's synchronous wait, whose loop pops no autorelease pool per turn, and AppKit retains and
 /// autoreleases every window at each turn (`-[NSApplication updateWindows]` reads its weak window list): a window that
-/// lives across such a turn is kept until the whole test run ends (hosted probe run 48748390683). `run` does its work in
-/// a run-loop block instead, and turns the main run loop itself, one pool per turn, so nothing a turn autoreleases
+/// lives across such a turn is kept until the whole test run ends (hosted probe run 48748390683). `run` does its work
+/// in a run-loop block instead, and turns the main run loop itself, one pool per turn, so nothing a turn autoreleases
 /// outlives it. Being a run-loop block and not a main-queue job, the main queue (and so main-actor tasks) still runs
 /// during those turns. Every pool is pushed and popped inside this one callout.
 @MainActor

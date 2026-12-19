@@ -29,7 +29,8 @@ struct RepositoryTrustSnapshotTests {
             .environment(\.locale, Locale(identifier: variant.language))
             let window = SnapshotRenderer.window(with: sheet, appearance: variant.name, size: Self.size)
             try await SnapshotRenderer.render(
-                window, name: "gittrust-\(name)-\(variant.language)-\(variant.size.rawValue)", appearance: variant.appearance, in: directory
+                window, name: "gittrust-\(name)-\(variant.language)-\(variant.size.rawValue)",
+                appearance: variant.appearance, in: directory
             )
             window.close()
         }

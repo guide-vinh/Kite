@@ -29,8 +29,10 @@ struct WindowFrameRestoreTests {
 
     @Test func aDamagedFrameReadsAsNoneAndKeepsTheWindow() throws {
         let id = ProjectWindowID()
-        let earlier = try String(decoding: JSONEncoder().encode(ProjectWindowRecord(id: id, projects: [Self.north])),
-                                 as: UTF8.self)
+        let earlier = try String(
+            decoding: JSONEncoder().encode(ProjectWindowRecord(id: id, projects: [Self.north])),
+            as: UTF8.self
+        )
         let damaged = earlier.replacingOccurrences(of: "}", with: #","frame":{"x":"wide"}}"#, options: .backwards)
         let record = try JSONDecoder().decode(ProjectWindowRecord.self, from: Data(damaged.utf8))
         #expect(record.id == id && record.frame == nil)

@@ -67,5 +67,4 @@ struct AgentProcessSessionTests {
         #expect(try await KiteSessionTestSupport.waitForActivity(of: session) { $0 == .idle })
         #expect(await session.agentProcess() == nil)
     }
-
 }

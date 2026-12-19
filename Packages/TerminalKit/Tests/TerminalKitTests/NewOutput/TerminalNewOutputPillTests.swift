@@ -195,5 +195,4 @@ struct TerminalNewOutputPillTests {
         #expect(harness.view.viewport.isAtBottom)
         #expect(!pill.isAccessibilityElement(), "hidden: not an element")
     }
-
 }

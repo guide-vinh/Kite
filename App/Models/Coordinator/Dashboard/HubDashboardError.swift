@@ -19,8 +19,12 @@ enum HubDashboardError: Error, LocaleMessageError, Equatable {
     private func message(bundle: Bundle, locale: Locale) -> String {
         switch self {
         case .coordinatorNotRunning:
-            String(localized: "hubDashboard.error.notRunning", table: HubDashboardText.table, bundle: bundle,
-                   locale: locale)
+            String(
+                localized: "hubDashboard.error.notRunning",
+                table: HubDashboardText.table,
+                bundle: bundle,
+                locale: locale
+            )
         }
     }
 }

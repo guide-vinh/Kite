@@ -140,7 +140,7 @@ struct WorkspaceTerminalTabsRestoreTests {
         let file = try #require(first.editorTabs.activeTab)
         #expect(await first.editorTabs.moveToOtherPane(file.id))
         let two = try #require(first.terminal.tabs.last)
-        await first.editorTabs.activate(try #require(first.editorTabs.tab(forTerminal: two.id)).id)
+        try await first.editorTabs.activate(#require(first.editorTabs.tab(forTerminal: two.id)).id)
         await first.editorTabs.focus(.secondary)
         #expect(first.editorTabs.activeTab?.url == Self.readme, "the file has the keyboard at quit")
         #expect(first.editorTabs.activeTab(in: .primary)?.terminal?.customName == "two")

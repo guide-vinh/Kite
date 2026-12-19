@@ -57,7 +57,11 @@ struct TermTabFullScreenCheck: Check {
         verdict.require(up, "full screen, ⌃⌘T: the terminal is a tab in the editor strip", seen: driver.placement())
         let reader = FullScreenStripReader(pid: driver.context.pid)
         let tab = reader.read("editor terminal tab", driver.editorTerminalTabs().first, in: window)
-        verdict.require(tab.isClear, "full screen, Tabs mode: the \(tab.name) is visible and clickable", seen: tab.readout)
+        verdict.require(
+            tab.isClear,
+            "full screen, Tabs mode: the \(tab.name) is visible and clickable",
+            seen: tab.readout
+        )
         _ = await driver.context.screenshot()
         try await driver.pressMove()
         let back = try await driver.waitForPlacement(top: 0, panel: 1)

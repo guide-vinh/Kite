@@ -1,5 +1,5 @@
-import Testing
 @testable import LiveCheckCore
+import Testing
 
 struct Audit3KeySpecTests {
     @Test func parsesModifiersAndAliases() {

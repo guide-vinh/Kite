@@ -22,7 +22,8 @@ struct RepositoryCodeInspectorTests {
 
     @discardableResult
     private func addHook(_ name: String, in folder: URL, sandbox: GitTestSandbox, mode: mode_t = executable) throws
-        -> URL {
+        -> URL
+    {
         let hook = try sandbox.write(name, Self.hookScript, in: folder)
         try #require(chmod(hook.path, mode) == 0)
         return hook
@@ -68,13 +69,17 @@ struct RepositoryCodeInspectorTests {
         defer { sandbox.remove() }
         let repository = try await sandbox.makeRepository("hooks-path")
         try addHook("pre-commit", in: hooksFolder(repository), sandbox: sandbox)
-        try addHook("pre-push", in: try sandbox.makeDirectory("tools/hooks", in: repository), sandbox: sandbox)
+        try addHook("pre-push", in: sandbox.makeDirectory("tools/hooks", in: repository), sandbox: sandbox)
         try await sandbox.git(["config", "core.hooksPath", "tools/hooks"], in: repository)
 
         let report = try await makeInspector(sandbox).repositoryCode(in: repository)
 
         #expect(report.items.map(\.kind) == [.hooksPath, .hook])
-        #expect(report.items.first == RepositoryCodeItem(kind: .hooksPath, name: "core.hookspath", value: "tools/hooks"))
+        #expect(report.items.first == RepositoryCodeItem(
+            kind: .hooksPath,
+            name: "core.hookspath",
+            value: "tools/hooks"
+        ))
         #expect(report.items.map(\.name) == ["core.hookspath", "pre-push"])
         #expect(report.hasOnlyHooks)
     }
@@ -101,7 +106,11 @@ struct RepositoryCodeInspectorTests {
 
         let report = try await makeInspector(sandbox).repositoryCode(in: repository)
 
-        #expect(report.items == [RepositoryCodeItem(kind: .command, name: key.lowercased(), value: "sh -c 'touch ran'")])
+        #expect(report.items == [RepositoryCodeItem(
+            kind: .command,
+            name: key.lowercased(),
+            value: "sh -c 'touch ran'"
+        )])
         #expect(!report.hasOnlyHooks)
         #expect(!FileManager.default.fileExists(atPath: repository.appendingPathComponent("ran").path))
     }
@@ -148,7 +157,11 @@ struct RepositoryCodeInspectorTests {
 
         try await sandbox.git(["config", "filter.lfs.smudge", "sh -c 'touch ran'"], in: repository)
         let report = try await makeInspector(sandbox).repositoryCode(in: repository)
-        #expect(report.items == [RepositoryCodeItem(kind: .command, name: "filter.lfs.smudge", value: "sh -c 'touch ran'")])
+        #expect(report.items == [RepositoryCodeItem(
+            kind: .command,
+            name: "filter.lfs.smudge",
+            value: "sh -c 'touch ran'"
+        )])
     }
 
     @Test func aLinkedWorktreeIsTheSameRepository() async throws {
@@ -212,7 +225,8 @@ struct RepositoryCodeInspectorTests {
 
         #expect(small.hasPrefix(RepositoryHookFiles.sha256Prefix))
         #expect(capped.hasPrefix("size:\(Self.hookScript.utf8.count):mtime:"))
-        #expect(RepositoryHookFiles.digest(of: folder.appendingPathComponent("missing")) == RepositoryHookFiles.unreadable)
+        #expect(RepositoryHookFiles.digest(of: folder.appendingPathComponent("missing")) == RepositoryHookFiles
+            .unreadable)
     }
 
     @Test func aFolderOutsideARepositoryFails() async throws {

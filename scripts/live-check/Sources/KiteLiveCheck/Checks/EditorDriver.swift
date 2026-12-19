@@ -74,7 +74,7 @@ struct EditorDriver {
                     context.log("question answered: \(title)")
                     do {
                         try gate.press(button)
-                    } catch InputGateError.accessibilityFailed(_, let code)
+                    } catch let InputGateError.accessibilityFailed(_, code)
                         where EditorAX.named(title, roles: [kAXButtonRole], under: window) == nil
                     {
                         // The press closed the question before Accessibility answered (hosted run 47384414093:

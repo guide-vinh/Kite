@@ -46,8 +46,8 @@ struct FileTreeExpansionRestoreTests {
     @Test func expandedFoldersComeBackAfterARelaunch() async throws {
         let first = await makeTree()
         await first.loadRoot()
-        await first.toggleExpansion(of: try node("a", in: first))
-        await first.toggleExpansion(of: try node("a2", in: first))
+        try await first.toggleExpansion(of: node("a", in: first))
+        try await first.toggleExpansion(of: node("a2", in: first))
         #expect(stored == ["a", "a/a2"])
 
         let second = await makeTree()
@@ -58,9 +58,9 @@ struct FileTreeExpansionRestoreTests {
     @Test func collapsingIsWrittenToo() async throws {
         let tree = await makeTree()
         await tree.loadRoot()
-        await tree.toggleExpansion(of: try node("b", in: tree))
+        try await tree.toggleExpansion(of: node("b", in: tree))
         #expect(stored == ["b"])
-        await tree.toggleExpansion(of: try node("b", in: tree))
+        try await tree.toggleExpansion(of: node("b", in: tree))
         #expect(stored == nil, "nothing expanded: the project's entry is removed")
     }
 

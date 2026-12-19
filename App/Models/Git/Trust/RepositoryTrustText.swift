@@ -39,7 +39,8 @@ enum RepositoryTrustText {
 
     /// One listed item: "Hook: pre-commit", or the config key and its value (`~` for the home folder).
     static func item(_ item: RepositoryCodeItem, home: URL, bundle: Bundle = .main, locale: Locale = .current)
-        -> String {
+        -> String
+    {
         switch item.kind {
         case .hook:
             let name = item.name

@@ -85,7 +85,7 @@ final class WorkspaceTerminalImageTabsTests {
         let (workspace, session) = try await launchAsTabs(fixture)
         defer { workspace.close() }
         await workspace.showTerminalImage(request(file("a.png"), session: session))?.value
-        await workspace.editorTabs.selectFromStrip(try #require(workspace.editorTabs.tabs.first?.id))
+        try await workspace.editorTabs.selectFromStrip(#require(workspace.editorTabs.tabs.first?.id))
         let unicode = file("b c ä.png")
         await workspace.showTerminalImage(request(unicode, session: session))?.value
         #expect(workspace.editorTabs.tabs.filter { $0.imageViewer != nil }.count == 1)

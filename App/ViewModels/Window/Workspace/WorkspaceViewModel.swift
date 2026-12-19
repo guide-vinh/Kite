@@ -170,7 +170,8 @@ final class WorkspaceViewModel {
 
     /// A file opened in a tab from outside the tree (File > Open File…, a drop) that the tree does not show: the
     /// selection moves to it as an activated tab's does (`EditorTabsViewModel.onActivate`), so no row stays selected
-    /// and a click on the row selected before opens its file again (ADR 2026-12-14-an-outside-file-takes-the-selection).
+    /// and a click on the row selected before opens its file again (ADR
+    /// 2026-12-14-an-outside-file-takes-the-selection).
     func selectionFollows(_ url: URL) {
         selection = url
     }

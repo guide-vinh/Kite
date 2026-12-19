@@ -79,8 +79,8 @@ final class RunPanelAccessibilityPressTests {
     }
 
     /// AUDIT3 RN6 (live, background run): the Problems header follows the run in the window: a heading with no press
-    /// and a Stop button of its own while it runs (Control-C; pressing the heading hides no row), then the summary and problem rows and Run Again once it
-    /// ended, without switching the sidebar away and back.
+    /// and a Stop button of its own while it runs (Control-C; pressing the heading hides no row), then the summary and
+    /// problem rows and Run Again once it ended, without switching the sidebar away and back.
     @Test func theProblemsHeaderFollowsTheRunningTask() async throws {
         let fixture = await RunPanelFixture(project: project, sidebarTab: .run)
         let window = SnapshotRenderer.window(
@@ -102,7 +102,10 @@ final class RunPanelAccessibilityPressTests {
             _ = heading.perform(NSSelectorFromString(Self.pressSelector)) // What VoiceOver's VO-Space sends.
         }
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        #expect(try #require(Self.list(in: window)).numberOfRows == rowsWhileRunning, "pressing the heading hid nothing")
+        #expect(
+            try #require(Self.list(in: window)).numberOfRows == rowsWhileRunning,
+            "pressing the heading hid nothing"
+        )
         // Stop is a button of its own beside the heading.
         let stop = try #require(await element(in: window) { $0 == "Stop" }, "the Stop button while the task runs")
         #expect(AccessibilityNodeInfo(node: stop).role == NSAccessibility.Role.button.rawValue)

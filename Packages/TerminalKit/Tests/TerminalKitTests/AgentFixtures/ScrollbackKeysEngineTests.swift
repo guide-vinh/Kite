@@ -2,9 +2,9 @@ import CoreKit
 @testable import TerminalKit
 import Testing
 
-/// The scrollback keys (KX-03) on the real view (`TerminalGridView.moveViewport`), as the session calls it: 100 numbered lines
-/// on 40 × 10, so the screen shows `line 90` … `line 99`. A page is 9 lines on both; nothing is ever sent to the
-/// program, and the alternate screen moves nothing.
+/// The scrollback keys (KX-03) on the real view (`TerminalGridView.moveViewport`), as the session calls it: 100
+/// numbered lines on 40 × 10, so the screen shows `line 90` … `line 99`. A page is 9 lines on both; nothing is ever
+/// sent to the program, and the alternate screen moves nothing.
 @MainActor
 struct ScrollbackKeysEngineTests {
     private static let rows = 10

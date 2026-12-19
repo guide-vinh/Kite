@@ -37,8 +37,8 @@ struct TerminalNotificationSettingsRows: View {
                 SettingsSwitch(
                     isOn: Bindable(viewModel).notifiesInBackground, title: title, control: .notifiesInBackground
                 )
-                    .accessibilityLabel(title)
-                    .accessibilityHint(hint)
+                .accessibilityLabel(title)
+                .accessibilityHint(hint)
             }
         }
         .accessibilityElement(children: .contain)

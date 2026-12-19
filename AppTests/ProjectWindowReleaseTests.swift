@@ -95,8 +95,8 @@ struct ProjectWindowReleaseTests {
         return (Weak(window), root, hosts, workspaces)
     }
 
-    /// The window lives only inside pooled run-loop turns (`PooledRunLoopPump`), as in the app, where each event has its
-    /// pool: AppKit autoreleases every window at each turn, and XCTest's wait keeps those until the test run ends
+    /// The window lives only inside pooled run-loop turns (`PooledRunLoopPump`), as in the app, where each event has
+    /// its pool: AppKit autoreleases every window at each turn, and XCTest's wait keeps those until the test run ends
     /// (WINREL).
     @Test func aHostedWindowClosedAtOnceIsReleased() async {
         let released = await PooledRunLoopPump.run {

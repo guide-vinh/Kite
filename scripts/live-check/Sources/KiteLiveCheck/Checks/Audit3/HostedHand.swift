@@ -71,8 +71,12 @@ struct HostedHand {
         ]
         var keys: [Character: (CGKeyCode, Bool)] = [:]
         for (plain, shifted, codes) in rows {
-            for (character, code) in zip(plain, codes) { keys[character] = (code, false) }
-            for (character, code) in zip(shifted, codes) { keys[character] = (code, true) }
+            for (character, code) in zip(plain, codes) {
+                keys[character] = (code, false)
+            }
+            for (character, code) in zip(shifted, codes) {
+                keys[character] = (code, true)
+            }
         }
         return keys
     }()
@@ -99,7 +103,12 @@ struct HostedHand {
         try await Waiter.pause(Self.rest)
     }
 
-    func click(at point: CGPoint, button: CGMouseButton = .left, count: Int = 1, modifiers: KeyModifiers = []) async throws {
+    func click(
+        at point: CGPoint,
+        button: CGMouseButton = .left,
+        count: Int = 1,
+        modifiers: KeyModifiers = []
+    ) async throws {
         let (down, up): (CGEventType, CGEventType) = switch button {
         case .left: (.leftMouseDown, .leftMouseUp)
         case .right: (.rightMouseDown, .rightMouseUp)
@@ -136,7 +145,8 @@ struct HostedHand {
         try await move(to: point)
         for _ in 0 ..< abs(lines) {
             guard let event = CGEvent(
-                scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines > 0 ? 1 : -1, wheel2: 0, wheel3: 0
+                scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines > 0 ? 1 : -1, wheel2: 0,
+                wheel3: 0
             ) else { throw InputGateError.eventCreationFailed("wheel") }
             try gate.postHosted(event)
             try await Waiter.pause(.milliseconds(25))

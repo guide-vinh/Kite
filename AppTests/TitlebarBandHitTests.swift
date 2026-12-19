@@ -104,7 +104,10 @@ struct TitlebarBandHitTests {
         let contentView = try #require(window.contentView)
         let titlebarHeight = contentView.bounds.height - window.contentLayoutRect.height
         try #require(titlebarHeight > 0, "the content runs under a title bar")
-        let band = TitlebarDoubleClickTarget.bandHeight(titlebarHeight: titlebarHeight, hasToolbar: window.toolbar != nil)
+        let band = TitlebarDoubleClickTarget.bandHeight(
+            titlebarHeight: titlebarHeight,
+            hasToolbar: window.toolbar != nil
+        )
         let frameView = try #require(contentView.superview)
         var rows = [Self.topEdgeRow, Self.gutter, Self.gutter + Self.edgeMargin]
         if tabBandRow {

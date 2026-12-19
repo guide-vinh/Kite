@@ -24,6 +24,7 @@ final class RunPanelViewModel {
             }
         }
     }
+
     /// The list's selected row (arrows move it, Return runs or opens it).
     var selection: RunRowID?
 

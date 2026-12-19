@@ -64,9 +64,9 @@ struct LiveFreeTests {
 
     @Test func modifierFlagsAreAppKitsValues() {
         #expect(HookModifierFlags.raw([]) == 0)
-        #expect(HookModifierFlags.raw([.command]) == 0x10_0000)
-        #expect(HookModifierFlags.raw([.shift, .option]) == 0x2_0000 | 0x8_0000)
-        #expect(HookModifierFlags.raw([.control, .function]) == 0x4_0000 | 0x80_0000)
+        #expect(HookModifierFlags.raw([.command]) == 0x100000)
+        #expect(HookModifierFlags.raw([.shift, .option]) == 0x20000 | 0x80000)
+        #expect(HookModifierFlags.raw([.control, .function]) == 0x40000 | 0x800000)
     }
 
     @Test func replyIsReadOnlyForItsOwnID() {
@@ -101,7 +101,8 @@ struct LiveFreeTests {
 
     /// Every app file of the hook is compiled only in Debug builds.
     @Test func appHookFilesAreDebugOnly() throws {
-        let files = try FileManager.default.contentsOfDirectory(atPath: Self.appHook.path).filter { $0.hasSuffix(".swift") }
+        let files = try FileManager.default.contentsOfDirectory(atPath: Self.appHook.path)
+            .filter { $0.hasSuffix(".swift") }
         #expect(files.count >= 5)
         for file in files {
             let text = try String(contentsOf: Self.appHook.appendingPathComponent(file), encoding: .utf8)

@@ -110,7 +110,7 @@ struct LiveRun {
             return summary
         }
         var summary = await runInOrder(checks, resumer: resumer, starter: starter)
-        summary.focusTakes = stealWatch.map { $0.steals.count } ?? regainer.focusTakes
+        summary.focusTakes = stealWatch.map(\.steals.count) ?? regainer.focusTakes
         if let stealWatch {
             reportSteals(stealWatch)
         }
@@ -123,7 +123,10 @@ struct LiveRun {
         options.activates = command.mode.activatesCopy
         return try await CopyLauncher(
             paths: paths, tools: tools, console: console,
-            liveCheckHook: CopyHookPolicy.usesHook(mode: command.mode, environment: ProcessInfo.processInfo.environment),
+            liveCheckHook: CopyHookPolicy.usesHook(
+                mode: command.mode,
+                environment: ProcessInfo.processInfo.environment
+            ),
             background: background
         ).launch(options)
     }

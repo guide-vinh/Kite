@@ -76,7 +76,10 @@ struct WorkspaceMainView: View {
             VStack(spacing: 0) {
                 BannerView(
                     style: .notice(palette),
-                    message: Text(verbatim: notice.message(bundle: LocalizedBundle.bundle(for: locale), locale: locale)),
+                    message: Text(verbatim: notice.message(
+                        bundle: LocalizedBundle.bundle(for: locale),
+                        locale: locale
+                    )),
                     action: revealAction(for: notice, of: tab)
                 )
                 details(showsSummary: false)

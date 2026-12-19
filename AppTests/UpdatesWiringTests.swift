@@ -59,7 +59,10 @@ struct UpdatesWiringTests {
     }
 
     @Test func kiteItselfNeverAllowsALoopbackFeed() {
-        #expect(!AppEnvironment.allowsLoopbackFeed(bundle: Bundle.main), "the test host is Kite, not the live-check copy")
+        #expect(
+            !AppEnvironment.allowsLoopbackFeed(bundle: Bundle.main),
+            "the test host is Kite, not the live-check copy"
+        )
     }
 
     @Test func aValidFallbackFeedIsReadAndJoinsTheFeeds() throws {

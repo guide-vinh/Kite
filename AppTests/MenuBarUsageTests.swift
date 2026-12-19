@@ -63,9 +63,20 @@ struct MenuBarUsageTests {
         #expect(higher.map(\.percent) == [24] && higher.map(\.kind) == [.fiveHours])
     }
 
-    @Test(arguments: [(79.99, 79, false), (80, 80, true), (99.6, 99, true), (100, 100, true), (29, 29, false), (0, 0, false)])
+    @Test(arguments: [
+        (79.99, 79, false),
+        (80, 80, true),
+        (99.6, 99, true),
+        (100, 100, true),
+        (29, 29, false),
+        (0, 0, false),
+    ])
     func percentagesRoundDownAndNearStartsAtTheThreshold(used: Double, percent: Int, near: Bool) {
-        let window = UsageWindow(usedPercent: used, resetsAt: AccountUsageSample.now + 1, seenAt: AccountUsageSample.now)
+        let window = UsageWindow(
+            usedPercent: used,
+            resetsAt: AccountUsageSample.now + 1,
+            seenAt: AccountUsageSample.now
+        )
         let shown = MenuBarUsageWindow(.fiveHours, window, now: AccountUsageSample.now)
         #expect(shown.percent == percent)
         #expect(shown.isNearLimit == near)
@@ -86,7 +97,7 @@ struct MenuBarUsageTests {
         #expect(MenuBarUsageAccount(tool: .claude, usage: usage, now: allOver) == nil, "nothing current: no data")
     }
 
-    @Test func aValueIsOldAfterTheThreshold() throws {
+    @Test func aValueIsOldAfterTheThreshold() {
         let seenAt = AccountUsageSample.time(hour: 14)
         let usage = AccountUsageSample.account(fiveHours: 62, week: 38, seenAt: seenAt)
         let limit = seenAt + Timing.accountUsageStaleAfter
@@ -97,10 +108,24 @@ struct MenuBarUsageTests {
     // MARK: Panel and VoiceOver
 
     @Test(arguments: [
-        ("en", "Claude usage", "Resets 4:40 PM", "Resets Thu 10:00 AM", "Reset 1:00 PM", "Updated at 12:20 PM",
-         "Updated at Sun 11:00 PM"),
-        ("vi", "Mức dùng Claude", "Đặt lại 16:40", "Đặt lại Thứ 5 10:00", "Đã đặt lại 13:00", "Cập nhật lúc 12:20",
-         "Cập nhật lúc CN 23:00"),
+        (
+            "en",
+            "Claude usage",
+            "Resets 4:40 PM",
+            "Resets Thu 10:00 AM",
+            "Reset 1:00 PM",
+            "Updated at 12:20 PM",
+            "Updated at Sun 11:00 PM"
+        ),
+        (
+            "vi",
+            "Mức dùng Claude",
+            "Đặt lại 16:40",
+            "Đặt lại Thứ 5 10:00",
+            "Đã đặt lại 13:00",
+            "Cập nhật lúc 12:20",
+            "Cập nhật lúc CN 23:00"
+        ),
     ])
     func thePanelsTexts(
         language: String, header: String, resets: String, week: String, hasReset: String, updated: String,
@@ -124,8 +149,11 @@ struct MenuBarUsageTests {
         (.normal, "Kite: no AI sessions, Claude usage, 5 hours: 62%, Resets 4:40 PM"),
         (.stale, "Kite: no AI sessions, Claude usage, 5 hours: 62%, Resets 4:40 PM, Updated at 12:20 PM"),
         (.weekNear, "Kite: no AI sessions, Claude usage, Week: 92%, near the limit, Resets Thu 10:00 AM"),
-        (.bothNear, "Kite: no AI sessions, Claude usage, 5 hours: 91%, near the limit, Resets 4:40 PM, "
-            + "Claude usage, Week: 96%, near the limit, Resets Thu 10:00 AM"),
+        (
+            .bothNear,
+            "Kite: no AI sessions, Claude usage, 5 hours: 91%, near the limit, Resets 4:40 PM, "
+                + "Claude usage, Week: 96%, near the limit, Resets Thu 10:00 AM"
+        ),
     ])
     func theIconsLabel(sample: AccountUsageSample, label: String) throws {
         let spoken = try Self.text("en").iconLabel(

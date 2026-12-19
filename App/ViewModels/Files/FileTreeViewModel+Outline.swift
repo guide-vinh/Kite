@@ -1,7 +1,7 @@
 import Foundation
 
-/// The outline moves of the Files tree (FIXBASICS), as in Finder: a double click on a folder row and → open it, ← closes
-/// it; ← on a file or a closed folder goes to the folder it is in.
+/// The outline moves of the Files tree (FIXBASICS), as in Finder: a double click on a folder row and → open it, ←
+/// closes it; ← on a file or a closed folder goes to the folder it is in.
 extension FileTreeViewModel {
     /// A double click on the row at `url`: opens or closes a folder; `false` for a file (the caller opens it).
     func toggleFolder(at url: URL) async -> Bool {

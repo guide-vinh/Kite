@@ -94,7 +94,7 @@ final class TabStripDragState {
         isDragging = true
         endWatch?.cancel()
         endWatch = Task { [weak self, pollInterval] in
-            while let self, self.isPointerDown() {
+            while let self, isPointerDown() {
                 // `try?`: the sleep throws only when cancelled (a newer drag), checked next.
                 try? await Task.sleep(for: pollInterval)
                 guard !Task.isCancelled else { return }

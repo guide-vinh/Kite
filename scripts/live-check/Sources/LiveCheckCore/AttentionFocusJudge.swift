@@ -51,7 +51,8 @@ public struct AttentionFocusJudge: Sendable, Equatable {
     public func problem(in reading: Reading) -> String? {
         guard !reading.boardShows else { return "the sessions board card still shows" }
         guard reading.focusIsTerminal else { return "the keyboard is not in a terminal" }
-        guard Self.shows(reading.terminalText, marker) else { return "the focused terminal does not show \"\(marker)\"" }
+        guard Self.shows(reading.terminalText, marker)
+        else { return "the focused terminal does not show \"\(marker)\"" }
         guard let terminal = reading.terminalFrame, let window = reading.windowFrame,
               terminal.width >= Self.minimumShownSide, terminal.height >= Self.minimumShownSide,
               window.insetBy(dx: -Self.frameSlack, dy: -Self.frameSlack).contains(terminal)

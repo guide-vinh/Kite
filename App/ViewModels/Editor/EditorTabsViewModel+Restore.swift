@@ -125,7 +125,6 @@ extension EditorTabsViewModel {
         return kept
     }
 
-
     /// Creates unloaded tabs for `entries`; only the first preview flag is kept (one preview tab per pane at most).
     /// `entries` hold diff tabs only while `diffService` is set (`restorableEntries`), so every entry makes a tab.
     private func restoreTabs(_ entries: [EditorTabRecord]) {

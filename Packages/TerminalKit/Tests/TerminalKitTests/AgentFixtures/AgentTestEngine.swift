@@ -22,8 +22,8 @@ struct AgentCellStyle: Equatable, Sendable {
 }
 
 /// One engine under test: its real view in a window that is never shown, sized `columns` × `rows`, with Kite Sky
-/// colours. Output goes in the way the app feeds it (`TerminalEngine.feed` and a frame taken); what the terminal would write to the pty
-/// (replies, wheel arrows) is collected instead.
+/// colours. Output goes in the way the app feeds it (`TerminalEngine.feed` and a frame taken); what the terminal would
+/// write to the pty (replies, wheel arrows) is collected instead.
 @MainActor
 protocol AgentTestEngine: AnyObject {
     var kind: AgentEngineKind { get }

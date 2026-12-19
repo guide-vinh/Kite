@@ -60,8 +60,11 @@ struct IdleChatDropCheck: Check {
         let shown = try await Waiter.until(timeout: Timing.chatSendWait) {
             thumbnailShown(screen)
         }
-        verdict.require(shown, "the dropped file shows as a thumbnail named \(Self.imageName) with its remove button",
-                        seen: shown ? "shown" : screen.readout)
+        verdict.require(
+            shown,
+            "the dropped file shows as a thumbnail named \(Self.imageName) with its remove button",
+            seen: shown ? "shown" : screen.readout
+        )
         context.resultScreenshot = await context.screenshot()
         guard shown else { return verdict.outcome }
         try await send(context, workspace, screen, &verdict)
@@ -93,8 +96,11 @@ struct IdleChatDropCheck: Check {
             let tail = text.components(separatedBy: .newlines).filter { !$0.isEmpty }.suffix(Self.loggedLines)
             context.log("terminal's last lines: \(tail.joined(separator: " ⏎ "))")
         }
-        verdict.require(received, "the stub reads the message and the dropped file's own path in one paste",
-                        seen: seen)
+        verdict.require(
+            received,
+            "the stub reads the message and the dropped file's own path in one paste",
+            seen: seen
+        )
     }
 
     /// The terminal's Accessibility value holds its drawn rows only. On a 1024 pt screen (the hosted runner) the

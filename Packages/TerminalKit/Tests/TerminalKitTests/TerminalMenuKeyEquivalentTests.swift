@@ -80,5 +80,4 @@ struct TerminalMenuKeyEquivalentTests {
     private static let upArrow = "\u{F700}"
     private static let downArrow = "\u{F701}"
     private static let delete = "\u{7F}"
-
 }

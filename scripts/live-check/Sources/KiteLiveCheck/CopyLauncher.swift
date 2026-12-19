@@ -3,11 +3,11 @@ import LiveCheckCore
 
 /// Launches the copy by its path with NSWorkspace (`createsNewApplicationInstance`), never by name, records its PID
 /// in the PID file, and verifies the PID with `ProcessConflictCheck`. Before every launch, Sparkle is turned off in the
-/// copy's preferences domain and read back (`CopyUpdaterSeeder`, brief LC2-p5). After every launch the copy is asked for its full
-/// Accessibility tree and the answer logged (`AccessibilityEnhancer`, LC8). Opens fixture URLs in the running copy.
-/// Every call first reads the copy's Info.plist back (only the prepared copy) and refuses any URL that is not a
-/// fixture. Every launch runs the copy with the fixture shell and first proves that its shells resolve `claude` and
-/// `codex` to the stubs (`CopyShellProbe`, AUDIT3 run 7).
+/// copy's preferences domain and read back (`CopyUpdaterSeeder`, brief LC2-p5). After every launch the copy is asked
+/// for its full Accessibility tree and the answer logged (`AccessibilityEnhancer`, LC8). Opens fixture URLs in the
+/// running copy. Every call first reads the copy's Info.plist back (only the prepared copy) and refuses any URL that is
+/// not a fixture. Every launch runs the copy with the fixture shell and first proves that its shells resolve `claude`
+/// and `codex` to the stubs (`CopyShellProbe`, AUDIT3 run 7).
 @MainActor
 struct CopyLauncher {
     let paths: AgentPaths

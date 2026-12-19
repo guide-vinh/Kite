@@ -74,7 +74,11 @@ struct TermTabModesCheck: Check {
         verdict.note("editor strip Maximize pressed: \(maxed), sidebar shown: \(driver.showsSidebar())")
         try await driver.pressMove()
         let down = try await driver.waitForPlacement(top: 0, panel: all)
-        verdict.require(down, "⌃⌘T from a maximized editor terminal shows all four in the panel", seen: driver.placement())
+        verdict.require(
+            down,
+            "⌃⌘T from a maximized editor terminal shows all four in the panel",
+            seen: driver.placement()
+        )
         _ = await driver.context.screenshot()
         let panelMax = try driver.pressButton(TermTabLabels.maximizeButton)
         _ = try await Waiter.until(timeout: Timing.termTabMoveWait) { !driver.showsSidebar() }

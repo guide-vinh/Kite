@@ -41,7 +41,8 @@ struct IdleTerminalClipboardCheck: Check {
     private func copy(_ kit: IdleWindowSupport, _ workspace: V1Workspace, _ verdict: inout EditorVerdict) async throws {
         try await workspace.focusTerminal()
         if let item = kit.menuItem(title: Self.selectOutput), item.isEnabled == true,
-           let stroke = EditorAX.keyStroke(of: item) {
+           let stroke = EditorAX.keyStroke(of: item)
+        {
             try await workspace.context.gate.sendReal(stroke, what: Self.selectOutput)
         } else if let item = kit.menuItem(title: Self.selectOutput), item.isEnabled == true {
             try workspace.context.gate.press(item)
@@ -50,19 +51,32 @@ struct IdleTerminalClipboardCheck: Check {
             let stroke = kit.key(of: "Select All", fallback: KeyStroke(.a, [.command]))
             try await workspace.context.gate.sendReal(stroke, what: "Select All")
         }
-        try await workspace.context.gate.sendReal(kit.key(of: "Copy", fallback: KeyStroke(.c, [.command])), what: "Copy")
+        try await workspace.context.gate.sendReal(
+            kit.key(of: "Copy", fallback: KeyStroke(.c, [.command])),
+            what: "Copy"
+        )
         try await Waiter.pause(.milliseconds(300))
         verdict.note("selected and copied (checked by the paste)")
     }
 
     @MainActor
-    private func paste(_ kit: IdleWindowSupport, _ workspace: V1Workspace, _ verdict: inout EditorVerdict) async throws {
+    private func paste(
+        _ kit: IdleWindowSupport,
+        _ workspace: V1Workspace,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         try await workspace.focusTerminal()
         try await workspace.context.gate.type(Self.pastePrefix)
-        try await workspace.context.gate.sendReal(kit.key(of: "Paste", fallback: KeyStroke(.v, [.command])), what: "Paste")
+        try await workspace.context.gate.sendReal(
+            kit.key(of: "Paste", fallback: KeyStroke(.v, [.command])),
+            what: "Paste"
+        )
         try await Waiter.pause(.milliseconds(500))
         try await workspace.context.gate.send(KeyStroke(.returnKey))
         let ran = try await workspace.waitForText { $0.contains(Self.pastePrefix + Self.copyOutput) }
-        verdict.expect(ran, "the terminal's copied output, pasted by Paste's key after \"\(Self.pastePrefix)\", runs (\(Self.pasted))")
+        verdict.expect(
+            ran,
+            "the terminal's copied output, pasted by Paste's key after \"\(Self.pastePrefix)\", runs (\(Self.pasted))"
+        )
     }
 }

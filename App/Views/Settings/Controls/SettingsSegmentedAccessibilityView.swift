@@ -11,7 +11,11 @@ final class SettingsSegmentedAccessibilityView: NSView {
     }
 
     /// Mirrors `segments` (titles, drawn frames, the chosen index); `select` picks a segment by index.
-    func update(segments: [SettingsSegmentedAccessibility.Segment], chosen: Int?, select: @escaping @MainActor (Int) -> Void) {
+    func update(
+        segments: [SettingsSegmentedAccessibility.Segment],
+        chosen: Int?,
+        select: @escaping @MainActor (Int) -> Void
+    ) {
         let changedChoice = elements.firstIndex(where: \.isChosen) != chosen
         if elements.count != segments.count {
             elements = segments.indices.map { _ in SettingsSegmentAccessibilityElement() }

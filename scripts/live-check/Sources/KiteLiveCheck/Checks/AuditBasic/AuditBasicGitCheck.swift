@@ -34,11 +34,16 @@ struct AuditBasicGitCheck: Check {
                 kit.recordTexts(window, "\(name) opened, Changes shown")
                 await kit.shot("\(name): branch line and Changes panel")
                 let missing = repo.missing(in: kit.texts(in: window))
-                verdict.expect(missing.isEmpty, "\(name) shows \(repo.expected.joined(separator: " / "))"
-                    + (missing.isEmpty ? "" : " (missing: \(missing.joined(separator: ", ")))"))
+                verdict.expect(
+                    missing.isEmpty,
+                    "\(name) shows \(repo.expected.joined(separator: " / "))"
+                        + (missing.isEmpty ? "" : " (missing: \(missing.joined(separator: ", ")))")
+                )
             }
             context.log("\(name): \(edge.status) \(edge.reason)")
-            if edge.isFailure, !outcome.isFailure { outcome = edge }
+            if edge.isFailure, !outcome.isFailure {
+                outcome = edge
+            }
         }
         return outcome
     }
@@ -79,8 +84,12 @@ struct AuditBasicGitCheck: Check {
     }
 
     @MainActor
-    private func press(_ label: String, inRowOf name: String, _ kit: AuditBasicSupport,
-                       _ verdict: inout EditorVerdict) async throws {
+    private func press(
+        _ label: String,
+        inRowOf name: String,
+        _ kit: AuditBasicSupport,
+        _ verdict: inout EditorVerdict
+    ) async throws {
         guard let row = Self.row(name, kit),
               let action = row.actionNames.first(where: { V1ActionName.matches($0, label) })
         else {

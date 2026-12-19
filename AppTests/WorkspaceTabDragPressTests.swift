@@ -23,7 +23,11 @@ struct WorkspaceTabDragPressTests {
     /// Left [x, a], right [b, c] with c active and the right pane focused (h12's set-up, files only).
     private func launch(_ fixture: WorkspaceFixture) async throws -> WorkspaceViewModel {
         for (index, name) in Self.names.enumerated() {
-            fixture.textFiles.setText(name + "\n", at: url(name), fingerprint: FakeTextFileService.fingerprint(Int64(index)))
+            fixture.textFiles.setText(
+                name + "\n",
+                at: url(name),
+                fingerprint: FakeTextFileService.fingerprint(Int64(index))
+            )
         }
         let workspace = fixture.makeWorkspace(project: Self.project)
         for name in Self.names.prefix(3) {

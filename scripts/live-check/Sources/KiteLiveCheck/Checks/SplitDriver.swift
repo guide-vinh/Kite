@@ -144,7 +144,8 @@ struct SplitDriver {
     func contentBottom() -> CGFloat? {
         if let text = editor.editor(in: Self.project),
            let scroll = editor.ancestor(of: text, role: EditorAX.scrollAreaRole) ?? Optional(text),
-           let frame = EditorAX.frame(scroll) {
+           let frame = EditorAX.frame(scroll)
+        {
             return frame.maxY
         }
         return editor.projectWindow(Self.project).flatMap(EditorAX.frame)?.maxY

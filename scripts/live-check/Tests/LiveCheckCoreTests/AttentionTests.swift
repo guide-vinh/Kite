@@ -1,6 +1,6 @@
 import CoreGraphics
-import Testing
 @testable import LiveCheckCore
+import Testing
 
 struct AttentionRowsSpecTests {
     private func row(_ name: String, _ state: String) -> L2MenuBarRow {
@@ -46,7 +46,12 @@ struct AttentionFocusJudgeTests {
     private let judge = AttentionFocusJudge(marker: "--name beta")
 
     private func reading(
-        terminal: Bool = true, text: String = "% claude --name beta", frame: CGRect? = CGRect(x: 0, y: 400, width: 1000, height: 300),
+        terminal: Bool = true, text: String = "% claude --name beta", frame: CGRect? = CGRect(
+            x: 0,
+            y: 400,
+            width: 1000,
+            height: 300
+        ),
         board: Bool = false
     ) -> AttentionFocusJudge.Reading {
         .init(
@@ -91,7 +96,10 @@ struct CopyHookPolicyTests {
     @Test func classicUsesItOnlyOnAHostedRunner() {
         #expect(CopyHookPolicy.usesHook(mode: .classic, environment: hosted))
         #expect(!CopyHookPolicy.usesHook(mode: .classic, environment: [:]))
-        #expect(!CopyHookPolicy.usesHook(mode: .classic, environment: ["RUNNER_ENVIRONMENT": "self-hosted", "GITHUB_ACTIONS": "true"]))
+        #expect(!CopyHookPolicy.usesHook(
+            mode: .classic,
+            environment: ["RUNNER_ENVIRONMENT": "self-hosted", "GITHUB_ACTIONS": "true"]
+        ))
         #expect(!CopyHookPolicy.usesHook(mode: .classic, environment: ["RUNNER_ENVIRONMENT": "github-hosted"]))
     }
 }

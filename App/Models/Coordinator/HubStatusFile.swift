@@ -23,6 +23,7 @@ struct HubStatusFile: Sendable, Equatable {
     private static var linePattern: Regex<(Substring, Substring, Substring)> {
         /^[-*+]?\s*(?:\*\*)?([A-Za-z][A-Za-z \-]{0,40}?)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/
     }
+
     private static let bold = "**"
     private static let doneWords = ["done", "xong", "finished", "ended"]
     /// "2026-12-02" or "2026-12-02 10:20", at the start of `last update:`.
@@ -122,7 +123,7 @@ struct HubStatusFile: Sendable, Equatable {
     }
 
     private mutating func append(_ text: String, to key: Key) {
-        let joined = [value(of: key), Self.clean(text)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+        let joined = [value(of: key), Self.clean(text)].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " ")
         set(joined, for: key)
     }
 }

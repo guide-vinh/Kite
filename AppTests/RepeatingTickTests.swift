@@ -1,8 +1,9 @@
 @testable import Kite
 import Testing
 
-/// `RepeatingTick` (G3-B item 0, FLAKES0118 A1): it ticks while running, stops on `stop()`, and a released tick ends its
-/// loop, so the action is never called after its owner is gone. The sleep is scripted, so no test races a wall clock.
+/// `RepeatingTick` (G3-B item 0, FLAKES0118 A1): it ticks while running, stops on `stop()`, and a released tick ends
+/// its loop, so the action is never called after its owner is gone. The sleep is scripted, so no test races a wall
+/// clock.
 @MainActor
 struct RepeatingTickTests {
     /// Never waited for: the scripted sleep decides when an interval has passed.
@@ -18,7 +19,7 @@ struct RepeatingTickTests {
         let tick = RepeatingTick(interval: Self.interval, sleep: sleep.sleep)
         let loop = tick.start { counter.value += 1 }
         #expect(tick.isRunning)
-        for ticks in 1...2 {
+        for ticks in 1 ... 2 {
             await sleep.waitForCalls(ticks)
             sleep.release()
         }

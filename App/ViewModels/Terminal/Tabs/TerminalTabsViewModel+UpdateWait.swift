@@ -2,9 +2,10 @@ import CoreKit
 import Foundation
 
 /// UPDATEWAIT: which tabs hold an update relaunch (`UpdateRelaunchGuard`). The quit question's probe
-/// (`closingActivity(of:)`, `+Termination`: the foreground job, else the shell's background jobs) with one difference: Claude Code or Codex idle at its prompt does not
-/// count (its tab is resumed after the update, AUTORESUME), while an agent that runs a command does (a tool command,
-/// such as a 15-minute script, runs outside the agent's process group: `AgentCommandReporting`).
+/// (`closingActivity(of:)`, `+Termination`: the foreground job, else the shell's background jobs) with one difference:
+/// Claude Code or Codex idle at its prompt does not count (its tab is resumed after the update, AUTORESUME), while an
+/// agent that runs a command does (a tool command, such as a 15-minute script, runs outside the agent's process group:
+/// `AgentCommandReporting`).
 extension TerminalTabsViewModel {
     /// The running tabs whose foreground job would be stopped by the update relaunch, in tab order.
     func updateBusyTabs() async -> [TerminalBusyTab] {

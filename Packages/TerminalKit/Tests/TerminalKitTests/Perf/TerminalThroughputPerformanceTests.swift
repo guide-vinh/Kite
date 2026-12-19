@@ -4,8 +4,9 @@ import TerminalCore
 import Testing
 
 /// M1, TE-PERF-01 (brief T17): the generated 50 MB fixtures fed headless into TerminalCore's `TerminalEmulator` at
-/// 120 × 40 with 10 000 lines of scrollback, in chunks of the PTY reader's size (`PTYLimits.readChunk`). `ContinuousClock` around the
-/// feeding only (the fixture and the chunks are built before). 3 runs, a fresh terminal each. Report only.
+/// 120 × 40 with 10 000 lines of scrollback, in chunks of the PTY reader's size (`PTYLimits.readChunk`).
+/// `ContinuousClock` around the feeding only (the fixture and the chunks are built before). 3 runs, a fresh terminal
+/// each. Report only.
 @Suite(.serialized, .enabled(if: TermPerfReport.isEnabled, TermPerfReport.disabledComment))
 struct TerminalThroughputPerformanceTests {
     static let columns = 120

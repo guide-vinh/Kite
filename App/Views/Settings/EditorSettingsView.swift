@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Settings > Editor: soft wrap by default, Show whitespace, auto-close and the tab width (Editing), the preview tab (Tabs, moved
-/// here from General in step 44), and the save clean-ups (On save, with a footnote). Every switch writes its setting
-/// at once and reaches every open editor through the shared models. Each title is a literal, so the compiler extracts
-/// it.
+/// Settings > Editor: soft wrap by default, Show whitespace, auto-close and the tab width (Editing), the preview tab
+/// (Tabs, moved here from General in step 44), and the save clean-ups (On save, with a footnote). Every switch writes
+/// its setting at once and reaches every open editor through the shared models. Each title is a literal, so the
+/// compiler extracts it.
 struct EditorSettingsView: View {
     @Bindable var editor: EditorSettingsViewModel
     @Bindable var general: GeneralSettingsViewModel

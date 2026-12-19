@@ -61,7 +61,8 @@ struct EditorAreaTerminalsView: View {
 
     private func content(_ tab: TerminalTab, isActive: Bool) -> some View {
         TerminalTabContentView(
-            tab: tab, isSelected: isActive, mayTakeFocus: { paneMayTakeFocus() && terminal.mayTakeFocus(tabID: tab.id) },
+            tab: tab, isSelected: isActive,
+            mayTakeFocus: { paneMayTakeFocus() && terminal.mayTakeFocus(tabID: tab.id) },
             isPlacedHere: { tab.isInEditorArea && isInPane(tab) },
             onRestart: { terminal.restart(id: tab.id) },
             onFocusChange: { isFocused in

@@ -191,8 +191,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// Window > Coordinator (`ProjectRailCommands`, step 52): opens the coordinator hub's project and its coordinator
     /// tab (`CoordinatorLauncher`); enabled also without a project window.
     case openCoordinator
-    /// Window > Coordinator Dashboard (`ProjectRailCommands`, HUBV2): shows or hides the dashboard beside the terminal of
-    /// the hub's window (`HubDashboardViewModel`); enabled only there.
+    /// Window > Coordinator Dashboard (`ProjectRailCommands`, HUBV2): shows or hides the dashboard beside the terminal
+    /// of the hub's window (`HubDashboardViewModel`); enabled only there.
     case toggleCoordinatorDashboard
     /// Window > AI Sessions (`SessionsBoardCommands`, G3, FR-TERM-91): opens the sessions board's card in the key
     /// project window, or closes it.

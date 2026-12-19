@@ -20,6 +20,7 @@ enum ChatImagePasteboardReader {
     static let directTypes: [(NSPasteboard.PasteboardType, ChatImageFormat)] = ChatImageFormat.allCases.map {
         (NSPasteboard.PasteboardType($0.utType.identifier), $0)
     }
+
     static let convertedTypes: [NSPasteboard.PasteboardType] = [
         .tiff, NSPasteboard.PasteboardType(UTType.heic.identifier),
     ]

@@ -4,7 +4,8 @@ import SwiftUI
 import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`): the account usage in the menu bar. `usage-item-<locale>-<light|dark>.png`,
-/// the status item in every usage and icon state; `usage-panel-<sample>-<locale>-<light|dark>.png`, the app's own panel.
+/// the status item in every usage and icon state; `usage-panel-<sample>-<locale>-<light|dark>.png`, the app's own
+/// panel.
 @MainActor
 @Suite(.tags(.rendering), .runsRendering)
 struct MenuBarUsageSnapshotTests {
@@ -17,7 +18,12 @@ struct MenuBarUsageSnapshotTests {
         for language in Self.languages {
             for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let view = MenuBarUsageSheet(language: language)
-                try await Self.render(view, name: "usage-item-\(language)", appearance: (name, appearance), in: directory)
+                try await Self.render(
+                    view,
+                    name: "usage-item-\(language)",
+                    appearance: (name, appearance),
+                    in: directory
+                )
             }
         }
     }

@@ -13,10 +13,10 @@ import LiveCheckCore
 ///     expect-board <rows> | expect-panel <rows>   (rows `beta=Needs you; alpha=Working; gamma`, top to bottom, or
 ///         `none`; the panel is opened by AXPress on the status item when it does not show)
 ///     expect-status <sessions> <needing> | expect-marks <needs-you pills> <needs-you tiles> | expect-dock <badge|none>
-///     expect-label | expect-no-label <text> (an element of any window of the copy, the panel included, has a label holding <text>)
-///     expect-focused-tab <marker> (the keyboard in a shown terminal that shows <marker>, no board card)
-///     openrow <name> (AXPress; also background: the background copy never activates, BOARDCLICK) | clickrow <name> |
-///         panelrow <name> | rowaction <name> = <action>   (classic only: each activates the copy)
+///     expect-label | expect-no-label <text> (an element of any window of the copy, the panel included, has a label
+///     holding <text>) expect-focused-tab <marker> (the keyboard in a shown terminal that shows <marker>, no board
+///     card) openrow <name> (AXPress; also background: the background copy never activates, BOARDCLICK) | clickrow
+///         <name> | panelrow <name> | rowaction <name> = <action>   (classic only: each activates the copy)
 ///     clickpanelrow <name> (one real-pointer click on the menu bar panel's row, MENUBAR0118: no eaten click)
 ///     timed-click <name> = <marker> (A8: real-pointer click on the board row, then the focus polled every 5 ms)
 extension Audit3Steps {
@@ -41,10 +41,10 @@ extension Audit3Steps {
         case "expect-marks": try await expectMarks(rest, &verdict)
         case "expect-dock": try await expectDock(rest, &verdict)
         case "expect-focused-tab": try await expectFocusedTab(rest, &verdict)
-        case "openrow": try gate.press(try boardRow(rest)) // BOARDCLICK: the background copy never activates.
-        case "panelrow": try activating(verb) { try gate.press(try panelRow(rest)) }
+        case "openrow": try gate.press(boardRow(rest)) // BOARDCLICK: the background copy never activates.
+        case "panelrow": try activating(verb) { try gate.press(panelRow(rest)) }
         case "clickrow", "clickpanelrow":
-            let frame = try frame(of: try verb == "clickrow" ? boardRow(rest) : panelRow(rest), rest)
+            let frame = try frame(of: verb == "clickrow" ? boardRow(rest) : panelRow(rest), rest)
             try await gate.pointerClick(at: CGPoint(x: frame.midX, y: frame.midY))
         case "rowaction": try rowAction(rest)
         case "timed-click": try await timedClick(rest, &verdict)
@@ -53,7 +53,10 @@ extension Audit3Steps {
                 EditorAX.first(under: window) { ($0.label ?? "").contains(rest) } != nil
             }
             let wanted = verb == "expect-label"
-            verdict.expect(found == wanted, "\(wanted ? "an" : "no") element labelled with \"\(rest)\" (any window, panel included)")
+            verdict.expect(
+                found == wanted,
+                "\(wanted ? "an" : "no") element labelled with \"\(rest)\" (any window, panel included)"
+            )
         default: return try await runHub(verb, rest, verdict: &verdict)
         }
         return true
@@ -204,7 +207,7 @@ extension Audit3Steps {
     private func timedClick(_ rest: String, _ verdict: inout EditorVerdict) async throws {
         let parts = rest.components(separatedBy: " = ")
         guard parts.count == 2 else { throw EditorCheckError.notFound("timed-click needs `name = marker`") }
-        let frame = try frame(of: try boardRow(parts[0]), parts[0])
+        let frame = try frame(of: boardRow(parts[0]), parts[0])
         let judge = AttentionFocusJudge(marker: parts[1])
         let reader = attention
         let readCost = Self.meanCost(of: Self.readCostSamples) { _ = reader.focusIsTerminal() }

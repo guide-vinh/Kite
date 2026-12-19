@@ -38,8 +38,8 @@ public enum ChatSendFixture {
     // MARK: Texts in the copy (Chat.xcstrings)
 
     public static let composerLabel = "Message to Claude"
-    /// CHATIMAGE: the message sent with a pasted image, the image's thumbnail and remove button as VoiceOver reads them,
-    /// and the image: an invented 1×1 PNG.
+    /// CHATIMAGE: the message sent with a pasted image, the image's thumbnail and remove button as VoiceOver reads
+    /// them, and the image: an invented 1×1 PNG.
     public static let imageMessage = "Describe this image"
     public static let pastedImageLabel = "Pasted image 1"
     public static let removeImageButton = "Remove image"
@@ -52,6 +52,7 @@ public enum ChatSendFixture {
         temporaryDirectory.appendingPathComponent(bundleID, isDirectory: true)
             .appendingPathComponent("ChatImages", isDirectory: true)
     }
+
     public static let stopButton = "Stop"
     public static let sendButton = "Send"
     public static let waitingNotice = "Claude is waiting for a choice in the terminal"

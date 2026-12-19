@@ -33,8 +33,11 @@ extension ChatSendCheck {
             written = Self.images(in: folder).filter { !before.contains($0) }
             return written.count == 1
         }
-        verdict.require(written.count == 1, "one temp file is written in the copy's own temp folder",
-                        seen: "\(written.count) new in \(folder.path)")
+        verdict.require(
+            written.count == 1,
+            "one temp file is written in the copy's own temp folder",
+            seen: "\(written.count) new in \(folder.path)"
+        )
         guard let file = written.first else { return }
         try await showTerminal(context, screen)
         // The path as the copy built it, or with symlinks resolved (/var is /private/var).
@@ -45,8 +48,11 @@ extension ChatSendCheck {
             StubPasteEcho.submittedPaste(in: $0).map(expected.contains) ?? false
         }
         let seen = StubPasteEcho.submittedPaste(in: workspace.terminalText) ?? "no submitted paste"
-        verdict.require(received, "the stub reads the message and the image's path in one paste, then Return",
-                        seen: seen)
+        verdict.require(
+            received,
+            "the stub reads the message and the image's path in one paste, then Return",
+            seen: seen
+        )
         let exists = FileManager.default.fileExists(atPath: file.path)
         verdict.require(exists, "the image file exists while the session uses it", seen: exists ? "exists" : "missing")
         try await reopen(context, screen)

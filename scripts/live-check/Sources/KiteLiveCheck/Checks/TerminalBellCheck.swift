@@ -5,10 +5,10 @@ import LiveCheckCore
 
 /// I: in-sync (Kite engine). `printf '\a'` in the selected tab: that pill gets no mark (a tab in view is only
 /// flashed); with the system's Reduce Motion on (the hosted runner's image) it gets "Bell rang" instead of the flash,
-/// never "Needs you" (`AttentionMark.inViewBell`). Then `sleep 2; printf '\a'` in that tab and "+" at once: the new tab is selected when the bell rings,
-/// so the bell's tab needs the user and its pill's combined label gets "Needs you". The bell's tab is the pill that
-/// was selected (`AXSelected`), not the first one: tabs of earlier checks can be restored (HARNESS2 run 1 had seven,
-/// the bell's the sixth) (step 50 A3, `terminal.tab.needsYou`; before it was
+/// never "Needs you" (`AttentionMark.inViewBell`). Then `sleep 2; printf '\a'` in that tab and "+" at once: the new tab
+/// is selected when the bell rings, so the bell's tab needs the user and its pill's combined label gets "Needs you".
+/// The bell's tab is the pill that was selected (`AXSelected`), not the first one: tabs of earlier checks can be
+/// restored (HARNESS2 run 1 had seven, the bell's the sixth) (step 50 A3, `terminal.tab.needsYou`; before it was
 /// "Bell rang"); pressing that pill (AXPress, its default action) selects it and every mark goes.
 /// The flash is not observable by AX (its overlay is hidden from Accessibility and lasts a moment); "no sound" is the
 /// catalog's manual part.

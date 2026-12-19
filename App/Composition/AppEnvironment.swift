@@ -105,10 +105,11 @@ final class AppEnvironment {
     /// The Terms & Conditions asked at launch and shown from the Kite menu (TERMS, `+Terms`).
     let terms: TermsViewModel
     #if DEBUG
-    /// The live-check harness's command channel, only in its renamed copy's Debug build (LIVEFREE, `LiveCheckHook`).
-    private(set) var liveCheckHook: LiveCheckHook?
-    /// Keeps the copy's windows on the harness's screen (SECONDSCREEN, `LiveCheckWindowPlacer`); copy only.
-    private(set) var liveCheckWindowPlacer: LiveCheckWindowPlacer?
+        /// The live-check harness's command channel, only in its renamed copy's Debug build (LIVEFREE,
+        /// `LiveCheckHook`).
+        private(set) var liveCheckHook: LiveCheckHook?
+        /// Keeps the copy's windows on the harness's screen (SECONDSCREEN, `LiveCheckWindowPlacer`); copy only.
+        private(set) var liveCheckWindowPlacer: LiveCheckWindowPlacer?
     #endif
 
     /// Builds every part in the order of `+Assembly` and `+WindowAssembly`, then wires what needs the finished
@@ -157,13 +158,13 @@ final class AppEnvironment {
     /// window switcher, the quick switcher and the rail.
     private func connectParts(windowCoordinator: ProjectWindowCoordinator, bundle: Bundle, logger: Logger) {
         #if DEBUG
-        liveCheckHook = Self.liveCheckHook(
-            bundle: bundle, keymap: keymapSettings, registry: workspaces, dashboard: hubDashboard,
-            rail: projectRail, board: sessionsBoard, updates: updates, logger: logger
-        )
-        liveCheckWindowPlacer = LiveCheckWindowPlacer.installIfRequested(
-            bundle: bundle, arguments: ProcessInfo.processInfo.arguments, logger: logger
-        )
+            liveCheckHook = Self.liveCheckHook(
+                bundle: bundle, keymap: keymapSettings, registry: workspaces, dashboard: hubDashboard,
+                rail: projectRail, board: sessionsBoard, updates: updates, logger: logger
+            )
+            liveCheckWindowPlacer = LiveCheckWindowPlacer.installIfRequested(
+                bundle: bundle, arguments: ProcessInfo.processInfo.arguments, logger: logger
+            )
         #endif
         windowCoordinator.didCloseProject = { [projectWindowSwitcher, projectSwitcher, projectRail] url in
             projectWindowSwitcher.unregister(url)
@@ -179,9 +180,9 @@ final class AppEnvironment {
     }
 
     /// Kite's own terminal, its options read from `store` at each new tab; the view reads the input behaviour from
-    /// `store` when it applies; sessions follow `live` (the Settings scrollback length and key options) while they run. ⌘-clicked
-    /// project files go to `linkRouter` (it holds the registry weakly; the provider's closures hold the router). Every
-    /// shell gets `program` (step 50 A10). Internal so tests build the provider the way the app does.
+    /// `store` when it applies; sessions follow `live` (the Settings scrollback length and key options) while they run.
+    /// ⌘-clicked project files go to `linkRouter` (it holds the registry weakly; the provider's closures hold the
+    /// router). Every shell gets `program` (step 50 A10). Internal so tests build the provider the way the app does.
     static func terminalSessionProvider(
         store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter,
         live: (scrollback: TerminalScrollbackLength, keys: TerminalKeyOptions), program: TerminalProgramIdentity?,

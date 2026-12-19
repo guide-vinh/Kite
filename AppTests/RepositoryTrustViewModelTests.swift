@@ -29,7 +29,8 @@ struct RepositoryTrustViewModelTests {
 
         #expect(await answer.value == .withRepositoryHooks)
         #expect(model.requests.isEmpty)
-        #expect(store.value(for: AppSettings.trustedRepositories)[Samples.repositoryID] == Samples.hooksOnly.fingerprint)
+        #expect(store.value(for: AppSettings.trustedRepositories)[Samples.repositoryID] == Samples.hooksOnly
+            .fingerprint)
         // Same code: no question, even from a fresh model over the same settings.
         let fresh = RepositoryTrustViewModel(store: store)
         #expect(await fresh.decide(Samples.request(Samples.hooksOnly)) == .withRepositoryHooks)
@@ -104,7 +105,7 @@ struct RepositoryTrustViewModelTests {
             report: RepositoryCodeReport(repositoryID: "/home/sample/Other/.git", items: Samples.hooksOnly.items),
             origin: URL(filePath: "/home/sample/Other", directoryHint: .isDirectory)
         )
-        let answers = [await ask(model, commit), await ask(model, stage), await ask(model, other)]
+        let answers = await [ask(model, commit), ask(model, stage), ask(model, other)]
 
         model.trust(commit)
 
@@ -140,10 +141,22 @@ struct RepositoryTrustViewModelTests {
     }
 
     @Test func theFingerprintCoversKindNameAndValue() {
-        let base = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .command, name: "a", value: "b")])
-        let renamed = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .command, name: "a2", value: "b")])
-        let revalued = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .command, name: "a", value: "c")])
-        let rekinded = RepositoryCodeReport(repositoryID: "r", items: [RepositoryCodeItem(kind: .hooksPath, name: "a", value: "b")])
+        let base = RepositoryCodeReport(
+            repositoryID: "r",
+            items: [RepositoryCodeItem(kind: .command, name: "a", value: "b")]
+        )
+        let renamed = RepositoryCodeReport(
+            repositoryID: "r",
+            items: [RepositoryCodeItem(kind: .command, name: "a2", value: "b")]
+        )
+        let revalued = RepositoryCodeReport(
+            repositoryID: "r",
+            items: [RepositoryCodeItem(kind: .command, name: "a", value: "c")]
+        )
+        let rekinded = RepositoryCodeReport(
+            repositoryID: "r",
+            items: [RepositoryCodeItem(kind: .hooksPath, name: "a", value: "b")]
+        )
         let digested = RepositoryCodeReport(repositoryID: "r", items: [
             RepositoryCodeItem(kind: .command, name: "a", value: "b", contentDigest: "sha256:00"),
         ])

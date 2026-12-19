@@ -162,7 +162,8 @@ struct TerminalDriver {
         }
     }
 
-    /// Ends a session: closes every project (answering Terminate, which also ends running commands). Errors are logged, so the check's own outcome stays.
+    /// Ends a session: closes every project (answering Terminate, which also ends running commands). Errors are logged,
+    /// so the check's own outcome stays.
     func finish() async {
         do {
             try await workspace.closeAllProjects()

@@ -21,8 +21,8 @@ extension WorkspaceViewModel {
         }
         guard !git.isAttached else { return } // Another run attached it meanwhile.
         services.logger.log(level: GitPanelTrace.level, """
-            Git panel: connecting (services resolved by another caller first: \(resolvedBefore, privacy: .public))
-            """)
+        Git panel: connecting (services resolved by another caller first: \(resolvedBefore, privacy: .public))
+        """)
         git.attach(gitServices.status)
         branchPopup.attach(gitServices.branches, trust: gitServices.trust)
         changes.attach(gitServices)

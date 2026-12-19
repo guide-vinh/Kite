@@ -35,5 +35,4 @@ struct GridPrintableKeysTests {
         }
         #expect(harness.bytes == expected)
     }
-
 }

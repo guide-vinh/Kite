@@ -4,8 +4,9 @@ import SwiftUI
 import Testing
 
 /// AUDIT3 BASICS follow-up: the buttons that take the keyboard focus on the Welcome window (Open Folder, a recent
-/// project row; More stays a menu button) and the sidebar's chips, the selected one too, are each one accessibility element with the button
-/// role and their own label, so a focused one is announced as that button and not as the group around it.
+/// project row; More stays a menu button) and the sidebar's chips, the selected one too, are each one accessibility
+/// element with the button role and their own label, so a focused one is announced as that button and not as the group
+/// around it.
 @MainActor
 @Suite(.serialized)
 struct KeyboardStopAccessibilityTests {
@@ -39,7 +40,8 @@ struct KeyboardStopAccessibilityTests {
         defer { window.close() }
         LayoutElementCollector.enableAccessibility()
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        let buttons = AccessibilityNodeWalker.nodes(in: window).filter { $0.role == NSAccessibility.Role.button.rawValue }.map(\.label)
+        let buttons = AccessibilityNodeWalker.nodes(in: window)
+            .filter { $0.role == NSAccessibility.Role.button.rawValue }.map(\.label)
         #expect(buttons.contains("Files"))
         #expect(buttons.contains("Changes (2)"), "the selected chip: \(buttons)")
         #expect(buttons.contains("Run"))

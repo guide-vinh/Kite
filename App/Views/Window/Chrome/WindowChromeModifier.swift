@@ -23,8 +23,8 @@ struct WindowChromeModifier: ViewModifier {
                 }
             }
             .navigationTitle(title)
-            // Welcome's toolbar is not hidden: hiding the window toolbar takes the title bar's close, minimise and zoom
-            // buttons with it on macOS 27 (FIXBASICS, BASICS2 bug 7). Welcome has no toolbar items, so none shows.
+        // Welcome's toolbar is not hidden: hiding the window toolbar takes the title bar's close, minimise and zoom
+        // buttons with it on macOS 27 (FIXBASICS, BASICS2 bug 7). Welcome has no toolbar items, so none shows.
     }
 
     /// Removes the toolbar's title item (the window title stays set). Its title view spans the main column's top row

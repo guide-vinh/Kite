@@ -39,7 +39,8 @@ struct TabStripDropZone: ViewModifier {
            let centre = TabStripDropTarget.lineX(
                forSlot: target.slot, chipFrames: state.chipFrames(order, in: strip), spacing: spacing,
                leadingX: leadingX
-           ) {
+           )
+        {
             TabStripInsertionLine(height: lineHeight)
                 .offset(x: centre - Layout.tabStripInsertionLineWidth / 2)
                 .allowsHitTesting(false)

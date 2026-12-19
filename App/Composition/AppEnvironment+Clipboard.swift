@@ -6,9 +6,9 @@ extension AppEnvironment {
     /// (`LiveCheckHookPolicy.clipboardName`) so a live check never reads or replaces the person's clipboard.
     static func clipboardName(bundle: Bundle) -> String? {
         #if DEBUG
-        bundle.bundleIdentifier.flatMap(LiveCheckHookPolicy.clipboardName(bundleID:))
+            bundle.bundleIdentifier.flatMap(LiveCheckHookPolicy.clipboardName(bundleID:))
         #else
-        nil
+            nil
         #endif
     }
 }

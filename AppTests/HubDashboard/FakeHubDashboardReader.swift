@@ -23,7 +23,8 @@ final class FakeHubDashboardReader: HubDashboardFileReading {
             current.reads.append(hub)
             return current.sources ?? HubDashboardSources(
                 hub: hub, projects: .failure(HubFileFailure(problem: .missing)),
-                ledger: .failure(HubFileFailure(problem: .missing)), statuses: [:], readAt: Date(timeIntervalSince1970: 0)
+                ledger: .failure(HubFileFailure(problem: .missing)), statuses: [:],
+                readAt: Date(timeIntervalSince1970: 0)
             )
         }
     }

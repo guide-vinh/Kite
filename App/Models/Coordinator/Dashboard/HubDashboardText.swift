@@ -85,14 +85,29 @@ enum HubDashboardText {
     ) -> String {
         switch problem {
         case .missing:
-            String(localized: "hubDashboard.problem.missing", defaultValue: "\(file) is missing", table: table,
-                   bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.problem.missing",
+                defaultValue: "\(file) is missing",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .tooLarge:
-            String(localized: "hubDashboard.problem.tooLarge", defaultValue: "\(file) is too large to read",
-                   table: table, bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.problem.tooLarge",
+                defaultValue: "\(file) is too large to read",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .unreadable:
-            String(localized: "hubDashboard.problem.unreadable", defaultValue: "\(file) could not be read",
-                   table: table, bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.problem.unreadable",
+                defaultValue: "\(file) could not be read",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .noPath: text("hubDashboard.problem.noPath", bundle, locale)
         case .folderMissing: text("hubDashboard.problem.folderMissing", bundle, locale)
         }
@@ -143,20 +158,45 @@ enum HubDashboardText {
     ) -> String {
         switch kind {
         case .working:
-            String(localized: "hubDashboard.summary.working", defaultValue: "\(count) working", table: table,
-                   bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.summary.working",
+                defaultValue: "\(count) working",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .needsYou:
-            String(localized: "hubDashboard.summary.needsYou", defaultValue: "\(count) need you", table: table,
-                   bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.summary.needsYou",
+                defaultValue: "\(count) need you",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .blocked:
-            String(localized: "hubDashboard.summary.blocked", defaultValue: "\(count) blocked", table: table,
-                   bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.summary.blocked",
+                defaultValue: "\(count) blocked",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .notOpen:
-            String(localized: "hubDashboard.summary.notOpen", defaultValue: "\(count) not open", table: table,
-                   bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.summary.notOpen",
+                defaultValue: "\(count) not open",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         case .idle:
-            String(localized: "hubDashboard.summary.idle", defaultValue: "\(count) idle", table: table,
-                   bundle: bundle, locale: locale)
+            String(
+                localized: "hubDashboard.summary.idle",
+                defaultValue: "\(count) idle",
+                table: table,
+                bundle: bundle,
+                locale: locale
+            )
         }
     }
 

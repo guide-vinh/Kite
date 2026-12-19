@@ -7,7 +7,11 @@ import Foundation
 /// a `Limits.coverageGrid` × `Limits.coverageGrid` grid of points.
 public enum WindowCoverage {
     /// The share of sample points of `window` that no rectangle in `above` covers (0 … 1).
-    public static func visibleShare(of window: CGRect, under above: [CGRect], grid: Int = Limits.coverageGrid) -> Double {
+    public static func visibleShare(
+        of window: CGRect,
+        under above: [CGRect],
+        grid: Int = Limits.coverageGrid
+    ) -> Double {
         guard grid > 0, !window.isEmpty else { return 0 }
         var visible = 0
         for column in 0 ..< grid {

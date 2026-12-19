@@ -3,8 +3,8 @@ import CoreKit
 import Foundation
 import TerminalKit
 
-/// The session provider of `TerminalSurface.init(configuration:host:)`: Kite's own engine with `configuration.options`, its
-/// logs under the host's subsystem, ⌘-clicked project files sent to the host (revealed in Finder when it declines).
+/// The session provider of `TerminalSurface.init(configuration:host:)`: Kite's own engine with `configuration.options`,
+/// its logs under the host's subsystem, ⌘-clicked project files sent to the host (revealed in Finder when it declines).
 @MainActor
 enum TerminalSurfaceDefaultProvider {
     static func make(

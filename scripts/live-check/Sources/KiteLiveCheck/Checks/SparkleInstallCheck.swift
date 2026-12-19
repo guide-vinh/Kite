@@ -100,7 +100,7 @@ struct SparkleInstallCheck: Check {
             return !context.copyIsAlive
         }
         verdict.require(quit, "the copy quits for Sparkle's install", seen: quit ? "quit" : "runs")
-        let named = (0..<Self.sessions.count).allSatisfy { marker.contains("\"tabIndex\":\($0)") }
+        let named = (0 ..< Self.sessions.count).allSatisfy { marker.contains("\"tabIndex\":\($0)") }
         verdict.require(named, "the relaunch marker names the three tabs", seen: marker.isEmpty ? "none seen" : marker)
         driver.relaunch.writeEvidence("sp-marker.json", text: marker)
     }
@@ -121,7 +121,8 @@ struct SparkleInstallCheck: Check {
             do {
                 _ = try await driver.context.gate.pressWindowButtonThroughHook(answer)
             } catch {
-                // The copy may quit while the answer is on its way (Sparkle's install goes on): logged, the wait goes on.
+                // The copy may quit while the answer is on its way (Sparkle's install goes on): logged, the wait goes
+                // on.
                 driver.context.log("answer \(answer): \(error.localizedDescription)")
             }
         }
@@ -135,18 +136,26 @@ struct SparkleInstallCheck: Check {
         let context = driver.context
         let oldPID = context.pid
         let relaunched = try await driver.waitForRelaunchedCopy(after: oldPID)
-        verdict.require(relaunched != nil, "Sparkle relaunches the copy", seen: relaunched.map { "pid \($0)" } ?? "none")
+        verdict.require(
+            relaunched != nil,
+            "Sparkle relaunches the copy",
+            seen: relaunched.map { "pid \($0)" } ?? "none"
+        )
         guard let relaunched else { return }
         try context.adopt(pid: relaunched)
         let shell = ProcessEnvironmentReader.value(SparkleLocalFeed.shellVariable, pid: relaunched)
         verdict.require(
-            shell == driver.relaunch.fixture.shellWrapper.path, "Sparkle's relaunch runs the copy with the fixture shell",
+            shell == driver.relaunch.fixture.shellWrapper.path,
+            "Sparkle's relaunch runs the copy with the fixture shell",
             seen: shell ?? "unreadable"
         )
         try await requireScreen(driver, &verdict)
         let installed = try await driver.relaunch.build()
         verdict.require(installed == next, "the copy is the installed build", seen: "\(installed) (was \(build))")
-        try await driver.relaunch.t43.terminal.waitUntilShown(FixtureContents.inSyncRepo, what: "after Sparkle's relaunch")
+        try await driver.relaunch.t43.terminal.waitUntilShown(
+            FixtureContents.inSyncRepo,
+            what: "after Sparkle's relaunch"
+        )
         var resumed: [String] = []
         _ = try await Waiter.until(timeout: Timing.updateRelaunchResumeWait) {
             resumed = try await driver.relaunch.resumedSessionIDs()
@@ -162,7 +171,10 @@ struct SparkleInstallCheck: Check {
         let gone = marker == nil || marker == Self.storedNil // The store writes a removed value as JSON null.
         verdict.require(gone, "the marker is gone after the relaunch", seen: marker ?? "no value")
         let tree = try await driver.relaunch.workspace.processTree().descendants(of: context.pid)
-        driver.relaunch.writeEvidence("sp-processes-after-install.txt", text: tree.map(\.arguments).joined(separator: "\n"))
+        driver.relaunch.writeEvidence(
+            "sp-processes-after-install.txt",
+            text: tree.map(\.arguments).joined(separator: "\n")
+        )
         await driver.relaunch.t43.terminal.captureProjectWindow()
     }
 

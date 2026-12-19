@@ -54,7 +54,8 @@ struct TerminalAgentKeyParityTests {
 
     /// The bytes the terminal sends (measured, x1a2). ⌥← / ⌥→ are `ESC b` / `ESC f`, as Terminal.app sends them
     /// (FR-TERM-34a, FIXBASICS 2026-12-09); x1a2 measured the xterm form `CSI 1;3D` / `CSI 1;3C`, which zsh printed
-    /// as ";3D" (BASICS2 bug 4). Readline, zsh, vim and Claude Code's input read `ESC b` / `ESC f` as word left / right.
+    /// as ";3D" (BASICS2 bug 4). Readline, zsh, vim and Claude Code's input read `ESC b` / `ESC f` as word left /
+    /// right.
     private static let shared: [String: [UInt8]] = [
         "⌃C": [0x03], "⌃V": [0x16], "⌃_": [0x1F], "⌃G": [0x07], "⌃O": [0x0F], "⌃R": [0x12], "⌃T": [0x14],
         "⌃J": [0x0A], "⌥↩": [escape, 0x0D], "⌥⌫": [escape, delete], "⇧Tab": Array("\u{1B}[Z".utf8),

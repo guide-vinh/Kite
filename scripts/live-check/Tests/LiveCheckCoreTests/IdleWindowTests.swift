@@ -37,8 +37,8 @@ struct IdleWindowTests {
         #expect(rows.allSatisfy { (CheckCatalog.idleWindowEstimates[$0] ?? 0) > 0 })
         #expect(Set(CheckCatalog.idleWindowEstimates.keys) == Set(rows))
         let total = rows.compactMap { CheckCatalog.idleWindowEstimates[$0] }.reduce(0, +)
-        // SP.edge, SP.keys and TT.fullscreen (integ21), TT.fsrestore (MAXRESTORE, 60 s), IW.hunk (20 s) and TT.imagelink
-        // (IMGLINK, 50 s) joined; together they passed 7 min (467 s).
+        // SP.edge, SP.keys and TT.fullscreen (integ21), TT.fsrestore (MAXRESTORE, 60 s), IW.hunk (20 s) and
+        // TT.imagelink (IMGLINK, 50 s) joined; together they passed 7 min (467 s).
         #expect(total <= 8 * 60)
     }
 

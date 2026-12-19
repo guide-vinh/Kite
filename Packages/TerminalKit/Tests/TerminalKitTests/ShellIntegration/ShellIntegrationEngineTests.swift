@@ -133,5 +133,4 @@ struct ShellIntegrationEngineTests {
         #expect(narrow.dropLast().allSatisfy { $0.exitStatus != nil && $0.commandStartLine != nil })
         #expect(narrow.suffix(4).map(\.exitStatus) == before.suffix(4).map(\.exitStatus))
     }
-
 }

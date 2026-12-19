@@ -26,8 +26,12 @@ struct HubDashboardSnapshot: Sendable, Equatable {
         rows.count { $0.state.kind == kind }
     }
 
-    init(rows: [HubSupervisorRow], otherLines: [String] = [], projectsProblem: HubFileProblem? = nil,
-         ledgerProblem: HubFileProblem? = nil) {
+    init(
+        rows: [HubSupervisorRow],
+        otherLines: [String] = [],
+        projectsProblem: HubFileProblem? = nil,
+        ledgerProblem: HubFileProblem? = nil
+    ) {
         self.rows = rows
         self.otherLines = otherLines
         self.projectsProblem = projectsProblem
@@ -38,8 +42,13 @@ struct HubDashboardSnapshot: Sendable, Equatable {
         let ledger = (try? sources.ledger.get()) ?? HubLedgerFile(entries: []) // Its failure: `ledgerProblem`.
         let entries = sources.entries
         rows = entries.map { entry in
-            Self.row(entry, status: sources.statuses[entry.name], ledger: ledger.entry(for: entry.name),
-                     live: live.session(for: entry), calendar: calendar)
+            Self.row(
+                entry,
+                status: sources.statuses[entry.name],
+                ledger: ledger.entry(for: entry.name),
+                live: live.session(for: entry),
+                calendar: calendar
+            )
         }
         let listed = Set(entries.map(\.name))
         let strays = ledger.entries.filter { !listed.contains($0.project) }.map(Self.line)
@@ -58,7 +67,7 @@ struct HubDashboardSnapshot: Sendable, Equatable {
         if case let .loaded(_, modified) = read {
             updated = modified ?? status?.lastUpdateDate(calendar: calendar)
         }
-        let decisions = [ledger?.decision, status?.decision].compactMap { $0 }
+        let decisions = [ledger?.decision, status?.decision].compactMap(\.self)
         return HubSupervisorRow(
             name: entry.name, folder: entry.folder,
             state: .state(status: status?.stateKind, live: live?.state),
@@ -79,7 +88,7 @@ struct HubDashboardSnapshot: Sendable, Equatable {
 
     /// A ledger line of a project that `projects.md` does not list, as text.
     private static func line(_ entry: HubLedgerEntry) -> String {
-        let task = [entry.taskID, HubNoneValue.value(entry.taskTitle)].compactMap { $0 }.joined(separator: " ")
+        let task = [entry.taskID, HubNoneValue.value(entry.taskTitle)].compactMap(\.self).joined(separator: " ")
         return [entry.project, task, entry.status].compactMap(HubNoneValue.value).joined(separator: " · ")
     }
 
@@ -89,7 +98,7 @@ struct HubDashboardSnapshot: Sendable, Equatable {
         return texts.filter { seen.insert(HubMarkdownTable.normalized($0)).inserted }
     }
 
-    private static func problem<Value>(_ result: Result<Value, HubFileFailure>) -> HubFileProblem? {
+    private static func problem(_ result: Result<some Any, HubFileFailure>) -> HubFileProblem? {
         if case let .failure(failure) = result {
             return failure.problem
         }

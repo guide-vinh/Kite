@@ -44,8 +44,10 @@ struct FileTreeClickFocusHostedTests {
         _ = try giveKeyboardElsewhere(in: shot.window)
         try FirstClickProbe.click(at: FirstClickProbe.centre(ofRow: 1, in: outline), in: shot.window)
         #expect(await Poll.until(timeout: .seconds(2)) { shot.workspace.selection == rows[1].node.url }, "row selected")
-        #expect(await Poll.until(timeout: .seconds(2)) { hasKeyboard(outline, in: shot.window) },
-                "the tree has the keyboard, not \(responderName(shot.window))")
+        #expect(
+            await Poll.until(timeout: .seconds(2)) { hasKeyboard(outline, in: shot.window) },
+            "the tree has the keyboard, not \(responderName(shot.window))"
+        )
         await shot.close()
     }
 

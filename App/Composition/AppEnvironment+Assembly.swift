@@ -13,10 +13,10 @@ extension AppEnvironment {
     /// The loggers, the launch timer and the settings store.
     static func context(bundle: Bundle, processEnvironment: [String: String]) -> AppEnvironmentContext {
         #if DEBUG
-        // The live-check copy relaunched by Sparkle keeps the harness's fixture shell (`LiveCheckShellPolicy`).
-        let processEnvironment = LiveCheckShellPolicy.environment(
-            processEnvironment, bundleID: bundle.bundleIdentifier ?? ""
-        )
+            // The live-check copy relaunched by Sparkle keeps the harness's fixture shell (`LiveCheckShellPolicy`).
+            let processEnvironment = LiveCheckShellPolicy.environment(
+                processEnvironment, bundleID: bundle.bundleIdentifier ?? ""
+            )
         #endif
         let appName = Self.appName(from: bundle)
         let subsystem = bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName

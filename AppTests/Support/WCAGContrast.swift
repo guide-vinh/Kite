@@ -94,8 +94,8 @@ enum WCAGContrast {
         String(format: "%.2f", ratio)
     }
 
-    /// An SGR 2 (dim / faint) color as the contrast tables assume it: a fixed 50 % blend of the foreground toward the background
-    /// (`NSColor.dimmedColor(towards:)`, `MacExtensions.swift:43`).
+    /// An SGR 2 (dim / faint) color as the contrast tables assume it: a fixed 50 % blend of the foreground toward the
+    /// background (`NSColor.dimmedColor(towards:)`, `MacExtensions.swift:43`).
     static func halfDim(_ foreground: RGBA, on background: RGBA) -> RGBA {
         RGBA(
             red: (foreground.red + background.red) / 2,

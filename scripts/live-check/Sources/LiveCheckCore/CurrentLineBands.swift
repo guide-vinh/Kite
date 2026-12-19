@@ -33,7 +33,8 @@ public enum CurrentLineBands {
         for color in samples.values {
             counts[color, default: 0] += 1
         }
-        let ranked = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.lexicographicallyPrecedes($1.key) }
+        let ranked = counts
+            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.lexicographicallyPrecedes($1.key) }
         guard let background = ranked.first?.key else { return [] }
         return samples.filter { !similar($0.value, background) }.map(\.key).sorted()
     }

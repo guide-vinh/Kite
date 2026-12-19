@@ -38,7 +38,9 @@ struct AuditTrustCheck: Check {
     ) async throws {
         let asked = try await pressStageAndWaitForSheet(editor, &verdict, what: "Stage, pre-commit hook only")
         verdict.require(!asked, "pre-commit only: Stage asks nothing (git add runs no pre-commit)", seen: "\(asked)")
-        if asked { _ = try editor.answer([Self.cancel]) }
+        if asked {
+            _ = try editor.answer([Self.cancel])
+        }
         let staged = try await Waiter.until(timeout: Self.wait) { try await !stagedNames(repo, context).isEmpty }
         let names = try await stagedNames(repo, context)
         verdict.require(staged, "pre-commit only: Stage stages at once", seen: names)
@@ -76,7 +78,7 @@ struct AuditTrustCheck: Check {
     ) async throws {
         _ = try editor.answer([Self.trust])
         let staged = try await Waiter.until(timeout: Self.wait) { try await !stagedNames(repo, context).isEmpty }
-        verdict.require(staged, "Trust and Continue stages the file", seen: "\(try await stagedNames(repo, context))")
+        try await verdict.require(staged, "Trust and Continue stages the file", seen: "\(stagedNames(repo, context))")
         guard let unstage = try button(Self.unstage, editor) else {
             verdict.require(false, "an Unstage button shows for the staged file", seen: "none")
             return
@@ -85,9 +87,15 @@ struct AuditTrustCheck: Check {
         try await Waiter.pause(Self.settle)
         let sheet = sheetShown(editor)
         verdict.require(!sheet, "trusted: Unstage asks nothing", seen: sheet ? "the trust sheet" : "no sheet")
-        if sheet { _ = try editor.answer([Self.cancel]) }
+        if sheet {
+            _ = try editor.answer([Self.cancel])
+        }
         let unstaged = try await Waiter.until(timeout: Self.wait) { try await stagedNames(repo, context).isEmpty }
-        verdict.require(unstaged, "Unstage unstages without a question", seen: "\(try await stagedNames(repo, context))")
+        try await verdict.require(
+            unstaged,
+            "Unstage unstages without a question",
+            seen: "\(stagedNames(repo, context))"
+        )
     }
 
     @MainActor
@@ -98,7 +106,9 @@ struct AuditTrustCheck: Check {
         let asked = try await pressStageAndWaitForSheet(editor, &verdict, what: "Stage after the hook changed")
         verdict.require(asked, "a changed hook asks again", seen: "\(asked)")
         _ = await context.screenshot()
-        if asked { _ = try editor.answer([Self.cancel]) }
+        if asked {
+            _ = try editor.answer([Self.cancel])
+        }
     }
 
     @MainActor
@@ -126,7 +136,7 @@ struct AuditTrustCheck: Check {
     /// The Changes section header that carries `name` as a named action ("Changes, 1, Stage all").
     @MainActor
     private func button(_ name: String, _ editor: EditorDriver) throws -> AXElement? {
-        EditorAX.first(under: try editor.requireWindow(Self.project)) { element in
+        try EditorAX.first(under: editor.requireWindow(Self.project)) { element in
             element.actionNames.contains { V1ActionName.matches($0, name) }
         }
     }

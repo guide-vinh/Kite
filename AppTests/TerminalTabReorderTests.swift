@@ -36,7 +36,7 @@ struct TerminalTabReorderTests {
         }
     }
 
-    @Test func aPanelDropReordersOnlyThePanel() async throws {
+    @Test func aPanelDropReordersOnlyThePanel() async {
         let viewModel = await openPanel(tabs: 4)
         name(viewModel, ["a", "B", "c", "d"])
         let ids = viewModel.tabs.map(\.id)
@@ -71,7 +71,7 @@ struct TerminalTabReorderTests {
         #expect(fixture.sessionProvider.sessions.allSatisfy { $0.startCount == 1 && $0.terminateCount == 0 })
     }
 
-    @Test func theEditorStripsOrderIsTakenAndRestored() async throws {
+    @Test func theEditorStripsOrderIsTakenAndRestored() async {
         let first = await openPanel(tabs: 4)
         name(first, ["U1", "p", "U2", "U3"])
         let ids = first.tabs.map(\.id)

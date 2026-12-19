@@ -18,7 +18,11 @@ struct WorkspaceTabsLayoutStartTests {
             loader: loader, sessionProvider: fixture.sessionProvider,
             appearance: AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier()),
             projectRoot: Self.project, logger: WorkspaceFixture.logger, aiSession: .inert(settings: fixture.store),
-            memory: TerminalTabsMemory(store: fixture.store, folderExists: { _ in true }, folderReadTimeout: .seconds(1))
+            memory: TerminalTabsMemory(
+                store: fixture.store,
+                folderExists: { _ in true },
+                folderReadTimeout: .seconds(1)
+            )
         )
         let workspace = fixture.makeWorkspace(project: Self.project, loader: loader, terminal: terminal)
         await workspace.environmentLoader.load()
@@ -45,7 +49,7 @@ struct WorkspaceTabsLayoutStartTests {
         #expect(await Poll.until { run.workspace.editorTabs.activeTab?.terminal?.id == opened.id })
     }
 
-    @Test func twoAISessionsInTabsLayoutAreTaggedWithDistinctNames() async throws {
+    @Test func twoAISessionsInTabsLayoutAreTaggedWithDistinctNames() async {
         let fixture = WorkspaceFixture()
         let workspace = await launch(fixture)
         defer { workspace.close() }
@@ -58,7 +62,8 @@ struct WorkspaceTabsLayoutStartTests {
         #expect(lines == ["claude --name alpha", "claude --name alpha-2"], "the second session gets its own name")
         #expect(started.map(\.claudeSessionName) == ["alpha", "alpha-2"], "each new tab is tagged")
         #expect(workspace.terminal.tabs.first?.claudeSessionName == nil, "the first, plain tab is not tagged")
-        #expect(started.allSatisfy { $0.isInEditorArea })
+        let allInEditorArea = started.allSatisfy(\.isInEditorArea)
+        #expect(allInEditorArea)
     }
 
     @Test func theCoordinatorInTabsLayoutTagsItsOwnTab() async throws {

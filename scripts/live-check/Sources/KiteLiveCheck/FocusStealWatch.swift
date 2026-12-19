@@ -49,7 +49,9 @@ final class FocusStealWatch {
     private func poll() {
         let now = isCopyFrontmost
         let since = lastStep.map { clock.now - $0.at }
-        switch FocusStealPolicy.classify(wasCopy: wasCopy, isCopy: now, lastStep: lastStep?.name, sinceLastStep: since) {
+        switch FocusStealPolicy
+            .classify(wasCopy: wasCopy, isCopy: now, lastStep: lastStep?.name, sinceLastStep: since)
+        {
         case .none:
             break
         case let .takenBy(step):

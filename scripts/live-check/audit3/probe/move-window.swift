@@ -8,12 +8,14 @@ guard args.count == 4, let x = Double(args[2]), let y = Double(args[3]),
 else {
     print("move-window: usage or app not running"); exit(1)
 }
+
 let element = AXUIElementCreateApplication(app.processIdentifier)
 var windows: CFTypeRef?
 AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &windows)
 guard let first = (windows as? [AXUIElement])?.first else {
     print("move-window: no window"); exit(1)
 }
+
 var point = CGPoint(x: x, y: y)
 if let value = AXValueCreate(.cgPoint, &point) {
     print("move-window: \(AXUIElementSetAttributeValue(first, kAXPositionAttribute as CFString, value).rawValue)")
