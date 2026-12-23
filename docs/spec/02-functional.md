@@ -902,7 +902,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `FileTreePressSelectionTests.swift`;
   real pointer: live-check steps `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`; the tree's own rows:
   `dropopen/h5-tree`, `h7-rowdrags`, `treemove/h1-rightfile`, `treemove/h2-chat`, `treemove/h3-straight`,
-  `treemove/h4-finder`, `treemove/h5-modes`.
+  `treemove/h4-finder`, `treemove/h5-modes`, `treemove/h6-unopened`.
 
 ### FR-TREE-25 · Drop files from Finder: the copy
 - **Statement:** After a drop, once the drag has ended, Kite shall copy each item into the highlighted folder, off the
@@ -977,8 +977,9 @@ shall select one row and open it as before; several rows open nothing and the ed
 not saved across relaunch (ADR 2026-12-19 tree-selection-not-saved). A right-click on a selected row shall open the menu
 for all selected rows: Open with Default App, Copy (⌘C), Copy Path and Copy Relative Path (one line per item) and Move
 to Trash act on all; New File, New Folder, Reveal in Finder, Quick Look, Open Terminal Here, Paste, Duplicate and
-Rename are shown disabled. A right-click on a row outside several selected rows shall select that row first. Move to
-Trash (menu, ⌘⌫, the keymap's trash key) shall ask ONE confirmation naming the count, and one Edit > Undo shall put
+Rename are shown disabled. A right-click on a row outside several selected rows shall select that row first,
+without opening it; a row selected but not opened (by its menu, or as the last of several rows) opens at its next plain
+click. Move to Trash (menu, ⌘⌫, the keymap's trash key) shall ask ONE confirmation naming the count, and one Edit > Undo shall put
 every trashed item back; an item whose old place is taken by something created since is not put back (a banner names
 it, nothing is overwritten) and the rest are (ADR 2026-12-19 trash-undo-one-step). TREEMULTI-A.
 ### FR-EDIT-01 · Open a text file in the editor

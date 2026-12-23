@@ -11,6 +11,8 @@ import Observation
 ///
 /// The mouse is Finder's: a press selects a row that is not selected without opening it (`rowPressed`), and the click
 /// it ends as opens it (`rowClicked`, or the list's own change when that comes first); a drag leaves it selected only.
+/// A row left selected without being opened any other way (a right click outside several rows, the last of several rows
+/// to stay) opens at its next plain click too.
 @MainActor
 @Observable
 final class FileTreeSelectionViewModel {
@@ -24,7 +26,7 @@ final class FileTreeSelectionViewModel {
     @ObservationIgnored var onFollow: (@MainActor (URL) -> Void)?
 
     @ObservationIgnored private let tree: FileTreeViewModel
-    /// The row a press selected and no click opened yet.
+    /// The primary row while nothing opened it yet: a press, a row menu or the loss of other rows made it primary.
     @ObservationIgnored private var unopened: URL?
 
     init(tree: FileTreeViewModel) {
@@ -56,8 +58,8 @@ final class FileTreeSelectionViewModel {
     func listChanged(_ urls: Set<URL>) {
         let next = current.applying(urls, rows: rowURLs)
         state = next
-        unopened = nil
         guard next.isMultiple else {
+            unopened = nil
             onSelect?(next.primary)
             return
         }
@@ -72,8 +74,8 @@ final class FileTreeSelectionViewModel {
         followPrimary()
     }
 
-    /// A click on a row ended: opens the row its press selected, once. The list reports no change for a row that is
-    /// selected already, so a click on a row left selected by a drag opens it here too.
+    /// A click on a row ended: opens the row when it is selected and not opened yet, once. The list reports no change
+    /// for a row that is selected already, so a click on a row left selected by a drag or a menu opens it here.
     func rowClicked(_ url: URL) {
         guard unopened == url, currentSelection?() == url, !current.isMultiple else { return }
         unopened = nil
@@ -126,6 +128,7 @@ final class FileTreeSelectionViewModel {
 
     private func followPrimary() {
         guard let primary = state.primary, primary != currentSelection?() else { return }
+        unopened = primary
         onFollow?(primary)
     }
 }

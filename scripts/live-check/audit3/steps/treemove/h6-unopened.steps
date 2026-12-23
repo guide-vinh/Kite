@@ -1,0 +1,59 @@
+# TREEMOVE B3a, hosted (classic, real pointer and HID keys), Split layout: a row selected without being opened (by its
+# menu, or as the last of several rows) opens at its next plain click, and no hover plate stays on a row the pointer
+# left. H01 and H02 drag with hdrag: rowdrag puts the pointer back where it was, so the row under it is rightly hovered.
+sh rm -rf tm6 && mkdir -p tm6 && cd tm6 && for n in fa fb fc fd fe ff; do echo "$n-body" > $n.txt; done && echo ok
+project tm6
+wait 3000
+row M01 a right click outside several rows, the menu closed, then a click on that row opens it
+hclick 1 tree:fa.txt
+wait 1000
+hclick 1 tree:fb.txt +cmd
+wait 600
+expect-tree-selected fa.txt | fb.txt
+hright tree:fd.txt
+wait 600
+hkey esc
+wait 800
+expect-tree-selected fd.txt
+expect-editor fa-body
+hclick 1 tree:fd.txt
+wait 1000
+expect-tree-selected fd.txt
+expect-editor fd-body
+shotscreen M01 the row clicked after its menu
+row M02 the last of several rows, the others gone, opens at a click
+hclick 1 tree:fa.txt
+wait 1000
+hclick 1 tree:fb.txt +cmd
+wait 600
+hclick 1 tree:fc.txt +cmd
+wait 600
+hclick 1 tree:fa.txt +cmd
+wait 600
+expect-tree-selected fb.txt | fc.txt
+sh rm tm6/fc.txt && echo ok
+wait 2000
+expect-no-tree fc.txt
+expect-tree-selected fb.txt
+expect-editor fa-body
+hclick 1 tree:fb.txt
+wait 1000
+expect-editor fb-body
+row H01 a row clicked, another row dragged onto the terminal, the pointer left there: no hover plate in the tree
+hclick 1 tree:fa.txt
+wait 1000
+hdrag hold=300 tree:fd.txt -> win:-300,-150
+wait 1200
+expect-tree-selected fd.txt
+expect-term tm6/fd.txt
+shotscreen H01 the pointer over the terminal
+row H02 a dragged row, no longer selected, keeps no hover plate either
+hclick 1 tree:fe.txt
+wait 1000
+hhover win:-300,-150
+wait 600
+shotscreen H02 the pointer over the terminal again
+row H03 the hover plate is there while the pointer is on a row
+hhover tree:fa.txt
+wait 600
+shotscreen H03 the pointer on fa.txt

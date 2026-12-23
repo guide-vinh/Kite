@@ -9,6 +9,7 @@ import Testing
 struct FileTreePressSelectionTests {
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
     private let names = ["a.txt", "b.txt", "c.txt"]
+    private let fixture = WorkspaceFixture()
 
     private func url(_ name: String) -> URL {
         root.appending(path: name, directoryHint: .notDirectory)
@@ -16,13 +17,13 @@ struct FileTreePressSelectionTests {
 
     /// A tree with the workspace's selection and the rows it was asked to open.
     private func makeSelection() async -> (selection: FileTreeSelectionViewModel, log: Log, task: Task<Void, Never>) {
-        let fixture = WorkspaceFixture()
         await fixture.lister.setChildren(names.map { FileNodeFactory.file($0, in: root) }, of: root)
         let workspace = fixture.makeWorkspace(project: root)
         let task = Task { await workspace.start() }
         #expect(await Poll.until { workspace.tree.rows.count == names.count })
         let selection = FileTreeSelectionViewModel(tree: workspace.tree)
         let log = Log()
+        log.tree = workspace.tree
         selection.currentSelection = { log.selected }
         selection.onFollow = { log.selected = $0 }
         selection.onSelect = {
@@ -35,6 +36,7 @@ struct FileTreePressSelectionTests {
     private final class Log {
         var selected: URL?
         var opened: [String] = []
+        var tree: FileTreeViewModel?
     }
 
     @Test func aPressSelectsWithoutOpeningAndItsClickOpensOnce() async {
@@ -89,5 +91,38 @@ struct FileTreePressSelectionTests {
         selection.rowPressed(url("c.txt"))
         #expect(selection.selectedURLs == [url("c.txt")])
         #expect(log.opened == ["a.txt"], "only the first click opened a file")
+    }
+
+    /// The menu of a row outside several selected rows selects it without opening it; closed, a click opens the row.
+    @Test func aRowSelectedByItsMenuOpensAtItsNextClick() async {
+        let (selection, log, task) = await makeSelection()
+        defer { task.cancel() }
+        selection.listChanged([url("a.txt")])
+        selection.listChanged([url("a.txt"), url("b.txt")])
+        selection.menuOpened(on: [url("c.txt")])
+        selection.workspaceSelectionChanged(to: url("c.txt")) // The view hears of the new selection.
+        #expect(selection.selectedURLs == [url("c.txt")])
+        #expect(log.opened == ["a.txt"], "the menu opens no file")
+        selection.rowClicked(url("c.txt")) // Selected already: the list reports no change.
+        #expect(log.opened == ["a.txt", "c.txt"])
+        selection.rowClicked(url("c.txt"))
+        #expect(log.opened == ["a.txt", "c.txt"], "once")
+    }
+
+    /// ⌘-click takes the open row out, then the other row's file is gone: the row left was never opened.
+    @Test func theLastOfSeveralRowsOpensAtItsNextClick() async {
+        let (selection, log, task) = await makeSelection()
+        defer { task.cancel() }
+        selection.listChanged([url("a.txt")])
+        selection.listChanged([url("a.txt"), url("b.txt")])
+        selection.listChanged([url("a.txt"), url("b.txt"), url("c.txt")])
+        selection.listChanged([url("b.txt"), url("c.txt")])
+        #expect(log.selected == url("b.txt"))
+        await fixture.lister.setChildren(["a.txt", "b.txt"].map { FileNodeFactory.file($0, in: root) }, of: root)
+        await log.tree?.refresh(root)
+        #expect(selection.selectedURLs == [url("b.txt")])
+        #expect(log.opened == ["a.txt"])
+        selection.rowClicked(url("b.txt"))
+        #expect(log.opened == ["a.txt", "b.txt"])
     }
 }

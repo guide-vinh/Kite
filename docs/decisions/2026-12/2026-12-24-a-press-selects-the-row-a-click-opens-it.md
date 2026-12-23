@@ -19,6 +19,8 @@
   caught up. (c) select when the drag starts: not what a press does in Finder, and round 1 of B3a did that and dragged
   the wrong file.
 - **Consequences:** After a drag the row is selected while the editor still shows the file from before; a click on the
-  row opens it. A drag that starts with the click that activates the window goes through the rows' own gestures and does
-  not select. Proof: `AppTests/TreeRowPressTests.swift`, `AppTests/FileTreePressSelectionTests.swift`; hosted steps
-  `treemove/h1-rightfile`, `h3-straight`, `h4-finder` (its F01 fails without the press's selection), `h5-modes`.
+  row opens it. The same holds for a row its menu selected, or the last of several rows to stay.
+  A drag that starts with the click that activates the window goes through the rows' own gestures and does not
+  select. Proof: `AppTests/TreeRowPressTests.swift`, `AppTests/FileTreePressSelectionTests.swift`; hosted steps
+  `treemove/h1-rightfile`, `h3-straight`, `h4-finder` (its F01 fails without the press's selection), `h5-modes`,
+  `h6-unopened`.
