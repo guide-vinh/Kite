@@ -56,6 +56,30 @@ struct FileTreeOutlineTests {
         #expect(names(tree) == ["a", "c.txt"])
     }
 
+    /// The second key arrives while the folder is still listed, when its row still says closed (hosted gate
+    /// 51399235621: a second ⌘↓ closed the folder).
+    @Test(arguments: [true, false])
+    func aSecondOpeningKeyDuringTheListingKeepsTheFolderOpen(byArrow: Bool) async {
+        let tree = await loadedTree()
+        let folder = folderA
+        func openingKey() async {
+            if byArrow {
+                #expect(await tree.moveByArrow(opens: true, at: folder) == nil)
+            } else {
+                #expect(await tree.openRow(at: folder))
+            }
+        }
+        await lister.hold()
+        let first = Task { await openingKey() }
+        #expect(await Poll.until { await lister.heldCount == 1 })
+        #expect(names(tree) == ["a", "c.txt"], "still being listed")
+        await openingKey()
+        #expect(tree.isExpanded(folder))
+        await lister.release()
+        await first.value
+        #expect(names(tree) == ["a", "a1.txt", "c.txt"])
+    }
+
     @Test func leftOnAFileSelectsItsFolder() async throws {
         let tree = await loadedTree()
         _ = await tree.toggleFolder(at: folderA)
