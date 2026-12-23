@@ -13,8 +13,9 @@
   `TreeRowPressMonitor` (a local monitor owned by `TreeDropView`) calls the table's `mouseDown` with the original
   press and keeps the event from the window, so the rows' SwiftUI gestures never see it (`TreeRowPress.rowForTable`,
   pure). The table then selects, takes ⌘- and ⇧-clicks (TREEMULTI) and drags the PRESSED row with its own picture;
-  Finder's rule is AppKit's: dragging a row that is not selected drags it and selects it, dragging a selected row
-  drags the selection. When the press ends as a click on its row, the monitor tells the tree
+  dragging a row that is not selected drags that row, dragging a selected row keeps the selection. (Corrected
+  2026-12-24: AppKit does not select the row it drags from; the press selects it, ADR
+  2026-12-24-a-press-selects-the-row-a-click-opens-it.) When the press ends as a click on its row, the monitor tells the tree
   (`TreeRowPressTree.clicked`): the tree takes the keyboard (FIXBASICS7) and a second click opens the row (permanent
   tab, folder open or close), so Return stays Rename. Left to the window as before: a press on a folder's disclosure
   button (`TreeRowPress.disclosureSpan`, the row's layout with `Layout.treeDisclosureHitSlop`), ⌃-clicks (the menu),
@@ -32,8 +33,8 @@
   editor tab chips do: two owners again. (f) remove the rows' gestures and `takesFirstClick`: the activating click
   (UX1-12) and its hosted tests rely on them, and a SwiftUI row may still hold the press; the monitor does not depend
   on what SwiftUI does with it.
-- **Consequences:** A drag of a row that is not selected moves the selection to it, so the editor shows it in the
-  preview tab, as a click does (FR-TREE-24, FR-TERM-45). A drag that starts with the click activating the window still
+- **Consequences:** A drag of a row that is not selected moves the selection to it; the editor keeps its file (ADR
+  2026-12-24-a-press-selects-the-row-a-click-opens-it; FR-TREE-24, FR-TERM-45). A drag that starts with the click activating the window still
   goes the old way (rare: the window was in the back). A press within 4 pt of a disclosure button is the button's.
   Proof: `AppTests/TreeRowPressTests.swift`; hosted steps `dropopen/h5-tree`, `treemove/h1-rightfile`,
   `treemove/h2-chat`, `treemove/h3-straight` (straight drags down to a terminal, Chat's composer and another app, from

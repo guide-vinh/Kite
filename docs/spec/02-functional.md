@@ -890,16 +890,19 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (700 ms). Near the top or bottom edge the tree scrolls. A drag that started in Kite, or that may not be copied, is
   refused; a tree row dragged onto a terminal works as in FR-TERM-45. The tree's rows are dragged by the list's table:
   a row dragged and released inside the tree changes nothing, whatever its direction (no highlight stays, the next
-  row drag and a right click work); a drag that starts on a row that is not selected selects that row and carries its
-  file (onto a terminal, the editor, Chat's composer, another app), a drag of the selected row carries the selection.
+  row drag and a right click work). A press on a row that is not selected selects that row and opens nothing; the click
+  it ends as opens the file, and a drag carries that row's file (onto a terminal, the editor, Chat's composer, another
+  app) while the editor keeps its file. A drag from a selected row keeps the selection, also of several rows.
 - **Rationale:** PO 2026-12-08; ADR 2026-12-08 files-dropped-on-the-tree-are-copied; ADR 2026-12-19
-  the-tree-s-table-drags-the-pressed-row.
+  the-tree-s-table-drags-the-pressed-row; ADR 2026-12-24 a-press-selects-the-row-a-click-opens-it.
 - **Acceptance:** As in the statement.
 - **Source:** `App/Views/Files/TreeDropView.swift`, `App/Models/Files/TreeDropTarget.swift`,
   `App/ViewModels/Files/FileTreeDropViewModel.swift`, `App/Views/Files/TreeDropHighlight.swift`.
-- **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all), `TreeRowPressTests.swift`;
+- **Verification hint:** `FileTreeDropTests.swift`, `TreeDropViewHostedTests.swift` (all), `TreeRowPressTests.swift`,
+  `FileTreePressSelectionTests.swift`;
   real pointer: live-check steps `treefiles/h1-drop`, `h2-modes`, `h3-dark-vi`; the tree's own rows:
-  `dropopen/h5-tree`, `h7-rowdrags`, `treemove/h1-rightfile`, `treemove/h2-chat`, `treemove/h3-straight`.
+  `dropopen/h5-tree`, `h7-rowdrags`, `treemove/h1-rightfile`, `treemove/h2-chat`, `treemove/h3-straight`,
+  `treemove/h4-finder`, `treemove/h5-modes`.
 
 ### FR-TREE-25 · Drop files from Finder: the copy
 - **Statement:** After a drop, once the drag has ended, Kite shall copy each item into the highlighted folder, off the

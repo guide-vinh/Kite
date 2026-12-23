@@ -4,11 +4,20 @@ import AppKit
 /// 2026-12-19-the-tree-s-table-drags-the-pressed-row). The rows' SwiftUI gestures (`takesFirstClick`, the taps in
 /// `FileTreeView`) held a press back from the table until the pointer had moved, and the table then dragged the row
 /// under the pointer by that time: a drag going down onto Chat's composer carried the row below the pressed one. A
-/// press the table gets at once drags the pressed row with its own picture, selects it first when it is not selected
-/// (Finder's rule), and keeps the table's ⌘- and ⇧-clicks. Pure.
+/// press the table gets at once drags the pressed row with its own picture and keeps the table's ⌘- and ⇧-clicks. A
+/// plain press on a row that is not selected selects it first (Finder's rule, `selectsRow`, ADR
+/// 2026-12-24-a-press-selects-the-row-a-click-opens-it). Pure.
 enum TreeRowPress {
     /// A press with ⌃ is a right click: the list's menu takes it as before.
     static let menuPress: NSEvent.ModifierFlags = .control
+    /// A press with ⌘ or ⇧ changes a several-row selection: the table's own gesture, at the click.
+    static let selectionChange: NSEvent.ModifierFlags = [.command, .shift]
+
+    /// Whether a press handed to the table selects its row before the table has it: a plain press on a row that is
+    /// not selected. A selected row keeps the selection, so a drag that starts on it leaves several rows selected.
+    static func selectsRow(modifiers: NSEvent.ModifierFlags, isSelected: Bool) -> Bool {
+        !isSelected && modifiers.isDisjoint(with: selectionChange)
+    }
 
     /// The row whose press goes straight to the table, or `nil` to leave the press to the window as before: the window
     /// is not the key window of the active app (the activating click is the rows' own, UX1-12), ⌃ is held, the press is

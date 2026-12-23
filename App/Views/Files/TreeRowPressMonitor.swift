@@ -2,7 +2,9 @@ import AppKit
 
 /// The left mouse over the Files tree, seen by a local event monitor before the window handles it: a press on a row
 /// (`TreeRowPress.rowForTable`) goes straight to the list's table, which selects, drags (the pressed row, its own
-/// picture) and takes ⌘- and ⇧-clicks as AppKit does; the rows' SwiftUI gestures never see it. When the press ends as a
+/// picture) and takes ⌘- and ⇧-clicks as AppKit does; the rows' SwiftUI gestures never see it. A plain press on a row
+/// that is not selected first selects it in the tree's model (`TreeRowPressTree.pressed`), never in the table: whether
+/// or not the list has caught up when the drag starts, the table drags the pressed row alone. When the press ends as a
 /// click on the same row, the tree hears of it (`TreeRowPressTree.clicked`: keyboard, double click). Every other event
 /// goes on untouched.
 @MainActor
@@ -58,6 +60,9 @@ final class TreeRowPressMonitor {
             pending = nil
             guard let table, let press = press(event, in: table, isActiveKeyWindow: isActiveKeyWindow) else {
                 return event
+            }
+            if TreeRowPress.selectsRow(modifiers: event.modifierFlags, isSelected: tree.isSelected(press.url)) {
+                tree.pressed(press.url)
             }
             if let end = deliver(table, event), end.type == .leftMouseUp {
                 finish(press, releasedAt: end.locationInWindow)

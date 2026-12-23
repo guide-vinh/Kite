@@ -8,6 +8,9 @@ import Observation
 /// Several rows open nothing: the workspace keeps the primary row (`onFollow` only when the primary changes). The
 /// several rows are shown only while their primary is still the workspace's selection, so a selection made elsewhere
 /// (an editor tab activated, a reveal) collapses them to that one row.
+///
+/// The mouse is Finder's: a press selects a row that is not selected without opening it (`rowPressed`), and the click
+/// it ends as opens it (`rowClicked`, or the list's own change when that comes first); a drag leaves it selected only.
 @MainActor
 @Observable
 final class FileTreeSelectionViewModel {
@@ -21,6 +24,8 @@ final class FileTreeSelectionViewModel {
     @ObservationIgnored var onFollow: (@MainActor (URL) -> Void)?
 
     @ObservationIgnored private let tree: FileTreeViewModel
+    /// The row a press selected and no click opened yet.
+    @ObservationIgnored private var unopened: URL?
 
     init(tree: FileTreeViewModel) {
         self.tree = tree
@@ -51,11 +56,28 @@ final class FileTreeSelectionViewModel {
     func listChanged(_ urls: Set<URL>) {
         let next = current.applying(urls, rows: rowURLs)
         state = next
+        unopened = nil
         guard next.isMultiple else {
             onSelect?(next.primary)
             return
         }
         followPrimary()
+    }
+
+    /// A plain press on a row that is not selected: it becomes the selection, and nothing opens, as the press may
+    /// start a drag (a terminal tab the row is dragged to must stay in front).
+    func rowPressed(_ url: URL) {
+        state = TreeSelection(single: url)
+        unopened = url
+        followPrimary()
+    }
+
+    /// A click on a row ended: opens the row its press selected, once. The list reports no change for a row that is
+    /// selected already, so a click on a row left selected by a drag opens it here too.
+    func rowClicked(_ url: URL) {
+        guard unopened == url, currentSelection?() == url, !current.isMultiple else { return }
+        unopened = nil
+        onSelect?(url)
     }
 
     /// ⌘A in the tree: every visible row.
@@ -67,6 +89,9 @@ final class FileTreeSelectionViewModel {
     func workspaceSelectionChanged(to url: URL?) {
         if state.primary != url {
             state = TreeSelection(single: url)
+        }
+        if unopened != url {
+            unopened = nil
         }
     }
 

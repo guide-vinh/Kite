@@ -49,14 +49,27 @@ struct TreeRowPressTests {
         ) == nil, "a file row has no button")
     }
 
-    private func makeMonitor(clicks: @escaping (URL, Int) -> Void) -> TreeRowPressMonitor {
+    @Test func onlyAPlainPressOnARowNotSelectedSelectsIt() {
+        #expect(TreeRowPress.selectsRow(modifiers: [], isSelected: false))
+        #expect(TreeRowPress.selectsRow(modifiers: .option, isSelected: false))
+        #expect(!TreeRowPress.selectsRow(modifiers: [], isSelected: true), "a drag keeps the several rows")
+        for modifier in [NSEvent.ModifierFlags.command, .shift, [.command, .shift]] {
+            #expect(!TreeRowPress.selectsRow(modifiers: modifier, isSelected: false), "the table's own gesture")
+        }
+    }
+
+    private func makeMonitor(
+        selected: Set<String> = [], presses: @escaping @MainActor (URL) -> Void = { _ in },
+        clicks: @escaping @MainActor (URL, Int) -> Void
+    ) -> TreeRowPressMonitor {
         let rows = (0 ..< 4).map { index in
             FileTreeRow(node: FileNodeFactory.file("f\(index).txt", in: Self.root), depth: 0, isExpanded: false)
         }
         let monitor = TreeRowPressMonitor()
-        monitor.tree = TreeRowPressTree(rows: { rows }, indent: 14, disclosureWidth: 12) { url, count in
-            clicks(url, count)
-        }
+        monitor.tree = TreeRowPressTree(
+            rows: { rows }, indent: 14, disclosureWidth: 12,
+            isSelected: { selected.contains($0.lastPathComponent) }, pressed: presses, clicked: clicks
+        )
         return monitor
     }
 
@@ -77,6 +90,33 @@ struct TreeRowPressTests {
         let second = try #require(fixture.event(.leftMouseDown, atRow: 2, clickCount: 2))
         _ = monitor.handle(second, table: fixture.table, isActiveKeyWindow: true) { _, _ in up }
         #expect(clicked == ["f2.txt 1", "f2.txt 2"], "a double click opens the row")
+    }
+
+    /// Finder's rule: the pressed row is selected in the model before the table has the press; the table's own
+    /// selection is left alone, so the drag it starts carries the pressed row whatever the list has drawn by then.
+    @Test func aPressSelectsItsRowBeforeTheTableHasIt() throws {
+        let fixture = RowsTableFixture(rows: 4)
+        var order: [String] = []
+        let monitor = makeMonitor(
+            selected: ["f1.txt", "f3.txt"], presses: { order.append($0.lastPathComponent) }, clicks: { _, _ in }
+        )
+        func press(_ row: Int, _ modifiers: NSEvent.ModifierFlags = []) throws -> [String] {
+            order = []
+            let down = try #require(fixture.event(.leftMouseDown, atRow: row, modifiers: modifiers))
+            _ = monitor.handle(down, table: fixture.table, isActiveKeyWindow: true) { table, _ in
+                order.append("table \(table.selectedRowIndexes.count)")
+                return nil
+            }
+            return order
+        }
+        #expect(try press(2) == ["f2.txt", "table 0"])
+        #expect(try press(1) == ["table 0"], "one of several selected rows")
+        #expect(try press(2, .command) == ["table 0"])
+        #expect(try press(2, .shift) == ["table 0"])
+        let down = try #require(fixture.event(.leftMouseDown, atRow: 2))
+        order = []
+        _ = monitor.handle(down, table: fixture.table, isActiveKeyWindow: false) { _, _ in nil }
+        #expect(order.isEmpty, "the activating click is the rows' own")
     }
 
     @Test func aDragIsNoClick() throws {
