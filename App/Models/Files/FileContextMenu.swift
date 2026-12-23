@@ -115,6 +115,16 @@ struct FileContextMenu: Equatable, Sendable {
         if case .treeItems = target {
             return severalItemSections(hasRelativePath: hasRelativePath)
         }
+        return fullTreeSections(open: open, copy: copy, isBackground: isBackground, canPaste: canPaste)
+    }
+
+    /// The tree menu for one row or the empty area: creation, open, clipboard, copy paths, rename and trash.
+    private static func fullTreeSections(
+        open: [FileContextMenuItem],
+        copy: [FileContextMenuItem],
+        isBackground: Bool,
+        canPaste: Bool
+    ) -> [[FileContextMenuItem]] {
         let treeOpen = open.flatMap { item in
             item.action == .openWithDefaultApp
                 ? [item, FileContextMenuItem(action: .quickLook, isEnabled: !isBackground)] : [item]
