@@ -6,7 +6,8 @@ import LiveCheckCore
 /// CROSSMODE (2026-12-05 audit): the steps that walk one feature under another mode — the terminal's own text, a
 /// click on text printed in a terminal (a link) with the real pointer, full screen, and the update relaunch.
 ///
-///     termtext <label> | expect-term <text> | expect-no-term <text>
+///     termtext <label> | expect-term <text> | expect-no-term <text> (a text wrapped at the terminal's width counts
+///     as shown, for both: `TerminalWrapReading`)
 ///     expect-claude <name> (a terminal shows Kite's launch line of the Claude session <name>, `--settings` and the
 ///     wrapped rows allowed: `ClaudeLaunchReading`) | expect-key-window <title> (the copy's focused window is titled
 ///     <title>, or "<tab> — <title>")
@@ -45,9 +46,11 @@ extension Audit3Steps {
     func expectCrossMode(_ verb: String, _ rest: String, verdict: inout EditorVerdict) throws -> Bool {
         switch verb {
         case "expect-term":
-            verdict.expect(terminalTexts().contains { $0.contains(rest) }, "a terminal shows \"\(rest)\"")
+            let shown = terminalTexts().contains { TerminalWrapReading.shows(rest, in: $0) }
+            verdict.expect(shown, "a terminal shows \"\(rest)\"")
         case "expect-no-term":
-            verdict.expect(!terminalTexts().contains { $0.contains(rest) }, "no terminal shows \"\(rest)\"")
+            let shown = terminalTexts().contains { TerminalWrapReading.shows(rest, in: $0) }
+            verdict.expect(!shown, "no terminal shows \"\(rest)\"")
         case "expect-claude":
             verdict.expect(
                 terminalTexts().contains { ClaudeLaunchReading.showsLaunch(of: rest, in: $0) },

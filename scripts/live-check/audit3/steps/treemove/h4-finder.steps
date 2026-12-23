@@ -1,0 +1,76 @@
+# TREEMOVE B3a, hosted (classic, real pointer and HID keys), Split layout: Finder's rule for a press on a tree row (ADR
+# 2026-12-24-a-press-selects-the-row-a-click-opens-it). Control: with the press's selection taken out, F01 and F02 FAIL.
+sh rm -rf tm4 && mkdir -p tm4 && cd tm4 && for n in fa fb fc fd fe ff fg; do echo "$n-body" > $n.txt; done && echo ok
+project tm4
+wait 3000
+row F01 a drag from a row that is not selected selects it, carries its file and opens nothing
+hclick 1 tree:fa.txt
+wait 1000
+expect-tree-selected fa.txt
+expect-editor fa-body
+rowdrag-straight 300 fc.txt -> (terminal)
+wait 1200
+expect-tree-selected fc.txt
+expect-term tm4/fc.txt
+expect-no-term tm4/fd.txt
+expect-no-term tm4/fa.txt
+expect-editor fa-body
+expect-no-editor fc-body
+shotscreen F01 after the drag
+row F02 a click on the row a drag left selected opens it
+hclick 1 tree:fc.txt
+wait 1000
+expect-tree-selected fc.txt
+expect-editor fc-body
+row F03 a drag from one of several selected rows keeps the selection
+hkey esc
+hclick 1 tree:fb.txt
+wait 800
+hclick 1 tree:fd.txt +cmd
+wait 400
+hclick 1 tree:fe.txt +cmd
+wait 600
+expect-tree-selected fb.txt | fd.txt | fe.txt
+rowdrag-straight 300 fd.txt -> (terminal)
+wait 1200
+expect-term tm4/fd.txt
+expect-tree-selected fb.txt | fd.txt | fe.txt
+shotscreen F03 several rows after the drag
+row F04 a drag from a row outside several selected rows selects that row alone
+rowdrag-straight 300 ff.txt -> (terminal)
+wait 1200
+expect-tree-selected ff.txt
+expect-term tm4/ff.txt
+expect-no-term tm4/fg.txt
+row F05 plain, double, command and shift clicks as before
+hkey esc
+hclick 1 tree:fb.txt
+wait 1000
+expect-tree-selected fb.txt
+expect-editor fb-body
+hclick 1 tree:fd.txt +cmd
+wait 600
+expect-tree-selected fb.txt | fd.txt
+hkey esc
+hclick 1 tree:fc.txt
+wait 1000
+hclick 1 tree:fe.txt +shift
+wait 600
+expect-tree-selected fc.txt | fd.txt | fe.txt
+hclick 1 tree:fe.txt
+wait 1000
+expect-tree-selected fe.txt
+expect-editor fe-body
+hclick 2 tree:fg.txt
+wait 1200
+expect-tree-selected fg.txt
+expect-tab fg.txt
+expect-editor fg-body
+row F06 a right click after a row drag opens the row's menu
+rowdrag-straight 500 fa.txt -> fd.txt
+wait 300
+rightclick AXStaticText:fa.txt
+wait 1000
+pick Copy Relative Path
+wait 600
+expect-paste fa.txt

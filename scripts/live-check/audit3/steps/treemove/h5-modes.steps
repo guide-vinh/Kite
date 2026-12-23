@@ -1,0 +1,58 @@
+# TREEMOVE B3a, hosted (classic, real pointer): the same row drag across the layouts: Tabs (the terminal is a tab in
+# the editor area: the press must not put the file's tab in front of it), full screen, after a relaunch, and a second
+# window. Every dragged row has a row under it whose name is checked absent.
+sh rm -rf tm5 tm5b && mkdir -p tm5 tm5b && cd tm5 && for n in ma mb mc md me mf mg; do echo "$n-body" > $n.txt; done && cd ../tm5b && for n in wa wb wc wd; do echo "$n-body" > $n.txt; done && echo ok
+project tm5
+wait 3000
+row T01 Tabs layout: a row that is not selected onto the terminal tab in front
+key ctrl+cmd+t
+wait 2500
+outline tabs layout
+rowdrag-straight 300 mb.txt -> (terminal)
+wait 1200
+expect-term tm5/mb.txt
+expect-no-term tm5/mc.txt
+expect-tree-selected mb.txt
+shotscreen T01 tabs layout after the drag
+row T02 full screen: a row that is not selected onto the terminal
+fullscreen on
+wait 3000
+rowdrag-straight 300 md.txt -> (terminal)
+wait 1200
+expect-term tm5/md.txt
+expect-no-term tm5/me.txt
+expect-tree-selected md.txt
+shotscreen T02 full screen after the drag
+fullscreen off
+wait 3000
+key ctrl+cmd+t
+wait 2500
+row T03 Split layout after a relaunch
+quitrelaunch
+wait 3500
+clickat AXStaticText:ma.txt = 10,6
+wait 1500
+expect-editor ma-body
+rowdrag-straight 300 mf.txt -> (terminal)
+wait 1200
+expect-term tm5/mf.txt
+expect-no-term tm5/mg.txt
+expect-tree-selected mf.txt
+shotscreen T03 after a relaunch
+row T04 a second window
+sh defaults write com.kite.app.agentcheck projects.openTarget -data $(printf '"newWindow"' | xxd -p)
+relaunch
+wait 3000
+project tm5b
+wait 3000
+windows
+expect-shown-count 2
+clickat AXStaticText:wa.txt = 10,6
+wait 1500
+expect-editor wa-body
+rowdrag-straight 300 wb.txt -> (terminal)
+wait 1200
+expect-term tm5b/wb.txt
+expect-no-term tm5b/wc.txt
+expect-tree-selected wb.txt
+shotscreen T04 second window after the drag
