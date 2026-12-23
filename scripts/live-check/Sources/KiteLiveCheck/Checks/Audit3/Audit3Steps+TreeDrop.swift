@@ -118,13 +118,7 @@ extension Audit3Steps {
             return point
         }
         if name == RowDragTarget.composer {
-            let window = focusedWindow ?? context.app.windows.first
-            let query = AXQuery(role: kAXTextAreaRole, label: ChatSendFixture.composerLabel)
-            guard let frame = window.flatMap({ AXSearch.first(query, under: $0) }).flatMap(EditorAX.frame),
-                  let bounds = window.flatMap(EditorAX.frame),
-                  let point = RowDragTarget.visibleMiddle(of: frame, in: bounds)
-            else { throw EditorCheckError.notFound("the Chat composer inside the window") }
-            return point
+            return try composerPoint()
         }
         if name == Self.terminal {
             guard let frame = terminalAreas().first.flatMap(EditorAX.frame) else {
@@ -154,6 +148,17 @@ extension Audit3Steps {
             throw EditorCheckError.notFound("the tree row \(name)")
         }
         return CGPoint(x: frame.midX, y: frame.midY)
+    }
+
+    /// The middle of the part of the focused window's Chat composer that is inside the window.
+    private func composerPoint() throws -> CGPoint {
+        let window = focusedWindow ?? context.app.windows.first
+        let query = AXQuery(role: kAXTextAreaRole, label: ChatSendFixture.composerLabel)
+        guard let frame = window.flatMap({ AXSearch.first(query, under: $0) }).flatMap(EditorAX.frame),
+              let bounds = window.flatMap(EditorAX.frame),
+              let point = RowDragTarget.visibleMiddle(of: frame, in: bounds)
+        else { throw EditorCheckError.notFound("the Chat composer inside the window") }
+        return point
     }
 
     func startSource(at corner: CGPoint, files: [URL]) throws -> DragSourceProcess {
