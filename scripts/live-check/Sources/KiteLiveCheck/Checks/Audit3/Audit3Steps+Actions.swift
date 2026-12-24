@@ -25,16 +25,27 @@ extension Audit3Steps {
     /// Selects the list or outline row that holds the first element whose name starts with `name` (`AXSelected` on
     /// the `AXRow`): the background-mode way to pick a row whose content has no AXPress (a Changes row; a selection
     /// opens the file, as `TerminalDriver.openFromTree` does for the file tree).
-    func selectRow(_ name: String) throws {
-        let element = try require(name, prefix: true)
+    /// A row of the file tree that is not visible is scrolled to (`findTreeRow`).
+    func selectRow(_ name: String) async throws {
+        var row = find(name, prefix: true).flatMap(Self.enclosingRow)
+        if row == nil {
+            row = try await findTreeRow(name, prefix: true)
+        }
+        guard let row else {
+            context.log(WindowOutline(context: context).record(focusedWindow, reason: "not found: \(name)"))
+            throw EditorCheckError.notFound("the row of \(name)")
+        }
+        try gate.setAttribute(kAXSelectedAttribute, to: kCFBooleanTrue, on: row)
+    }
+
+    private static func enclosingRow(_ element: AXElement) -> AXElement? {
         var current: AXElement? = element
         var steps = 0
         while let candidate = current, candidate.role != kAXRowRole, steps < EditorLimits.windowSearchDepth {
             current = candidate.element(kAXParentAttribute)
             steps += 1
         }
-        guard let row = current, row.role == kAXRowRole else { throw EditorCheckError.notFound("the row of \(name)") }
-        try gate.setAttribute(kAXSelectedAttribute, to: kCFBooleanTrue, on: row)
+        return current?.role == kAXRowRole ? current : nil
     }
 
     /// `drag <name> -> <target>`: a real-pointer drag (classic mode, Mac idle) from the element's centre to the upper

@@ -48,7 +48,7 @@ struct Audit3Steps {
         case "wait": try await Waiter.pause(.milliseconds(Int(rest) ?? 500))
         case "press": try gate.press(require(rest, prefix: false, pressable: true))
         case "pressprefix": try gate.press(require(rest, prefix: true, pressable: true))
-        case "selectrow": try selectRow(rest)
+        case "selectrow": try await selectRow(rest)
         case "click": try await click(rest)
         case "drag": try await dragTo(rest)
         case "rightclick": try await rightClick(rest)

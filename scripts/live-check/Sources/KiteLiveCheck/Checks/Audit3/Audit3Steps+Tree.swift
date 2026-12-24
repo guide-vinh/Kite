@@ -4,9 +4,11 @@ import LiveCheckCore
 
 /// TREEFILES: the steps that read the Files tree of the copy's project windows.
 ///
+/// A row below the visible part is scrolled to first (`+TreeRows`).
+///
 ///     tree <label> (the rows' names, to the log)
 ///     tree-add <ms> <row name> = <sh command> (runs the command in the fixtures folder, then times until the row
-///         shows; FAIL when it takes longer than <ms>, or never shows)
+///         is in the tree, on screen or not; FAIL when it takes longer than <ms>, or never comes)
 ///     tree-toggle <folder name> (its disclosure button, AXPress) | tree-count <rows>
 ///     expect-tree <row name> | expect-no-tree <row name> (exact names; both wait `Timing.treeWait` for it)
 ///     expect-tree-selected <row name | (none)> (several rows: names in tree order joined by " | ")
@@ -23,7 +25,10 @@ extension Audit3Steps {
         case "tree": context.log("tree \(rest): \(treeNames().joined(separator: " | "))")
         case "tree-add": try await treeAdd(rest, &verdict)
         case "tree-toggle":
-            guard let row = treeRow(rest), let button = AXSearch.first(AXQuery(role: kAXButtonRole), under: row) else {
+            guard let row = try await findTreeRow(rest), let button = AXSearch.first(
+                AXQuery(role: kAXButtonRole),
+                under: row
+            ) else {
                 throw EditorCheckError.notFound("the disclosure button of the tree row \(rest)")
             }
             try gate.press(button)
@@ -33,7 +38,9 @@ extension Audit3Steps {
             verdict.expect(matched, "the tree has \(wanted) rows (is: \(treeRows().count))")
         case "expect-tree", "expect-no-tree":
             let wanted = verb == "expect-tree"
-            let matched = try await Waiter.until(timeout: Timing.treeWait) { (treeRow(rest) != nil) == wanted }
+            let matched = try await Waiter.until(timeout: Timing.treeWait) {
+                try await (findTreeRow(rest) != nil) == wanted
+            }
             verdict.expect(matched, "the tree \(wanted ? "shows" : "does not show") \"\(rest)\" (is: \(treeNames()))")
         case "expect-tree-selected":
             let wanted = rest == Self.noRow ? [] : rest.components(separatedBy: Self.rowSeparator)
@@ -58,37 +65,6 @@ extension Audit3Steps {
         return true
     }
 
-    /// The rows of the Files tree of the focused window, else of the main window (the project window behind a focused
-    /// panel such as Quick Look, TREEQL), else of the first window.
-    func treeRows() -> [AXElement] {
-        (treeOutline()?.children ?? []).filter { $0.role == kAXRowRole }
-    }
-
-    private func treeOutline() -> AXElement? {
-        let main = context.app.windows.first { $0.bool(kAXMainAttribute) == true }
-        return [focusedWindow, main, context.app.windows.first].lazy
-            .compactMap { $0.flatMap { AXSearch.first(AXQuery(role: kAXOutlineRole), under: $0) } }
-            .first
-    }
-
-    private func selectedTreeNames() -> [String] {
-        treeRows().filter { $0.bool(kAXSelectedAttribute) == true }.map { Self.treeName($0) ?? "?" }
-    }
-
-    func treeNames() -> [String] {
-        treeRows().map { Self.treeName($0) ?? "?" }
-    }
-
-    func treeRow(_ name: String) -> AXElement? {
-        treeRows().first { Self.treeName($0) == name }
-    }
-
-    /// A row's file name: its first static text (the status letter comes after it).
-    static func treeName(_ row: AXElement) -> String? {
-        let text = AXSearch.first(AXQuery(role: kAXStaticTextRole), under: row)
-        return text?.valueText ?? text?.label
-    }
-
     private func treeAdd(_ rest: String, _ verdict: inout EditorVerdict) async throws {
         let halves = rest.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
         let head = (halves.first ?? "").split(separator: " ", maxSplits: 1).map(String.init)
@@ -96,21 +72,24 @@ extension Audit3Steps {
             throw EditorCheckError.notFound("tree-add needs `<ms> <row name> = <command>` (\(rest))")
         }
         let name = head[1]
-        guard treeRow(name) == nil else { throw EditorCheckError.notFound("a tree without \(name) before the command") }
-        // Reading every row's name takes up to half a second in a long tree, so the clock stops when the number of rows
-        // changes (one call); the name is read after that.
-        let outline = treeOutline()
-        var count = outline?.children.count ?? 0
+        guard try await findTreeRow(name) == nil, let outline = treeOutline() else {
+            throw EditorCheckError.notFound("a tree without \(name) before the command")
+        }
+        // Only the number of rows is read while the clock runs (`TreeArrival`): the list answers it without making a
+        // row. Finding the row by its name, scrolling included, comes after the count changed and is not timed.
+        var arrival = TreeArrival(count: outline.count(kAXRowsAttribute))
         try await shell(halves[1])
         let started = ContinuousClock.now
-        var elapsed = Duration.zero
+        func countChanged() -> Bool {
+            let count = outline.count(kAXRowsAttribute)
+            return arrival.note(count: count, at: started.duration(to: .now))
+        }
         let shown = try await Waiter.until(timeout: Timing.treeWait, poll: Timing.treePoll) {
-            let rows = (outline ?? treeOutline())?.children.count ?? 0
-            elapsed = started.duration(to: .now)
-            guard rows != count else { return false }
-            count = rows
-            return treeRow(name) != nil
-        } || treeRow(name) != nil
+            guard countChanged(), try await findTreeRow(name) != nil else { return false }
+            _ = countChanged() // Rows that came during the search: the time is the last change before the row was seen.
+            return true
+        }
+        let elapsed = arrival.lastChange ?? started.duration(to: .now)
         let milliseconds = Int(elapsed / .milliseconds(1))
         context.log("tree-add \(name): \(shown ? "shown after \(milliseconds) ms" : "NOT shown in \(milliseconds) ms")")
         verdict.expect(

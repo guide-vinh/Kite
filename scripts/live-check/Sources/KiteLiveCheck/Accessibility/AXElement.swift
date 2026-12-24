@@ -53,6 +53,12 @@ struct AXElement {
         return (elements, error)
     }
 
+    /// The number of elements of an array attribute, without the elements; 0 when there is no such array.
+    func count(_ name: String) -> Int {
+        var count: CFIndex = 0
+        return AXUIElementGetAttributeValueCount(raw, name as CFString, &count) == .success ? count : 0
+    }
+
     var role: String? {
         string(kAXRoleAttribute)
     }
