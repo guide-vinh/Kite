@@ -61,7 +61,7 @@ extension Audit3Steps {
         return nil
     }
 
-    private func visibleRow(_ name: String, prefix: Bool, in outline: AXElement) -> AXElement? {
+    func visibleRow(_ name: String, prefix: Bool = false, in outline: AXElement) -> AXElement? {
         outline.elements(kAXVisibleRowsAttribute).first { row in
             guard let shown = Self.treeName(row) else { return false }
             return prefix ? shown.hasPrefix(name) : shown == name

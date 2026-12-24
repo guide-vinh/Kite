@@ -65,36 +65,55 @@ extension Audit3Steps {
         return true
     }
 
-    private func treeAdd(_ rest: String, _ verdict: inout EditorVerdict) async throws {
+    /// `<ms> <row name> = <command>`.
+    private static func addition(_ rest: String) throws -> (limit: Int, name: String, command: String) {
         let halves = rest.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
         let head = (halves.first ?? "").split(separator: " ", maxSplits: 1).map(String.init)
         guard halves.count == 2, head.count == 2, let limit = Int(head[0]) else {
             throw EditorCheckError.notFound("tree-add needs `<ms> <row name> = <command>` (\(rest))")
         }
-        let name = head[1]
-        guard try await findTreeRow(name) == nil, let outline = treeOutline() else {
+        return (limit, head[1], halves[1])
+    }
+
+    private func treeAdd(_ rest: String, _ verdict: inout EditorVerdict) async throws {
+        let (limit, name, command) = try Self.addition(rest)
+        // Only the visible rows are checked: a look through a tree of 500 rows costs the app seconds of work just
+        // before
+        // the clock starts (6 s of CPU, HARNESS0120).
+        guard let outline = treeOutline(), visibleRow(name, in: outline) == nil else {
             throw EditorCheckError.notFound("a tree without \(name) before the command")
         }
         // Only the number of rows is read while the clock runs (`TreeArrival`): the list answers it without making a
         // row. Finding the row by its name, scrolling included, comes after the count changed and is not timed.
         var arrival = TreeArrival(count: outline.count(kAXRowsAttribute))
-        try await shell(halves[1])
+        var reads: [String] = []
+        try await shell(command)
         let started = ContinuousClock.now
         func countChanged() -> Bool {
+            let asked = started.duration(to: .now)
             let count = outline.count(kAXRowsAttribute)
-            return arrival.note(count: count, at: started.duration(to: .now))
+            let answered = started.duration(to: .now)
+            guard arrival.note(count: count, at: answered) else { return false }
+            reads.append("\(count) rows at \(Self.milliseconds(answered)) ms, asked at \(Self.milliseconds(asked)) ms")
+            return true
         }
         let shown = try await Waiter.until(timeout: Timing.treeWait, poll: Timing.treePoll) {
             guard countChanged(), try await findTreeRow(name) != nil else { return false }
             _ = countChanged() // Rows that came during the search: the time is the last change before the row was seen.
             return true
         }
+        // The app answers when its main thread is free: asked long before answered, it was putting the rows in.
+        context.log("tree-add \(name): \(reads.isEmpty ? "no new row" : reads.joined(separator: "; "))")
         let elapsed = arrival.lastChange ?? started.duration(to: .now)
-        let milliseconds = Int(elapsed / .milliseconds(1))
+        let milliseconds = Self.milliseconds(elapsed)
         context.log("tree-add \(name): \(shown ? "shown after \(milliseconds) ms" : "NOT shown in \(milliseconds) ms")")
         verdict.expect(
             shown && milliseconds <= limit,
             "\"\(name)\" in the tree within \(limit) ms (\(shown ? "\(milliseconds) ms" : "never"))"
         )
+    }
+
+    private static func milliseconds(_ duration: Duration) -> Int {
+        Int(duration / .milliseconds(1))
     }
 }
