@@ -46,4 +46,35 @@ struct TreeRowsTests {
         #expect(changed5)
         #expect(arrival.lastChange == .milliseconds(2600))
     }
+
+    private func look(
+        rows: Int = 97, visible: Int = 22, canScroll: Bool = true, unnamed: Int = 0, rowsAfter: Int? = nil
+    ) -> TreeLook<Int> {
+        TreeLook(notFound: TreeSight(
+            rows: rows, visible: visible, canScroll: canScroll, unnamed: unnamed, rowsAfter: rowsAfter ?? rows
+        ))
+    }
+
+    @Test
+    func aRowIsAbsentWhenEveryRowWasSeenWithItsName() {
+        #expect(look().proves(isThere: false))
+        #expect(!look().proves(isThere: true))
+        #expect(look(rows: 5, visible: 5, canScroll: false).proves(isThere: false))
+        #expect(!TreeLook.found(1).proves(isThere: false))
+    }
+
+    @Test
+    func aTreeThatCannotBeScrolledProvesNoAbsence() {
+        let unseen = look(canScroll: false)
+        #expect(!unseen.proves(isThere: false))
+        #expect(unseen.doubt?.contains("75 of 97 rows") == true)
+        #expect(!look(visible: 0).proves(isThere: false))
+    }
+
+    @Test
+    func aRowWithoutANameProvesNoAbsence() {
+        #expect(!look(unnamed: 1).proves(isThere: false))
+        #expect(!look(rows: 5, visible: 5, unnamed: 1).proves(isThere: false))
+        #expect(!look(rowsAfter: 98).proves(isThere: false))
+    }
 }

@@ -37,28 +37,43 @@ extension Audit3Steps {
         return text?.valueText ?? text?.label
     }
 
-    /// The row called `name` (`prefix`: whose name starts with it), scrolled into view when it is not visible. The
-    /// tree stays where the row was found; without such a row it goes back to where it was.
+    /// The row called `name` (`prefix`: whose name starts with it), scrolled into view; `nil` when it was not found.
     func findTreeRow(_ name: String, prefix: Bool = false) async throws -> AXElement? {
-        guard let outline = treeOutline() else { return nil }
-        if let row = visibleRow(name, prefix: prefix, in: outline) {
-            return row
+        if case let .found(row) = try await lookForTreeRow(name, prefix: prefix) {
+            row
+        } else {
+            nil
         }
-        let area = outline.element(kAXParentAttribute)
-        guard let bar = area?.element(kAXVerticalScrollBarAttribute),
-              let before = bar.attribute(kAXValueAttribute) as? NSNumber
-        else { return nil }
+    }
+
+    /// Looks for the row among the visible rows, then scrolls through the tree. The tree stays where the row was found;
+    /// without such a row it goes back to where it was.
+    func lookForTreeRow(_ name: String, prefix: Bool = false) async throws -> TreeLook<AXElement> {
+        guard let outline = treeOutline() else { return .unknown("no tree shows") }
+        if let row = visibleRow(name, prefix: prefix, in: outline) {
+            return .found(row)
+        }
         let rows = outline.count(kAXRowsAttribute)
         let visible = outline.count(kAXVisibleRowsAttribute)
-        for stop in TreeScroll.stops(rows: rows, visible: visible) {
-            try await scrollTree(bar, to: NSNumber(value: stop), in: outline)
-            if let row = visibleRow(name, prefix: prefix, in: outline) {
-                context.log("tree: scrolled to \(name)")
-                return row
+        let bar = outline.element(kAXParentAttribute)?.element(kAXVerticalScrollBarAttribute)
+        let before = bar?.attribute(kAXValueAttribute) as? NSNumber
+        var unnamed = 0
+        if rows <= visible {
+            unnamed = unnamedVisibleRows(in: outline)
+        } else if let bar, let before {
+            for stop in TreeScroll.stops(rows: rows, visible: visible) {
+                unnamed += try await scrollTree(bar, to: NSNumber(value: stop), in: outline)
+                if let row = visibleRow(name, prefix: prefix, in: outline) {
+                    context.log("tree: scrolled to \(name)")
+                    return .found(row)
+                }
             }
+            _ = try await scrollTree(bar, to: before, in: outline)
         }
-        try await scrollTree(bar, to: before, in: outline)
-        return nil
+        return TreeLook(notFound: TreeSight(
+            rows: rows, visible: visible, canScroll: bar != nil && before != nil, unnamed: unnamed,
+            rowsAfter: outline.count(kAXRowsAttribute)
+        ))
     }
 
     func visibleRow(_ name: String, prefix: Bool = false, in outline: AXElement) -> AXElement? {
@@ -68,15 +83,19 @@ extension Audit3Steps {
         }
     }
 
-    /// Moves the scroll bar, then waits until every visible row has its name.
-    private func scrollTree(_ bar: AXElement, to value: NSNumber, in outline: AXElement) async throws {
+    private func unnamedVisibleRows(in outline: AXElement) -> Int {
+        outline.elements(kAXVisibleRowsAttribute).count { Self.treeName($0) == nil }
+    }
+
+    /// Moves the scroll bar, then waits until every visible row has its name; the number of rows that never had one.
+    private func scrollTree(_ bar: AXElement, to value: NSNumber, in outline: AXElement) async throws -> Int {
         try gate.setAttribute(kAXValueAttribute, to: value, on: bar)
         try await Waiter.pause(Timing.treeScrollPause)
-        let named = try await Waiter.until(timeout: Timing.treeScrollWait, poll: Timing.treePoll) {
-            outline.elements(kAXVisibleRowsAttribute).allSatisfy { Self.treeName($0) != nil }
+        var unnamed = 0
+        _ = try await Waiter.until(timeout: Timing.treeScrollWait, poll: Timing.treePoll) {
+            unnamed = unnamedVisibleRows(in: outline)
+            return unnamed == 0
         }
-        if !named {
-            context.log("tree: a visible row has no name after scrolling to \(value)")
-        }
+        return unnamed
     }
 }

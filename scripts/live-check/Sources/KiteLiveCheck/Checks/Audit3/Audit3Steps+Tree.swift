@@ -36,12 +36,7 @@ extension Audit3Steps {
             let wanted = Int(rest) ?? 0
             let matched = try await Waiter.until(timeout: Timing.treeWait) { treeRows().count == wanted }
             verdict.expect(matched, "the tree has \(wanted) rows (is: \(treeRows().count))")
-        case "expect-tree", "expect-no-tree":
-            let wanted = verb == "expect-tree"
-            let matched = try await Waiter.until(timeout: Timing.treeWait) {
-                try await (findTreeRow(rest) != nil) == wanted
-            }
-            verdict.expect(matched, "the tree \(wanted ? "shows" : "does not show") \"\(rest)\" (is: \(treeNames()))")
+        case "expect-tree", "expect-no-tree": try await expectTree(rest, isThere: verb == "expect-tree", &verdict)
         case "expect-tree-selected":
             let wanted = rest == Self.noRow ? [] : rest.components(separatedBy: Self.rowSeparator)
             let matched = try await Waiter.until(timeout: Timing.treeWait) { selectedTreeNames() == wanted }
@@ -65,6 +60,20 @@ extension Audit3Steps {
         return true
     }
 
+    /// `expect-no-tree` passes only when every row was seen with its name (`TreeLook`).
+    private func expectTree(_ name: String, isThere wanted: Bool, _ verdict: inout EditorVerdict) async throws {
+        var doubt: String?
+        let matched = try await Waiter.until(timeout: Timing.treeWait) {
+            let look = try await lookForTreeRow(name)
+            doubt = look.doubt
+            return look.proves(isThere: wanted)
+        }
+        let unseen = doubt.map { "; not every row was seen: \($0)" } ?? ""
+        verdict.expect(
+            matched, "the tree \(wanted ? "shows" : "does not show") \"\(name)\" (is: \(treeNames())\(unseen))"
+        )
+    }
+
     /// `<ms> <row name> = <command>`.
     private static func addition(_ rest: String) throws -> (limit: Int, name: String, command: String) {
         let halves = rest.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
@@ -81,7 +90,7 @@ extension Audit3Steps {
         // before
         // the clock starts (6 s of CPU, HARNESS0120).
         guard let outline = treeOutline(), visibleRow(name, in: outline) == nil else {
-            throw EditorCheckError.notFound("a tree without \(name) before the command")
+            throw EditorCheckError.notFound("a tree without \(name) among its visible rows before the command")
         }
         // Only the number of rows is read while the clock runs (`TreeArrival`): the list answers it without making a
         // row. Finding the row by its name, scrolling included, comes after the count changed and is not timed.
