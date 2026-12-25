@@ -14,7 +14,17 @@ tree-toggle module
 wait 800
 tree submodule open
 texts submodule open
+expect-no-text Git command failed
 tree-add 1000 c.txt = cp tf-in/c.txt tf-hid/module/
+wait 800
+expect-no-text Git command failed
+# the symlinked folder
+sh echo l > tf-elsewhere/l.txt
+tree-toggle linked
+wait 800
+expect-tree l.txt
+expect-no-text Git command failed
+tree-toggle linked
 tree-toggle .git
 wait 800
 texts git folder open
