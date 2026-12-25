@@ -512,6 +512,7 @@ test-ci-scripts:
 	scripts/test-check-test-focus.sh
 	scripts/test-gate-hosted-only.sh
 	scripts/test-clean-merged.sh
+	scripts/test-check-evidence-size.sh
 	scripts/test-heavy-lock.sh
 
 # Decision records (one file each, docs/decisions/YYYY-MM/YYYY-MM-DD-<slug>.md; ADR 2026-11-26). `make decisions`

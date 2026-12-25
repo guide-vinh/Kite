@@ -3,9 +3,14 @@
 # (scripts/clean-merged-start.sh), so a merged branch's worktree, branch and DerivedData go without anyone remembering
 # (ADR 2026-12-10-clean-up-after-every-merge). Never blocks or fails the merge. Installed with the other hooks by
 # `make hooks`. Off for one repository: git config kite.cleanHook false.
+# Also warns when screenshots and downloaded runs take too much disk space (scripts/check-evidence-size.sh).
 
-starter="$(git rev-parse --show-toplevel 2> /dev/null)/scripts/clean-merged-start.sh"
+root=$(git rev-parse --show-toplevel 2> /dev/null)
+starter="$root/scripts/clean-merged-start.sh"
 if [ -x "$starter" ]; then
     "$starter" post-merge < /dev/null
+fi
+if [ -x "$root/scripts/check-evidence-size.sh" ]; then
+    "$root/scripts/check-evidence-size.sh" < /dev/null
 fi
 exit 0

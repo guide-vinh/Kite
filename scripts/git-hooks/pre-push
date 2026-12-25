@@ -3,6 +3,7 @@
 # (git config kite.gateHook true); otherwise every push passes. Installed with the other hooks by `make hooks`.
 # A push that updates main and passed the guard also starts scripts/clean-merged.sh in the background
 # (scripts/clean-merged-start.sh, ADR 2026-12-10-clean-up-after-every-merge); that never blocks or fails the push.
+# Such a push also warns when screenshots and downloaded runs take too much disk space (scripts/check-evidence-size.sh).
 
 root=$(git rev-parse --show-toplevel)
 lines=$(cat)
@@ -13,9 +14,13 @@ if [ "$(git config --bool kite.gateHook 2> /dev/null)" = true ]; then
     printf '%s' "$lines" | "$root/scripts/pre-push-gate.sh"
     status=$?
 fi
-if [ "$status" -eq 0 ] && [ -x "$root/scripts/clean-merged-start.sh" ]; then
-    if printf '%s' "$lines" | awk '$3 == "refs/heads/main" && $2 !~ /^0+$/ { found = 1 } END { exit !found }'; then
+if [ "$status" -eq 0 ] &&
+    printf '%s' "$lines" | awk '$3 == "refs/heads/main" && $2 !~ /^0+$/ { found = 1 } END { exit !found }'; then
+    if [ -x "$root/scripts/clean-merged-start.sh" ]; then
         "$root/scripts/clean-merged-start.sh" pre-push < /dev/null
+    fi
+    if [ -x "$root/scripts/check-evidence-size.sh" ]; then
+        "$root/scripts/check-evidence-size.sh" < /dev/null
     fi
 fi
 exit "$status"
