@@ -7,10 +7,14 @@ import Foundation
 /// project folder or of one of its parents (`RootChanged`, so the tree lists again and shows that the folder is gone).
 /// It makes `FSEventStreamCreate` open the root and every parent, which blocks for as long as the kernel holds that
 /// `open()` (a privacy check of a protected folder), so `FSEventsFileWatcher` only calls `start` on its own queue.
+///
+/// `kFSEventStreamCreateFlagNoDefer` (ADR 2026-12-26): the first event after a quiet time comes at once. Without it
+/// macOS holds that event back, usually for the latency but up to 1.6 s after many files were written.
 struct FSEventStreamFactory: EventStreamStarting {
     private static let contextVersion: CFIndex = 0
     static let createFlags = FSEventStreamCreateFlags(
         kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagWatchRoot | kFSEventStreamCreateFlagUseCFTypes
+            | kFSEventStreamCreateFlagNoDefer
     )
 
     /// Creates the stream on `path`, schedules it on `queue` and starts it.
