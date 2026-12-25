@@ -18,12 +18,13 @@ import SwiftUI
 struct FirstClickChrome: ViewModifier {
     @Environment(\.takesFirstClicks) private var takesFirstClicks
 
+    /// Plain `return`s, not a view builder: a builder's `if #available` wraps the content in an `AnyView`, and a `List`
+    /// whose rows are `AnyView`s walks every row on each change (the Files tree stalled with 500 rows, TREESTALL).
     func body(content: Content) -> some View {
         if #available(macOS 15.0, *) {
-            content.allowsWindowActivationEvents(takesFirstClicks ? true : nil) // nil: the default.
-        } else {
-            content
+            return content.allowsWindowActivationEvents(takesFirstClicks ? true : nil) // nil: the default.
         }
+        return content
     }
 }
 

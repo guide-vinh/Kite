@@ -118,8 +118,7 @@ final class FileTreeViewModel {
         }
     }
 
-    /// Applies a file system event: lists again only the folders named by the event (all of them on rescan) that are
-    /// loaded or being listed: a first listing in flight may have read the folder before the change.
+    /// Lists again only the event's folders (on rescan: all) that are loaded or being listed for the first time.
     func handle(_ event: FileChangeEvent) async {
         if event.requiresRescan {
             await reloadKnownFolders()
@@ -219,8 +218,7 @@ final class FileTreeViewModel {
             rebuildRows()
         }
         if case .notFound = error, key != rootKey {
-            // A loaded subfolder vanished (deleted or renamed): its state is dropped above and the parent's
-            // own event removes its row. This is the normal outcome of a delete, not an error for the user.
+            // Deleted or renamed: no error for the user. The parent's own event removes the row.
             logger.info("Tree folder disappeared before it could be listed again")
             return
         }
@@ -281,7 +279,9 @@ final class FileTreeViewModel {
     func rebuildRows() {
         var result: [FileTreeRow] = []
         appendRows(of: rootKey, depth: 0, into: &result)
-        rows = result
+        if result != rows { // Equal rows (a file written in an open folder) update no view.
+            rows = result
+        }
         persistExpansion()
         onRowsRebuilt?()
     }
