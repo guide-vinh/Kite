@@ -38,8 +38,8 @@ extension Audit3Steps {
     }
 
     /// The row called `name` (`prefix`: whose name starts with it), scrolled into view; `nil` when it was not found.
-    func findTreeRow(_ name: String, prefix: Bool = false) async throws -> AXElement? {
-        if case let .found(row) = try await lookForTreeRow(name, prefix: prefix) {
+    func findTreeRow(_ name: String, prefix: Bool = false, folder: Bool = false) async throws -> AXElement? {
+        if case let .found(row) = try await lookForTreeRow(name, prefix: prefix, folder: folder) {
             row
         } else {
             nil
@@ -48,9 +48,11 @@ extension Audit3Steps {
 
     /// Looks for the row among the visible rows, then scrolls through the tree. The tree stays where the row was found;
     /// without such a row it goes back to where it was.
-    func lookForTreeRow(_ name: String, prefix: Bool = false) async throws -> TreeLook<AXElement> {
+    func lookForTreeRow(
+        _ name: String, prefix: Bool = false, folder: Bool = false
+    ) async throws -> TreeLook<AXElement> {
         guard let outline = treeOutline() else { return .unknown("no tree shows") }
-        if let row = visibleRow(name, prefix: prefix, in: outline) {
+        if let row = visibleRow(name, prefix: prefix, folder: folder, in: outline) {
             return .found(row)
         }
         let rows = outline.count(kAXRowsAttribute)
@@ -63,7 +65,7 @@ extension Audit3Steps {
         } else if let bar, let before {
             for stop in TreeScroll.stops(rows: rows, visible: visible) {
                 unnamed += try await scrollTree(bar, to: NSNumber(value: stop), in: outline)
-                if let row = visibleRow(name, prefix: prefix, in: outline) {
+                if let row = visibleRow(name, prefix: prefix, folder: folder, in: outline) {
                     context.log("tree: scrolled to \(name)")
                     return .found(row)
                 }
@@ -76,10 +78,13 @@ extension Audit3Steps {
         ))
     }
 
-    func visibleRow(_ name: String, prefix: Bool = false, in outline: AXElement) -> AXElement? {
+    /// `folder`: only a row with a disclosure button (a submodule's `.git` file has the repository folder's name).
+    func visibleRow(
+        _ name: String, prefix: Bool = false, folder: Bool = false, in outline: AXElement
+    ) -> AXElement? {
         outline.elements(kAXVisibleRowsAttribute).first { row in
-            guard let shown = Self.treeName(row) else { return false }
-            return prefix ? shown.hasPrefix(name) : shown == name
+            guard let shown = Self.treeName(row), prefix ? shown.hasPrefix(name) : shown == name else { return false }
+            return !folder || AXSearch.first(AXQuery(role: kAXButtonRole), under: row) != nil
         }
     }
 

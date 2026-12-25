@@ -25,7 +25,7 @@ extension Audit3Steps {
         case "tree": context.log("tree \(rest): \(treeNames().joined(separator: " | "))")
         case "tree-add": try await treeAdd(rest, &verdict)
         case "tree-toggle":
-            guard let row = try await findTreeRow(rest), let button = AXSearch.first(
+            guard let row = try await findTreeRow(rest, folder: true), let button = AXSearch.first(
                 AXQuery(role: kAXButtonRole),
                 under: row
             ) else {
@@ -86,21 +86,21 @@ extension Audit3Steps {
 
     private func treeAdd(_ rest: String, _ verdict: inout EditorVerdict) async throws {
         let (limit, name, command) = try Self.addition(rest)
-        // Only the visible rows are checked: a look through a tree of 500 rows costs the app seconds of work just
-        // before
-        // the clock starts (6 s of CPU, HARNESS0120).
-        guard let outline = treeOutline(), visibleRow(name, in: outline) == nil else {
+        // Only the visible rows are checked: a look through 500 rows costs the app 6 s of CPU just before the clock
+        // starts (HARNESS0120). An empty project has no list yet: its rows count from 0.
+        let outline = treeOutline()
+        guard outline.flatMap({ visibleRow(name, in: $0) }) == nil else {
             throw EditorCheckError.notFound("a tree without \(name) among its visible rows before the command")
         }
         // Only the number of rows is read while the clock runs (`TreeArrival`): the list answers it without making a
         // row. Finding the row by its name, scrolling included, comes after the count changed and is not timed.
-        var arrival = TreeArrival(count: outline.count(kAXRowsAttribute))
+        var arrival = TreeArrival(count: outline?.count(kAXRowsAttribute) ?? 0)
         var reads: [String] = []
         try await shell(command)
         let started = ContinuousClock.now
         func countChanged() -> Bool {
             let asked = started.duration(to: .now)
-            let count = outline.count(kAXRowsAttribute)
+            let count = (outline ?? treeOutline())?.count(kAXRowsAttribute) ?? 0
             let answered = started.duration(to: .now)
             guard arrival.note(count: count, at: answered) else { return false }
             reads.append("\(count) rows at \(Self.milliseconds(answered)) ms, asked at \(Self.milliseconds(asked)) ms")
