@@ -5,6 +5,8 @@ import Foundation
 /// Symlinks are resolved in the root (once) and in each path's PARENT directory only, never in the path's
 /// last component: a symlinked file keeps its own name. This also makes `/var/...` and `/private/var/...`
 /// forms of the same location compare equal. The root itself and paths outside it are dropped.
+/// The paths are precomposed (NFC), as git on macOS stores them: `resolvingSymlinksInPath()` gives them decomposed, and
+/// git compares bytes, so it would not find a tracked file or a submodule with an accent in its folder's name.
 struct RepositoryRelativePaths: Sendable {
     static let componentSeparator = "/"
 
@@ -31,6 +33,6 @@ struct RepositoryRelativePaths: Sendable {
         let parentComponents = standardized.deletingLastPathComponent().resolvingSymlinksInPath().pathComponents
         guard parentComponents.starts(with: rootComponents) else { return nil }
         let inside = parentComponents.dropFirst(rootComponents.count) + [name]
-        return inside.joined(separator: componentSeparator)
+        return inside.joined(separator: componentSeparator).precomposedStringWithCanonicalMapping
     }
 }
