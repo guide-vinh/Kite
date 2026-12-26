@@ -13,6 +13,10 @@ public enum FileSystemLimits {
     /// Task detection looks for `Package.swift` at the project root and this many folder levels below it.
     public static let swiftPackageSearchDepth = 2
 
+    /// Folders watched directly at once, over all open projects (`VnodeFolderWatcher`): each holds a file descriptor,
+    /// and an app starts with a limit of 256 of them. A project's root folder is watched even beyond this.
+    public static let maxWatchedFolders = 64
+
     /// Keep Both tries names up to this number ("notes 999.txt") before it gives up.
     static let maxKeepBothNumber = 999
 

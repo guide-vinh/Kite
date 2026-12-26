@@ -25,6 +25,11 @@ final class ManualDebounceClock: DebounceClock {
         state.withLock { $0.now }
     }
 
+    /// How many sleeps wait for time to pass.
+    var sleeperCount: Int {
+        state.withLock { $0.sleepers.count }
+    }
+
     func advance(by duration: Duration) {
         let due = state.withLock { state -> [Sleeper] in
             state.now += duration

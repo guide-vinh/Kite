@@ -8,8 +8,9 @@ import Foundation
 /// It makes `FSEventStreamCreate` open the root and every parent, which blocks for as long as the kernel holds that
 /// `open()` (a privacy check of a protected folder), so `FSEventsFileWatcher` only calls `start` on its own queue.
 ///
-/// `kFSEventStreamCreateFlagNoDefer` (ADR 2026-12-26): the first event after a quiet time comes at once. Without it
-/// macOS holds that event back, usually for the latency but up to 1.6 s after many files were written.
+/// `kFSEventStreamCreateFlagNoDefer` (ADR 2026-12-26): the first event after a quiet time is not held back in this
+/// process for the latency. The system's fseventsd can still deliver it late (71 to 1520 ms measured, to every listener
+/// at the same time); the tree's open folders are watched directly for that reason (`VnodeFolderWatcher`).
 struct FSEventStreamFactory: EventStreamStarting {
     private static let contextVersion: CFIndex = 0
     static let createFlags = FSEventStreamCreateFlags(
