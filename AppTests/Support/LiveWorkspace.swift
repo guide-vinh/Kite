@@ -15,12 +15,17 @@ struct LiveWorkspace {
     /// Stands in for the Trash: no test on this workspace reaches the real one.
     let files: TemporaryTrashFileOperator
 
-    init(repository: TemporaryGitRepository, loggerFactory: LoggerFactory, watcher: (any FileWatcher)? = nil) {
+    /// - Parameter folderWatcher: the direct watch of the open folders; `nil`: none.
+    init(
+        repository: TemporaryGitRepository, loggerFactory: LoggerFactory, watcher: (any FileWatcher)? = nil,
+        folderWatcher: (any FolderWatcher)? = nil
+    ) {
         files = TemporaryTrashFileOperator(base: FileManagerFileOperator(loggerFactory: loggerFactory))
-        let services = Self.services(
+        var services = Self.services(
             store: store, loggerFactory: loggerFactory,
             watcher: watcher ?? FSEventsFileWatcher(loggerFactory: loggerFactory), files: files
         )
+        services.folderWatcher = folderWatcher
         let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider(environment: repository.environment))
         workspace = WorkspaceViewModel(
             project: Project(url: repository.root),

@@ -15,6 +15,8 @@ actor FakeDirectoryLister: DirectoryListing {
     private var contents: [String: [FileNode]] = [:]
     private var failures: [String: FileSystemError] = [:]
     private var isHolding = false
+    /// The only folder held; `nil`: all.
+    private var heldPath: String?
     private var held: [CheckedContinuation<Void, Never>] = []
 
     func setChildren(_ children: [FileNode], of directory: URL) {
@@ -45,8 +47,10 @@ actor FakeDirectoryLister: DirectoryListing {
     }
 
     /// Calls from now on wait (after being logged) until `release()`.
-    func hold() {
+    /// - Parameter folder: only this folder's calls wait; `nil`: all.
+    func hold(only folder: URL? = nil) {
         isHolding = true
+        heldPath = folder.map(Self.path)
     }
 
     /// Lets every waiting call finish; later calls no longer wait.
@@ -62,7 +66,7 @@ actor FakeDirectoryLister: DirectoryListing {
     func children(of directory: URL, options: ListingOptions) async throws(FileSystemError) -> [FileNode] {
         let path = Self.path(directory)
         calls.append(Call(path: path, options: options))
-        if isHolding {
+        if isHolding, heldPath == nil || heldPath == path {
             await withCheckedContinuation { held.append($0) }
         }
         if let failure = failures[path] {

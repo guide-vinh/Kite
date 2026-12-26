@@ -17,6 +17,15 @@ struct DirectoryKey: Hashable, Sendable {
         self.path = path
     }
 
+    var url: URL {
+        URL(filePath: path, directoryHint: .isDirectory)
+    }
+
+    /// The directory this one is in; the top of the disk is its own parent.
+    var parent: DirectoryKey {
+        DirectoryKey(url.deletingLastPathComponent())
+    }
+
     /// Whether this directory lies strictly inside `ancestor`.
     func isDescendant(of ancestor: DirectoryKey) -> Bool {
         path != ancestor.path && path.hasPrefix(ancestor.childPrefix)

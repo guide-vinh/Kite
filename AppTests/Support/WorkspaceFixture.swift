@@ -131,8 +131,11 @@ struct WorkspaceFixture {
         loader: ShellEnvironmentLoader? = nil,
         terminal: TerminalTabsViewModel? = nil,
         searchEverywhere: SearchEverywhereContext? = nil,
-        branchClock: BranchPopupClock = .system
+        branchClock: BranchPopupClock = .system,
+        folderWatcher: (any FolderWatcher)? = nil
     ) -> WorkspaceViewModel {
+        var services = services
+        services.folderWatcher = folderWatcher
         let loader = loader ?? ShellEnvironmentLoader(provider: provider)
         return WorkspaceViewModel(
             project: Project(url: project),

@@ -62,7 +62,7 @@ extension AppEnvironment {
         logger: Logger
     ) -> WorkspaceServices {
         let locator = PathExecutableLocator()
-        return WorkspaceServices(
+        var services = WorkspaceServices(
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
@@ -91,6 +91,8 @@ extension AppEnvironment {
             run: runServices(loggerFactory: loggerFactory),
             logger: logger
         )
+        services.folderWatcher = VnodeFolderWatcher(loggerFactory: loggerFactory)
+        return services
     }
 
     /// Find in Files outside a repository and the Quick Open index (git source when available, else the walk).

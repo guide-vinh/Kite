@@ -34,4 +34,6 @@ struct WorkspaceServices: Sendable {
     var projectIcons: ProjectIconStore?
     /// Each terminal tab's Chat (CHATVIEW); `nil` (most tests): no Chat toggle, no pane.
     var chat: WorkspaceChatServices?
+    /// Watches the tree's open folders directly, beside `watcher`; `nil` (most tests): only `watcher` reports changes.
+    var folderWatcher: (any FolderWatcher)?
 }

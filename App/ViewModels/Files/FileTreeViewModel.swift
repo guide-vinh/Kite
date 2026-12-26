@@ -30,14 +30,18 @@ final class FileTreeViewModel {
     @ObservationIgnored let rootKey: DirectoryKey
     /// The listed folders and the expanded ones; changed only by this type and its extensions (`+Expansion`).
     @ObservationIgnored var loaded: [DirectoryKey: LoadedDirectory] = [:]
-    @ObservationIgnored var expanded: Set<DirectoryKey> = []
+    @ObservationIgnored var expanded: Set<DirectoryKey> = [] {
+        didSet { publishOpenFolders() }
+    }
+
+    @ObservationIgnored var openFolderWatch = OpenFolderWatch() // The direct watch (`+OpenFolders`).
     /// The remembered expansion (`+Expansion`): restored once, then written whenever it changes.
     @ObservationIgnored var expansionMemory = TreeExpansionMemory()
     /// Incremented per listing of a folder; only the newest listing's result is applied.
     @ObservationIgnored private var generations: [DirectoryKey: Int] = [:]
     /// Folders whose newest listing has not finished (first listings included). An option or repository change
     /// lists them again, so a result read with the old option or filtered with the old context is never applied.
-    @ObservationIgnored private var inFlight: [DirectoryKey: URL] = [:]
+    @ObservationIgnored private(set) var inFlight: [DirectoryKey: URL] = [:]
     /// Superseded listings waiting for their folder's newest listing to settle.
     @ObservationIgnored private let waiters = FolderListingWaiters()
     @ObservationIgnored private(set) var repository: TreeRepositoryContext?
@@ -118,7 +122,8 @@ final class FileTreeViewModel {
         }
     }
 
-    /// Lists again only the event's folders (on rescan: all) that are loaded or being listed for the first time.
+    /// Lists again only the event's folders (on rescan: all) that are loaded or being listed for the first time. A
+    /// folder the direct watch is listing just now is listed once more by it, and not waited for.
     func handle(_ event: FileChangeEvent) async {
         if event.requiresRescan {
             await reloadKnownFolders()
@@ -126,7 +131,7 @@ final class FileTreeViewModel {
         }
         await reload(event.directories.compactMap { url in
             let key = DirectoryKey(url)
-            return loaded[key]?.url ?? inFlight[key]
+            return openFolderWatch.repeatIfRunning(key) ? nil : loaded[key]?.url ?? inFlight[key]
         })
     }
 
@@ -154,12 +159,6 @@ final class FileTreeViewModel {
         }
         rebuildRows()
         revealRequest = TreeRevealRequest(url: url)
-    }
-
-    /// Lists `folder` again if it is loaded (e.g. after an item in it was moved to the Trash).
-    func refresh(_ folder: URL) async {
-        guard let loadedURL = loaded[DirectoryKey(folder)]?.url else { return }
-        await reload(loadedURL)
     }
 
     // MARK: Listing
@@ -283,6 +282,7 @@ final class FileTreeViewModel {
             rows = result
         }
         persistExpansion()
+        publishOpenFolders() // Also when unchanged: a folder deleted and created again is watched again.
         onRowsRebuilt?()
     }
 

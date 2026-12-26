@@ -32,6 +32,9 @@ extension WorkspaceViewModel {
         retriedWatchTask?.cancel() // This run's stream replaces one a Retry started.
         let events = await startWatching() // Suspends, never blocks: the stream is created off the main thread (LC6).
         await withTaskGroup(of: Void.self) { group in
+            if let folderWatcher = services.folderWatcher { // Works also when `watcher` could not start.
+                group.addTask { await self.tree.watchOpenFolders(with: folderWatcher) }
+            }
             group.addTask {
                 await self.tree.loadRoot()
                 await self.startIndexing()
