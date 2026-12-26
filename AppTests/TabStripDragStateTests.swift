@@ -12,8 +12,8 @@ struct TabStripDragStateTests {
         var isDown = true
     }
 
-    private func state(_ pointer: Pointer) -> TabStripDragState {
-        TabStripDragState(isPointerDown: { pointer.isDown }, pollInterval: .milliseconds(1))
+    private func state(_ pointer: Pointer, dropGrace: Duration = .milliseconds(1)) -> TabStripDragState {
+        TabStripDragState(isPointerDown: { pointer.isDown }, pollInterval: .milliseconds(1), dropGrace: dropGrace)
     }
 
     @Test func aTerminalDropsAnywhereAFileOnlyInTheEditorStrip() {
@@ -57,6 +57,30 @@ struct TabStripDragStateTests {
         state.target = .init(strip: .editor, slot: 0)
         pointer.isDown = false
         #expect(await Poll.until { state.target == nil })
+    }
+
+    /// The drop arrives after the button is up: ended by the poll in between, the drag lost its drop.
+    @Test func aDropAfterTheButtonIsUpStillFindsTheDraggedTab() async {
+        let pointer = Pointer()
+        let state = state(pointer, dropGrace: .seconds(60))
+        let item = TabStripDragState.Item.panelTerminal(UUID())
+        state.begin(item, isTerminal: true, press: 1)
+        pointer.isDown = false
+        try? await Task.sleep(for: .milliseconds(50)) // `try?`: a test pause; many polls see the button up.
+        #expect(state.dragged == item && state.accepts(.editor), "the drop can still be taken")
+        state.end(ofPress: 1) // The session's end, after the drop.
+        #expect(state.dragged == nil && !state.isDragging)
+    }
+
+    @Test func theEndOfAnOldSessionLeavesANewerDragAlone() {
+        let state = state(Pointer())
+        state.begin(.editorTab(UUID()), isTerminal: false, press: 1)
+        let newer = TabStripDragState.Item.editorTab(UUID())
+        state.begin(newer, isTerminal: false, press: 2)
+        state.end(ofPress: 1)
+        #expect(state.dragged == newer)
+        state.end(ofPress: 2)
+        #expect(state.dragged == nil)
     }
 
     @Test func aNewDragReplacesTheWatchOfTheLast() async {

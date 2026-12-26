@@ -6,10 +6,11 @@ import Observation
 /// dragged, the strip slot it would drop into (the insertion line) and the chips' frames. A terminal drags within the
 /// panel's strip and the editor strip and between them; a file or diff tab only within the editor strip.
 ///
-/// `.onDrag` has no end callback: from `begin` the state watches the mouse button (`isPointerDown`, every
-/// `pollInterval`) and ends the drag once it is up, so a drag that ended outside (or was cancelled with Esc) leaves no
-/// state behind and other data dragged over a strip later shows no line. A drop captures the dragged tab when it
-/// happens (`TabStripDropDelegate`), so this end never races it.
+/// The chip's drag session ends the drag (`end(ofPress:)`), after the drop if there is one. As a fallback the state
+/// watches the mouse button from `begin` (`isPointerDown`, every `pollInterval`) and ends the drag `dropGrace` after it
+/// is up, so a drag that ended outside (or was cancelled with Esc) leaves no state behind and other data dragged over a
+/// strip later shows no line. Never at once: the button is up a moment before the drop arrives, and a drop that found
+/// no dragged tab was lost (about one drop in 40 in the live check DT.pointer).
 @MainActor
 @Observable
 final class TabStripDragState {
@@ -51,7 +52,7 @@ final class TabStripDragState {
         let slot: Int
     }
 
-    /// The tab being dragged, from `begin(_:isTerminal:)` until the mouse button is up.
+    /// The tab being dragged, from `begin(_:isTerminal:)` until its drag session ends.
     @ObservationIgnored private(set) var dragged: Item?
     /// Whether the dragged tab may drop into the panel (a terminal), set with it.
     @ObservationIgnored private(set) var draggedIsTerminal = false
@@ -65,20 +66,25 @@ final class TabStripDragState {
     @ObservationIgnored private var chipFrames: [Strip: [UUID: CGRect]] = [:]
     @ObservationIgnored private let isPointerDown: @MainActor () -> Bool
     @ObservationIgnored private let pollInterval: Duration
+    @ObservationIgnored private let dropGrace: Duration
     @ObservationIgnored private var endWatch: Task<Void, Never>?
     /// The press (mouse-down timestamp) that began the drag; `nil` when none was given.
     @ObservationIgnored private var press: TimeInterval?
 
     /// `isPointerDown`: whether the mouse button that started the drag is still down (the app passes
     /// `NSEvent.pressedMouseButtons`; tests a fake).
-    init(isPointerDown: @escaping @MainActor () -> Bool, pollInterval: Duration = Timing.tabDragEndPoll) {
+    init(
+        isPointerDown: @escaping @MainActor () -> Bool,
+        pollInterval: Duration = Timing.tabDragEndPoll,
+        dropGrace: Duration = Timing.tabDragDropGrace
+    ) {
         self.isPointerDown = isPointerDown
         self.pollInterval = pollInterval
+        self.dropGrace = dropGrace
     }
 
     /// A drag of `item` started by the press `press` (the mouse-down's timestamp; `nil`: none known); `isTerminal`: it
-    /// shows a terminal (only those may drop into the panel). The drag ends when the mouse button is up. Returns
-    /// whether the drag began.
+    /// shows a terminal (only those may drop into the panel). Returns whether the drag began.
     @discardableResult
     func begin(_ item: Item, isTerminal: Bool, press: TimeInterval? = nil) -> Bool {
         // One press, one drag: another chip under the same press (its monitor saw it too) must not replace the tab of
@@ -93,15 +99,23 @@ final class TabStripDragState {
         edgeTarget = nil
         isDragging = true
         endWatch?.cancel()
-        endWatch = Task { [weak self, pollInterval] in
+        endWatch = Task { [weak self, pollInterval, dropGrace] in
             while let self, isPointerDown() {
                 // `try?`: the sleep throws only when cancelled (a newer drag), checked next.
                 try? await Task.sleep(for: pollInterval)
                 guard !Task.isCancelled else { return }
             }
+            try? await Task.sleep(for: dropGrace) // The same: cancelled by the drop's end or a newer drag.
+            guard !Task.isCancelled else { return }
             self?.end()
         }
         return true
+    }
+
+    /// The drag session started by `press` ended (its drop, if any, was made): ends the drag, unless it is a newer one.
+    func end(ofPress press: TimeInterval) {
+        guard press == self.press else { return }
+        end()
     }
 
     /// Ends the drag: no dragged tab, no line.

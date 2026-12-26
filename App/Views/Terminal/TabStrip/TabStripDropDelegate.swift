@@ -39,7 +39,7 @@ struct TabStripDropDelegate: DropDelegate {
 
     func performDrop(info: DropInfo) -> Bool {
         let slot = slot(at: info.location)
-        let item = handler.state.dragged // Captured now: the drag ends when the mouse button is up.
+        let item = handler.state.dragged // Captured now: the drag ends before the payload is loaded.
         handler.state.target = nil
         guard takes(info), let provider = info.itemProviders(for: [TabStripDragItem.type]).first else {
             handler.trace.note("performDrop refused", strip: strip, slot: slot)

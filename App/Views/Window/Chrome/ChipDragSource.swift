@@ -11,6 +11,8 @@ final class ChipDragSource: NSObject, NSDraggingSource {
     /// The strip the chip is in.
     let strip: TabStripDragState.Strip
     let handler: TabStripDragHandler
+    /// The press of the session in flight.
+    private var press: TimeInterval?
 
     init(item: TabStripDragState.Item, strip: TabStripDragState.Strip, handler: TabStripDragHandler) {
         self.item = item
@@ -32,6 +34,7 @@ final class ChipDragSource: NSObject, NSDraggingSource {
         guard handler.begin(item, strip, press) else {
             return
         }
+        self.press = press
         let draggingItem = NSDraggingItem(pasteboardWriter: pasteboardItem())
         draggingItem.setDraggingFrame(view.bounds, contents: Self.picture(of: view))
         view.beginDraggingSession(with: [draggingItem], event: event, source: self)
@@ -45,7 +48,9 @@ final class ChipDragSource: NSObject, NSDraggingSource {
 
     func draggingSession(_: NSDraggingSession, endedAt _: NSPoint, operation _: NSDragOperation) {
         handler.trace.note("chip drag session ended")
-        handler.state.target = nil
+        if let press {
+            handler.state.end(ofPress: press) // After the drop: it has read the dragged tab by now.
+        }
     }
 
     /// What the window shows over `view`'s area (the chip, drawn above the empty view), or `nil`.

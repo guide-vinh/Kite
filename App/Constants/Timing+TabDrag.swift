@@ -9,4 +9,7 @@ extension Timing {
     /// How often a tab drag checks whether the mouse button is up (`.onDrag` has no end callback), so a drag that
     /// ended outside the strips leaves no state behind.
     static let tabDragEndPoll: Duration = .milliseconds(100)
+    /// How long the drag state outlives the mouse button: the drop arrives a moment after the button is up, and a state
+    /// already ended then would lose it. The drag session's own end normally ends the state sooner.
+    static let tabDragDropGrace: Duration = .seconds(1)
 }
